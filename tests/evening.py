@@ -8,7 +8,9 @@ room-en, room-kn, banyan-en, better-en, bayo-kn (.wav).
 """
 
 import argparse
+import asyncio
 import json
+import os
 import re
 import sqlite3
 import subprocess
@@ -22,6 +24,8 @@ import run
 from book.ledger import DATA, LEDGER
 from book.reading import Night
 from book.sarvam import Plain, run_plainly, tell
+from server.close import close_calls
+from server.settings import livekit
 from tests.phone import Phone
 
 HOME = DATA / "rig"
@@ -237,6 +241,7 @@ def _evening(args):
                 browser.close()
     finally:
         run.stop(HOME)
+        asyncio.run(close_calls(livekit(os.environ), db))
         rows = ledger_since(mark)
         tell(f"  seconds: {time.monotonic() - began:.0f}; rupees: {sum(row['rupees'] for row in rows):.2f}")
         for product in sorted({row["product"] for row in rows}):

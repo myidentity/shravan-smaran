@@ -54,8 +54,8 @@ The languages are `mr` Marathi, `en` English, `kn` Kannada, `hi` Hindi, `ta` Tam
 ### The club
 
 For the club you need [FFmpeg](https://ffmpeg.org), and a [LiveKit](https://livekit.io) project (the free plan is enough) for the calls.
-Fill in `.env` after [.env.example](.env.example). The sound is not in git: the second and third commands make it, for English, from the
-text that is here. They cost about Rs 9; without `--yes` they only say so. For Kannada the same with `--lang kn`.
+Fill in `.env` after [.env.example](.env.example). The sound is not in git: the second command makes it, for English, from the text
+that is here. It costs about Rs 9; without `--yes` it only says so. For Kannada the same with `--lang kn`.
 
 ```bash
 set -a; . ./.env; set +a
@@ -69,7 +69,7 @@ The fourth prints two addresses: the club's link, for everybody, and the inviter
 evening only and can be left out. The server listens on this computer only, and a browser gives its microphone only to such an address
 or to one with https: for real phones an https address must stand in front of it.
 
-A question to Svaram costs 20 to 60 paise, most of it for the voice.
+A question to Svaram costs 30 to 70 paise, most of it for the voice.
 
 ### The book
 
