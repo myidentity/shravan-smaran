@@ -14,8 +14,20 @@
 ## The tools
 
 - **[Sarvam AI](https://www.sarvam.ai)**: the voice is `bulbul:v4-flash` (speaker `aparna_en_companion`), the
-  translation is `sarvam-105b`, and `saaras:v4` listens to check the recordings. All are called through Sarvam's own
-  Python kit, [`sarvamai`](https://pypi.org/project/sarvamai/).
-- **[HTTPX](https://www.python-httpx.org)**: the web client that kit is built on.
+  translation is `sarvam-105b`, `saaras:v4` listens to a question and checks the recordings,
+  `sarvam-105b-conversations` writes Svaram's answers, and `sarvam-prism` judges them. They are called through Sarvam's
+  own Python kit, [`sarvamai`](https://pypi.org/project/sarvamai/), and, live, through LiveKit's
+  [Sarvam plugin](https://pypi.org/project/livekit-plugins-sarvam/).
+- **[LiveKit](https://livekit.io)** (Apache 2.0): the calls. Its Python packages `livekit`, `livekit-api` and
+  `livekit-agents`, and in the browser [`livekit-client`](https://www.npmjs.com/package/livekit-client) 2.26.3, fetched
+  from jsDelivr with its integrity hash.
+- **[aiohttp](https://docs.aiohttp.org)**: the server. **[HTTPX](https://www.python-httpx.org)**: the web client that
+  Sarvam's kit is built on.
 - **[FFmpeg](https://ffmpeg.org)**: joins the recorded lines into one file.
-- **[pytest](https://pytest.org)**: runs the tests.
+- **[pytest](https://pytest.org)**, with [pytest-asyncio](https://pypi.org/project/pytest-asyncio/), runs the tests, and
+  **[Playwright](https://playwright.dev/python/)** drives the pretend phones in them.
+
+## The letters
+
+From [Google Fonts](https://fonts.google.com), each under the SIL Open Font License: **Anek Latin** and **Anek Kannada**
+by Ek Type for the buttons, **Tiro Kannada** and **Tiro Devanagari Marathi** by Tiro Typeworks for the book's lines.

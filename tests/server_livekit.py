@@ -13,6 +13,7 @@ KEY, SECRET = "a-key", "a-secret-that-is-long-enough-for-this-kind-of-signature"
 REQUESTS = {
     "ListParticipants": api.ListParticipantsRequest,
     "DeleteRoom": api.DeleteRoomRequest,
+    "ListRooms": api.ListRoomsRequest,
     "CreateDispatch": api.CreateAgentDispatchRequest,
 }
 
@@ -40,6 +41,9 @@ class MadeLiveKit:
         if asked.room not in self.rooms:
             return _not_found()
         return _protobuf(api.ListParticipantsResponse(participants=self.rooms[asked.room]))
+
+    def ListRooms(self, asked):
+        return _protobuf(api.ListRoomsResponse(rooms=[api.Room(name=name) for name in self.rooms]))
 
     def DeleteRoom(self, asked):
         if self.rooms.pop(asked.room, None) is None:
