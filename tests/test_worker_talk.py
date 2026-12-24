@@ -74,6 +74,22 @@ def test_done_ends_the_question_as_soon_as_the_ear_has_written_it(run):
     assert scene.of("thinking")[0].at == pytest.approx(1.16)
 
 
+def test_after_done_nobody_waits_for_the_ear_to_say_that_she_is_quiet(run):
+    """The ear writes at once when told to, but may say much later, or never, that the speech has ended."""
+    async def walk(scene):
+        scene.ear.when_flushed = lambda: asyncio.get_running_loop().call_later(0.16, scene.talk.words, "Where is it?")
+        scene.talk.speech_began()
+        await asyncio.sleep(1)
+        scene.talk.done()
+        await asyncio.sleep(10)
+        scene.talk.words("And the mat?")
+        await asyncio.sleep(2)
+
+    scene = run(walk)
+    assert scene.of("answer")[0].at < 1.5
+    assert scene.of("thinking")[1].at == pytest.approx(11 + 1.5)
+
+
 def test_done_after_the_last_word_is_written_needs_no_waiting(run):
     async def walk(scene):
         await scene.says("Where is it?")

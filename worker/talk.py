@@ -81,6 +81,7 @@ class Talk:
         self._tell("heard", text=" ".join(self._words))
         self._closes.set(QUIET_CLOSES_THE_EAR)
         if self._waits_for_last_words or belated:
+            self._stretch = None
             self._end_question()
         elif self._she_is_quiet.is_set():
             self._ends.set(QUIET_ENDS_THE_QUESTION)
@@ -152,7 +153,9 @@ class Talk:
 
     def _end_question(self):
         self._ends.stop()
-        self._waits_for_last_words = False
+        if self._waits_for_last_words:
+            self._waits_for_last_words = False
+            self._she_is_quiet.set()  # she said so with "Done"; the ear may take long to notice
         if not self._words:
             self._tell("nothing")
             return
