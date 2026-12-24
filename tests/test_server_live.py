@@ -7,7 +7,7 @@ import pytest
 
 from server.app import STORE
 from tests.made_night import FIRST, LAST
-from tests.server_web import CALM, QUICK, StandInCalls, running
+from tests.server_web import CALM, PATIENCE, QUICK, StandInCalls, running
 
 
 async def test_two_guests_walk_from_the_door_to_the_last_line_and_start_again(tmp_path, made_night):
@@ -177,8 +177,9 @@ async def test_a_message_that_is_too_long_ends_only_its_own_connection(tmp_path,
     async with running(tmp_path, made_night) as server:
         one, two = await server.guest(), await server.guest()
         await one.socket.send_str(json.dumps({"t": "come_in", "n": 90, "name": "a" * 5000}))
-        while not one.socket.closed:
-            await one.socket.receive()
+        async with asyncio.timeout(PATIENCE):
+            while not one.socket.closed:
+                await one.socket.receive()
         assert one.socket.close_code == 1009
         assert (await two.press("leave"))["t"] == "ok"
 
