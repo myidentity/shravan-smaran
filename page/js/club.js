@@ -1,0 +1,337 @@
+// The page's one model: the server's last word, and what only this page knows. It keeps the sound, the microphone and
+// the call in step with where the person is.
+
+import { hear, newQuestion } from "./asking.js";
+import { Call } from "./call.js";
+import { Microphone } from "./mic.js";
+import { Nights } from "./night.js";
+import { Connection } from "./socket.js";
+import { Book } from "./sound.js";
+
+const IN_THE_BOOK = ["reading", "paused", "asking"];
+const TROUBLE_STAYS = 8000;
+
+export class Club {
+  constructor({ address, link, page, inviter, kept, draw }) {
+    Object.assign(this, { kept, inviter, draw });
+    this.state = null;
+    this.came = 0; // when the last state came: its "left" times count from here
+    this.step = "door"; // at the door: door, language or name
+    this.name = "";
+    this.noClub = false;
+    this.replaced = false; // a newer page is hers
+    this.wish = null; // the place she has pressed for, until the server answers
+    this.busy = null; // the press that waits for its answer
+    this.waiting = 0;
+    this.trouble = false;
+    this.asking = null; // see asking.js
+    this.still = false; // she has stopped the book, whatever the server knows of it
+    this.held = false; // the phone does not let the book be heard
+    this.ending = false; // the server is being told that the last line is over
+    this.line = null; // the line marked on this screen
+    this.nights = new Nights(() => this.follow());
+    this.book = new Book({
+      moved: () => this.moved(),
+      ended: () => this.ended(),
+      heldBack: (yes) => this.change({ held: yes }),
+    });
+    this.mic = new Microphone(() => this.micChanged());
+    this.call = new Call({
+      pass: (room) => this.connection.press("pass", { room }),
+      changed: () => this.draw(),
+      told: (message) => this.told(message),
+      lost: () => this.callLost(),
+      unheard: () => this.unheard(),
+    });
+    this.connection = new Connection({
+      address,
+      hello: () => this.hello(link, page),
+      hear: (message) => this.take(message),
+    });
+  }
+
+  hello(link, page) {
+    const said = { link, page };
+    if (this.kept.get("secret")) said.secret = this.kept.get("secret");
+    if (this.inviter) said.inviter = this.inviter;
+    return said;
+  }
+
+  // Reading the model
+
+  get you() {
+    return this.state?.you ?? null;
+  }
+
+  /** Where she is, as her own screen shows it. */
+  get place() {
+    if (!this.you || this.replaced) return "door";
+    return this.wish ?? (this.you.place === "asking" && !this.asking ? "paused" : this.you.place);
+  }
+
+  /** She has been inside before: the door does not ask for her name again. */
+  get isKnown() {
+    return Boolean(this.you?.inviter || this.you?.name || this.kept.get("been"));
+  }
+
+  get night() {
+    return this.nights.get(this.you?.language);
+  }
+
+  /** What is left of a time the server gave with its last word, in milliseconds. */
+  left(ms) {
+    return ms - (Date.now() - this.came);
+  }
+
+  get hour() {
+    const hour = this.state?.club.hour;
+    return hour && this.left(hour.left_ms) > 0 ? hour.text : null;
+  }
+
+  change(some) {
+    Object.assign(this, some);
+    this.draw();
+  }
+
+  // From the server
+
+  take(message) {
+    if (message.t === "who") this.kept.set("secret", message.secret);
+    else if (message.t === "state") this.takeState(message);
+    else if (message.t === "no_club") this.change({ noClub: true });
+    else if (message.t === "replaced") this.giveUp();
+  }
+
+  takeState(state) {
+    const first = !this.connection.greeted;
+    Object.assign(this, { state, came: Date.now(), replaced: false, noClub: false });
+    if (state.you?.name && !this.name) this.name = state.you.name;
+    this.follow();
+    if (first && this.you?.place === "reading" && this.book.playing) {
+      setTimeout(() => this.connection.tell("at", { line: this.line })); // after this hello is over
+    }
+  }
+
+  /** A newer page of hers has taken over: this one falls silent and does not come back by itself. */
+  giveUp() {
+    this.connection.close();
+    this.call.want(null);
+    this.silence();
+    this.change({ replaced: true, step: "door", wish: null });
+  }
+
+  /** Connects again, on her press. True once the server has said where she is. */
+  async comeBack() {
+    Object.assign(this, { busy: "come_in", trouble: false });
+    this.draw();
+    this.connection.open({ fresh: true });
+    const there = await this.connection.greeting();
+    Object.assign(this, { busy: null });
+    if (!there) this.complain();
+    this.draw();
+    return there;
+  }
+
+  /** In a tap: everything that is to be heard later is made ready. */
+  wakeSound() {
+    this.book.wake();
+    this.call.voices.wake();
+  }
+
+  /** In a tap that leads in. */
+  wake() {
+    this.wakeSound();
+    this.call.prepare();
+  }
+
+  silence() {
+    this.book.stop();
+    this.closeMic();
+    this.asking = null;
+  }
+
+  closeMic() {
+    this.mic.close();
+    this.call.speech.close();
+  }
+
+  // Keeping in step
+
+  /** Brings sound, microphone and call to where the server says she is. While a press waits, that press leads. */
+  follow() {
+    this.book.use(this.night);
+    if (this.waiting === 0 && this.you && !this.replaced) {
+      const { place } = this.you;
+      const purpose = place === "room" ? "talk" : place === "asking" ? "ask" : null;
+      if (this.mic.state !== "off" && this.mic.purpose !== purpose) this.closeMic();
+      if (!["paused", "asking"].includes(place) || (place === "paused" && this.unanswerable())) this.asking = null;
+      this.followBook(place);
+      this.call.want(place === "room" ? "club" : IN_THE_BOOK.includes(place) ? "own" : null);
+    }
+    this.speak();
+    this.draw();
+  }
+
+  /** She was still speaking when the microphone went: nothing of it is worth keeping on the screen. */
+  unanswerable = () => this.asking?.phase === "listening" && this.asking.note !== "failed";
+
+  followBook(place) {
+    if (!IN_THE_BOOK.includes(place)) {
+      this.still = false;
+      this.line = this.you.line;
+      return this.book.stop();
+    }
+    if (!this.book.playing) this.line = this.book.finished ? this.line : this.you.line;
+    if (place === "reading") {
+      if (this.still) this.standStill();
+      else if (this.book.finished) this.ended();
+      else if (!this.book.playing || this.book.once !== null) this.read(this.line);
+      return;
+    }
+    this.still = false;
+    if (this.book.once === null) this.book.stop();
+    if (place === "asking" && !this.asking) this.standStill();
+  }
+
+  /** The book is silent here, and the server does not know it yet. */
+  async standStill() {
+    if (this.telling) return;
+    this.telling = true;
+    await this.connection.press("pause", { line: this.line });
+    this.telling = false;
+  }
+
+  /** From the beginning of a line, and on. */
+  read(line) {
+    Object.assign(this, { line, still: false, held: false });
+    this.book.play(line);
+  }
+
+  /** The open microphone goes to the room it was opened for, as soon as that room and its name are known. */
+  speak() {
+    if (this.asking && this.asking.ask === null && this.waiting === 0 && this.you?.ask) {
+      this.asking = { ...this.asking, ask: this.you.ask };
+      if (this.asking.phase === "thinking") this.call.tell({ t: "done", ask: this.you.ask }); // pressed before it had a number
+    }
+    if (this.mic.state === "open") {
+      const talk = this.mic.purpose === "talk";
+      const name = talk ? "talk" : this.asking?.ask ? `ask-${this.asking.ask}` : null;
+      this.call.speech.open(this.mic.track, talk ? "club" : "own", name);
+    }
+    this.call.voices.hush(this.you?.place !== "room" && !this.asking);
+  }
+
+  micChanged() {
+    if (this.mic.state === "off") this.micGone();
+    this.speak();
+    this.draw();
+  }
+
+  /** The microphone closed by itself: it was unplugged, the phone took it, or the call broke. */
+  micGone() {
+    this.call.speech.close();
+    if (this.asking && this.you?.place === "asking") this.connection.press("pause");
+    if (this.asking?.phase === "listening") this.asking = null;
+  }
+
+  callLost() {
+    if (this.mic.state !== "open") return;
+    this.mic.close();
+    this.micChanged();
+  }
+
+  /** Nobody has heard what she said: better to say so than to leave the microphone open for nothing. */
+  unheard() {
+    this.callLost();
+    this.complain();
+    this.draw();
+  }
+
+  // The book moves on
+
+  moved() {
+    const { book, night } = this;
+    if (book.playing && book.once === null) {
+      const line = Math.max(night.lineAt(book.second), this.line);
+      if (line !== this.line) {
+        this.line = line;
+        this.connection.tell("at", { line });
+      }
+    }
+    const mark = `${this.line} ${this.piece?.()} ${book.playing}`;
+    if (mark !== this.mark) this.change({ mark });
+  }
+
+  /** After the last line the server brings her back to the room; it is told until it has. */
+  async ended() {
+    if (this.ending) return;
+    this.ending = true;
+    this.line = this.night.last;
+    this.connection.tell("at", { line: this.line });
+    await this.send("ended", {}, { quietly: true });
+    setTimeout(() => {
+      this.ending = false;
+      if (this.book.finished) this.follow();
+    }, 2000);
+  }
+
+  // From Svaram
+
+  told(message) {
+    const before = this.asking;
+    if (!before || message.ask !== before.ask) return;
+    if (message.t === "quiet") return void this.stopAsking();
+    this.asking = hear(before, message, Date.now());
+    if (message.t === "failed" && this.asking.phase === "listening") this.shutMic();
+    if (message.t === "failed" && this.asking.phase === "answer") this.complain();
+    this.draw();
+  }
+
+  // A press that the server has to hear of
+
+  /** Sends it, and says so on the screen when it did not work. `wish` is the place it leads to, `then` what changes on
+   * this page when it worked. */
+  async send(t, more = {}, { wish = null, then = {}, quietly = false } = {}) {
+    this.waiting++;
+    this.wish = wish;
+    if (!quietly) Object.assign(this, { busy: t, trouble: false });
+    this.speak();
+    this.draw();
+    const answer = await this.connection.press(t, more);
+    this.waiting--;
+    if (answer) this.change(then);
+    if (this.waiting === 0) Object.assign(this, { wish: null, busy: null });
+    if (!answer && !quietly && !this.replaced) this.complain();
+    this.follow();
+    return answer;
+  }
+
+  complain() {
+    this.trouble = true;
+    clearTimeout(this.calm);
+    this.calm = setTimeout(() => this.change({ trouble: false }), TROUBLE_STAYS);
+  }
+
+  /** In the tap itself: first the book falls silent, then the microphone is asked for. */
+  startAsking() {
+    this.book.stop();
+    this.still = true;
+    this.mic.open("ask");
+    this.call.speech.close();
+    this.asking = newQuestion();
+  }
+
+  /** The microphone off, the question on the screen gone: the paused book. */
+  stopAsking() {
+    this.asking = null;
+    this.closeMic();
+    return this.send("pause", {}, { wish: "paused" });
+  }
+
+  /** The microphone off, and what stands on the screen stays. */
+  shutMic() {
+    this.closeMic();
+    if (this.you.place === "asking") return this.send("pause", {}, { quietly: true });
+    this.draw();
+  }
+}

@@ -1,0 +1,282 @@
+"""A stand-in for the server: one club, one page at a time, everything as `server/MESSAGES.md` says, steered by a test.
+
+It runs in a thread of its own, so that a test that drives a browser can change what the server says at any moment.
+"""
+
+import asyncio
+import base64
+import hashlib
+import io
+import json
+import threading
+import wave
+from pathlib import Path
+
+from aiohttp import web
+
+from tests.page_call import STAND_IN
+
+PAGE = Path(__file__).parent.parent / "page"
+LINK = "k7Qm2x"
+FIRST = 252
+IN_THE_BOOK = ("reading", "paused", "asking")
+
+
+def a_night(lines=30, seconds_a_line=1.0, texts=None, seconds=None):
+    """The part of a night in two languages: every line takes the same time."""
+    texts = texts or {}
+    last = FIRST + lines - 1
+    plain = {"en": "Shyam looked for the key.", "kn": "ಶ್ಯಾಮ ಕೀಲಿಯನ್ನು ಹುಡುಕಿದ."}
+    return {
+        code: {
+            "language": code,
+            "first": FIRST,
+            "last": last,
+            "seconds": seconds or lines * seconds_a_line,
+            "sound": f"/sound/{code}.m4a",
+            "lines": {str(n): texts.get(code, {}).get(n, plain[code]) for n in range(FIRST, last + 1)},
+            "starts": {str(FIRST + k): round(k * seconds_a_line, 2) for k in range(lines)},
+        }
+        for code in ("en", "kn")
+    }
+
+
+def a_sound(seconds):
+    """Silence of so many seconds, in a form every browser plays."""
+    held = io.BytesIO()
+    with wave.open(held, "wb") as sound:
+        sound.setnchannels(1)
+        sound.setsampwidth(1)
+        sound.setframerate(8000)
+        sound.writeframes(b"\x80" * int(8000 * seconds))
+    return held.getvalue()
+
+
+def somebody(id, name, colour, place="room", line=FIRST, inviter=False):
+    return {"id": id, "name": name, "colour": colour, "inviter": inviter, "place": place, "line": line}
+
+
+class StandInServer:
+    def __init__(self, folder, night=None):
+        self.sound = folder / "sound.wav"
+        self.read(night or a_night())
+        self.inviter = {"id": 1, "name": "Rajesh", "colour": 0}
+        self.name = "Our family book club"
+        self.hour = None
+        self.you = None
+        self.people = []
+        self.count = None
+        self.count_ms = 5000
+        self.heard = []  # every message of the page, in order
+        self.silent, self.refused = set(), set()
+        self.open = True
+        self.library = threading.Event()  # set: the call's library may come
+        self.library.set()
+        self.asks = 40
+        self.sockets = set()
+        self.running = threading.Event()
+        self.loop = asyncio.new_event_loop()
+        threading.Thread(target=self._run, daemon=True).start()
+        self.running.wait(5)
+
+    # Steering
+
+    def read(self, night):
+        """The night that is read, and a sound as long as its lines."""
+        self.night = night
+        self.sound.write_bytes(a_sound(max(part["starts"][str(part["last"])] + 1 for part in night.values())))
+
+    def tell_state(self, **changes):
+        """Changes something and says so to the page."""
+        for name, value in changes.items():
+            setattr(self, name, value)
+        self._do(self._push())
+
+    def move(self, place, **more):
+        self.you = {**self.you, "ask": None, **more, "place": place}
+        self.tell_state()
+
+    def be(self, language, place="door", name="", inviter=False, line=FIRST):
+        """This browser is somebody already."""
+        self.you = {
+            "id": 1 if inviter else 2, "name": name, "language": language, "colour": 0 if inviter else 1,
+            "inviter": inviter, "place": place, "line": line, "ask": None,
+        }  # fmt: skip
+        return self
+
+    def say(self, message):
+        self._do(self._send(message))
+
+    def drop(self, stay_away=False):
+        """The line is lost."""
+        self.open = not stay_away
+        self._do(self._drop())
+
+    def said(self, kind):
+        return [message for message in self.heard if message["t"] == kind]
+
+    def stop(self):
+        self.library.set()
+        self._do(self.runner.cleanup())
+        self.loop.call_soon_threadsafe(self.loop.stop)
+
+    def _do(self, work):
+        return asyncio.run_coroutine_threadsafe(work, self.loop).result(10)
+
+    # Serving
+
+    def _run(self):
+        asyncio.set_event_loop(self.loop)
+        self.loop.run_until_complete(self._start())
+        self.running.set()
+        self.loop.run_forever()
+
+    async def _start(self):
+        app = web.Application()
+        app.router.add_get("/ws", self._socket)
+        app.router.add_get("/c/{link}", self._page)
+        app.router.add_get("/night/{language}.json", self._night)
+        app.router.add_get("/sound/{language}.m4a", self._sound)
+        app.router.add_get("/page/js/livekit.js", self._where_the_library_is)
+        app.router.add_get("/stand-in/livekit.js", self._library)
+        app.router.add_static("/page", PAGE)
+        self.runner = web.AppRunner(app, shutdown_timeout=0.1)
+        await self.runner.setup()
+        site = web.TCPSite(self.runner, "127.0.0.1", 0)
+        await site.start()
+        self.address = f"http://127.0.0.1:{site._server.sockets[0].getsockname()[1]}"
+
+    async def _page(self, _):
+        return web.FileResponse(PAGE / "index.html")
+
+    async def _sound(self, _):
+        return web.FileResponse(self.sound)
+
+    async def _night(self, request):
+        return web.json_response(self.night[request.match_info["language"]])
+
+    async def _where_the_library_is(self, _):
+        """The page's own module, with the stand-in's address and hash in place of the real ones."""
+        lines = (PAGE / "js" / "livekit.js").read_text(encoding="utf-8").splitlines()
+        digest = base64.b64encode(hashlib.sha384(STAND_IN.encode()).digest()).decode()
+        new = {"const ADDRESS": "/stand-in/livekit.js", "const HASH": f"sha384-{digest}"}
+        for k, line in enumerate(lines):
+            for start, value in new.items():
+                if line.startswith(start):
+                    lines[k] = f"{start} = {json.dumps(value)};"
+        return web.Response(text="\n".join(lines), content_type="text/javascript")
+
+    async def _library(self, _):
+        await asyncio.to_thread(self.library.wait)
+        return web.Response(text=STAND_IN, content_type="text/javascript")
+
+    # Talking
+
+    async def _socket(self, request):
+        if not self.open:
+            return web.Response(status=503)
+        socket = web.WebSocketResponse()
+        await socket.prepare(request)
+        self.sockets.add(socket)
+        async for message in socket:
+            await self._take(json.loads(message.data))
+        self.sockets.discard(socket)
+        return socket
+
+    async def _drop(self):
+        for socket in list(self.sockets):
+            await socket.close()
+
+    async def _send(self, message):
+        for socket in list(self.sockets):
+            await socket.send_json(message)
+
+    async def _push(self):
+        await self._send(self.state())
+
+    def state(self):
+        place = self.you["place"] if self.you else "door"
+        here = [person for person in self.people if person["place"] == "room"]
+        return {
+            "t": "state",
+            "languages": {"ready": ["en", "kn"], "not_yet": ["mr", "hi", "ta", "te", "bn", "gu"]},
+            "club": {"name": self.name, "hour": self.hour, "inviter": self.inviter},
+            "you": self.you,
+            "inside": bool(here),
+            "people": [] if place == "door" else self.people,
+            "count": self.count if place == "room" else None,
+        }
+
+    async def _take(self, message):
+        self.heard.append(message)
+        kind, n = message["t"], message.get("n")
+        if kind in self.silent:
+            return
+        works = kind not in self.refused and getattr(self, f"_on_{kind}")(message)
+        if works is not False and kind != "pass":
+            await self._push()
+        if kind == "pass" and works is not False:
+            await self._send({"t": "pass", "n": n, "room": message["room"], "name": message["room"], "url": "ws://x", "token": "t"})
+        elif n is not None:
+            await self._send({"t": "sorry" if works is False else "ok", "n": n})
+
+    def _change(self, message, places, **changes):
+        if not self.you or self.you["place"] not in places:
+            return False
+        line = message.get("line")
+        self.you = {**self.you, "ask": None, **changes}
+        if isinstance(line, int) and self.you["line"] <= line <= self.night["en"]["last"]:
+            self.you["line"] = line
+
+    def _on_hello(self, message):
+        if self.you and message["fresh"] and self.you["place"] in ("reading", "asking"):
+            self.you = {**self.you, "place": "paused", "ask": None}
+
+    def _on_language(self, message):
+        inviter = any(hello.get("inviter") for hello in self.said("hello"))
+        if self.you:
+            self.you = {**self.you, "language": message["code"]}
+        else:
+            self.be(message["code"], inviter=inviter, name=self.inviter["name"] if inviter else "")
+            asyncio.ensure_future(self._send({"t": "who", "secret": "s3cret"}))
+
+    def _on_come_in(self, message):
+        return self._change({}, ["door"], place="room", name=message.get("name", self.you["name"]))
+
+    def _on_start(self, _):
+        self.count = {"by": self.you["id"], "left_ms": self.count_ms}
+        self.loop.call_later(self.count_ms / 1000, self._begin)
+
+    def _begin(self):
+        if self.count:
+            self.count = None
+            self._change({}, ["room"], place="reading")
+            asyncio.ensure_future(self._push())
+
+    def _on_wait(self, _):
+        self.count = None
+
+    def _on_at(self, message):
+        return self._change(message, ["reading"])
+
+    def _on_pause(self, message):
+        return self._change(message, ["reading", "asking"], place="paused")
+
+    def _on_go_on(self, message):
+        return self._change({}, ["paused", "asking"], place="reading")
+
+    def _on_ask(self, message):
+        self.asks += 1
+        return self._change(message, IN_THE_BOOK, place="asking", ask=self.asks)
+
+    def _on_ended(self, _):
+        if self.you["line"] != self.night["en"]["last"]:
+            return False
+        return self._change({}, ["reading"], place="room", line=FIRST)
+
+    def _on_leave(self, _):
+        return self._change({}, ["room", *IN_THE_BOOK], place="door")
+
+    def _on_pass(self, message):
+        place = self.you["place"] if self.you else "door"
+        return {"club": place == "room", "own": place in IN_THE_BOOK}[message["room"]]
