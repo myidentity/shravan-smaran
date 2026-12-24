@@ -1,6 +1,7 @@
 """The addresses that a browser fetches: the page, the night, the sound."""
 
 import pytest
+from yarl import URL
 
 from tests.made_night import FIRST, LAST, LINES
 from tests.server_web import INDEX, running
@@ -23,11 +24,14 @@ async def test_a_clubs_link_gives_the_page(server):
     assert answer.headers["Content-Type"].startswith("text/html")
 
 
-@pytest.mark.parametrize("path", ["/", "/c/nothing", "/c/", "/c/%FF", "/c/%E0%B2%95", "/page/none.js", "/page/../club.db", "/page/%2e%2e/club.db",
-                                  "/night/hi.json", "/night/xx.json", "/sound/te.m4a", "/sound/..%2Fen.m4a"])
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/", "/c/", "/c/nothing", "/c/%FF", "/c/%E0%B2%95", "/page/none.js", "/page/../club.db", "/page/%2e%2e/club.db",
+        "/night/hi.json", "/night/xx.json", "/sound/te.m4a", "/sound/..%2Fen.m4a",
+    ],
+)
 async def test_what_is_not_there_is_not_found(server, path):
-    from yarl import URL
-
     async with server.http.get(URL(server.address + path, encoded=True)) as answer:
         assert answer.status == 404
         assert answer.headers["Referrer-Policy"] == "no-referrer"

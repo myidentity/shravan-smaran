@@ -52,7 +52,14 @@ def test_without_an_hour_there_is_none(tmp_path, made_night, capsys):
 
 
 @pytest.mark.parametrize(
-    "wrong", [{"more": ("--hour", "17:00")}, {"more": ("--hour", "18:30")}, {"inviter": " "}, {"name": "\u200d"}, {"more": ("--address", "a.test")}]
+    "wrong",
+    [
+        {"more": ("--hour", "17:00")},
+        {"more": ("--hour", "18:30")},
+        {"more": ("--address", "a.test")},
+        {"inviter": " "},
+        {"name": "\u200d"},
+    ],
 )
 def test_a_club_that_cannot_be_is_refused_in_one_sentence(tmp_path, made_night, capsys, wrong):
     assert club(tmp_path, made_night, *wrong.pop("more", ()), **wrong) == 1
@@ -126,7 +133,8 @@ async def test_killed_in_mid_reading_then_stopped_with_open_pages_and_no_private
     await server.http.close()
     log = (tmp_path / "log").read_text()
     assert f"person {one.id}: reading" in log and "send_worker" in log
-    private = [link, key, inviter.secret, one.secret, club_pass["token"], own_pass["token"], SECRET, "Ravindra", "Sunanda", "The well"]
+    tokens = [club_pass["token"], own_pass["token"]]
+    private = [link, key, inviter.secret, one.secret, *tokens, SECRET, "Ravindra", "Sunanda", "The well"]
     assert [word for word in private if word in log] == []
     assert "Traceback" not in log
 

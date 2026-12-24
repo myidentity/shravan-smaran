@@ -223,7 +223,8 @@ class Live:
         taken = self.moves.end_count(club)
         for person in taken:
             self._ask_livekit(self.calls.send_worker, club, person)
-        log.info("club %s: the count has ended with %s people", club, len(taken))
+        if taken:
+            log.info("club %s: the count has ended with %s people", club, len(taken))
         self._tell_club(club)
 
     # People without a page

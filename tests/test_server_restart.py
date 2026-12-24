@@ -1,7 +1,9 @@
 """A server that was stopped, and another one on the same file."""
 
+import asyncio
 import time
 
+from server.app import LIVE
 from server.live import Times
 from server.store import Store
 from tests.server_web import QUICK, running
@@ -59,9 +61,9 @@ async def test_a_count_ends_when_it_would_have_ended(tmp_path, made_night):
 async def test_a_count_whose_time_has_passed_ends_at_once(tmp_path, made_night):
     club, one = await stopped_in_a_count(tmp_path, made_night, ends=time.time() - 100)
     async with running(tmp_path, made_night, club=club) as again:
+        await again.called("send", one.id)  # before anybody has connected
         _, one = await back(again, one)
-        await one.until_place("reading")
-        await again.called("send", one.id)
+        assert one.state["you"]["place"] == "reading"
 
 
 async def test_a_page_that_was_replaced_is_refused_also_after_a_restart(tmp_path, made_night):
@@ -85,3 +87,13 @@ async def test_whoever_does_not_come_back_leaves_the_room(tmp_path, made_night):
         await one.until(lambda state: state["people"] == [])
         assert again.stored("SELECT place FROM people WHERE id = ?", two.id) == [("door",)]
         assert one.state["you"]["place"] == "room"
+
+
+async def test_a_server_that_stops_takes_nobody_out_of_the_room(tmp_path, made_night):
+    async with running(tmp_path, made_night, times=QUICK) as server:
+        one = await server.guest()
+        await one.socket.close()
+        await asyncio.sleep(0.05)
+        server.app[LIVE].stop()
+        await asyncio.sleep(0.3)
+        assert server.stored("SELECT place FROM people WHERE id = ?", one.id) == [("room",)]
