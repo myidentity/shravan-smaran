@@ -107,6 +107,8 @@ def _translate(args, env, make_client, sleep):
     client = make_client(env)
     answer = ask(lambda: client.chat.completions(**request, request_options=NO_RETRIES_BY_THE_KIT), sleep)
     _tell_cost(answer.usage)
+    if not answer.choices:
+        raise Plain("Sarvam's answer was empty, so it is refused.")
     choice = answer.choices[0]
     if choice.finish_reason == "length":
         raise Plain(f"Sarvam's answer was cut off at {MOST_TOKENS_OUT} tokens, so it is refused.")

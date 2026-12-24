@@ -142,3 +142,15 @@ def test_no_network_is_said_in_a_plain_sentence(tmp_path, capsys):
     assert code != 0
     assert "could not be reached" in shown.err
     assert "Traceback" not in shown.out + shown.err
+
+
+def test_a_place_that_cannot_be_written_is_said_before_anything_is_sent(tmp_path, capsys):
+    (tmp_path / "a-file").write_text("x")
+    locked = tmp_path / "locked"
+    locked.mkdir(mode=0o500)
+    for out in [tmp_path, tmp_path / "a-file" / "one.wav", locked / "one.wav", locked / "deep" / "one.wav"]:
+        code = run(["--lang", "en", "--out", str(out), SENTENCE, "--yes"])  # a client here would be an error
+        shown = capsys.readouterr()
+        assert code != 0, out
+        assert "cannot be written" in shown.err
+        assert "Traceback" not in shown.err

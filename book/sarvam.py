@@ -4,15 +4,19 @@ import sys
 import time
 
 import httpx
+from pydantic import ValidationError
 from sarvamai import SarvamAI
 from sarvamai.core.api_error import ApiError
 
 KEY_NAME = "SARVAM_API_KEY"
+OK = 200
 TOO_MANY_REQUESTS = 429
 SECONDS_BEFORE_ASKING_AGAIN = 0.6
 
 # The kit would ask again twice by itself; then "asked once more" below would not be true.
 NO_RETRIES_BY_THE_KIT = {"max_retries": 0}
+
+NOT_UNDERSTOOD = "Sarvam's answer did not have the shape that was expected, so it is not used."
 
 
 class Plain(Exception):
@@ -46,6 +50,12 @@ def _once(call):
         return call()
     except httpx.TransportError as problem:
         raise Plain(f"Sarvam could not be reached ({type(problem).__name__}).") from None
+    except ValidationError:
+        raise Plain(NOT_UNDERSTOOD) from None
+    except ApiError as refusal:
+        if refusal.status_code == OK:  # the kit's way of saying that the body was not JSON
+            raise Plain(NOT_UNDERSTOOD) from None
+        raise
 
 
 def _sentence(refusal, asked_twice=False):

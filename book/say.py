@@ -6,6 +6,7 @@
 
 import argparse
 import base64
+import binascii
 import io
 import os
 import sys
@@ -50,7 +51,20 @@ def speak(client, request, sleep=time.sleep):
     answer = ask(lambda: client.text_to_speech.convert(**request, request_options=NO_RETRIES_BY_THE_KIT), sleep)
     if len(answer.audios) != 1:
         raise Plain(f"Sarvam returned {len(answer.audios)} pieces of sound where one was expected.")
-    return base64.b64decode(answer.audios[0])
+    try:
+        return base64.b64decode(answer.audios[0])
+    except binascii.Error:
+        raise Plain("What Sarvam returned cannot be read as sound, so nothing was written.") from None
+
+
+def check_writable(path):
+    """Refuse a place that cannot be written, before anything is paid for."""
+    nearest = path.parent
+    while not nearest.exists() and nearest != nearest.parent:
+        nearest = nearest.parent
+    target = path if path.exists() else nearest
+    if path.is_dir() or not nearest.is_dir() or not os.access(target, os.W_OK):
+        raise Plain(f"{path} cannot be written: give --out the path of a file, in a folder you can write to.")
 
 
 def _arguments(argv):
@@ -67,6 +81,7 @@ def _say(args, env, make_client, sleep):
     characters = len(request["text"])
     if not 1 <= characters <= MOST_CHARACTERS:
         raise Plain(f"One request takes 1 to {MOST_CHARACTERS:,} characters; this text has {characters:,}.")
+    check_writable(args.out)
     tell(f"To Sarvam's text to speech: {request}")
     tell(
         f"{characters} characters, which cost {rupees(speech_cost(characters))} "
