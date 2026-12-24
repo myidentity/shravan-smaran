@@ -89,7 +89,8 @@ def looks(later=0.05, told=0.9, about="story", sure=0.9):
     """What the check gives back."""
     others = [name for name in ("story", "world", "view", "friends") if name != about]
     probabilities = {about: sure} | {name: (1 - sure) / 3 for name in others}
-    return _decided(later=SimpleNamespace(noul=later), told=SimpleNamespace(noul=told), about=SimpleNamespace(probabilities=probabilities))
+    kinds = SimpleNamespace(probabilities=probabilities)
+    return _decided(later=SimpleNamespace(noul=later), told=SimpleNamespace(noul=told), about=kinds)
 
 
 def proof(tells=0.9, adds=0.1, gives=0.9):

@@ -37,7 +37,9 @@ class Run:
 def what_is_hers(heard, said):
     """`heard` without the words of `said` that came back in order. An empty text means: it was only an echo."""
     tokens = [token for token in heard.split() if words_in(token)]
-    left = _without_echo([_plain(token) for token in tokens], [_plain(token) for token in said.split() if words_in(token)])
+    left = _without_echo(
+        [_plain(token) for token in tokens], [_plain(token) for token in said.split() if words_in(token)]
+    )
     if len(left) == len(tokens):
         return heard.strip()
     return " ".join(tokens[place] for place in left)
@@ -83,8 +85,9 @@ def _best_run(heard, said):
         for s in range(len(said)):
             for words, said_words in _same_here(heard, said, h, s):
                 before = _before(ending, h, s)
-                run = Run(before.start, h + words, before.said_start, s + said_words, before.matched + 1, before.wrong, before.between)
-                place = (run.end, run.said_end)
+                place = h + words, s + said_words
+                matched = before.matched + 1
+                run = Run(before.start, place[0], before.said_start, place[1], matched, before.wrong, before.between)
                 if place not in ending or run.weight > ending[place].weight:
                     ending[place] = run
                 if best is None or run.weight > best.weight:

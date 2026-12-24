@@ -75,7 +75,8 @@ async def test_the_voice_says_the_text_in_svarams_voice_and_puts_no_word_into_th
     assert sum(frame.duration for frame in frames) == pytest.approx(1.0, abs=0.1)
     assert {frame.sample_rate for frame in frames} == {24_000}
     assert " ".join(made_up.texts) == f"The {SECRET} is a well. It is very deep."
-    assert (made_up.config["speaker"], made_up.config["model"], made_up.config["target_language_code"]) == ("aparna_en_companion", "bulbul:v4-flash", "kn-IN")
+    asked = [made_up.config[name] for name in ("speaker", "model", "target_language_code")]
+    assert asked == ["aparna_en_companion", "bulbul:v4-flash", "kn-IN"]
     assert SECRET not in log.getvalue()
 
 

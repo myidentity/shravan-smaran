@@ -15,7 +15,8 @@ KANNADA = (
 
 # The last words of each answer as a restless microphone hands them back, one short stretch after another.
 ENGLISH_PIECES = [
-    "and that night", "his mother", "saw that", "somebody had moved it", "but", "but she said", "said nothing", "nothing", "to him."
+    "and that night", "his mother", "saw that", "somebody had moved it", "but", "but she said", "said nothing",
+    "nothing", "to him.",
 ]
 KANNADA_PIECES = [
     "ಆ ರಾತ್ರಿ ಯಾರೋ", "ಅದನ್ನು ಸರಿಸಿದ್ದಾರೆ", "ಎಂದು ತಾಯಿ", "ನೋಡಿದಳು", "ಆದರೆ ಅವಳು", "ಮಗನಿಗೆ", "ಏನೂ ಹೇಳಲಿಲ್ಲ", "ಸುಮ್ಮನೆ", "ನಕ್ಕಳು."
@@ -39,14 +40,19 @@ def test_the_last_kannada_words_in_nine_pieces_leave_nothing(piece):
     assert what_is_hers(piece, KANNADA) == ""
 
 
-@pytest.mark.parametrize("right, misheard", [("found", "round"), ("brass", "glass"), ("well", "bell"), ("mat", "map"), ("Shyam", "Sham"), ("him", "them")])
+@pytest.mark.parametrize(
+    "right, misheard",
+    [("found", "round"), ("brass", "glass"), ("well", "bell"), ("mat", "map"), ("Shyam", "Sham"), ("him", "them")],
+)
 def test_the_answer_with_one_word_misheard_leaves_nothing(right, misheard):
     heard = ENGLISH.replace(right, misheard, 1)
     assert heard != ENGLISH
     assert what_is_hers(heard, ENGLISH) == ""
 
 
-@pytest.mark.parametrize("right, misheard", [("ಕೀಲಿ", "ಕಲಿ"), ("ಶ್ಯಾಮನಿಗೆ", "ಶಾಮನಿಗೆ"), ("ರಾತ್ರಿ", "ಖಾತ್ರಿ"), ("ನಕ್ಕಳು", "ಮಕ್ಕಳು")])
+@pytest.mark.parametrize(
+    "right, misheard", [("ಕೀಲಿ", "ಕಲಿ"), ("ಶ್ಯಾಮನಿಗೆ", "ಶಾಮನಿಗೆ"), ("ರಾತ್ರಿ", "ಖಾತ್ರಿ"), ("ನಕ್ಕಳು", "ಮಕ್ಕಳು")]
+)
 def test_the_kannada_answer_with_one_word_misheard_leaves_nothing(right, misheard):
     heard = KANNADA.replace(right, misheard, 1)
     assert heard != KANNADA

@@ -107,7 +107,10 @@ def test_a_check_refused_once_is_asked_once_more(ask_judge):
 
 @pytest.mark.parametrize(
     "checks",
-    [[refused(429), refused(429)], [refused(500)], [refused(422)], [httpx.ReadTimeout("x")], [(4.5, looks())], [ValueError("x")]],
+    [
+        [refused(429), refused(429)], [refused(500)], [refused(422)], [httpx.ReadTimeout("x")], [(4.5, looks())],
+        [ValueError("x")],
+    ],
 )
 def test_without_a_check_the_answer_is_never_said(ask_judge, checks):
     kind, text, took = ask_judge(Sarvam(checks=checks))
@@ -129,7 +132,13 @@ def test_a_kannada_answer_in_its_own_script_is_said(ask_judge):
     assert ask_judge(Sarvam(writings=[written("ಚಾಪೆಯ ಕೆಳಗೆ।")]), person=BINA)[:2] == ("answer", "ಚಾಪೆಯ ಕೆಳಗೆ।")
 
 
-@pytest.mark.parametrize("writings", [[refused(500)], [refused(429), refused(429)], [(25, written(PLAIN_ANSWER))], [written(PLAIN_ANSWER, finish="length")]])
+@pytest.mark.parametrize(
+    "writings",
+    [
+        [refused(500)], [refused(429), refused(429)], [(25, written(PLAIN_ANSWER))],
+        [written(PLAIN_ANSWER, finish="length")],
+    ],
+)
 def test_an_answer_that_did_not_come_whole_is_not_said(ask_judge, writings):
     assert ask_judge(Sarvam(writings=writings))[0] == "no_check"
 

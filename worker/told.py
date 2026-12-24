@@ -1,5 +1,5 @@
-"""What a model is given for ONE person. No function here, and none anywhere else, takes a person and a discussion, or two
-persons: whatever a model is told about somebody's question is built by `told_to` and by nothing else.
+"""What a model is given for ONE person. No function here, and none anywhere else, takes a person and a discussion, or
+two persons: whatever a model is told about somebody's question is built by `told_to` and by nothing else.
 """
 
 import json

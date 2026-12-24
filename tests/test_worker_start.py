@@ -65,7 +65,10 @@ def test_it_answers_to_its_name_only_and_hands_on_the_limit_and_the_file(tmp_pat
     assert os.environ["WORKER_LIMIT"] == "12.5" and os.environ["WORKER_DB"] == str(tmp_path / "club.db")
 
 
-@pytest.mark.parametrize("metadata", ["", "x", "{}", "[]", "2", '{"person": "2"}', '{"person": true}', '{"person": null}', '{"person": 2.5}'])
+@pytest.mark.parametrize(
+    "metadata",
+    ["", "x", "{}", "[]", "2", '{"person": "2"}', '{"person": true}', '{"person": null}', '{"person": 2.5}'],
+)
 def test_a_dispatch_without_a_readable_person_names_nobody(metadata):
     assert person_of(metadata) is None
 
@@ -77,18 +80,28 @@ def test_a_dispatch_names_one_person():
 def job(folder, person, room="entry-7-own-1"):
     """One dispatch as LiveKit hands it to a job, from a project that has recording switched on."""
     dispatch = agent.Job(id="AJ_1", metadata=person, enable_recording=True, room=models.Room(sid="RM_1", name=room))
-    return SimpleNamespace(accept_arguments=None, job=dispatch, url="wss://made-up.livekit.cloud", token="", worker_id="W", fake_job=False)
+    url = "wss://made-up.livekit.cloud"
+    return SimpleNamespace(accept_arguments=None, job=dispatch, url=url, token="", worker_id="W", fake_job=False)
 
 
 @pytest.mark.parametrize(
-    "metadata, room", [("", "entry-7-own-1"), ('{"person": 1}', "entry-7-own-2"), ('{"person": 99}', "entry-7-own-99"), ('{"person": 1}', "entry-8-own-1")]
+    "metadata, room",
+    [
+        ("", "entry-7-own-1"),
+        ('{"person": 1}', "entry-7-own-2"),
+        ('{"person": 99}', "entry-7-own-99"),
+        ('{"person": 1}', "entry-8-own-1"),
+    ],
 )
-async def test_a_dispatch_to_the_wrong_room_or_for_nobody_ends_without_connecting(tmp_path, monkeypatch, caplog, metadata, room):
+async def test_a_dispatch_for_nobody_or_to_the_wrong_room_ends(tmp_path, monkeypatch, caplog, metadata, room):
     club_in(tmp_path)
     monkeypatch.setenv("WORKER_DB", str(tmp_path / "club.db"))
     ended = []
     context = SimpleNamespace(
-        job=job(tmp_path, metadata, room).job, shutdown=lambda reason="": ended.append(reason), init_recording=lambda options: None, connect=never
+        job=job(tmp_path, metadata, room).job,
+        shutdown=lambda reason="": ended.append(reason),
+        init_recording=lambda options: None,
+        connect=never,
     )
     await visit.visit(context)
     assert len(ended) == 1 and len([record for record in caplog.records if record.name.startswith("worker")]) == 1

@@ -128,7 +128,10 @@ def test_the_sound_from_before_comes_first_and_no_piece_twice_or_lost():
     play(walk())
 
 
-@pytest.mark.parametrize("features, before", [((), {}), (BUFFERED, {"TR_1": (3.0, TimeoutError())}), (BUFFERED, {"TR_1": (0.1, ValueError("x"))})])
+@pytest.mark.parametrize(
+    "features, before",
+    [((), {}), (BUFFERED, {"TR_1": (3.0, TimeoutError())}), (BUFFERED, {"TR_1": (0.1, ValueError("x"))})],
+)
 def test_a_track_whose_sound_from_before_does_not_come_is_heard_all_the_same(features, before):
     async def walk():
         scene = Scene(before)
@@ -196,7 +199,8 @@ def test_only_her_own_messages_on_the_right_topic_are_read():
         scene = Scene()
         her, other = SimpleNamespace(identity="p-1"), SimpleNamespace(identity="p-2")
         for participant, topic in ((her, "svaram"), (other, "svaram"), (her, "chat"), (None, "svaram")):
-            scene.room.emit("data_received", SimpleNamespace(data=repr((participant, topic)).encode(), topic=topic, participant=participant))
+            data = repr((participant, topic)).encode()
+            scene.room.emit("data_received", SimpleNamespace(data=data, topic=topic, participant=participant))
         assert scene.desk.said == [repr((her, "svaram")).encode()]
 
     play(walk())
@@ -209,7 +213,8 @@ def test_messages_go_to_her_alone_reliably_and_in_order():
             scene.private.tell({"t": "heard", "ask": 7, "text": f"ಯಾರು {number}"})
         await asyncio.sleep(1)
         assert [message["text"] for message, _ in scene.room.sent] == [f"ಯಾರು {number}" for number in range(5)]
-        assert all(how == {"reliable": True, "topic": "svaram", "destination_identities": ["p-1"]} for _, how in scene.room.sent)
+        to_her = {"reliable": True, "topic": "svaram", "destination_identities": ["p-1"]}
+        assert all(how == to_her for _, how in scene.room.sent)
         await scene.private.close()
 
     play(walk())
@@ -236,9 +241,10 @@ def test_a_message_that_cannot_be_sent_does_not_stop_the_next(caplog):
     assert "zibbledorf" not in caplog.text and "ConnectionError" in caplog.text
 
 
-@pytest.mark.parametrize("kind, there", [(rtc.ParticipantKind.PARTICIPANT_KIND_AGENT, True), (rtc.ParticipantKind.PARTICIPANT_KIND_STANDARD, False)])
-def test_a_worker_that_is_there_already_is_seen(kind, there):
+@pytest.mark.parametrize("name, there", [("AGENT", True), ("STANDARD", False)])
+def test_a_worker_that_is_there_already_is_seen(name, there):
     async def walk():
+        kind = getattr(rtc.ParticipantKind, f"PARTICIPANT_KIND_{name}")
         scene = Scene()
         scene.room.remote_participants = {"x": SimpleNamespace(identity="x", kind=kind, track_publications={})}
         assert scene.private.has_another_worker() is there

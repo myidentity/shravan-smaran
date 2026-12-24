@@ -106,7 +106,8 @@ class _Visit:
         return Talk(ask, open_ear, self._judge, self._voice, self._notebook, self._room.tell)
 
     async def _end(self):
-        for part in (self._desk, self._room, self._judge, self._voice, self._synthesis, self._before, self._loudspeaker, self._http):
+        parts = (self._desk, self._room, self._judge, self._voice, self._synthesis, self._before, self._loudspeaker)
+        for part in (*parts, self._http):
             try:
                 await asyncio.wait_for(part.close(), 2)
             except Exception as problem:  # the others must be let go all the same

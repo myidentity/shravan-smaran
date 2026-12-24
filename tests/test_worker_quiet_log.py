@@ -5,7 +5,7 @@ import logging
 
 import pytest
 
-from worker.quiet_log import keep_words_out
+from worker.quiet_log import KITS, keep_words_out
 
 SECRET = "zibbledorf"
 
@@ -15,10 +15,11 @@ def lines():
     """A handler at the root, as a job's process has one; gives back what was written to it."""
     root, written = logging.getLogger(), io.StringIO()
     handler, level = logging.StreamHandler(written), root.level
-    handler.setFormatter(logging.Formatter("%(levelname)s %(name)s %(message)s %(extra_words)s", defaults={"extra_words": "-"}))
+    layout = "%(levelname)s %(name)s %(message)s %(extra_words)s"
+    handler.setFormatter(logging.Formatter(layout, defaults={"extra_words": "-"}))
     root.addHandler(handler)
     root.setLevel(logging.DEBUG)
-    levels = {name: logging.getLogger(name).level for name in ("livekit", "livekit.agents", "livekit.plugins.sarvam", "httpx", "asyncio")}
+    levels = {name: logging.getLogger(name).level for name in KITS}
     keep_words_out([handler])
     yield written
     root.removeHandler(handler)
@@ -27,7 +28,7 @@ def lines():
         logging.getLogger(name).setLevel(before)
 
 
-@pytest.mark.parametrize("name", ["livekit.agents", "livekit.plugins.sarvam", "livekit.plugins.sarvam.SpeechStream", "asyncio", "httpx", "sarvamai"])
+@pytest.mark.parametrize("name", [*KITS, "livekit.plugins.sarvam.SpeechStream", "somebody.else"])
 def test_a_kits_words_are_not_written(lines, name):
     log = logging.getLogger(name)
     log.debug("heard %s", SECRET)

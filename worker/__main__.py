@@ -37,7 +37,7 @@ def _rupees(text):
     except (TypeError, ValueError):
         limit = 0.0
     if not 0 < limit < math.inf:
-        raise Plain("Say with --limit how many rupees may be spent in all, for example --limit 20: nothing was started.")
+        raise Plain("Say with --limit how many rupees may be spent in all, for example --limit 20.")
     return limit
 
 

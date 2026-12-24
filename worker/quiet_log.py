@@ -1,5 +1,6 @@
-"""Nobody's words in a log. The worker's own lines hold ids and kinds. LiveKit, its plugins and Sarvam's kit may put what
-was heard or answered into a line, an extra field or an error's text; of theirs only the place and the kind go through.
+"""Nobody's words in a log. The worker's own lines hold ids and kinds. LiveKit, its plugins and Sarvam's kit may put
+what was heard or answered into a line, an extra field or an error's text; of theirs only the place and the kind of
+error go through.
 """
 
 import logging

@@ -3,7 +3,9 @@
 import asyncio
 from types import SimpleNamespace
 
-from tests.worker_stand_ins import ANNA, Loudspeaker, Sarvam, Synthesis, club_in, notebook_of, now, press, purse_in
+import pytest
+
+from tests.worker_stand_ins import ANNA, Loudspeaker, Sarvam, Synthesis, club_in, notebook_of, now, play, press, purse_in
 from worker.judge import Judge
 from worker.talk import Talk
 from worker.voice import Voice
@@ -58,3 +60,19 @@ class Scene:
     @property
     def kinds(self):
         return [message.t for message in self.told]
+
+
+@pytest.fixture
+def run(tmp_path, made_night):
+    def run(walk, **with_it):
+        scene = Scene(tmp_path, made_night, **with_it)
+
+        async def whole():
+            scene.start()
+            await walk(scene)
+            await asyncio.sleep(0.5)
+
+        play(whole())
+        return scene
+
+    return run
