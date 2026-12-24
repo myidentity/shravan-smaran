@@ -60,9 +60,23 @@ class Maker:
         if path.exists():
             kept = _with_numbers(json.loads(path.read_text(encoding="utf-8")))
             if kept["made_from"] == made_from:
-                return kept
+                return self._judged_again(language, numbers, kept)
         batch = self._make(language, numbers) | {"made_from": made_from}
         write_json(path, batch)
+        return batch
+
+    def _judged_again(self, language, numbers, batch):
+        """A kept batch; lines that do not pass the checks as they are now are made again, alone."""
+        fault_of = self._fault_of(language)
+        refused = [number for number, line in batch["lines"].items() if fault_of(number, line)]
+        if not refused:
+            return batch
+        first = self._first_text(language, refused)
+        changes, doubted = self._second_read(language, refused, first)
+        changed = {number: pair for number, pair in batch["changed"].items() if number not in refused}
+        changed |= {number: [first[number], line] for number, line in changes.items()}
+        batch = {**batch, "lines": batch["lines"] | first | changes, "changed": changed, "doubted": doubted}
+        write_json(self._file(language, numbers), batch)
         return batch
 
     def read_again(self, language, numbers, doubted):
@@ -193,9 +207,11 @@ def chat(client, ledger, command, task, request, thinking, sleep=time.sleep):
             sleep,
             waits=PATIENT,
         )
-        usage = answer.usage
-        tokens = f"{usage.prompt_tokens} tokens in, {usage.completion_tokens} out"
-        ledger.add(command, MODEL, tokens, sarvam_105b_cost(usage.prompt_tokens, usage.completion_tokens))
+        if answer.usage is None:
+            ledger.add(command, MODEL, "tokens not reported, entered at the most it can have cost", most)
+        else:
+            tokens_in, tokens_out = answer.usage.prompt_tokens, answer.usage.completion_tokens
+            ledger.add(command, MODEL, f"{tokens_in} tokens in, {tokens_out} out", sarvam_105b_cost(tokens_in, tokens_out))
     if not answer.choices or answer.choices[0].finish_reason == "length":
         return None
     return answer.choices[0].message.content or ""

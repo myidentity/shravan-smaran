@@ -56,3 +56,7 @@ def test_nothing_of_the_book_is_lost_in_the_cut():
 
 def test_rows_are_read_back_by_number():
     assert read_rows("1\tअ\n2\tब\n") == {1: "अ", 2: "ब"}
+
+
+def test_a_stop_inside_a_number_or_a_word_does_not_end_the_sentence():
+    assert cut("'''ट'''\n\nतो ३.५ मैल गेला. परत आला.") == ["ट", "तो ३.५ मैल गेला.", "परत आला."]

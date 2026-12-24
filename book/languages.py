@@ -1,5 +1,6 @@
 """The eight languages of the app, and the check that a text keeps to one language's script."""
 
+import unicodedata
 from dataclasses import dataclass
 
 # The Unicode blocks of the Indian scripts, Devanagari to Malayalam, lie side by side.
@@ -45,17 +46,24 @@ LANGUAGES = {
 
 
 def foreign_letter(text, language):
-    """The first character of `text` that belongs to another Indian script than the language's own, or None.
+    """The first letter of `text` that belongs to another script than the language's own, or None.
 
     Latin letters, digits, punctuation and the danda pass in every language.
-    For English every letter of an Indian script is foreign.
+    For English every letter that is not Latin is foreign.
     """
     for character in text:
-        if character in DANDAS or ord(character) not in INDIAN_SCRIPTS:
+        if character in DANDAS or character.isascii() or not _is_letter(character):
             continue
-        if ord(character) not in language.script or character in ASSAMESE:
+        if character in ASSAMESE:
+            return character
+        if ord(character) not in language.script and not unicodedata.name(character, "").startswith("LATIN"):
             return character
     return None
+
+
+def _is_letter(character):
+    """Letters, and the vowel signs and other marks that are written on them."""
+    return unicodedata.category(character) in ("Lu", "Ll", "Lt", "Lo", "Mn", "Mc") or ord(character) in INDIAN_SCRIPTS
 
 
 def has_own_letter(text, language):

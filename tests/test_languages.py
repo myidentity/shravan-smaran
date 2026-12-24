@@ -39,3 +39,12 @@ def test_bengali_refuses_the_two_letters_that_only_assamese_has():
     assert foreign_letter("ৱটসাবিত্রী", LANGUAGES["bn"]) == "ৱ"
     assert foreign_letter("মাহাৰ", LANGUAGES["bn"]) == "ৰ"
     assert foreign_letter("বটসাবিত্রী", LANGUAGES["bn"]) is None
+
+
+def test_a_letter_of_any_other_script_is_found():
+    """An answer once held Arabic letters in the middle of a Bengali word."""
+    assert foreign_letter("নাসواری টানা", LANGUAGES["bn"]) == "و"
+    assert foreign_letter("Listen, привет", LANGUAGES["en"]) == "п"
+    assert foreign_letter("ಕೇಳಿ 你好", LANGUAGES["kn"]) == "你"
+    assert foreign_letter("‘naïve’ — “café” … ½", LANGUAGES["en"]) is None
+    assert foreign_letter("ಮಾಂಗ್\u200cಗೆ", LANGUAGES["kn"]) is None

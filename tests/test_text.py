@@ -223,3 +223,24 @@ def test_a_second_read_that_was_cut_off_goes_on_in_halves(tmp_path):
     first_half, second_half = said(client.calls[2]), said(client.calls[3])
     assert "2\tThis is line 2." in first_half and "3\tThis is line 3." not in first_half
     assert "3\tThis is line 3." in second_half and "2\tThis is line 2." not in second_half
+
+
+def test_an_answer_without_token_counts_is_entered_at_the_most_it_can_have_cost(tmp_path):
+    uncounted = written("OK")
+    uncounted.usage = None
+    maker, client = book(tmp_path, [written(rows({n: ENGLISH[n] for n in FOUR})), uncounted])
+    maker.batch("en", FOUR)
+    assert maker.ledger.spent() > 0.4  # 16,384 tokens out
+
+
+def test_a_kept_line_that_no_longer_passes_the_checks_is_made_again_alone(tmp_path):
+    right = {n: ENGLISH[n] for n in FOUR}
+    maker, client = book(tmp_path, [written(rows(right)), written("OK")])
+    maker.batch("en", FOUR)
+    path = tmp_path / "work" / "en" / "001-004.json"
+    path.write_text(path.read_text(encoding="utf-8").replace("This is line 3.", "This is লাইন 3."), encoding="utf-8")
+    again, client = book(tmp_path, [written("3\tThis is line 3."), written("OK")])
+    assert again.batch("en", FOUR)["lines"] == right
+    assert len(client.calls) == 2 and "2\tओळ 2" not in said(client.calls[0])
+    kept, client = book(tmp_path, [])
+    assert kept.batch("en", FOUR)["lines"] == right
