@@ -1,0 +1,23 @@
+# keys
+.env
+.env.*
+!.env.example
+
+# the virtual environment and caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# what the app makes when it runs
+data/
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.opus
+*.flac
+*.db
+*.db-*
+*.sqlite
+*.sqlite3

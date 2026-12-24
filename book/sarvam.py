@@ -1,0 +1,76 @@
+"""The one door to Sarvam: where the key comes from, what happens at a 429, how a command ends plainly."""
+
+import sys
+import time
+
+import httpx
+from sarvamai import SarvamAI
+from sarvamai.core.api_error import ApiError
+
+KEY_NAME = "SARVAM_API_KEY"
+TOO_MANY_REQUESTS = 429
+SECONDS_BEFORE_ASKING_AGAIN = 0.6
+
+# The kit would ask again twice by itself; then "asked once more" below would not be true.
+NO_RETRIES_BY_THE_KIT = {"max_retries": 0}
+
+
+class Plain(Exception):
+    """Something went wrong that the person at the keyboard can be told in one plain sentence."""
+
+
+def client_from_environment(env):
+    """Sarvam's client, with the key read from the environment and nowhere else."""
+    key = (env.get(KEY_NAME) or "").strip()
+    if not key:
+        raise Plain(f"No Sarvam key was found: put yours into the environment as {KEY_NAME} and run this again.")
+    return SarvamAI(api_subscription_key=key)
+
+
+def ask(call, sleep=time.sleep):
+    """Run one request to Sarvam. A 429 is asked once more after 0.6 s; any other refusal is not asked again."""
+    try:
+        return _once(call)
+    except ApiError as refusal:
+        if refusal.status_code != TOO_MANY_REQUESTS:
+            raise Plain(_sentence(refusal)) from None
+    sleep(SECONDS_BEFORE_ASKING_AGAIN)
+    try:
+        return _once(call)
+    except ApiError as refusal:
+        raise Plain(_sentence(refusal, asked_twice=True)) from None
+
+
+def _once(call):
+    try:
+        return call()
+    except httpx.TransportError as problem:
+        raise Plain(f"Sarvam could not be reached ({type(problem).__name__}).") from None
+
+
+def _sentence(refusal, asked_twice=False):
+    reason = _reason(refusal.body)
+    again = ", asked twice" if asked_twice else ""
+    return f"Sarvam refused the request (status {refusal.status_code}{again}){reason}"
+
+
+def _reason(body):
+    """Sarvam's own words for the refusal, when its answer holds any. Never the request, never a header."""
+    error = body.get("error") if isinstance(body, dict) else None
+    message = error.get("message") if isinstance(error, dict) else None
+    return f": {message}" if isinstance(message, str) and message else "."
+
+
+def tell(line=""):
+    """Everything a command says about itself goes to stderr; stdout is kept for what it makes."""
+    print(line, file=sys.stderr)
+
+
+def run_plainly(command):
+    """Run a command's body; a Plain error ends it with its one sentence and a non-zero exit."""
+    try:
+        command()
+    except Plain as problem:
+        tell(str(problem))
+        return 1
+    return 0
