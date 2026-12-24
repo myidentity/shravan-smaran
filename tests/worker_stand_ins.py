@@ -24,8 +24,9 @@ class MadeUpTime(asyncio.SelectorEventLoop):
         return self._made_up
 
     def _run_once(self):
-        if not self._ready and self._scheduled:
-            self._made_up = max(self._made_up, self._scheduled[0].when())
+        due = [timer.when() for timer in self._scheduled if not timer.cancelled()]
+        if not self._ready and due:
+            self._made_up = max(self._made_up, min(due))
         super()._run_once()
 
 
@@ -35,7 +36,15 @@ def play(walk):
     try:
         return loop.run_until_complete(asyncio.wait_for(walk, 100_000))
     finally:
+        loop.run_until_complete(_end_the_rest())
         loop.close()
+
+
+async def _end_the_rest():
+    left = asyncio.all_tasks() - {asyncio.current_task()}
+    for task in left:
+        task.cancel()
+    await asyncio.gather(*left, return_exceptions=True)
 
 
 def now():
