@@ -61,6 +61,16 @@ def test_another_language_is_made_from_the_marathi_and_the_english_without_think
     assert all(line[2] in said(second) for line in (MARATHI, ENGLISH, kannada))
 
 
+def test_the_lines_around_are_given_for_the_english_only(tmp_path):
+    """Asked for one line of another language, the model went on and translated the lines around it too."""
+    maker, client = book(tmp_path, [written("5\tThis is line 5."), written("OK")])
+    maker.batch("en", [5])
+    assert MARATHI[6] in said(client.calls[0])
+    maker, client = book(tmp_path / "b", [written("5\tಇದು ಸಾಲು ಐದು."), written("OK")], english=ENGLISH)
+    maker.batch("kn", [5])
+    assert MARATHI[6] not in said(client.calls[0])
+
+
 def test_the_names_of_the_batch_and_only_those_are_given(tmp_path):
     marathi = {**MARATHI, 3: "बयो आली."}
     english = {1: "This is line 1.", 3: "Bayo came."}
@@ -180,3 +190,36 @@ def test_without_yes_nothing_is_sent_and_the_count_and_cost_are_shown(tmp_path, 
     shown = capsys.readouterr()
     assert code == 0
     assert "103 lines" in shown.err and "Rs " in shown.err and "Nothing was sent" in shown.err
+
+
+def test_doubted_lines_are_read_again_alone_and_the_first_text_is_still_remembered(tmp_path):
+    right = {n: ENGLISH[n] for n in FOUR}
+    maker, client = book(tmp_path, [written(rows(right)), written("3\tIt is line three.")])
+    maker.batch("en", FOUR)
+    again, client = book(tmp_path, [written("3\tIt is the third line.")])
+    batch = again.read_again("en", FOUR, [2, 3])
+    assert batch["lines"] == {**right, 3: "It is the third line."}
+    assert batch["changed"] == {3: [ENGLISH[3], "It is the third line."]}
+    (request,) = client.calls
+    assert "doubted" in said(request) and "2\tThis is line 2." in said(request)
+    assert "1\tThis is line 1." not in said(request) and "4\tThis is line 4." not in said(request)
+    kept, client = book(tmp_path, [])
+    assert kept.batch("en", FOUR) == batch
+
+
+def test_a_doubted_line_that_the_model_finds_right_stays(tmp_path):
+    right = {n: ENGLISH[n] for n in FOUR}
+    maker, client = book(tmp_path, [written(rows(right)), written("OK"), written("OK")])
+    maker.batch("en", FOUR)
+    assert maker.read_again("en", FOUR, [2])["lines"] == right
+
+
+def test_a_second_read_that_was_cut_off_goes_on_in_halves(tmp_path):
+    right = {n: ENGLISH[n] for n in FOUR}
+    answers = [written(rows(right)), written("", finish="length"), written("OK"), written("4\tIt is line four.")]
+    maker, client = book(tmp_path, answers)
+    batch = maker.batch("en", FOUR)
+    assert batch["lines"] == {**right, 4: "It is line four."}
+    first_half, second_half = said(client.calls[2]), said(client.calls[3])
+    assert "2\tThis is line 2." in first_half and "3\tThis is line 3." not in first_half
+    assert "3\tThis is line 3." in second_half and "2\tThis is line 2." not in second_half

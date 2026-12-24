@@ -65,3 +65,11 @@ def test_a_line_that_is_only_a_name_is_not_taken_for_respelled_marathi():
 
 def test_a_name_spelled_otherwise_is_refused_and_the_right_spelling_is_said():
     assert "Shyam" in fault(57, "Sham said.", "en")
+
+
+def test_a_line_whose_words_are_the_same_in_both_languages_stands_by_its_number():
+    """The title, "Savitri vow", is Sanskrit in both; the check itself is not loosened for it."""
+    title = {1: "सावित्री-व्रत", 2: "सावित्री-व्रत"}
+    savitri = Name({"mr": "सावित्री", "kn": "ಸಾವಿತ್ರಿ"}, stands_as=("सावित्री",))
+    assert fault_in(1, "ಸಾವಿತ್ರಿ ವ್ರತ", "kn", title, [savitri]) is None
+    assert "Marathi" in fault_in(2, "ಸಾವಿತ್ರಿ ವ್ರತ", "kn", title, [savitri])

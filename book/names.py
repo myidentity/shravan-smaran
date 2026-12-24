@@ -74,12 +74,16 @@ def stem(word, language):
     return word
 
 
+BETWEEN = r"[\s-]*"
+
+
 def spelling_pattern(name, language):
-    """The name as the names file spells it, whatever ending follows, joined by a space, a hyphen or nothing."""
+    """The name as the names file spells it, with any ending; a compound may be written with a space or a hyphen."""
     parts = re.split(r"[\s-]+", JOINERS.sub("", name.spelled[language]))
     parts[-1] = stem(parts[-1], language)
-    pattern = r"[\s-]*".join(re.escape(part) for part in parts)
-    return re.compile(rf"\b{pattern}", re.IGNORECASE) if language == "en" else re.compile(pattern)
+    if language == "en":
+        return re.compile(rf"\b{BETWEEN.join(re.escape(part) for part in parts)}", re.IGNORECASE)
+    return re.compile(BETWEEN.join(re.escape(letter) for letter in "".join(parts)))
 
 
 def spelled_wrong(number, text, language, marathi, names):

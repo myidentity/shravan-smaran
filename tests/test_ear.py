@@ -57,3 +57,12 @@ def test_every_odd_line_is_heard():
 def test_more_than_three_misses_stop_the_part():
     assert not ear.too_many([1, 2, 3])
     assert ear.too_many([1, 2, 3, 4])
+
+
+def test_the_same_word_written_another_way_is_found():
+    assert ear.score("বট গাছের চারপাশে 108 বার", ["বটগাছের", "চারপাশে", "১০৮", "বার"]) == 1.0  # split; digits
+    assert ear.score("কি হয়েছে", ["কী", "হ\u09dfেছে"]) == 1.0  # a short vowel for a long one; one letter or two
+
+
+def test_another_short_word_is_not_let_through():
+    assert ear.score("না", ["মা"]) == 0.0

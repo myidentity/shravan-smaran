@@ -35,3 +35,11 @@ def test_a_name_may_take_the_languages_own_endings():
     assert spelled_wrong(1, "ஷ்யாமின் கேள்வி.", "ta", LINES, NAMES) is None
     assert spelled_wrong(1, "శ్యాము అడిగాడు.", "te", LINES, NAMES) is None
     assert spelled_wrong(9, "கொங்கணத்தில்", "ta", {9: "कोकणात"}, NAMES) is None
+
+
+def test_a_compound_name_may_be_written_with_a_space_or_a_hyphen():
+    vat = Name({"mr": "वटसावित्री", "bn": "বটসাবিত্রী", "en": "Vat Savitri"}, stands_as=("वटसावित्री",))
+    line = {7: "वटसावित्री आली."}
+    assert all(spelled_wrong(7, text, "bn", line, [vat]) is None for text in ("বট সাবিত্রী এল।", "বট-সাবিত্রী এল।", "বটসাবিত্রী এল।"))
+    assert spelled_wrong(7, "Vat-Savitri came.", "en", line, [vat]) is None
+    assert spelled_wrong(7, "সাবিত্রী এল।", "bn", line, [vat]) == vat

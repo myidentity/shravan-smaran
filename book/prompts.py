@@ -10,9 +10,12 @@ THE_STORY = (
 
 MARATHI_TO_MIND = (
     "Marathi often leaves out who does a thing: work out from the lines around it who speaks to whom, and about whom. "
+    "It speaks of ONE respected person, such as the father, in the plural: that is 'he', never 'they'. "
     "A question whose verb ends in -ू or -ऊ asks 'shall I ...?'. "
     "हो, रे, ग, अग, अरे, नि are small words of tenderness or address: हो inside or at the end of a sentence is never "
     "'yes'. They are left out, or become 'dear' where that is natural. "
+    "Such a 'dear' is what a mother says to her child, never a lover's word; where the language has no plain word for "
+    "it, leave it out. "
     "म्हणाली, म्हणाला, म्हटले, विचारले on a line of their own only say who has just spoken."
 )
 
@@ -22,7 +25,9 @@ WORDS_FOR_ENGLISH = {
     "व्रत": "vow (a vow to a god, kept with fasting and worship)",
     "प्रदक्षिणा": "a round, going round (walking round something holy)",
     "पारावर": "the stone platform round the foot of a big tree",
-    "पदर": "the end of her sari",
+    "पदर पसरला": "spread out the end of her sari, begging",
+    "पदरात घे": "take me under your care (literally: into the end of your sari)",
+    "पदर लावला": "put the end of her sari to",
     "तपकीर": "snuff",
     "शेतसारा": "land tax",
     "शेतसा-या": "land tax",
@@ -36,6 +41,25 @@ WORDS_FOR_ENGLISH = {
     "सासर": "her husband's house",
     "कुंकू": "kunku (the red mark of a wife whose husband lives)",
     "चुडे": "the bangles of a wife whose husband lives",
+    "मेले रोज": "मेले is 'wretched' here, a scolding word, not 'dead'",
+    "मेली ती": "मेली is 'wretched' here, a scolding word, not 'dead'",
+    "तोटा": "lack, want",
+    "ल्यायला": "to wear",
+    "देवघेव": "the lending and borrowing, the money dealings",
+    "चार धंदे": "a few jobs more",
+    "कोंबडयाला": "at cockcrow",
+    "वस्तीला": "to stay the night",
+    "दूध काढतात, तो": "by milking time",
+    "उतार": "a place to wade across",
+    "काव": "red ochre, smeared on the body",
+    "मान चिरा": "to cut the throat",
+    "सल्लेजोडी": "a pair of fine shawls",
+    "निर्वाणीचा": "in the last extremity",
+    "करूणा येऊ दे": "have pity",
+    "काय होते?": "what is the matter? (asked of somebody who is ill)",
+    "चालतील": "will do, will count",
+    "मोठा झाला": "became great",
+    "आणता झाला": "brought (an old form)",
 }
 
 
@@ -95,7 +119,13 @@ def translate_request(marathi_rows, english_rows, around, faults):
     return "\n\n".join(parts) + _refusals(faults)
 
 
-def second_read_task(language, names, marathi_rows):
+DOUBTED = (
+    "These lines are doubted: a reader thinks that they do not say what the Marathi says. Weigh every word of the "
+    "Marathi, above all each 'not' and each command, and whether it is I, we, he or they who does it, before you decide.\n"
+)
+
+
+def second_read_task(language, names, marathi_rows, doubted=False):
     tongue = LANGUAGES[language]
     return (
         f"You check a {tongue.name} translation of a Marathi book, line by line, against the Marathi. {THE_STORY} "
@@ -106,6 +136,7 @@ def second_read_task(language, names, marathi_rows):
         f"wrong gender or number, belongs to another number, or holds words that are not {tongue.name}.\n"
         "A line that is right stays as it is, even if you would word it differently: do not polish, and do not make it "
         "more literal.\n"
+        f"{DOUBTED if doubted else ''}"
         "Answer with one row for each WRONG line only: its number, a tab, and the whole line put right in "
         f"{tongue.name}. If no line is wrong, answer with the single word OK. No explanations.\n"
         f"Write every word in the {tongue.script_name} script, names too.{_words(marathi_rows, language)}{_names(names, language)}"

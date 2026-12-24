@@ -16,11 +16,12 @@ import os
 import re
 import sys
 import time
+import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from difflib import SequenceMatcher
 from pathlib import Path
 
-from book.languages import LANGUAGES
+from book.languages import INDIAN_SCRIPTS, LANGUAGES
 from book.ledger import DATA, Ledger, add_limit_argument
 from book.names import LETTERS, load_names, names_in
 from book.night import NIGHT, PARTS, lines_in, part_in, times_file, write_json
@@ -33,6 +34,7 @@ MODEL = "saaras:v4"
 SECONDS = 4.0
 MATCHES = 0.7  # the share of heard words that must be found
 SAME_WORD = 0.75  # how alike two spellings of a word must be
+SAME_PAIR = 0.9  # how alike one word and two put together must be: chance does more here
 WORDS_TO_SPARE = 1  # the voice may be a little quicker than reckoned
 MOST_MISSES = 3
 MOST_KEY_TERMS = 50  # Sarvam's limit
@@ -42,8 +44,23 @@ AT_ONCE = 6
 WORD = re.compile(f"[{LETTERS}]+")
 
 
+LONG_VOWEL_SIGNS = {0x40: 0x3F, 0x42: 0x41}  # ii to i, uu to u: the same places in every Indian script's block
+
+
+def _plain(letter):
+    """A digit of any script as 0 to 9, and a long I or U as the short one: spellings differ in them, speech hardly."""
+    if letter.isdecimal():
+        return str(unicodedata.decimal(letter))
+    if ord(letter) in INDIAN_SCRIPTS:
+        place = ord(letter) % 0x80
+        return chr(ord(letter) - place + LONG_VOWEL_SIGNS.get(place, place))
+    return letter
+
+
 def words_in(text):
-    return [word.lower() for word in WORD.findall(text)]
+    """The words of a text, spelled so that two ways of writing the same sound look the same."""
+    text = unicodedata.normalize("NFC", text.lower())
+    return ["".join(_plain(letter) for letter in word) for word in WORD.findall(text)]
 
 
 def expected(number, lines, starts, last):
@@ -61,15 +78,23 @@ def expected(number, lines, starts, last):
     return words
 
 
-def _same(one, other):
-    return one == other or SequenceMatcher(None, one, other, autojunk=False).ratio() >= SAME_WORD
+def _same(one, other, alike=SAME_WORD):
+    return one == other or SequenceMatcher(None, one, other, autojunk=False).ratio() >= alike
 
 
 def score(heard, words):
-    """The share of the heard words that are found among `words`; two words said as one count as found."""
-    heard = words_in(heard)
-    candidates = [*words, *(one + two for one, two in zip(words, words[1:]))]
-    return sum(any(_same(word, candidate) for candidate in candidates) for word in heard) / len(heard) if heard else 0.0
+    """The share of the heard words that are found among `words`; one word written as two, or two as one, is found."""
+    heard, words = words_in(heard), [plain for word in words for plain in words_in(word)]
+    pairs = _pairs(words)
+    found = [any(_same(h, w) for w in words) or any(_same(h, pair, SAME_PAIR) for pair in pairs) for h in heard]
+    for place, pair in enumerate(_pairs(heard)):
+        if any(_same(pair, word, SAME_PAIR) for word in words):
+            found[place] = found[place + 1] = True
+    return sum(found) / len(found) if found else 0.0
+
+
+def _pairs(words):
+    return [one + two for one, two in zip(words, words[1:])]
 
 
 def is_number_miss(heard, words):
