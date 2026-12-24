@@ -1,5 +1,6 @@
 """What the server and the worker read from the environment, and the names both must agree on."""
 
+import hashlib
 from dataclasses import dataclass
 
 from book.ledger import DATA
@@ -34,12 +35,18 @@ def agent_name(env):
     return name
 
 
-def club_room(club):
-    return f"{PREFIX}{club}-club"
+def _word_of(link):
+    """A club's rooms are named after its link, not its number: another store, on another machine, has a club 1 too.
+    Only a piece of the link's hash, for the link is the key to the club."""
+    return hashlib.sha256(link.encode()).hexdigest()[:16]
 
 
-def own_room(club, person):
-    return f"{PREFIX}{club}-own-{person}"
+def club_room(link):
+    return f"{PREFIX}{_word_of(link)}-club"
+
+
+def own_room(link, person):
+    return f"{PREFIX}{_word_of(link)}-own-{person}"
 
 
 def identity(person):

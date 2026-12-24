@@ -103,7 +103,8 @@ not understood, or holds a number that makes no sense, changes nothing and close
 
 ## The calls (LiveKit)
 
-- Rooms: `entry-<club>-club` and `entry-<club>-own-<person>`. A person is `p-<person>` in both. A person is in one room at a time.
+- Rooms: `entry-<word>-club` and `entry-<word>-own-<person>`; the word is made from the club's link (`server/settings.py`), so that two
+  stores never meet in one room. A person is `p-<person>` in both. A person is in one room at a time.
 - A pass is made for the person who asks, for the one room of their place, good for two minutes to come in with. It gives the right
   to hear and to publish a microphone, and nothing else in the club's room; in the own room also data messages.
 - **The club's room:** who has a microphone open and who is speaking is read from the call itself.
