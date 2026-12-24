@@ -1,0 +1,140 @@
+# Who tells whom what
+
+Three programs: the **page** (a browser), the **server** (`python -m server`), the **worker** (`python -m worker`,
+Svaram in a private room). This file is the agreement between them. Code that sends something else is wrong; if
+something else is needed, this file changes first.
+
+Two roads, and they never cross:
+
+| Road | Between | Carries | Never carries |
+|---|---|---|---|
+| the web socket `/ws` | page and server | who is where, at which line; presses; passes for a call | a word of a question or of an answer |
+| data messages in a private LiveKit room | page and worker | what was heard, what Svaram answers | anything about the other people of the club |
+
+The worker writes a question and its answer to the store itself (table `questions`), before it tells the page. No code of
+the server's reads that table. So a private word goes: her microphone, LiveKit, the worker, Sarvam's ear, the worker, the
+store and her own page. The server and the other pages never hold it.
+
+## Addresses
+
+| Address | What |
+|---|---|
+| `/c/<link>` | the page of a club. The inviter's own address is the same with `#<secret>`; a browser never sends what stands after `#` |
+| `/page/<file>` | the page's files |
+| `/night/<language>.json` | `{language, first, last, seconds, sound, lines: {"252": "..."}, starts: {"252": 0.0}}`: the part being read; `sound` is the address below |
+| `/sound/<language>.m4a` | the part's sound, in byte ranges (an iPhone plays nothing without them) |
+| `/ws` | the web socket. No secret, name or number of a person ever stands in an address |
+
+## Where a person can be
+
+`people.place` in the store, one of five. Only the server changes it.
+
+| Place | Screen | Call room | Microphone |
+|---|---|---|---|
+| `door` | the door, the language, the name | none | off |
+| `room` | the club's room; the count while one runs | the club's | her own press on "Talk" |
+| `reading` | the book is read to her | her own | off |
+| `paused` | the book stands still | her own | off |
+| `asking` | a question, the thinking, the answer | her own | her own press on "Ask a question" |
+
+Every change of place by the server ends with the microphone closed on her page, truly: the browser's track is stopped.
+`asking` is told to the others as `paused`.
+
+## Page to server
+
+Each message is one JSON object; `t` says which. A press carries `n`, a number the page counts up; the server answers it
+with `ok` or `sorry` and the same `n`, after the change is in the store and after the new `state` has been sent. A message that is
+not understood, or holds a number that makes no sense, changes nothing and closes nothing.
+
+| `t` | With it | From | What the server does |
+|---|---|---|---|
+| `hello` | `n`, `link`, `page`, `fresh`, `secret`?, `inviter`? | first message of every connection | finds the club, and the person of `secret` or of the `inviter` secret |
+| `language` | `n`, `code` | `door` | keeps it. Somebody unknown becomes a person now, and gets `who` |
+| `come_in` | `n`, `name`? | `door` | to `room`; without `name` the name stays as it is |
+| `start` | `n` | `room` | begins the count of five seconds for everybody in the room; one that runs already goes on |
+| `wait` | `n` | `room` | stops the count for everybody |
+| `at` | `line` | `reading` | keeps the line, if it is one of the part's and not before the one she is at |
+| `pause` | `n`, `line`? | `reading`, `asking` | to `paused` |
+| `go_on` | `n` | `paused`, `asking` | to `reading`, from the beginning of her line |
+| `ask` | `n`, `line`? | `reading`, `paused`, `asking` | writes a new row in `asks` with her line as it is at this moment, to `asking`; sends the worker to her room if none is there |
+| `ended` | `n` | `reading`, at the last line | to `room`; the next start begins at the first line |
+| `leave` | `n` | anywhere but `door` | to `door` |
+| `pass` | `n`, `room`: `"club"` or `"own"` | see "Where a person can be" | answers with `pass`; refuses a room that is not the one of her place |
+
+- `page` is a long random word that a page makes for itself when it is loaded. `fresh` is true in the first `hello` after
+  loading and in the first after a press; false when the page connects again by itself. A `hello` with `fresh` makes this page hers and the
+  older one gets `replaced`. One without `fresh` from a page that is no longer hers gets `replaced` itself.
+- A `fresh` page of somebody who was `reading` or `asking` finds them `paused`: a new page has no sound that may play yet and no
+  open microphone. A page that only lost its connection finds everything as it was, and sends `at` again.
+- `line` with `pause` and `ask` is the line marked on her screen at the press; it is checked as in `at`, and what does not pass is ignored.
+
+## Server to page
+
+| `t` | With it | When |
+|---|---|---|
+| `who` | `secret` | this browser has just become a person. The page keeps it for this club and sends it in every `hello` |
+| `state` | below | after `hello`, and to every page of the club after every change that shows on it |
+| `ok`, `sorry` | `n` | the answer to a press |
+| `pass` | `n`, `room`, `name`, `url`, `token` | the answer to `pass` |
+| `replaced` | | a newer page is hers. This one shows the door, closes its call, and never connects by itself again |
+| `no_club` | | no club has this link |
+
+`state` is always whole; a page draws what it says and remembers nothing older:
+
+```json
+{"t": "state",
+ "languages": {"ready": ["en", "kn"], "not_yet": ["mr", "hi"]},
+ "club": {"name": "...", "hour": {"text": "8:30", "left_ms": 5400000}, "inviter": {"id": 1, "name": "...", "colour": 0}},
+ "you": {"id": 2, "name": "", "language": "kn", "colour": 1, "inviter": false, "place": "room", "line": 252, "ask": null},
+ "inside": true,
+ "people": [{"id": 1, "name": "...", "colour": 0, "inviter": true, "place": "reading", "line": 260}],
+ "count": {"by": 1, "left_ms": 4200}}
+```
+
+- `club.hour` is null when none was given and once it has passed; a page that stays open lets it go when `left_ms` is over.
+- `you` is null until a language is chosen. `you.ask` is the number of the newest press on "Ask a question" while the
+  place is `asking`, else null.
+- `inside`: somebody else is in the club's room. It is what the door needs, and all that the door gets: at the door `people` is empty.
+- `people`: the others who are in the room, reading or paused, never those at the door. Their place is `room`, `reading` or `paused`.
+- `count` is null unless one runs and she is in the room.
+- An empty name is sent empty. Each page writes "Guest" in its own reader's language.
+- Whoever has had no open page for 10 seconds is taken from the `room` to the `door`; whoever is reading or paused keeps their
+  place, and is left out of `people` after 2 minutes.
+
+## The calls (LiveKit)
+
+- Rooms: `entry-<club>-club` and `entry-<club>-own-<person>`. A person is `p-<person>` in both. A person is in one room at a time.
+- A pass is made for the person who asks, for the one room of their place, good for two minutes to come in with. It gives the right
+  to hear and to publish a microphone, and nothing else in the club's room; in the own room also data messages.
+- **The club's room:** who has a microphone open and who is speaking is read from the call itself.
+- **The own room:** the server sends the worker there by its name when the reading starts, with the metadata `{"person": 2}`,
+  and closes the room when she leaves the reading.
+- Every press on "Ask a question" publishes a NEW microphone track named `ask-<number>`, with LiveKit's pre-connect buffer where the
+  browser records `audio/webm;codecs=opus`. Closing the microphone unpublishes and stops it. The worker opens Sarvam's ear when such a
+  track comes and ends it when it goes. It takes only a track of the person it was sent for, whose row in `asks` is that person's.
+
+## Data messages in a private room
+
+Topic `svaram`, reliable, one JSON object, `t` says which. `ask` is the number of the press, `q` the number of the question.
+
+| Worker to page | With it | When |
+|---|---|---|
+| `ear` | `ask`, `open` | Sarvam's ear is connected, or has ended |
+| `heard` | `ask`, `text` | all she has said so far of the question that is still open; may be empty again |
+| `thinking` | `ask`, `q`, `text` | the question is complete and stands in the store |
+| `answer` | `ask`, `q`, `text`, `kind` | the answer stands in the store and Svaram begins to say it. `kind`: `answer`, `not_told`, `not_heard`, `held`, `no_check` |
+| `spoken` | `ask`, `q` | Svaram has finished, or was stopped |
+| `nothing` | `ask` | the question ended and not a word was heard |
+| `quiet` | `ask` | 60 quiet seconds: the ear is closed. The page closes the microphone and sends `pause` to the server |
+| `failed` | `ask`, `q`? | it cannot hear, ask or speak now (the money limit is one reason) |
+
+| Page to worker | With it | When |
+|---|---|---|
+| `done` | `ask` | "Done": the question ends now |
+| `again` | `q` | "Again" under an answer: say it once more |
+| `retry` | `q` | "Again" after ten seconds without an answer: ask the same question once more |
+| `hush` | | stop speaking: she goes on with the book, or leaves |
+
+- A question ends with `done` or after 1.5 quiet seconds. It is all she said since the microphone opened or since the last answer.
+- While Svaram speaks, a word of hers (not Svaram's own coming back through the loudspeaker) stops it.
+- The microphone stays open for a further question on the same `ask`, with the same line.

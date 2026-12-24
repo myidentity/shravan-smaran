@@ -16,6 +16,13 @@ HEARING_RS_PER_MINUTE = 0.49
 SARVAM_105B_RS_PER_MILLION_TOKENS_IN = 10.00
 SARVAM_105B_RS_PER_MILLION_TOKENS_OUT = 25.00
 
+# sarvam-105b-conversations, chat (docs.sarvam.ai, Pricing): the same prices as sarvam-105b
+CONVERSATIONS_RS_PER_MILLION_TOKENS_IN = 10.00
+CONVERSATIONS_RS_PER_MILLION_TOKENS_OUT = 25.00
+
+# sarvam-prism, decisions (docs.sarvam.ai, Pricing): only what goes in is billed, the state once a request
+PRISM_RS_PER_MILLION_TOKENS_IN = 4.00
+
 
 def speech_cost(characters):
     return characters * SPEECH_RS_PER_1000_CHARACTERS / 1000
@@ -29,6 +36,16 @@ def sarvam_105b_cost(tokens_in, tokens_out):
     return (
         tokens_in * SARVAM_105B_RS_PER_MILLION_TOKENS_IN + tokens_out * SARVAM_105B_RS_PER_MILLION_TOKENS_OUT
     ) / 1_000_000
+
+
+def conversations_cost(tokens_in, tokens_out):
+    return (
+        tokens_in * CONVERSATIONS_RS_PER_MILLION_TOKENS_IN + tokens_out * CONVERSATIONS_RS_PER_MILLION_TOKENS_OUT
+    ) / 1_000_000
+
+
+def prism_cost(tokens_in):
+    return tokens_in * PRISM_RS_PER_MILLION_TOKENS_IN / 1_000_000
 
 
 def rupees(amount):

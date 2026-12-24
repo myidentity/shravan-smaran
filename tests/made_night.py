@@ -1,0 +1,73 @@
+"""A made-up night for the tests: three lines nobody hears, then ten lines, each a plain tone of one second.
+
+`night_in(folder)` writes its files just as `book.text` and `book.record` leave the real ones.
+"""
+
+import subprocess
+
+from book.night import NIGHT, times_file, write_json, write_lines
+from book.reading import Night
+
+FIRST, LAST, PART = 4, 13, 2
+SECONDS_A_LINE = 1.0
+UNHEARD = {"en": 2, "mr": 3}  # line 2 has no Kannada, line 3 neither Kannada nor English
+
+LINES = {
+    "mr": {n: f"ओळ {n} मराठी." for n in range(1, LAST + 1)},
+    "en": {
+        1: "Once there was a well behind the house.",
+        2: "Nobody drank from it.",
+        4: "Shyam found a brass key.",
+        5: "He hid it under the mat.",
+        6: "His mother saw the mat had moved.",
+        7: "She said nothing.",
+        8: "That night it rained.",
+        9: "The well filled to the brim.",
+        10: "Shyam asked what the key was for.",
+        11: "Mother laughed.",
+        12: "It opens the well, she said.",
+        13: "And they drank.",
+    },
+    "kn": {
+        1: "ಮನೆಯ ಹಿಂದೆ ಒಂದು ಬಾವಿ ಇತ್ತು.",
+        4: "ಶ್ಯಾಮನಿಗೆ ಒಂದು ಹಿತ್ತಾಳೆಯ ಕೀಲಿ ಸಿಕ್ಕಿತು.",
+        5: "ಅದನ್ನು ಚಾಪೆಯ ಕೆಳಗೆ ಬಚ್ಚಿಟ್ಟ.",
+        6: "ಚಾಪೆ ಸರಿದಿರುವುದನ್ನು ತಾಯಿ ನೋಡಿದಳು.",
+        7: "ಅವಳು ಏನೂ ಹೇಳಲಿಲ್ಲ.",
+        8: "ಆ ರಾತ್ರಿ ಮಳೆ ಬಂತು.",
+        9: "ಬಾವಿ ತುಂಬಿ ಬಂತು.",
+        10: "ಕೀಲಿ ಯಾವುದಕ್ಕೆ ಎಂದು ಶ್ಯಾಮ ಕೇಳಿದ.",
+        11: "ತಾಯಿ ನಕ್ಕಳು.",
+        12: "ಅದು ಬಾವಿಯನ್ನು ತೆರೆಯುತ್ತದೆ ಎಂದಳು.",
+        13: "ಅವರು ನೀರು ಕುಡಿದರು.",
+    },
+    "hi": {n: f"पंक्ति {n}." for n in range(1, LAST + 1)},
+    "te": {n: f"వాక్యం {n}." for n in range(1, LAST + 1)},
+}
+WITH_SOUND = ("en", "kn", "hi")
+WHO = "Shyam is a boy. Mother is his mother."
+
+
+def night_in(folder):
+    """The made-up night, written into `folder` and opened."""
+    texts, sounds = folder / "texts", folder / "sounds"
+    texts.mkdir(parents=True)
+    for language, lines in LINES.items():
+        write_lines(texts / f"{NIGHT}.{language}.tsv", lines)
+    (texts / f"{NIGHT}.who.txt").write_text(WHO + "\n", encoding="utf-8")
+    count = LAST - FIRST + 1
+    for place, language in enumerate(WITH_SOUND):
+        starts = {str(FIRST + k): round(k * SECONDS_A_LINE, 2) for k in range(count)}
+        seconds = count * SECONDS_A_LINE
+        write_json(times_file(language, PART, texts), {"language": language, "part": PART, "seconds": seconds, "starts": starts})
+        _tone(sounds / language / f"part-{PART}.m4a", seconds, 300 + 100 * place)
+    return Night(folder=texts, sounds=sounds, part=PART)
+
+
+def _tone(path, seconds, hertz):
+    path.parent.mkdir(parents=True)
+    source = f"sine=frequency={hertz}:duration={seconds}"
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", source, "-c:a", "aac", "-movflags", "+faststart", str(path)],
+        check=True,
+    )

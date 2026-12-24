@@ -1,0 +1,56 @@
+-- The app's one SQLite file. Every change is written here before anyone is told of it, and read back at start.
+-- Times are seconds since 1970. No secret is kept, only its SHA-256.
+
+CREATE TABLE IF NOT EXISTS clubs (
+  id               INTEGER PRIMARY KEY,
+  link             TEXT NOT NULL UNIQUE,      -- the long random part of the club's address
+  name             TEXT NOT NULL,
+  hour             REAL,                      -- when the club meets this evening, or null
+  inviter_key_hash TEXT NOT NULL,             -- of the secret in the inviter's own address
+  count_by         INTEGER REFERENCES people (id),  -- who started the count that runs now, or null
+  count_ends       REAL,                      -- when it ends, or null
+  made_at          REAL NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS people (
+  id       INTEGER PRIMARY KEY,
+  club     INTEGER NOT NULL REFERENCES clubs (id),
+  inviter  INTEGER NOT NULL DEFAULT 0,
+  name     TEXT NOT NULL DEFAULT '',          -- empty stays empty; each reader's page writes "Guest"
+  language TEXT,                              -- null until chosen
+  colour   INTEGER NOT NULL,                  -- 0 for the inviter, then 1, 2, ... in the order they came
+  place    TEXT NOT NULL DEFAULT 'door' CHECK (place IN ('door', 'room', 'reading', 'paused', 'asking')),
+  line     INTEGER NOT NULL,                  -- the line being read to them; the next start begins here
+  stop     INTEGER NOT NULL DEFAULT 0,        -- goes up by one each time their book stops
+  page     TEXT                               -- the one page that is theirs now (the newest)
+);
+
+-- One row for each browser that has proved to be a person.
+CREATE TABLE IF NOT EXISTS browsers (
+  secret_hash TEXT PRIMARY KEY,
+  person      INTEGER NOT NULL REFERENCES people (id)
+);
+
+-- One row for each press on "Ask a question". The server writes it; the worker reads it.
+-- `line` is read ONCE, at the press: the check, the answer and the store all use this one.
+CREATE TABLE IF NOT EXISTS asks (
+  id         INTEGER PRIMARY KEY,
+  person     INTEGER NOT NULL REFERENCES people (id),
+  stop       INTEGER NOT NULL,                -- people.stop at the press: which pause this is
+  line       INTEGER NOT NULL,
+  language   TEXT NOT NULL,
+  pressed_at REAL NOT NULL
+);
+
+-- PRIVATE: what one person asked and was told. Only the worker writes and reads this table. No code of the
+-- server's touches it, so no message of the server's can carry it.
+CREATE TABLE IF NOT EXISTS questions (
+  id          INTEGER PRIMARY KEY,
+  ask         INTEGER NOT NULL REFERENCES asks (id),
+  person      INTEGER NOT NULL REFERENCES people (id),
+  heard       TEXT NOT NULL,
+  heard_at    REAL NOT NULL,
+  kind        TEXT,                           -- answer, not_told, not_heard, held, no_check; null while thinking
+  answer      TEXT,
+  answered_at REAL
+);
