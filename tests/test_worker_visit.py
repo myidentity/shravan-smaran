@@ -10,9 +10,10 @@ from livekit.rtc._proto.track_pb2 import AudioTrackFeature
 
 from livekit import rtc
 
+from server.settings import own_room
 from tests.stand_in import written
 from tests.worker_made_up_sarvam import SECRET, SILENCE, made_up, until  # noqa: F401 (made_up is a fixture)
-from tests.worker_stand_ins import ANNA, CLUB, Sarvam, club_in, press
+from tests.worker_stand_ins import ANNA, LINK, Sarvam, club_in, press
 from worker import visit
 
 
@@ -83,8 +84,8 @@ def called(tmp_path, monkeypatch, made_up, made_night):  # noqa: F811
     async def connect(auto_subscribe):
         connected.append((auto_subscribe, set(room.streams)))
 
-    own_room = SimpleNamespace(name=f"entry-{CLUB}-own-{ANNA}")
-    job = SimpleNamespace(id="AJ_1", metadata=json.dumps({"person": ANNA}), room=own_room)
+    hers = SimpleNamespace(name=own_room(LINK, ANNA))
+    job = SimpleNamespace(id="AJ_1", metadata=json.dumps({"person": ANNA}), room=hers)
     context = SimpleNamespace(
         job=job, room=room, connect=connect, add_shutdown_callback=callbacks.append,
         init_recording=lambda options: None, shutdown=lambda reason="": None,

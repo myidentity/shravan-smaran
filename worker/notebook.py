@@ -21,9 +21,11 @@ class Notebook:
     def __init__(self, db, person):
         self._db, self._person = db, person
 
-    def club(self):
-        row = self._db.execute("SELECT club FROM people WHERE id = ?", (self._person,)).fetchone()
-        return row["club"] if row else None
+    def link(self):
+        """The link of the person's club, after which their room is named."""
+        sql = "SELECT link FROM clubs JOIN people ON people.club = clubs.id WHERE people.id = ?"
+        row = self._db.execute(sql, (self._person,)).fetchone()
+        return row["link"] if row else None
 
     def ask(self, number):
         sql = "SELECT id, person, stop, line, language FROM asks WHERE id = ? AND person = ?"

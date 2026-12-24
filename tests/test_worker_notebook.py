@@ -2,7 +2,7 @@
 
 import pytest
 
-from tests.worker_stand_ins import ANNA, BINA, club_in, notebook_of, press
+from tests.worker_stand_ins import ANNA, BINA, LINK, club_in, notebook_of, press
 
 
 @pytest.fixture
@@ -55,6 +55,6 @@ def test_the_questions_of_somebody_else_are_never_read(db):
     assert bina.write_answer(question, "answer", "x") is False
 
 
-def test_the_club_of_a_person(db):
-    assert notebook_of(db, ANNA).club() == 7
-    assert notebook_of(db, 99).club() is None
+def test_the_link_of_a_persons_club(db):
+    assert notebook_of(db, ANNA).link() == LINK
+    assert notebook_of(db, 99).link() is None

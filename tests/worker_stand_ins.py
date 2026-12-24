@@ -10,7 +10,7 @@ from worker.asking import Purse
 from worker.notebook import Notebook
 
 ANNA, BINA, CHITRA = 1, 2, 3  # three people of one club
-CLUB = 7
+CLUB, LINK = 7, "link"
 
 
 class MadeUpTime(asyncio.SelectorEventLoop):
@@ -54,7 +54,7 @@ def now():
 def club_in(folder):
     """The store with one club, three people and no question yet."""
     db = open_db(folder / "club.db")
-    db.execute("INSERT INTO clubs (id, link, name, inviter_key_hash, made_at) VALUES (?, 'link', 'Club', 'hash', 0)", (CLUB,))
+    db.execute("INSERT INTO clubs (id, link, name, inviter_key_hash, made_at) VALUES (?, ?, 'Club', 'hash', 0)", (CLUB, LINK))
     for person, language in ((ANNA, "en"), (BINA, "kn"), (CHITRA, "en")):
         db.execute(
             "INSERT INTO people (id, club, language, colour, line, stop, place) VALUES (?, ?, ?, ?, 7, 1, 'asking')",

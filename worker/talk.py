@@ -39,6 +39,7 @@ class Talk:
         self._she_is_quiet.set()
         self._done_at = None  # when "Done" was pressed for the question that is open or was the last to end
         self._waits_for_last_words = False
+        self._closes_after_them = False
         self._long_noise = False
         self._ends = Alarm(self._end_question)
         self._closes = Alarm(self._quiet_for_long)
@@ -133,8 +134,13 @@ class Talk:
         self._leave()
 
     def gone(self):
-        """Her microphone is closed."""
-        self._leave()
+        """Her microphone is closed. A question that is complete is still answered; half a question is let go."""
+        if self._waits_for_last_words:  # "Done" came first, and the ear is still writing them
+            self._closes_after_them = True
+            return
+        if self._phase == LISTENING:
+            self._words = []
+        self._close_ear()
 
     async def close(self):
         self._leave()
@@ -156,6 +162,8 @@ class Talk:
         if self._waits_for_last_words:
             self._waits_for_last_words = False
             self._she_is_quiet.set()  # she said so with "Done"; the ear may take long to notice
+        if self._closes_after_them:
+            self._close_ear()
         if not self._words:
             self._tell("nothing")
             return

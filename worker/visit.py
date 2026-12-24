@@ -60,8 +60,8 @@ async def visit(context):
         return
     db = open_db(os.environ[DB_FILE])
     notebook = Notebook(db, person)
-    club = notebook.club()
-    if club is None or context.job.room.name != own_room(club, person):
+    link = notebook.link()
+    if link is None or context.job.room.name != own_room(link, person):
         log.warning("job %s: the room is not the one of person %s", context.job.id, person)
         db.close()
         context.shutdown("not their room")

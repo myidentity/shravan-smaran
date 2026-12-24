@@ -79,12 +79,11 @@ def test_retry_after_the_answer_has_come_changes_nothing(run):
     assert scene.kinds == ["ear", "heard", "thinking", "answer", "spoken"] and scene.loudspeaker.text == ANSWER
 
 
-@pytest.mark.parametrize("leave", ["hush", "gone"])
-def test_when_she_goes_on_while_svaram_thinks_nothing_is_spoken_any_more(run, leave):
+def test_when_she_goes_on_while_svaram_thinks_nothing_is_spoken_any_more(run):
     async def walk(scene):
         await scene.says("Where is the key?")
         await asyncio.sleep(1.55)
-        getattr(scene.talk, leave)()
+        scene.talk.hush()
         await asyncio.sleep(70)
 
     scene = run(walk)
@@ -92,17 +91,58 @@ def test_when_she_goes_on_while_svaram_thinks_nothing_is_spoken_any_more(run, le
     assert scene.loudspeaker.played == [] and scene.synthesis.asked == [] and not scene.ear.open
 
 
-@pytest.mark.parametrize("leave", ["hush", "gone"])
-def test_when_she_goes_on_while_svaram_speaks_it_is_silent_at_once(run, leave):
+def test_when_she_goes_on_while_svaram_speaks_it_is_silent_at_once(run):
     async def walk(scene):
         await scene.says("Where is the key?")
         await asyncio.sleep(2.5)
-        getattr(scene.talk, leave)()
+        scene.talk.hush()
         await asyncio.sleep(70)
 
     scene = run(walk)
     assert scene.kinds == ["ear", "heard", "thinking", "answer", "spoken", "ear"]
     assert "mat." not in scene.loudspeaker.text and not scene.ear.open
+
+
+@pytest.mark.parametrize("after", [1.55, 2.5])  # while Svaram thinks; while it speaks
+def test_a_microphone_closed_after_the_question_does_not_cost_her_the_answer(run, after):
+    async def walk(scene):
+        await scene.says("Where is the key?")
+        await asyncio.sleep(after)
+        scene.talk.gone()
+        await asyncio.sleep(0.01)
+        assert not scene.ear.open
+        await asyncio.sleep(70)
+
+    scene = run(walk)
+    assert scene.loudspeaker.text == ANSWER
+    assert sorted(scene.kinds) == sorted(["ear", "heard", "thinking", "ear", "answer", "spoken"]), "and no `quiet` after it"
+
+
+def test_a_microphone_closed_right_after_done_still_waits_for_her_last_words(run):
+    async def walk(scene):
+        scene.talk.speech_began()
+        await asyncio.sleep(1)
+        scene.talk.done()
+        scene.talk.gone()
+        await asyncio.sleep(0.2)
+        assert scene.ear.open
+        scene.talk.words("Where is the key?")
+        await asyncio.sleep(0.01)
+        assert not scene.ear.open
+        await asyncio.sleep(10)
+
+    scene = run(walk)
+    assert scene.of("thinking")[0].text == "Where is the key?" and scene.loudspeaker.text == ANSWER
+
+
+def test_a_microphone_closed_in_the_middle_of_a_question_asks_nothing(run):
+    async def walk(scene):
+        await scene.says("Where is")
+        scene.talk.gone()
+        await asyncio.sleep(70)
+
+    scene = run(walk)
+    assert scene.kinds == ["ear", "heard", "ear"] and scene.sarvam.asked_to_write == []
 
 
 def test_the_line_of_the_press_holds_although_her_place_has_moved(run):

@@ -134,8 +134,12 @@ Topic `svaram`, reliable, one JSON object, `t` says which. `ask` is the number o
 | `done` | `ask` | "Done": the question ends now |
 | `again` | `q` | "Again" under an answer: say it once more |
 | `retry` | `q` | "Again" after ten seconds without an answer: ask the same question once more |
-| `hush` | | stop speaking: she goes on with the book, or leaves |
+| `hush` | | she goes on with the book, or leaves: Svaram is silent, the ear closes, and nothing more is answered |
 
 - A question ends with `done` or after 1.5 quiet seconds. It is all she said since the microphone opened or since the last answer.
 - While Svaram speaks, a word of hers (not Svaram's own coming back through the loudspeaker) stops it.
 - The microphone stays open for a further question on the same `ask`, with the same line.
+- Closing the microphone does not end a question that is complete: Svaram still answers it. Half a question is let go.
+- What she says while Svaram thinks belongs to the same question: `heard` comes with all of it, then `thinking` with a new `q`.
+- `retry` brings `thinking` with the same `q`; `again` brings `answer` and `spoken` once more. If the voice fails, `failed` follows
+  `answer`: the words can still be read.

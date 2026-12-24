@@ -27,7 +27,7 @@ class Desk:
 
     def she_went(self):
         self._home.set(SHE_IS_GONE)
-        self.microphone_went(self._talk)
+        self._end_talk()
 
     def press_of(self, track):
         """The press that a track of this name belongs to, or None if it is no press of hers."""
@@ -42,10 +42,14 @@ class Desk:
         ask = self.press_of(track)
         if ask is None:
             return None
-        self.microphone_went(self._talk)
+        self._end_talk()
         self._talk = self._open_talk(ask)
         log.info("person %s: press %s is heard", self._person, ask.number)
         return self._talk
+
+    def _end_talk(self):
+        if self._talk:
+            self._talk.hush()
 
     def microphone_went(self, talk):
         if talk is not None:

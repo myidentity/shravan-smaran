@@ -74,7 +74,7 @@ def test_a_new_press_ends_the_one_before(room):
         here = room()
         for _ in range(2):
             here.desk.microphone_came(f"ask-{press(room.db, ANNA)}")
-        assert here.talks[0].done_with == [("gone",)] and here.talks[1].done_with == []
+        assert here.talks[0].done_with == [("hush",)] and here.talks[1].done_with == []
 
     play(walk())
 
@@ -137,12 +137,12 @@ def test_the_worker_goes_home_after_a_minute_if_nobody_comes(room):
     play(walk())
 
 
-def test_when_she_is_gone_so_is_her_microphone(room):
+def test_when_she_is_gone_nothing_more_is_said_to_her(room):
     async def walk():
         here = room()
         here.desk.she_came()
         here.desk.microphone_came(f"ask-{press(room.db, ANNA)}")
         here.desk.she_went()
-        assert here.talks[0].done_with == [("gone",)]
+        assert here.talks[0].done_with == [("hush",)]
 
     play(walk())
