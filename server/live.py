@@ -1,0 +1,274 @@
+"""The club as it happens: which pages are open, whose they are, and telling each of them after every change.
+
+Everything here runs in one go, without waiting for anybody: a change is written, then put into the line of what each
+page is to be sent. A page that is slow to read, or a LiveKit that does not answer, holds nobody up.
+"""
+
+import asyncio
+import json
+import logging
+import sqlite3
+from dataclasses import dataclass
+
+from server.messages import MOVES, is_word, understood
+from server.moves import READING_PLACES, Refused
+from server.state import state_for, without_time
+
+log = logging.getLogger("server")  # numbers of clubs and people, never a name, a link, a secret or a token
+
+TRY_AGAIN = 1.0  # seconds until a change that could not be written is tried once more
+
+
+@dataclass(frozen=True)
+class Times:
+    """All in seconds."""
+
+    count: float = 5.0  # from the press on "Start the story" to the first line
+    leaves_room: float = 10.0  # without an open page
+    left_out: float = 120.0  # without an open page, while the book is theirs
+    heartbeat: float = 10.0  # how often an open connection is tried
+
+
+class Page:
+    """One open connection: whose it is, and what waits to be sent to it. None in `out` closes it."""
+
+    def __init__(self):
+        self.out = asyncio.Queue()
+        self.free()
+
+    def free(self):
+        """It is nobody's."""
+        self.club = self.person = self.word = self.shows = None
+
+    def tell(self, t, **what):
+        self.out.put_nowait(json.dumps({"t": t, **what}, ensure_ascii=False))
+
+
+class Live:
+    def __init__(self, store, moves, calls, clock, times):
+        self.store, self.moves, self.calls, self.clock, self.times = store, moves, calls, clock, times
+        self.languages = {"ready": moves.ready, "not_yet": moves.not_yet}
+        self.pages = set()
+        self.page_of = {}  # person: their one page
+        self.left_out = set()  # people without a page for so long that nobody is shown them
+        self.absent = {}  # person: the timers of their absence
+        self.counts = {}  # club: the timer of its count
+        self.errands = set()  # what is being asked of LiveKit
+        self.stopped = False
+
+    # The server's own beginning and end
+
+    def start(self):
+        """Reads back what the store holds: counts go on or end, and nobody has a page open yet."""
+        for club in self.store.clubs():
+            for person in self.store.people(club.id):
+                if person.place != "door":
+                    self._watch_absence(person.id)
+            self._keep_time(club)
+
+    def stop(self):
+        """Closes every page and every timer. Nothing changes in the store: a stopped server is nobody's leaving."""
+        self.stopped = True
+        for timer in [*self.counts.values(), *(timer for timers in self.absent.values() for timer in timers)]:
+            timer.cancel()
+        for errand in self.errands:
+            errand.cancel()
+        for page in self.pages:
+            page.out.put_nowait(None)
+
+    # Connections
+
+    def opened(self):
+        page = Page()
+        self.pages.add(page)
+        return page
+
+    def closed(self, page):
+        self.pages.discard(page)
+        self._let_go(page)
+
+    def take(self, page, text):
+        """One message of a page's."""
+        message = understood(text)
+        if message is None:
+            return
+        t, n = message["t"], message.get("n")
+        try:
+            if t == "hello":
+                self._hello(page, message)
+            elif t == "pass":
+                return self._pass(page, message)
+            else:
+                self._move(page, t, [message.get(name) for name in MOVES[t]])
+            answer = "ok"
+        except Refused:
+            answer = "sorry"
+        except sqlite3.Error as problem:
+            log.error("%s of person %s could not be written: %s", t, page.person, type(problem).__name__)
+            answer = "sorry"
+        if n is not None and t != "at":
+            page.tell(answer, n=n)
+
+    # Whose page it is
+
+    def _hello(self, page, message):
+        link, word, fresh = message.get("link"), message.get("page"), message.get("fresh") is True
+        if not is_word(link) or not is_word(word):
+            raise Refused("a hello without a link or a page")
+        self._let_go(page)
+        club = self.store.club_of(link)
+        if club is None:
+            page.tell("no_club")
+            raise Refused("no such club")
+        person, new_browser = self._who(club, message)
+        if person is None:
+            page.club, page.word = club.id, word
+            return self._tell_club(club.id, page)
+        if not fresh and person.page not in (None, word):
+            page.tell("replaced")
+            raise Refused("a newer page is theirs")
+        secret = self.moves.arrive(person.id, word, fresh, new_browser)
+        self._make_theirs(page, club.id, person.id, word, secret)
+
+    def _who(self, club, message):
+        """The person whose secret this is, and whether their browser still needs a secret of its own."""
+        secret, key = message.get("secret"), message.get("inviter")
+        known = self.store.person_of(club.id, secret) if is_word(secret) else None
+        inviter = self.store.inviter_of(club.id, key) if is_word(key) else None
+        if inviter is None:
+            return known, False
+        return inviter, known is None or known.id != inviter.id
+
+    def _make_theirs(self, page, club, person, word, secret):
+        older = self.page_of.get(person)
+        if older is not None:
+            if older.word == word:
+                older.out.put_nowait(None)  # the same page, connected again before the old connection was seen to be dead
+            else:
+                older.tell("replaced")
+            older.free()
+        page.club, page.person, page.word = club, person, word
+        self.page_of[person] = page
+        self._end_absence(person)
+        if secret is not None:
+            page.tell("who", secret=secret)
+        self._tell_club(club, page)
+
+    def _let_go(self, page):
+        """The page is closed, or says hello anew: until it does, its person has no page."""
+        person = page.person
+        page.free()
+        if person is not None and self.page_of.get(person) is page:
+            del self.page_of[person]
+            self._watch_absence(person)
+
+    # Moves
+
+    def _move(self, page, t, what):
+        if page.club is None:
+            raise Refused("no hello yet")
+        if page.person is None:
+            if t != "language":
+                raise Refused("nobody yet")
+            person, secret = self.moves.join(self.store.club(page.club), *what, page.word)
+            log.info("club %s: person %s is new", page.club, person)
+            return self._make_theirs(page, page.club, person, page.word, secret)
+        before = self.store.person(page.person)
+        getattr(self.moves, t)(page.person, *what)
+        after = self.store.person(page.person)
+        if before.place != after.place:
+            log.info("club %s: person %s: %s", page.club, page.person, after.place)
+        if t == "ask" or (before.place not in READING_PLACES and after.place in READING_PLACES):
+            self._ask_livekit(self.calls.send_worker, page.club, page.person)
+        if before.place in READING_PLACES and after.place not in READING_PLACES:
+            self._ask_livekit(self.calls.close_own_room, page.club, page.person)
+        self._tell_club(page.club, page)
+
+    def _pass(self, page, message):
+        """A pass for the call: for the one who asks, and for the one room of their place."""
+        person = None if page.person is None else self.store.person(page.person)
+        place = person.place if person else "door"
+        room = "club" if place == "room" else "own" if place in READING_PLACES else None
+        if room is None or message.get("room") != room:
+            return page.tell("sorry", n=message["n"])
+        link = self.store.club(page.club).link
+        name, token = self.calls.make_pass(link, person.id, own=room == "own")
+        page.tell("pass", n=message["n"], room=room, name=name, url=self.calls.url, token=token)
+
+    # Telling
+
+    def _tell_club(self, club, pressed=None):
+        """Every page of the club on which something has changed, and in any case the one that pressed. The others
+        get nothing when nothing shows: even an empty word would be a sign that somebody has done something."""
+        club, people, now = self.store.club(club), self.store.people(club), self.clock()
+        self._keep_time(club)
+        for page in [page for page in self.pages if page.club == club.id]:
+            ask = self.store.newest_ask(page.person) if page.person else None
+            state = state_for(club, people, page.person, self.left_out, self.languages, ask and ask.id, now)
+            shows = without_time(state)
+            if page is pressed or shows != page.shows:
+                page.shows = shows
+                page.tell(**state)
+
+    # The count
+
+    def _keep_time(self, club):
+        timer = self.counts.pop(club.id, None)
+        if timer is not None:
+            timer.cancel()
+        if club.count_ends is not None and not self.stopped:
+            self.counts[club.id] = self._later(club.count_ends - self.clock(), self._count_over, club.id)
+
+    def _count_over(self, club):
+        taken = self.moves.end_count(club)
+        for person in taken:
+            self._ask_livekit(self.calls.send_worker, club, person)
+        log.info("club %s: the count has ended with %s people", club, len(taken))
+        self._tell_club(club)
+
+    # People without a page
+
+    def _watch_absence(self, person):
+        if not self.stopped:
+            self.absent[person] = [
+                self._later(self.times.leaves_room, self._go_away, person),
+                self._later(self.times.left_out, self._leave_out, person),
+            ]
+
+    def _end_absence(self, person):
+        self.left_out.discard(person)
+        for timer in self.absent.pop(person, []):
+            timer.cancel()
+
+    def _go_away(self, person):
+        self.moves.go_away(person)
+        self._tell_club(self.store.person(person).club)
+
+    def _leave_out(self, person):
+        self.left_out.add(person)
+        self._tell_club(self.store.person(person).club)
+
+    # What takes its time
+
+    def _later(self, seconds, do, about):
+        return asyncio.get_running_loop().call_later(max(0.0, seconds), self._now, do, about)
+
+    def _now(self, do, about):
+        """What a timer does. What cannot be written now is tried again: nobody presses for it a second time."""
+        try:
+            do(about)
+        except sqlite3.Error as problem:
+            log.error("%s %s could not be written: %s", do.__name__.strip("_"), about, type(problem).__name__)
+            if not self.stopped:
+                self._later(TRY_AGAIN, do, about)
+
+    def _ask_livekit(self, what, club, person):
+        errand = asyncio.get_running_loop().create_task(self._errand(what, club, person))
+        self.errands.add(errand)
+        errand.add_done_callback(self.errands.discard)
+
+    async def _errand(self, what, club, person):
+        try:
+            await what(self.store.club(club).link, person)
+        except Exception as problem:  # whatever it is, the book goes on; only its kind may stand in a log
+            log.warning("%s for person %s of club %s: %s", what.__name__, person, club, type(problem).__name__)

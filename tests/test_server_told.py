@@ -1,0 +1,120 @@
+"""What each page is told of the others, and what it is never told."""
+
+import time
+
+from tests.made_night import FIRST
+from tests.server_club import CLUB, INVITER
+from tests.server_web import running
+
+SHOWN = {"id", "name", "colour", "inviter", "place", "line"}
+
+
+async def test_a_stranger_learns_only_whose_club_it_is(tmp_path, made_night):
+    async with running(tmp_path, made_night) as server:
+        await server.inviter()
+        await server.guest(name="Asha")
+        stranger = await server.browser()
+        await stranger.hello()
+        state = stranger.state
+        assert state["club"]["name"] == CLUB and state["club"]["inviter"]["name"] == INVITER
+        assert set(state["club"]["inviter"]) == {"id", "name", "colour"}
+        assert (state["you"], state["people"], state["count"], state["inside"]) == (None, [], None, True)
+        assert "Asha" not in str(stranger.told) and "line" not in str(stranger.told)
+
+
+async def test_the_door_shows_nobody_but_says_whether_somebody_is_inside(tmp_path, made_night):
+    async with running(tmp_path, made_night) as server:
+        one = await server.guest(name="Asha")
+        assert one.state["inside"] is False
+        two = await server.guest(name="Ravi")
+        await two.press("leave")
+        assert (two.state["people"], two.state["inside"]) == ([], True)
+        await one.press("start")
+        assert await two.heard_since(len(two.told)) == []
+        await one.until_place("reading")
+        await two.until(lambda state: not state["inside"])
+        assert two.state["people"] == []
+
+
+async def test_a_question_shows_to_the_others_as_a_pause_and_as_nothing_else(tmp_path, made_night):
+    async with running(tmp_path, made_night) as server:
+        one, two = await server.guest(name="Asha"), await server.guest(name="Ravi")
+        await one.press("start")
+        await two.until_place("reading")
+        told = len(two.told)
+        await one.press("ask", line=6)
+        assert one.state["you"]["place"] == "asking"
+        assert one.state["you"]["ask"] == server.stored("SELECT max(id) FROM asks")[0][0]
+        heard = await two.heard_since(told)
+        assert [message["people"][0]["place"] for message in heard] == ["paused"]
+        assert set(heard[0]["people"][0]) == SHOWN
+        await one.press("pause")
+        await one.press("ask")
+        assert await two.heard_since(told + 2) == []  # not even that something happened
+        assert one.state["you"]["ask"] == server.stored("SELECT max(id) FROM asks")[0][0]
+        await one.press("go_on")
+        assert one.state["you"]["ask"] is None
+        assert "asking" not in str(two.told)
+
+
+async def test_you_are_told_everything_about_yourself(tmp_path, made_night):
+    async with running(tmp_path, made_night) as server:
+        inviter = await server.inviter("kn")
+        assert inviter.state["you"] == {
+            "id": 1, "name": INVITER, "language": "kn", "colour": 0, "inviter": True, "place": "room", "line": FIRST, "ask": None,
+        }
+        assert inviter.state["languages"] == {"ready": ["en", "kn"], "not_yet": ["mr", "hi", "ta", "te", "bn", "gu"]}
+
+
+async def test_no_club_hears_of_another(tmp_path, made_night):
+    from server.store import Store
+
+    async with running(tmp_path, made_night) as server:
+        store = Store(server.db_path)
+        other_link, _ = store.make_club("Farida", "The other club", None, made_night.first, 0.0)
+        store.close()
+        here = await server.guest(name="Asha")
+        there = await server.browser()
+        there.link = other_link
+        told = len(here.told)
+        await there.come(name="Ravi")
+        await there.press("start")
+        assert await here.heard_since(told) == []
+        assert there.state["people"] == [] and there.state["inside"] is False
+        assert "Asha" not in str(there.told)
+        there.link, there.secret = server.link, there.secret
+        await there.hello()
+        assert there.state["you"] is None
+
+
+async def test_the_hour_is_told_until_it_has_passed(tmp_path, made_night):
+    async with running(tmp_path, made_night, hour=time.time() + 0.4) as server:
+        one = await server.guest()
+        hour = one.state["club"]["hour"]
+        assert 0 < hour["left_ms"] <= 400 and ":" in hour["text"]
+        two = await server.guest()
+        while time.time() < server.stored("SELECT hour FROM clubs")[0][0]:
+            await one.press("pass", room="club")
+        await two.press("leave")
+        assert two.state["club"]["hour"] is None
+
+
+async def test_a_guest_without_a_name_is_told_without_one(tmp_path, made_night):
+    async with running(tmp_path, made_night) as server:
+        one = await server.guest(name="\u200d")
+        two = await server.guest()
+        assert two.state["people"] == [{"id": one.id, "name": "", "colour": 1, "inviter": False, "place": "room", "line": FIRST}]
+
+
+async def test_the_inviters_address_makes_any_browser_the_inviter(tmp_path, made_night):
+    async with running(tmp_path, made_night) as server:
+        inviter = await server.inviter()
+        assert inviter.state["you"]["inviter"] is True
+        again = await server.browser(like=inviter)
+        await again.hello()  # the plain address, with the secret the browser was given
+        assert again.state["you"]["inviter"] is True
+        guest = await server.guest()
+        turned = await server.browser(like=guest)
+        await turned.hello(inviter=server.key)
+        assert turned.state["you"]["inviter"] is True and turned.secret != guest.secret
+        assert server.stored("SELECT count(*) FROM browsers WHERE person = 1") == [(2,)]

@@ -1,0 +1,110 @@
+"""The addresses of the server: the page, the sound, and the web socket."""
+
+import asyncio
+import time
+from pathlib import Path
+
+from aiohttp import WSCloseCode, WSMsgType, web
+
+from server.live import Live, Times
+from server.messages import LONGEST, is_word
+from server.moves import Moves
+from server.store import Store
+
+PAGE = Path(__file__).parent.parent / "page"
+CLOSING = 1.0  # seconds a page is given to answer that it is being closed
+
+STORE = web.AppKey("store", Store)
+LIVE = web.AppKey("live", Live)
+
+
+def create_app(*, night, db_path, calls, times=Times(), page=PAGE, clock=time.time):
+    """The whole server for one night's part. `calls`: LiveKit, or a stand-in. `page`: the folder of the page's files."""
+    app = web.Application()
+    store = app[STORE] = Store(db_path)
+    live = app[LIVE] = Live(store, Moves(store, night, clock, times.count), calls, clock, times)
+    files = _Files(night, store, Path(page))
+    app.router.add_get("/c/{link}", files.club)
+    app.router.add_get("/night/{language}.json", files.night)
+    app.router.add_get("/sound/{language}.m4a", files.sound)
+    app.router.add_get("/ws", _socket)
+    app.router.add_static("/page", page)
+    app.on_response_prepare.append(_headers)
+    app.on_startup.append(lambda app: _run(live.start))
+    app.on_shutdown.append(lambda app: _run(live.stop))
+    app.on_cleanup.append(lambda app: calls.close())
+    app.on_cleanup.append(lambda app: _run(store.close))
+    return app
+
+
+async def _run(what):
+    what()
+
+
+async def _headers(request, response):
+    """The club's address is the key to the club: no other site may learn it as the place somebody came from."""
+    response.headers["Referrer-Policy"] = "no-referrer"
+    if not request.path.startswith("/sound/"):
+        response.headers["Cache-Control"] = "no-cache"
+
+
+class _Files:
+    def __init__(self, night, store, page):
+        self._night, self._store, self._page = night, store, page
+
+    async def club(self, request):
+        link = request.match_info["link"]
+        if not is_word(link) or self._store.club_of(link) is None:
+            raise web.HTTPNotFound
+        return web.FileResponse(self._page / "index.html")
+
+    async def night(self, request):
+        language, night = self._ready(request), self._night
+        lines, starts = night.lines(language), night.starts(language)
+        return web.json_response(
+            {
+                "language": language,
+                "first": night.first,
+                "last": night.last,
+                "seconds": night.seconds(language),
+                "sound": f"/sound/{language}.m4a",
+                "lines": {number: lines[number] for number in starts if number in lines},
+                "starts": starts,
+            }
+        )
+
+    async def sound(self, request):
+        """In byte ranges, which `FileResponse` does by itself. An iPhone plays it under this type only."""
+        return web.FileResponse(self._night.sound(self._ready(request)), headers={"Content-Type": "audio/mp4"})
+
+    def _ready(self, request):
+        language = request.match_info["language"]
+        if language not in self._night.ready():
+            raise web.HTTPNotFound
+        return language
+
+
+async def _socket(request):
+    live = request.app[LIVE]
+    socket = web.WebSocketResponse(heartbeat=live.times.heartbeat, max_msg_size=LONGEST, timeout=CLOSING)
+    await socket.prepare(request)
+    page = live.opened()
+    writing = asyncio.create_task(_write(socket, page.out))
+    try:
+        async for message in socket:
+            if message.type is WSMsgType.TEXT:
+                live.take(page, message.data)
+    finally:
+        live.closed(page)
+        writing.cancel()
+    return socket
+
+
+async def _write(socket, out):
+    """Sends a page what waits for it, in its order, as fast as that page can take it."""
+    try:
+        while (text := await out.get()) is not None:
+            await socket.send_str(text)
+        await socket.close(code=WSCloseCode.GOING_AWAY)
+    except ConnectionError:
+        pass  # the page is gone; whoever reads from the socket finds that out

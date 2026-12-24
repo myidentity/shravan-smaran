@@ -1,0 +1,73 @@
+"""What one page is told of its club: the whole `state` of `MESSAGES.md`, made for one reader."""
+
+from server.hour import hour_text
+
+
+def state_for(club, people, person, left_out, languages, ask, now):
+    """`person`: the number of who reads it, or None. `left_out`: those who have had no page open for long.
+    `ask`: the number of the reader's own newest question press."""
+    you = next((somebody for somebody in people if somebody.id == person and somebody.language), None)
+    others = [somebody for somebody in people if somebody.id != person]
+    in_room = you is not None and you.place == "room"
+    at_door = you is None or you.place == "door"
+    return {
+        "t": "state",
+        "languages": languages,
+        "club": {"name": club.name, "hour": _hour(club.hour, now), "inviter": _inviter(people)},
+        "you": you and _you(you, ask),
+        "inside": any(somebody.place == "room" for somebody in others),
+        "people": [] if at_door else [_other(o) for o in others if o.place != "door" and o.id not in left_out],
+        "count": _count(club, now) if in_room else None,
+    }
+
+
+def without_time(state):
+    """The state without what only the clock changes. Two that are the same here show the same on a page."""
+    count = state["count"]
+    return {**state, "club": {**state["club"], "hour": None}, "count": count and count["by"]}
+
+
+def _hour(hour, now):
+    if hour is None or hour <= now:
+        return None
+    return {"text": hour_text(hour), "left_ms": _milliseconds(hour - now)}
+
+
+def _count(club, now):
+    if club.count_ends is None:
+        return None
+    return {"by": club.count_by, "left_ms": _milliseconds(club.count_ends - now)}
+
+
+def _milliseconds(seconds):
+    return max(0, round(seconds * 1000))
+
+
+def _inviter(people):
+    inviter = next(somebody for somebody in people if somebody.inviter)
+    return {"id": inviter.id, "name": inviter.name, "colour": inviter.colour}
+
+
+def _you(you, ask):
+    return {
+        "id": you.id,
+        "name": you.name,
+        "language": you.language,
+        "colour": you.colour,
+        "inviter": bool(you.inviter),
+        "place": you.place,
+        "line": you.line,
+        "ask": ask if you.place == "asking" else None,
+    }
+
+
+def _other(person):
+    """That somebody asks is theirs alone: the others see that their book stands still."""
+    return {
+        "id": person.id,
+        "name": person.name,
+        "colour": person.colour,
+        "inviter": bool(person.inviter),
+        "place": "paused" if person.place == "asking" else person.place,
+        "line": person.line,
+    }
