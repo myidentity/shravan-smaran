@@ -1,0 +1,54 @@
+"""One person's presses, questions and answers in the store. No other code reads or writes the table `questions`."""
+
+import time
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Ask:
+    """One press on "Ask a question": who pressed, where in the book, in which pause."""
+
+    number: int
+    person: int
+    stop: int
+    line: int  # as it was at the press; everything about this question goes by it
+    language: str
+
+
+class Notebook:
+    """What the store holds of ONE person. Whatever belongs to somebody else is as if it were not there."""
+
+    def __init__(self, db, person):
+        self._db, self._person = db, person
+
+    def club(self):
+        row = self._db.execute("SELECT club FROM people WHERE id = ?", (self._person,)).fetchone()
+        return row["club"] if row else None
+
+    def ask(self, number):
+        sql = "SELECT id, person, stop, line, language FROM asks WHERE id = ? AND person = ?"
+        row = self._db.execute(sql, (number, self._person)).fetchone()
+        return Ask(*row) if row else None
+
+    def write_question(self, ask, heard):
+        """Write a question down as it was heard; gives back its number."""
+        sql = "INSERT INTO questions (ask, person, heard, heard_at) VALUES (?, ?, ?, ?)"
+        return self._db.execute(sql, (ask.number, self._person, heard, time.time())).lastrowid
+
+    def write_answer(self, question, kind, answer):
+        """Write the answer down. A question has one answer: False if it has one already."""
+        sql = "UPDATE questions SET kind = ?, answer = ?, answered_at = ? WHERE id = ? AND person = ? AND kind IS NULL"
+        return self._db.execute(sql, (kind, answer, time.time(), question, self._person)).rowcount == 1
+
+    def answer(self, question):
+        """(kind, answer) of an answered question, else None."""
+        sql = "SELECT kind, answer FROM questions WHERE id = ? AND person = ? AND kind IS NOT NULL"
+        row = self._db.execute(sql, (question, self._person)).fetchone()
+        return tuple(row) if row else None
+
+    def exchanges(self, ask):
+        """[(question, answer)] of the pause that this press belongs to, and of no other."""
+        sql = """SELECT heard, answer FROM questions JOIN asks ON asks.id = questions.ask
+                 WHERE questions.person = ? AND asks.person = ? AND asks.stop = ? AND kind IS NOT NULL
+                 ORDER BY questions.id"""
+        return [tuple(row) for row in self._db.execute(sql, (self._person, self._person, ask.stop))]
