@@ -1,8 +1,8 @@
 # Shravan Smaran: how this code is written
 
-A book club that works like an online call. Svaram, an AI reader, reads a book aloud to each person in their own
-language; they can stop and ask, talk about it together, and keep small cards to remember it by. The README says
-which parts exist today.
+A book club that works like an online call. It is being built so that Svaram, an AI reader, reads a book aloud to
+each person in their own language, and they can stop and ask, talk about it together, and keep small cards to
+remember it by. Most of that does not exist yet: the README says which parts do.
 
 ## The folders
 

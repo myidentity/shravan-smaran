@@ -22,7 +22,8 @@ These three are the heart of the app. **None of them works yet.**
 
 ## Built so far
 
-- **25 December:** two commands: Svaram says one sentence aloud, and one sentence is put into any of eight languages.
+- **25 December:** two commands: Svaram says one sentence aloud, and one sentence is put into another language. Eight
+  languages are accepted; English and Kannada have been run so far.
 
 ## Run it
 
