@@ -24,6 +24,7 @@ TRIES = 3  # so many connections in a row may break at once; then it cannot hear
 STOOD = 5.0  # seconds after which a connection that breaks is simply made anew
 CONNECT_SECONDS = 5.0
 LOOK_AGAIN = 0.02
+NOTICES_AFTER = 0.5  # seconds from her last word until the ear says that she has stopped, at the least (measured)
 
 
 class Listening:
@@ -155,7 +156,7 @@ class Ear:
         elif event.type == SpeechEventType.FINAL_TRANSCRIPT:
             self._hearer.words(event.alternatives[0].text.strip())
         elif event.type == SpeechEventType.END_OF_SPEECH:
-            self._hearer.speech_ended()
+            self._hearer.speech_ended(NOTICES_AFTER)
 
     async def _disconnect(self):
         listening, self._listening = self._listening, None

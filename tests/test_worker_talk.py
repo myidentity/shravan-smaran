@@ -275,3 +275,14 @@ def test_a_noise_without_an_end_does_not_keep_the_ear_open_for_ever(run):
         await asyncio.sleep(125)
 
     assert run(walk).kinds[-1] == "quiet"
+
+
+def test_the_quiet_is_counted_from_her_last_word_and_not_from_when_the_ear_notices(run):
+    async def walk(scene):
+        scene.talk.speech_began()
+        await asyncio.sleep(1)
+        scene.talk.words("Where is the key?")
+        scene.talk.speech_ended(quiet_for=0.5)
+        await asyncio.sleep(10)
+
+    assert run(walk).of("thinking")[0].at == pytest.approx(1 + 1.0)

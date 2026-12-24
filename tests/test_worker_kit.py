@@ -46,8 +46,9 @@ async def test_the_ear_hears_from_the_first_frame_with_the_books_names(made_up, 
         hearing.push(SILENCE)
     await until(lambda: ("ear_open",) in hearer.told)
     hearing.flush()
-    await until(lambda: ("speech_ended",) in hearer.told)
-    assert hearer.told == [("ear_open",), ("speech_began",), ("words", f"What is the {SECRET}?"), ("speech_ended",)]
+    ended = ("speech_ended", ear.NOTICES_AFTER)
+    await until(lambda: ended in hearer.told)
+    assert hearer.told == [("ear_open",), ("speech_began",), ("words", f"What is the {SECRET}?"), ended]
     assert made_up.audio_seconds == pytest.approx(1.0) and made_up.flushes == 1
     asked = [made_up.asked[name] for name in ("model", "language-code", "sample_rate")]
     assert asked == ["saaras:v4", "kn-IN", "16000"] and json.loads(made_up.asked["keyterms"]) == ["ಶ್ಯಾಮ", "ಆಯಿ"]

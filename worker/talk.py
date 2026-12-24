@@ -15,6 +15,7 @@ from worker.voice import VoiceFailed
 log = logging.getLogger(__name__)
 
 QUIET_ENDS_THE_QUESTION = 1.5  # seconds
+AT_LEAST = 0.2  # the ear may have more of her words on their way
 DONE_WAITS = 1.5  # for the last words, which the ear is still writing
 QUIET_CLOSES_THE_EAR = 60.0
 HER_TURN = 4.0  # so long Svaram waits with a finished answer while she is speaking
@@ -37,6 +38,7 @@ class Talk:
         self._stretch_had_words = False
         self._she_is_quiet = asyncio.Event()
         self._she_is_quiet.set()
+        self._quiet_since = now()
         self._done_at = None  # when "Done" was pressed for the question that is open or was the last to end
         self._waits_for_last_words = False
         self._closes_after_them = False
@@ -71,7 +73,9 @@ class Talk:
         """The ear has written down a stretch of speech. Svaram's own voice is taken out of it first."""
         if self._deaf:
             return
-        began = now() if self._stretch is None else self._stretch
+        began = self._stretch
+        if began is None:  # the ear has not said that she speaks again
+            began = self._quiet_since = now()
         hers = what_is_hers(text, self._voice.was_saying(began))
         if not hers:
             return
@@ -85,12 +89,14 @@ class Talk:
             self._stretch = None
             self._end_question()
         elif self._she_is_quiet.is_set():
-            self._ends.set(QUIET_ENDS_THE_QUESTION)
+            self._wait_for_more()
 
-    def speech_ended(self):
+    def speech_ended(self, quiet_for=0.0):
+        """`quiet_for`: so many seconds have passed since her last word, for the ear needs a moment to notice."""
         if self._she_is_quiet.is_set():
             return
         self._she_is_quiet.set()
+        self._quiet_since = now() - quiet_for
         if self._deaf or self._phase != LISTENING:
             return
         only_an_echo = not self._stretch_had_words and self._voice.was_saying(self._stretch)
@@ -101,7 +107,11 @@ class Talk:
         elif only_an_echo:
             self._ends.go_on()  # as if it had not been
         else:
-            self._ends.set(QUIET_ENDS_THE_QUESTION)
+            self._wait_for_more()
+
+    def _wait_for_more(self):
+        """The question ends when she has been quiet for long enough, counted from her last word."""
+        self._ends.set(max(AT_LEAST, self._quiet_since + QUIET_ENDS_THE_QUESTION - now()))
 
     # What the page tells.
 
@@ -258,7 +268,7 @@ class Talk:
         self._long_noise = False
         self._closes.set(QUIET_CLOSES_THE_EAR)
         if self._words and self._question is None and self._she_is_quiet.is_set():
-            self._ends.set(QUIET_ENDS_THE_QUESTION)
+            self._wait_for_more()
 
     # The end.
 

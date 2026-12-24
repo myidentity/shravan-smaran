@@ -10,7 +10,7 @@ from livekit.agents.stt import SpeechEventType
 
 from book.prices import hearing_cost
 from tests.worker_stand_ins import play, purse_in, spend_everything
-from worker.ear import Ear
+from worker.ear import NOTICES_AFTER, Ear
 
 FRAME = SimpleNamespace(duration=0.05)
 
@@ -123,7 +123,7 @@ def test_what_is_heard_goes_to_the_hearer_in_order(tmp_path):
         assert listening.heard == [FRAME, FRAME] and listening.flushed == 1
         return hearer.told
 
-    assert play(walk()) == [("ear_open",), ("speech_began",), ("words", "Who?"), ("speech_ended",)]
+    assert play(walk()) == [("ear_open",), ("speech_began",), ("words", "Who?"), ("speech_ended", NOTICES_AFTER)]
 
 
 def test_an_ear_that_breaks_before_it_is_ready_is_connected_anew_and_hears_the_first_words(tmp_path):
