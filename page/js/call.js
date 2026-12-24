@@ -1,0 +1,150 @@
+// The call. A person is in one room at a time: the club's, or their own with Svaram. Rooms are entered and left one
+// after another; a pass is asked for just before it is used.
+
+import { library } from "./livekit.js";
+import { Speech } from "./speech.js";
+import { Voices } from "./voices.js";
+
+const TOPIC = "svaram";
+const WAITS = [500, 1000, 2000, 5000];
+
+export class Call {
+  /** `pass(room)` gives {url, token} or null; `told(message)` takes Svaram's; `lost()`: the room is gone unasked. */
+  constructor({ pass, changed, told, lost }) {
+    Object.assign(this, { pass, changed, told, lost });
+    this.voices = new Voices();
+    this.speech = new Speech(this);
+    this.wanted = null;
+    this.inside = null; // "club" or "own", once connected
+    this.room = null;
+    this.people = new Map(); // identity: {mic, speaking}
+    this.unsaid = [];
+    this.fails = 0;
+  }
+
+  /** In a tap: the library is fetched, and a room that was not allowed to sound may do so now. */
+  prepare() {
+    if (this.room && !this.room.canPlaybackAudio) this.room.startAudio().catch(() => {});
+    library().catch(() => {}); // `enter` tries again
+  }
+
+  /** The room to be in from now on: "club", "own" or null. */
+  want(which) {
+    if (this.wanted === which) return;
+    this.wanted = which;
+    this.unsaid = [];
+    this.fails = 0;
+    this.awake?.();
+    this.walk();
+  }
+
+  async walk() {
+    if (this.walking) return;
+    this.walking = true;
+    while (this.inside !== this.wanted) {
+      if (this.inside) await this.leave();
+      else if (!(await this.enter(this.wanted))) await this.rest();
+    }
+    this.walking = false;
+  }
+
+  rest() {
+    const wait = WAITS[Math.min(this.fails++, WAITS.length - 1)];
+    return new Promise((resolve) => {
+      this.awake = resolve;
+      setTimeout(resolve, wait);
+    });
+  }
+
+  async enter(which) {
+    try {
+      const kit = await library();
+      const pass = this.wanted === which && (await this.pass(which));
+      if (this.wanted !== which) return true;
+      if (!pass) return false;
+      const room = new kit.Room({ publishDefaults: { stopMicTrackOnMute: true } });
+      this.listen(room, kit.RoomEvent);
+      await room.connect(pass.url, pass.token);
+      Object.assign(this, { room, inside: which, fails: 0 });
+    } catch {
+      return false;
+    }
+    this.count();
+    this.speech.settle();
+    this.say();
+    return true;
+  }
+
+  async leave() {
+    const room = this.room;
+    this.forget();
+    await room.disconnect(true).catch(() => {});
+  }
+
+  forget() {
+    Object.assign(this, { room: null, inside: null, people: new Map() });
+    this.voices.dropAll();
+    this.changed();
+  }
+
+  listen(room, events) {
+    const count = () => this.room === room && this.count();
+    for (const event of [
+      events.ParticipantConnected,
+      events.ParticipantDisconnected,
+      events.TrackPublished,
+      events.TrackUnpublished,
+      events.TrackMuted,
+      events.TrackUnmuted,
+      events.ActiveSpeakersChanged,
+    ])
+      room.on(event, count);
+    room.on(events.ParticipantConnected, () => this.room === room && this.say());
+    room.on(events.TrackSubscribed, (track) => track.kind === "audio" && this.voices.hear(track));
+    room.on(events.TrackUnsubscribed, (track) => this.voices.drop(track));
+    room.on(events.DataReceived, (bytes, _from, _kind, topic) => this.room === room && this.take(bytes, topic));
+    room.on(events.Disconnected, () => {
+      if (this.room !== room) return;
+      this.forget();
+      this.lost();
+      this.fails = 2; // it was taken from us: a newer page may have the place
+      this.rest().then(() => this.walk());
+    });
+  }
+
+  count() {
+    const speaking = new Set(this.room.activeSpeakers.map((person) => person.identity));
+    this.people = new Map();
+    for (const person of this.room.remoteParticipants.values()) {
+      const mic = [...person.audioTrackPublications.values()].some((track) => !track.isMuted);
+      this.people.set(person.identity, { mic, speaking: mic && speaking.has(person.identity) });
+    }
+    this.speaking = speaking.has(this.room.localParticipant.identity);
+    this.changed();
+  }
+
+  take(bytes, topic) {
+    if (topic !== TOPIC) return;
+    try {
+      this.told(JSON.parse(new TextDecoder().decode(bytes)));
+    } catch (problem) {
+      if (!(problem instanceof SyntaxError)) throw problem;
+    }
+  }
+
+  /** A message to Svaram; it waits until Svaram is in the room. */
+  tell(message) {
+    this.unsaid = [...this.unsaid, message];
+    this.say();
+  }
+
+  say() {
+    if (this.inside !== "own" || this.room.remoteParticipants.size === 0) return;
+    const messages = this.unsaid;
+    this.unsaid = [];
+    for (const message of messages) {
+      const bytes = new TextEncoder().encode(JSON.stringify(message));
+      this.room.localParticipant.publishData(bytes, { reliable: true, topic: TOPIC }).catch(() => {});
+    }
+  }
+}
