@@ -41,6 +41,24 @@ book has them.
 The last six cost, and send nothing until you add `--yes`. One ledger in `data/` counts every rupee; a command stops
 before the sum passes its `--limit`. The sound stays in `data/`, outside git.
 
+## What the machine's ear found
+
+Every odd-numbered line was listened to for four seconds from the second where it should start, by Sarvam's
+`saaras:v4`. A start matches when 0.7 or more of the words heard are words said there.
+
+| | Part one | Part two | Lines that did not match |
+|---|---|---|---|
+| English | 126 of 126 | 51 of 51 | |
+| Kannada | 121 of 126 | 50 of 51 | 27, 43, 129, 153, 167; 301 |
+| Telugu | 126 of 126 | 51 of 51 | |
+| Marathi | | 50 of 51 | 331 |
+| Tamil | | 49 of 51 | 293, 317 |
+| Hindi, Bengali, Gujarati | | 51 of 51 each | |
+
+In each of the nine the words heard are the right line's, heard or spelled a little differently. With English part two
+cut one line late on purpose, 16 of 20 starts failed, so the check does see a wrong start. It says nothing about whether
+a translation is right, and no person has listened from beginning to end.
+
 ## Licence
 
 The text comes from [Marathi Wikibooks](https://mr.wikibooks.org/wiki/श्यामची_आई) under

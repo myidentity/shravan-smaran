@@ -7,7 +7,8 @@ remember it by. Most of that does not exist yet: the README says which parts do.
 ## The folders
 
 - `book/`: the texts, the names, and the scripts that make text and sound. Every call to Sarvam here goes through
-  `book/sarvam.py`; every price is in `book/prices.py`, with the date it was read.
+  `book/sarvam.py`; every price is in `book/prices.py`, with the date it was read; every rupee goes through
+  `book/ledger.py`. How the book is made, in order: `book/shyamchi_aai/README.md`.
 - `server/`: the page's server, the web socket, the store.
 - `worker/`: Svaram in a room.
 - `page/`: what the browser gets.

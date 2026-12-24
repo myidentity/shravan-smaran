@@ -24,8 +24,9 @@ These three are the heart of the app. **None of them works yet.**
 
 - **25 December:** Svaram says a sentence aloud, and a sentence is put into another language. Then the first night of
   *Shyamchi Aai* as 354 numbered lines, translated by AI and recorded line by line: the whole night in English, Kannada
-  and Telugu, its second part also in Marathi, Hindi, Tamil, Bengali and Gujarati. A machine's ear heard every other
-  line at the second where it should start.
+  and Telugu, its second part also in Marathi, Hindi, Tamil, Bengali and Gujarati. A machine's ear listened to every other
+  line at the second where it should start: 777 of 786 matched, and the nine that did not are
+  [named](book/shyamchi_aai/README.md#what-the-machines-ear-found).
 
 ## Run it
 
@@ -65,7 +66,7 @@ The tests send nothing to Sarvam and cost nothing:
 | `book/say.py`, `book/record.py` | `bulbul:v4-flash` | says a sentence, and every line of the book, in Svaram's voice |
 | `book/translate.py`, `book/text.py` | `sarvam-105b` | puts a sentence, and the book, into another language, and reads its own work again |
 | `book/find_names.py` | `sarvam-105b` | finds the book's names and spells each in eight scripts |
-| `book/ear.py` | `saaras:v4` | hears whether every line starts at its second |
+| `book/ear.py` | `saaras:v4` | hears whether a line starts at its second, for every other line |
 
 All go through `book/sarvam.py`, by Sarvam's own `sarvamai` kit. The prices are in `book/prices.py`.
 

@@ -8,6 +8,8 @@
   6 September 2026, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - The translations in `book/shyamchi_aai/` are made from that text by AI and are offered under the same licence,
   CC BY-SA 4.0. The MIT licence is for the code only.
+- **No reader of these languages has checked the translations, and there are mistakes in them.** They are not the
+  author's, nor Wikibooks'.
 
 ## The tools
 
