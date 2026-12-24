@@ -1,0 +1,152 @@
+"""The two commands, `python -m server.club` and `python -m server`, the second as a program of its own."""
+
+import asyncio
+import os
+import re
+import signal
+import socket
+import sys
+import time
+from contextlib import asynccontextmanager
+from datetime import datetime
+
+import pytest
+
+from server.club import main as make_club
+from server.hour import INDIA
+from server.store import Store
+from tests.server_web import Running
+
+SECRET = "the-secret-of-livekit-that-no-log-may-hold"
+ENV = {
+    "LIVEKIT_URL": "ws://127.0.0.1:9",  # nobody listens there
+    "LIVEKIT_API_KEY": "the-key-of-livekit",
+    "LIVEKIT_API_SECRET": SECRET,
+    "AGENT_NAME": "entry-test",
+}
+SIX = datetime(2027, 3, 14, 18, 0, tzinfo=INDIA).timestamp()
+
+
+def club(tmp_path, night, *more, inviter="Sunanda", name="The well readers"):
+    argv = ["--inviter", inviter, "--club", name, "--db", str(tmp_path / "club.db"), *more]
+    return make_club(argv, night=night, clock=lambda: SIX)
+
+
+def test_a_club_is_made_and_its_two_addresses_are_all_that_is_printed(tmp_path, made_night, capsys):
+    assert club(tmp_path, made_night, "--hour", "20:30", "--address", "https://a.test/") == 0
+    printed = capsys.readouterr()
+    plain, own = printed.out.splitlines()
+    link, key = re.fullmatch(r"https://a\.test/c/([\w-]{43})#([\w-]{43})", own).groups()
+    assert plain == f"https://a.test/c/{link}"
+    store = Store(tmp_path / "club.db")
+    made = store.club_of(link)
+    inviter = store.inviter_of(made.id, key)
+    assert (made.name, inviter.name, inviter.line) == ("The well readers", "Sunanda", made_night.first)
+    assert datetime.fromtimestamp(made.hour, INDIA).strftime("%d %H:%M") == "14 20:30"
+
+
+def test_without_an_hour_there_is_none(tmp_path, made_night, capsys):
+    assert club(tmp_path, made_night) == 0
+    link = capsys.readouterr().out.splitlines()[0].removeprefix("http://127.0.0.1:8810/c/")
+    assert Store(tmp_path / "club.db").club_of(link).hour is None
+
+
+@pytest.mark.parametrize(
+    "wrong", [{"more": ("--hour", "17:00")}, {"more": ("--hour", "18:30")}, {"inviter": " "}, {"name": "\u200d"}, {"more": ("--address", "a.test")}]
+)
+def test_a_club_that_cannot_be_is_refused_in_one_sentence(tmp_path, made_night, capsys, wrong):
+    assert club(tmp_path, made_night, *wrong.pop("more", ()), **wrong) == 1
+    printed = capsys.readouterr()
+    assert printed.out == "" and len(printed.err.splitlines()) == 1
+    assert not (tmp_path / "club.db").exists()
+
+
+def free_port():
+    with socket.socket() as somewhere:
+        somewhere.bind(("127.0.0.1", 0))
+        return somewhere.getsockname()[1]
+
+
+@asynccontextmanager
+async def program(tmp_path, night, port, env=ENV):
+    """The server as a program; its log goes to a file. It is always killed at the end."""
+    argv = [str(night.folder.parent), "--port", str(port), "--db", str(tmp_path / "club.db")]
+    clean = {name: value for name, value in os.environ.items() if name not in ENV}
+    with open(tmp_path / "log", "ab") as log:
+        process = await asyncio.create_subprocess_exec(
+            sys.executable, "-m", "tests.server_process", *argv, env={**clean, **env}, stdout=log, stderr=log
+        )
+    try:
+        yield process
+    finally:
+        if process.returncode is None:
+            process.kill()
+        await process.wait()
+
+
+async def answers(port):
+    async with asyncio.timeout(20):
+        while True:
+            try:
+                _, writer = await asyncio.open_connection("127.0.0.1", port)
+                return writer.close()
+            except OSError:
+                await asyncio.sleep(0.05)
+
+
+async def test_killed_in_mid_reading_then_stopped_with_open_pages_and_no_private_thing_in_the_log(tmp_path, made_night):
+    store, port = Store(tmp_path / "club.db"), free_port()
+    link, key = store.make_club("Sunanda", "The well readers", None, made_night.first, time.time())
+    server = Running(f"http://127.0.0.1:{port}", link, key, None, tmp_path / "club.db")
+    async with program(tmp_path, made_night, port) as process:
+        await answers(port)
+        await server.http.get(f"{server.address}/c/{link}")
+        inviter, one = await server.inviter(), await server.guest("kn", name="Ravindra")
+        club_pass = await one.press("pass", room="club")
+        await one.press("start")
+        await one.until_place("reading")
+        await one.send(t="at", line=9)
+        own_pass = await one.press("pass", room="own")
+        await one.press("ask")
+        await one.press("go_on")
+        await one.socket.send_str('{"t": "at", "line": "Ravindra"}')
+        await one.press("pause", line="Ravindra")
+        await one.press("go_on")
+        process.send_signal(signal.SIGKILL)
+        await process.wait()
+    async with program(tmp_path, made_night, port) as process:
+        await answers(port)
+        back = await server.browser(like=one, word=one.word)
+        await back.hello(fresh=False)
+        assert (back.state["you"]["place"], back.state["you"]["line"]) == ("reading", 9)
+        asked = time.monotonic()
+        process.send_signal(signal.SIGTERM)
+        assert await asyncio.wait_for(process.wait(), 5) == 0
+        assert time.monotonic() - asked < 3
+    await server.http.close()
+    log = (tmp_path / "log").read_text()
+    assert f"person {one.id}: reading" in log and "send_worker" in log
+    private = [link, key, inviter.secret, one.secret, club_pass["token"], own_pass["token"], SECRET, "Ravindra", "Sunanda", "The well"]
+    assert [word for word in private if word in log] == []
+    assert "Traceback" not in log
+
+
+@pytest.mark.parametrize("missing", ["LIVEKIT_URL", "LIVEKIT_API_SECRET", "AGENT_NAME"])
+async def test_without_livekits_settings_it_does_not_start(tmp_path, made_night, missing):
+    env = {name: value for name, value in ENV.items() if name != missing}
+    async with program(tmp_path, made_night, free_port(), env) as process:
+        assert await asyncio.wait_for(process.wait(), 20) == 1
+    log = (tmp_path / "log").read_text()
+    said = [line for line in log.splitlines() if not line.startswith("DEBUG:")]
+    assert len(said) == 1 and missing in said[0]
+
+
+async def test_a_port_that_is_taken_is_said_in_one_sentence(tmp_path, made_night):
+    with socket.socket() as taken:
+        taken.bind(("127.0.0.1", 0))
+        taken.listen()
+        port = taken.getsockname()[1]
+        async with program(tmp_path, made_night, port) as process:
+            assert await asyncio.wait_for(process.wait(), 20) == 1
+    log = (tmp_path / "log").read_text()
+    assert str(port) in log and "Traceback" not in log
