@@ -68,7 +68,10 @@ async def run_until_told(server, **how):
     if told.is_set():
         await server.aclose()
     waiting.cancel()
-    await running
+    try:
+        await running
+    except Exception as problem:
+        raise Plain(f"The worker stopped by itself ({type(problem).__name__}): could LiveKit be reached?") from None
 
 
 def main(argv=None, env=None, run=run_until_told):

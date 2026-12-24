@@ -68,10 +68,12 @@ def test_the_ear_is_paid_for_as_long_as_the_microphone_was_open(tmp_path):
             await asyncio.sleep(seconds)
             await ear.close()
             assert listening.closed
+            paid.append(seconds_paid(tmp_path))
             await asyncio.sleep(100)
 
+    paid = []
     play(walk())
-    assert seconds_paid(tmp_path) == pytest.approx(38.0, abs=0.01)
+    assert paid == pytest.approx([3.0, 28.0, 38.0], abs=0.01)
 
 
 def test_ten_seconds_are_held_at_a_time_and_the_hold_stands_before_the_ear_is_connected(tmp_path):

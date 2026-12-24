@@ -92,7 +92,7 @@ async def test_one_visit_from_the_dispatch_to_the_end(called, made_up, tmp_path)
         name=f"ask-{number}", sid="TR_1", kind=rtc.TrackKind.KIND_AUDIO, set_subscribed=lambda yes: None,
         audio_features=[AudioTrackFeature.TF_AUTO_GAIN_CONTROL],
     )
-    her = SimpleNamespace(identity=f"p-{ANNA}", track_publications={"TR_1": publication})
+    her = SimpleNamespace(identity=f"p-{ANNA}", kind=rtc.ParticipantKind.PARTICIPANT_KIND_STANDARD, track_publications={"TR_1": publication})
     room.emit("participant_connected", her)
     room.emit("track_subscribed", SimpleNamespace(sid="TR_1"), publication, her)
     await until(lambda: room.of("ear") and made_up.audio_seconds > 0.3)
@@ -117,7 +117,7 @@ async def test_one_visit_from_the_dispatch_to_the_end(called, made_up, tmp_path)
 async def test_a_job_that_ends_with_her_microphone_open_closes_the_ear(called, made_up):  # noqa: F811
     number = press(called.db, ANNA)
     publication = SimpleNamespace(name=f"ask-{number}", sid="TR_1", kind=rtc.TrackKind.KIND_AUDIO, set_subscribed=lambda yes: None, audio_features=[])
-    her = SimpleNamespace(identity=f"p-{ANNA}", track_publications={"TR_1": publication})
+    her = SimpleNamespace(identity=f"p-{ANNA}", kind=rtc.ParticipantKind.PARTICIPANT_KIND_STANDARD, track_publications={"TR_1": publication})
     called.room.remote_participants = {her.identity: her}
     await visit.visit(called.context)
     called.room.emit("track_subscribed", SimpleNamespace(sid="TR_1"), publication, her)
@@ -125,3 +125,16 @@ async def test_a_job_that_ends_with_her_microphone_open_closes_the_ear(called, m
     for end in called.callbacks:
         await end()
     await until(lambda: made_up.open == 0)
+
+
+async def test_a_second_worker_in_the_same_room_goes_again_so_that_there_is_one_voice(called, made_up):  # noqa: F811
+    first = SimpleNamespace(identity="agent-1", kind=rtc.ParticipantKind.PARTICIPANT_KIND_AGENT, track_publications={})
+    number, went = press(called.db, ANNA), []
+    publication = SimpleNamespace(name=f"ask-{number}", sid="TR_1", kind=rtc.TrackKind.KIND_AUDIO, set_subscribed=went.append, audio_features=[])
+    her = SimpleNamespace(identity=f"p-{ANNA}", kind=rtc.ParticipantKind.PARTICIPANT_KIND_STANDARD, track_publications={"TR_1": publication})
+    called.room.remote_participants = {"agent-1": first, her.identity: her}
+    called.context.shutdown = lambda reason="": went.append("gone")
+    await visit.visit(called.context)
+    assert went == ["gone"]
+    for end in called.callbacks:
+        await end()

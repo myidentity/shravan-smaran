@@ -107,3 +107,14 @@ async def test_nothing_is_uploaded_also_when_the_project_records(tmp_path, monke
         no_recording(context)
     await context._on_cleanup()
     assert uploads == ([] if switched_off else ["_setup_cloud_tracer"])
+
+
+def test_a_worker_that_cannot_go_on_says_so_in_one_sentence(capsys, monkeypatch):
+    async def fails(self, **how):
+        raise RuntimeError("failed to connect to livekit after 16 attempts")
+
+    for name in ("WORKER_LIMIT", "WORKER_DB", "LIVEKIT_AGENTS_PRELOAD_LOCAL_INFERENCE"):
+        monkeypatch.setenv(name, "before")
+    monkeypatch.setattr("livekit.agents.AgentServer.run", fails)
+    assert main(["--limit", "5"], ENOUGH) == 1
+    assert capsys.readouterr().err.strip().splitlines()[-1].startswith("The worker stopped by itself (RuntimeError)")

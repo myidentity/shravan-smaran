@@ -39,6 +39,11 @@ class PrivateRoom:
         room.on("track_unpublished", lambda publication, participant: self._track_went(publication))
         room.on("data_received", self._received)
 
+    def has_another_worker(self):
+        """Two dispatches can cross. Who comes second leaves, or there would be two voices."""
+        agent = rtc.ParticipantKind.PARTICIPANT_KIND_AGENT
+        return any(participant.kind == agent for participant in self._room.remote_participants.values())
+
     def look_around(self):
         """Once, after connecting: she may be here already, with her microphone open."""
         for participant in list(self._room.remote_participants.values()):

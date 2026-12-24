@@ -89,6 +89,10 @@ class _Visit:
     async def begin(self):
         self._context.add_shutdown_callback(self._end)
         await self._context.connect(auto_subscribe=AutoSubscribe.SUBSCRIBE_NONE)
+        if self._room.has_another_worker():
+            log.info("person %s: another worker is there already", self._person)
+            self._context.shutdown("another worker is there")
+            return
         self._room.look_around()
         log.info("person %s: in the room", self._person)
 

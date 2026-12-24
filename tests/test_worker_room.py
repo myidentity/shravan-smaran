@@ -234,3 +234,13 @@ def test_a_message_that_cannot_be_sent_does_not_stop_the_next(caplog):
 
     play(walk())
     assert "zibbledorf" not in caplog.text and "ConnectionError" in caplog.text
+
+
+@pytest.mark.parametrize("kind, there", [(rtc.ParticipantKind.PARTICIPANT_KIND_AGENT, True), (rtc.ParticipantKind.PARTICIPANT_KIND_STANDARD, False)])
+def test_a_worker_that_is_there_already_is_seen(kind, there):
+    async def walk():
+        scene = Scene()
+        scene.room.remote_participants = {"x": SimpleNamespace(identity="x", kind=kind, track_publications={})}
+        assert scene.private.has_another_worker() is there
+
+    play(walk())
