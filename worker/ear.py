@@ -25,7 +25,7 @@ TRIES = 3  # so many connections in a row may break at once; then it cannot hear
 STOOD = 5.0  # seconds after which a connection that breaks is simply made anew
 CONNECT_SECONDS = 5.0
 LOOK_AGAIN = 0.02
-NOTICES_AFTER = 0.5  # seconds from her last word until the ear says that she has stopped, at the least (measured)
+NOTICES_AFTER = 0.5  # seconds from her last word until the ear says that she has stopped, where it does not say how long
 
 
 class Listening:
@@ -71,6 +71,8 @@ class Ear:
         self._paid = 0.0
         self._listening = None
         self._not_ready = []  # the sound from before the connection stood
+        self._pushed = 0.0  # seconds of sound that this connection was given
+        self._last_word = 0.0  # the second of that sound at which she fell quiet
         self._ready = False
         self._tasks = [asyncio.create_task(self._pay())]
 
@@ -87,7 +89,11 @@ class Ear:
         if not self._ready:
             self._not_ready.append(frame)
         if self._listening:
-            self._listening.push(frame)
+            self._give(frame)
+
+    def _give(self, frame):
+        self._pushed += frame.duration
+        self._listening.push(frame)
 
     def flush(self):
         """She has pressed "Done": write down now what was heard so far."""
@@ -142,9 +148,10 @@ class Ear:
 
     def _connect(self):
         self._ready = False
+        self._pushed = 0.0
         self._listening = self._listen()
         for frame in self._not_ready:
-            self._listening.push(frame)
+            self._give(frame)
 
     async def _tell_when_ready(self):
         await self._listening.connected()
@@ -155,9 +162,16 @@ class Ear:
         if event.type == SpeechEventType.START_OF_SPEECH:
             self._hearer.speech_began()
         elif event.type == SpeechEventType.FINAL_TRANSCRIPT:
-            self._hearer.words(plain_letters(event.alternatives[0].text.strip(), self._names))
+            heard = event.alternatives[0]
+            self._last_word = heard.end_time
+            self._hearer.words(plain_letters(heard.text.strip(), self._names))
         elif event.type == SpeechEventType.END_OF_SPEECH:
-            self._hearer.speech_ended(NOTICES_AFTER)
+            self._hearer.speech_ended(self._quiet_for())
+
+    def _quiet_for(self):
+        """Seconds since her last word, counted in the sound itself."""
+        last_word, self._last_word = self._last_word, 0.0
+        return max(0.0, self._pushed - last_word) if last_word else NOTICES_AFTER
 
     async def _disconnect(self):
         listening, self._listening = self._listening, None

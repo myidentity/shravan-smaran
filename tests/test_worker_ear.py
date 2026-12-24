@@ -42,8 +42,8 @@ class Listening:
         while True:
             yield await self.events.get()
 
-    def says(self, kind, text=""):
-        self.events.put_nowait(SimpleNamespace(type=kind, alternatives=[SimpleNamespace(text=text)]))
+    def says(self, kind, text="", end_time=0.0):
+        self.events.put_nowait(SimpleNamespace(type=kind, alternatives=[SimpleNamespace(text=text, end_time=end_time)]))
 
 
 class Hearer:
@@ -124,6 +124,25 @@ def test_what_is_heard_goes_to_the_hearer_in_order(tmp_path):
         return hearer.told
 
     assert play(walk()) == [("ear_open",), ("speech_began",), ("words", "Who is Bayo?"), ("speech_ended", NOTICES_AFTER)]
+
+
+def test_how_long_she_has_been_quiet_is_counted_in_the_sound_itself(tmp_path):
+    """Sarvam says at which second of the sound her last word ended; the notice of it comes later, now more, now less."""
+    async def walk():
+        listening, hearer = Listening(), Hearer()
+        ear = Ear(lambda: listening, purse_in(tmp_path), hearer)
+        for pushed, said_until in ((40, 1.2), (20, 2.9), (10, 0.0)):  # after 2, 3 and 3.5 seconds of sound
+            for _ in range(pushed):
+                ear.push(FRAME)
+            await asyncio.sleep(1)
+            listening.says(SpeechEventType.START_OF_SPEECH)
+            listening.says(SpeechEventType.FINAL_TRANSCRIPT, "Who?", said_until)
+            listening.says(SpeechEventType.END_OF_SPEECH)
+            await asyncio.sleep(1)
+        await ear.close()
+        return [quiet for name, *quiet in hearer.told if name == "speech_ended"]
+
+    assert play(walk()) == [[pytest.approx(0.8)], [pytest.approx(0.1)], [NOTICES_AFTER]]
 
 
 def test_an_ear_that_breaks_before_it_is_ready_is_connected_anew_and_hears_the_first_words(tmp_path):

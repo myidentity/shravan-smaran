@@ -10,6 +10,7 @@ room-en, room-kn, banyan-en, better-en, bayo-kn (.wav).
 import argparse
 import json
 import re
+import sqlite3
 import subprocess
 import sys
 import time
@@ -43,9 +44,15 @@ def ledger_since(mark):
     return list({row["request"]: row for row in rows}.values())  # a settled row replaces its first
 
 
+def moments(db):
+    """When the newest question was complete and when its answer was decided, in milliseconds since 1970."""
+    with sqlite3.connect(db) as store:
+        return [1000 * moment for moment in store.execute("SELECT heard_at, answered_at FROM questions ORDER BY id DESC LIMIT 1").fetchone()]
+
+
 class Evening:
-    def __init__(self, browser, voices, night):
-        self.night, self.found = night, {}
+    def __init__(self, browser, voices, night, db):
+        self.night, self.db, self.found = night, db, {}
         self.raj = Phone(browser, "en", voices={name: voices / f"{name}.wav" for name in VOICES["en"]})
         self.amma = Phone(browser, "kn", voices={name: voices / f"{name}.wav" for name in VOICES["kn"]})
 
@@ -141,6 +148,8 @@ class Evening:
         phone.wait_until(lambda: phone.ask_js("since => window.__phone.heard(since).length", end) > 5, 15, f"Svaram answers {voice}")
         first = phone.ask_js("since => window.__phone.heard(since)[0]", end)
         self.note(f"{voice}: end of the question to Svaram's first word (ms, {'Done' if done else 'by itself'})", round(first - end))
+        complete, decided = moments(self.db)
+        self.note(f"{voice}: until the question was complete, decided, heard (ms)", [round(complete - end), round(decided - complete), round(first - decided)])
         phone.page.get_by_label(phone.words["label"]["only_you"]).first.wait_for(timeout=3000)
         words = phone.page.locator("[aria-live=polite]").last.inner_text().strip()
         self.note(f"{voice}: the answer", words)
@@ -216,7 +225,7 @@ def _evening(args):
     try:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(args=["--autoplay-policy=document-user-activation-required"])
-            evening = Evening(browser, args.voices, Night())
+            evening = Evening(browser, args.voices, Night(), db)
             try:
                 evening.go(*club(db))
             except Exception:
