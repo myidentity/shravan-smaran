@@ -1,66 +1,86 @@
-"""The one ledger: what every paid command has spent, one row a request, in `data/` (outside git).
+"""The one ledger: what every paid command has spent, in `data/` (outside git).
 
-A command asks the ledger before it sends anything; when the sum would pass its `--limit`, nothing more is sent.
+A request is written down BEFORE it is sent, at the most it can cost, and settled when its answer is there. One that
+fails on its way stays at its most, because Sarvam may have done the work. When the sum would pass a command's
+`--limit`, the request is not sent. A lock on the ledger makes that hold for several commands at once.
 """
 
+import fcntl
 import json
-import threading
+import uuid
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 
-from book.sarvam import Plain
+from book.sarvam import NotBilled, Plain
 
 DATA = Path(__file__).parent.parent / "data"
 LEDGER = DATA / "ledger.jsonl"
 USUAL_LIMIT = 20.0  # rupees, over everything the ledger holds; give --limit for more
 
 
+class Entry:
+    """One request in the ledger. `settle` says what it was and what it cost, once the answer is there."""
+
+    def __init__(self):
+        self.settled = None
+
+    def settle(self, amount, rupees):
+        self.settled = (amount, rupees)
+
+
 class Ledger:
     def __init__(self, path=LEDGER, limit=USUAL_LIMIT):
         self.path = Path(path)
         self.limit = limit
-        self._held = 0.0
-        self._lock = threading.Lock()
 
     def spent(self):
-        """Rupees spent by every command so far."""
+        """Rupees spent by every command so far; a request that is not settled counts at the most it can cost."""
         if not self.path.exists():
             return 0.0
-        return sum(json.loads(row)["rupees"] for row in self.path.read_text(encoding="utf-8").splitlines())
+        rows = [json.loads(row) for row in self.path.read_text(encoding="utf-8").splitlines()]
+        requests = {row.get("request", place): row["rupees"] for place, row in enumerate(rows)}
+        return sum(requests.values())  # a request's later row, the settled one, has replaced its first
 
     def check(self, cost):
         """Refuse a cost that would take the sum past the limit."""
-        spent = self.spent() + self._held
-        if spent + cost > self.limit:
+        spent = self.spent()
+        if spent + cost > self.limit + 1e-9:
             raise Plain(
                 f"Stopped at the limit of Rs {self.limit:.2f}: Rs {spent:.2f} is spent or on its way, "
                 f"and the next request can cost Rs {cost:.4f}."
             )
 
     @contextmanager
-    def hold(self, most):
-        """Keep `most` rupees aside while a request is on its way, so that several at once cannot pass the limit."""
-        with self._lock:
+    def hold(self, command, product, most):
+        """Around one request: enter it at its most, or refuse it; settle it afterwards."""
+        row = {"request": uuid.uuid4().hex[:12], "command": command, "product": product}
+        with self._locked():
             self.check(most)
-            self._held += most
+            self._write(row | {"amount": "on its way", "rupees": most})
+        entry = Entry()
         try:
-            yield
+            yield entry
+        except NotBilled:
+            entry.settle("not billed", 0.0)
+            raise
         finally:
-            with self._lock:
-                self._held -= most
+            if entry.settled:
+                amount, rupees = entry.settled
+                with self._locked():
+                    self._write(row | {"amount": amount, "rupees": round(rupees, 6)})
 
-    def add(self, command, product, amount, rupees):
-        row = {
-            "when": datetime.now().astimezone().isoformat(timespec="seconds"),
-            "command": command,
-            "product": product,
-            "amount": amount,
-            "rupees": round(rupees, 6),
-        }
+    @contextmanager
+    def _locked(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        with self._lock, self.path.open("a", encoding="utf-8") as ledger:
-            ledger.write(json.dumps(row, ensure_ascii=False) + "\n")
+        with self.path.with_suffix(".lock").open("w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            yield
+
+    def _write(self, row):
+        when = {"when": datetime.now().astimezone().isoformat(timespec="seconds")}
+        with self.path.open("a", encoding="utf-8") as ledger:
+            ledger.write(json.dumps(when | row, ensure_ascii=False) + "\n")
 
 
 def add_limit_argument(parser):

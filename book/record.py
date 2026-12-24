@@ -73,10 +73,10 @@ class Recorder:
 
     def _record_line(self, language, number, text):
         cost = speech_cost(len(text))
-        with self.ledger.hold(cost):
+        with self.ledger.hold("record", MODEL, cost) as entry:
             self.pace.wait()
             sound = speak(self.client, request_for(text, LANGUAGES[language]), self.sleep, waits=PATIENT)
-            self.ledger.add("record", MODEL, f"{len(text)} characters, {language} line {number}", cost)
+            entry.settle(f"{len(text)} characters, {language} line {number}", cost)
         file, words = self._files(language, number)
         file.write_bytes(sound)
         words.write_text(text, encoding="utf-8")

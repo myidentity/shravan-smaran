@@ -195,7 +195,7 @@ def chat(client, ledger, command, task, request, thinking, sleep=time.sleep):
     """One request to the model: its answer's text, or None when it was cut off at the token limit."""
     messages = [{"role": "system", "content": task}, {"role": "user", "content": request}]
     most = sarvam_105b_cost(len((task + request).encode("utf-8")), MOST_TOKENS_OUT)
-    with ledger.hold(most):
+    with ledger.hold(command, MODEL, most) as entry:
         answer = ask(
             lambda: client.chat.completions(
                 model=MODEL,
@@ -208,10 +208,10 @@ def chat(client, ledger, command, task, request, thinking, sleep=time.sleep):
             waits=PATIENT,
         )
         if answer.usage is None:
-            ledger.add(command, MODEL, "tokens not reported, entered at the most it can have cost", most)
+            entry.settle("tokens not reported, entered at the most it can have cost", most)
         else:
             tokens_in, tokens_out = answer.usage.prompt_tokens, answer.usage.completion_tokens
-            ledger.add(command, MODEL, f"{tokens_in} tokens in, {tokens_out} out", sarvam_105b_cost(tokens_in, tokens_out))
+            entry.settle(f"{tokens_in} tokens in, {tokens_out} out", sarvam_105b_cost(tokens_in, tokens_out))
     if not answer.choices or answer.choices[0].finish_reason == "length":
         return None
     return answer.choices[0].message.content or ""

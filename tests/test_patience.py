@@ -28,3 +28,17 @@ def test_a_long_run_does_not_wait_for_ever():
 def test_only_a_429_is_waited_for():
     with pytest.raises(Plain, match="403"):
         asked([refused(403), "made"], waits=PATIENT)
+
+
+def test_what_sarvam_refused_or_never_got_is_not_billed_and_the_rest_may_be():
+    import httpx
+
+    from book.sarvam import NotBilled
+
+    for unbilled in (refused(403), refused(422), httpx.ConnectError("no network")):
+        with pytest.raises(NotBilled):
+            asked([unbilled])
+    for perhaps in (refused(500), httpx.ReadTimeout("no answer")):
+        with pytest.raises(Plain) as said:
+            asked([perhaps])
+        assert not isinstance(said.value, NotBilled)

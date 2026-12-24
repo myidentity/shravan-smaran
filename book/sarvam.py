@@ -11,6 +11,7 @@ from sarvamai.core.api_error import ApiError
 KEY_NAME = "SARVAM_API_KEY"
 OK = 200
 TOO_MANY_REQUESTS = 429
+SERVER_FAULTS = 500  # from here on Sarvam may have done the work before it failed
 
 # How long to wait before each new try after a 429.
 ONCE_MORE = (0.6,)  # for a live answer: ask once more, then say so
@@ -24,6 +25,10 @@ NOT_UNDERSTOOD = "Sarvam's answer did not have the shape that was expected, so i
 
 class Plain(Exception):
     """Something went wrong that the person at the keyboard can be told in one plain sentence."""
+
+
+class NotBilled(Plain):
+    """Sarvam refused the request, or never got it: it did no work, so it costs nothing."""
 
 
 def client_from_environment(env):
@@ -41,9 +46,10 @@ def ask(call, sleep=time.sleep, waits=ONCE_MORE):
             return _once(call)
         except ApiError as refusal:
             if refusal.status_code != TOO_MANY_REQUESTS:
-                raise Plain(_sentence(refusal)) from None
+                kind = NotBilled if refusal.status_code < SERVER_FAULTS else Plain
+                raise kind(_sentence(refusal)) from None
             if wait is None:
-                raise Plain(_sentence(refusal, times=len(waits) + 1)) from None
+                raise NotBilled(_sentence(refusal, times=len(waits) + 1)) from None
         sleep(wait)
 
 
@@ -51,7 +57,8 @@ def _once(call):
     try:
         return call()
     except httpx.TransportError as problem:
-        raise Plain(f"Sarvam could not be reached ({type(problem).__name__}).") from None
+        kind = NotBilled if isinstance(problem, (httpx.ConnectError, httpx.ConnectTimeout)) else Plain
+        raise kind(f"Sarvam could not be reached ({type(problem).__name__}).") from None
     except ValidationError:
         raise Plain(NOT_UNDERSTOOD) from None
     except ApiError as refusal:
