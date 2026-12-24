@@ -1,0 +1,149 @@
+"""What a person can do, and what the store holds after it. No web here: the live part tells people of it.
+
+Each move is one change of the store, made whole or not at all. A move that is not allowed from the place where the
+person is raises `Refused` and changes nothing.
+"""
+
+from server.names import clean_name
+
+READING_PLACES = ("reading", "paused", "asking")  # these have the person's own call room
+
+
+class Refused(Exception):
+    """This move cannot be made from here, or not with this."""
+
+
+class Moves:
+    def __init__(self, store, night, clock, count_seconds):
+        self.store, self.night, self.clock, self.count_seconds = store, night, clock, count_seconds
+        self.ready, self.not_yet = night.ready(), night.not_yet()
+
+    # Who somebody is
+
+    def join(self, club, code, page):
+        """Somebody unknown has chosen a language: a new person, and the secret their browser keeps."""
+        self._must_be_ready(code)
+        with self.store.change():
+            person = self.store.add_person(club.id, code, self.night.first, page)
+            return person, self.store.add_browser(person)
+
+    def arrive(self, person, page, fresh, new_browser=False):
+        """A page of theirs has connected. A fresh one becomes theirs, and finds the book standing: it has no sound
+        that may play yet. Gives the secret for a browser that has none, else None."""
+        with self.store.change():
+            self.store.set_page(person, page)
+            if fresh and self.store.person(person).place in ("reading", "asking"):
+                self.store.set_place(person, "paused")
+            return self.store.add_browser(person) if new_browser else None
+
+    # At the door
+
+    def language(self, person, code):
+        self._must_be_ready(code)
+        with self.store.change():
+            self._from(person, "door")
+            self.store.set_language(person, code)
+
+    def come_in(self, person, name=None):
+        if name is not None and not isinstance(name, str):
+            raise Refused("a name is text")
+        with self.store.change():
+            if self._from(person, "door").language is None:
+                raise Refused("no language yet")
+            if name is not None:
+                self.store.set_name(person, clean_name(name))
+            self.store.set_place(person, "room")
+
+    # In the club's room
+
+    def start(self, person):
+        """The count begins for everybody in the room. One that runs already goes on as it is."""
+        with self.store.change():
+            club = self.store.club(self._from(person, "room").club)
+            if club.count_ends is None:
+                self.store.set_count(club.id, person, self.clock() + self.count_seconds)
+
+    def wait(self, person):
+        """No count for anybody. Pressed when another has just stopped it, it has what it wants."""
+        with self.store.change():
+            self.store.set_count(self._from(person, "room").club, None, None)
+
+    def end_count(self, club):
+        """The count is over: whoever is in the room now begins to read. Gives them; nobody if it is not over."""
+        with self.store.change():
+            ends = self.store.club(club).count_ends
+            if ends is None or self.clock() < ends:
+                return []
+            taken = self.store.in_room(club)
+            for person in taken:
+                self.store.set_place(person, "reading")
+            self.store.set_count(club, None, None)
+            return taken
+
+    # With the book
+
+    def at(self, person, line):
+        with self.store.change():
+            if not self._keep_line(self._from(person, "reading"), line):
+                raise Refused("not a line she can be at")
+
+    def pause(self, person, line=None):
+        with self.store.change():
+            self._keep_line(self._from(person, "reading", "asking"), line)
+            self.store.set_place(person, "paused")
+
+    def go_on(self, person):
+        with self.store.change():
+            self._from(person, "paused", "asking")
+            self.store.set_place(person, "reading")
+
+    def ask(self, person, line=None):
+        with self.store.change():
+            self._keep_line(self._from(person, *READING_PLACES), line)
+            self.store.set_place(person, "asking")
+            self.store.add_ask(person, self.clock())
+
+    def ended(self, person):
+        with self.store.change():
+            if self._from(person, "reading").line != self.night.last:
+                raise Refused("the book is not at its last line")
+            self.store.set_line(person, self.night.first)
+            self.store.set_place(person, "room")
+
+    # Going
+
+    def leave(self, person):
+        with self.store.change():
+            self._to_door(self._from(person, "room", *READING_PLACES))
+
+    def go_away(self, person):
+        """No page of theirs has been open for a while. The room is for those who are there; a book waits."""
+        with self.store.change():
+            found = self.store.person(person)
+            if found.place == "room":
+                self._to_door(found)
+
+    # What several moves need
+
+    def _from(self, person, *places):
+        found = self.store.person(person)
+        if found is None or found.place not in places:
+            raise Refused("not from here")
+        return found
+
+    def _to_door(self, person):
+        """An empty room counts for nobody."""
+        self.store.set_place(person.id, "door")
+        if not self.store.in_room(person.club):
+            self.store.set_count(person.club, None, None)
+
+    def _must_be_ready(self, code):
+        if code not in self.ready:
+            raise Refused("not one of the languages")
+
+    def _keep_line(self, person, line):
+        """Keeps a line of the part that is not before the one they are at; says whether it was one."""
+        if type(line) is not int or line < person.line or line not in self.night.starts(person.language):
+            return False
+        self.store.set_line(person.id, line)
+        return True
