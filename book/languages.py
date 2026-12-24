@@ -8,6 +8,9 @@ INDIAN_SCRIPTS = range(0x0900, 0x0D80)
 # The danda and the double danda sit in the Devanagari block, but every Indian script ends a sentence with them.
 DANDAS = frozenset("\u0964\u0965")
 
+# Two letters of the Bengali block that only Assamese uses.
+ASSAMESE = frozenset("\u09f0\u09f1")
+
 DEVANAGARI = range(0x0900, 0x0980)
 BENGALI = range(0x0980, 0x0A00)
 GUJARATI = range(0x0A80, 0x0B00)
@@ -50,7 +53,7 @@ def foreign_letter(text, language):
     for character in text:
         if character in DANDAS or ord(character) not in INDIAN_SCRIPTS:
             continue
-        if ord(character) not in language.script:
+        if ord(character) not in language.script or character in ASSAMESE:
             return character
     return None
 

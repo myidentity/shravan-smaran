@@ -33,3 +33,9 @@ def test_english_refuses_every_letter_of_an_indian_script(letter):
 
 def test_english_passes_english():
     assert foreign_letter("Shravan Smaran. Listen, remember. 42!", LANGUAGES["en"]) is None
+
+
+def test_bengali_refuses_the_two_letters_that_only_assamese_has():
+    assert foreign_letter("ৱটসাবিত্রী", LANGUAGES["bn"]) == "ৱ"
+    assert foreign_letter("মাহাৰ", LANGUAGES["bn"]) == "ৰ"
+    assert foreign_letter("বটসাবিত্রী", LANGUAGES["bn"]) is None

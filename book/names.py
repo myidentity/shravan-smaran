@@ -1,0 +1,91 @@
+"""The names of the night, written once in each of the eight scripts: finding them in a line, checking a spelling.
+
+The names are in `shyamchi_aai/names.json`; `book.find_names` made them.
+"""
+
+import json
+import re
+from dataclasses import dataclass, field
+
+from book.cut import FOLDER
+from book.sarvam import Plain
+
+NAMES_FILE = FOLDER / "names.json"
+
+LETTERS = r"\w\u0900-\u0963\u0970-\u0dff"  # letters, and the vowel signs that Python does not count as letters
+JOINERS = re.compile("[\u200b-\u200d]")
+
+VIRAMA, ANUSVARA, VISARGA, SIGN_U = 0x4D, 0x02, 0x03, 0x41  # the same places in every Indian script's block
+FALLS_AWAY = {VIRAMA, ANUSVARA, VISARGA, SIGN_U}
+
+
+@dataclass(frozen=True)
+class Name:
+    spelled: dict = field(hash=False)  # {"mr": ..., "en": ..., ...}
+    stands_as: tuple = ()  # how the name begins in the Marathi text, where an ending changes it
+    not_in: tuple = ()  # lines where the same letters are an ordinary word
+    kind: str = ""
+
+
+def load_names(path=NAMES_FILE):
+    if not path.exists():
+        raise Plain(f"There is no {path.name} yet: run book.find_names first.")
+    return [
+        Name(row["spelled"], tuple(row["stands_as"]), tuple(row.get("not_in", ())), row.get("kind", ""))
+        for row in json.loads(path.read_text(encoding="utf-8"))
+    ]
+
+
+def save_names(names, path=NAMES_FILE):
+    rows = [
+        {"kind": n.kind, "spelled": n.spelled, "stands_as": list(n.stands_as)} | ({"not_in": list(n.not_in)} if n.not_in else {})
+        for n in names
+    ]
+    path.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def found_in(number, line, names):
+    """The names in one Marathi line. A name stands at the start of a word; where two could, the longer one does."""
+    forms = sorted(((form, name) for name in names for form in name.stands_as), key=lambda pair: -len(pair[0]))
+    if not forms:
+        return []
+    pattern = f"(?<![{LETTERS}])(?:{'|'.join(re.escape(form) for form, _ in forms)})"
+    whose = {form: name for form, name in reversed(forms)}
+    found = [whose[match] for match in re.findall(pattern, line)]
+    return [name for name in names if name in found and number not in name.not_in]
+
+
+def lines_of(name, lines, names):
+    return [number for number, line in lines.items() if name in found_in(number, line, names)]
+
+
+def names_in(numbers, lines, names):
+    """The names that stand in these Marathi lines, in the names file's order."""
+    found = [name for number in numbers for name in found_in(number, lines[number], names)]
+    return [name for name in names if name in found]
+
+
+def stem(word, language):
+    """What of a name stays when the language puts an ending on it."""
+    while language != "en" and len(word) > 2 and ord(word[-1]) % 0x80 in FALLS_AWAY:
+        word = word[:-1]
+        if language == "ta" and word.endswith("ம"):
+            word = word[:-1]
+    return word
+
+
+def spelling_pattern(name, language):
+    """The name as the names file spells it, whatever ending follows, joined by a space, a hyphen or nothing."""
+    parts = re.split(r"[\s-]+", JOINERS.sub("", name.spelled[language]))
+    parts[-1] = stem(parts[-1], language)
+    pattern = r"[\s-]*".join(re.escape(part) for part in parts)
+    return re.compile(rf"\b{pattern}", re.IGNORECASE) if language == "en" else re.compile(pattern)
+
+
+def spelled_wrong(number, text, language, marathi, names):
+    """The first name of the Marathi line that is missing from its translation or spelled otherwise there, or None."""
+    text = JOINERS.sub("", text)
+    for name in found_in(number, marathi[number], names):
+        if not spelling_pattern(name, language).search(text):
+            return name
+    return None

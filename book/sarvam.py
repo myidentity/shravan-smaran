@@ -11,7 +11,10 @@ from sarvamai.core.api_error import ApiError
 KEY_NAME = "SARVAM_API_KEY"
 OK = 200
 TOO_MANY_REQUESTS = 429
-SECONDS_BEFORE_ASKING_AGAIN = 0.6
+
+# How long to wait before each new try after a 429.
+ONCE_MORE = (0.6,)  # for a live answer: ask once more, then say so
+PATIENT = (2, 5, 10)  # for a long run that nobody is waiting on: wait and go on
 
 # The kit would ask again twice by itself; then "asked once more" below would not be true.
 NO_RETRIES_BY_THE_KIT = {"max_retries": 0}
@@ -31,18 +34,17 @@ def client_from_environment(env):
     return SarvamAI(api_subscription_key=key)
 
 
-def ask(call, sleep=time.sleep):
-    """Run one request to Sarvam. A 429 is asked once more after 0.6 s; any other refusal is not asked again."""
-    try:
-        return _once(call)
-    except ApiError as refusal:
-        if refusal.status_code != TOO_MANY_REQUESTS:
-            raise Plain(_sentence(refusal)) from None
-    sleep(SECONDS_BEFORE_ASKING_AGAIN)
-    try:
-        return _once(call)
-    except ApiError as refusal:
-        raise Plain(_sentence(refusal, asked_twice=True)) from None
+def ask(call, sleep=time.sleep, waits=ONCE_MORE):
+    """Run one request to Sarvam. After a 429 wait and ask again, once for each of `waits`; other refusals end it."""
+    for wait in (*waits, None):
+        try:
+            return _once(call)
+        except ApiError as refusal:
+            if refusal.status_code != TOO_MANY_REQUESTS:
+                raise Plain(_sentence(refusal)) from None
+            if wait is None:
+                raise Plain(_sentence(refusal, times=len(waits) + 1)) from None
+        sleep(wait)
 
 
 def _once(call):
@@ -58,9 +60,9 @@ def _once(call):
         raise
 
 
-def _sentence(refusal, asked_twice=False):
+def _sentence(refusal, times=1):
     reason = _reason(refusal.body)
-    again = ", asked twice" if asked_twice else ""
+    again = f", asked {times} times" if times > 1 else ""
     return f"Sarvam refused the request (status {refusal.status_code}{again}){reason}"
 
 

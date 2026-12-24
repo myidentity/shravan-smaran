@@ -8,6 +8,9 @@ PRICES_READ_ON = "2026-12-25"
 # bulbul:v4-flash, text to speech
 SPEECH_RS_PER_1000_CHARACTERS = 2.00
 
+# saaras:v4, speech to text ("Real-time" on the price page), by the second
+HEARING_RS_PER_MINUTE = 0.49
+
 # sarvam-105b, chat. Input the answer reports as cached costs less (Rs 0.25); counting it at
 # the full price keeps the printed cost at or above the true one.
 SARVAM_105B_RS_PER_MILLION_TOKENS_IN = 10.00
@@ -16,6 +19,10 @@ SARVAM_105B_RS_PER_MILLION_TOKENS_OUT = 25.00
 
 def speech_cost(characters):
     return characters * SPEECH_RS_PER_1000_CHARACTERS / 1000
+
+
+def hearing_cost(seconds):
+    return seconds * HEARING_RS_PER_MINUTE / 60
 
 
 def sarvam_105b_cost(tokens_in, tokens_out):

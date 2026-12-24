@@ -16,7 +16,7 @@ from pathlib import Path
 
 from book.languages import LANGUAGES
 from book.prices import PRICES_READ_ON, SPEECH_RS_PER_1000_CHARACTERS, rupees, speech_cost
-from book.sarvam import NO_RETRIES_BY_THE_KIT, Plain, ask, client_from_environment, run_plainly, tell
+from book.sarvam import NO_RETRIES_BY_THE_KIT, ONCE_MORE, Plain, ask, client_from_environment, run_plainly, tell
 
 MODEL = "bulbul:v4-flash"
 VOICE = "aparna_en_companion"  # Svaram's voice, in every language
@@ -46,9 +46,9 @@ def seconds_of(sound):
         raise Plain("What Sarvam returned is not a WAV file that can be read, so nothing was written.") from None
 
 
-def speak(client, request, sleep=time.sleep):
+def speak(client, request, sleep=time.sleep, waits=ONCE_MORE):
     """Send the request; return the sound as bytes."""
-    answer = ask(lambda: client.text_to_speech.convert(**request, request_options=NO_RETRIES_BY_THE_KIT), sleep)
+    answer = ask(lambda: client.text_to_speech.convert(**request, request_options=NO_RETRIES_BY_THE_KIT), sleep, waits)
     if len(answer.audios) != 1:
         raise Plain(f"Sarvam returned {len(answer.audios)} pieces of sound where one was expected.")
     try:

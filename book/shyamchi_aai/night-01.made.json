@@ -1,0 +1,139 @@
+{
+ "about": "The Marathi is the book's own text. Every other language is a translation made by AI (Sarvam's sarvam-105b) and read again by AI; no reader of the language has checked it. The voice is made by AI (Sarvam's bulbul:v4-flash).",
+ "parts": {
+  "1": {
+   "lines": [
+    1,
+    251
+   ]
+  },
+  "2": {
+   "lines": [
+    252,
+    354
+   ]
+  }
+ },
+ "languages": {
+  "mr": {
+   "name": "Marathi",
+   "parts": {
+    "1": {
+     "text": true,
+     "sound": false,
+     "minutes": null
+    },
+    "2": {
+     "text": true,
+     "sound": false,
+     "minutes": null
+    }
+   }
+  },
+  "en": {
+   "name": "English",
+   "parts": {
+    "1": {
+     "text": false,
+     "sound": false,
+     "minutes": null
+    },
+    "2": {
+     "text": false,
+     "sound": false,
+     "minutes": null
+    }
+   }
+  },
+  "kn": {
+   "name": "Kannada",
+   "parts": {
+    "1": {
+     "text": false,
+     "sound": false,
+     "minutes": null
+    },
+    "2": {
+     "text": false,
+     "sound": false,
+     "minutes": null
+    }
+   }
+  },
+  "hi": {
+   "name": "Hindi",
+   "parts": {
+    "1": {
+     "text": false,
+     "sound": false,
+     "minutes": null
+    },
+    "2": {
+     "text": false,
+     "sound": false,
+     "minutes": null
+    }
+   }
+  },
+  "ta": {
+   "name": "Tamil",
+   "parts": {
+    "1": {
+     "text": false,
+     "sound": false,
+     "minutes": null
+    },
+    "2": {
+     "text": false,
+     "sound": false,
+     "minutes": null
+    }
+   }
+  },
+  "te": {
+   "name": "Telugu",
+   "parts": {
+    "1": {
+     "text": false,
+     "sound": false,
+     "minutes": null
+    },
+    "2": {
+     "text": false,
+     "sound": false,
+     "minutes": null
+    }
+   }
+  },
+  "bn": {
+   "name": "Bengali",
+   "parts": {
+    "1": {
+     "text": false,
+     "sound": false,
+     "minutes": null
+    },
+    "2": {
+     "text": false,
+     "sound": false,
+     "minutes": null
+    }
+   }
+  },
+  "gu": {
+   "name": "Gujarati",
+   "parts": {
+    "1": {
+     "text": false,
+     "sound": false,
+     "minutes": null
+    },
+    "2": {
+     "text": false,
+     "sound": false,
+     "minutes": null
+    }
+   }
+  }
+ }
+}
