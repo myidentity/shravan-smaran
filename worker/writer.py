@@ -1,0 +1,45 @@
+"""The answer: written by Sarvam's chat model, whole and at once, and looked at before it may be spoken."""
+
+import unicodedata
+
+from book.languages import LANGUAGES, foreign_letter, has_own_letter
+from book.prices import conversations_cost
+from book.sarvam import NO_RETRIES_BY_THE_KIT, Plain
+from worker.asking import asked, size
+
+MODEL = "sarvam-105b-conversations"
+NO_THINKING = None  # must be sent: left out, the model thinks first and she waits
+MOST_TOKENS_OUT = 400  # forty words, in a script that takes several tokens a word
+
+
+async def write(client, purse, messages):
+    """The model's answer to these messages, as it came."""
+    most = conversations_cost(size(*(message["content"] for message in messages)), MOST_TOKENS_OUT)
+    with purse.take(MODEL, most) as entry:
+        answer = await asked(
+            lambda: client.chat.completions(
+                model=MODEL,
+                messages=messages,
+                reasoning_effort=NO_THINKING,
+                temperature=0.2,
+                max_tokens=MOST_TOKENS_OUT,
+                request_options=NO_RETRIES_BY_THE_KIT,
+            )
+        )
+        tokens_in, tokens_out = answer.usage.prompt_tokens, answer.usage.completion_tokens
+        entry.settle(f"{tokens_in} + {tokens_out} tokens", conversations_cost(tokens_in, tokens_out))
+    if not answer.choices or answer.choices[0].finish_reason == "length":
+        raise Plain("The answer did not come whole.")
+    return (answer.choices[0].message.content or "").strip()
+
+
+def can_be_spoken(text, language):
+    """Whether the text says something, and says it in the letters of its own language only."""
+    language = LANGUAGES[language]
+    if not has_own_letter(text, language) or foreign_letter(text, language) is not None:
+        return False
+    return language.code == "en" or not any(_is_latin(character) for character in text)
+
+
+def _is_latin(character):
+    return character.isalpha() and unicodedata.name(character, "").startswith("LATIN")
