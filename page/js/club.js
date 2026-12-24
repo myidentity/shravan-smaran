@@ -301,7 +301,7 @@ export class Club {
     this.waiting--;
     if (answer) this.change(then);
     if (this.waiting === 0) Object.assign(this, { wish: null, busy: null });
-    if (!answer && !quietly) this.complain();
+    if (!answer && !quietly && !this.replaced) this.complain();
     this.follow();
     return answer;
   }

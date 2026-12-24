@@ -91,7 +91,7 @@
 }
 
 .who {
-  max-width: 62px;
+  max-width: 3.9rem;
   overflow: hidden;
   font: 700 1.0625rem/1.2 var(--interface);
   text-overflow: ellipsis;

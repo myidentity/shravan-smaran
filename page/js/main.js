@@ -42,7 +42,7 @@ let first = true; // she has just opened the page, and that is asked for too
 
 function draw() {
   const code = language();
-  if (!hasWords(code)) return void loadWords(code).then(draw, () => setTimeout(draw, 1000));
+  if (!hasWords(code)) return void loadWords(code).then(draw, () => setTimeout(draw, 1100));
   document.documentElement.lang = code;
   document.title = speaker(code)("app");
   fonts(code);

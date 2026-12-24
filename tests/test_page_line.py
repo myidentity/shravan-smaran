@@ -43,6 +43,16 @@ def test_a_pause_that_the_server_did_not_hear_is_told_when_the_line_is_back(read
     assert reader.evaluate("book().paused")
 
 
+def test_leaving_without_a_line_never_starts_the_book_again(reader, club):
+    club.drop(stay_away=True)
+    live(reader)
+    press(reader, "leave")
+    reader.wait_for_selector(".door")
+    reader.wait_for_selector("text=That did not work. Press again.")
+    assert reader.evaluate("book().paused")
+    assert reader.locator(".reading").count() == 1
+
+
 def test_a_press_made_while_the_line_comes_back_is_not_lost(reader, club):
     club.drop()
     reader.wait_for_timeout(850)
@@ -72,6 +82,7 @@ def test_the_page_that_a_newer_one_replaced_falls_silent_and_stays_away(reader, 
     club.drop()
     reader.wait_for_timeout(1300)
     assert len(club.said("hello")) == 1
+    assert reader.locator(".trouble").inner_text() == ""
     club.you = {**club.you, "place": "paused"}
     press(reader, "come_in")
     reader.wait_for_selector("button[data-press=go_on]")

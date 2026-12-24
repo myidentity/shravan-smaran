@@ -33,6 +33,7 @@ export const PRESSES = {
   leave(club) {
     if (club.asking) club.call.tell({ t: "hush" });
     club.silence();
+    club.still = true; // if the server does not hear of it, the book must not begin again by itself
     club.call.want(null);
     club.step = "door";
     return club.send("leave", {}, { wish: "door" });

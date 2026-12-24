@@ -1,13 +1,22 @@
 // The app's own words: one file a language, and one language on the screen.
 
 const files = new Map();
+const coming = new Map();
 
-export async function loadWords(code) {
-  if (files.has(code)) return files.get(code);
-  const answer = await fetch(`/page/words/${code}.json`);
-  if (!answer.ok) throw new Error(`no words for ${code}`);
-  files.set(code, await answer.json());
-  return files.get(code);
+export function loadWords(code) {
+  if (!coming.has(code)) coming.set(code, fetchWords(code));
+  return coming.get(code);
+}
+
+async function fetchWords(code) {
+  try {
+    const answer = await fetch(`/page/words/${code}.json`);
+    if (!answer.ok) throw new Error(`no words for ${code}`);
+    files.set(code, await answer.json());
+  } catch (problem) {
+    setTimeout(() => coming.delete(code), 1000); // then it may be asked for again
+    throw problem;
+  }
 }
 
 export const hasWords = (code) => files.has(code);
