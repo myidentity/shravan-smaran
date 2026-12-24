@@ -23,8 +23,9 @@ These three are the heart of the app. **None of them works yet.**
 ## Built so far
 
 - **25 December:** Svaram says a sentence aloud, and a sentence is put into another language. Then the first night of
-  *Shyamchi Aai* as numbered lines, translated by AI and recorded line by line: its second part in eight languages
-  so far. A machine's ear checks that every other line starts at its second.
+  *Shyamchi Aai* as 354 numbered lines, translated by AI and recorded line by line: the whole night in English, Kannada
+  and Telugu, its second part also in Marathi, Hindi, Tamil, Bengali and Gujarati. A machine's ear heard every other
+  line at the second where it should start.
 
 ## Run it
 
