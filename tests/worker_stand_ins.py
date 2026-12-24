@@ -119,3 +119,62 @@ class Sarvam:
     @property
     def everything_asked(self):
         return repr(self.asked_to_check) + repr(self.asked_to_write)
+
+
+FRAME_SECONDS = 0.05
+A_WORD = 0.4  # seconds that one made-up spoken word takes
+
+
+class Frame:
+    def __init__(self, word, duration=FRAME_SECONDS):
+        self.word, self.duration = word, duration
+
+
+class Synthesis:
+    """Stands in for Sarvam's voice: each word is eight frames, made much quicker than they play."""
+
+    def __init__(self, first_after=0.17, fails=False, breaks_after=None):
+        self.first_after, self.fails, self.breaks_after = first_after, fails, breaks_after
+        self.asked = []
+
+    async def __call__(self, text, language):
+        self.asked.append((text, language))
+        await asyncio.sleep(self.first_after)
+        if self.fails:
+            raise ConnectionError(text)
+        for number, word in enumerate(text.split()):
+            if number == self.breaks_after:
+                raise ConnectionError(text)
+            for _ in range(round(A_WORD / FRAME_SECONDS)):
+                yield Frame(word)
+            await asyncio.sleep(0.01)
+
+
+class Loudspeaker:
+    """Stands in for the room's sound: plays a frame in its own time, one second ahead at the most."""
+
+    def __init__(self):
+        self.played = []  # (when it was heard, word)
+        self._ahead = 0.0
+
+    async def play(self, frame):
+        starts = max(self._ahead, now())
+        self._ahead = starts + frame.duration
+        self.played.append((starts, frame.word))
+        await asyncio.sleep(max(0.0, self._ahead - now() - 1.0))
+
+    async def played_out(self):
+        await asyncio.sleep(max(0.0, self._ahead - now()))
+
+    def clear(self):
+        self.played = [(at, word) for at, word in self.played if at < now()]
+        self._ahead = now()
+
+    @property
+    def text(self):
+        """The words that were heard, each once for a run of its frames."""
+        words = []
+        for at, word in self.played:
+            if not words or words[-1] != word:
+                words.append(word)
+        return " ".join(words)
