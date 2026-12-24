@@ -30,6 +30,17 @@ def test_a_guest_walks_from_the_link_into_the_room(club, phone):
     assert club.heard[0]["fresh"] is True and "secret" not in club.heard[0]
 
 
+def test_the_phones_own_enter_key_gives_the_name(club, phone):
+    page = phone()
+    press(page, "language")
+    press(page, "come_in")
+    page.fill("#name", " Amma ")
+    live(page)
+    page.keyboard.press("Enter")
+    page.wait_for_selector(".room")
+    assert club.you["name"] == "Amma"
+
+
 def test_an_empty_name_is_sent_empty_and_never_asked_for_again(club, phone):
     page = phone()
     press(page, "language")

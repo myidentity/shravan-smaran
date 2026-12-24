@@ -4,6 +4,8 @@
 import { library } from "./livekit.js";
 
 const KEPT_AS = "audio/webm;codecs=opus"; // the one form in which Svaram takes the words from before
+const LONGEST = 15000; // so long an open microphone waits for the call; what is said later would be lost unnoticed
+const AGAIN = 1000;
 
 export class Speech {
   constructor(call) {
@@ -19,7 +21,9 @@ export class Speech {
   open(media, room, name) {
     if (this.mine?.media !== media) {
       this.close();
-      this.mine = { media, room, local: null, publication: null, busy: false };
+      const mine = { media, room, local: null, publication: null, busy: false };
+      this.mine = mine;
+      setTimeout(() => mine === this.mine && !mine.publication && this.call.unheard(), LONGEST);
     }
     this.mine.name = name;
     this.settle();
@@ -37,8 +41,9 @@ export class Speech {
     const options = { name: mine.name, source: "microphone", preConnectBuffer: mine.kept };
     mine.publication = await room.localParticipant.publishTrack(mine.local, options).catch(() => null);
     mine.busy = false;
-    if (mine === this.mine) this.call.changed();
-    else if (mine.publication) this.takeBack(mine, room);
+    if (mine !== this.mine) return mine.publication && this.takeBack(mine, room);
+    if (!mine.publication) setTimeout(() => this.settle(), AGAIN);
+    this.call.changed();
   }
 
   make(mine, kit) {

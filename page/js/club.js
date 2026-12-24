@@ -41,6 +41,7 @@ export class Club {
       changed: () => this.draw(),
       told: (message) => this.told(message),
       lost: () => this.callLost(),
+      unheard: () => this.unheard(),
     });
     this.connection = new Connection({
       address,
@@ -237,6 +238,13 @@ export class Club {
     if (this.mic.state !== "open") return;
     this.mic.close();
     this.micChanged();
+  }
+
+  /** Nobody has heard what she said: better to say so than to leave the microphone open for nothing. */
+  unheard() {
+    this.callLost();
+    this.complain();
+    this.draw();
   }
 
   // The book moves on

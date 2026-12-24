@@ -9,9 +9,10 @@ const TOPIC = "svaram";
 const WAITS = [500, 1000, 2000, 5000];
 
 export class Call {
-  /** `pass(room)` gives {url, token} or null; `told(message)` takes Svaram's; `lost()`: the room is gone unasked. */
-  constructor({ pass, changed, told, lost }) {
-    Object.assign(this, { pass, changed, told, lost });
+  /** `pass(room)` gives {url, token} or null; `told(message)` takes Svaram's; `lost()`: the room is gone unasked;
+   * `unheard()`: the microphone has been open for long and the call has not come. */
+  constructor({ pass, changed, told, lost, unheard }) {
+    Object.assign(this, { pass, changed, told, lost, unheard });
     this.voices = new Voices();
     this.speech = new Speech(this);
     this.wanted = null;

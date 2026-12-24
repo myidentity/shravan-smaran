@@ -84,6 +84,18 @@ def test_the_open_microphone_waits_for_a_library_that_is_slow(club, phone):
     assert page.evaluate("call.published[0]") == {"name": "talk", "buffer": False, "state": "live"}
 
 
+def test_an_open_microphone_that_no_call_comes_for_is_closed_and_says_so(club, phone):
+    club.library.clear()
+    club.be("en", "room", "Amma")
+    page = phone(clock=True)
+    press(page, "talk")
+    page.wait_for_selector("button[data-press=stop_talking]")
+    page.wait_for_timeout(100)
+    page.clock.fast_forward(15_000)
+    page.wait_for_selector("text=That did not work. Press again.")
+    assert ended(page)
+
+
 def test_a_microphone_closed_before_the_library_came_is_never_published(club, phone):
     club.library.clear()
     club.be("en", "room", "Amma")
