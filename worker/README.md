@@ -19,6 +19,7 @@ says to the page and to the store: [server/MESSAGES.md](../server/MESSAGES.md).
 | `talk.py` | one press on "Ask a question", over as many questions as she likes |
 | `alarm.py` | a count that can be held while she speaks |
 | `ear.py` | Sarvam's ear (`saaras:v4`), connected and paid only while her microphone is open |
+| `plain_letters.py` | takes away the capitals that the ear puts on every word of some questions |
 | `echo_guard.py` | takes Svaram's own words out of what the microphone hears |
 | `judge.py` | the check (`sarvam-prism`), and the order in which code decides what may be said |
 | `writer.py` | the answer (`sarvam-105b-conversations`), and whether it can be spoken |

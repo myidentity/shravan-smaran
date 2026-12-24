@@ -101,7 +101,7 @@ class _Visit:
         terms = self._night.key_terms(ask.language)
 
         def open_ear(hearer):
-            return Ear(lambda: Listening(ask.language, terms), self._purse, hearer)
+            return Ear(lambda: Listening(ask.language, terms), self._purse, hearer, terms)
 
         return Talk(ask, open_ear, self._judge, self._voice, self._notebook, self._room.tell)
 

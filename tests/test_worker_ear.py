@@ -108,13 +108,13 @@ def test_sound_kept_from_before_the_track_came_is_paid_too(tmp_path):
 def test_what_is_heard_goes_to_the_hearer_in_order(tmp_path):
     async def walk():
         listening, hearer = Listening(), Hearer()
-        ear = Ear(lambda: listening, purse_in(tmp_path), hearer)
+        ear = Ear(lambda: listening, purse_in(tmp_path), hearer, ["Bayo"])
         ear.push(FRAME)
         await asyncio.sleep(1)
         ear.push(FRAME)
         for kind, text in (
             (SpeechEventType.START_OF_SPEECH, ""), (SpeechEventType.RECOGNITION_USAGE, ""),
-            (SpeechEventType.FINAL_TRANSCRIPT, " Who? "), (SpeechEventType.END_OF_SPEECH, ""),
+            (SpeechEventType.FINAL_TRANSCRIPT, " Who Is Bayo? "), (SpeechEventType.END_OF_SPEECH, ""),
         ):
             listening.says(kind, text)
         await asyncio.sleep(1)
@@ -123,7 +123,7 @@ def test_what_is_heard_goes_to_the_hearer_in_order(tmp_path):
         assert listening.heard == [FRAME, FRAME] and listening.flushed == 1
         return hearer.told
 
-    assert play(walk()) == [("ear_open",), ("speech_began",), ("words", "Who?"), ("speech_ended", NOTICES_AFTER)]
+    assert play(walk()) == [("ear_open",), ("speech_began",), ("words", "Who is Bayo?"), ("speech_ended", NOTICES_AFTER)]
 
 
 def test_an_ear_that_breaks_before_it_is_ready_is_connected_anew_and_hears_the_first_words(tmp_path):

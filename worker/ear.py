@@ -13,6 +13,7 @@ from book.languages import LANGUAGES
 from book.prices import hearing_cost
 from worker.alarm import now
 from worker.asking import OutOfMoney
+from worker.plain_letters import plain_letters
 
 log = logging.getLogger(__name__)
 
@@ -61,10 +62,10 @@ class Listening:
 
 class Ear:
     """Hears from the moment it is made until `close`. `hearer` is told: ear_open, speech_began, words, speech_ended,
-    and ear_lost when it cannot hear any more."""
+    and ear_lost when it cannot hear any more. `names` keep their capitals where it writes one on every word."""
 
-    def __init__(self, listen, purse, hearer):
-        self._listen, self._purse, self._hearer = listen, purse, hearer
+    def __init__(self, listen, purse, hearer, names=()):
+        self._listen, self._purse, self._hearer, self._names = listen, purse, hearer, names
         self._opened, self._closed_at = now(), None
         self._sound = 0.0  # seconds of sound that were handed over
         self._paid = 0.0
@@ -154,7 +155,7 @@ class Ear:
         if event.type == SpeechEventType.START_OF_SPEECH:
             self._hearer.speech_began()
         elif event.type == SpeechEventType.FINAL_TRANSCRIPT:
-            self._hearer.words(event.alternatives[0].text.strip())
+            self._hearer.words(plain_letters(event.alternatives[0].text.strip(), self._names))
         elif event.type == SpeechEventType.END_OF_SPEECH:
             self._hearer.speech_ended(NOTICES_AFTER)
 
