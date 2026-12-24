@@ -163,7 +163,7 @@ async def test_nonsense_changes_nothing_and_closes_nothing(tmp_path, made_night,
         assert (await one.press("pause"))["t"] == "ok"
 
 
-@pytest.mark.parametrize("line", [True, "8", 8.5, -5, 3, {"line": 8}, None])
+@pytest.mark.parametrize("line", [True, "8", 8.5, -5, 3, {"line": 8}, None, float("nan"), float("inf"), int("9" * 400)])
 async def test_a_pause_with_a_senseless_line_is_a_pause(tmp_path, made_night, line):
     async with running(tmp_path, made_night) as server:
         one = await server.guest()

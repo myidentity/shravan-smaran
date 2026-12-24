@@ -26,8 +26,8 @@ KNOWN = {"hello", "pass", *MOVES}
 def understood(text):
     """The message as a dict, or None for one that is not to be answered."""
     try:
-        message = json.loads(text, parse_constant=_refuse)
-    except (ValueError, RecursionError):
+        message = json.loads(text)
+    except (ValueError, RecursionError):  # the second: Python 3.11, at a thousand brackets one inside the other
         return None
     if not isinstance(message, dict) or not isinstance(message.get("t"), str) or message["t"] not in KNOWN:
         return None
@@ -43,7 +43,3 @@ def is_word(value):
 
 def _is_count(value):
     return type(value) is int and 0 <= value < BIGGEST_NUMBER
-
-
-def _refuse(constant):
-    raise ValueError("not a number")
