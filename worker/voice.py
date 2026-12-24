@@ -32,7 +32,8 @@ class VoiceFailed(Exception):
 class SarvamVoice:
     """Sarvam's text to speech, one kit object for each language."""
 
-    def __init__(self):
+    def __init__(self, http):
+        self._http = http
         self._voices = {}
 
     async def __call__(self, text, language):
@@ -43,6 +44,7 @@ class SarvamVoice:
                 speaker=SPEAKER,
                 target_language_code=LANGUAGES[language].sarvam_code,
                 speech_sample_rate=RATE,
+                http_session=self._http,
             )
         stream = self._voices[language].stream(conn_options=APIConnectOptions(max_retry=0, timeout=FIRST_SOUND))
         try:

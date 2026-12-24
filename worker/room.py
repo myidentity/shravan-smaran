@@ -163,7 +163,8 @@ class Loudspeaker:
         self._publishing = None
 
     def publish(self):
-        if self._publishing is None:
+        failed = self._publishing and self._publishing.done() and self._publishing.exception()
+        if self._publishing is None or failed:
             self._publishing = asyncio.create_task(self._publish())
 
     async def _publish(self):

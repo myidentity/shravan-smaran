@@ -1,0 +1,94 @@
+"""Svaram in the private rooms:  python -m worker --limit RUPEES [--db PATH]
+
+Waits until LiveKit calls it into a room by its name (AGENT_NAME). Hearing, answering and speaking cost money; the limit
+is over everything the ledger holds. Ends on SIGTERM or Ctrl-C.
+"""
+
+import argparse
+import asyncio
+import logging
+import math
+import os
+import signal
+import sys
+
+from livekit.agents import AgentServer
+
+from book.sarvam import Plain, client_from_environment, run_plainly
+from server.settings import DB, agent_name, livekit
+from worker import visit
+
+ENDS_WITHIN = 3.0  # seconds that a job gets to leave its room
+KIT_SPEAKS_UP = logging.INFO  # LiveKit's own lines of this process hold no words of a person: it hears nobody
+FORCED_NAME = "LIVEKIT_AGENT_NAME_OVERRIDE"  # LiveKit's kit would take a name from here before the one it is given
+KITS_OWN_MODELS = "LIVEKIT_AGENTS_PRELOAD_LOCAL_INFERENCE"  # some 450 MB of memory that nothing here uses
+
+
+def _arguments(argv):
+    parser = argparse.ArgumentParser(prog="python -m worker", description="Svaram in the private rooms.")
+    parser.add_argument("--limit", help="rupees: nothing is sent once the ledger's sum would pass them")
+    parser.add_argument("--db", default=str(DB), help="the store's file, the same as the server's")
+    return parser.parse_args(argv)
+
+
+def _rupees(text):
+    try:
+        limit = float(text)
+    except (TypeError, ValueError):
+        limit = 0.0
+    if not 0 < limit < math.inf:
+        raise Plain("Say with --limit how many rupees may be spent in all, for example --limit 20: nothing was started.")
+    return limit
+
+
+def _server(name, room_service):
+    server = AgentServer(
+        ws_url=room_service.url,
+        api_key=room_service.key,
+        api_secret=room_service.secret,
+        num_idle_processes=1,
+        load_threshold=math.inf,  # a busy machine is no reason to leave somebody without an answer
+        shutdown_process_timeout=ENDS_WITHIN,
+        host="127.0.0.1",
+        port=0,
+        setup_fnc=visit.prepare,
+    )
+    server.rtc_session(visit.visit, agent_name=name)
+    return server
+
+
+async def run_until_told(server, **how):
+    loop = asyncio.get_running_loop()
+    running = asyncio.create_task(server.run(**how))
+    told = asyncio.Event()
+    for number in (signal.SIGTERM, signal.SIGINT):
+        loop.add_signal_handler(number, told.set)
+    waiting = asyncio.create_task(told.wait())
+    await asyncio.wait((running, waiting), return_when=asyncio.FIRST_COMPLETED)
+    if told.is_set():
+        await server.aclose()
+    waiting.cancel()
+    await running
+
+
+def main(argv=None, env=None, run=run_until_told):
+    args = _arguments(argv)
+    env = os.environ if env is None else env
+
+    def start():
+        limit = _rupees(args.limit)
+        name, room_service = agent_name(env), livekit(env)
+        client_from_environment(env)  # refuses in a plain sentence when there is no key
+        os.environ.pop(FORCED_NAME, None)
+        os.environ[KITS_OWN_MODELS] = "0"
+        os.environ[visit.LIMIT], os.environ[visit.DB_FILE] = str(limit), args.db
+        logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+        for logger in ("worker", "livekit.agents"):
+            logging.getLogger(logger).setLevel(KIT_SPEAKS_UP)
+        asyncio.run(run(_server(name, room_service)))
+
+    return run_plainly(start)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
