@@ -22,8 +22,9 @@ These three are the heart of the app. **None of them works yet.**
 
 ## Built so far
 
-- **25 December:** two commands: Svaram says one sentence aloud, and one sentence is put into another language. Eight
-  languages are accepted; English and Kannada have been run so far.
+- **25 December:** Svaram says a sentence aloud, and a sentence is put into another language. Then the first night of
+  *Shyamchi Aai* as numbered lines, translated by AI and recorded line by line: its second part in eight languages
+  so far. A machine's ear checks that every other line starts at its second.
 
 ## Run it
 
@@ -45,6 +46,11 @@ Without `--yes` a command sends nothing: it shows what it would send and what th
 The languages are `mr` Marathi, `en` English, `kn` Kannada, `hi` Hindi, `ta` Tamil, `te` Telugu, `bn` Bengali and
 `gu` Gujarati.
 
+The book has commands of its own, in the order they are run in
+[book/shyamchi_aai](book/shyamchi_aai/README.md). They need [FFmpeg](https://ffmpeg.org) on the machine. Seven lines of
+the night in English, then in Kannada, are in [sample.m4a](book/shyamchi_aai/sample.m4a); all other sound is made by
+the commands and stays out of git.
+
 The tests send nothing to Sarvam and cost nothing:
 
 ```bash
@@ -55,15 +61,18 @@ The tests send nothing to Sarvam and cost nothing:
 
 | File | Product | What for |
 |---|---|---|
-| `book/say.py` | `bulbul:v4-flash` | says a sentence in Svaram's voice |
-| `book/translate.py` | `sarvam-105b` | puts a sentence into another language |
+| `book/say.py`, `book/record.py` | `bulbul:v4-flash` | says a sentence, and every line of the book, in Svaram's voice |
+| `book/translate.py`, `book/text.py` | `sarvam-105b` | puts a sentence, and the book, into another language, and reads its own work again |
+| `book/find_names.py` | `sarvam-105b` | finds the book's names and spells each in eight scripts |
+| `book/ear.py` | `saaras:v4` | hears whether every line starts at its second |
 
-Both go through `book/sarvam.py`, by Sarvam's own `sarvamai` kit. The prices are in `book/prices.py`.
+All go through `book/sarvam.py`, by Sarvam's own `sarvamai` kit. The prices are in `book/prices.py`.
 
 ## What does not work yet
 
-Everything else: there is no book, no page, no club, no call, no cards. The translations are made by a machine. The
-code checks that an answer is in the right script; no reader has checked whether it is right.
+Everything else: there is no page, no club, no call, no cards, and nothing plays the book yet. The translations are
+made by a machine and read again by a machine. **No reader of these languages has checked them, and there are mistakes
+in them.** Nobody has listened to the recordings from beginning to end.
 
 ## Where things are
 

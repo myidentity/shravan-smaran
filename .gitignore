@@ -14,6 +14,7 @@ data/
 *.wav
 *.mp3
 *.m4a
+!book/shyamchi_aai/sample.m4a
 *.ogg
 *.opus
 *.flac
