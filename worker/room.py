@@ -76,6 +76,8 @@ class PrivateRoom:
                     talk.hear(frame)
             async for event in sound:
                 talk.hear(event.frame)
+        except Exception as problem:
+            log.error("her microphone could not be followed: %s", type(problem).__name__)
         finally:
             await sound.aclose()
 

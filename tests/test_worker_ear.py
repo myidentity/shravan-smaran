@@ -173,3 +173,15 @@ def test_the_ear_closes_when_the_money_runs_out_under_way(tmp_path):
 
     assert play(walk()) == (True, [("ear_open",), ("ear_lost",)])
     assert seconds_paid(tmp_path) == pytest.approx(20.0, abs=0.01)
+
+
+def test_a_connection_that_stood_for_a_while_may_break_as_often_as_it_likes(tmp_path):
+    async def walk():
+        hearer = Hearer()
+        ear = Ear(lambda: Listening(fails_after=6.0), purse_in(tmp_path), hearer)
+        await asyncio.sleep(50)
+        await ear.close()
+        return hearer.told
+
+    told = play(walk())
+    assert told.count(("ear_open",)) == 9 and ("ear_lost",) not in told

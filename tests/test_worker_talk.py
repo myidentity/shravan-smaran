@@ -1,73 +1,16 @@
 """One press on "Ask a question", from the first word to the end, by a made-up clock and with nothing paid."""
 
 import asyncio
-from types import SimpleNamespace
 
 import pytest
 
 from tests.stand_in import refused, written
-from tests.worker_stand_ins import (
-    A_WORD, ANNA, BINA, Loudspeaker, Sarvam, Synthesis, club_in, looks, notebook_of, now, play, press, purse_in,
-    spend_everything,
-)
-from worker.judge import Judge
-from worker.talk import Talk
-from worker.voice import Voice
+from tests.worker_scene import Scene
+from tests.worker_stand_ins import A_WORD, ANNA, BINA, Sarvam, Synthesis, looks, now, play, purse_in, spend_everything
 
 ANSWER = "He hid it under the mat."
 ANSWER_LASTS = 6 * A_WORD
 HELD = "We haven’t come to that yet. Shall we read on, and find out together?"
-
-
-class EarStandIn:
-    def __init__(self):
-        self.open, self.flushed_at = True, []
-        self.when_flushed = lambda: None
-
-    def flush(self):
-        self.flushed_at.append(now())
-        self.when_flushed()
-
-    async def close(self):
-        self.open = False
-
-
-class Scene:
-    """One person with an open microphone. `her` and the page do things; `told` is all the page was told, with times."""
-
-    def __init__(self, folder, night, sarvam=None, person=ANNA, purse=None, synthesis=None, line=7):
-        self.db, self.sarvam, self.synthesis = club_in(folder), sarvam or Sarvam(), synthesis or Synthesis()
-        self.notebook, self.loudspeaker, self.ear = notebook_of(self.db, person), Loudspeaker(), EarStandIn()
-        purse = purse or purse_in(folder)
-        self.voice = Voice(purse, self.synthesis, self.loudspeaker)
-        self.judge = Judge(self.sarvam, purse, night, self.notebook)
-        self.person, self.line, self.told, self.began = person, line, [], None
-
-    def start(self):
-        self.began = now()
-        self.number = press(self.db, self.person, line=self.line)
-        ask = self.notebook.ask(self.number)
-        self.talk = Talk(ask, lambda hearer: self.ear, self.judge, self.voice, self.notebook, self._tell)
-        self.talk.ear_open()
-
-    def _tell(self, message):
-        stored = [dict(row) for row in self.db.execute("SELECT * FROM questions ORDER BY id")]
-        self.told.append(SimpleNamespace(at=now() - self.began, stored=stored, **message))
-
-    async def says(self, text, seconds=1.0):
-        """She speaks for so long; the ear writes it down a little later."""
-        self.talk.speech_began()
-        await asyncio.sleep(seconds)
-        if text:
-            self.talk.words(text)
-        self.talk.speech_ended()
-
-    def of(self, kind):
-        return [message for message in self.told if message.t == kind]
-
-    @property
-    def kinds(self):
-        return [message.t for message in self.told]
 
 
 @pytest.fixture

@@ -20,7 +20,8 @@ MODEL = "saaras:v4"
 RATE = 16_000  # the live ear takes 8000 or 16000 and nothing else
 HELD = 10.0  # seconds of hearing that are held in the ledger at a time
 TOO_LITTLE = 0.001
-CONNECTIONS = 3  # a connection that breaks is made anew, up to so many in all
+TRIES = 3  # so many connections in a row may break at once; then it cannot hear
+STOOD = 5.0  # seconds after which a connection that breaks is simply made anew
 CONNECT_SECONDS = 5.0
 LOOK_AGAIN = 0.02
 
@@ -119,8 +120,9 @@ class Ear:
             await self._lose("the money limit is reached")
 
     async def _hear(self):
-        for _ in range(CONNECTIONS):
-            readiness = None
+        broken = 0
+        while broken < TRIES:
+            readiness, began = None, now()
             try:
                 self._connect()
                 readiness = asyncio.create_task(self._tell_when_ready())
@@ -131,6 +133,7 @@ class Ear:
             finally:
                 if readiness:
                     readiness.cancel()
+            broken = 0 if now() - began >= STOOD else broken + 1
             self._hearer.speech_ended()
             await self._disconnect()
         await self._lose("the connection cannot be kept")

@@ -45,6 +45,10 @@ class Talk:
         self._closes.set(QUIET_CLOSES_THE_EAR)
         self._ear = open_ear(self)
 
+    def hear(self, sound):
+        """One frame from her microphone."""
+        self._ear.push(sound)
+
     # What the ear tells.
 
     def ear_open(self):
