@@ -109,6 +109,26 @@ def test_done_waits_for_svaram_to_be_there(club, phone):
     assert told(page) == [{"t": "done", "ask": 41}]
 
 
+def test_done_pressed_before_the_server_has_given_a_number_is_said_with_it(reader, club):
+    club.silent.add("ask")
+    press(reader, "ask")
+    live(reader)
+    press(reader, "done")
+    assert reader.locator(".dots").count() == 1
+    assert told(reader) == []
+    club.move("asking", ask=41)
+    club.say({"t": "ok", "n": club.said("ask")[0]["n"]})
+    wait_for(reader, lambda: told(reader) == [{"t": "done", "ask": 41}])
+
+
+def test_a_voice_that_fails_leaves_the_answer_to_read(reader, club):
+    ask(reader)
+    svaram(reader, club, t="answer", q=7, text="A fond name.", kind="answer")
+    svaram(reader, club, t="failed", q=7)
+    assert reader.locator(".words").inner_text() == "A fond name."
+    assert reader.locator(".trouble").inner_text() == "That did not work. Press again."
+
+
 def test_and_then_goes_on_with_the_book_in_the_same_tap(reader, club):
     ask(reader)
     svaram(reader, club, t="answer", q=7, text="A fond name.", kind="answer")

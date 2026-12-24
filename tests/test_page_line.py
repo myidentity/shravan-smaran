@@ -50,6 +50,16 @@ def test_a_press_made_while_the_line_comes_back_is_not_lost(reader, club):
     wait_for(reader, lambda: club.you["place"] == "paused")
 
 
+def test_a_line_that_only_looks_alive_is_made_anew(club, phone):
+    club.be("en", "room", "Amma")
+    page = phone()
+    page.wait_for_selector(".room")
+    club.silent.add("start")
+    press(page, "start")
+    wait_for(page, lambda: len(club.said("hello")) == 2)
+    assert club.said("hello")[1]["fresh"] is False
+
+
 def test_the_page_that_a_newer_one_replaced_falls_silent_and_stays_away(reader, club):
     club.tell_state(people=[somebody(1, "Rajesh", 0, inviter=True)])
     press(reader, "ask")

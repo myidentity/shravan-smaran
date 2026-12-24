@@ -37,7 +37,7 @@ export function door(club, say) {
     })}</div><h1>${sentence}</h1></header>
     ${hem()}
     <div class="inside">
-      <div class="frame">${envelope({ label: say("label.waiting", { name: who }), inviter: who, creases: ["right"] })}</div>
+      <div class="frame">${envelope({ label: club.you?.inviter ? who : say("label.waiting", { name: who }), inviter: who, creases: ["right"] })}</div>
       <div class="beside">${cover(say("book"), say("label.book"))}
         ${club.state.inside ? somebodyIsHere(club, say) : nobodyIsHere(club, say)}</div>
     </div>

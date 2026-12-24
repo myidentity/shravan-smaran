@@ -82,6 +82,16 @@ def test_pause_silences_the_book_before_the_server_answers(reader, club):
     assert club.said("pause")[0]["line"] == club.you["line"]
 
 
+def test_a_double_tap_on_pause_does_not_go_on_again(reader, club):
+    go_on(reader)
+    live(reader)
+    place = box(reader, "pause")
+    reader.mouse.click(place["x"] + 100, place["y"] + 30)
+    reader.mouse.click(place["x"] + 100, place["y"] + 30)
+    reader.wait_for_timeout(100)
+    assert silent(reader) and len(club.said("go_on")) == 1
+
+
 def test_a_paused_book_goes_on_from_the_beginning_of_its_line(reader):
     go_on(reader)
     reader.wait_for_timeout(900)

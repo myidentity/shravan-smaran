@@ -55,6 +55,7 @@ export class Connection {
   }
 
   take(text) {
+    this.heardAt = performance.now();
     let message;
     try {
       message = JSON.parse(text);
@@ -93,7 +94,11 @@ export class Connection {
         this.pending.delete(n);
         resolve(answer);
       };
-      const timer = setTimeout(() => settle(null), PATIENCE);
+      const asked = performance.now();
+      const timer = setTimeout(() => {
+        settle(null);
+        if (this.greeted && !(this.heardAt > asked)) this.connect(); // the line only looks alive, as after a phone's sleep
+      }, PATIENCE);
       const press = { message: { t, n, ...more }, sent: false, settle };
       this.pending.set(n, press);
       if (this.greeted) this.push(press);

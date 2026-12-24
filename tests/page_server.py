@@ -93,7 +93,7 @@ class StandInServer:
         self._do(self._push())
 
     def move(self, place, **more):
-        self.you = {**self.you, "place": place, "ask": None, **more}
+        self.you = {**self.you, "ask": None, **more, "place": place}
         self.tell_state()
 
     def be(self, language, place="door", name="", inviter=False, line=FIRST):

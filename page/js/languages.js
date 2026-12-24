@@ -39,10 +39,13 @@ export function phoneLanguage(ready, phone = navigator.language) {
   return ready.includes(code) ? code : "en";
 }
 
-/** Only the letters of the languages' names: a few kilobytes for all eight. */
+/** Only the letters of the languages' names: a few kilobytes for the scripts of all eight. What a person typed is no
+ * part of an address, so the Latin letters come whole. */
 export function fontsForNames() {
-  const families = [...new Set(Object.values(ANEK))].map((name) => `family=Anek+${name}:wght@500;700`);
-  const letters = encodeURIComponent(Object.values(NAMES).join("") + " ·");
+  load("latin", `${FONTS}&family=Anek+Latin${WEIGHTS}`);
+  const scripts = [...new Set(Object.values(ANEK))].filter((name) => name !== "Latin");
+  const families = scripts.map((name) => `family=Anek+${name}:wght@500;700`);
+  const letters = encodeURIComponent(Object.values(NAMES).join(""));
   load("names", `${FONTS}&${families.join("&")}&text=${letters}`);
 }
 

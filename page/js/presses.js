@@ -99,7 +99,7 @@ export const PRESSES = {
   },
 
   done(club) {
-    club.call.tell({ t: "done", ask: club.asking.ask });
+    if (club.asking.ask) club.call.tell({ t: "done", ask: club.asking.ask });
     club.change({ asking: done(club.asking, Date.now()) });
   },
 

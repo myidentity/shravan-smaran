@@ -210,6 +210,7 @@ export class Club {
   speak() {
     if (this.asking && this.asking.ask === null && this.waiting === 0 && this.you?.ask) {
       this.asking = { ...this.asking, ask: this.you.ask };
+      if (this.asking.phase === "thinking") this.call.tell({ t: "done", ask: this.you.ask }); // pressed before it had a number
     }
     if (this.mic.state === "open") {
       const talk = this.mic.purpose === "talk";
@@ -274,6 +275,7 @@ export class Club {
     if (message.t === "quiet") return void this.stopAsking();
     this.asking = hear(before, message, Date.now());
     if (message.t === "failed" && this.asking.phase === "listening") this.shutMic();
+    if (message.t === "failed" && this.asking.phase === "answer") this.complain();
     this.draw();
   }
 
@@ -285,6 +287,7 @@ export class Club {
     this.waiting++;
     this.wish = wish;
     if (!quietly) Object.assign(this, { busy: t, trouble: false });
+    this.speak();
     this.draw();
     const answer = await this.connection.press(t, more);
     this.waiting--;
