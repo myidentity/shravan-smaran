@@ -10,7 +10,7 @@ Being built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, on the tr
 
 ## What is being built
 
-These three are the heart of the app. **None of them works yet.**
+These three are the heart of the app. **The first one works on one computer; the other two do not exist yet.**
 
 1. **Stop and ask.** Stop the reading and talk with the book, one question after another, in private. Svaram answers
    from the story up to the line you have reached.
@@ -27,6 +27,9 @@ These three are the heart of the app. **None of them works yet.**
   and Telugu, its second part also in Marathi, Hindi, Tamil, Bengali and Gujarati. A machine's ear listened to every other
   line at the second where it should start: 777 of 786 matched, and the nine that did not are
   [named](book/shyamchi_aai/README.md#what-the-machines-ear-found).
+  Then the first evening on two phones: a link, a language, a name, a room to talk in, and a story that starts for everyone.
+  Each hears the second part of Night One in English or Kannada and sees where the others are. Either can stop and ask Svaram aloud, in
+  private. It was tried with browsers driven by a script, not yet with a real phone.
 
 ## Run it
 
@@ -48,16 +51,44 @@ Without `--yes` a command sends nothing: it shows what it would send and what th
 The languages are `mr` Marathi, `en` English, `kn` Kannada, `hi` Hindi, `ta` Tamil, `te` Telugu, `bn` Bengali and
 `gu` Gujarati.
 
+### The club
+
+For the club you need [FFmpeg](https://ffmpeg.org), and a [LiveKit](https://livekit.io) project (the free plan is enough) for the calls.
+Fill in `.env` after [.env.example](.env.example). The sound is not in git: the second and third commands make it, for English, from the
+text that is here. They cost about Rs 9; without `--yes` they only say so. For Kannada the same with `--lang kn`.
+
+```bash
+set -a; . ./.env; set +a
+.venv/bin/python -m book.record --lang en --part 2 --yes
+.venv/bin/python run.py start --limit 50        # the server and Svaram; at most Rs 50 in all
+.venv/bin/python -m server.club --inviter Asha --club "Our family book club" --hour 20:30
+.venv/bin/python run.py stop
+```
+
+The fourth prints two addresses: the club's link, for everybody, and the inviter's own. Open them in two browsers. `--hour` is for this
+evening only and can be left out. The server listens on this computer only, and a browser gives its microphone only to such an address
+or to one with https: for real phones an https address must stand in front of it.
+
+A question to Svaram costs 20 to 60 paise, most of it for the voice.
+
+### The book
+
 The book has commands of its own, in the order they are run in
 [book/shyamchi_aai](book/shyamchi_aai/README.md). They need [FFmpeg](https://ffmpeg.org) on the machine. Seven lines of
 the night in English, then in Kannada, are in [sample.m4a](book/shyamchi_aai/sample.m4a); all other sound is made by
 the commands and stays out of git.
 
-The tests send nothing to Sarvam and cost nothing:
+### The tests
+
+They send nothing to Sarvam or LiveKit and cost nothing. Some drive a real browser:
 
 ```bash
-.venv/bin/pip install -r requirements-dev.txt && .venv/bin/python -m pytest
+.venv/bin/pip install -r requirements-dev.txt && .venv/bin/playwright install --only-shell chromium
+.venv/bin/python -m pytest -m "not browser"     # half a minute
+.venv/bin/python -m pytest -m browser           # the page, and one whole evening on two pretend phones
 ```
+
+`python -m tests.evening --help` does the evening with the real LiveKit and Sarvam, and measures it. It costs about a rupee.
 
 ## Which file uses which Sarvam product
 
@@ -67,24 +98,40 @@ The tests send nothing to Sarvam and cost nothing:
 | `book/translate.py`, `book/text.py` | `sarvam-105b` | puts a sentence, and the book, into another language, and reads its own work again |
 | `book/find_names.py` | `sarvam-105b` | finds the book's names and spells each in eight scripts |
 | `book/ear.py` | `saaras:v4` | hears whether a line starts at its second, for every other line |
+| `worker/ear.py` | `saaras:v4`, live | hears a question, only while that person's microphone is open |
+| `worker/judge.py` | `sarvam-prism` | is this about what comes later, do the lines tell it, does the answer keep to them? |
+| `worker/writer.py` | `sarvam-105b-conversations` | writes Svaram's answer |
+| `worker/voice.py` | `bulbul:v4-flash`, streamed | says it |
 
-All go through `book/sarvam.py`, by Sarvam's own `sarvamai` kit. The prices are in `book/prices.py`.
+They go through Sarvam's own `sarvamai` kit and, for the live ear and voice, LiveKit's Sarvam plugin. The prices are in
+`book/prices.py`, and every rupee is counted by `book/ledger.py` before it is spent.
+
+## What stays private
+
+What you ask Svaram goes from your browser through LiveKit to Svaram's worker, from there to Sarvam and back, and into the
+`questions` table of the app's own file. The server does not read that table, and the others only see that your book is paused. Who runs
+the app can open the file. How each message travels is written down in [server/MESSAGES.md](server/MESSAGES.md).
 
 ## What does not work yet
 
-Everything else: there is no page, no club, no call, no cards, and nothing plays the book yet. The translations are
-made by a machine and read again by a machine. **No reader of these languages has checked them, and there are mistakes
-in them.** Nobody has listened to the recordings from beginning to end.
+- No discussion with Svaram in the club's room, and no cards. No home, no settings, no choosing of a text size or a speed.
+- A club is made by a command, not on the page. Only the second part of Night One can be read, in English and Kannada.
+- **No real phone and no real voice has been tried**, only browsers with a made-up microphone.
+- Svaram keeps to your line, but the check is not perfect: of 26 typed questions it held back two that it should have answered, and
+  let one through that asks about later (it is then answered from the lines before yours, never from later ones).
+- The translations and the Kannada words on the buttons are made by a machine. **No reader of these languages has checked them, and there
+  are mistakes in them.** Nobody has listened to the recordings from beginning to end.
 
 ## Where things are
 
 | Folder | What it is for |
 |---|---|
 | `book/` | the texts, the names, and the scripts that make text and sound |
-| `server/` | the page's server, the web socket, the store (empty) |
-| `worker/` | Svaram in a room (empty) |
-| `page/` | what the browser gets (empty) |
+| `server/` | the page's server, the web socket, the store |
+| `worker/` | Svaram in a private room |
+| `page/` | what the browser gets, and the app's words, one file a language |
 | `tests/` | the tests |
+| `run.py` | starts and stops the server and the worker |
 
 ## Licence
 
