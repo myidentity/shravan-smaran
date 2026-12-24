@@ -146,6 +146,6 @@ def second_read_task(language, names, marathi_rows, doubted=False):
 def second_read_request(marathi_rows, english_rows, text_rows, language, around, faults):
     parts = [*_around(around), f"Marathi:\n{marathi_rows}"]
     if english_rows:
-        parts.append(f"English, checked before:\n{english_rows}")
+        parts.append(f"English:\n{english_rows}")
     parts.append(f"The {LANGUAGES[language].name} to check:\n{text_rows}")
     return "\n\n".join(parts) + _refusals(faults)
