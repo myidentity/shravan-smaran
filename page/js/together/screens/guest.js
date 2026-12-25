@@ -6,7 +6,7 @@ import { book, button, crown, field, foot, frame, lean, notice, together } from 
 import { html } from "../../html.js";
 import { free } from "../../starting/drawings.js";
 import { figure } from "../figures.js";
-import { when } from "../hour.js";
+import { meets, when } from "../hour.js";
 import { nameOf } from "../people.js";
 import { wrong } from "../reader.js";
 import { wholeMinutes } from "./parts.js";
@@ -42,8 +42,11 @@ const inviter = (club) => lean(figure(club.state.club.inviter.colour, "waves"), 
 const theBook = (say, app) => book(say, app, "--wide:min(114px, 14dvh);right:42px");
 
 const about = (say) => html`<p class="about" data-key="about">${say("about")}</p>`;
-const meta = ({ night, hour }, say) => html`<p class="meta" data-key="meta"><span data-key="minutes">${night && say.starting("read_to_you", { minutes: wholeMinutes(night, say) })}</span>${
-  hour && html`<b data-key="hour">${when(say, hour)}</b>`}</p>`;
+const meta = (club, say) => {
+  const { night } = club, hour = meets(club);
+  return html`<p class="meta" data-key="meta"><span data-key="minutes">${night && say.starting("read_to_you", { minutes: wholeMinutes(night, say) })}</span>${
+    hour && html`<b data-key="hour">${when(say, hour)}</b>`}</p>`;
+};
 
 // ---- "Who are you?"
 

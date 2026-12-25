@@ -141,14 +141,32 @@ def test_the_name_that_was_typed_stays_when_the_language_changes_and_when_a_pres
     assert page.locator("main.friend-door").count() == 1
 
 
-def test_the_hour_goes_by_itself(club, phone):
-    club.hour = {"meeting": False, "days": 0, "weekday": 4, "of_day": 20, "minute": 30, "left_ms": 2500}
+MEETS = {"meeting": False, "days": 0, "weekday": 4, "of_day": 20, "minute": 30}
+
+
+def test_when_the_hour_comes_the_door_says_that_they_meet_now_before_the_server_does(club, phone):
+    club.hour = {**MEETS, "left_ms": 2500}
     page = phone()
     settle(page)
     assert page.locator(".meta b").inner_text() == "Tonight at 8:30 pm"
     where = page.locator("button[data-press=be]").bounding_box()
-    page.wait_for_selector(".meta b", state="detached")
+    until(page, "document.querySelector('.meta b')?.innerText !== 'Tonight at 8:30 pm'")
+    assert page.locator(".meta b").all_inner_texts() == ["We are meeting now."]
     assert page.locator("button[data-press=be]").bounding_box() == where
+
+
+def test_so_does_the_board_at_the_address_of_whoever_started_the_club(club, phone):
+    club.hour = {**MEETS, "left_ms": 1500}
+    page = phone(secret="only-his")
+    until(page, "document.querySelector('.plank')?.innerText !== 'Tonight at 8:30 pm'")
+    assert page.locator(".plank").all_inner_texts() == ["We are meeting now."]
+
+
+def test_three_hours_later_no_hour_stands_at_the_door(club, phone):
+    club.hour = {**MEETS, "meeting": True, "left_ms": 1500}
+    page = phone()
+    assert page.locator(".meta b").inner_text() == "We are meeting now."
+    page.wait_for_selector(".meta b", state="detached")
 
 
 def test_the_door_changes_when_somebody_is_inside_and_the_press_stays_the_same_one(club, phone):

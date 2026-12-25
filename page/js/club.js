@@ -132,11 +132,6 @@ export class Club {
     return ms - (Date.now() - this.came);
   }
 
-  get hour() {
-    const hour = this.state?.club.hour;
-    return hour && this.left(hour.left_ms) > 0 ? hour : null;
-  }
-
   change(some) {
     Object.assign(this, some);
     this.draw();

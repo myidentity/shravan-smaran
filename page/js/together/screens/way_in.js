@@ -6,7 +6,7 @@ import { draw } from "../../alone/parts.js";
 import { button, crown, field, foot, frame, isDark, notice, seeking } from "../../alone/screens/frame.js";
 import { NAMES } from "../../languages.js";
 import { crowd, figure, keeper, keptPlace } from "../figures.js";
-import { when } from "../hour.js";
+import { meets, when } from "../hour.js";
 import { nameOf, tilt } from "../people.js";
 import { wrong } from "../reader.js";
 import { stands, wholeMinutes } from "./parts.js";
@@ -37,7 +37,8 @@ function headline(club, say) {
 }
 
 export function wayIn(club, say, app) {
-  const { state, hour, you } = club;
+  const { state, you } = club;
+  const hour = meets(club);
   const asksName = !club.isKnown && !club.isInviter;
   const named = club.name.trim() !== "";
   const hangs = (state.club.name + state.club.inviter.name).length <= WORDY && !club.typing;

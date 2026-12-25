@@ -128,7 +128,7 @@ setInterval(() => {
   club.connection.look();
   const { state, asking } = club;
   const invited = Math.ceil(Math.max(0, club.left(state?.discussion?.invited_ms ?? 0)) / 1000) > 0;
-  const now = `${Boolean(club.hour)} ${state && meets(club)?.meeting} ${club.connection.isDark} ${invited}`;
+  const now = `${state && meets(club)?.meeting} ${club.connection.isDark} ${invited}`;
   if (now !== shown || state?.count || (asking?.phase === "thinking" && stillNoAnswer(asking, Date.now()))) draw();
   shown = now;
 }, LOOK);
