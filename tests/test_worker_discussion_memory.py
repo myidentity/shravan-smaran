@@ -30,6 +30,8 @@ NAMES = story_names()
         "I’ve been robbed on that road myself.",
         "In our house everybody does their dharma.",
         "I remember going round that tree.",
+        "Let me tell you of my school.",
+        "It brought tears in my eyes.",
     ],
 )
 def test_who_speaks_of_themselves_and_names_nobody_of_the_book_tells_a_memory(remark):
@@ -59,6 +61,10 @@ def test_who_speaks_of_themselves_and_names_nobody_of_the_book_tells_a_memory(re
         "If I remember right, it was a month.",
         "As we heard, there was still a month to go.",
         "Believe me, he was fifteen.",
+        "My God, five brothers!",
+        "Oh my goodness, fifty rounds in one day!",
+        "I tell you, it was a mango tree.",
+        "Let me tell you, he was fifteen, mark my words.",
         "He says, let them laugh, I'm going.",
         "And she tells him, do my rounds for me.",
         "His mother says she will do them for us.",

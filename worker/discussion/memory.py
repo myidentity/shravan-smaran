@@ -18,12 +18,16 @@ VIEWS = (
     r"as far as I (?:know|remember|can tell)",
     r"(?:as|the way) I see it",
     r"if you ask me",
-    r"in my (?:opinion|view|eyes)",
+    r"in my (?:opinion|view)",
     r"to my mind",
     r"my guess is",
     r"my favou?rite (?:part|bit|line|moment|scene)",
     r"as we(?: (?:just|all))? (?:heard|read|know|were told)",
     r"we all know",
+    r"I tell you",
+    r"let me tell you",
+    r"mark my words",
+    r"my (?:god|goodness|gosh|lord|word)",
     r"(?:seems|seemed|sounds|sounded|looks|looked|feels|felt|appears) (?:to|for) me",
 )
 # These only where a sentence or a part of it begins: "it happened to me", "nobody would believe me" tell of something else.
