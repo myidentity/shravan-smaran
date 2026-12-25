@@ -1,0 +1,227 @@
+"""The open pages of those who read alone, and what each of them is told: `MESSAGES.md`, "Somebody who reads alone". As in `live.py` it is
+written first and told afterwards, and nobody is waited for.
+
+What she types passes through here on its way to `worker/written.py`, and the answer on its way back. Both are handed on and kept nowhere.
+"""
+
+import logging
+import sqlite3
+
+from server.alone import NotNow
+from server.messages import MOVES_ALONE, WITHOUT_ANSWER, is_word
+from server.moves import Refused
+from server.pages import make_theirs
+from server.settings import own_room
+from server.state import reader_for
+from worker.written import Whose
+
+log = logging.getLogger("server")
+
+LONGEST_TYPED = 300  # letters
+ASKS = ("asking", "paused")  # her call may be open in these; in the second for the end of an answer
+
+
+class Readers:
+    """`ask_livekit(what, club, person)` begins something that takes its time. `written`: a `worker.written.WrittenAnswers`."""
+
+    def __init__(self, *, store, moves, calls, her_calls, rooms, allowance, addresses, written, ask_livekit):
+        self.store, self.moves, self.calls, self.her_calls, self.rooms = store, moves, calls, her_calls, rooms
+        self.allowance, self.addresses, self.written, self.ask_livekit = allowance, addresses, written, ask_livekit
+        self.page_of = {}  # person: their one page
+
+    def start(self):
+        """Whoever was asking when the server stopped may be asking still."""
+        for person in self.rooms.start():
+            if self.store.person(person).place == "asking":
+                self.her_calls.open(person)
+
+    def looked_at(self):
+        """About once a minute."""
+        self._keep_marks()
+        with self.store.change():
+            for person in self.page_of:
+                self.store.set_seen(person, self.moves.clock())
+        for page in list(self.page_of.values()):
+            self._tell(page)
+
+    # Messages
+
+    def take(self, page, message):
+        t, n = message["t"], message.get("n")
+        try:
+            self._keep_marks()
+            answer = self._answer(page, t, message)
+        except Refused as no:
+            answer = {"t": "sorry", **({"why": no.why} if isinstance(no, NotNow) else {})}
+        except sqlite3.Error as problem:
+            log.error("%s of person %s could not be written: %s", t, page.person, type(problem).__name__)
+            answer = {"t": "sorry"}
+        if t not in WITHOUT_ANSWER:
+            page.tell(**answer, n=n)
+
+    def _answer(self, page, t, message):
+        if t == "hello":
+            self._hello(page, message)
+        elif t == "begin":
+            self._begin(page, message.get("code"), message.get("way"))
+        elif t == "stir":
+            self.her_calls.pressed(page.person)
+        elif t != "here":
+            if page.person is None:
+                raise Refused("nobody yet")
+            if t == "pass":
+                return self._pass(page, message.get("room"))
+            if t == "typed":
+                self._typed(page, message.get("q"), message.get("text"))
+            elif t in MOVES_ALONE:
+                self._move(page, t, [message.get(name) for name in MOVES_ALONE[t]])
+            else:
+                raise Refused("only in a club")
+        return {"t": "ok"}
+
+    # Whose page it is
+
+    def _hello(self, page, message):
+        secret, word, fresh = message.get("secret"), message.get("page"), message.get("fresh") is True
+        if not is_word(word):
+            raise Refused("a hello without a page")
+        self.let_go(page)
+        page.word = word
+        her = self.store.reader_of(secret) if is_word(secret) else None
+        if her is None:
+            return self._tell(page, pressed=True)
+        if not fresh and her.page not in (None, word):
+            page.tell("replaced")
+            raise Refused("a newer page is theirs")
+        self.moves.arrive(her.id, word, fresh, self.addresses.mark(page.address))
+        make_theirs(self.page_of, page, her.id, word)
+        if fresh:
+            self._after(her, page)
+        else:
+            self._tell(page, pressed=True)  # it has connected again by itself: nobody has pressed anything
+
+    def _begin(self, page, code, way):
+        if page.word is None or page.person is not None:
+            raise Refused("no hello yet, or somebody already")
+        mark = self.addresses.mark(page.address)
+        self.allowance.must_take_somebody_new(mark)
+        person, secret = self.moves.begin(code, way, page.word, self.allowance.day(), mark)
+        self.allowance.somebody_began(mark)
+        log.info("person %s is new and reads alone", person)
+        make_theirs(self.page_of, page, person, page.word)
+        page.tell("who", secret=secret)
+        self._tell(page, pressed=True)
+
+    def let_go(self, page):
+        """The page is closed, or says hello anew."""
+        person = page.person
+        page.free()
+        if self.page_of.get(person) is page:
+            del self.page_of[person]
+
+    # Moves
+
+    def _move(self, page, t, what):
+        before = self.store.person(page.person)
+        if t == "ask" and before.place != "door":
+            self._must_have_a_call(before, page)
+        getattr(self.moves, t)(page.person, *what)
+        if t == "ask":
+            self.her_calls.open(page.person)
+            self.rooms.may_open(page.person)
+            self.ask_livekit(self.calls.send_worker, before.club, page.person)
+        self._after(before, page, pressed=t not in WITHOUT_ANSWER)
+
+    def _after(self, before, page, pressed=True):
+        """What a change of her place brings with it: her call ends, and her page is told."""
+        place = self.store.person(before.id).place
+        if place not in ASKS:
+            self.her_calls.close(before.id)
+        elif place != "asking" and before.place == "asking":
+            self.her_calls.ends_soon(before.id)
+        if pressed:
+            self.her_calls.pressed(before.id)
+        if place != before.place:
+            log.info("person %s: %s", before.id, place)
+        self._tell(page, pressed)
+
+    # Asking aloud
+
+    def _must_have_a_call(self, her, page):
+        if over := self._over(her, page):
+            raise NotNow(over)
+        self.allowance.must_have_a_call_for(her.id, self.her_calls.open_now())
+
+    def _pass(self, page, room):
+        her = self.store.person(page.person)
+        if room != "own" or her.place != "asking" or not self.her_calls.is_awake(her.id):
+            raise Refused("no call is hers now")
+        if over := self._over(her, page):
+            raise NotNow(over)
+        self.rooms.may_open(her.id)
+        name, token = self.calls.make_pass(self.store.club(her.club).link, her.id, own=True)
+        return {"t": "pass", "room": room, "name": name, "url": self.calls.url, "token": token}
+
+    # Asking in writing. No word of it goes anywhere but to `written`, and none of its errors into a log
+
+    def _typed(self, page, number, text):
+        _must_be_typed(text)
+        before = self.store.person(page.person)
+        whose = self._whose(before, page)
+        if self.moves.typed_before(before.id, number) is None and (no := self.written.refuses(before.id, whose)):
+            raise NotNow(no)
+        ask = self.moves.typed(before.id, number)
+        try:
+            self.written.take(before.id, ask, text, whose, lambda answer: self._written(before.id, number, answer))
+        except Exception as problem:
+            log.error("person %s: what they typed was not taken: %s", before.id, type(problem).__name__)
+            raise Refused("not taken") from None
+        finally:
+            self._after(before, page)
+
+    def _written(self, person, number, answer):
+        """To the page that is hers now. One that comes later asks with the same number again."""
+        page = self.page_of.get(person)
+        if page is None:
+            return
+        page.tell(**answer, q=number)
+        try:
+            self._tell(page)  # it has cost something
+        except sqlite3.Error as problem:
+            log.error("person %s is not told what is left: %s", person, type(problem).__name__)
+
+    # What is left, and telling
+
+    def _whose(self, her, page):
+        return Whose(own_room(self.store.club(her.club).link, her.id), self.addresses.mark(page.address))
+
+    def _over(self, her, page):
+        """What is used up for today. The minutes of the calls end only talking."""
+        rupees = self.written.over(self._whose(her, page))
+        return rupees or ("talk" if self.allowance.minutes_are_over(her.club) else None)
+
+    def _tell(self, page, pressed=False):
+        """All that shows on her page, if she has pressed or if something else shows now."""
+        her = page.person and self.store.person(page.person)
+        ask = self.store.newest_ask(her.id) if her and her.place == "asking" else None
+        reader = reader_for(her, ask and ask.number, self.moves.ready, her and self._over(her, page))
+        if pressed or reader != page.shows:
+            page.shows = reader
+            page.tell(**reader)
+
+    def _keep_marks(self):
+        """On a new day every address has another mark."""
+        if self.addresses.turned():
+            marks = {person: self.addresses.mark(page.address) for person, page in self.page_of.items()}
+            with self.store.change():
+                for person, mark in marks.items():
+                    self.store.set_mark(person, mark)
+
+
+def _must_be_typed(text):
+    if not isinstance(text, str) or not text.strip() or len(text) > LONGEST_TYPED:
+        raise Refused("nothing to ask, or too much")
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        raise Refused("half a letter") from None

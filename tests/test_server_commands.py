@@ -69,9 +69,9 @@ def free_port():
 
 
 @asynccontextmanager
-async def program(tmp_path, night, port, env=ENV):
+async def program(tmp_path, night, port, env=ENV, more=("--limit", "1")):
     """The server as a program; its log goes to a file. It is always killed at the end."""
-    argv = [str(night.folder.parent), "--port", str(port), "--db", str(tmp_path / "club.db")]
+    argv = [str(night.folder.parent), "--port", str(port), "--db", str(tmp_path / "club.db"), *more]
     clean = {name: value for name, value in os.environ.items() if name not in ENV}
     with open(tmp_path / "log", "ab") as log:
         process = await asyncio.create_subprocess_exec(
@@ -133,14 +133,22 @@ async def test_killed_in_mid_reading_then_stopped_with_open_pages_and_no_private
     assert "Traceback" not in log
 
 
-@pytest.mark.parametrize("missing", ["LIVEKIT_URL", "LIVEKIT_API_SECRET", "AGENT_NAME"])
-async def test_without_livekits_settings_it_does_not_start(tmp_path, made_night, missing):
+@pytest.mark.parametrize("missing", ["LIVEKIT_URL", "LIVEKIT_API_SECRET", "AGENT_NAME", "SARVAM_API_KEY"])
+async def test_without_its_settings_it_does_not_start(tmp_path, made_night, missing):
     env = {name: value for name, value in ENV.items() if name != missing}
     async with program(tmp_path, made_night, free_port(), env) as process:
         assert await asyncio.wait_for(process.wait(), 20) == 1
     log = (tmp_path / "log").read_text()
     said = [line for line in log.splitlines() if not line.startswith("DEBUG:")]
     assert len(said) == 1 and missing in said[0]
+
+
+@pytest.mark.parametrize("limit", [(), ("--limit", "0"), ("--limit", "much"), ("--limit", "nan")])
+async def test_without_a_limit_for_what_it_may_spend_it_does_not_start(tmp_path, made_night, limit):
+    async with program(tmp_path, made_night, free_port(), more=limit) as process:
+        assert await asyncio.wait_for(process.wait(), 20) == 1
+    said = [line for line in (tmp_path / "log").read_text().splitlines() if not line.startswith("DEBUG:")]
+    assert len(said) == 1 and "--limit" in said[0]
 
 
 async def test_a_port_that_is_taken_is_said_in_one_sentence(tmp_path, made_night):

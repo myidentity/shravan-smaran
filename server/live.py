@@ -5,17 +5,23 @@ page is to be sent. A page that is slow to read, or a LiveKit that does not answ
 """
 
 import asyncio
-import json
 import logging
 import math
 import secrets
 import sqlite3
 from dataclasses import dataclass
 
-from server.messages import MOVES, is_word, understood
+from server.addresses import Addresses
+from server.allowance import Allowance
+from server.alone import AloneMoves
+from server.her_call import HerCalls
+from server.messages import MOVES, WITHOUT_ANSWER, is_word, understood
 from server.minutes import Minutes
 from server.moves import READING_PLACES, Full, Refused
+from server.pages import Page, make_theirs
+from server.readers import Readers
 from server.rest import Rest
+from server.rooms import Rooms
 from server.state import state_for, without_time
 
 log = logging.getLogger("server")  # numbers of clubs and people, never a name, a link, a secret or a token
@@ -35,25 +41,11 @@ class Times:
     look_again: float = 60.0  # while somebody's open microphone holds it; and how often the minutes of all calls are counted
     longest_talk: float = 3600.0  # without a press, in the club's room, whoever speaks
     longest_question: float = 1800.0  # the same in somebody's own room
-
-
-class Page:
-    """One open connection: whose it is, and what waits to be sent to it. None in `out` closes it."""
-
-    def __init__(self):
-        self.out = asyncio.Queue()
-        self.free()
-
-    def free(self):
-        """It is nobody's."""
-        self.club = self.person = self.word = self.shows = None
-
-    def tell(self, t, **what):
-        self.out.put_nowait(json.dumps({"t": t, **what}, ensure_ascii=False))
+    after_microphone: float = 60.0  # the longest that the call of somebody who reads alone stays open without a microphone
 
 
 class Live:
-    def __init__(self, store, moves, calls, clock, times, most):
+    def __init__(self, store, moves, calls, clock, times, limits, written):
         self.store, self.moves, self.calls, self.clock, self.times = store, moves, calls, clock, times
         self.languages = {"ready": moves.ready, "not_yet": moves.not_yet}
         self.pages = set()
@@ -63,7 +55,13 @@ class Live:
         self.counts = {}  # club: the timer of its count
         self.errands = set()  # what is being asked of LiveKit
         self.rest = Rest(calls, lambda club: store.club(club).link, self._since_words, times)
-        self.minutes = Minutes(store, calls, clock, times.look_again, most, self.rest.may_be_open)
+        allowance, rooms = Allowance(store, clock, limits), Rooms(store, clock)
+        self.minutes = Minutes(store, calls, clock, times.look_again, allowance, rooms, self._may_be_open)
+        self.her_calls = HerCalls(calls, lambda person: store.club(store.person(person).club).link, self._since_words, times)
+        self.alone = Readers(
+            store=store, moves=AloneMoves(store, moves.night, clock), calls=calls, her_calls=self.her_calls, rooms=rooms,
+            allowance=allowance, addresses=Addresses(store, clock), written=written, ask_livekit=self._ask_livekit,
+        )
         self.stirs = {}  # club: a word that changes when somebody in its room stirs
         self.stopped = False
 
@@ -77,6 +75,7 @@ class Live:
                     self._watch_absence(person.id)
                     self.rest.stirred(person)
             self._keep_time(club)
+        self.alone.start()
         self.counting = asyncio.get_running_loop().create_task(self.minutes.watch(self._calls_were_looked_at))
 
     def stop(self):
@@ -87,20 +86,24 @@ class Live:
         for errand in self.errands:
             errand.cancel()
         self.rest.stop()
+        self.her_calls.stop()
         self.counting.cancel()
         for page in self.pages:
             page.out.put_nowait(None)
 
     # Connections
 
-    def opened(self):
-        page = Page()
+    def opened(self, address=None):
+        page = Page(address)
         self.pages.add(page)
         return page
 
     def closed(self, page):
         self.pages.discard(page)
-        self._let_go(page)
+        self._whoever_it_was_lets_go(page)
+
+    def _whoever_it_was_lets_go(self, page):
+        (self.alone.let_go if page.alone else self._let_go)(page)
 
     def take(self, page, text):
         """One message of a page's."""
@@ -108,6 +111,11 @@ class Live:
         if message is None:
             return
         t, n = message["t"], message.get("n")
+        if t == "hello" and page.alone != (message.get("alone") is True):
+            self._whoever_it_was_lets_go(page)
+            page.alone = not page.alone
+        if page.alone:
+            return self.alone.take(page, message)
         try:
             if t == "hello":
                 self._hello(page, message)
@@ -117,8 +125,10 @@ class Live:
                 pass  # the answer is all she wants to know
             elif t == "stir":
                 return self._stir(page)
-            else:
+            elif t in MOVES:
                 self._move(page, t, [message.get(name) for name in MOVES[t]])
+            else:
+                raise Refused("only for whoever reads alone")
             answer = "ok"
         except Full:
             page.tell("full")
@@ -128,7 +138,7 @@ class Live:
         except sqlite3.Error as problem:
             log.error("%s of person %s could not be written: %s", t, page.person, type(problem).__name__)
             answer = "sorry"
-        if n is not None and t != "at":
+        if n is not None and t not in WITHOUT_ANSWER:
             page.tell(answer, n=n)
 
     # Whose page it is
@@ -164,15 +174,8 @@ class Live:
         return inviter, known is None or known.id != inviter.id
 
     def _make_theirs(self, page, club, person, word, secret):
-        older = self.page_of.get(person)
-        if older is not None:
-            if older.word == word:
-                older.out.put_nowait(None)  # the same page, connected again before the old connection was seen to be dead
-            else:
-                older.tell("replaced")
-            older.free()
-        page.club, page.person, page.word = club, person, word
-        self.page_of[person] = page
+        make_theirs(self.page_of, page, person, word)
+        page.club = club
         self._end_absence(person)
         if secret is not None:
             page.tell("who", secret=secret)
@@ -228,6 +231,10 @@ class Live:
         """How many seconds ago Svaram heard words of theirs in private."""
         return self.clock() - (self.store.heard_at(person) or -math.inf)
 
+    def _may_be_open(self, club, person):
+        """Whether anybody may be in the own room of this person now, or in the club's for None."""
+        return self.rest.may_be_open(club, person) or self.her_calls.may_be_open(person)
+
     def _may_call(self, person):
         return self.rest.is_awake(person) and not self.minutes.are_over(person.club)
 
@@ -263,6 +270,7 @@ class Live:
         """About once a minute."""
         self.moves.see(self.page_of)
         self._tell_everybody()
+        self.alone.looked_at()
 
     def _tell_everybody(self):
         for club in {page.club for page in self.pages if page.club is not None}:

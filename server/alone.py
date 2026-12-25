@@ -14,6 +14,14 @@ WITH_THE_BOOK = ("reading", "paused", "text", "asking", "ended")  # anywhere but
 MOST_IN_VIEW = 60  # lines; no screen holds more
 
 
+class NotNow(Refused):
+    """Something is used up. `why`: which of the words of `MESSAGES.md` the page is told."""
+
+    def __init__(self, why):
+        super().__init__(why)
+        self.why = why
+
+
 class AloneMoves:
     def __init__(self, store, night, clock):
         self.store, self.night, self.clock = store, night, clock

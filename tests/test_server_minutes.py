@@ -7,15 +7,14 @@ from datetime import datetime
 
 import pytest
 
-from server.hour import INDIA
+from book.day import INDIA, day_of
 from server.live import Times
-from server.minutes import Most, day_of
 from server.settings import club_room, identity, own_room
 from server.store import Store
 from tests.server_web import StandInCalls, running
 
 SOON = Times(count=0.05, leaves_room=60, left_out=60, rest=0.3, look_again=0.1, longest_talk=60, longest_question=60)
-PLENTY = Most(club=1000, everybody=1000)
+PLENTY = {"minutes_a_club": 1000, "minutes_a_day": 1000}
 
 
 class Rooms(StandInCalls):
@@ -64,7 +63,7 @@ async def reader(server):
 @pytest.mark.parametrize("where", ["club", "own"])
 async def test_who_comes_back_into_a_resting_room_with_an_old_pass_is_out_again_soon(tmp_path, made_night, where):
     calls = Rooms()
-    async with running(tmp_path, made_night, times=SOON, calls=calls, most=PLENTY) as server:
+    async with running(tmp_path, made_night, times=SOON, calls=calls, **PLENTY) as server:
         one = await (server.guest() if where == "club" else reader(server))
         room = club_room(server.link) if where == "club" else own_room(server.link, one.id)
         await server.called(*(("close club",) if where == "club" else ("close", one.id)))
@@ -79,15 +78,15 @@ async def test_nobody_stays_in_the_room_of_somebody_who_is_at_the_door(tmp_path,
     async with running(tmp_path, made_night, calls=calls) as server:
         one = await server.guest()
         await one.press("leave")
-    async with running(tmp_path, made_night, times=SOON, calls=calls, club=(server.link, server.key), most=PLENTY):
+    async with running(tmp_path, made_night, times=SOON, calls=calls, club=(server.link, server.key), **PLENTY):
         calls.enter(own_room(server.link, one.id), "p-2")
         await until(lambda: calls.there == {}, 0.6)
 
 
 async def test_presses_without_end_hold_a_call_no_longer_than_the_most_of_a_day(tmp_path, made_night):
     calls = Rooms()
-    most = Most(club=0.02, everybody=1)  # 1.2 person-seconds: two people for some 0.6 s
-    async with running(tmp_path, made_night, times=SOON, calls=calls, most=most) as server:
+    most = {"minutes_a_club": 0.02, "minutes_a_day": 1}  # 1.2 person-seconds: two people for some 0.6 s
+    async with running(tmp_path, made_night, times=SOON, calls=calls, **most) as server:
         one = await reader(server)
         room = own_room(server.link, one.id)
         calls.enter(room, f"p-{one.id}", "agent-1")
@@ -109,7 +108,7 @@ async def test_presses_without_end_hold_a_call_no_longer_than_the_most_of_a_day(
 
 async def test_one_clubs_talk_does_not_use_up_anothers_day_but_the_whole_store_has_a_most_too(tmp_path, made_night):
     calls = Rooms()
-    async with running(tmp_path, made_night, times=SOON, calls=calls, most=Most(club=0.003, everybody=1000)) as server:
+    async with running(tmp_path, made_night, times=SOON, calls=calls, minutes_a_club=0.003, minutes_a_day=1000) as server:
         store = Store(server.db_path)
         other, _ = store.make_club("Asha", "Another", None, made_night.first, 0.0)
         one = await server.guest()
@@ -119,19 +118,19 @@ async def test_one_clubs_talk_does_not_use_up_anothers_day_but_the_whole_store_h
         stranger.link = other
         await stranger.come()
         assert stranger.state["enough"] is False and (await stranger.press("pass", room="club"))["t"] == "pass"
-    async with running(tmp_path, made_night, times=SOON, club=(other, ""), most=Most(club=1000, everybody=0.003)) as server:
+    async with running(tmp_path, made_night, times=SOON, club=(other, ""), minutes_a_club=1000, minutes_a_day=0.003) as server:
         late = await server.guest()
         assert late.state["enough"] is True
 
 
 async def test_the_most_is_kept_when_the_server_starts_again(tmp_path, made_night):
     calls = Rooms()
-    most = Most(club=0.003, everybody=1000)  # before the rest closes the room
-    async with running(tmp_path, made_night, times=SOON, calls=calls, most=most) as server:
+    most = {"minutes_a_club": 0.003, "minutes_a_day": 1000}  # before the rest closes the room
+    async with running(tmp_path, made_night, times=SOON, calls=calls, **most) as server:
         one = await server.guest()
         calls.enter(club_room(server.link), "p-2", "p-3")
         await one.until(lambda state: state["enough"])
-    async with running(tmp_path, made_night, times=SOON, calls=calls, club=(server.link, server.key), most=most) as again:
+    async with running(tmp_path, made_night, times=SOON, calls=calls, club=(server.link, server.key), **most) as again:
         back = await again.browser(like=one)
         await back.hello()
         assert back.state["enough"] is True
@@ -148,7 +147,7 @@ async def test_a_livekit_that_does_not_answer_does_not_stop_the_counting(tmp_pat
             return await super().crowd(rooms)
 
     calls = Deaf()
-    async with running(tmp_path, made_night, times=SOON, calls=calls, most=Most(club=0.02, everybody=1000)) as server:
+    async with running(tmp_path, made_night, times=SOON, calls=calls, minutes_a_club=0.02, minutes_a_day=1000) as server:
         one = await server.guest()
         calls.enter(club_room(server.link), "p-2", "p-3", "p-4", "p-5")
         await asyncio.sleep(0.25)
@@ -181,7 +180,7 @@ AWAKE = replace(SOON, rest=60)  # nobody has been quiet for long
 async def test_who_has_left_is_put_out_of_the_call_however_often_it_takes(tmp_path, made_night, silent):
     """LiveKit may be silent just then, and whoever had a pass but had not come in yet can still use it from the door."""
     calls = Rooms()
-    async with running(tmp_path, made_night, times=AWAKE, calls=calls, most=PLENTY) as server:
+    async with running(tmp_path, made_night, times=AWAKE, calls=calls, **PLENTY) as server:
         stays, goes = await server.guest(), await server.guest()
         room = club_room(server.link)
         calls.enter(room, identity(stays.id), "agent-1")
@@ -205,7 +204,7 @@ async def test_one_whom_livekit_does_not_put_out_keeps_nobody_else_in(tmp_path, 
             await super().put_out(link, person)
 
     calls = Stubborn()
-    async with running(tmp_path, made_night, times=AWAKE, calls=calls, most=PLENTY) as server:
+    async with running(tmp_path, made_night, times=AWAKE, calls=calls, **PLENTY) as server:
         stays, first, second = [await server.guest() for _ in range(3)]
         for page in (first, second):
             await page.press("leave")

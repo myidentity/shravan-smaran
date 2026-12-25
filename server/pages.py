@@ -1,0 +1,34 @@
+"""One open connection, and whose it is."""
+
+import asyncio
+import json
+
+
+class Page:
+    """What waits to be sent to it stands in `out`; None there closes it. `address`: where it comes from, held in memory only."""
+
+    def __init__(self, address=None):
+        self.out = asyncio.Queue()
+        self.address = address
+        self.alone = False  # whether its hello came from somebody who reads alone
+        self.free()
+
+    def free(self):
+        """It is nobody's."""
+        self.club = self.person = self.word = self.shows = None
+
+    def tell(self, t, **what):
+        self.out.put_nowait(json.dumps({"t": t, **what}, ensure_ascii=False))
+
+
+def make_theirs(page_of, page, person, word):
+    """`page_of`: {person: their one page}. The older one is told, and is nobody's from now on."""
+    older = page_of.get(person)
+    if older is not None:
+        if older.word == word:
+            older.out.put_nowait(None)  # the same page, connected again before the old connection was seen to be dead
+        else:
+            older.tell("replaced")
+        older.free()
+    page.person, page.word = person, word
+    page_of[person] = page

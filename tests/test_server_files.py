@@ -27,7 +27,7 @@ async def test_a_clubs_link_gives_the_page(server):
 @pytest.mark.parametrize(
     "path",
     [
-        "/", "/c/", "/c/nothing", "/c/%FF", "/c/%E0%B2%95", "/page/none.js", "/page/../club.db", "/page/%2e%2e/club.db",
+        "/c", "/c/", "/c/nothing", "/c/%FF", "/c/%E0%B2%95", "/page/none.js", "/page/../club.db", "/page/%2e%2e/club.db",
         "/night/hi.json", "/night/xx.json", "/sound/te.m4a", "/sound/..%2Fen.m4a",
     ],
 )
