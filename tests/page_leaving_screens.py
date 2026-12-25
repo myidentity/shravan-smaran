@@ -13,16 +13,7 @@ from tests.page_starting_screens import _names, _tap
 from tests.page_together_browser import TogetherServer
 from tests.page_together_screens import LONG_NAME, LONGEST_CLUB, _dark, pictures
 
-# "Leave this club" on the club's page; where that press is not placed yet, one that does the same
-PRESS_LEAVE = """() => {
-  let button = document.querySelector('#app button[data-press="leave_club"]');
-  if (!button) {
-    button = document.createElement("button");
-    button.dataset.press = "leave_club";
-    document.getElementById("app").append(button);
-  }
-  button.click();
-}"""
+PRESS_LEAVE = """() => document.querySelector("button[data-press=leave_club]").click()"""  # the press on the club's page itself
 
 
 class LeavingServer(TogetherServer):

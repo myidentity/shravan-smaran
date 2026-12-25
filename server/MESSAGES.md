@@ -115,7 +115,7 @@ not understood, or holds a number that makes no sense, changes nothing and close
 | `pass` | `n`, `room`, `name`, `url`, `token` | the answer to `pass` |
 | `cards` | below, "The cards" | after `cards`, and after every change of hers |
 | `replaced` | | a newer page is hers. This one shows the door, closes its call, and never connects by itself again |
-| `no_club` | | no club has this link |
+| `no_club` | | no club has this link; also told to whoever stands at the door of a club that is over because its last one has left |
 | `full` | | before the `sorry` to `language` or `come_in`: twelve people have been in this club, and nobody new can come in |
 | `here` | | whenever nothing else has been sent for 10 seconds |
 
@@ -211,7 +211,7 @@ India, 0 for Monday, and how many half hours of it are over, for the days and ho
 | `t` | With it | From | What the server does |
 |---|---|---|---|
 | `start_club` | `n`, `code`, `kind`: `"together"` or `"apart"`, `name`, `her`: `{name, colour}`, `friends`: `[{name, colour}]`, `hour`: `{days, half_hour}` or null | `visit` | makes the club, in one change: she is its inviter, by her own row if she has one; each of `friends` (none to eleven) is a row that waits at the door under its name and figure. Answers with `who`, if she was nobody yet, then `started` with `link`, then `ok`. `sorry` with `why`: `"clubs"` (three a person or ten an address today), `"in_club"`, `"hour"` (it is over meanwhile), `"name"` (her own first name, or the club's, has nothing to see in it) |
-| `be` | `n`, `code`, `who`?, `name`?, `colour`?, `own`? | the club's address, from a browser that is nobody there yet | "Come in" at the door. `who`: the number of a name that waits: this browser has it from now on. Without it: somebody else, with `name` and `colour`. `own`: the secret of `/`, only if she has said that it was she who read here: then her own row comes, takes that name and figure, and the row that waited goes. Answers with `who`, unless `own` was given, then `state`. `sorry` with `why`: `"taken"`, `"full"`, `"in_club"` |
+| `be` | `n`, `code`, `who`?, `name`?, `colour`?, `own`? | the club's address, from a browser that is nobody there yet | "This is me" at the door. `who`: the number of a name that waits: this browser has it from now on. Without it: somebody else, with `name` and `colour`. `own`: the secret of `/`, only if she has said that it was she who read here: then her own row comes, takes that name and figure, and the row that waited goes. Answers with `who`, unless `own` was given, then `state`. `sorry` with `why`: `"taken"`, `"full"`, `"in_club"` |
 | `set_hour` | `n`, `days`, `half_hour`, or neither for no day | `door`, from who started the club | keeps it, tells everybody |
 | `let_in_again` | `n`, `person` | `door`, from who started the club | frees a name: the row loses its browser and waits at the door again. Place and the night's cards stay; **what that person asked, and the cards of it, are deleted in the same change**, so that nobody who takes the name reads them |
 
@@ -323,7 +323,8 @@ writer's, at most those of `Night.ready()`); another is asked for when somebody 
 `leave_club`, at the door of a club of any way: in one change her row goes back to a book of her own (`people.club` becomes her `home`, made if she has none; `home` null; `inviter` and `named` 0; place,
 furthest line, questions and cards stay hers). Her letters stay the club's, with her name and figure, and are nobody's `You` any more (`letters.person` null). A name she had been given waits at the door
 again, as a new row. If she had started the club, whoever of those in it came first is its inviter now; if nobody with a browser is left, the club is over (`clubs.empty_at`) and its link opens nothing.
-Her page is told `{"t": "left"}` and goes to `/`; the pages of the others are told their `state` anew. The same happens to the letters of somebody whose name is freed (`let_in_again`).
+Her page is told `{"t": "left"}` and goes to `/`; the pages of the others are told their `state` anew. A `hello` at a club's address with the secret of somebody who is not in
+that club any more is answered `left` too: the phone forgets the club, and the secret, which is that of her own book, stays. The same happens to the letters of somebody whose name is freed (`let_in_again`).
 
 ### A page that was made by other files
 

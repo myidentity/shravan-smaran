@@ -101,9 +101,7 @@ def test_a_page_that_a_newer_one_has_replaced_is_hers_again_first(club, on_its_p
     asks(page)
     club.say({"t": "replaced"})
     live(page)
-    page.evaluate(PRESS_LEAVE)
-    live(page)
-    press(page, "leave_sure")
+    press(page, "leave_sure")  # the question still stands there; on the club's page itself a replaced page has no way to it
     until(page, "location.pathname === '/'")
     assert [message["t"] for message in club.heard[-2:]] == ["hello", "leave_club"]
 
