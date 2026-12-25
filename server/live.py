@@ -11,7 +11,7 @@ import secrets
 import sqlite3
 from dataclasses import dataclass
 
-from server.messages import MOVES, is_word, understood
+from server.messages import CARD_MOVES, MOVES, is_word, understood
 from server.moves import READING_PLACES, Full, Refused
 from server.rest import Rest
 from server.state import state_for, without_time
@@ -19,6 +19,7 @@ from server.state import state_for, without_time
 log = logging.getLogger("server")  # numbers of clubs and people, never a name, a link, a secret or a token
 
 TRY_AGAIN = 1.0  # seconds until a change that could not be written is tried once more
+NO_CARDS = {"has": False, "night": None}
 
 
 @dataclass(frozen=True)
@@ -33,6 +34,7 @@ class Times:
     look_again: float = 60.0  # while somebody's open microphone holds it
     longest_talk: float = 3600.0  # without a press, in the club's room, whoever speaks
     longest_question: float = 1800.0  # the same in somebody's own room
+    look_at_store: float = 0.5  # how often the server looks whether the worker has written something
 
 
 class Page:
@@ -45,14 +47,15 @@ class Page:
     def free(self):
         """It is nobody's."""
         self.club = self.person = self.word = self.shows = None
+        self.cards = None  # what it was last told of its cards; None: it has not asked for them
 
     def tell(self, t, **what):
         self.out.put_nowait(json.dumps({"t": t, **what}, ensure_ascii=False))
 
 
 class Live:
-    def __init__(self, store, moves, calls, clock, times):
-        self.store, self.moves, self.calls, self.clock, self.times = store, moves, calls, clock, times
+    def __init__(self, store, moves, cards, calls, clock, times):
+        self.store, self.moves, self.cards, self.calls, self.clock, self.times = store, moves, cards, calls, clock, times
         self.languages = {"ready": moves.ready, "not_yet": moves.not_yet}
         self.pages = set()
         self.page_of = {}  # person: their one page
@@ -74,6 +77,7 @@ class Live:
                     self._watch_absence(person.id)
                     self.rest.stirred(person)
             self._keep_time(club)
+        self.watch = asyncio.get_running_loop().create_task(self._watch_store())
 
     def stop(self):
         """Closes every page and every timer. Nothing changes in the store: a stopped server is nobody's leaving."""
@@ -83,6 +87,7 @@ class Live:
         for errand in self.errands:
             errand.cancel()
         self.rest.stop()
+        self.watch.cancel()
         for page in self.pages:
             page.out.put_nowait(None)
 
@@ -112,6 +117,8 @@ class Live:
                 pass  # the answer is all she wants to know
             elif t == "stir":
                 return self._stir(page)
+            elif t in CARD_MOVES:
+                self._card(page, t, [message.get(name) for name in CARD_MOVES[t]])
             else:
                 self._move(page, t, [message.get(name) for name in MOVES[t]])
             answer = "ok"
@@ -207,6 +214,23 @@ class Live:
             self._ask_livekit(self.calls.close_own_room, page.club, page.person)
         self._tell_club(page.club, page)
 
+    def _card(self, page, t, what):
+        """A press on one of her cards, or the wish to see them. Whose cards they are is known from the connection."""
+        if page.person is None:
+            raise Refused("nobody yet")
+        if t == "cards":
+            page.cards = ()  # which no answer is: it is told them now, and from now on after every change
+        else:
+            getattr(self.cards, t)(page.person, *what)
+        self._tell_cards(page)
+        self._tell_club(page.club, page)
+
+    def _tell_cards(self, page):
+        cards = self.cards.shown(page.person)
+        if cards != page.cards:
+            page.cards = cards
+            page.tell("cards", cards=cards)
+
     def _stir(self, page):
         """A press that only her page carries out: "Talk", or the answer once more."""
         if page.person is not None:
@@ -240,11 +264,31 @@ class Live:
         for page in [page for page in self.pages if page.club == club.id]:
             ask = self.store.newest_ask(page.person) if page.person else None
             stirred = self.stirs.get(club.id)
-            state = state_for(club, people, page.person, self.left_out, self.languages, ask and ask.number, stirred, now)
+            cards = self.cards.summary(page.person) if page.person else NO_CARDS
+            state = state_for(club, people, page.person, self.left_out, self.languages, ask and ask.number, stirred, cards, now)
             shows = without_time(state)
             if page is pressed or shows != page.shows:
                 page.shows = shows
                 page.tell(**state)
+
+    async def _watch_store(self):
+        """The worker does not call the server: it writes, and what it has written may show on a page."""
+        seen = self.store.written_by_others()
+        while True:
+            await asyncio.sleep(self.times.look_at_store)
+            try:
+                written = self.store.written_by_others()
+                if written != seen:
+                    seen = written
+                    self._tell_everybody()
+            except sqlite3.Error as problem:
+                log.error("the store could not be looked at: %s", type(problem).__name__)
+
+    def _tell_everybody(self):
+        for page in [page for page in self.pages if page.cards is not None]:
+            self._tell_cards(page)
+        for club in {page.club for page in self.pages if page.club is not None}:
+            self._tell_club(club)
 
     # The count
 

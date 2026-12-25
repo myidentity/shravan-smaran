@@ -10,6 +10,8 @@ from aiohttp import WSCloseCode, WSMsgType, web
 from server.live import Live, Times
 from server.messages import LONGEST, is_word
 from server.moves import Moves
+from server.smaran.cards import Cards
+from server.smaran.sound import card_sound
 from server.store import Store
 
 PAGE = Path(__file__).parent.parent / "page"
@@ -17,6 +19,7 @@ HERE = json.dumps({"t": "here"})
 CLOSING = 1.0  # seconds a page is given to answer that it is being closed
 
 STORE = web.AppKey("store", Store)
+CARDS = web.AppKey("cards", Cards)
 LIVE = web.AppKey("live", Live)
 
 
@@ -24,11 +27,13 @@ def create_app(*, night, db_path, calls, times=Times(), page=PAGE, clock=time.ti
     """The whole server for one night's part. `calls`: LiveKit, or a stand-in. `page`: the folder of the page's files."""
     app = web.Application()
     store = app[STORE] = Store(db_path)
-    live = app[LIVE] = Live(store, Moves(store, night, clock, times.count), calls, clock, times)
+    cards = app[CARDS] = Cards(store, night, clock)
+    live = app[LIVE] = Live(store, Moves(store, night, clock, times.count), cards, calls, clock, times)
     files = _Files(night, store, Path(page))
     app.router.add_get("/c/{link}", files.club)
     app.router.add_get("/night/{language}.json", files.night)
     app.router.add_get("/sound/{language}.m4a", files.sound)
+    app.router.add_get("/card-sound/{word}.m4a", card_sound)
     app.router.add_get("/ws", _socket)
     app.router.add_static("/page", page)
     app.on_response_prepare.append(_headers)

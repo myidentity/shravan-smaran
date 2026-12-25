@@ -3,9 +3,10 @@
 from server.hour import hour_text
 
 
-def state_for(club, people, person, left_out, languages, ask, stirred, now):
+def state_for(club, people, person, left_out, languages, ask, stirred, cards, now):
     """`person`: the number of who reads it, or None. `left_out`: those who have had no page open for long.
-    `ask`: the number of the reader's own newest question press. `stirred`: the word of the last press in the room."""
+    `ask`: the number of the reader's own newest question press. `stirred`: the word of the last press in the room.
+    `cards`: whether they hold any, and how it stands with those of their night."""
     you = next((somebody for somebody in people if somebody.id == person and somebody.language), None)
     others = [somebody for somebody in people if somebody.id != person]
     in_room = you is not None and you.place == "room"
@@ -19,6 +20,7 @@ def state_for(club, people, person, left_out, languages, ask, stirred, now):
         "people": [] if at_door else [_other(o) for o in others if o.place != "door" and o.id not in left_out],
         "count": _count(club, now) if in_room else None,
         "stirred": stirred if in_room else None,
+        "cards": cards,
     }
 
 
@@ -59,6 +61,7 @@ def _you(you, ask):
         "place": you.place,
         "line": you.line,
         "ask": ask if you.place == "asking" else None,
+        "in_book": bool(you.in_book),
     }
 
 

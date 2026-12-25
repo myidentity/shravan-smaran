@@ -1,7 +1,7 @@
 # Who tells whom what
 
-Three programs: the **page** (a browser), the **server** (`python -m server`), the **worker** (`python -m worker`,
-Svaram in a private room). This file is the agreement between them. Code that sends something else is wrong; if
+Three programs: the **page** (a browser), the **server** (`python -m server`), the **worker** (`python -m worker`: Svaram in a
+private room, Svaram in a discussion, and the making of cards). This file is the agreement between them. Code that sends something else is wrong; if
 something else is needed, this file changes first.
 
 Two roads, and they never cross:
@@ -10,10 +10,15 @@ Two roads, and they never cross:
 |---|---|---|---|
 | the web socket `/ws` | page and server | who is where, at which line; presses; passes for a call | a word of a question or of an answer |
 | data messages in a private LiveKit room | page and worker | what was heard, what Svaram answers | anything about the other people of the club |
+| data messages in the club's LiveKit room, while a discussion is open | page and worker | whom Svaram hears, what Svaram says to all | what a person said, in any words; anything from a private room |
 
 The worker writes a question and its answer to the store itself (table `questions`), before it tells the page. No code of
 the server's reads that table. So a private word goes: her microphone, LiveKit, the worker, Sarvam's ear, the worker, the
-store and her own page. The server and the other pages never hold it.
+store and her own page. The server and the other pages never hold it, with one exception that is hers: a card of her own night may rest on
+what she asked, and the server hands her cards to her page.
+
+What is said in a discussion goes: a microphone, LiveKit, the worker, Sarvam's ear, the worker, and in English into the table `said`. Only the
+worker's program reads that table (`worker/handover.py`). The cards that are made from it go to everybody who was in the discussion.
 
 ## Addresses
 
@@ -23,22 +28,25 @@ store and her own page. The server and the other pages never hold it.
 | `/page/<file>` | the page's files |
 | `/night/<language>.json` | `{language, first, last, seconds, sound, lines: {"252": "..."}, starts: {"252": 0.0}}`: the part being read; `sound` is the address below |
 | `/sound/<language>.m4a` | the part's sound, in byte ranges (an iPhone plays nothing without them) |
+| `/card-sound/<word>.m4a` | one side of a card, read aloud. The word is long and random, and only the page of somebody who holds the card is told it |
 | `/ws` | the web socket. No secret, name or number of a person ever stands in an address |
 
 ## Where a person can be
 
-`people.place` in the store, one of five. Only the server changes it.
+`people.place` in the store, one of six. Only the server changes it.
 
 | Place | Screen | Call room | Microphone |
 |---|---|---|---|
 | `door` | the door, the language, the name | none | off |
-| `room` | the club's room; the count while one runs | the club's | her own press on "Talk" |
+| `room` | the club's room; the count while one runs; the discussion while one is open | the club's | her own press on "Talk" or "Ask Svaram" |
 | `reading` | the book is read to her | her own | off |
 | `paused` | the book stands still | her own | off |
 | `asking` | a question, the thinking, the answer | her own | her own press on "Ask a question" |
+| `ended` | the night's end | none | off |
 
 Every change of place by the server ends with the microphone closed on her page, truly: the browser's track is stopped.
-`asking` is told to the others as `paused`.
+`asking` is told to the others as `paused`. Smaran, the cards, is no place: a page opens it from `door` and from `ended`, where nobody is in
+a call and nobody is taken along by a start.
 
 ## Page to server
 
@@ -50,19 +58,27 @@ not understood, or holds a number that makes no sense, changes nothing and close
 |---|---|---|---|
 | `hello` | `n`, `link`, `page`, `fresh`, `secret`?, `inviter`? | first message of every connection | finds the club, and the person of `secret` or of the `inviter` secret |
 | `language` | `n`, `code` | `door` | keeps it. Somebody unknown becomes a person now, and gets `who` |
-| `come_in` | `n`, `name`? | `door` | to `room`; without `name` the name stays as it is |
-| `start` | `n` | `room` | begins the count of five seconds for everybody in the room; one that runs already goes on |
+| `come_in` | `n`, `name`? | `door`, `ended` | to `room`; without `name` the name stays as it is |
+| `start` | `n` | `room`, while no discussion is open | begins the count of five seconds for everybody in the room; one that runs already goes on |
 | `wait` | `n` | `room` | stops the count for everybody |
 | `at` | `line` | `reading` | keeps the line, if it is one of the part's and not before the one she is at |
 | `pause` | `n`, `line`? | `reading`, `asking` | to `paused` |
-| `go_on` | `n` | `paused`, `asking` | to `reading`, from the beginning of her line |
+| `go_on` | `n` | `paused`, `asking`; `room`, if she is in the middle of the book | to `reading`, from the beginning of her line: she alone, without a count |
 | `ask` | `n`, `line`? | `reading`, `paused`, `asking` | writes a new row in `asks` with her line as it is at this moment, to `asking`; sends the worker to her room if none is there |
-| `ended` | `n` | `reading`, at the last line | to `room`; the next start begins at the first line |
+| `ended` | `n` | `reading`, at the last line | to `ended`, and cards of her night are wanted, once for each person; the next start begins at the first line |
+| `discuss` | `n`, `line`? | `reading`, `paused`, `room` | opens a discussion, or joins the open one: to `room`. Refused unless `may_discuss` |
+| `join` | `n`, `line`? | `reading`, `paused` | to `room`, where the others are, whether a discussion is open or not |
+| `not_now` | `n` | `reading`, `paused` | puts the invitation away; told to nobody |
+| `call_svaram` | `n` | `room`, while a discussion is open | sends Svaram there if it is missing. Pressed with "Ask Svaram", beside `ask` to the worker |
+| `cards` | `n` | `door`, `ended` | answers with `cards`, now and after every change of her cards until this page leaves or connects anew |
+| `got_it`, `remembered`, `forgot` | `n`, `card` | `door`, `ended` | the card goes away and comes back: see "The cards" |
+| `read_card` | `n`, `card`, `side`: `question` or `idea` | `door`, `ended` | the voice of this side is made if it is not there yet |
 | `leave` | `n` | anywhere but `door` | to `door` |
 | `stir` | | anywhere but `door` | nothing changes for her. She has pressed something, so the calls stay open or may be entered again: see "A call that nobody uses" |
 | `here` | `n` | anywhere, also before `hello` | answers with `ok`. The page asks whether the line is alive: see "A line that dies" |
 | `pass` | `n`, `room`: `"club"` or `"own"` | see "Where a person can be" | answers with `pass`; refuses a room that is not the one of her place, and one that is at rest |
 
+- `card` is a number out of `cards`. The server looks for it among the cards of the person whose connection this is, and nowhere else.
 - `stir` is sent with every press on a button, before what the press itself sends. It has no answer.
 - `page` is a long random word that a page makes for itself when it is loaded. `fresh` is true in the first `hello` after
   loading and in the first after a press; false when the page connects again by itself. A `hello` with `fresh` makes this page hers and the
@@ -71,7 +87,7 @@ not understood, or holds a number that makes no sense, changes nothing and close
   open microphone. A page that only lost its connection finds everything as it was, and sends `at` again.
 - **Twelve people** can be in one club, the inviter among them. Whoever has once come in is one of them for good. Who has only chosen a language is not,
   for one person may open the link in two browsers; but no more than 48 can do that.
-- `line` with `pause` and `ask` is the line marked on her screen at the press; it is checked as in `at`, and what does not pass is ignored.
+- `line` with `pause`, `ask`, `discuss` and `join` is the line marked on her screen at the press; it is checked as in `at`, and what does not pass is ignored.
 
 ## Server to page
 
@@ -81,6 +97,7 @@ not understood, or holds a number that makes no sense, changes nothing and close
 | `state` | below | after `hello`, and to every page of the club after every change that shows on it |
 | `ok`, `sorry` | `n` | the answer to a press |
 | `pass` | `n`, `room`, `name`, `url`, `token` | the answer to `pass` |
+| `cards` | below, "The cards" | after `cards`, and after every change of hers |
 | `replaced` | | a newer page is hers. This one shows the door, closes its call, and never connects by itself again |
 | `no_club` | | no club has this link |
 | `full` | | before the `sorry` to `language` or `come_in`: twelve people have been in this club, and nobody new can come in |
@@ -92,18 +109,32 @@ not understood, or holds a number that makes no sense, changes nothing and close
 {"t": "state",
  "languages": {"ready": ["en", "kn"], "not_yet": ["mr", "hi"]},
  "club": {"name": "...", "hour": {"text": "8:30", "left_ms": 5400000}, "inviter": {"id": 1, "name": "...", "colour": 0}},
- "you": {"id": 2, "name": "", "language": "kn", "colour": 1, "inviter": false, "place": "room", "line": 252, "ask": null},
+ "you": {"id": 2, "name": "", "language": "kn", "colour": 1, "inviter": false, "place": "room", "line": 252, "ask": null, "in_book": false},
  "inside": true,
  "people": [{"id": 1, "name": "...", "colour": 0, "inviter": true, "place": "reading", "line": 260}],
  "count": {"by": 1, "left_ms": 4200},
- "stirred": "5c0e9f1a"}
+ "stirred": "5c0e9f1a",
+ "discussion": {"number": 8812734551, "line": 266, "by": 1, "open_ms": 41000, "invited_ms": 0},
+ "may_discuss": false,
+ "over": null,
+ "cards": {"has": false, "night": null}}
 ```
 
 - `club.hour` is null when none was given and once it has passed; a page that stays open lets it go when `left_ms` is over.
 - `you` is null until a language is chosen. `you.ask` is the number of the newest press on "Ask a question" while the
   place is `asking`, else null. It is random: a number that was counted up would tell her how often the others have asked.
 - `inside`: somebody else is in the club's room. It is what the door needs, and all that the door gets: at the door `people` is empty.
-- `people`: the others who are in the room, reading or paused, never those at the door. Their place is `room`, `reading` or `paused`.
+- `people`: the others who are in the room, reading, paused or at the night's end, never those at the door. Their place is `room`, `reading`,
+  `paused` or `ended`; who has ended stands at the last line.
+- `you.in_book`: she has begun the book and not finished it, so "And then?" may lead her there from the room.
+- `discussion` is null unless one is open and she is in the room, reading or paused. `line` is how far it goes, `by` who asked for it, `open_ms` for how
+  long it has been open. Who is in the room is in it. `invited_ms` is what is left of an invitation to her: 0 when she has put it away, when its 30
+  seconds are over, when she was asking Svaram as it opened, and in the room.
+- `may_discuss`: somebody else of the club has a page open, and she (while she reads) or somebody in the room (while she is there) has begun the book.
+- `over`: why the discussion ended that she was in when it ended: `one_left`, `nobody_came`, `quiet` or `too_long`. Null once she has left the
+  room, when a new one opens, and after two minutes.
+- `cards.has`: she holds at least one card. `cards.night`: how it stands with the cards of her night: `wanted`, `made`, `none` (none was good enough),
+  `failed` (tried three times), or `late` (it did not work, and will be tried when the worker starts again); null before she has finished a night.
 - `count` is null unless one runs and she is in the room.
 - `stirred` is null unless she is in the room. It is a random word that becomes another one whenever somebody in the room presses something
   or comes in: a page that had let its call go comes back to it, and hears whoever has just pressed "Talk".
@@ -118,15 +149,31 @@ every 10 seconds, and a page that has heard nothing for 25 connects anew. When t
 seen again, the page asks with `here`, and connects anew if no answer comes within 3 seconds. The server lets go of a line that does not answer
 its pings after 15 seconds at most, and leaves the person in the room for another 30, so that a page has noticed before she is taken to the door.
 
+## A discussion
+
+- It opens with `discuss`. Its line is the furthest line of the one who asked, at that moment; the server writes it once, and it never moves, whoever
+  comes in. Every microphone in the room is closed when it opens: a page closes its own when `discussion` appears, and Svaram hears only tracks that
+  carry the discussion's number.
+- Whoever reads or is paused then is invited for 30 seconds. Who is invited, and what they do about it, is told to nobody else.
+- It ends when one person is left who was not alone from the beginning (`one_left`), two minutes after it opened if nobody came (`nobody_came`), when nobody has
+  pressed or spoken for so long that the room comes to rest (`quiet`), and 60 minutes after the last press at the latest (`too_long`). Then the room is the open room.
+- In the change that ends it the server writes that cards are wanted, if two people were in it and something was said. Whether something was said it
+  reads from `discussions.spoken`; what, it cannot read.
+- A discussion that is open when the server starts goes on if its people come back within the 30 seconds that everybody has.
+
 ## The calls (LiveKit)
 
 - Rooms: `entry-<word>-club` and `entry-<word>-own-<person>`; the word is made from the club's link (`server/settings.py`), so that two
   stores never meet in one room. A person is `p-<person>` in both. A person is in one room at a time.
 - A pass is made for the person who asks, for the one room of their place, good for two minutes to come in with. It gives the right
-  to hear and to publish a microphone, and nothing else in the club's room; in the own room also data messages.
+  to hear, to publish a microphone, and to send data messages.
 - **The club's room:** who has a microphone open and who is speaking is read from the call itself. Whoever leaves the room, in whatever way,
   is taken out of its call by the server too, and the passes they had for it end; it does not rely on their page. A page shows everybody who is in
   the call, also somebody whom `people` does not name there: under the name it has seen before, else as "Guest".
+- **The club's room in a discussion:** the server sends the worker there when a discussion opens, with the metadata `{"discussion": <its number>}`, and again if
+  it is missing at `call_svaram`. The worker leaves by itself within a second of the end that stands in the store. A microphone that is opened in a discussion is
+  a track named `talk-<number of the discussion>`; in the open room it is `talk`, which the worker never hears. Svaram counts as nobody where the server asks
+  whether a call is used.
 - **The own room:** the server sends the worker there by its name when the reading starts, with the metadata `{"person": 2}`,
   and closes the room when she leaves the reading.
 - Every press on "Ask a question" publishes a NEW microphone track named `ask-<number>`, with LiveKit's pre-connect buffer where the
@@ -143,6 +190,9 @@ LiveKit counts the minutes of everybody who is in a room, whether they speak or 
 - **The server** does not rely on it. For each room it counts from the last press, or the last line that began, of anybody in it. After 6 minutes it asks LiveKit whether
   a microphone is open there that somebody else hears, and asks again every minute for as long as one is; else, and after 60 or 30 minutes in any
   case, it closes the room and gives no pass for it until the next press.
+
+In a discussion a sign of life is also a word that Svaram has heard: the worker writes the moment into `discussions.heard_at`, never the words, and tells
+the pages with `heard`. Like an open microphone it holds the call, but not longer than 60 minutes after the last press.
 
 ## Data messages in a private room
 
@@ -174,3 +224,60 @@ question; both are random.
 - What she says while Svaram thinks belongs to the same question: `heard` comes with all of it, then `thinking` with a new `q`.
 - `retry` brings `thinking` with the same `q`; `again` brings `answer` and `spoken` once more. If the voice fails, `failed` follows
   `answer`: the words can still be read.
+
+## Data messages in a discussion
+
+The same topic and form, in the club's room. A page takes them only from the worker's own place in the call (a participant of LiveKit's kind "agent"):
+nobody else can put words into Svaram's mouth. The worker takes each from the person whose connection it came from, never from a number in it.
+
+| Worker to page | To | With it | When |
+|---|---|---|---|
+| `hears` | everybody | `people`: ids | an ear has opened or closed: these are the ones whom Svaram hears now |
+| `heard` | everybody | `person` | words of theirs were heard (which, is told to nobody) |
+| `asked` | everybody | `person` or null | this person is asking Svaram now; null: nobody is |
+| `thinking` | everybody | | the question is complete, or a fact is about to be put right |
+| `says` | each in their own language | `q`, `kind`, `text`, `line`?, `quote`? | Svaram begins to say it. `kind`: `answer`, `fact`, `not_told`, `private`, `held`, `no_check`. With `fact` the number of the book's line and the line itself, in the reader's language |
+| `spoken` | everybody | `q` | Svaram has finished, or was stopped |
+| `nothing` | who asked | | the question ended and not a word was heard |
+| `quiet` | one person | | 60 quiet seconds: her ear is closed, and her page closes the microphone |
+| `cannot` | everybody | | the money's limit is reached: nothing is heard, answered or put right any more; people talk on |
+| `failed` | who asked | | this one question could not be answered |
+
+| Page to worker | With it | When |
+|---|---|---|
+| `ask` | | "Ask Svaram": what she says from now on is a question |
+| `done` | | "Done": the question ends now |
+
+- What a person says without `ask` is a remark; with pauses under 1.5 seconds it is one. A question ends with `done` or after 1.5 quiet seconds.
+- Anybody's word stops Svaram's voice. The words stay on the pages until the next `says`.
+- Whoever comes into the call is sent the last `hears`, `asked` and `says` once more.
+
+## What the server and the worker leave each other in the store
+
+| Table | Written by | Read by |
+|---|---|---|
+| `asks` | server | worker |
+| `questions`, `said` | worker | worker only |
+| `discussions`: `heard_at`, `spoken` | worker | server |
+| `discussions`, the rest; `attendances` | server | worker |
+| `card_sets` | server (that cards are wanted), worker (what became of it) | both |
+| `cards`, `card_texts`, `held_cards` | worker makes them; the server writes only `days` and `due_at` | both |
+| `card_sounds` | server (that one is wanted), worker (that it is made) | both |
+
+Neither calls the other: the worker's program looks for what is wanted every second, the server notices within half a second that the worker has
+written something, and tells the pages on which it shows.
+
+## The cards
+
+```json
+{"t": "cards",
+ "cards": [{"number": 5510238847, "state": "due", "in_ms": 0, "from": "night", "line": 354, "quote": "...",
+            "question": "...", "title": "...", "points": ["...", "..."], "sounds": {"question": "/card-sound/....m4a", "idea": null}}]}
+```
+
+- All cards that she holds, in her language; the quote is the book's own line of that number, in her language too. `from`: `night` or `discussion`.
+- `state`: `new` until "Got it"; `due` when it has come back; `waiting` until then, with `in_ms` until it comes.
+- `sounds`: null: never asked for; `"wanted"`: being made; `"failed"`; else its address. The page that has pressed plays it when the address comes.
+- "Got it" sends a card away for 1 day; "I remembered" for twice as long as the last time and one day more (1, 3, 7, 15, 31, ...); "I forgot" for 10 minutes, and the
+  next "I remembered" for 1 day. A card that is due in n days comes at five in the morning in India, for everybody; the days begin at five too.
+- `got_it` works on a new card only, `remembered` and `forgot` on a due one: a press that is sent twice counts once.

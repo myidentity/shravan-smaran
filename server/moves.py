@@ -57,7 +57,7 @@ class Moves:
         if name is not None and not isinstance(name, str):
             raise Refused("a name is text")
         with self.store.change():
-            found = self._from(person, "door")
+            found = self._from(person, "door", "ended")
             if found.language is None:
                 raise Refused("no language yet")
             if not found.been and not found.inviter:
@@ -65,6 +65,7 @@ class Moves:
             if name is not None:
                 self.store.set_name(person, clean_name(name))
             self.store.set_been(person)
+            self._leave_the_end(found)
             self.store.set_place(person, "room")
 
     # In the club's room
@@ -89,7 +90,7 @@ class Moves:
                 return []
             taken = self.store.in_room(club)
             for person in taken:
-                self.store.set_place(person, "reading")
+                self._read_on(person)
             self.store.set_count(club, None, None)
             return taken
 
@@ -106,9 +107,13 @@ class Moves:
             self.store.set_place(person, "paused")
 
     def go_on(self, person):
+        """Back to the book, at their line; from the room whoever has begun it and not finished, alone and without a count."""
         with self.store.change():
-            self._from(person, "paused", "asking")
-            self.store.set_place(person, "reading")
+            found = self._from(person, "paused", "asking", "room")
+            if not found.in_book:
+                raise Refused("no book to go on with")
+            self._read_on(person)
+            self._an_empty_room_counts_for_nobody(found.club)
 
     def ask(self, person, line=None):
         with self.store.change():
@@ -118,16 +123,20 @@ class Moves:
 
     def ended(self, person):
         with self.store.change():
-            if self._from(person, "reading").line != self.night.last:
+            found = self._from(person, "reading")
+            if found.line != self.night.last:
                 raise Refused("the book is not at its last line")
-            self.store.set_line(person, self.night.first)
-            self.store.set_place(person, "room")
+            self.store.set_place(person, "ended")
+            self.store.set_finished(person)
+            self.store.want_cards_of_a_night(person, found.furthest, self.clock())
 
     # Going
 
     def leave(self, person):
         with self.store.change():
-            self._to_door(self._from(person, "room", *READING_PLACES))
+            found = self._from(person, "room", "ended", *READING_PLACES)
+            self._leave_the_end(found)
+            self._to_door(found)
 
     def go_away(self, person):
         """No page of theirs has been open for a while. The room is for those who are there; a book waits."""
@@ -145,10 +154,21 @@ class Moves:
         return found
 
     def _to_door(self, person):
-        """An empty room counts for nobody."""
         self.store.set_place(person.id, "door")
-        if not self.store.in_room(person.club):
-            self.store.set_count(person.club, None, None)
+        self._an_empty_room_counts_for_nobody(person.club)
+
+    def _an_empty_room_counts_for_nobody(self, club):
+        if not self.store.in_room(club):
+            self.store.set_count(club, None, None)
+
+    def _read_on(self, person):
+        self.store.set_place(person, "reading")
+        self.store.set_begun(person)
+
+    def _leave_the_end(self, person):
+        """At the night's end they stand at its last line; the next start begins at the first."""
+        if person.place == "ended":
+            self.store.set_line(person.id, self.night.first)
 
     def _must_have_a_place(self, club):
         if sum(1 for person in self.store.people(club) if person.been or person.inviter) >= MOST_PEOPLE:
@@ -163,4 +183,5 @@ class Moves:
         if type(line) is not int or line < person.line or line not in self.night.starts(person.language):
             return False
         self.store.set_line(person.id, line)
+        self.store.set_begun(person.id)
         return True

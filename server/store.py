@@ -39,6 +39,10 @@ class Store:
     def _all(self, sql, *values):
         return [_Row.of(row) for row in self.db.execute(sql, values)]
 
+    def written_by_others(self):
+        """A number that is another one when a program other than this has written to the file."""
+        return self.db.execute("PRAGMA data_version").fetchone()[0]
+
     # Clubs
 
     def make_club(self, inviter, name, hour, first_line, now):
@@ -50,7 +54,8 @@ class Store:
                 (link, name, hour, _hash(key), now),
             ).lastrowid
             self.db.execute(
-                "INSERT INTO people (club, inviter, name, colour, line) VALUES (?, 1, ?, 0, ?)", (club, inviter, first_line)
+                "INSERT INTO people (club, inviter, name, colour, line, furthest) VALUES (?, 1, ?, 0, ?, ?)",
+                (club, inviter, first_line, first_line - 1),
             )
         return link, key
 
@@ -94,9 +99,9 @@ class Store:
 
     def add_person(self, club, language, line, page):
         return self.db.execute(
-            "INSERT INTO people (club, language, line, page, colour)"
-            " SELECT ?, ?, ?, ?, max(colour) + 1 FROM people WHERE club = ?",
-            (club, language, line, page, club),
+            "INSERT INTO people (club, language, line, furthest, page, colour)"
+            " SELECT ?, ?, ?, ?, ?, max(colour) + 1 FROM people WHERE club = ?",
+            (club, language, line, line - 1, page, club),
         ).lastrowid
 
     def add_browser(self, person):
@@ -119,6 +124,17 @@ class Store:
 
     def set_line(self, person, line):
         self.db.execute("UPDATE people SET line = ? WHERE id = ?", (line, person))
+
+    def set_begun(self, person):
+        """The book is being read to them, at their line."""
+        self.db.execute("UPDATE people SET in_book = 1, furthest = max(furthest, line) WHERE id = ?", (person,))
+
+    def set_finished(self, person):
+        self.db.execute("UPDATE people SET in_book = 0 WHERE id = ?", (person,))
+
+    def want_cards_of_a_night(self, person, line, now):
+        """Once for each person: a second hearing makes no second set."""
+        self.db.execute("INSERT OR IGNORE INTO card_sets (person, line, wanted_at) VALUES (?, ?, ?)", (person, line, now))
 
     def set_place(self, person, place):
         """Leaving `reading` is a stop of the book, whatever the reason."""

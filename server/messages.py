@@ -19,8 +19,23 @@ MOVES = {
     "ended": (),
     "leave": (),
 }
+# The moves of a discussion, and what each carries.
+DISCUSSION_MOVES = {
+    "discuss": ("line",),
+    "join": ("line",),
+    "not_now": (),
+    "call_svaram": (),
+}
+# The presses on a card (server/smaran/). `cards` asks for all of hers.
+CARD_MOVES = {
+    "cards": (),
+    "got_it": ("card",),
+    "remembered": ("card",),
+    "forgot": ("card",),
+    "read_card": ("card", "side"),
+}
 WITHOUT_ANSWER = ("at", "stir")
-KNOWN = {"hello", "here", "pass", "stir", *MOVES}
+KNOWN = {"hello", "here", "pass", "stir", *MOVES, *DISCUSSION_MOVES, *CARD_MOVES}
 
 
 def understood(text):

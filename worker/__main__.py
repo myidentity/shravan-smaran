@@ -1,4 +1,4 @@
-"""Svaram in the private rooms:  python -m worker --limit RUPEES [--db PATH]
+"""Svaram, and the making of cards:  python -m worker --limit RUPEES [--db PATH]
 
 Waits until LiveKit calls it into a room by its name (AGENT_NAME). Hearing, answering and speaking cost money; the limit
 is over everything the ledger holds. Ends on SIGTERM or Ctrl-C.
@@ -17,6 +17,7 @@ from livekit.agents import AgentServer
 from book.sarvam import Plain, client_from_environment, run_plainly
 from server.settings import DB, agent_name, keep_files_private, livekit
 from worker import visit
+from worker.smaran.maker import make_cards
 
 ENDS_WITHIN = 3.0  # seconds that a job gets to leave its room
 KIT_SPEAKS_UP = logging.INFO  # LiveKit's own lines of this process hold no words of a person: it hears nobody
@@ -25,7 +26,7 @@ KITS_OWN_MODELS = "LIVEKIT_AGENTS_PRELOAD_LOCAL_INFERENCE"  # some 450 MB of mem
 
 
 def _arguments(argv):
-    parser = argparse.ArgumentParser(prog="python -m worker", description="Svaram in the private rooms.")
+    parser = argparse.ArgumentParser(prog="python -m worker", description="Svaram, and the making of cards.")
     parser.add_argument("--limit", help="rupees: nothing is sent once the ledger's sum would pass them")
     parser.add_argument("--db", default=str(DB), help="the store's file, the same as the server's")
     return parser.parse_args(argv)
@@ -74,7 +75,17 @@ async def run_until_told(server, **how):
         raise Plain(f"The worker stopped by itself ({type(problem).__name__}): could LiveKit be reached?") from None
 
 
-def main(argv=None, env=None, run=run_until_told):
+async def _with(maker, running):
+    """The making of cards belongs to no room, and so to no job of LiveKit's: it goes on here for as long as the worker runs."""
+    making = asyncio.create_task(maker)
+    try:
+        await running
+    finally:
+        making.cancel()
+        await asyncio.gather(making, return_exceptions=True)
+
+
+def main(argv=None, env=None, run=run_until_told, maker=make_cards):
     keep_files_private()
     args = _arguments(argv)
     env = os.environ if env is None else env
@@ -89,7 +100,7 @@ def main(argv=None, env=None, run=run_until_told):
         logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
         for logger in ("worker", "livekit.agents"):
             logging.getLogger(logger).setLevel(KIT_SPEAKS_UP)
-        asyncio.run(run(_server(name, room_service)))
+        asyncio.run(_with(maker(args.db, limit), run(_server(name, room_service))))
 
     return run_plainly(start)
 
