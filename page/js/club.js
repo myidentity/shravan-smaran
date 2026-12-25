@@ -27,6 +27,7 @@ export class Club {
     this.busy = null; // the press that waits for its answer
     this.waiting = 0;
     this.trouble = false;
+    this.wasLong = false; // her microphone was closed because it had been open for the longest time
     this.asking = null; // see asking.js
     this.still = false; // she has stopped the book, whatever the server knows of it
     this.held = false; // the phone does not let the book be heard
@@ -181,6 +182,7 @@ export class Club {
   /** She has pressed something: her call is wanted, also one that was at rest. */
   pressed() {
     this.untold = !this.connection.tell("stir");
+    this.wasLong = false;
     if (this.stir()) this.follow();
   }
 
@@ -195,6 +197,7 @@ export class Club {
     const { mic, call } = this;
     const speaks = mic.state === "open" || (call.inside === "club" && [...call.people.values()].some((person) => person.mic));
     if (!this.rest.begins(call.wanted, speaks && call.people.size > 0)) return;
+    this.wasLong = mic.state === "open" && this.rest.wasLong;
     if (this.you.place === "asking") return void this.stopAsking();
     this.closeMic();
     this.asking = null; // Svaram goes home: an answer could not be said again
@@ -342,6 +345,7 @@ export class Club {
     if (!before || message.ask !== before.ask) return;
     if (message.t === "quiet") return void this.stopAsking();
     this.asking = hear(before, message, Date.now());
+    if (message.t === "heard" && message.text) this.rest.stir(); // words count like a press
     if (message.t === "failed" && this.asking.phase === "listening") this.shutMic();
     if (message.t === "failed" && this.asking.phase === "answer") this.complain();
     this.draw();

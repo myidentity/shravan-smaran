@@ -134,6 +134,11 @@ class Store:
             "INSERT INTO seen (person, at) VALUES (?, ?) ON CONFLICT (person) DO UPDATE SET at = excluded.at", (person, now)
         )
 
+    def heard_at(self, person):
+        """When Svaram last heard words of theirs in private, or None. The worker writes it, and the server never learns which."""
+        row = self._one("SELECT heard_at FROM seen WHERE person = ?", person)
+        return row and row.heard_at
+
     def not_seen_since(self, club, moment):
         """The numbers of those of the club who have had no page open since then."""
         sql = "SELECT person FROM seen JOIN people ON people.id = seen.person WHERE club = ? AND at < ?"

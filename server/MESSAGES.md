@@ -154,6 +154,9 @@ LiveKit counts the minutes of everybody who is in a room, whether they speak or 
   a call, Svaram too, by its own clock into the table `minutes`: 150 a day for a club and 300 for all of them (`--minutes-a-club`, `--minutes-a-day`). Past that the rooms
   are closed and `enough` is true until five in the morning, Indian time.
 
+In private a word that Svaram has heard counts like a press, for the page (`heard`) and for the server (`seen.heard_at`, again the moment only), so nobody is
+cut off who is talking with Svaram. When the longest time does close a microphone, her page says so until her next press.
+
 ## Data messages in a private room
 
 Topic `svaram`, reliable, one JSON object, `t` says which. `ask` is the number of the press, `q` the number of the

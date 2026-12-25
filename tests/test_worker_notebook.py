@@ -71,3 +71,21 @@ def test_the_number_of_a_question_tells_nothing_of_what_others_asked(db):
     assert max(first, second) < 2**48
     assert bina.write_answer(second, "answer", "Then.") and bina.answer(second) == ("answer", "Then.")
     assert bina.answer(first) is None
+
+
+def test_words_heard_leave_their_moment_and_nothing_else(db, monkeypatch):
+    moment = [100.0]
+    monkeypatch.setattr("worker.notebook.time.time", lambda: moment[0])
+    anna = notebook_of(db, ANNA)
+
+    def stands():
+        return {row["person"]: row["heard_at"] for row in db.execute("SELECT person, heard_at FROM seen")}
+
+    anna.heard()
+    assert stands() == {ANNA: 100.0}
+    moment[0] = 102.0
+    anna.heard()
+    assert stands() == {ANNA: 100.0}, "not at every word"
+    moment[0] = 104.0
+    anna.heard()
+    assert stands() == {ANNA: 104.0}

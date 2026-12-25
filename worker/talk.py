@@ -80,6 +80,7 @@ class Talk:
         if not hers:
             return
         self._stretch_had_words = True
+        self._notebook.heard()
         belated = self._phase == THINKING and self._done_at is not None and began <= self._done_at
         self._listen_to_her()
         self._words.append(hers)

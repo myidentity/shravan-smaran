@@ -1,6 +1,8 @@
 """A call that nobody uses is closed by the server's own clock, and entered again after a press."""
 
 import asyncio
+import sqlite3
+import time
 
 import pytest
 
@@ -180,3 +182,36 @@ async def test_a_stir_of_nobody_changes_nothing(tmp_path, made_night, before_hel
             await one.hello()
         await one.send(t="stir")
         assert (await one.press("pass", room="club"))["t"] == "sorry"
+
+
+def heard_alone(server, person):
+    """Svaram has heard words of theirs in private just now."""
+    with sqlite3.connect(server.db_path) as db:
+        db.execute("UPDATE seen SET heard_at = ? WHERE person = ?", (time.time(), person))
+
+
+async def test_words_to_svaram_in_private_hold_the_call_like_presses_however_long(tmp_path, made_night):
+    """Without a press for longer than the longest time. The microphone counts for nothing here: only the words do."""
+    async with running(tmp_path, made_night, times=SOON) as server:
+        one = await reader(server)
+        await one.press("ask")
+        began = time.monotonic()
+        while time.monotonic() - began < 1.2:
+            heard_alone(server, one.id)
+            await asyncio.sleep(0.05)
+            assert ("close", one.id) not in server.calls.done, f"closed after {time.monotonic() - began:.1f} s"
+        assert await may_enter(one, "own")
+        await server.called("close", one.id)
+        assert time.monotonic() - began < 2
+
+
+async def test_an_open_microphone_without_words_holds_it_only_for_the_longest_time_after_the_last_word(tmp_path, made_night):
+    async with running(tmp_path, made_night, times=SOON) as server:
+        one = await reader(server)
+        server.calls.is_used = Used(one.id).is_used
+        await one.press("ask")
+        await asyncio.sleep(0.4)
+        heard_alone(server, one.id)
+        said = time.monotonic()
+        await server.called("close", one.id)
+        assert 0.5 < time.monotonic() - said < 1.0

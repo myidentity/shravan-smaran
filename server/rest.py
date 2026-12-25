@@ -21,10 +21,11 @@ def _room(person):
 
 
 class Rest:
-    """`link_of` gives a club's link. Must be used inside a running loop."""
+    """`link_of` gives a club's link; `since_words` tells how many seconds ago Svaram heard words of a person's in private.
+    Must be used inside a running loop."""
 
-    def __init__(self, calls, link_of, times):
-        self._calls, self._link_of, self._times = calls, link_of, times
+    def __init__(self, calls, link_of, since_words, times):
+        self._calls, self._link_of, self._since_words, self._times = calls, link_of, since_words, times
         self._watches = {}  # room: the task that counts since somebody last stirred there
         self._awake = set()  # rooms that may be open; in every other one nobody has any business
 
@@ -50,21 +51,34 @@ class Rest:
             watch.cancel()
 
     async def _watch(self, club, person):
-        """Waits until the room has been quiet for long enough, then closes it. If LiveKit does not answer, once more."""
+        """Waits until the room has been quiet for long enough, then closes it. If LiveKit does not answer, once more. Words
+        that Svaram hears in private count like a press."""
         clock, link, times = asyncio.get_running_loop().time, self._link_of(club), self._times
-        longest = clock() + (times.longest_talk if person is None else times.longest_question)
+        most = times.longest_talk if person is None else times.longest_question
+        longest = clock() + most
         wait = times.rest
         while True:
             await asyncio.sleep(wait)
             wait = times.look_again
             try:
-                if clock() < longest and await self._calls.is_used(link, person):
+                if person is not None:
+                    longest = max(longest, clock() - self._since_words(person) + most)
+                left = longest - clock()
+                if left > 0 and (held := await self._held(link, person)):
+                    wait = min(held, left)
                     continue
                 self._awake.discard((club, person))
                 await self._close(link, person)
                 return log.info("club %s: the call of %s rests", club, person or "the room")
             except Exception as problem:  # whatever it is, only its kind may stand in a log
                 log.warning("the call of %s in club %s is not closed yet: %s", person or "the room", club, type(problem).__name__)
+
+    async def _held(self, link, person):
+        """For how many seconds the room is not to be closed, because it is used; 0: it is not used."""
+        words = 0 if person is None else self._times.rest - self._since_words(person)
+        if words > 0:
+            return words
+        return self._times.look_again if await self._calls.is_used(link, person) else 0
 
     def _close(self, link, person):
         return self._calls.close_club_room(link) if person is None else self._calls.close_own_room(link, person)

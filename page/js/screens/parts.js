@@ -15,9 +15,9 @@ export function button(club, { press, icon, word = null, label = null, kind = "p
 export const foot = (club, say, buttons, kind = "") => html`<div class="foot ${kind}" data-key="foot">
   ${trouble(club, say)}${buttons}</div>`;
 
-/** What is wrong now: a press that did not work, or a line to the server that is dark. */
+/** What is wrong now: a press that did not work, a line to the server that is dark, a microphone that has closed by itself. */
 export const trouble = (club, say, kind = "") => html`<p class="trouble ${kind} ${isDark(club) && "searching"}" role="status">${
-  club.trouble ? say("did_not_work") : isDark(club) && say("searching")}</p>`;
+  club.trouble ? say("did_not_work") : isDark(club) ? say("searching") : club.wasLong && say("was_long")}</p>`;
 
 const isDark = (club) => !club.trouble && club.connection.isDark;
 
