@@ -64,11 +64,13 @@ def test_an_evening(club, phone, code):
     walk.step("say_answer", ".answer")
     walk.step("go_on", "button[data-press=pause]")
     assert walk.closed()
-    page.wait_for_selector(".room", timeout=12_000)
-    assert club.you["line"] == FIRST
+    page.wait_for_selector(".night-ended", timeout=12_000)
+    until(page, "!call.room")
+    walk.step("come_in", ".room")
+    assert club.you["line"] == FIRST and walk.closed()
     walk.step("leave", ".door")
     until(page, "!call.room")
     walk.step("come_in", ".room")
     assert [message["t"] for message in club.heard if "n" in message and message["t"] not in ("pass", "hello")] == [
-        "language", "come_in", "start", "pause", "ask", "go_on", "ended", "leave", "come_in",
+        "language", "come_in", "start", "pause", "ask", "go_on", "ended", "come_in", "leave", "come_in",
     ]  # fmt: skip

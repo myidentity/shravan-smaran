@@ -72,6 +72,8 @@ class StandInServer:
         self.asked = []  # whether the line is alive
         self.deaf = False  # the line looks open, and nothing passes
         self.stirred = None  # the word of the last press in the room
+        self.discussion, self.may_discuss, self.over = None, False, None
+        self.cards = {"has": False, "night": None}
         self.silent, self.refused = set(), set()
         self.before_sorry = None  # a message that goes with every refusal
         self.open = True
@@ -211,6 +213,10 @@ class StandInServer:
             "people": [] if place == "door" else self.people,
             "count": self.count if place == "room" else None,
             "stirred": self.stirred if place == "room" else None,
+            "discussion": self.discussion,
+            "may_discuss": self.may_discuss,
+            "over": self.over,
+            "cards": self.cards,
         }
 
     async def _take(self, message):
@@ -259,7 +265,8 @@ class StandInServer:
             asyncio.ensure_future(self._send({"t": "who", "secret": "s3cret"}))
 
     def _on_come_in(self, message):
-        return self._change({}, ["door"], place="room", name=message.get("name", self.you["name"]))
+        first = {"line": FIRST} if self.you and self.you["place"] == "ended" else {}
+        return self._change({}, ["door", "ended"], place="room", name=message.get("name", self.you["name"]), **first)
 
     def _on_start(self, _):
         self.count = {"by": self.you["id"], "left_ms": self.count_ms}
@@ -290,7 +297,7 @@ class StandInServer:
     def _on_ended(self, _):
         if self.you["line"] != self.night["en"]["last"]:
             return False
-        return self._change({}, ["reading"], place="room", line=FIRST)
+        return self._change({}, ["reading"], place="ended")
 
     def _on_leave(self, _):
         return self._change({}, ["room", *IN_THE_BOOK], place="door")
