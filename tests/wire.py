@@ -8,16 +8,18 @@ from contextlib import contextmanager
 class Wire:
     def __init__(self, port):
         self.to, self.port = port, 0
-        self._cuts = []  # for each web socket to the server that is open: the event that cuts it
+        self._cuts = []  # for each web socket that is open, to the server or to the call: the event that cuts it
 
     async def _joined(self, reader, writer):
         first = await reader.read(65536)
         far_reader, far_writer = await asyncio.open_connection("127.0.0.1", self.to)
         cut = asyncio.Event()
-        if first.startswith(b"GET /ws "):
+        if first.startswith((b"GET /ws ", b"GET /made-call ")):
             self._cuts.append(cut)
         far_writer.write(first)
         await asyncio.gather(self._pass_on(reader, far_writer, cut), self._pass_on(far_reader, writer, cut))
+        if cut.is_set():
+            await self._over.wait()  # else both ends would be closed with this, and that is a word
 
     @staticmethod
     async def _pass_on(reader, writer, cut):
@@ -32,7 +34,7 @@ class Wire:
             writer.close()
 
     def cut(self):
-        """Every line to the server that is open now is dead. New ones are as good as ever."""
+        """Every line that is open now is dead, as when a phone changes its network. New ones are as good as ever."""
         self._loop.call_soon_threadsafe(lambda: [cut.set() for cut in self._cuts])
 
     async def _run(self, up):
