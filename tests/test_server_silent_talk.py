@@ -1,5 +1,6 @@
 """How long a talk holds a call in which nobody speaks, with the server's own numbers and a turned clock: LiveKit counts the minutes of everybody in it."""
 
+import asyncio
 import sqlite3
 from dataclasses import replace
 
@@ -118,9 +119,10 @@ def test_a_clubs_day_has_a_hundred_and_fifty_minutes(tmp_path, made_night):
         calls = Rooms()
         calls.is_used = lambda link, person: _yes(True)  # they talk on and on
         async with running(tmp_path, made_night, times=OWN, calls=calls, clock=now) as server:
+            began = asyncio.get_running_loop().time()  # the minutes count from the first moment of the talk, and not from when all are in it
             pages = await talk_of(server, calls, 12)
-            passed = await pass_by(3000, *pages, until=lambda: club_room(server.link) not in calls.there)
-            assert 150 / 13 * 60 <= passed <= (150 / 13 + 2) * 60
+            await pass_by(3000, *pages, until=lambda: club_room(server.link) not in calls.there)
+            assert 150 / 13 * 60 <= asyncio.get_running_loop().time() - began <= (150 / 13 + 2) * 60
             assert 150 <= used(server) <= 150 + 13 * SLACK
             assert pages[0].state["enough"] and why(server) == "too_long"
             assert (await pages[0].press("discuss"))["t"] == "sorry"
