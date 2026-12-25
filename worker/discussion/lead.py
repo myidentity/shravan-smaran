@@ -317,7 +317,7 @@ class Lead:
                 of_language.setdefault(friend.language, []).append(person)
         for language, readers in of_language.items():
             fact = {"line": words.line, "quote": words.quotes[language]} if words.line is not None else {}
-            self._tell("says", readers, q=number, kind=words.kind, text=words.texts[language], **fact)
+            self._tell("says", readers, q=number, kind=words.kind, text=words.texts[language], sentences=list(words.said[language]), **fact)
 
     def _thinks_no_more(self):
         """Nothing came of it: the pages must not go on showing that Svaram thinks."""

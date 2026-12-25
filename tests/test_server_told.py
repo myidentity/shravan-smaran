@@ -137,3 +137,23 @@ async def test_the_numbers_of_her_presses_tell_nothing_of_what_others_asked(tmp_
         assert rows == [1, 5], "the store counts them, and tells nobody"
         assert first not in range(1000) and second not in range(1000) and abs(second - first) > 1000
         assert max(first, second) < 2**48, "a page can hold it"
+
+
+async def test_all_is_said_only_when_everybody_who_has_a_place_is_in_the_room(tmp_path, made_night):
+    async with running(tmp_path, made_night) as server:
+        one, two = await server.guest(name="Asha"), await server.guest(name="Ravi")
+        assert not one.state["all_here"], "who asked them has not come"
+        rajesh = await server.inviter()
+        await rajesh.press("come_in")
+        await one.until(lambda state: state["all_here"])
+        await two.press("leave")
+        await one.until(lambda state: not state["all_here"])
+        assert not two.state["all_here"], "nobody is told at the door"
+
+
+async def test_a_page_promises_that_svaram_speaks_up_only_where_it_does(tmp_path, made_night):
+    async with running(tmp_path, made_night, only_when_asked_in="kn") as server:
+        english, kannada = await server.guest(name="Asha"), await server.guest(name="Ravi", language="kn")
+        stranger = await server.browser()
+        await stranger.hello()
+        assert (english.state["speaks_up"], kannada.state["speaks_up"], stranger.state["speaks_up"]) == (True, False, False)

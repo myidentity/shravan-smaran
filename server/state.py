@@ -3,11 +3,11 @@
 from server.hour import hour_text
 
 
-def state_for(club, people, person, left_out, languages, ask, stirred, talk, enough, cards, now):
+def state_for(club, people, person, left_out, languages, ask, stirred, talk, enough, cards, silent_in, now):
     """`person`: the number of who reads it, or None. `left_out`: those who have had no page open for long.
     `ask`: the number of the reader's own newest question press. `stirred`: the word of the last press in the room.
     `talk`: what they are told of a discussion. `enough`: the calls have had their most of the day. `cards`: whether they
-    hold any, and how it stands with those of their night."""
+    hold any, and how it stands with those of their night. `silent_in`: the languages in which Svaram puts nobody right by itself."""
     you = next((somebody for somebody in people if somebody.id == person and somebody.language), None)
     others = [somebody for somebody in people if somebody.id != person]
     in_room = you is not None and you.place == "room"
@@ -24,6 +24,8 @@ def state_for(club, people, person, left_out, languages, ask, stirred, talk, eno
         **talk,
         "cards": cards,
         "enough": enough,
+        "all_here": in_room and all(one.place == "room" for one in people if one.been or one.inviter),
+        "speaks_up": you is not None and you.language not in silent_in,
     }
 
 

@@ -56,6 +56,7 @@ class Live:
     def __init__(self, store, moves, cards, calls, clock, times, limits, written):
         self.store, self.moves, self.cards, self.calls, self.clock, self.times = store, moves, cards, calls, clock, times
         self.languages = {"ready": moves.ready, "not_yet": moves.not_yet}
+        self.silent_in = limits.only_when_asked()
         self.pages = set()
         self.page_of = {}  # person: their one page
         self.left_out = set()  # people without a page for so long that nobody is shown them
@@ -304,7 +305,8 @@ class Live:
             cards = self.cards.summary(page.person) if page.person else NO_CARDS
             talk = self.talks.shown(people, page.person, here, enough)
             state = state_for(
-                club, people, page.person, self.left_out, self.languages, ask and ask.number, stirred, talk, enough, cards, now
+                club, people, page.person, self.left_out, self.languages, ask and ask.number, stirred, talk, enough, cards,
+                self.silent_in, now,
             )
             shows = without_time(state)
             if page is pressed or shows != page.shows:

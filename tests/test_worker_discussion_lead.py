@@ -36,6 +36,7 @@ def test_a_fact_that_is_wrong_is_put_right_for_everybody_in_their_language(run):
     assert (english.kind, english.text, english.line, english.quote) == ("fact", THE_FACT, 5, LINES["en"][5])
     assert (kannada.kind, kannada.text, kannada.line, kannada.quote) == ("fact", THE_FACT_KN, 5, LINES["kn"][5])
     assert scene.loudspeaker.text == THE_FACT  # once, in the language of the remark
+    assert all(" ".join(one.sentences) == one.text for one in (english, kannada))
     assert scene.kinds == ["hears", "heard", "thinking", "says", "says", "spoken"]
     assert scene.of("spoken")[0].q == english.q == kannada.q
 

@@ -127,6 +127,8 @@ not understood, or holds a number that makes no sense, changes nothing and close
  "discussion": {"number": 8812734551, "line": 266, "by": 1, "open_ms": 41000, "invited_ms": 0},
  "may_discuss": false,
  "over": null,
+ "all_here": false,
+ "speaks_up": true,
  "cards": {"has": false, "night": null}}
 ```
 
@@ -144,6 +146,9 @@ not understood, or holds a number that makes no sense, changes nothing and close
   and the calls have not had their most of the day.
 - `over`: why the discussion ended that she was in when it ended: `one_left`, `nobody_came`, `quiet` or `too_long`. Null once she has left the
   room, when a new one opens, and after two minutes.
+- `all_here`: she is in the room, and so is everybody who has a place in the club; only then may a page say "all".
+- `speaks_up`: whether Svaram puts a wrong fact right by itself where somebody says it in the reader's own language (`--only-when-asked-in`). When false, it speaks in a
+  talk only when it is asked, and no screen may promise more.
 - `cards.has`: she holds at least one card. `cards.night`: how it stands with the cards of her night: `wanted`, `made`, `none` (none was good enough),
   `failed` (tried three times), or `late` (it did not work, and will be tried when the worker starts again); null before she has finished a night.
 - `count` is null unless one runs and she is in the room.
@@ -274,8 +279,9 @@ In `answer`, for a question by eye, stand two things more, `book` and `sound`, a
 ### What can be used up
 
 `server/limits.py` holds every number and its option, for the server and for the worker. Minutes are counted by the server (`minutes`, `addresses`), rupees by the one ledger:
-each row of it that a question made says for whose own room it was, from which mark, and on which day. What a discussion costs stands there under the club's room, and what
-cards cost under `cards`: both are paid from what everybody has together in a day, and never from the last rupees, which are kept for asking in writing. An **address** is never stored or logged: `addresses.mark` and `seen.mark` are made from it with a random key
+each row of it that a question made says for whose own room it was, from which mark, and on which day. What is asked and said in a club stands there under the club too:
+one club has its own most (`--rupees-a-club`). Past it, or when the day's rupees but the last are gone, people talk on without Svaram (`cannot`). What cards cost stands under `cards`. None of it is ever
+paid from the last rupees, which are kept for asking in writing. An **address** is never stored or logged: `addresses.mark` and `seen.mark` are made from it with a random key
 (`day_key`) that is thrown away when the day turns, at five in India.
 
 ## The calls (LiveKit)
@@ -310,7 +316,7 @@ LiveKit counts the minutes of everybody who is in a room, whether they speak or 
   case, it closes the room and gives no pass for it until the next press.
 - **Whatever a page does,** the server looks about once a minute who is in the rooms of its clubs. It closes every room in which somebody is although nobody may
   be: one that is at rest, one of somebody who is at the door, for a pass from before opens a room for two minutes more. And it counts the minutes of everybody in
-  a call, Svaram too, by its own clock into the table `minutes`: 150 a day for a club and 300 for all of them (`--minutes-a-club`, `--minutes-a-day`). Past that the rooms
+  a call, Svaram too, by its own clock into the table `minutes`: 150 a day for a club and 300 for everybody (`--minutes-a-club`, `--minutes-a-day`). Past that the rooms
   are closed and `enough` is true until five in the morning, Indian time.
 
 In a discussion a sign of life is also a word that Svaram has heard: the worker writes the moment into `discussions.heard_at`, never the words, and tells
@@ -361,7 +367,7 @@ nobody else can put words into Svaram's mouth. The worker takes each from the pe
 | `heard` | everybody | `person` | words of theirs were heard (which, is told to nobody) |
 | `asked` | everybody | `person` or null | this person is asking Svaram now; null: nobody is |
 | `thinking` | everybody | | the question is complete, or a fact is about to be put right |
-| `says` | each in their own language | `q`, `kind`, `text`, `line`?, `quote`? | Svaram begins to say it. `kind`: `answer`, `fact`, `not_told`, `private`, `held`, `no_check`. With `fact` the number of the book's line and the line itself, in the reader's language |
+| `says` | each in their own language | `q`, `kind`, `text`, `sentences`, `line`?, `quote`? | Svaram begins to say it. `kind`: `answer`, `fact`, `not_told`, `private`, `held`, `no_check`. `sentences`: the same as `text`, one by one. With `fact` the number of the book's line and the line itself, in the reader's language |
 | `spoken` | everybody | `q` | Svaram has finished, or was stopped |
 | `nothing` | who asked | | the question ended and not a word was heard |
 | `quiet` | one person | | 60 quiet seconds: her ear is closed, and her page closes the microphone |
@@ -376,6 +382,7 @@ nobody else can put words into Svaram's mouth. The worker takes each from the pe
 - What a person says without `ask` is a remark; with pauses under 1.5 seconds it is one. A question ends with `done` or after 1.5 quiet seconds.
 - Anybody's word stops Svaram's voice. The words stay on the pages until the next `says`.
 - Whoever comes into the call is sent the last `hears`, `asked` and `says` once more.
+- What a person says in a language in which Svaram puts nobody right by itself (`--only-when-asked-in`) is written down like the rest, and not checked.
 
 ## What the server and the worker leave each other in the store
 
@@ -395,7 +402,8 @@ written something, and tells the pages on which it shows.
 
 ## The cards
 
-They are made from a club's evening. Whoever reads alone gets none yet, and her page asks for none.
+They are made from a club's evening, by a worker that was started with `--make-cards`. Without it the rows in `card_sets` stay `wanted`. Whoever reads alone gets none yet,
+and no page asks for any.
 
 ```json
 {"t": "cards",
