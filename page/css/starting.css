@@ -20,7 +20,7 @@
 [data-one] .tick .sign { width: 18px; height: 18px; stroke-width: 3; }
 [data-one] [aria-pressed="true"] .tick { display: grid; }
 
-/* 4-02: two ways */
+/* 4-02: the ways to read */
 .ways { display: grid; gap: 10px; }
 .ways button { position: relative; justify-content: flex-start; text-align: left; gap: 16px; min-height: 96px; padding: 8px 46px 8px 16px; white-space: normal; border: 2px solid var(--track); border-radius: var(--round-card); font-weight: 400; font-size: 17px; line-height: 1.25; }
 .ways b { display: block; font-weight: 650; font-size: 20px; }

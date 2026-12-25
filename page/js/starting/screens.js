@@ -53,7 +53,7 @@ function how(starting, say, app, { line }) {
     crown: top(starting, say, together(question, 2)),
     field: field(draw("view")),
     wall: html`${lean(draw("reader", "chin", "up"), "left:30px;--wide:min(146px, 18dvh);--tilt:8deg")}${book(say, app, "--wide:min(118px, 15dvh);right:40px")}
-      <div class="ways" data-one role="group" aria-label="${question}" data-key="ways">${kind("together")}${kind("apart")}</div>${said(starting, say, line)}
+      <div class="ways three" data-one role="group" aria-label="${question}" data-key="ways">${kind("together")}${kind("apart")}${kind("letters")}</div>${said(starting, say, line)}
       ${foot(button({ press: "next", word: say.starting("next"), kind: "main", sign: "next", last: true }))}`,
   });
 }
@@ -98,7 +98,8 @@ function shortly({ hour }, say) {
 function people(starting, say, _, { line, typing }) {
   if (typing) return frame({ kind: "rosy typed", crown: top(starting, say, null), field: field(low), wall: html`${herRow(starting, say)}` });
   const many = starting.friends.length > LEAN_ON_THE_WALL;
-  const first = say.starting("first")[starting.kind], hour = shortly(starting, say);
+  const meets = starting.kind !== "letters"; // who write to each other have no day and no hour
+  const first = meets && say.starting("first")[starting.kind], hour = meets && shortly(starting, say);
   const send = foot(button({ press: "invite", sign: "give", word: say.starting("send"), kind: "main", off: starting.busy }));
   const ourName = html`<button class="plank ${starting.clubName.length > LONG && "long-name"}" type="button" data-press="our_name" data-key="plank"><small>${say.starting("our_name")}</small><b><span>${starting.clubName}</span>${draw("sign", "pen")}</b></button>`;
   return frame({
@@ -106,8 +107,8 @@ function people(starting, say, _, { line, typing }) {
     crown: top(starting, say, say.starting("who_comes")),
     field: field(html`${low}${!many && ourName}`),
     wall: html`${many ? crew(starting, say) : onTheWall(starting, say)}${herRow(starting, say)}${many
-      ? html`<div class="pair" data-key="pair">${changes("our_name", starting.clubName, null, say.starting("our_name"))}${changes("when", hour, null, first)}</div>`
-      : changes("when", hour, first)}${said(starting, say, line)}${send}`,
+      ? html`<div class="pair" data-key="pair">${changes("our_name", starting.clubName, null, say.starting("our_name"))}${meets && changes("when", hour, null, first)}</div>`
+      : meets && changes("when", hour, first)}${said(starting, say, line)}${send}`,
   });
 }
 
