@@ -20,6 +20,9 @@ class Page:
         """It is nobody's."""
         self.club = self.person = self.word = self.shows = None
         self.her = None  # on the road of the open evening: her own row, the one of `/`
+        self.letters = None  # the night whose letters it shows
+        self.letters_told = None  # what it was last told of them
+        self.letters_since = None  # the newest letter that she had seen when this page came, or last showed them: what came later is new on it
         self.cards = None  # what it was last told of its cards; None: it has not asked for them
 
     def tell(self, t, **what):

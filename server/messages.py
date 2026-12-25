@@ -52,14 +52,21 @@ DOOR_MOVES = {
     "set_hour": ("days", "half_hour"),
     "let_in_again": ("person",),
 }
+# The letters of a club that writes (server/letters.py).
+LETTER_MOVES = {
+    "letters": ("night",),
+    "letters_shut": (),
+    "send_letter": ("night", "typed", "words"),
+    "take_back": ("letter",),
+}
 # What only the page of `/club` sends: the open evening, and starting a club.
 EVENING_MOVES = {
     "join_now": ("code",),
     "enough": (),
     "start_club": ("code", "kind", "name", "her", "friends", "hour"),
 }
-WITHOUT_ANSWER = ("at", "view", "stir")
-KNOWN = {"hello", "here", "pass", "stir", "begin", "typed", *MOVES, *DISCUSSION_MOVES, *CARD_MOVES, *MOVES_ALONE, *EVENING_MOVES, *DOOR_MOVES}
+WITHOUT_ANSWER = ("at", "view", "stir", "letters_shut")
+KNOWN = {"hello", "here", "pass", "stir", "begin", "typed", *MOVES, *DISCUSSION_MOVES, *CARD_MOVES, *MOVES_ALONE, *EVENING_MOVES, *DOOR_MOVES, *LETTER_MOVES}
 
 
 def understood(text):
