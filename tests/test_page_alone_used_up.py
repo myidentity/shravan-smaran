@@ -19,7 +19,7 @@ def test_talking_that_is_over_leads_to_typing_and_opens_no_microphone(alone, ope
     page = opens()
     tap(page, "go_on")
     tap(page, "ask")
-    page.wait_for_selector("text=Talking is over for today.")
+    page.wait_for_selector("text=That is all the talking for today.")
     page.wait_for_selector("text=You can still type your question.")
     assert page.evaluate("phone.asked.length") == 0 and alone.said("ask") == []
     wait_for(page, lambda: alone.you["place"] == "paused")
@@ -28,7 +28,7 @@ def test_talking_that_is_over_leads_to_typing_and_opens_no_microphone(alone, ope
     assert not has(page, "speak")
 
 
-@pytest.mark.parametrize(("why", "sentence"), [("talk", "Talking is over for today."), ("calls", "Talking does not work right now.")])
+@pytest.mark.parametrize(("why", "sentence"), [("talk", "That is all the talking for today."), ("calls", "Talking does not work right now.")])
 def test_a_refused_call_says_why_and_the_microphone_is_off(alone, opens, why, sentence):
     alone.be(line=FIRST + 2)
     alone.why = {"ask": why}
@@ -98,7 +98,7 @@ def test_talking_that_ends_in_mid_question_leaves_her_words_in_the_field(alone, 
     alone.move("paused")
     page.wait_for_selector("textarea")
     assert page.locator("textarea").input_value() == "What is his mother"
-    page.wait_for_selector("text=Talking is over for today.")
+    page.wait_for_selector("text=That is all the talking for today.")
     until(page, "phone.tracks.every((track) => track.readyState === 'ended')")
     tap(page, "send")
     page.wait_for_selector("text=She has malaria.")

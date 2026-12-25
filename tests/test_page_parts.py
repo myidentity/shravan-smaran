@@ -65,7 +65,7 @@ def test_the_library_is_one_fixed_version_with_its_hash():
 
 
 COLOURS = "look.css", "bench.css", "older.css"  # of a club's page; of the page for one person, and once more for older browsers
-DRAWINGS = "alone/parts.js"
+DRAWINGS = ("alone/parts.js", "together/figures.js")
 
 
 def test_colours_are_named_in_one_place_only():

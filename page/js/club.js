@@ -8,6 +8,7 @@ import { Nights } from "./night.js";
 import { Rest } from "./rest.js";
 import { Connection } from "./socket.js";
 import { Book } from "./sound.js";
+import { Discussion } from "./together/talk/model.js";
 
 const IN_THE_BOOK = ["reading", "paused", "asking"];
 const TROUBLE_STAYS = 8000;
@@ -46,10 +47,11 @@ export class Club {
     this.call = new Call({
       pass: (room) => this.connection.press("pass", { room }),
       changed: () => this.draw(),
-      told: (message) => this.told(message),
+      told: (message) => (this.call.inside === "club" ? this.discussion.told(message) : this.told(message)),
       lost: () => this.callLost(),
       unheard: () => this.unheard(),
     });
+    this.discussion = new Discussion(this); // the club's talk
     this.connection = new Connection({
       address,
       hello: () => this.hello(link, page),
@@ -131,6 +133,7 @@ export class Club {
     if (state.you?.name && !this.name) this.name = state.you.name;
     for (const person of state.people) this.seen.set(`p-${person.id}`, person);
     if (this.isCalled(before)) this.stir();
+    this.discussion.follow(before);
     this.follow();
     if (first) setTimeout(() => this.catchUp()); // after this hello is over
   }
@@ -277,7 +280,7 @@ export class Club {
     }
     if (this.mic.state === "open") {
       const talk = this.mic.purpose === "talk";
-      const name = talk ? "talk" : this.asking?.ask ? `ask-${this.asking.ask}` : null;
+      const name = talk ? this.discussion.track : this.asking?.ask ? `ask-${this.asking.ask}` : null;
       this.call.speech.open(this.mic.track, talk ? "club" : "own", name);
     }
     this.call.voices.hush(this.you?.place !== "room" && !this.asking);

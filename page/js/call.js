@@ -10,7 +10,7 @@ const FRONT = 2; // of a crowd so many of the others are seen
 const WAITS = [500, 1000, 2000, 5000];
 
 export class Call {
-  /** `pass(room)` gives {url, token} or null; `told(message)` takes Svaram's; `lost()`: the room is gone unasked;
+  /** `pass(room)` gives {url, token} or null; `told(message)` takes Svaram's, in either room; `lost()`: the room is gone unasked;
    * `unheard()`: the microphone has been open for long and the call has not come. */
   constructor({ pass, changed, told, lost, unheard }) {
     Object.assign(this, { pass, changed, told, lost, unheard });
@@ -19,7 +19,8 @@ export class Call {
     this.wanted = null;
     this.inside = null; // "club" or "own", once connected
     this.room = null;
-    this.people = new Map(); // identity: {mic, speaking}
+    this.people = new Map(); // identity: {mic, speaking}. In the club's room without Svaram, who is nobody there
+    this.svaram = { here: false, speaking: false };
     this.front = []; // who has spoken, the last one first
     this.unsaid = [];
     this.fails = 0;
@@ -75,7 +76,7 @@ export class Call {
       const room = new kit.Room({ publishDefaults: { stopMicTrackOnMute: true } });
       this.listen(room, kit.RoomEvent);
       await room.connect(pass.url, pass.token);
-      Object.assign(this, { room, inside: which, fails: 0 });
+      Object.assign(this, { room, inside: which, fails: 0, agent: kit.ParticipantKind.AGENT });
     } catch {
       return false;
     }
@@ -92,7 +93,7 @@ export class Call {
   }
 
   forget() {
-    Object.assign(this, { room: null, inside: null, people: new Map(), front: [] });
+    Object.assign(this, { room: null, inside: null, people: new Map(), front: [], svaram: { here: false, speaking: false } });
     this.voices.dropAll();
     this.changed();
   }
@@ -112,7 +113,7 @@ export class Call {
     room.on(events.ParticipantConnected, () => this.room === room && this.say());
     room.on(events.TrackSubscribed, (track) => track.kind === "audio" && this.voices.hear(track));
     room.on(events.TrackUnsubscribed, (track) => this.voices.drop(track));
-    room.on(events.DataReceived, (bytes, _from, _kind, topic) => this.room === room && this.take(bytes, topic));
+    room.on(events.DataReceived, (bytes, from, _kind, topic) => this.room === room && this.take(bytes, from, topic));
     room.on(events.Disconnected, () => {
       if (this.room !== room) return;
       this.forget();
@@ -125,7 +126,10 @@ export class Call {
   count() {
     const speaking = new Set(this.room.activeSpeakers.map((person) => person.identity));
     this.people = new Map();
+    this.svaram = { here: false, speaking: false };
     for (const person of this.room.remoteParticipants.values()) {
+      if (person.kind === this.agent) this.svaram = { here: true, speaking: speaking.has(person.identity) };
+      if (person.kind === this.agent && this.inside === "club") continue;
       const mic = [...person.audioTrackPublications.values()].some((track) => !track.isMuted);
       this.people.set(person.identity, { mic, speaking: mic && speaking.has(person.identity) });
     }
@@ -139,8 +143,9 @@ export class Call {
     if (!this.front.slice(0, FRONT).includes(identity)) this.front = [identity, ...this.front.filter((one) => one !== identity)];
   }
 
-  take(bytes, topic) {
-    if (topic !== TOPIC) return;
+  /** In the club's room only Svaram's own place in the call is believed: nobody else can put words into Svaram's mouth. */
+  take(bytes, from, topic) {
+    if (topic !== TOPIC || (this.inside === "club" && from?.kind !== this.agent)) return;
     try {
       this.told(JSON.parse(new TextDecoder().decode(bytes)));
     } catch (problem) {
@@ -155,7 +160,8 @@ export class Call {
   }
 
   say() {
-    if (this.inside !== "own" || this.room.remoteParticipants.size === 0) return;
+    const there = this.inside === "own" ? this.room?.remoteParticipants.size > 0 : this.svaram.here;
+    if (!this.inside || !there) return;
     const messages = this.unsaid;
     this.unsaid = [];
     for (const message of messages) {

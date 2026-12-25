@@ -115,6 +115,8 @@ const holding = () => svg('0 0 120 138', `<svg width="120" height="138" viewBox=
   <g transform="translate(37 76) rotate(-3 24 60)"><rect x="1" y="1.500" width="50" height="62" rx="2" fill="var(--leaf-edge)"/><svg width="48" height="64" viewBox="0 0 84 112"><rect width="84" height="112" rx="5" fill="var(--cover)"/>${coverart()}<rect width="6" height="112" fill="#2B1033" opacity=".2"/></svg></g>
   <g fill="var(--skin)">${[0, 1, 2, 3].map((i) => `<rect x="${i % 3 ? 29 : 31}" y="${100 + i * 6.5}" width="${i % 3 ? 17 : 14}" height="6" rx="3"/><rect x="${i % 3 ? 78 : 79}" y="${97 + i * 6.5}" width="${i % 3 ? 17 : 14}" height="6" rx="3"/>`).join('')}</g>`, 'person');
 
+export { dots, hand, hang, reader, svg };
+
 const NAMES = { sign, edge, leaves, voice, svaram, cover, standing, reader, holding, view };
 
 /** draw("sign", "mic"): one drawing as markup. */
