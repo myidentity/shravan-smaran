@@ -5,6 +5,8 @@ import { NAMES } from "../../languages.js";
 import { draw } from "../parts.js";
 import { andThen, book, button, crown, field, foot, frame, isDark, lean, minutesLeft, notice, pair, seeking, together } from "./frame.js";
 
+const STAY = { en: 3, kn: 2 }; // words at the end of the promise that a row does not break
+
 /** The app's name on two rows. In English each word has beside it what it means. */
 function name(reader, say, app) {
   const [one, two] = app.split(" ");
@@ -30,7 +32,7 @@ export const awaited = (reader, say, app) => frame({
 
 export function first(reader, say, app) {
   const [ask, answer] = say("promise");
-  const promise = html`${draw("leaves")}<div class="promise-box"><h1 class="promise">${ask}<br>${together(answer)}</h1><p>${say("promise_more")}</p></div>`;
+  const promise = html`${draw("leaves")}<div class="promise-box"><h1 class="promise">${ask}<br>${together(answer, STAY[reader.language])}</h1><p>${say("promise_more")}</p></div>`;
   return frame({
     kind: "rosy",
     crown: crown({ voice: "open", row: top(reader, say, app), more: promise }),

@@ -21,8 +21,11 @@ export function button({ press, value = null, sign = null, word = null, label = 
     label && html`aria-label="${label}"`} ${off && html`aria-disabled="true"`}>${last ? [said, drawn] : [drawn, said]}</button>`;
 }
 
-/** The last words of a row stay together. */
-export const together = (text) => text.replace(/ (\S+) (\S+) (\S+)$/, " $1\u00a0$2\u00a0$3");
+/** So many of the last words stay on one row. */
+export function together(text, many) {
+  const words = text.split(" ");
+  return [...words.slice(0, -many), words.slice(-many).join("\u00a0")].join(" ");
+}
 
 export const foot = (...buttons) => html`<nav class="foot" data-key="foot">${buttons}</nav>`;
 export const pair = (...buttons) => html`<div class="pair" data-key="pair">${buttons}</div>`;

@@ -23,6 +23,18 @@ def test_where_were_we_shows_the_last_two_lines_she_had_reached(alone, opens):
     assert (alone.you["line"], alone.you["furthest"]) == (FIRST + 8, FIRST + 12)
 
 
+@pytest.mark.parametrize(("phone", "code"), [("kn-IN", "kn"), ("en-US", "en"), ("fr-FR", "en")])
+def test_the_phones_own_language_comes_first_and_can_be_changed_before_anything(alone, opens, phone, code):
+    page = opens(locale=phone)
+    assert page.evaluate("document.documentElement.lang") == code
+    other = {"en": "kn", "kn": "en"}[code]
+    tap(page, "language", other)
+    until(page, f"document.documentElement.lang === '{other}'")
+    assert alone.said("language") == [] and alone.made == 0  # nobody is made by it
+    tap(page, "begin", "eye")
+    wait_for(page, lambda: alone.you and alone.you["language"] == other)
+
+
 def test_whoever_has_reached_nothing_sees_no_where_were_we(alone, opens):
     alone.be(line=FIRST, furthest=FIRST - 1)
     page = opens()
