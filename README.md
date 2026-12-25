@@ -85,7 +85,7 @@ be left out. A club holds twelve people.
 ```
 
 In a talk Svaram checks each remark by itself, and is silent on most ([how well](#what-does-not-work-yet)). `run.py start --only-when-asked-in en,kn` stops
-that for what is said in the languages you name: there it answers only when it is asked. `--make-cards` lets the worker make cards from what a club read and said; no page shows them yet.
+that for what is said in the languages you name: there it answers only when it is asked. `python -m worker --make-cards` makes cards from what a club read and said; no page shows them yet.
 
 A question aloud costs 30 to 70 paise, most of it for the voice; one in writing about 13, and as much again or more when its answer is read aloud.
 
