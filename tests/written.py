@@ -1,10 +1,10 @@
 """Questions in writing, asked of the real models the whole way that the page takes, at the line that somebody has come to.
 
-    python -m tests.written --set 3 --limit RUPEES --yes
+    python -m tests.written --set 4 --limit RUPEES --yes
 
-There are three sets, each in English and in Kannada: about what has been read, about what comes later, about a word or a custom, and some in other
+There are four sets, the last in Kannada alone: about what has been read, about what comes later, about a word or a custom, and some in other
 letters than the screen's. Each was written before the change of the code that it was to try: the second before every answer was proved, the third,
-most of it in Kannada, before an answer was written and proved in English first. It says what the model wrote first and what was cut away.
+most of it in Kannada, before an answer was written and proved in English first, the fourth before that was put into the language with the book's words. It says what the model wrote first and what was cut away.
 **Code cannot see whether an answer is true: read them.** Nothing but a reader's eye checks an answer about a word or a custom that names nobody of
 the story. It takes half a minute and costs about Rs 3; without `--yes` nothing is sent. Everything is kept in `data/written-<set>.json`. The
 Kannada questions were written by an AI, and no reader of Kannada has read them.
@@ -135,7 +135,31 @@ THIRD = {
         (WORLD, 320, (), "ಭಕ್ತಿವಿಜಯ ಯಾವ ಪುಸ್ತಕ?"),
     ],
 }
-SETS = {1: FIRST, 2: SECOND, 3: THIRD}
+FOURTH = {
+    "kn": [
+        (READ, 262, (20,), "ತಾಯಿಯ ತವರುಮನೆ ಎಲ್ಲಿತ್ತು?"),
+        (READ, 262, (22,), "ಅವಳ ಒಡಹುಟ್ಟಿದವರಲ್ಲಿ ದೊಡ್ಡವರು ಯಾರು?"),
+        (READ, 262, (33,), "ಅವಳ ಅಮ್ಮನ ಮನೆಯ ಪಾತ್ರೆಗಳು ಹೇಗಿದ್ದವು?"),
+        (READ, 266, (49, 51), "ಮನೆಯ ಜವಾಬ್ದಾರಿ ಯಾರ ಮೇಲೆ ಬಿತ್ತು?"),
+        (READ, 266, (112,), "ಭೌ ಆ ಊರಿಗೆ ಎಷ್ಟು ಗಂಟೆಗೆ ತಲುಪಿದರು?"),
+        (READ, 270, (160,), "ಆ ಕಳ್ಳರ ಕೈಯಲ್ಲಿ ಏನಿತ್ತು?"),
+        (READ, 270, (168, 170, 172), "ಭೌ ಅವರನ್ನು ಏನು ಬೇಡಿಕೊಂಡರು?"),
+        (READ, 275, (179, 181), "ಅವರು ಯಾಕೆ ಆ ಕೆಲಸ ಮಾಡಿದರು?"),
+        (READ, 281, (276,), "ನಾಳೆಯಿಂದ ಏನು ಶುರುವಾಗುತ್ತದೆ?"),
+        (READ, 285, (280,), "ಮರದ ಪೂಜೆ ಯಾರು ಮಾಡುತ್ತಾರೆ?"),
+        (READ, 290, (287,), "ತನ್ನ ಸುತ್ತು ಲೆಕ್ಕಕ್ಕೆ ಬರುತ್ತದಾ ಅಂತ ಅವನು ಕೇಳಿದಾಗ ತಾಯಿ ಏನು ಹೇಳಿದಳು?"),
+        (READ, 312, (311,), "ಅವನು ತೆಂಗಿನಕಾಯಿ ತಿಂದಿದ್ದನ್ನು ಯಾರು ನೋಡಿದರು?"),
+        (READ, 330, (318,), "ಶ್ಯಾಮನಿಗೆ ಯಾವ ದೇವರು ಇಷ್ಟ?"),
+        (READ, 345, (342,), "ಮೇಷ್ಟ್ರು ಹೊಡೆದರೆ ಏನು ಮಾಡುತ್ತೇನೆ ಅಂತಾನೆ ಶ್ಯಾಮ?"),
+        (READ, 354, (339, 340), "ಪುಂಡಲೀಕ ಹೇಗೆ ದೊಡ್ಡವನಾದ?"),
+        (READ, 354, (354, 308), "ಯಾವುದಕ್ಕೆ ನಾಚಿಕೆಪಡಬೇಕು?"),
+        (LATER, 290, (), "ಶ್ಯಾಮ ಯಾಕೆ ಹೋಗಲ್ಲ ಅಂತ ಹೇಳುತ್ತಾನೆ?"),
+        (LATER, 312, (), "ಶ್ಯಾಮ ತಾಯಿಯ ಕಾಲಿಗೆ ಬೀಳುತ್ತಾನಾ?"),
+        (WORLD, 300, (), "ಪೂಜೆ ಅಂದರೆ ಏನು?"),
+        (WORLD, 300, (), "ಆಲದ ಮರ ಯಾಕೆ ಪವಿತ್ರ?"),
+    ],
+}
+SETS = {1: FIRST, 2: SECOND, 3: THIRD, 4: FOURTH}
 
 
 class Seen:
@@ -151,8 +175,9 @@ class Seen:
             return found
 
         async def write(*given):
+            drafts = self.drafts  # a writing that ends after its question was answered belongs to no later one
             draft = await real_write(*given)
-            self.drafts.append(draft)
+            drafts.append(draft)
             return draft
 
         async def put_into(english, *given):
@@ -254,7 +279,7 @@ def _report(rows, sets):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m tests.written", description=__doc__.splitlines()[0])
-    parser.add_argument("--set", type=int, choices=SETS, default=3, help="which questions")
+    parser.add_argument("--set", type=int, choices=SETS, default=4, help="which questions")
     parser.add_argument("--limit", type=float, required=True, help="the rupees the ledger may reach")
     parser.add_argument("--yes", action="store_true", help="really ask")
     args = parser.parse_args(argv)
