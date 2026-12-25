@@ -99,7 +99,8 @@ async def test_how_far_is_true_also_of_somebody_who_reads_at_her_own_address_rig
         assert ravi["line"] == 11 and not ravi["here"], "with her own book she is not here"
         await own.press("leave")
         await own.press("restart", way="ear")
-        assert (await club.others(her))["Ravi"]["far"] == "ahead"
+        ravi = (await club.others(her))["Ravi"]
+        assert ravi["far"] == "ahead" and not ravi["here"], "nor when it is read to him there"
         back = await club.server.browser(like=other)
         await back.hello()
         assert (await club.others(her))["Ravi"]["far"] == "ahead", "nor does it go back when she comes to the club again"
