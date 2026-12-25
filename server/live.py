@@ -89,7 +89,7 @@ class Live:
             self._keep_time(club)
             self.talks.start(club.id)
         self.watch = asyncio.get_running_loop().create_task(self._watch_store())
-        self.counting = asyncio.get_running_loop().create_task(self.minutes.watch(self._minutes_are_counted))
+        self.counting = asyncio.get_running_loop().create_task(self.minutes.watch(self._calls_were_looked_at))
 
     def stop(self):
         """Closes every page and every timer. Nothing changes in the store: a stopped server is nobody's leaving."""
@@ -313,11 +313,12 @@ class Live:
             except sqlite3.Error as problem:
                 log.error("the store could not be looked at: %s", type(problem).__name__)
 
-    def _minutes_are_counted(self):
-        """A club that has had its most of the day has no call left in which a discussion could go on."""
+    def _calls_were_looked_at(self):
+        """About once a minute. A club that has had its most of the day has no call left in which a discussion could go on."""
         for club in self.store.clubs():
             if self.minutes.are_over(club.id):
                 self.moves.end_discussion(club.id, "too_long")
+        self.moves.see(self.page_of)
         self._tell_everybody()
 
     def _tell_everybody(self):

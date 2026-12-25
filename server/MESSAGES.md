@@ -85,8 +85,10 @@ not understood, or holds a number that makes no sense, changes nothing and close
   older one gets `replaced`. One without `fresh` from a page that is no longer hers gets `replaced` itself.
 - A `fresh` page of somebody who was `reading` or `asking` finds them `paused`: a new page has no sound that may play yet and no
   open microphone. A page that only lost its connection finds everything as it was, and sends `at` again.
-- **Twelve people** can be in one club, the inviter among them. Whoever has once come in is one of them for good. Who has only chosen a language is not,
-  for one person may open the link in two browsers; but no more than 48 can do that.
+- **Twelve people** can be in one club, the inviter among them. Whoever has once come in is one of them until they have had no page open for a day; then
+  somebody new may have the place. Their line, their name and their secret stay, and when they come back they have a place again if one is free, else
+  they stand at the door and `come_in` brings `full`. Who has only chosen a language has no place, for one person may open the link in two browsers; but no
+  more than 48 can do that in a day.
 - `line` with `pause`, `ask`, `discuss` and `join` is the line marked on her screen at the press; it is checked as in `at`, and what does not pass is ignored.
 
 ## Server to page

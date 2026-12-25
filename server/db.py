@@ -8,7 +8,7 @@ from pathlib import Path
 from book.sarvam import Plain
 
 SCHEMA = Path(__file__).parent / "schema.sql"
-VERSION = 2  # of the tables in schema.sql; the file holds its own as `user_version`. Every change of a table needs a new one
+VERSION = 3  # of the tables in schema.sql; the file holds its own as `user_version`. Every change of a table needs a new one
 OWNER_ONLY = 0o600  # it holds what people asked in private
 BESIDE = ("-wal", "-shm")  # what SQLite keeps next to the file while it is open
 NUMBERS = 2**48  # so many random ones; a page counts exactly up to 2**53
@@ -77,12 +77,14 @@ def _bring_up_to_date(db, path):
             raise _of_another_version(path)
         if found < VERSION:
             is_old = db.execute("SELECT 1 FROM sqlite_master WHERE name = 'people'").fetchone()
-            if is_old:
+            had_five_places = is_old and found < 2
+            if had_five_places:
                 _people_before(db, path)
             for statement in _statements(SCHEMA.read_text(encoding="utf-8")):
                 db.execute(statement)
-            if is_old:
+            if had_five_places:
                 _fill_people(db)
+            db.execute("INSERT OR IGNORE INTO seen (person, at) SELECT id, ? FROM people", (time.time(),))
             if db.execute("PRAGMA foreign_key_check").fetchone():
                 raise Plain(f"{path} could not be brought to today's shape: nothing in it was changed.")
             db.execute(f"PRAGMA user_version = {VERSION}")
