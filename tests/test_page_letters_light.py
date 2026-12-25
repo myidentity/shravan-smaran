@@ -2,10 +2,11 @@
 
 import pytest
 
-from tests import page_alone_screens
+from tests import page_alone_screens, page_letters_end_screens
 from tests.page_alone_browser import alone, browser, everything, opens, tap  # noqa: F401
+from tests.page_alone_paper import ON_PAPER
 from tests.page_alone_screens import bring
-from tests.page_browser import LOW, PHONE, until
+from tests.page_browser import LOW, PHONE, SMALL, until
 from tests.page_cards_server import NIGHT
 from tests.page_letters_end_screens import of_a_club
 from tests.page_server import FIRST
@@ -110,3 +111,13 @@ def test_the_end_with_letters_fits(alone, opens, code, size, wrote):  # noqa: F8
     page.wait_for_selector("[data-press=to_letters]")
     page.wait_for_timeout(300)
     assert page.evaluate(FITS) == []
+
+
+@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("name", ["the_end_by_ear", "the_end_by_eye"])
+def test_the_end_on_the_books_sheet_fits_with_one_press_more(alone, opens, name, code):  # noqa: F811
+    page = page_letters_end_screens.bring(name, alone, code, opens)
+    for wide, high in (PHONE, LOW, SMALL):
+        page.set_viewport_size({"width": wide, "height": high})
+        page.wait_for_timeout(150)
+        assert page.evaluate(ON_PAPER) == [], (wide, high)
