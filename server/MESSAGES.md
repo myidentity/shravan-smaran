@@ -97,7 +97,8 @@ not understood, or holds a number that makes no sense, changes nothing and close
   loading and in the first after a press; false when the page connects again by itself. A `hello` with `fresh` makes this page hers and the
   older one gets `replaced`. One without `fresh` from a page that is no longer hers gets `replaced` itself.
 - A `fresh` page of somebody who was `reading` or `asking` finds them `paused`: a new page has no sound that may play yet and no
-  open microphone. A page that only lost its connection finds everything as it was, and sends `at` again.
+  open microphone. A `fresh` page of somebody at the night's end (`ended`) finds them at the `door`, which is the club's page. A page that only lost its connection finds
+  everything as it was, and sends `at` again.
 - **Twelve people** can be in one club, the inviter among them. Whoever has once come in is one of them until they have had no page open for a day; then
   somebody new may have the place. Their line, their name and their secret stay, and when they come back they have a place again if one is free, else
   they stand at the door and `come_in` brings `full`. Who has only chosen a language has no place, for one person may open the link in two browsers; but no
@@ -215,7 +216,13 @@ India, 0 for Monday, and how many half hours of it are over, for the days and ho
 | `let_in_again` | `n`, `person` | `door`, from who started the club | frees a name: the row loses its browser and waits at the door again. Place and the night's cards stay; **what that person asked, and the cards of it, are deleted in the same change**, so that nobody who takes the name reads them |
 
 - `colour` is a figure, 0 to 11, one for each in a club; it stays for good and does not go by the order of coming. One that is taken meanwhile becomes the next free one. The same first name may stand twice.
-- A name that waits holds one of the twelve places. `language` and `come_in` with a `name`, from somebody unknown, stay for a club that the command has made.
+- A name that she gave holds one of the twelve places for good, before anybody has come under it and however long they stay away; so does she who started the club. `language` and
+  `come_in` with a `name`, from somebody unknown, stay for a club that the command has made.
+- **`start_club` twice:** the same name and kind from the same person within ten minutes is the press before, whose answer was lost: it gives the same `link` again and makes nothing.
+  A friend's name with nothing to see in it is left out. Whoever is nobody yet counts among the new people of that address; too many of them is `why` `"clubs"` too.
+- **`be` with `own`:** a secret that nobody has is no secret: she is somebody new, and gets `who`. The secret of somebody of this very club: she is who she was, and nothing changes.
+- **A freed name** (`let_in_again`) that somebody takes who brings a row of their own: the freed row is not deleted, for it has a place and the night's cards. It stands apart from then
+  on, in a club of one that no browser opens. A row that only waited, under which nobody ever came, goes.
 - **The invitation** is the page's own work: a sentence with the first name of who invites and the club's name, and the club's address `/c/<link>`; never the address the page itself stands at, never a secret, nobody else's name.
 
 `club.kind` is `together` or `apart`. `club.hour` is null when no day is set or its evening is over, else as below; `days`: how many days from today in India; `of_day`: the hour from 0 to 23. For three hours after it
@@ -230,9 +237,12 @@ At the door two things more stand in `state`:
 - `door`, for whoever is nobody here yet: `{"names": [{"id": 5, "name": "Meera", "colour": 1, "taken": false}], "free": [2, 4], "full": false}`: the names that were given, whether a browser has each, and the figures that are free. Else null.
 - `page`, for whoever is somebody here and stands at the `door`: `{"people": [{"id": 5, "name": "Meera", "colour": 1, "inviter": false, "in": true, "here": true, "far": "ahead"}], "mine": "begun"}`. All the others of the club. `in`: a browser has this
   name. `here`: in the room or with the book of the club open. `far`: `finished`, `not_begun`, `ahead`, `behind` or `beside`, measured by the furthest lines, from where the reader stands. `mine`: `finished`, `not_begun` or `begun`. Else null.
+  Each of `people` also has `line`: their furthest line, kept within the part, for their dot on the bar. No day comes with `page`: for the days and hours that she who started it can choose there,
+  the page reckons today in India from the phone's own clock; an hour that is over is refused by the server all the same.
 
 **Apart** (`club.kind`): each reads at `/` when it suits, and they meet to talk. There is no `start`. "Go to the talk" is `come_in`; the talk opens by itself when the second one has come, if one of those in the room has begun the book: once
-for each visit of a page, and after a talk has ended by `discuss`. While somebody is alone in the room no pass is given for its call.
+for each visit of a page, and after a talk has ended by `discuss`. While somebody is alone in the room no pass is given for its call. `may_discuss` is true there only when somebody else is
+in the room too: whoever only looks at the club's page is nobody to talk with yet.
 
 ## The open evening
 
