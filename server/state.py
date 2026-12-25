@@ -69,8 +69,9 @@ def milliseconds(seconds):
 
 
 def _inviter(people):
-    inviter = next(somebody for somebody in people if somebody.inviter)
-    return {"id": inviter.id, "name": inviter.name, "colour": inviter.colour}
+    """None in a club that everybody has left: nobody is told anything of it, but its last timers may still look."""
+    inviter = next((somebody for somebody in people if somebody.inviter), None)
+    return inviter and {"id": inviter.id, "name": inviter.name, "colour": inviter.colour}
 
 
 def _you(you, ask):

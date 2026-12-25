@@ -66,7 +66,7 @@ EVENING_MOVES = {
     "start_club": ("code", "kind", "name", "her", "friends", "hour"),
 }
 WITHOUT_ANSWER = ("at", "view", "stir", "letters_shut")
-KNOWN = {"hello", "here", "pass", "stir", "begin", "typed", *MOVES, *DISCUSSION_MOVES, *CARD_MOVES, *MOVES_ALONE, *EVENING_MOVES, *DOOR_MOVES, *LETTER_MOVES}
+KNOWN = {"hello", "here", "pass", "stir", "begin", "typed", *MOVES, *DISCUSSION_MOVES, *CARD_MOVES, *MOVES_ALONE, *EVENING_MOVES, *DOOR_MOVES, *LETTER_MOVES, "leave_club"}
 
 
 def understood(text):

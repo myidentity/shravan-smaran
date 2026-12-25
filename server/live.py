@@ -18,6 +18,7 @@ from server.club_page import ClubPage
 from server.discussion_live import Talks
 from server.evenings import Evenings
 from server.her_call import HerCalls
+from server.leaving import Leaving
 from server.letters import Letters
 from server.letters_kept import LettersKept
 from server.messages import CARD_MOVES, DISCUSSION_MOVES, DOOR_MOVES, LETTER_MOVES, MOVES, MOVES_ALONE, WITHOUT_ANSWER, understood
@@ -189,6 +190,8 @@ class Live(WhosePage, Watching):
                 self._move(page, t, [message.get(name) for name in PRESSES[t]])
             elif t in LETTER_MOVES:
                 return self.letters.take(page, message)
+            elif t == "leave_club":
+                return Leaving(self).take(page, message)
             elif t in DOOR_MOVES:
                 self._at_the_door(page, t, message)
             else:

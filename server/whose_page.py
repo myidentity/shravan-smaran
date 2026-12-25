@@ -2,6 +2,7 @@
 inherits it and holds all that is named here by `self`.
 """
 
+from server.leaving import has_left
 from server.messages import is_word
 from server.moves import READING_PLACES, Refused
 from server.pages import CLUB, OWN, make_theirs
@@ -18,6 +19,9 @@ class WhosePage:
             page.tell("no_club")
             raise Refused("no such club")
         person, new_browser = self._who(club, message)
+        if person is None and has_left(self.store, club.id, message.get("secret")):
+            page.tell("left")
+            raise Refused("in this club no more")
         if person is None:
             page.club, page.word = club.id, word
             return self.tell_club(club.id, page)
