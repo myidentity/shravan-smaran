@@ -3,11 +3,10 @@
 /* ---- somebody wants to talk: they lean on the wall and wave, the book reads on above them ---- */
 .asks-you { --wide: calc(132px + (100dvh - 664px) * 0.24); }
 .asks-you .lean { left: 20px; }
-[data-state^="invited"] .with-reader { padding-bottom: 180px; }
-[data-state^="invited"] .evening { --drawn: 34px; }
 .asks-you h1 { text-wrap: balance; }
 .asks-you .about { margin-top: 4px; color: var(--ink-soft); }
-.asks-you .progress { margin-top: 32px; }
+.asks-you .progress { margin-top: 20px; }
+.asks-you .talking { margin-top: 20px; }
 .talking .plain { flex: 0 1 auto; }
 
 /* ---- the talk. Whom Svaram hears: one of the tree's roots hangs down to them, its lamp over their head ---- */
@@ -15,26 +14,73 @@
 .hears::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 17px; height: 17px; margin-left: -8.5px; border-radius: 50%; background: var(--lamp); border: 2px solid var(--lamp-ring); box-shadow: 0 0 0 5px var(--hearing); animation: hearing 1.4s ease-in-out infinite alternate; }
 @keyframes hearing { from { box-shadow: 0 0 0 3px var(--hearing); } to { box-shadow: 0 0 0 9px var(--hearing); } }
 .seats .crown { z-index: 3; }
-.asked-field .hung { z-index: 2; }
-.asked-field .cords { padding: 0 66px; }
-.asked-field .between { width: 172px; }
-/* no board is down: the tree and the hill are there, as before a fact is put right */
-:root:not([data-before]) .talk.seats .view, :root:not([data-before]) .talk.seats .voice { display: block; }
-.board.whole { padding-bottom: 20px; }
-.board .quoted { margin-bottom: 8px; }
-.talk .few { --seat: calc(134px + (100dvh - 664px) * 0.2); }
-.talk .few .bench { margin: 0; }
-[data-state="heard"] .view .sun { display: none; }
-.talk .plank { top: calc(52px + var(--hang)); }
-.talk .plank b { font-size: calc(var(--head-size) - 3px); }
+.crown .where { min-width: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.talk .mute .lit { margin-left: 0; }
+.talk .bench { justify-content: center; }
+.talk .bench .away > span { display: block; font-size: 15px; line-height: 1.25; }
+
+/* ---- the board: what Svaram says, on two roots of the tree ---- */
+.asked-field { display: flex; flex-direction: column; }
+.hangs { position: relative; z-index: 2; flex: none; }
+.board :is(h1, .answer), .hung .leaf p { overflow-wrap: anywhere; }
+.hung.whole .cords { padding: 0 66px; }
+.hung.whole .between { width: 172px; }
+.hung.whole .board { padding-bottom: 20px; }
+/* a fact is put right with the book's own sentence: what leads to it is smaller */
+.gives-0 .hung.leads .board h1 { font-size: 23px; }
+.gives-0 .hung.leads .leaf p { font-size: 27px; }
+:root[lang="kn"] .gives-0 .hung.leads .board h1 { font-size: 21px; }
+:root[lang="kn"] .gives-0 .hung.leads .leaf p { font-size: 24px; }
+
+/* so high reach the heads of those who lean on the wall: nothing hangs lower (fits.js) */
+.heads { left: 0; width: 1px; height: calc(var(--seat) * 1.15 + 4px); }
+
+/* what is long: the letters give way first, then the faces, at last it is scrolled. Never a word, and never up into the tree */
+.talk:is(.gives-1, .gives-2, .gives-3, .gives-4) { --cords: 60px; }
+.talk:is(.gives-2, .gives-3, .gives-4) { --cords: 48px; --seat: 62px; }
+.talk:is(.gives-1, .gives-2, .gives-3, .gives-4) .between { margin-top: calc(var(--cords) - 78px); }
+.talk:is(.gives-1, .gives-2, .gives-3, .gives-4) .hung .board { padding: 9px 16px 38px; }
+.talk:is(.gives-1, .gives-2, .gives-3, .gives-4) .hung.whole .board { padding-bottom: 14px; }
+.talk:is(.gives-1, .gives-2, .gives-3, .gives-4) .hung :is(.answer, .leaf p) { font-size: 19px; line-height: 1.3; }
+.talk:is(.gives-1, .gives-2, .gives-3, .gives-4) .hung h1 { font-size: 22px; line-height: 1.2; }
+:root[lang="kn"] .talk:is(.gives-1, .gives-2, .gives-3, .gives-4) .hung :is(h1, .answer, .leaf p) { line-height: 1.46; }
+.talk.gives-1 .hung.leads .leaf p { font-size: 22px; }
+.talk:is(.gives-2, .gives-3, .gives-4) .bench .away { --seat: 56px; }
+.talk:is(.gives-3, .gives-4) .hung :is(.answer, .leaf p) { font-size: 17px; }
+.talk:is(.gives-3, .gives-4) .hung h1 { font-size: 20px; margin: 2px 0 0; }
+.talk:is(.gives-3, .gives-4) .hung .board { padding-top: 6px; }
+.talk:is(.gives-3, .gives-4) .hung .leaf { padding: 8px 10px 9px 14px; }
+:root[lang="kn"] .talk:is(.gives-3, .gives-4) .hung :is(h1, .answer, .leaf p) { line-height: 1.4; }
+.talk:is(.gives-3, .gives-4) :is(.bench .person, .hears), .talk:is(.gives-3, .gives-4) .speaking::before { display: none; }
+.talk:is(.gives-3, .gives-4) .heads { height: 20px; }
+.talk.gives-4 .hangs { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.talk.gives-4 .hung { flex: 0 1 auto; min-height: 0; overflow-y: auto; margin: 0; padding: 0 var(--side) 6px; }
+
+/* ---- the rows of many ---- */
+.talk.few { --seat: calc(134px + (100dvh - 664px) * 0.2); }
+.talk.few .bench { margin: 0; }
+.talk.few:is(.gives-0, .gives-1) { --seat: calc(83px + (100dvh - 664px) * 0.16); }
+.talk.many { --seat: calc(76px + (100dvh - 664px) * 0.16); }
+.talk.many .bench b { height: 26px; }
+.talk .listeners { --seat: calc(58px + (100dvh - 664px) * 0.1); padding-bottom: 8px; }
+.talk .listeners li, .talk .listeners li b { font-size: 14px; }
+.listeners p { font-size: 15px; line-height: 1.2; text-align: center; color: var(--ink-soft); }
+
+/* on steps a root would hang across those who stand higher, and a lamp over a head across their names: the lamp alone, beside the head */
+.talk.many .hears { height: 0; left: calc(50% + var(--seat) * 0.46); bottom: calc(100% + var(--seat) * 0.86); }
+
+/* only the faces, in one row */
+.faces { display: flex; justify-content: center; gap: 4px; padding: 3px 0; }
+.faces li { flex: 0 1 36px; min-width: 0; aspect-ratio: 1; overflow: hidden; border-radius: 50%; background: var(--field); border: 2px solid var(--ink); }
+.faces .person { width: 136%; margin: 1px 0 0 -18%; }
+.faces .speaks { border-color: var(--open); box-shadow: 0 0 0 2px var(--ink); }
+.in-front .faces { margin-top: 8px; }
+
+/* ---- one sentence above the presses ---- */
 .hears-whom { margin-top: 10px; }
 .hears-whom .svaram { width: 34px; height: 35px; }
-.talk .mute .lit { margin-left: 0; }
-.talk .many { --seat: calc(76px + (100dvh - 664px) * 0.16); --lift: 0px; }
-.talk .many .bench { margin: 0 -4px; }
-.talk .wall.many .bench { margin: -8px -14px 0; }
-.talk .listeners { --seat: calc(58px + (100dvh - 664px) * 0.1); padding-bottom: 8px; }
-.talk .listeners li { font-size: 14px; }
-.talk .listeners li b { font-size: 14px; }
-.listeners p { font-size: 15px; line-height: 1.2; text-align: center; color: var(--ink-soft); }
-.talk .many .bench b { height: 26px; }
+
+/* ---- a narrow phone: the name matters more than the sign of a closed microphone, which is read out all the same ---- */
+@media (max-width: 374px) {
+  .talk .bench li:not(:first-child) .off { display: none; }
+}
