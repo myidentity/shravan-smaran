@@ -18,11 +18,11 @@ from server.club_page import ClubPage
 from server.discussion_live import Talks
 from server.evenings import Evenings
 from server.her_call import HerCalls
-from server.messages import CARD_MOVES, DISCUSSION_MOVES, DOOR_MOVES, MOVES, MOVES_ALONE, WITHOUT_ANSWER, is_word, understood
+from server.messages import CARD_MOVES, DISCUSSION_MOVES, DOOR_MOVES, MOVES, MOVES_ALONE, WITHOUT_ANSWER, understood
 from server.minutes import Minutes
 from server.moves import READING_PLACES, Full, Refused
 from server.open_evening import OpenEvening
-from server.pages import CLUB, EVENING, OWN, Page, make_theirs
+from server.pages import CLUB, EVENING, OWN, Page
 from server.readers import Readers
 from server.rest import Rest
 from server.rooms import Rooms
@@ -31,6 +31,8 @@ from server.smaran import telling
 from server.smaran.cards import NONE
 from server.starting import Starting
 from server.state import state_for, without_time
+from server.watching import Watching
+from server.whose_page import WhosePage
 from worker.spending import of_a_talk
 
 log = logging.getLogger("server")  # numbers of clubs and people, never a name, a link, a secret or a token
@@ -60,7 +62,7 @@ class Times:
     evening_last_words: float = 10.0  # its rupees are used up: so long what Svaram has begun to say is still heard
 
 
-class Live:
+class Live(WhosePage, Watching):
     def __init__(self, store, moves, cards, calls, clock, times, limits, written):
         self.store, self.moves, self.cards, self.calls, self.clock, self.times = store, moves, cards, calls, clock, times
         self.languages = {"ready": moves.ready, "not_yet": moves.not_yet}
@@ -199,95 +201,6 @@ class Live:
         if n is not None and t not in WITHOUT_ANSWER:
             page.tell(answer, n=n, **why)
 
-    # Whose page it is
-
-    def _hello(self, page, message):
-        link, word, fresh = message.get("link"), message.get("page"), message.get("fresh") is True
-        if not is_word(link) or not is_word(word):
-            raise Refused("a hello without a link or a page")
-        self.let_go(page)
-        club = self.store.club_of(link)
-        if club is None:
-            page.tell("no_club")
-            raise Refused("no such club")
-        person, new_browser = self._who(club, message)
-        if person is None:
-            page.club, page.word = club.id, word
-            return self.tell_club(club.id, page)
-        if not fresh and person.page not in (None, word):
-            page.tell("replaced")
-            raise Refused("a newer page is theirs")
-        self.comes_by(CLUB, person.id)
-        secret = self.moves.arrive(person.id, word, fresh, new_browser)
-        self.cards.look(person.id)
-        self.cards.ask_again(person.id, lambda: self._cards_came(person.id))
-        if fresh:
-            self._stirred(self.store.person(person.id))
-        self.make_theirs(page, club.id, person.id, word, secret)
-
-    def _who(self, club, message):
-        """The person whose secret this is, and whether their browser still needs a secret of its own."""
-        secret, key = message.get("secret"), message.get("inviter")
-        known = self.store.person_of(club.id, secret) if is_word(secret) else None
-        inviter = self.store.inviter_of(club.id, key) if is_word(key) else None
-        if inviter is None:
-            return known, False
-        return inviter, known is None or known.id != inviter.id
-
-    def comes_by(self, road, person):
-        """They have opened a page by this road. They are one person with one page: one of the other road is theirs no more. Its call ends, and who comes
-        from the club to their own book is gone from there."""
-        before = self.store.person(person)
-        older = (self.page_of if road == OWN else self.alone.page_of).pop(person, None)
-        if older is not None:
-            older.tell("replaced")
-            older.free()
-        if road == CLUB:
-            return self.her_calls.close(person)
-        self._end_absence(person)
-        if self.store.club(before.club).alone or before.own_road:
-            return
-        self._later(0.0, self.gone_home, (person, before.club, before.place))
-
-    def is_nobodys(self, before):
-        """No browser has this name any more. `before`: the row as it was. Whatever page was theirs, on either road, is nobody's, and no call of theirs is open."""
-        for page_of in (self.page_of, self.alone.page_of):
-            older = page_of.pop(before.id, None)
-            if older is not None:
-                older.tell("replaced")
-                older.free()
-        self._end_absence(before.id)
-        self.her_calls.close(before.id)
-        self._later(0.0, self.gone_home, (before.id, before.club, before.place))
-
-    def gone_home(self, who):
-        """After the change that took them there: the others are told, and no call of the club's is open for them."""
-        person, club, place = who
-        if place == "room":
-            self._ask_livekit(self.calls.put_out, club, person)
-        if place in READING_PLACES:
-            self._ask_livekit(self.calls.close_own_room, club, person)
-        self.moves.has_gone_home(club)
-        self.tell_club(club)
-
-    def make_theirs(self, page, club, person, word, secret):
-        make_theirs(self.page_of, page, person, word)
-        page.club = club
-        self._end_absence(person)
-        if secret is not None:
-            page.tell("who", secret=secret)
-        self.tell_club(club, page)
-        if self.store.person(person).place == "room":
-            self.talks.call_svaram(club)
-
-    def let_go(self, page):
-        """The page is closed, or says hello anew: until it does, its person has no page."""
-        person = page.person
-        page.free()
-        if person is not None and self.page_of.get(person) is page:
-            del self.page_of[person]
-            self._watch_absence(person)
-
     # Moves
 
     def _move(self, page, t, what):
@@ -425,90 +338,11 @@ class Live:
         """Whether Svaram's rupees for the talks of this club, or of this evening, are used up."""
         return self.alone.written.over(of_a_talk(club_room(club.link), club.kind == "evening")) is not None
 
-    async def _watch_store(self):
-        """The worker does not call the server: it writes, and what it has written may show on a page."""
-        seen = self.store.written_by_others()
-        while True:
-            await asyncio.sleep(self.times.look_at_store)
-            try:
-                written = self.store.written_by_others()
-                if written != seen:
-                    seen = written
-                    self._tell_everybody()
-            except sqlite3.Error as problem:
-                log.error("the store could not be looked at: %s", type(problem).__name__)
-
-    def _calls_were_looked_at(self):
-        """About once a minute. A club that has had its most of the day has no call left in which a discussion could go on."""
-        for club in self.store.clubs():
-            if club.kind != "evening" and self.minutes.are_over(club.id):  # an evening is over as a whole: open_evening.py
-                self.moves.end_discussion(club.id, "too_long")
-        self.moves.see(self.page_of)
-        for person in self.page_of:  # a day may have turned
-            self.cards.look(person)
-        self._tell_everybody()
-        self.alone.looked_at()
-        self.open_evening.looked_at({page.club for page in self.pages})
-
     def _tell_everybody(self):
         for page in self.pages:
             telling.tell(self.cards, page)
         for club in {page.club for page in self.pages if page.club is not None}:
             self.tell_club(club)
-
-    # The count
-
-    def _keep_time(self, club):
-        timer = self.counts.pop(club.id, None)
-        if timer is not None:
-            timer.cancel()
-        if club.count_ends is not None and not self.stopped:
-            self.counts[club.id] = self._later(club.count_ends - self.clock(), self._count_over, club.id)
-
-    def _count_over(self, club):
-        taken = self.moves.end_count(club)
-        for person in taken:
-            self.rest.stirred(self.store.person(person))
-            self._ask_livekit(self.calls.put_out, club, person)
-            self._ask_livekit(self.calls.send_worker, club, person)
-        if taken:
-            log.info("club %s: the count has ended with %s people", club, len(taken))
-        self.tell_club(club)
-
-    # People without a page
-
-    def have_a_page(self):
-        """Also whoever has lost their line only for a moment."""
-        return {*self.page_of, *(self.absent.keys() - self.gone)}
-
-    def _watch_absence(self, person):
-        if not self.stopped:
-            self.absent[person] = [
-                self._later(self.times.leaves_room, self._go_away, person),
-                self._later(self.times.left_out, self._leave_out, person),
-            ]
-
-    def _end_absence(self, person):
-        self.left_out.discard(person)
-        self.gone.discard(person)
-        for timer in self.absent.pop(person, []):
-            timer.cancel()
-
-    def _go_away(self, person):
-        before = self.store.person(person)
-        if before is None:
-            return  # an evening of an earlier day, which is deleted
-        self.open_evening.gone(before)
-        self.moves.go_away(person)
-        self.gone.add(person)
-        if before.place == "room":
-            self._ask_livekit(self.calls.put_out, before.club, person)
-        self.tell_club(before.club)
-
-    def _leave_out(self, person):
-        self.left_out.add(person)
-        if left := self.store.person(person):
-            self.tell_club(left.club)
 
     # What takes its time
 
