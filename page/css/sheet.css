@@ -73,10 +73,7 @@
 @keyframes goes { to { opacity: 0; } }
 .moment:has(.pic)::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; aspect-ratio: 780 / 960; background: linear-gradient(var(--picture-night) 12%, var(--picture-tint) 66%); mix-blend-mode: multiply; }
 @container (min-aspect-ratio: 224 / 100) { .moment .pic, .moment::after { display: none; } } /* less than 150 px to be seen of 390, less than 119 of 320: no picture */
-@media (prefers-reduced-motion: reduce) {
-  .moment .pic { animation: none; }
-  .moment .pic.out { display: none; }
-}
+@media (prefers-reduced-motion: reduce) { .moment .pic.out { display: none; } } /* a cut: nothing moves then anyway (bench.css) */
 
 /* ---- the panel: one row of presses wherever they have room ---- */
 .sheet .wall { z-index: 2; padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); background: var(--panel); border-radius: 26px 26px 0 0; box-shadow: 0 -1px 0 var(--panel-edge); }

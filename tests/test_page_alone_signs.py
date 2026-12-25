@@ -93,3 +93,20 @@ def test_an_answer_that_is_too_long_fades_at_its_foot_and_can_be_read_to_its_end
     alone.tell_state()
     heard.wait_for_timeout(200)
     assert heard.locator(".told.runs-on").count() == 1 and heard.evaluate("document.querySelector('.told').scrollTop") > 0
+
+
+@pytest.mark.parametrize(("locale", "word"), [("en-IN", "Stopped."), ("kn-IN", None)])
+def test_a_book_that_stands_still_says_so_in_words_over_the_sentence_and_keeps_the_sentence_as_large(alone, opens, locale, word):
+    alone.read(a_night(lines=60, seconds_a_line=4.0))
+    alone.be(line=FIRST + 3)
+    page = opens(locale=locale)
+    tap(page, "go_on")
+    until(page, "!book().paused")
+    size = page.evaluate("getComputedStyle(document.querySelector('.sheet p.now')).fontSize")
+    tap(page, "pause")
+    page.wait_for_selector(".sheet .place-kept")
+    said = page.locator(".place-kept").inner_text().split()
+    assert len(said) >= 2 and (word is None or said[0] == word), "that it stands, and that her place is kept"
+    box = page.evaluate("() => ({ kept: document.querySelector('.place-kept').getBoundingClientRect().bottom, now: document.querySelector('.sheet p.now').getBoundingClientRect().top })")
+    assert box["kept"] <= box["now"] + 1, "where the sentence before it stood"
+    assert page.evaluate("getComputedStyle(document.querySelector('.sheet p.now')).fontSize") == size
