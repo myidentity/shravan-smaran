@@ -3,7 +3,8 @@ minutes are gone nobody can talk any more. So the server looks about once a minu
 clock and whatever a page says, and writes the minutes down. When a club, or all of them together, have had their most of the
 day, their rooms are closed and no pass is given until the next one.
 
-It also closes every room in which somebody is although nobody may be: a pass from before is good for two minutes more.
+It also closes every room in which somebody is although nobody may be, and takes everybody out of a club's call who is not in
+its room any more: a pass from before is good for two minutes, and LiveKit may have been silent when they left.
 """
 
 import asyncio
@@ -13,7 +14,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from server.hour import INDIA
-from server.settings import club_room, own_room
+from server.settings import club_room, identity, own_room
 
 log = logging.getLogger("server")
 
@@ -81,15 +82,30 @@ class Minutes:
             log.warning("LiveKit does not say who is in the calls: %s", type(problem).__name__)
         for room, people in self._crowd.items():
             if room in rooms:
-                self._store.add_minutes(day_of(self._clock()), rooms[room][0].id, people * seconds / 60)
-        for room in [room for room in self._crowd if room in rooms]:
-            await self._close_unless_open(*rooms[room])
+                self._store.add_minutes(day_of(self._clock()), rooms[room][0].id, len(people) * seconds / 60)
+        for room, people in self._crowd.items():
+            if room in rooms:
+                await self._put_right(*rooms[room], people)
+
+    async def _put_right(self, club, person, people):
+        if await self._close_unless_open(club, person) or person is not None:
+            return
+        for one in [one.id for one in self._store.people(club.id) if identity(one.id) in people]:
+            if self._store.person(one).place != "room":  # as it is now: they may have come back while another was put out
+                await self._ask(f"club {club.id}: person {one} is put out of its call again", self._calls.put_out, club.link, one)
 
     async def _close_unless_open(self, club, person):
+        """Says whether it was closed."""
         if self._may_be_open(club.id, person) and not self.are_over(club.id):
-            return
-        if person is None:
-            await self._calls.close_club_room(club.link)
-        else:
-            await self._calls.close_own_room(club.link, person)
-        log.info("club %s: the call of %s was closed again", club.id, person or "the room")
+            return False
+        close, whose = (self._calls.close_club_room, ()) if person is None else (self._calls.close_own_room, (person,))
+        await self._ask(f"club {club.id}: the call of {person or 'the room'} is closed again", close, club.link, *whose)
+        return True
+
+    async def _ask(self, what, livekit, *about):
+        """Where LiveKit does not answer, it is asked again at the next look, and the others need not wait for that."""
+        log.info(what)
+        try:
+            await livekit(*about)
+        except Exception as problem:  # only its kind may stand in a log
+            log.warning("LiveKit did not do it: %s", type(problem).__name__)

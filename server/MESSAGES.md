@@ -130,7 +130,8 @@ its pings after 15 seconds at most, and leaves the person in the room for anothe
 - A pass is made for the person who asks, for the one room of their place, good for two minutes to come in with. It gives the right
   to hear and to publish a microphone, and nothing else in the club's room; in the own room also data messages.
 - **The club's room:** who has a microphone open and who is speaking is read from the call itself. Whoever leaves the room, in whatever way,
-  is taken out of its call by the server too, and the passes they had for it end; it does not rely on their page. A page shows everybody who is in
+  is taken out of its call by the server too, and the passes they had for it end; it does not rely on their page. Whoever is in that call later without being in the
+  room (LiveKit was silent then, or a pass had not been used yet) is taken out when the server looks again, about once a minute. A page shows everybody who is in
   the call, also somebody whom `people` does not name there: under the name it has seen before, else as "Guest".
 - **The own room:** the server sends the worker there by its name when the reading starts, with the metadata `{"person": 2}`,
   and closes the room when she leaves the reading.

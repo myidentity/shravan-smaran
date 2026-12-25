@@ -98,10 +98,10 @@ class Calls:
         return sent is not None and time.monotonic() - sent < self._on_its_way
 
     async def crowd(self, rooms):
-        """How many are in each of these rooms, Svaram too, for LiveKit counts its minutes as well. Empty ones are left out, and
-        nobody looks into a room of another app."""
-        people = {name: len(await self._people_in(name)) for name in await open_among(self._api().room, rooms)}
-        return {name: count for name, count in people.items() if count}
+        """Who is in each of these rooms, by their identities, Svaram too, for LiveKit counts its minutes as well. Empty ones are
+        left out, and nobody looks into a room of another app."""
+        people = {name: [one.identity for one in await self._people_in(name)] for name in await open_among(self._api().room, rooms)}
+        return {name: there for name, there in people.items() if there}
 
     async def _has_worker(self, room):
         return any(there.kind == AGENT for there in await self._people_in(room))

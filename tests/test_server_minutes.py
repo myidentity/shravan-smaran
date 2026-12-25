@@ -2,6 +2,7 @@
 a most of them a day."""
 
 import asyncio
+from dataclasses import replace
 from datetime import datetime
 
 import pytest
@@ -9,7 +10,7 @@ import pytest
 from server.hour import INDIA
 from server.live import Times
 from server.minutes import Most, day_of
-from server.settings import club_room, own_room
+from server.settings import club_room, identity, own_room
 from server.store import Store
 from tests.server_web import StandInCalls, running
 
@@ -23,16 +24,24 @@ class Rooms(StandInCalls):
     def __init__(self):
         super().__init__()
         self.there = {}
+        self.silent = 0  # so many times more LiveKit does not answer when somebody is to be put out
 
     def enter(self, room, *people):
         self.there.setdefault(room, set()).update(people)
 
     async def crowd(self, rooms):
-        return {room: len(people) for room, people in self.there.items() if people and room in rooms}
+        return {room: sorted(people) for room, people in self.there.items() if people and room in rooms}
 
     async def close_club_room(self, link):
         await super().close_club_room(link)
         self.there.pop(club_room(link), None)
+
+    async def put_out(self, link, person):
+        await super().put_out(link, person)
+        if self.silent:
+            self.silent -= 1
+            raise TimeoutError
+        self.there.get(club_room(link), set()).discard(identity(person))
 
     async def close_own_room(self, link, person):
         await super().close_own_room(link, person)
@@ -163,3 +172,44 @@ def test_the_minutes_of_a_day_are_added_up_for_a_club_and_for_all(tmp_path, made
     store.add_minutes("2026-12-26", one, 9.0)
     assert store.minutes("2026-12-25", one) == 3.5 and store.minutes("2026-12-25") == 7.5
     assert store.minutes("2026-12-27", one) == store.minutes("2026-12-27") == 0
+
+
+AWAKE = replace(SOON, rest=60)  # nobody has been quiet for long
+
+
+@pytest.mark.parametrize("silent", [0, 2])
+async def test_who_has_left_is_put_out_of_the_call_however_often_it_takes(tmp_path, made_night, silent):
+    """LiveKit may be silent just then, and whoever had a pass but had not come in yet can still use it from the door."""
+    calls = Rooms()
+    async with running(tmp_path, made_night, times=AWAKE, calls=calls, most=PLENTY) as server:
+        stays, goes = await server.guest(), await server.guest()
+        room = club_room(server.link)
+        calls.enter(room, identity(stays.id), "agent-1")
+        if silent:
+            calls.enter(room, identity(goes.id))
+            calls.silent = silent
+        await goes.press("leave")
+        if not silent:
+            await server.called("put out", goes.id)
+            calls.enter(room, identity(goes.id))  # with the pass from before
+        await until(lambda: calls.there[room] == {identity(stays.id), "agent-1"})
+        await asyncio.sleep(0.3)
+        assert ("put out", stays.id) not in calls.done and ("close club",) not in calls.done
+
+
+async def test_one_whom_livekit_does_not_put_out_keeps_nobody_else_in(tmp_path, made_night):
+    class Stubborn(Rooms):
+        async def put_out(self, link, person):
+            if person == first.id:
+                raise TimeoutError
+            await super().put_out(link, person)
+
+    calls = Stubborn()
+    async with running(tmp_path, made_night, times=AWAKE, calls=calls, most=PLENTY) as server:
+        stays, first, second = [await server.guest() for _ in range(3)]
+        for page in (first, second):
+            await page.press("leave")
+        await server.called("put out", second.id)
+        room = club_room(server.link)
+        calls.enter(room, *(identity(page.id) for page in (stays, first, second)))
+        await until(lambda: calls.there[room] == {identity(stays.id), identity(first.id)})
