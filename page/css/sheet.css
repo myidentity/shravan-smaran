@@ -41,12 +41,15 @@
 
 /* ---- the picture of the moment: as wide as the sheet, its foot behind the panel, its sky thinning into the paper. The words never
    lie on it: it has the room that they leave ---- */
-.moment { position: relative; flex: 1 1 0; min-height: 0; margin-bottom: -24px; container-type: size; pointer-events: none; mask-image: linear-gradient(transparent, black 72px); }
+.moment { position: relative; flex: 1 1 0; min-height: 0; overflow: clip; margin-bottom: -24px; container-type: size; pointer-events: none; mask-image: linear-gradient(transparent, black 72px); }
 .pic { position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 780 / 960; isolation: isolate; background: var(--dusk); animation: comes 0.9s ease both; }
 .pic.out { animation-name: goes; }
 .pic img { display: block; width: 100%; height: 100%; mix-blend-mode: multiply; }
 @keyframes comes { from { opacity: 0; } }
 @keyframes goes { to { opacity: 0; } }
+/* by eye: a plate in the text, after the line that tells it. Its room is there before its image */
+.plate { position: relative; height: var(--plate-high, 276px); margin: -14px 0 -8px; overflow: clip; pointer-events: none; mask-image: linear-gradient(transparent, black 60px, black calc(100% - 26px), transparent); }
+.plate .pic { animation: none; }
 /* under this height the picture goes: less of it than this says nothing */
 @container (max-height: 139px) { .pic { display: none; } }
 @media (prefers-reduced-motion: reduce) {
