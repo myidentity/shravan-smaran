@@ -2,6 +2,7 @@
 
 import base64
 import json
+import time
 from pathlib import Path
 
 SCRIPT = Path(__file__).with_name("phone.js")
@@ -23,13 +24,22 @@ class Phone:
             viewport={"width": width, "height": height}, color_scheme=look, locale=locale, has_touch=True, device_scale_factor=scale
         )
         self.context.add_init_script(path=str(SCRIPT))
-        self.page = self.context.new_page()
         self.voices = {name: base64.b64encode(Path(path).read_bytes()).decode() for name, path in (voices or {}).items()}
         self.told, self.sent, self.errors = [], [], []  # what the server told this page, what the page sent, what went wrong
+        self.calls = []  # [when it began, when it ended or None] of each call it was in, by this computer's clock in seconds
+        self.new_page()
+
+    def new_page(self):
+        """Also after the first one was closed: it is the same browser, and knows what it kept."""
+        self.page = self.context.new_page()
         self.page.on("websocket", self._listen)
         self.page.on("pageerror", lambda error: self.errors.append(str(error)))
 
     def _listen(self, socket):
+        if "/rtc" in socket.url:
+            call = [time.time(), None]
+            self.calls.append(call)
+            socket.on("close", lambda _: call.__setitem__(1, time.time()))
         if socket.url.endswith("/ws"):
             socket.on("framereceived", lambda text: self.told.append(text))
             socket.on("framesent", lambda text: self.sent.append(text))

@@ -3,7 +3,7 @@
 (() => {
   const now = () => performance.timeOrigin + performance.now();
   const phone = {
-    asked: [], tracks: [], refuse: false, held: false, release: null, said: [], silenced: [], taps: [], loud: {}, voices: {}, elements: [],
+    asked: [], tracks: [], refuse: false, held: false, release: null, said: [], silenced: [], began: [], taps: [], loud: {}, voices: {}, elements: [],
   };
   window.__phone = phone;
   let context = null;
@@ -44,6 +44,7 @@
   HTMLMediaElement.prototype.play = function (...rest) {
     if (!phone.elements.includes(this)) {
       phone.elements.push(this);
+      this.addEventListener("playing", () => phone.began.push({ at: now(), src: this.srcObject ? null : new URL(this.currentSrc).pathname }));
       this.addEventListener("pause", () => phone.silenced.push({ at: now(), book: Boolean(this.currentSrc && !this.srcObject) }));
     }
     return play.apply(this, rest);

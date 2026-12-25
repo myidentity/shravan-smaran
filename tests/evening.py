@@ -8,28 +8,19 @@ room-en, room-kn, banyan-en, better-en, bayo-kn (.wav).
 """
 
 import argparse
-import asyncio
-import json
-import os
 import re
 import sqlite3
 import subprocess
 import sys
-import time
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-import run
-from book.ledger import DATA, LEDGER
 from book.reading import Night
-from book.sarvam import Plain, run_plainly, tell
-from server.close import close_calls
-from server.limits import Limits, as_options
-from server.settings import livekit
+from book.sarvam import run_plainly, tell
 from tests.phone import Phone
+from tests.rig import HOME, Noted, the_app
 
-HOME = DATA / "rig"
 PORT = 8811
 BANYAN = 258  # "one must make 108 rounds of the banyan tree"
 VOICES = {"en": ("room-en", "banyan-en", "better-en"), "kn": ("room-kn", "bayo-kn")}
@@ -44,11 +35,6 @@ def club(db, hour=None):
     return next(a for a in addresses if "#" not in a), next(a for a in addresses if "#" in a)
 
 
-def ledger_since(mark):
-    rows = [json.loads(row) for row in LEDGER.read_text(encoding="utf-8").splitlines()[mark:]]
-    return list({row["request"]: row for row in rows}.values())  # a settled row replaces its first
-
-
 def moments(db):
     """When the newest question was complete and when its answer was decided, in milliseconds since 1970."""
     with sqlite3.connect(db) as store:
@@ -57,13 +43,9 @@ def moments(db):
 
 class Evening:
     def __init__(self, browser, voices, night, db):
-        self.night, self.db, self.found = night, db, {}
+        self.night, self.db, self.found = night, db, Noted()
         self.raj = Phone(browser, "en", voices={name: voices / f"{name}.wav" for name in VOICES["en"]})
         self.amma = Phone(browser, "kn", voices={name: voices / f"{name}.wav" for name in VOICES["kn"]})
-
-    def note(self, what, value):
-        self.found[what] = value
-        tell(f"  {what}: {value}")
 
     def go(self, link, own):
         for step in (lambda: self.come_in(link, own), self.talk, self.start, self.pause, self.two_questions, self.her_question, self.leave):
@@ -93,7 +75,7 @@ class Evening:
             other.wait_until(lambda: other.page.get_by_label(shown).count(), 5, shown)
             other.wait_until(lambda: other.ask_js("since => window.__phone.heard(since).length", said["from"]) > 10, 5, f"{name} is heard")
             first = other.ask_js("since => window.__phone.heard(since)[0]", said["from"])
-            self.note(f"{name} speaks, the other hears it after (ms)", round(first - said["from"]))
+            self.found.note(f"{name} speaks, the other hears it after (ms)", round(first - said["from"]))
         assert self.amma.open_microphones() == 1, "her microphone is still open when the story starts"
 
     def start(self):
@@ -126,7 +108,7 @@ class Evening:
         amma = self.amma
         amma.tap("pause")
         amma.wait_until(lambda: amma.place() == "paused", why="she is paused")
-        self.note("a tap on Pause to silence (ms)", self.tap_to_silence(amma))
+        self.found.note("a tap on Pause to silence (ms)", self.tap_to_silence(amma))
         at = amma.book()["at"]
         amma.tap("and_then")
         amma.wait_until(lambda: amma.place() == "reading" and amma.book()["playing"], why="the book goes on")
@@ -140,9 +122,9 @@ class Evening:
     def ask(self, phone):
         phone.tap("ask")
         phone.page.get_by_label(phone.words["label"]["svaram_hears"]).first.wait_for(timeout=5000)
-        self.note(f"{phone.language}: a tap on Ask to silence (ms)", self.tap_to_silence(phone))
+        self.found.note(f"{phone.language}: a tap on Ask to silence (ms)", self.tap_to_silence(phone))
         opened = phone.ask_js("() => window.__phone.asked.at(-1).at - window.__phone.taps.at(-1).at")
-        self.note(f"{phone.language}: a tap to asking for the microphone (ms)", round(opened, 1))
+        self.found.note(f"{phone.language}: a tap to asking for the microphone (ms)", round(opened, 1))
 
     def answered(self, phone, voice, done):
         """Say it, wait for Svaram's first word; the words on the screen."""
@@ -152,12 +134,12 @@ class Evening:
             phone.button("done").click()
         phone.wait_until(lambda: phone.ask_js("since => window.__phone.heard(since).length", end) > 5, 15, f"Svaram answers {voice}")
         first = phone.ask_js("since => window.__phone.heard(since)[0]", end)
-        self.note(f"{voice}: end of the question to Svaram's first word (ms, {'Done' if done else 'by itself'})", round(first - end))
+        self.found.note(f"{voice}: end of the question to Svaram's first word (ms, {'Done' if done else 'by itself'})", round(first - end))
         complete, decided = moments(self.db)
-        self.note(f"{voice}: until the question was complete, decided, heard (ms)", [round(complete - end), round(decided - complete), round(first - decided)])
+        self.found.note(f"{voice}: until the question was complete, decided, heard (ms)", [round(complete - end), round(decided - complete), round(first - decided)])
         phone.page.get_by_label(phone.words["label"]["only_you"]).first.wait_for(timeout=3000)
         words = phone.page.locator("[aria-live=polite]").last.inner_text().strip()
-        self.note(f"{voice}: the answer", words)
+        self.found.note(f"{voice}: the answer", words)
         self.until_quiet(phone)
         return words
 
@@ -216,43 +198,19 @@ def main(argv=None):
 
 
 def _evening(args):
-    HOME.mkdir(parents=True, exist_ok=True)
-    db = HOME / f"evening-{int(time.time())}.db"
-    here = [sys.executable, "-m"]
-    today = as_options(Limits(rupees_a_day=args.limit))  # the ledger holds what was spent today already
-    both = ["--db", str(db), "--limit", str(args.limit), *today]
-    programs = {
-        "server": [*here, "server", "--port", str(PORT), *both],
-        "worker": [*here, "worker", *both],
-    }
-    mark = len(LEDGER.read_text(encoding="utf-8").splitlines()) if LEDGER.exists() else 0
-    run.start(programs, HOME)
-    began = time.monotonic()
-    evening = None
-    try:
-        with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(args=["--autoplay-policy=document-user-activation-required"])
-            evening = Evening(browser, args.voices, Night(), db)
-            try:
-                evening.go(*club(db))
-            except Exception:
-                for phone in (evening.raj, evening.amma):
-                    phone.page.screenshot(path=HOME / f"stopped-{phone.language}.png")
-                    tell(f"{phone.language}: place {phone.place()}, errors {phone.errors}")
-                raise
-            finally:
-                browser.close()
-    finally:
-        run.stop(HOME)
-        asyncio.run(close_calls(livekit(os.environ), db))
-        rows = ledger_since(mark)
-        tell(f"  seconds: {time.monotonic() - began:.0f}; rupees: {sum(row['rupees'] for row in rows):.2f}")
-        for product in sorted({row["product"] for row in rows}):
-            mine = [row for row in rows if row["product"] == product]
-            tell(f"  {product}: {len(mine)} requests, Rs {sum(row['rupees'] for row in mine):.3f}")
-    if not evening:
-        raise Plain("The browser did not start.")
-    (HOME / "evening.json").write_text(json.dumps(evening.found, ensure_ascii=False, indent=1), encoding="utf-8")
+    with the_app("evening", PORT, args.limit) as db, sync_playwright() as playwright:
+        browser = playwright.chromium.launch(args=["--autoplay-policy=document-user-activation-required"])
+        evening = Evening(browser, args.voices, Night(), db)
+        try:
+            evening.go(*club(db))
+        except Exception:
+            for phone in (evening.raj, evening.amma):
+                phone.page.screenshot(path=HOME / f"stopped-{phone.language}.png")
+                tell(f"{phone.language}: place {phone.place()}, errors {phone.errors}")
+            raise
+        finally:
+            browser.close()
+    evening.found.keep("evening")
     tell("The whole evening went through.")
 
 
