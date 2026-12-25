@@ -82,6 +82,7 @@ def test_ask_svaram_silences_the_turn_in_the_tap_and_it_is_said_anew_when_the_wo
     tap(page, "ask_svaram")
     assert page.locator(".says-it").count() == 0 and page.evaluate("sounds.every((sound) => sound.paused)")
     page.wait_for_selector("[data-press=svaram_done]")
+    until(page, "call.told.some(({ t }) => t === 'ask')")  # the worker is told a moment after the press stands there
     assert told(page) == [["turn_began", 1], ["ask", None]], "it was not over"
     says(page, "says", q=3, kind="answer", text="Yes.", sentences=["Yes."])
     says(page, "asked", person=1)
