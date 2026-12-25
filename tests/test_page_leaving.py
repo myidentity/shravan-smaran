@@ -115,6 +115,7 @@ def test_the_door_says_this_is_me_and_the_nights_name_and_how_long_it_is(club, p
     club.read(a_night(seconds=350))
     SCREENS["door_of_a_club_that_writes"](club, "en")
     page = phone()
+    page.wait_for_selector(".meta >> text=minutes")  # the night has come
     assert page.locator(".meta").inner_text() == "Night One, read to you in 6 minutes."
     assert page.locator('button[data-press="be"]').inner_text() == "This is me" and "Come in" not in words(page)
     live(page)
@@ -126,7 +127,9 @@ def test_the_door_says_this_is_me_and_the_nights_name_and_how_long_it_is(club, p
 def test_a_club_that_meets_says_its_day_beside_it(club, phone):
     club.read(a_night(seconds=350))
     SCREENS["door_with_an_hour"](club, "en")
-    assert phone().locator(".meta").inner_text().split("\n") == ["Night One, read to you in 6 minutes.", "Sunday at 8 pm"]
+    page = phone()
+    page.wait_for_selector(".meta >> text=minutes")
+    assert page.locator(".meta").inner_text().split("\n") == ["Night One, read to you in 6 minutes.", "Sunday at 8 pm"]
 
 
 @CODES
