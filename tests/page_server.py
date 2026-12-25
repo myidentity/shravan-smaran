@@ -15,6 +15,7 @@ from pathlib import Path
 from aiohttp import web
 
 from tests.page_call import STAND_IN
+from tests.page_cards_server import HasCards
 
 PAGE = Path(__file__).parent.parent / "page"
 LINK = "k7Qm2x"
@@ -57,8 +58,10 @@ def somebody(id, name, colour, place="room", line=FIRST, inviter=False, language
     return {"id": id, "name": name, "language": language, "colour": colour, "inviter": inviter, "place": place, "line": line}
 
 
-class StandInServer:
+class StandInServer(HasCards):
     def __init__(self, folder, night=None):
+        self._begin_cards()
+        self.card_sound_bytes = a_sound(0.4)
         self.sound = folder / "sound.wav"
         self.read(night or a_night())
         self.inviter = {"id": 1, "name": "Rajesh", "colour": 0}
@@ -74,7 +77,6 @@ class StandInServer:
         self.deaf = False  # the line looks open, and nothing passes
         self.stirred = None  # the word of the last press in the room
         self.discussion, self.may_discuss, self.over = None, False, None
-        self.cards = {"has": False, "today": False}
         self.enough = False  # the calls have had their most of the day
         self.all_here, self.speaks_up = False, True
         self.silent, self.refused = set(), set()
@@ -100,7 +102,7 @@ class StandInServer:
         """Changes something and says so to the page."""
         for name, value in changes.items():
             setattr(self, name, value)
-        self._do(self._push())
+        self._do(self._push_all())
 
     def move(self, place, **more):
         begun = place in IN_THE_BOOK or (place == "room" and self.you["in_book"])
@@ -145,6 +147,7 @@ class StandInServer:
     async def _start(self):
         app = web.Application()
         self._more_addresses(app)
+        self._card_addresses(app)
         app.router.add_get("/ws", self._socket)
         app.router.add_get("/c/{link}", self._page)
         app.router.add_get("/night/{language}.json", self._night)
@@ -224,7 +227,7 @@ class StandInServer:
             "discussion": self.discussion if place in MAY_TALK else None,
             "may_discuss": self.may_discuss and place in MAY_TALK,
             "over": self.over if place == "room" else None,
-            "cards": self.cards,
+            "cards": self.summary(),
             "enough": self.enough,
             "all_here": self.all_here and place == "room",
             "speaks_up": self.speaks_up,
@@ -247,7 +250,7 @@ class StandInServer:
             return
         works = kind not in self.refused and getattr(self, f"_on_{kind}")(message)
         if works is not False and kind != "pass":
-            await self._push()
+            await self._push_all()
         if kind == "pass" and works is not False:
             await self._send({"t": "pass", "n": n, "room": message["room"], "name": message["room"], "url": "ws://x", "token": "t"})
         elif n is not None:
@@ -264,6 +267,7 @@ class StandInServer:
             self.you["line"] = line
 
     def _on_hello(self, message):
+        self.tells = False
         if self.you and message["fresh"] and self.you["place"] in ("reading", "asking"):
             self.you = {**self.you, "place": "paused", "ask": None}
 
@@ -310,10 +314,12 @@ class StandInServer:
     def _on_ended(self, _):
         if self.you["line"] != self.night["en"]["last"]:
             return False
-        return self._change({}, ["reading"], place="ended", in_book=False)
+        if self._change({}, ["reading"], place="ended", in_book=False) is False:
+            return False
+        self._finish()
 
     def _on_leave(self, _):
-        self.over = None
+        self.over, self.tells = None, False
         return self._change({}, ["room", "ended", *IN_THE_BOOK], place="door")
 
     def _on_discuss(self, message):

@@ -1,5 +1,4 @@
-// The line to the server, for whoever reads alone: the same one as a club's, with `reader` in the place of `state`, and with
-// the reason of a refusal.
+// The line to the server with the reason of a refusal, for both pages. Whoever reads alone is told `reader` in the place of a club's `state`.
 
 import { Connection } from "../socket.js";
 

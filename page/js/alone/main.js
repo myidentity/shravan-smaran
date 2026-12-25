@@ -41,6 +41,7 @@ function draw() {
   if (!hasWords(code)) return void loadWords(code).then(draw, () => setTimeout(draw, 1100));
   const words = speaker(code);
   const say = (key, values) => words(`alone.${key}`, values);
+  say.cards = (key, values) => words(`cards.${key}`, values);
   document.documentElement.lang = code;
   document.title = words("app");
   const focused = document.activeElement;
@@ -49,7 +50,7 @@ function draw() {
   const spoken = app.querySelector(".follows");
   if (spoken) spoken.scrollTop = spoken.scrollHeight; // her last words are the ones to see
   if (app.querySelector("button")) first = false;
-  if (focused?.matches?.("button") && !focused.isConnected) app.querySelector("button.main")?.focus({ preventScroll: true });
+  if (focused?.matches?.("button") && !focused.isConnected) (app.querySelector("button.main") ?? app.querySelector("[data-head]"))?.focus({ preventScroll: true });
   openText();
   fillField();
   controls.show(reader.place, say);
@@ -85,6 +86,7 @@ function grow(area) {
 
 function run(button) {
   const { press, value } = button.dataset;
+  if (reader.cards.isTooLate() && press !== "leave") return void draw();
   pressed(button);
   reader.sees(eyes.seen()); // at a press what stands on the screen counts at once
   if (reader.place !== "door") reader.server.tell("stir");

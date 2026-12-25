@@ -1,9 +1,12 @@
 // What each button does for whoever reads alone. What must happen in the tap itself (the sound, the microphone) stands before
 // any await. `value` is what the button carries.
 
+import { PRESSES as OF_THE_CARDS } from "../cards/presses.js";
 import { done, field, no, onceMore } from "./question.js";
 
 export const PRESSES = {
+  ...OF_THE_CARDS,
+
   // The first screen
   language(reader, code) {
     reader.change({ language: code });
@@ -25,7 +28,7 @@ export const PRESSES = {
     close(reader);
     reader.line = reader.night.first;
     into(reader, reader.way);
-    if (reader.way === "eye") Object.assign(reader, { opening: reader.line, listened: null });
+    if (reader.way === "eye") Object.assign(reader, { opening: reader.line, last: null, listened: null });
     reader.tell("restart", { way: reader.way });
   },
 
@@ -131,7 +134,7 @@ function into(reader, way) {
   }
   reader.book.stop();
   if (before === "ear") reader.listened = reader.line;
-  if (before !== "eye" || from === "door") reader.opening = reader.line; // else it opens where it stood
+  if (before !== "eye" || from === "door") Object.assign(reader, { opening: reader.line, last: null }); // else it opens where it stood
 }
 
 /** "And then?", and changing over. */

@@ -1,0 +1,156 @@
+/* The cards, on both pages: a card in the tree, its two sides, what hangs there when none has come, and the two places at the foot.
+   Loaded last. No colour of its own: every one is a name of bench.css. */
+
+/* ---- the foot: a root lets a lamp down onto the place she is in ---- */
+:root { --tabs-high: 74px; }
+.tabs { position: relative; z-index: 2; flex: none; display: flex; gap: 8px; padding: 0 var(--side) env(safe-area-inset-bottom); background: var(--paper-low); color: var(--ink); }
+.phone:has(.tabs) .wall { padding-bottom: 14px; }
+.tabs button { position: relative; flex: 1 1 0; min-width: 0; height: var(--tabs-high); flex-direction: column; justify-content: flex-end; gap: 3px; padding: 0 0 8px; font-size: 15px; font-weight: 500; line-height: 20px; color: var(--ink-soft); border-radius: 18px; }
+.tabs .bulb { position: relative; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; }
+.tabs [aria-current] { color: var(--ink); font-weight: 700; cursor: default; }
+.tabs [aria-current] .bulb { background: var(--open); color: var(--on-open); box-shadow: inset 0 0 0 2px var(--on-open); }
+.tabs [aria-current]::before { content: ""; position: absolute; left: 50%; top: 0; width: 5px; height: 12px; margin-left: -2.5px; background: var(--root); }
+.tabs button:focus-visible { outline-offset: -3px; }
+:root[lang="kn"] .tabs .word-on { top: 1px; }
+/* some have come: a lamp, never a number */
+.tabs .due::after { content: ""; position: absolute; right: -8px; top: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--lamp); border: 2px solid var(--lamp-ring); }
+
+/* ---- a card hangs in the banyan on two threads, the others behind it; its picture has a light that is on when it is turned ---- */
+.cards .field { display: flex; padding: 62px var(--side) 34px; }
+.keep { position: relative; flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--paper); color: var(--ink); border-radius: var(--round-card); }
+.keep::before { content: ""; position: absolute; left: 46px; right: 46px; bottom: 100%; height: 80px; border: solid var(--cord); border-width: 0 4px; }
+.behind-1 { box-shadow: 0 18px 0 -8px var(--under); }
+.behind-2 { box-shadow: 0 18px 0 -8px var(--under), 0 35px 0 -16px var(--under-2); }
+.scene { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; background: var(--sky-rose); border-radius: var(--round-card) var(--round-card) 0 0; }
+.of-bird, .of-path { background: var(--sky-lagoon); }
+.of-rain, .of-home { background: var(--sky-dusk); }
+.sunny .scene { --sun: var(--sun-drawn); } /* the yellow field makes the sun pale; inside a picture it stays the sun */
+.drawing { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.glow { fill: var(--glow); }
+.keep .text { padding: 20px 22px 22px; }
+.keep h1 { font-size: min(var(--head-size), 30px); }
+.keep :is(h1, p, li) { overflow-wrap: anywhere; }
+.keep [data-head]:focus { outline: none; } /* she is brought there; it is no press */
+.turned { animation: turn 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+@keyframes turn { from { transform: perspective(900px) rotateY(-80deg); } to { transform: none; } }
+.yours { font-size: 17px; color: var(--ink-soft); margin-bottom: 4px; }
+.three { margin: 8px 0 14px; display: grid; gap: 7px; }
+.three li { position: relative; padding-left: 20px; font-size: 18px; line-height: 1.28; text-wrap: pretty; }
+.three li::before { content: ""; position: absolute; left: 2px; top: 0.42em; width: 9px; height: 9px; border-radius: 50%; background: var(--fig); }
+:root[lang="kn"] .three li { font-size: 17px; line-height: 1.45; }
+
+/* the two halves of one main press */
+.even { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.even button { min-height: 66px; flex-direction: column; gap: 1px; border-radius: 33px; background: var(--press); color: var(--on-press); font-size: 15px; font-weight: 500; }
+.even b { font-size: 20px; font-weight: 650; }
+
+/* ---- read aloud: the roots come down while it is, and the press is lit ---- */
+.cards { --drawn: 34px; }
+.cards .voice { transition: translate 0.4s ease-out; }
+.cards:not(.saying) .voice { translate: 0 -90px; visibility: hidden; }
+.plain.say[aria-pressed="true"] .sign { color: var(--on-open); background: var(--open); border-radius: 50%; box-shadow: 0 0 0 6px var(--open); margin-right: 5px; }
+.cards .wall > .foot:first-child { margin-top: 0; }
+/* the quiet seconds: a light breathes behind the picture. It does not fill and does not run out: nothing says how long */
+.quiet-now .scene::before { content: ""; position: absolute; left: 50%; bottom: 13.3%; height: 80%; aspect-ratio: 1; translate: -50% 0; border-radius: 50%; background: var(--glow); opacity: 0.5; animation: breathes 2.6s ease-in-out infinite alternate; }
+@keyframes breathes { from { opacity: 0.22; transform: scale(0.94); } to { opacity: 0.62; transform: scale(1); } }
+.cards .voice.still { --drawn: 4px; }
+
+/* ---- a card of what she asked: its words may be of any length. They scroll; the card and the presses stand ---- */
+.runs { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: inherit; mask-image: linear-gradient(black calc(100% - 24px), transparent); }
+.runs .scene { flex: 1 0 96px; }
+.runs .text { flex: none; padding-bottom: 26px; }
+.asked-this { font-size: 17px; line-height: 1.3; color: var(--ink-soft); text-wrap: pretty; }
+.asked-this + .answer { margin-top: 6px; }
+.asked-this + .book { margin-top: 12px; }
+:root[lang="kn"] .asked-this { line-height: 1.48; }
+/* the book's sentence alone is the answer, so it is as large as one */
+.book.alone .cover { width: 66px; }
+.book.alone .leaf { padding: 18px 16px 20px 20px; }
+.book.alone .leaf p { font-size: 24px; }
+:root[lang="kn"] .book.alone .leaf p { font-size: 21px; }
+/* many words: smaller letters, then the picture in the corner, then smaller still */
+.long h1 { font-size: 24px; line-height: 1.22; text-wrap: pretty; }
+.long .answer { font-size: 20px; }
+.long .rests .leaf p { font-size: 19px; }
+.longest h1 { font-size: 20px; line-height: 1.28; text-wrap: pretty; }
+.longest .asked-this { font-size: 16px; }
+.longest .answer { font-size: 18px; line-height: 1.34; }
+.longest .rests .leaf p { font-size: 18px; }
+:root[lang="kn"] .long h1 { font-size: 21px; line-height: 1.46; }
+:root[lang="kn"] .long .answer { font-size: 18px; }
+:root[lang="kn"] .longest h1 { font-size: 18px; line-height: 1.46; }
+:root[lang="kn"] .longest .answer { font-size: 17px; line-height: 1.48; }
+.corner .runs { display: block; }
+.corner .runs .scene { float: right; width: 112px; height: 88px; margin: 0 0 6px 12px; border-radius: 0 var(--round-card) 0 var(--round-card); }
+
+/* ---- small cards in the tree: all done (their lights on), not today (asleep), the places kept for those to come ---- */
+.in-tree li { position: absolute; left: var(--at); top: calc(var(--low) + (100dvh - 664px) * var(--drop, 0.3)); width: 104px; height: 116px; margin-left: -52px; background: var(--paper); border-radius: 16px; transform-origin: 50% -260px; animation: swings var(--slow, 3.4s) ease-in-out infinite alternate; }
+.in-tree li::before { content: ""; position: absolute; left: 20px; right: 20px; bottom: 100%; height: 420px; border: solid var(--cord); border-width: 0 3px; }
+.in-tree .scene { height: 90px; border-radius: 16px 16px 0 0; }
+.in-tree .to-come { background: color-mix(in srgb, var(--paper) 66%, transparent); border: 3px dotted var(--cord); }
+.in-tree .to-come::before { left: 17px; right: 17px; bottom: calc(100% + 3px); }
+@keyframes swings { from { rotate: -1.4deg; } to { rotate: 1.4deg; } }
+
+/* ---- one sentence over the presses, when something is not to be had ---- */
+.cards .note { margin-top: 0; font-size: 17px; line-height: 1.32; text-wrap: balance; }
+:root[lang="kn"] .cards .note { line-height: 1.46; }
+.cards .wall > :is(.note, .seeking) + .even { margin-top: 12px; }
+
+@media (max-width: 374px) {
+  .cards .choice { gap: 8px; }
+  .cards .choice button { padding: 0 11px; gap: 6px; font-size: 16px; }
+}
+
+/* ---- on every phone that is not tall the picture of the other side would nearly go: it goes into the corner ---- */
+@media (max-height: 800px) {
+  .turned .scene { position: absolute; right: 0; top: 0; width: 112px; height: 88px; border-radius: 0 var(--round-card) 0 var(--round-card); }
+  .turned .text { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto; scrollbar-width: none; }
+  .turned .text > * { flex: none; } /* on a phone lower or narrower than that the words scroll */
+  .turned h1 { min-height: 80px; padding-right: 104px; }
+  .turned .three { margin: 4px 0 10px; gap: 5px; }
+  .turned .cover { display: none; }
+  :root[lang="kn"] .turned h1 { min-height: 74px; }
+  :root[lang="kn"] .turned .three li { line-height: 1.4; }
+  :root[lang="kn"] .turned .leaf p { line-height: 1.42; }
+  .turned .leaf { border-radius: 8px 14px 14px 8px; padding: 9px 14px 11px 16px; }
+
+  /* a card of the night at its longest */
+  .tight h1 { font-size: 24px; }
+  .tight .three li { font-size: 17px; line-height: 1.25; }
+  .tight .rests .leaf p { font-size: 19px; line-height: 1.26; }
+  :root[lang="kn"] .tight h1 { font-size: 21px; }
+  :root[lang="kn"] .tight .three li { font-size: 16px; line-height: 1.36; }
+  :root[lang="kn"] .tight .rests .leaf p { font-size: 18px; line-height: 1.38; }
+
+  /* the back of what she asked keeps its picture on top as long as its words are short */
+  .runs .scene, .turned .runs .scene { flex-basis: 84px; }
+  .turned .runs .scene { position: relative; width: auto; height: auto; border-radius: var(--round-card) var(--round-card) 0 0; }
+  .corner .runs .scene { width: 112px; height: 88px; border-radius: 0 var(--round-card) 0 var(--round-card); }
+  .turned .runs .text { display: block; flex: none; }
+  .runs .text { padding-bottom: 20px; }
+  .book.alone .cover { display: block; }
+  .book.alone .leaf { border-radius: 0 14px 14px 0; padding: 12px 14px 14px 18px; }
+  .book.alone .leaf p { font-size: 22px; }
+}
+
+/* ---- a small phone ---- */
+@media (max-height: 740px) {
+  :root { --tabs-high: 64px; }
+  .tabs button { padding-bottom: 5px; gap: 1px; }
+  .tabs .bulb { width: 32px; height: 32px; }
+  .tabs [aria-current]::before { height: 9px; }
+  .phone:has(.tabs) .wall { padding-bottom: 12px; }
+  /* with the foot below there is no room for the lamps over the friends' heads */
+  .door:has(.tabs) .voice { display: none; }
+
+  .cards { --drawn: 44px; }
+  .cards .voice.still { --drawn: 18px; }
+  .cards .field { padding: 46px var(--side) 30px; }
+  .keep .text { padding: 14px 18px 16px; }
+  .in-tree li { top: calc(var(--low) * 0.7); width: 90px; height: 100px; margin-left: -45px; }
+  .in-tree .scene { height: 78px; }
+}
+@media (max-height: 655px) {
+  .turned .three li, :root[lang="kn"] .turned .three li { font-size: 16px; line-height: 1.36; }
+  :root[lang] .turned h1 { min-height: 70px; }
+}

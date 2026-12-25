@@ -68,7 +68,7 @@ class AloneServer(StandInServer):
     # Talking
 
     def state(self):
-        return {"t": "reader", "languages": ["en", "kn"], "you": self.you, "over": self.over}
+        return {"t": "reader", "languages": ["en", "kn"], "you": self.you, "over": self.over, "cards": self.summary()}
 
     async def _take(self, message):
         why = self.why.get(message["t"])
@@ -92,10 +92,17 @@ class AloneServer(StandInServer):
 
     def _along(self, line):
         if self._is_line(line) and line >= self.you["line"]:
-            self.you = {**self.you, "line": line, "furthest": max(line, self.you["furthest"])}
+            self._stand(line, line)
+
+    def _stand(self, line, furthest):
+        """Whoever has come to the last line has finished."""
+        self.you = {**self.you, "line": line, "furthest": max(furthest, self.you["furthest"])}
+        if self.you["furthest"] >= self.last:
+            self._finish()
 
     def _on_hello(self, message):
         assert message["alone"] is True and "link" not in message
+        self.tells = False
         if message.get("secret") != SECRET:
             self.you = None
         if self.you and message["fresh"]:
@@ -135,10 +142,12 @@ class AloneServer(StandInServer):
         if not self.you or self.you["place"] != "text" or not (self._is_line(first) and self._is_line(last)) or not 1 <= many <= MOST_AT_ONCE:
             return
         if first - self.you["furthest"] - 1 <= many:
-            self.you = {**self.you, "line": first, "furthest": max(last, self.you["furthest"])}
+            self._stand(first, last)
 
     def _on_read_far(self, message):
-        return self._be(("text",), line=message["first"], furthest=max(message["last"], self.you["furthest"]))
+        if self._be(("text",)) is False:
+            return False
+        self._stand(message["first"], message["last"])
 
     def _on_pause(self, message):
         if not self.you or self.you["place"] not in ("reading", "asking"):
@@ -163,6 +172,7 @@ class AloneServer(StandInServer):
         return bool(self.you) and self.you["place"] == "asking"
 
     def _on_leave(self, _):
+        self.tells = False
         return self._be(ANYWHERE, place="door")
 
     def _on_typed(self, message):

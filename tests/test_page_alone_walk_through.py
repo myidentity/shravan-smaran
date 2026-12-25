@@ -28,9 +28,10 @@ FITS = """() => {
   }
   const wall = document.querySelector(".wall").getBoundingClientRect();
   if (wall.bottom > high + 1) faults.push("the wall hangs out");
-  const main = [...document.querySelectorAll(".main, .at-main")], stands = high - main.at(-1)?.getBoundingClientRect().bottom;
+  const main = [...document.querySelectorAll(".main, .at-main")], tabs = document.querySelector(".tabs");
+  const stands = (tabs?.getBoundingClientRect().top ?? high) - main.at(-1)?.getBoundingClientRect().bottom, room = tabs ? (high > 740 ? 14 : 12) : high > 740 ? 20 : 16;
   const typed = document.querySelector(".typed"), awaited = document.querySelector(".awaited");
-  if (!typed && !awaited && (main.length !== 1 || Math.abs(stands - (high > 740 ? 20 : 16)) > 1)) faults.push(`${main.length} main presses, ${stands}`);
+  if (!typed && !awaited && (main.length !== 1 || Math.abs(stands - room) > 1)) faults.push(`${main.length} main presses, ${stands}`);
   const edge = document.querySelector(".crown .edge").getBoundingClientRect().bottom;
   const box = (node) => node.getBoundingClientRect(), shows = (node) => node && box(node).height > 0;
   const lamps = [...document.querySelectorAll(".crown .voice .lamp")].map((lamp) => box(lamp).bottom), roots = Math.max(edge - 8, ...lamps);

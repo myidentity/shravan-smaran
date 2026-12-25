@@ -337,10 +337,10 @@ SCREENS = {
 }
 
 
-def bring(name, server, code, opens, **phone):
+def bring(name, server, code, opens, screens=SCREENS, **phone):
     """The page of a phone that shows this screen."""
     server.read(a_book())
-    then = SCREENS[name](server, code)
+    then = screens[name](server, code)
     page = opens(locale=f"{code}-IN", **phone)
     settle(page)
     if then:
@@ -349,7 +349,7 @@ def bring(name, server, code, opens, **phone):
     return page
 
 
-def pictures(folder, wanted):
+def pictures(folder, wanted, screens=SCREENS):
     from playwright.sync_api import sync_playwright
 
     from tests import page_alone_browser as kit
@@ -357,19 +357,19 @@ def pictures(folder, wanted):
     folder.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as play:
         browser = play.chromium.launch(args=["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"])
-        for name in [name for name in SCREENS if not wanted or any(part == f"={name}" or part in name for part in wanted)]:
+        for name in [name for name in screens if not wanted or any(part == f"={name}" or part in name for part in wanted)]:
             for code in ("en", "kn"):
                 for look, high in (("light", 844), ("dark", 844), ("light", 664), ("dark", 664)):
-                    _picture(kit, browser, folder, name, code, look, high)
+                    _picture(kit, browser, folder, name, code, look, high, screens)
         browser.close()
 
 
-def _picture(kit, browser, folder, name, code, look, high):
+def _picture(kit, browser, folder, name, code, look, high, screens):
     with tempfile.TemporaryDirectory() as made:
         server = AloneServer(Path(made))
         phones = kit.Phones(browser, server)
         try:
-            page = bring(name, server, code, phones.open, size=(390, high), look=look)
+            page = bring(name, server, code, phones.open, screens, size=(390, high), look=look)
             page.screenshot(path=folder / f"{name}--{code}--{look}--{high}.png")
             print(name, code, look, high, *phones.problems())
         except Exception as problem:

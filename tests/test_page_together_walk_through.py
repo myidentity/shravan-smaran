@@ -63,6 +63,7 @@ GROUPS = {
     "a_question": ("asking", "asking_not_heard", "asking_does_not_work", "asking_phone_asks", "asking_no_microphone"),
     "an_answer": ("thinking", "answered", "not_yet"),
     "the_nights_end": ("the_end_alone", "the_end_with_one", "the_end_with_friends", "the_end_talked_enough"),
+    "the_nights_end_and_cards": ("the_end_alone_and_cards", "the_end_with_friends_and_cards", "the_end_talked_enough_and_cards", "door_and_cards"),
 }
 
 
@@ -145,4 +146,10 @@ def test_an_answer(name, code, club, phone):
 @CODES
 @group(*GROUPS["the_nights_end"])
 def test_the_nights_end(name, code, club, phone):
+    look(name, code, club, phone)
+
+
+@CODES
+@group(*GROUPS["the_nights_end_and_cards"])
+def test_the_nights_end_and_cards(name, code, club, phone):
     look(name, code, club, phone)

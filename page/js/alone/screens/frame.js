@@ -3,9 +3,9 @@
 import { html } from "../../html.js";
 import { draw } from "../parts.js";
 
-/** `field` is what stands between the tree and the wall; `kind` its colour. */
-export const frame = ({ kind = "", crown, field, wall }) =>
-  html`<main class="phone ${kind}">${crown}${field}<section class="wall" data-key="wall">${wall}</section></main>`;
+/** `field` is what stands between the tree and the wall; `kind` its colour; `tabs` the two places under the wall (`../../cards/foot.js`). */
+export const frame = ({ kind = "", crown, field, wall, tabs = null }) =>
+  html`<main class="phone ${kind}">${crown}${field}<section class="wall" data-key="wall">${wall}</section>${tabs}</main>`;
 
 /** `voice`: how the roots hang ("wide", "side", "open", "thinking", or null), `still`: nobody speaks. */
 export const crown = ({ voice = null, still = false, row, more = null }) =>

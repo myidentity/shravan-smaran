@@ -19,6 +19,13 @@
     --on-field-soft: #4d2c58;
     --sun: #ffc94d;
     --halo: #fff8ec;
+    --sky-rose: #f9a8b8;
+    --sky-lagoon: #8fd6d0;
+    --sky-dusk: #cdb9f0;
+    --glow: #fff8ec;
+    --sun-drawn: #ffc94d;
+    --under: #e39a1d;
+    --under-2: #c47c0c;
     --paper: #fff8ec;
     --paper-low: #f4e6cb;
     --ink: #2b1033;
@@ -70,6 +77,13 @@
       --on-field-soft: #a9ccca;
       --sun: #f0bd4c;
       --halo: #17646a;
+      --sky-rose: #8c2f52;
+      --sky-lagoon: #1c6f74;
+      --sky-dusk: #54439a;
+      --glow: #f6e1b8;
+      --sun-drawn: #f0bd4c;
+      --under: #1d1a52;
+      --under-2: #141340;
       --paper: #2f1b39;
       --paper-low: #41294d;
       --ink: #fff1dc;

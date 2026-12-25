@@ -1,9 +1,17 @@
 // What the buttons of the evening do, beside those of `../presses.js`. What must happen in the tap itself (the microphone, the first sound) stands before any await.
 
+import { PRESSES as OF_THE_CARDS } from "../cards/presses.js";
 import { goOn, PRESSES as OF_A_CLUB } from "../presses.js";
 import { PRESSES as OF_THE_TALK } from "./talk/presses.js";
 
 const OF_THE_EVENING = {
+  /** In the language she reads in: one that she has only pressed for at the door is told first. */
+  async cards(club) {
+    const code = club.language;
+    if (club.you.language !== code && !(await club.send("language", { code }))) return;
+    OF_THE_CARDS.cards(club);
+  },
+
   // The way in
   /** Only on this page: the server hears of it with "Come in". */
   language: (club, code) => club.change({ chosen: code, trouble: false }),
@@ -44,4 +52,4 @@ const OF_THE_EVENING = {
   },
 };
 
-export const PRESSES = { ...OF_A_CLUB, ...OF_THE_EVENING, ...OF_THE_TALK };
+export const PRESSES = { ...OF_A_CLUB, ...OF_THE_CARDS, ...OF_THE_EVENING, ...OF_THE_TALK };

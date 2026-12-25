@@ -20,8 +20,9 @@ FITS = """(free) => {
   }
   const wall = box(document.querySelector(".wall")), edge = box(document.querySelector(".crown .edge")).bottom;
   if (wall.bottom > high + 1) faults.push("the wall hangs out");
-  const main = all(".main, .at-main"), stands = high - main.at(-1)?.getBoundingClientRect().bottom;
-  if (!free && (main.length !== 1 || Math.abs(stands - (high > 740 ? 20 : 16)) > 1)) faults.push(`${main.length} main presses, ${stands}`);
+  const main = all(".main, .at-main"), tabs = document.querySelector(".tabs");
+  const stands = (tabs ? box(tabs).top : high) - main.at(-1)?.getBoundingClientRect().bottom, room = tabs ? (high > 740 ? 14 : 12) : high > 740 ? 20 : 16;
+  if (!free && (main.length !== 1 || Math.abs(stands - room) > 1)) faults.push(`${main.length} main presses, ${stands}`);
   const roots = Math.max(edge - 8, ...all(".crown .voice .lamp").map((lamp) => box(lamp).bottom));
   if (roots > wall.top + 1) faults.push("the roots hang over the wall");
   const heads = all(".wall .person, .riser .person, .second-row .person").map((one) => box(one).top);
@@ -73,9 +74,9 @@ def _leaves(value):
 
 
 def sentences(code):
-    """A pattern for each sentence of the two blocks of words which these screens may use."""
+    """A pattern for each sentence of the blocks of words which these screens may use."""
     words = json.loads((PAGE / "words" / f"{code}.json").read_text(encoding="utf-8"))
-    parts = [part for leaf in _leaves([words["together"], words["alone"]]) for part in {leaf, *leaf.split(" ")[:2]} if part == leaf or leaf == words["alone"]["book"]]
+    parts = [part for leaf in _leaves([words["together"], words["alone"], words["cards"]]) for part in {leaf, *leaf.split(" ")[:2]} if part == leaf or leaf == words["alone"]["book"]]
     parts += words["app"].split()
     parts += [part.strip(" ,.:;") for part in parts]
     return {re.compile(re.sub(r"\\\{\w+\\\}", ".+", re.escape(part.replace("\u00a0", " ")))) for part in parts}
