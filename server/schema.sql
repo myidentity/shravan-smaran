@@ -91,7 +91,7 @@ CREATE TABLE IF NOT EXISTS questions (
   person      INTEGER NOT NULL REFERENCES people (id),
   heard       TEXT NOT NULL,
   heard_at    REAL NOT NULL,
-  kind        TEXT,                           -- answer, not_told, not_heard, held, no_check; null while thinking
+  kind        TEXT,                           -- answer, line, not_told, not_heard, held, no_check; null while thinking
   answer      TEXT,
   answered_at REAL,
   rests_on    INTEGER,                        -- the book's line that stands under an answer in writing, or null
