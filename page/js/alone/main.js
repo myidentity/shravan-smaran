@@ -2,10 +2,12 @@
 
 import { stillNoAnswer } from "../asking.js";
 import { appeared, pressed, tooEarly } from "../guard.js";
+import { colourBar } from "../bar.js";
 import { put } from "../html.js";
 import { keepFor } from "../keep.js";
 import { room } from "../keyboard.js";
 import { phoneLanguage } from "../languages.js";
+import { pictures } from "../pictures.js";
 import { hasWords, loadWords, speaker } from "../words.js";
 import { Controls } from "./controls.js";
 import { Eyes } from "./eyes.js";
@@ -27,6 +29,7 @@ const reader = new Reader({
   language: phoneLanguage(["en", "kn"]),
   draw: () => draw(),
 });
+pictures.changed = () => draw();
 const eyes = new Eyes(() => reader.sees(eyes.seen()));
 const controls = new Controls((names) => {
   const button = names.map((name) => app.querySelector(`button[data-press="${name}"]:not([data-value])`)).find(Boolean);
@@ -47,6 +50,8 @@ function draw() {
   const focused = document.activeElement;
   fit(() => put(app, screen(reader, say, words("app")), (button) => appeared(button, running || first)));
   clear(app);
+  colourBar(app);
+  pictures.ready(reader.night, reader.line);
   const spoken = app.querySelector(".follows");
   if (spoken) spoken.scrollTop = spoken.scrollHeight; // her last words are the ones to see
   if (app.querySelector("button")) first = false;

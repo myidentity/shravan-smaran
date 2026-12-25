@@ -42,6 +42,12 @@
   --ink: light-dark(#2b1033, #fff1dc);
   --ink-soft: light-dark(#644c6c, #d6c2da);
 
+  /* the book's own sheet: its paper and what lies under the paper's grain, the panel at its foot, and the dusk that the night lays on a picture */
+  --sheet: light-dark(#fcf7ec, #2a1833);
+  --sheet-under: light-dark(#ffffff, #2f1c39);
+  --panel: light-dark(#fff8ec, #1e1026);
+  --dusk: light-dark(#ffffff, #b49cb4);
+
   /* the book */
   --cover: #cc2b56;
   --on-cover: #fff8ec;
@@ -79,6 +85,7 @@
   --promise-size: 41px;
   --head-size: 31px;
   --now-size: 34px;
+  --sheet-now: 35px;
   --now-line: 1.28;
   --answer-size: 24px;
   --answer-line: 1.36;
@@ -127,6 +134,8 @@ body { font: 400 17px/1.35 var(--text); color: var(--ink); background: var(--pap
 /* ---- the phone: the tree, a field, the wall. Only the book's page scrolls ---- */
 .phone {
   --field: var(--lagoon);
+  --bar: var(--tree);
+  outline: 0 solid var(--bar); /* what the browser's own bar is given (js/bar.js) */
   position: relative;
   width: 100%;
   max-width: 430px;

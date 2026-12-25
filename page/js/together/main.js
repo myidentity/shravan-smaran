@@ -4,6 +4,7 @@ import { clear, fit, forget } from "../alone/fits.js";
 import { stillNoAnswer } from "../asking.js";
 import { Club } from "../club.js";
 import { appeared, pressed, tooEarly } from "../guard.js";
+import { colourBar } from "../bar.js";
 import { put } from "../html.js";
 import { keepFor } from "../keep.js";
 import { room } from "../keyboard.js";
@@ -51,6 +52,7 @@ function draw() {
   const focused = document.activeElement;
   fit(() => put(app, screen(club, say, words("app")), (button) => appeared(button, running || first || club.busy !== null)));
   clear(app);
+  colourBar(app);
   const waits = club.busy && [...app.querySelectorAll("button[data-press]")].find(({ dataset }) => club.pressedOn === `${dataset.press} ${dataset.value ?? null}`);
   if (waits) waits.setAttribute("aria-busy", "true");
   const spoken = app.querySelector(".follows");

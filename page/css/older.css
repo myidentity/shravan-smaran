@@ -26,6 +26,10 @@
     --sun-drawn: #ffc94d;
     --under: #e39a1d;
     --under-2: #c47c0c;
+    --sheet: #fcf7ec;
+    --sheet-under: #ffffff;
+    --panel: #fff8ec;
+    --dusk: #ffffff;
     --paper: #fff8ec;
     --paper-low: #f4e6cb;
     --ink: #2b1033;
@@ -84,6 +88,10 @@
       --sun-drawn: #f0bd4c;
       --under: #1d1a52;
       --under-2: #141340;
+      --sheet: #2a1833;
+      --sheet-under: #2f1c39;
+      --panel: #1e1026;
+      --dusk: #b49cb4;
       --paper: #2f1b39;
       --paper-low: #41294d;
       --ink: #fff1dc;

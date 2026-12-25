@@ -1,0 +1,77 @@
+/* The book's own sheet. Wherever the story is read there is one sheet of pale paper: the sentence that is being read is the largest
+   thing on it, under it stands the picture of its moment, and every press is low and quiet on the cream panel. The tree, its lamps
+   and the flat fields are not here. Loaded after bench.css and alone.css; no colour of its own: every one is a name of bench.css. */
+
+.paper { --bar: var(--sheet); background: var(--sheet-under) url(paper.webp) 0 0 / 260px 260px; background-blend-mode: multiply; color: var(--ink); }
+
+/* ---- the top: Back, and the two ways into the book; three small lights say what the tree's lamps said ---- */
+.paper .crown { display: flex; align-items: center; height: 60px; padding: 8px var(--side) 0 12px; color: var(--ink-soft); }
+.paper .crown::before { content: none; }
+.paper .crown > .row { flex: 1; min-width: 0; }
+.paper .crown button { min-height: 44px; min-width: 44px; }
+.paper .round { width: 44px; border: 0; }
+.paper .choice { gap: 2px; margin-right: -10px; }
+.paper .choice button { padding: 0 12px; border: 0; font-size: 16px; font-weight: 500; }
+.paper .choice [aria-pressed="true"] { background: none; color: var(--ink); font-weight: 650; box-shadow: inset 0 -8px 0 -5px var(--lamp); border-radius: 0; }
+.paper .choice [aria-pressed="true"]::after { content: none; }
+.tells { position: absolute; left: 62px; top: 0; display: flex; gap: 9px; pointer-events: none; }
+.tells i { width: 9px; height: 9px; margin-top: 15px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 0 1.5px var(--ink); transform-origin: 50% -15px; }
+.tells i::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 1.5px; height: 15px; margin-left: -0.75px; background: var(--ink-soft); }
+.tells i { position: relative; }
+.tells.heard i { animation: sways var(--sway) ease-in-out infinite alternate; }
+.tells.heard i:nth-child(2) { animation-delay: -0.5s; }
+.tells.heard i:nth-child(3) { animation-delay: -1s; }
+.tells.said i { animation: sways calc(var(--sway) * 0.7) ease-in-out infinite alternate; }
+.tells.thinks i { animation: glows 1.2s ease-in-out infinite; opacity: 0.35; }
+.tells.thinks i:nth-child(2) { animation-delay: 0.4s; }
+.tells.thinks i:nth-child(3) { animation-delay: 0.8s; }
+@keyframes sways { from { rotate: -16deg; } to { rotate: 16deg; } }
+@keyframes glows { 0%, 100% { opacity: 0.35; } 35% { opacity: 1; } }
+
+/* ---- the words: the sentence that is read, and its neighbours where there is room ---- */
+.paper .words, .paper .words:is(.fits-2, .fits-3, .fits-4) { flex: none; z-index: 1; display: grid; gap: 13px; padding: 14px var(--side) 0; color: var(--ink); }
+.paper .words p { font: 400 19px/1.34 var(--booktype); color: var(--ink-soft); text-wrap: pretty; }
+:root[lang="kn"] .paper .words p { font-size: 17px; line-height: 1.5; }
+:root[lang] .paper .words p.now { position: relative; font-size: var(--sheet-now); line-height: 1.23; color: var(--ink); text-wrap: wrap; }
+:root[lang="kn"] .paper .words p.now { line-height: 1.5; }
+:root[lang] .paper .words.fits-3 p.now { font-size: calc(var(--sheet-now) * 0.84); }
+:root[lang] .paper .words.fits-4 p.now { font-size: calc(var(--sheet-now) * 0.72); }
+/* its mark: one stroke of the brush beside it */
+.paper .words p.now::before { content: ""; position: absolute; left: -15px; top: 0.16em; bottom: 0.1em; width: 8px; background: var(--lamp); mask: url(stroke.svg) center / 100% 100% no-repeat; }
+
+/* ---- the picture of the moment: as wide as the sheet, its foot behind the panel, its sky thinning into the paper. The words never
+   lie on it: it has the room that they leave ---- */
+.moment { position: relative; flex: 1 1 0; min-height: 0; margin-bottom: -24px; container-type: size; pointer-events: none; mask-image: linear-gradient(transparent, black 72px); }
+.pic { position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 780 / 960; isolation: isolate; background: var(--dusk); animation: comes 0.9s ease both; }
+.pic.out { animation-name: goes; }
+.pic img { display: block; width: 100%; height: 100%; mix-blend-mode: multiply; }
+@keyframes comes { from { opacity: 0; } }
+@keyframes goes { to { opacity: 0; } }
+/* under this height the picture goes: less of it than this says nothing */
+@container (max-height: 139px) { .pic { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .pic { animation: none; }
+  .pic.out { display: none; }
+  .tells i { animation: none !important; }
+}
+
+/* ---- the panel: where she is, and the presses in one row ---- */
+.paper .wall { z-index: 2; padding: 13px var(--side) calc(22px + env(safe-area-inset-bottom)); background: var(--panel); border-radius: 26px 26px 0 0; }
+.paper .along { height: 5px; }
+.paper .meta { margin-top: 9px; font-size: 14.5px; line-height: 1.2; }
+.paper .notice { font-size: 15px; margin-top: 8px; }
+.paper .foot { display: flex; gap: 7px; margin-top: 11px; }
+.paper .foot .pair { display: contents; }
+.paper .foot button { flex: 1 1 auto; min-height: 50px; padding: 0 12px; font-size: 16px; gap: 7px; }
+.paper .foot .lit { width: 30px; height: 30px; margin-left: -5px; }
+.paper .foot .lit .sign { width: 19px; height: 19px; }
+
+@media (max-height: 720px) {
+  .paper .crown { height: 54px; padding-top: 4px; }
+  .paper .words, .paper .words:is(.fits-2, .fits-3, .fits-4) { gap: 9px; padding-top: 6px; }
+  .paper .words p { font-size: 17px; }
+  .moment { mask-image: linear-gradient(transparent, black 52px); }
+  .paper .wall { padding: 11px var(--side) calc(14px + env(safe-area-inset-bottom)); }
+  .paper .foot { margin-top: 9px; }
+  .paper .foot button { min-height: 48px; }
+}

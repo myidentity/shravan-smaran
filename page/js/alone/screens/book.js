@@ -4,6 +4,7 @@ import { html } from "../../html.js";
 import { levelOf } from "../fits.js";
 import { draw } from "../parts.js";
 import { andThen, back, button, crown, field, foot, frame, lean, notice, pair, place, share, ways } from "./frame.js";
+import { paper, told } from "./sheet.js";
 
 const row = (reader, say) => html`${back(say, "leave")}${ways(reader, say)}`;
 const leans = (reader, how, wide, kind = "") => lean(draw("reader", ...how), `--part:${share(reader)};--wide:${wide}px`, `at ${kind}`);
@@ -25,11 +26,12 @@ export function listening(reader, say) {
   const { held } = reader;
   const presses = held
     ? foot(button({ press: "listen", sign: "play", word: say("tap_to_listen"), kind: "main big" }))
-    : foot(pair(button({ press: "again", sign: "again", word: say("again") }), ask(say)), button({ press: "pause", sign: "stop", word: say("stop"), kind: "main" }));
-  return frame({
-    crown: crown({ voice: "wide", still: held, row: row(reader, say) }),
-    field: words(reader),
-    wall: html`${leans(reader, ["closed", "phones"], 104, "tall")}${place(reader, say)}${notice(reader, say, { dark: false })}${presses}`,
+    : foot(button({ press: "again", sign: "again", word: say("again") }), ask(say), button({ press: "pause", sign: "stop", word: say("stop"), kind: "main" }));
+  return paper({
+    row: row(reader, say),
+    tells: held ? "still" : "heard",
+    field: told(reader),
+    wall: html`${place(reader, say)}${notice(reader, say, { dark: false })}${presses}`,
   });
 }
 

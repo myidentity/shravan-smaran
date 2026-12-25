@@ -3,6 +3,8 @@
 
 const LEANS = ".wall :is(.lean, .person)"; // whoever leans on the wall, one or many
 const DRAWN = `${LEANS}, .wall :is(.stands, .heard)`; // and the book that stands there
+const MATTERS = 0.58; // of a picture's width: so high is the part at its foot in which everything stands that matters
+const BEHIND = 24; // pixels of the picture's room that lie behind the panel
 const LEVELS = 5; // 0: everything; 1: without the one after; 2: alone; 3 and 4: in smaller letters
 const known = new Map(); // what stands there: the level at which it fits
 let level = 0;
@@ -39,11 +41,21 @@ export function clear(app) {
 function overflows(field) {
   const card = field.querySelector(".runs, .turned .text");
   if (card) return card.scrollHeight > card.clientHeight + 1;
+  if (field.closest(".paper")) return crowdsThePicture(field);
   const boxes = [...field.children].map((each) => each.getBoundingClientRect());
   if (!boxes.length) return false;
   const heads = [...document.querySelectorAll(LEANS)].map((each) => each.getBoundingClientRect()).filter(({ height }) => height > 0);
   const low = heads.length ? Math.min(...heads.map(({ top }) => top)) : field.getBoundingClientRect().bottom;
   return boxes[0].top < rootsEnd() || boxes.at(-1).bottom > low;
+}
+
+/** On the book's sheet the words leave the picture its room: so much of its foot as holds what matters; and where no picture stands
+ * they only keep above the panel. */
+function crowdsThePicture(field) {
+  const scene = field.parentElement.querySelector(".moment");
+  if (!scene) return field.getBoundingClientRect().bottom > field.parentElement.querySelector(".wall").getBoundingClientRect().top;
+  const { width, height } = scene.getBoundingClientRect();
+  return height < (scene.querySelector(".pic") ? width * MATTERS : BEHIND);
 }
 
 /** Where the longest root ends when it hangs down: a lamp is drawn on a field of 390 by 100. */

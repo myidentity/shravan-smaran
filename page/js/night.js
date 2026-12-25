@@ -1,9 +1,21 @@
 // The part of the night that is read: its lines, and the moment at which each begins in the sound.
 
 export class Night {
-  constructor({ first, last, seconds, sound, lines, starts }) {
+  constructor({ first, last, seconds, sound, lines, starts, pictures }) {
     Object.assign(this, { first, last, seconds, sound, lines, starts });
+    this.plates = pictures?.plates ?? {}; // {line: address}: by eye each picture stands once, after this line
+    this.moments = Object.entries(pictures?.by_ear ?? {}).map(([line, address]) => [Number(line), address]).sort(([a], [b]) => a - b);
   }
+
+  /** The address of the picture of the moment that this line belongs to, or null: by ear a picture stands from its own line to the next one's. */
+  pictureAt(line) {
+    let found = null;
+    for (const [from, address] of this.moments) if (from <= line) found = address;
+    return found;
+  }
+
+  /** The address of the picture whose own line this is, or null. */
+  pictureFrom = (line) => this.moments.find(([from]) => from === line)?.[1] ?? null;
 
   has = (line) => line >= this.first && line <= this.last;
   text = (line) => this.lines[line] ?? "";

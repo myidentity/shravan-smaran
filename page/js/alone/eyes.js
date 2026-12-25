@@ -34,7 +34,7 @@ export class Eyes {
 
   /** The part of the page that can be read: below the tree's edge, above the place where the text fades. */
   get window() {
-    const edge = document.querySelector(".crown .edge").getBoundingClientRect().bottom;
+    const edge = (document.querySelector(".crown .edge") ?? document.querySelector(".crown")).getBoundingClientRect().bottom; // on the book's sheet there is no tree
     return { top: edge, bottom: this.article.getBoundingClientRect().bottom - FADES };
   }
 
