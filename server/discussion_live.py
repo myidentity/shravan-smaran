@@ -37,7 +37,7 @@ class Talks:
         found, known, now = self._discussions.open_of(club), self._open.get(club), self._clock()
         room = self._store.in_room(club)
         if known and not (found and found.id == known):
-            ended = self._discussions.last_of(club)
+            ended = self._discussions.one(known)
             log.info("club %s: discussion %s has ended: %s", club, ended.id, ended.why)
             self._over |= {person: (ended.why, ended.ended_at + self._times.says_why) for person in room}
             del self._open[club]

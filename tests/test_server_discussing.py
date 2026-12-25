@@ -5,6 +5,7 @@ import time
 
 import pytest
 
+from server.app import LIVE
 from server.live import Times
 from tests.made_night import FIRST
 from tests.server_web import running
@@ -280,3 +281,31 @@ async def test_two_minutes_are_counted_from_the_ask_also_after_a_new_start(tmp_p
         assert open_now(server) == []
         one = await back(server, pages[0])
         assert one.state["over"] == "nobody_came"
+
+
+async def test_an_end_that_nobody_was_told_of_yet_does_not_hide_behind_the_next_one(tmp_path, made_night):
+    """The store has moved on by two discussions since it was last looked at."""
+    async with running(tmp_path, made_night, times=CALM) as server:
+        one, two = await reader(server), await reader(server)
+        await ok(one, "discuss")
+        first = one.state["discussion"]["number"]
+        moves = server.app[LIVE].moves
+        moves.end_discussion(1, "quiet")
+        moves.discuss(one.id, None, {one.id, two.id})
+        state = await ok(one, "call_svaram")
+        assert state["discussion"]["number"] != first and state["over"] is None
+
+
+async def test_a_new_page_of_hers_finds_her_in_it_and_an_invitation_runs_on(tmp_path, made_night):
+    async with running(tmp_path, made_night, times=CALM) as server:
+        one, two, three = [await reader(server) for _ in range(3)]
+        await ok(one, "discuss")
+        await ok(two, "join")
+        newer = await server.browser(like=two)
+        await newer.hello()
+        assert newer.state["you"]["place"] == "room" and newer.state["discussion"]["number"]
+        assert server.stored("SELECT count(*) FROM attendances WHERE person = ?", two.id) == [(1,)]
+        await asyncio.sleep(0.05)
+        again = await server.browser(like=three, word=three.word)
+        await again.hello(fresh=False)
+        assert 0 < again.state["discussion"]["invited_ms"] <= 29950

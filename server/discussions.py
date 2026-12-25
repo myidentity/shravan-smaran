@@ -16,8 +16,8 @@ class Discussions:
     def open_of(self, club):
         return self.store.one("SELECT * FROM discussions WHERE club = ? AND ended_at IS NULL", club)
 
-    def last_of(self, club):
-        return self.store.one("SELECT * FROM discussions WHERE club = ? ORDER BY id DESC LIMIT 1", club)
+    def one(self, discussion):
+        return self.store.one("SELECT * FROM discussions WHERE id = ?", discussion)
 
     def invited_until(self, discussion, person):
         """Until when their invitation stands open; 0 if they have none."""
