@@ -8,9 +8,10 @@ from dataclasses import dataclass
 
 from worker.asking import OutOfMoney
 from worker.checks import check
+from worker.rests import RestsOn, rests_on
 from worker.told import sentences, told_to
 from worker.whose_mother import calls_her_ours
-from worker.writer import can_be_spoken, without_tail, write
+from worker.writer import can_be_spoken, first_sentence, without_sentence, write
 
 log = logging.getLogger(__name__)
 
@@ -18,6 +19,7 @@ CHECK_SILENT = 4.0  # seconds after which a check counts as failed
 WRITER_SILENT = 20.0
 
 ANSWER, NOT_TOLD, NOT_HEARD, HELD, NO_CHECK = "answer", "not_told", "not_heard", "held", "no_check"
+LINE = "line"  # in writing only: the book's own line is the whole answer
 TO_PROVE = "to prove"
 THE_WORLD = "the world"  # needs no line, unless the answer names somebody of the story
 
@@ -30,7 +32,8 @@ PROVED = 0.5
 @dataclass(frozen=True)
 class Answer:
     kind: str
-    text: str
+    text: str = ""
+    rests_on: RestsOn | None = None  # of a LINE
 
 
 def decide(later, told, about):
@@ -58,35 +61,53 @@ class Judge:
         told = told_to(ask, question, self._night, self._notebook)
         writing = self._begin_to_write(told.to_write)
         checking = self._begin(self._check(told.state, told.questions), CHECK_SILENT)
-        kind, text = await self._decided(told, ask.language, checking, writing, words)
-        return Answer(kind, text if kind == ANSWER else words[kind])
+        answer = await self._decided(told, ask, checking, writing, words)
+        return answer if answer.kind in (ANSWER, LINE) else Answer(answer.kind, words[answer.kind])
 
-    async def _decided(self, told, language, checking, writing, words):
+    async def line_under(self, ask, question, answer):
+        """The line of the book (a `worker.rests.RestsOn`) that stands under a real answer in writing, or None. Raises nothing."""
+        return await self._line(told_to(ask, question, self._night, self._notebook), ask, answer)
+
+    async def _line(self, told, ask, answer):
+        """Only one that the book has in her language: nobody is shown a line in another."""
+        found = await rests_on(told, answer, ask, lambda state, asked: self._begin(self._check(state, asked), CHECK_SILENT))
+        return found if found and found.line in self._night.lines(ask.language) else None
+
+    async def _decided(self, told, ask, checking, writing, words):
+        language = ask.language
         try:
             looks = await asyncio.shield(checking)
             kind = decide(looks["later"].noul, looks["told"].noul, looks["about"].probabilities)
             if kind not in (ANSWER, TO_PROVE, THE_WORLD):
-                return kind, None
+                return Answer(kind)
             text = await asyncio.shield(writing)
             if said := calls_her_ours(text, language):
                 text = await asyncio.shield(self._begin_to_write(told.once_more(text, said)))
                 if calls_her_ours(text, language):
-                    return NOT_TOLD, None
+                    return Answer(NOT_TOLD)
             for fixed in (NOT_TOLD, NOT_HEARD):
-                if text and not without_tail(text, words[fixed]):
-                    return fixed, None
-            text = without_tail(text, words[NOT_TOLD])
+                if text and not without_sentence(text, words[fixed]):
+                    return Answer(fixed)
+            text = without_sentence(text, words[NOT_TOLD])
             if not can_be_spoken(text, language):
-                return NO_CHECK, None
-            about_the_story = kind == TO_PROVE or (kind == THE_WORLD and self._night.names_somebody(text, language))
-            if about_the_story and not await self._proved(told, text):
-                return NOT_TOLD, None
-            return ANSWER, text
+                return Answer(NO_CHECK)
+            needs_none = not self._night.names_somebody(text, language) if kind == THE_WORLD else kind == ANSWER and not ask.in_writing
+            if needs_none or await self._proved(told, text):
+                return Answer(ANSWER, text)
+            return await self._less(told, ask, text) if ask.in_writing else Answer(NOT_TOLD)
         except OutOfMoney:
             raise
         except Exception as problem:  # whatever went wrong: an answer that was not checked is not said
             log.warning("no check or no answer: %s", type(problem).__name__)
-            return NO_CHECK, None
+            return Answer(NO_CHECK)
+
+    async def _less(self, told, ask, text):
+        """What may be said of an answer in writing that says more than the lines: its first sentence, or the line alone, or nothing."""
+        first = first_sentence(text)
+        if first != text and await self._proved(told, first):
+            return Answer(ANSWER, first)
+        line = await self._line(told, ask, first)
+        return Answer(LINE, rests_on=line) if line else Answer(NOT_TOLD)
 
     async def _proved(self, told, text):
         looks = await asyncio.shield(self._begin(self._check(told.state, told.proof_of(text)), CHECK_SILENT))
@@ -109,6 +130,10 @@ class Judge:
         self._under_way.discard(task)
         if not task.cancelled():
             task.exception()  # looked at here, so that asyncio does not write it into the log
+
+    async def at_rest(self):
+        """Wait for the end of what nobody waits for any more."""
+        await asyncio.gather(*self._under_way, return_exceptions=True)
 
     async def close(self):
         for task in list(self._under_way):

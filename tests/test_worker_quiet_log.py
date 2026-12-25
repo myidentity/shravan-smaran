@@ -43,6 +43,17 @@ def test_a_kits_words_are_not_written(lines, name):
     assert "test_worker_quiet_log" in written and "ConnectionError" in written
 
 
-def test_the_workers_own_lines_are_written_as_they_are(lines):
-    logging.getLogger("worker.talk").warning("question %s failed: %s", 7, "KeyError")
+@pytest.mark.parametrize("name", ["worker.talk", "server.live"])
+def test_our_own_lines_are_written_as_they_are(lines, name):
+    logging.getLogger(name).warning("question %s failed: %s", 7, "KeyError")
     assert "question 7 failed: KeyError" in lines.getvalue()
+
+
+def test_asked_twice_it_stands_there_once():
+    handler = logging.StreamHandler(io.StringIO())
+    levels = {name: logging.getLogger(name).level for name in KITS}
+    keep_words_out([handler])
+    keep_words_out([handler])
+    for name, before in levels.items():
+        logging.getLogger(name).setLevel(before)
+    assert len(handler.filters) == 1

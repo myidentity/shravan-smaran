@@ -8,6 +8,7 @@ import pytest
 from tests.worker_stand_ins import ANNA, Loudspeaker, Sarvam, Synthesis, club_in, notebook_of, now, play, press, purse_in
 from worker.judge import Judge
 from worker.talk import Talk
+from worker.talk_in_writing import TalkInWriting
 from worker.voice import Voice
 
 
@@ -27,19 +28,22 @@ class EarStandIn:
 class Scene:
     """One person with an open microphone. `her` and the page do things; `told` is all the page was told, with times."""
 
-    def __init__(self, folder, night, sarvam=None, person=ANNA, purse=None, synthesis=None, line=7, db=None):
+    def __init__(self, folder, night, sarvam=None, person=ANNA, purse=None, synthesis=None, line=7, db=None, way="ear"):
         self.db, self.sarvam, self.synthesis = db or club_in(folder), sarvam or Sarvam(), synthesis or Synthesis()
         self.notebook, self.loudspeaker, self.ear = notebook_of(self.db, person), Loudspeaker(), EarStandIn()
         purse = purse or purse_in(folder)
         self.voice = Voice(purse, self.synthesis, self.loudspeaker)
         self.judge = Judge(self.sarvam, purse, night, self.notebook)
-        self.person, self.line, self.told, self.began = person, line, [], None
+        self.person, self.line, self.way, self.night, self.told, self.began = person, line, way, night, [], None
 
     def start(self):
         self.began = now()
-        self.number = press(self.db, self.person, line=self.line)
+        self.number = press(self.db, self.person, line=self.line, way=self.way)
         ask = self.notebook.ask(self.number)
-        self.talk = Talk(ask, lambda hearer: self.ear, self.judge, self.voice, self.notebook, self._tell)
+        if ask.in_writing:
+            self.talk = TalkInWriting(ask, lambda hearer: self.ear, self.judge, self.night, self.notebook, self._tell)
+        else:
+            self.talk = Talk(ask, lambda hearer: self.ear, self.judge, self.voice, self.notebook, self._tell)
         self.talk.ear_open()
 
     def _tell(self, message):

@@ -43,7 +43,14 @@ def test_only_the_answered_questions_of_this_stop_are_read_back(db):
     for ask, heard in ((before, "earlier"), (first, "one"), (second, "two")):
         notebook.write_answer(notebook.write_question(ask, heard), "answer", heard + "!")
     notebook.write_question(second, "still open")
-    assert notebook.exchanges(second) == [("one", "one!"), ("two", "two!")]
+    assert notebook.exchanges(second) == [("one", "one!", None), ("two", "two!", None)]
+
+
+def test_an_answer_that_is_only_a_line_of_the_book_is_read_back_by_its_number(db):
+    notebook = notebook_of(db, ANNA)
+    ask = notebook.ask(press(db, ANNA, way="eye"))
+    notebook.write_answer(notebook.write_question(ask, "one"), "line", "", rests_on=5)
+    assert notebook.exchanges(ask) == [("one", "", 5)]
 
 
 def test_the_questions_of_somebody_else_are_never_read(db):

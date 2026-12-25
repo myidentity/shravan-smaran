@@ -3,11 +3,17 @@
 A request is written down BEFORE it is sent, at the most it can cost, and settled when its answer is there. One that
 fails on its way stays at its most, because Sarvam may have done the work. When the sum would pass a command's
 `--limit`, the request is not sent. A lock on the ledger makes that hold for several commands at once.
+
+A row that a person's question made also says `day` (`book/day.py`), `whose` it was and from which `mark`; no other row has a day.
 """
 
 import fcntl
 import json
+import os
+import threading
+import time
 import uuid
+from collections import defaultdict
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
@@ -18,6 +24,8 @@ DATA = Path(__file__).parent.parent / "data"
 LEDGER = DATA / "ledger.jsonl"
 OWNER_ONLY, EVERYBODY_ELSE = 0o600, 0o077  # file modes: what was spent is nobody else's on the machine
 USUAL_LIMIT = 20.0  # rupees, over everything the ledger holds; give --limit for more
+ON_ITS_WAY = "on its way"  # the amount of a request that is not settled
+JUST_SENT = 60.0  # seconds after which the answer to a request will not come any more
 
 
 class Entry:
@@ -30,18 +38,91 @@ class Entry:
         self.settled = (amount, rupees)
 
 
+class Sums:
+    """What the ledger's file adds up to. It grows without end, so each look reads only what has come since the last one."""
+
+    def __init__(self, path):
+        self._path, self._one_at_a_time = path, threading.Lock()
+        self._begin_anew()
+
+    def _begin_anew(self):
+        self._file, self._read = None, 0
+        self._sums = defaultdict(float)
+        self._open = {}  # {request: (rupees, the sums it counts in)}, until its second row says what it cost
+        self._just_sent = {}  # {request: when it was read here}, of the same
+
+    def look(self):
+        with self._one_at_a_time:
+            try:
+                file = self._path.open("rb")
+            except FileNotFoundError:
+                self._begin_anew()
+                return self
+            with file:
+                self._read_on(file)
+            too_long_ago = time.monotonic() - JUST_SENT
+            self._just_sent = {request: at for request, at in self._just_sent.items() if at > too_long_ago}
+        return self
+
+    def _read_on(self, file):
+        found = os.fstat(file.fileno())
+        if self._file != (found.st_dev, found.st_ino) or found.st_size < self._read:
+            self._begin_anew()
+            self._file = found.st_dev, found.st_ino
+        file.seek(self._read)
+        new = file.read()
+        whole = new[: new.rfind(b"\n") + 1]  # of a row that is being written just now there may be a part
+        for row in whole.splitlines():
+            self._add(json.loads(row))
+        self._read += len(whole)
+
+    def _add(self, row):
+        """A request's second row, the settled one, takes the place of its first."""
+        request, rupees = row.get("request"), row["rupees"]
+        before, sums = self._open.pop(request, (0.0, _sums_of(row)))
+        self._just_sent.pop(request, None)
+        for name in sums:
+            self._sums[name] += rupees - before
+        if row.get("amount") == ON_ITS_WAY:
+            self._open[request], self._just_sent[request] = (rupees, sums), time.monotonic()
+
+    def of(self, day=None, **one):
+        """Rupees of everything; or of a day's questions; or of those of `whose` or `mark` among them. A request that is not
+        settled counts at the most it can cost."""
+        return self._sums.get(_name(day, **one), 0.0)
+
+    def settled(self, day=None, **one):
+        """The same without what was sent a moment ago, whose true cost is not known yet."""
+        name = _name(day, **one)
+        waiting = [self._open[request] for request in self._just_sent]
+        return self.of(day, **one) - sum(rupees for rupees, sums in waiting if name in sums)
+
+
+def _name(day, **one):
+    return day, *one.items()
+
+
+def _sums_of(row):
+    day = row.get("day")
+    names = [_name(None)]
+    if day:
+        names += [_name(day), *(_name(day, **{kind: row[kind]}) for kind in ("whose", "mark") if row.get(kind))]
+    return names
+
+
 class Ledger:
     def __init__(self, path=LEDGER, limit=USUAL_LIMIT):
         self.path = Path(path)
         self.limit = limit
+        self._sums = Sums(self.path)
+
+    def sums(self):
+        """Everything that is spent, as it stands in the file now."""
+        return self._sums.look()
 
     def spent(self):
         """Rupees spent by every command so far; a request that is not settled counts at the most it can cost."""
-        if not self.path.exists():
-            return 0.0
-        rows = [json.loads(row) for row in self.path.read_text(encoding="utf-8").splitlines()]
-        requests = {row.get("request", place): row["rupees"] for place, row in enumerate(rows)}
-        return sum(requests.values())  # a request's later row, the settled one, has replaced its first
+        return self.sums().of()
 
     def check(self, cost):
         """Refuse a cost that would take the sum past the limit."""
@@ -53,12 +134,15 @@ class Ledger:
             )
 
     @contextmanager
-    def hold(self, command, product, most):
-        """Around one request: enter it at its most, or refuse it; settle it afterwards."""
-        row = {"request": uuid.uuid4().hex[:12], "command": command, "product": product}
+    def hold(self, command, product, most, about=None, also=None):
+        """Around one request: enter it at its most, or refuse it; settle it afterwards. `about`: what else its rows hold.
+        `also(most)`: one more look, which may refuse it too."""
+        row = {"request": uuid.uuid4().hex[:12], "command": command, "product": product, **(about or {})}
         with self._locked():
             self.check(most)
-            self._write(row | {"amount": "on its way", "rupees": most})
+            if also:
+                also(most)
+            self._write(row | {"amount": ON_ITS_WAY, "rupees": most})
         entry = Entry()
         try:
             yield entry

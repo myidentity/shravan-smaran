@@ -1,6 +1,7 @@
 """How the worker asks Sarvam: from a purse with a limit, once more after a 429, and with no words in an error."""
 
 import asyncio
+import math
 
 import httpx
 from pydantic import ValidationError
@@ -14,6 +15,17 @@ COMMAND = "worker"  # how the worker's requests are called in the ledger
 
 class OutOfMoney(Plain):
     """The ledger refused: the limit is reached, and nothing was sent."""
+
+
+def limit_of(given):
+    """The rupees of `--limit` as a number. There is no usual one: whoever starts a program that spends says how much."""
+    try:
+        limit = float(given)
+    except (TypeError, ValueError):
+        limit = 0.0
+    if not 0 < limit < math.inf:
+        raise Plain("Say with --limit how many rupees may be spent in all, for example --limit 20.")
+    return limit
 
 
 class Purse(Ledger):

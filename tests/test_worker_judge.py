@@ -8,10 +8,11 @@ import pytest
 
 from tests.stand_in import refused, written
 from tests.worker_stand_ins import (
-    ANNA, BINA, Sarvam, club_in, looks, notebook_of, now, play, press, proof, purse_in, spend_everything,
+    ANNA, BINA, Sarvam, club_in, looks, notebook_of, now, play, press, proof, purse_in, spend_everything, stands_on,
 )
 from worker.asking import OutOfMoney
 from worker.judge import Judge
+from worker.writer import first_sentence
 
 EN = {
     "not_told": "The book hasn’t told us that yet.",
@@ -25,21 +26,23 @@ PLAIN_ANSWER = "He hid it under the mat."
 @pytest.fixture
 def ask_judge(tmp_path, made_night):
     """Ask one question; gives back (kind, text, seconds it took)."""
-    db = club_in(tmp_path)
+    db, found = club_in(tmp_path), []
 
-    def ask(sarvam, person=ANNA, question="Where is it?", purse=None):
+    def ask(sarvam, person=ANNA, question="Where is it?", purse=None, way="ear"):
         notebook = notebook_of(db, person)
         judge = Judge(sarvam, purse or purse_in(tmp_path), made_night, notebook)
 
         async def walk():
             began = now()
-            answer = await judge.answer(notebook.ask(press(db, person)), question)
+            answer = await judge.answer(notebook.ask(press(db, person, way=way)), question)
             took = now() - began
             await asyncio.sleep(60)
+            found.append(answer.rests_on)
             return answer.kind, answer.text, took
 
         return play(walk())
 
+    ask.found = found
     return ask
 
 
@@ -91,16 +94,22 @@ TAIL = "The book hasn't told us that yet."  # the model writes it with a straigh
         (f"{PLAIN_ANSWER}\n{TAIL}  ", "answer", PLAIN_ANSWER),
         (TAIL, "not_told", EN["not_told"]),
         (f"{TAIL} {TAIL} {TAIL}", "not_told", EN["not_told"]),
-        (f"{TAIL} {PLAIN_ANSWER}", "answer", f"{TAIL} {PLAIN_ANSWER}"),
+        (f"{TAIL} {PLAIN_ANSWER}", "answer", PLAIN_ANSWER),
+        (f"{PLAIN_ANSWER} {TAIL} It rained.", "answer", f"{PLAIN_ANSWER} It rained."),
+        (f"{PLAIN_ANSWER}\n{EN['not_told']} {TAIL}\nIt rained. {TAIL}", "answer", f"{PLAIN_ANSWER}\nIt rained."),
+        (f"{TAIL} {TAIL} {PLAIN_ANSWER}", "answer", PLAIN_ANSWER),
+        (f"She said, {TAIL} It rained.", "answer", f"She said, {TAIL} It rained."),  # a part of another sentence
     ],
 )
-def test_the_fixed_sentence_is_cut_off_the_end_of_an_answer(ask_judge, writing, kind, text):
-    assert ask_judge(Sarvam(writings=[written(writing)]))[:2] == (kind, text)
+@pytest.mark.parametrize("way", ["ear", "eye"])
+def test_the_fixed_sentence_is_taken_out_of_an_answer_wherever_it_stands(ask_judge, writing, kind, text, way):
+    assert ask_judge(Sarvam(writings=[written(writing)]), way=way)[:2] == (kind, text)
 
 
-def test_it_is_cut_off_in_kannada_too_and_before_the_proof(ask_judge):
-    sarvam = Sarvam(checks=[looks(told=0.5), proof()], writings=[written("ಚಾಪೆಯ ಕೆಳಗೆ. ಪುಸ್ತಕ ಅದನ್ನು ಇನ್ನೂ ಹೇಳಿಲ್ಲ.")])
-    assert ask_judge(sarvam, person=BINA)[:2] == ("answer", "ಚಾಪೆಯ ಕೆಳಗೆ.")
+@pytest.mark.parametrize("after", ["", " ಮಳೆ ಬಂತು."])
+def test_it_is_taken_out_in_kannada_too_and_before_the_proof(ask_judge, after):
+    sarvam = Sarvam(checks=[looks(told=0.5), proof()], writings=[written(f"ಚಾಪೆಯ ಕೆಳಗೆ. ಪುಸ್ತಕ ಅದನ್ನು ಇನ್ನೂ ಹೇಳಿಲ್ಲ.{after}")])
+    assert ask_judge(sarvam, person=BINA)[:2] == ("answer", f"ಚಾಪೆಯ ಕೆಳಗೆ.{after}")
     assert "ಹೇಳಿಲ್ಲ" not in sarvam.asked_to_check[1]["questions"]["tells"]["instructions"]
 
 
@@ -221,6 +230,90 @@ def test_nothing_is_asked_when_the_money_is_spent(ask_judge, tmp_path):
     with pytest.raises(OutOfMoney):
         ask_judge(sarvam, purse=spend_everything(tmp_path))
     assert sarvam.asked_to_check == sarvam.asked_to_write == []
+
+
+# An answer in writing is always proved. If it says more than the lines, less is said.
+
+TWO = f"{PLAIN_ANSWER} He was afraid of his mother."
+NOT_PROVED = proof(tells=0.1)
+
+
+def proved_texts(sarvam):
+    """The answers that were given to be proved, one after the other."""
+    asked = [check["questions"]["tells"]["instructions"] for check in sarvam.asked_to_check if "tells" in check["questions"]]
+    return [text for instructions in asked for text in (TWO, PLAIN_ANSWER) if f'"{text}"' in instructions]
+
+
+@pytest.mark.parametrize("check", [looks(), looks(about="view"), looks(told=0.5), looks(later=0.9, told=0.95)])
+def test_in_writing_every_answer_is_proved_also_one_that_the_lines_surely_tell(ask_judge, check):
+    sarvam = Sarvam(checks=[check, proof()], writings=[written(TWO)])
+    assert ask_judge(sarvam, way="eye")[:2] == ("answer", TWO)
+    assert proved_texts(sarvam) == [TWO] and len(sarvam.asked_to_check) == 2
+
+
+def test_if_only_the_first_sentence_is_told_by_the_lines_it_is_the_answer(ask_judge):
+    sarvam = Sarvam(checks=[looks(), NOT_PROVED, proof()], writings=[written(TWO)])
+    assert ask_judge(sarvam, way="eye")[:2] == ("answer", PLAIN_ANSWER)
+    assert proved_texts(sarvam) == [TWO, PLAIN_ANSWER]
+
+
+def test_if_not_even_that_is_told_the_books_line_alone_is_the_answer(ask_judge):
+    sarvam = Sarvam(checks=[looks(), NOT_PROVED, NOT_PROVED, stands_on({5: 0.8})], writings=[written(TWO)])
+    assert ask_judge(sarvam, way="eye")[:2] == ("line", "") and ask_judge.found[-1].line == 5
+    assert f'is told: "{PLAIN_ANSWER}"' in sarvam.asked_to_check[-1]["questions"]["line"]["instructions"]
+
+
+def test_one_sentence_is_not_proved_twice(ask_judge):
+    sarvam = Sarvam(checks=[looks(), NOT_PROVED, stands_on({5: 0.8})])
+    assert ask_judge(sarvam, way="eye")[:2] == ("line", "")
+    assert proved_texts(sarvam) == [PLAIN_ANSWER] and len(sarvam.asked_to_check) == 3
+
+
+@pytest.mark.parametrize("line", [stands_on({5: 0.69}), stands_on({5: 0.3}, none=0.6), refused(500)])
+def test_if_no_line_tells_it_either_the_book_has_not_told_it_yet(ask_judge, line):
+    sarvam = Sarvam(checks=[looks(), NOT_PROVED, NOT_PROVED, line], writings=[written(TWO)])
+    assert ask_judge(sarvam, way="eye")[:2] == ("not_told", EN["not_told"])
+
+
+def test_in_writing_too_an_answer_about_the_world_needs_a_proof_only_if_it_names_somebody(ask_judge):
+    plain = Sarvam(checks=[looks(told=0.0, about="world")], writings=[written("A key opens a lock. It is made of brass.")])
+    assert ask_judge(plain, way="eye")[0] == "answer" and len(plain.asked_to_check) == 1
+    names = Sarvam(checks=[looks(told=0.0, about="world"), NOT_PROVED, stands_on({}, none=0.9)], writings=[written("Shyam had one.")])
+    assert ask_judge(names, way="eye")[0] == "not_told"
+
+
+@pytest.mark.parametrize("proofs", [[refused(500)], [refused(429)] * 2, [(4.5, proof())], [NOT_PROVED, refused(500)]])
+def test_in_writing_an_answer_whose_proof_cannot_be_asked_is_not_given(ask_judge, proofs):
+    sarvam = Sarvam(checks=[looks(), *proofs], writings=[written(TWO)])
+    assert ask_judge(sarvam, way="eye")[:2] == ("no_check", EN["no_check"])
+
+
+def test_aloud_nothing_new_is_asked(ask_judge):
+    sure, doubt = Sarvam(writings=[written(TWO)]), Sarvam(checks=[looks(told=0.5), NOT_PROVED], writings=[written(TWO)])
+    assert ask_judge(sure)[:2] == ("answer", TWO) and len(sure.asked_to_check) == 1
+    assert ask_judge(doubt)[:2] == ("not_told", EN["not_told"]) and len(doubt.asked_to_check) == 2
+
+
+@pytest.mark.parametrize(
+    ("text", "first"),
+    [
+        ("He hid it. She saw.", "He hid it."),
+        ("Was it hidden? Yes! It was.", "Was it hidden?"),
+        ("He hid it.\nShe saw.", "He hid it."),
+        ("ಅವನು ಬಚ್ಚಿಟ್ಟ. ಅವಳು ನೋಡಿದಳು.", "ಅವನು ಬಚ್ಚಿಟ್ಟ."),
+        ("ಅವನು ಬಚ್ಚಿಟ್ಟ। ಅವಳು ನೋಡಿದಳು।", "ಅವನು ಬಚ್ಚಿಟ್ಟ।"),
+        ("Mr. Sane wrote it. He was a teacher.", "Mr. Sane wrote it."),
+        ("P. S. Sane wrote it. He was a teacher.", "P. S. Sane wrote it."),
+        ("ಡಾ. ಸಾನೆ ಬರೆದರು. ಅವರು ಗುರು.", "ಡಾ. ಸಾನೆ ಬರೆದರು."),
+        ("It has 1.5 rounds. It is long.", "It has 1.5 rounds."),
+        ("“Come. Sit,” she said. He sat.", "“Come. Sit,” she said."),
+        ("“ಎಲ್ಲಿದೆ?” ಎಂದು ಕೇಳಿದ. ಅವಳು ನಕ್ಕಳು.", "“ಎಲ್ಲಿದೆ?” ಎಂದು ಕೇಳಿದ."),
+        ("He hid it.", None),
+        ("He hid it under the mat", None),
+    ],
+)
+def test_where_the_first_sentence_ends(text, first):
+    assert first_sentence(text) == (first or text)
 
 
 def rows_of(folder):

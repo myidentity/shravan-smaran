@@ -4,6 +4,8 @@ import asyncio
 import json
 import logging
 import os
+import time
+from dataclasses import asdict
 
 import aiohttp
 from livekit.agents import AutoSubscribe
@@ -14,6 +16,7 @@ from book.ledger import LEDGER
 from book.reading import Night
 from book.sarvam import KEY_NAME
 from server.db import open_db
+from server.limits import Limits
 from server.settings import own_room
 from worker.asking import Purse
 from worker.desk import Desk
@@ -22,12 +25,23 @@ from worker.judge import Judge
 from worker.notebook import Notebook
 from worker.quiet_log import keep_words_out
 from worker.room import Loudspeaker, PrivateRoom, SoundFromBefore, live_sound
+from worker.spending import Spending
 from worker.talk import Talk
+from worker.talk_in_writing import TalkInWriting
 from worker.voice import SarvamVoice, Voice
 
 log = logging.getLogger(__name__)
 
-LIMIT, DB_FILE = "WORKER_LIMIT", "WORKER_DB"  # how the worker hands the limit and the store's file to a job
+LIMIT, LIMITS, DB_FILE = "WORKER_LIMIT", "WORKER_LIMITS", "WORKER_DB"  # how the worker hands these to a job
+
+
+def hand_on(limit, limits, db_file):
+    """For every job: the rupees of the whole ledger, the numbers of `server/limits.py`, and the store's file."""
+    os.environ[LIMIT], os.environ[LIMITS], os.environ[DB_FILE] = str(limit), json.dumps(asdict(limits)), db_file
+
+
+def limits():
+    return Limits(**json.loads(os.environ[LIMITS]))
 
 
 def prepare(process):
@@ -75,7 +89,8 @@ class _Visit:
     def __init__(self, context, person, notebook, db):
         self._context, self._person, self._notebook, self._db = context, person, notebook, db
         self._night = Night()
-        self._purse = Purse(LEDGER, limit=float(os.environ[LIMIT]))
+        spending = Spending(Purse(LEDGER, limit=float(os.environ[LIMIT])), limits(), time.time)
+        self._purse = spending.purse(notebook.whose, typed=False, alone=notebook.reads_alone())
         self._http = aiohttp.ClientSession()
         self._synthesis = SarvamVoice(self._http)
         self._loudspeaker = Loudspeaker(context.room)
@@ -97,12 +112,14 @@ class _Visit:
         log.info("person %s: in the room", self._person)
 
     def _open_talk(self, ask):
-        self._loudspeaker.publish()
         terms = self._night.key_terms(ask.language)
 
         def open_ear(hearer):
             return Ear(lambda: Listening(ask.language, terms), self._purse, hearer, terms)
 
+        if ask.in_writing:
+            return TalkInWriting(ask, open_ear, self._judge, self._night, self._notebook, self._room.tell)
+        self._loudspeaker.publish()
         return Talk(ask, open_ear, self._judge, self._voice, self._notebook, self._room.tell)
 
     async def _end(self):

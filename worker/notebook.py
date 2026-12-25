@@ -4,6 +4,8 @@ import time
 from dataclasses import dataclass
 
 from server.db import new_number
+from server.settings import own_room
+from worker.spending import Whose
 
 
 @dataclass(frozen=True)
@@ -24,6 +26,23 @@ class Ask:
         return self.way == "eye" or self.typed is not None
 
 
+@dataclass(frozen=True)
+class Answered:
+    """The answer to one question as it stands in the store. The last two only an answer in writing has."""
+
+    kind: str
+    text: str
+    rests_on: int | None = None
+    sound: str | None = None
+
+
+def answer_at(db, word):
+    """(whose it is, the answer, its language) of the answer whose sound has the address `/said/<word>`, or None."""
+    sql = """SELECT questions.person, answer, language FROM questions JOIN asks ON asks.id = questions.ask WHERE sound = ?"""
+    row = db.execute(sql, (word,)).fetchone()
+    return tuple(row) if row else None
+
+
 HEARD_EVERY = 3.0  # seconds: the moment at which words were heard is written no oftener
 
 
@@ -39,6 +58,11 @@ class Notebook:
         sql = "SELECT link FROM clubs JOIN people ON people.club = clubs.id WHERE people.id = ?"
         row = self._db.execute(sql, (self._person,)).fetchone()
         return row["link"] if row else None
+
+    def whose(self):
+        """For whom their questions are paid, as it is at this moment: the address is the one their newest page came from."""
+        row = self._db.execute("SELECT mark FROM seen WHERE person = ?", (self._person,)).fetchone()
+        return Whose(own_room(self.link(), self._person), row["mark"] if row else None)
 
     def reads_alone(self):
         sql = "SELECT alone FROM clubs JOIN people ON people.club = clubs.id WHERE people.id = ?"
@@ -66,10 +90,23 @@ class Notebook:
         self._db.execute(sql, (number, self._person, heard, time.time(), ask.number))
         return number
 
-    def write_answer(self, question, kind, answer):
+    def question_of(self, ask):
+        """(its number, its words) of the question that this press has brought, or None. For a press in writing, which brings one only."""
+        sql = "SELECT questions.number, heard FROM questions JOIN asks ON asks.id = questions.ask WHERE asks.number = ? AND questions.person = ?"
+        row = self._db.execute(sql, (ask.number, self._person)).fetchone()
+        return tuple(row) if row else None
+
+    def write_answer(self, question, kind, answer, rests_on=None, sound=None):
         """Write the answer down. A question has one answer: False if it has one already."""
-        sql = "UPDATE questions SET kind = ?, answer = ?, answered_at = ? WHERE number = ? AND person = ? AND kind IS NULL"
-        return self._db.execute(sql, (kind, answer, time.time(), question, self._person)).rowcount == 1
+        sql = """UPDATE questions SET kind = ?, answer = ?, answered_at = ?, rests_on = ?, sound = ?
+                 WHERE number = ? AND person = ? AND kind IS NULL"""
+        return self._db.execute(sql, (kind, answer, time.time(), rests_on, sound, question, self._person)).rowcount == 1
+
+    def answered(self, question):
+        """The Answered of a question, or None while it has no answer."""
+        sql = "SELECT kind, answer, rests_on, sound FROM questions WHERE number = ? AND person = ? AND kind IS NOT NULL"
+        row = self._db.execute(sql, (question, self._person)).fetchone()
+        return Answered(*row) if row else None
 
     def answer(self, question):
         """(kind, answer) of an answered question, else None."""
@@ -78,8 +115,9 @@ class Notebook:
         return tuple(row) if row else None
 
     def exchanges(self, ask):
-        """[(question, answer)] of the pause that this press belongs to, and of no other."""
-        sql = """SELECT heard, answer FROM questions JOIN asks ON asks.id = questions.ask
+        """[(question, answer, the number of the book's line under it or None)] of the pause that this press belongs to, and of no
+        other. An empty answer means: the line was the whole of it."""
+        sql = """SELECT heard, answer, rests_on FROM questions JOIN asks ON asks.id = questions.ask
                  WHERE questions.person = ? AND asks.person = ? AND asks.stop = ? AND kind IS NOT NULL
                  ORDER BY questions.id"""
         return [tuple(row) for row in self._db.execute(sql, (self._person, self._person, ask.stop))]
