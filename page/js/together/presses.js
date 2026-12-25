@@ -2,6 +2,9 @@
 
 import { leaveThem, PRESSES as OF_THE_CARDS } from "../cards/presses.js";
 import { goOn, PRESSES as OF_A_CLUB } from "../presses.js";
+import { PRESSES as OF_LEAVING } from "../leaving/presses.js";
+import { PRESSES as OF_READING_LETTERS } from "../letters/read/presses.js";
+import { PRESSES as OF_WRITING_ONE } from "../letters/write/presses.js";
 import { PRESSES as OF_ITS_PAGE } from "./page_presses.js";
 import { PRESSES as OF_THE_TALK } from "./talk/presses.js";
 
@@ -70,4 +73,4 @@ const OF_THE_EVENING = {
   },
 };
 
-export const PRESSES = { ...OF_A_CLUB, ...OF_THE_CARDS, ...OF_THE_EVENING, ...OF_ITS_PAGE, ...OF_THE_TALK };
+export const PRESSES = { ...OF_A_CLUB, ...OF_THE_CARDS, ...OF_THE_EVENING, ...OF_ITS_PAGE, ...OF_THE_TALK, ...OF_READING_LETTERS, ...OF_WRITING_ONE, ...OF_LEAVING };

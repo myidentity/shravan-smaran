@@ -6,6 +6,7 @@ import { Line } from "./alone/line.js";
 import { Call } from "./call.js";
 import { Cards } from "./cards/model.js";
 import { phoneLanguage } from "./languages.js";
+import { Letters } from "./letters/model.js";
 import { Microphone } from "./mic.js";
 import { Nights } from "./night.js";
 import { Rest } from "./rest.js";
@@ -57,6 +58,7 @@ export class Club {
       unheard: () => this.unheard(),
     });
     this.discussion = new Discussion(this); // the club's talk
+    this.letters = new Letters(this); // what they wrote to each other, where the club writes
     this.connection = new Line({ address, hello: () => this.hello(link, page), hear: (message) => this.take(message) });
     this.cards = new Cards({
       line: this.connection, ask: (t, more) => this.connection.ask(t, more), place: () => this.place, there: () => this.you?.place,
@@ -146,6 +148,14 @@ export class Club {
     else if (message.t === "no_club") this.change({ noClub: true });
     else if (message.t === "full") this.change({ full: true });
     else if (message.t === "replaced") this.giveUp();
+    else if (message.t === "letters") this.letters.take(message);
+    else if (message.t === "left") this.hasLeft();
+  }
+
+  /** She has left this club: the phone forgets it, and her own book is at `/`. `leaving`: what `together/main.js` gives for it. */
+  hasLeft() {
+    this.connection.close();
+    this.leaving?.();
   }
 
   takeState(state) {

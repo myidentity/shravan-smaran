@@ -41,6 +41,7 @@ const club = new Club({
 });
 
 club.door = new Door(club, link);
+club.leaving = () => (forgetClub(link), location.assign("/"));
 pictures.changed = () => draw();
 
 /** This phone's club, from now on. Its name and her figure there are kept too: the door of another one says them. */
@@ -65,6 +66,7 @@ function draw() {
   const say = (key, values) => words(`${BLOCKS.find((block) => has(block, key)) ?? "alone"}.${key}`, values);
   say.cards = (key, values) => words(`cards.${key}`, values);
   say.starting = (key, values) => words(`starting.${key}`, values);
+  say.letters = (key, values) => words(`letters.${key}`, values);
   if (club.you && !used && club.kept.get("secret")) used = isUsed();
   if (club.state && !club.you && club.kept.get("been")) isNobody(club.kept), (used = false);
   if (club.noClub) forgetClub(link);
@@ -111,6 +113,7 @@ app.addEventListener("click", (event) => {
 
 app.addEventListener("input", (event) => {
   if (event.target.id === "name") club.change({ name: event.target.value });
+  if (event.target.id === "letter") club.letters.write(event.target.value); // nothing is drawn anew: the field is hers while she types
 });
 
 app.addEventListener("change", (event) => {
