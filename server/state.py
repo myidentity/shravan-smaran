@@ -25,7 +25,7 @@ def state_for(club, people, person, left_out, languages, ask, stirred, talk, eno
         **talk,
         "cards": cards,
         "enough": enough,
-        "all_here": in_room and all(one.place == "room" for one in people if one.been or one.inviter),
+        "all_here": in_room and all(one.place == "room" for one in people if one.been or one.inviter or one.named),
         "speaks_up": you is not None and you.language not in silent_in,
         "svaram_spent": spent,
     }
