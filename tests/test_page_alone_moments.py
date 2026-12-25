@@ -29,7 +29,7 @@ def book(alone, opens):
 
     def begin(line, furthest=None, way="ear", seconds=4.0, **phone):
         alone.read(a_night(lines=60, seconds_a_line=seconds))
-        alone.be(line=line, furthest=furthest, way=way)
+        alone.be(line=line, furthest=furthest, way=way, finished=False)
         return opens(**phone)
 
     return begin
@@ -66,7 +66,7 @@ def test_the_next_day_in_mid_night_the_book_opens_with_hers_and_with_no_other(al
 
 def test_begun_anew_after_the_last_moment_it_is_the_first_again(alone, opens):
     alone.read(a_night(lines=9))
-    alone.be(line=FIRST + 8)
+    alone.be(line=FIRST + 8, finished=False)
     page = opens()
     tap(page, "go_on")
     page.wait_for_selector(".phone.the-end")
@@ -124,7 +124,7 @@ def test_one_that_cannot_be_had_leaves_the_paper_and_every_word_and_press(alone,
     for file in (alone.folder / "pictures" / IN).iterdir():
         file.unlink()
     alone.read(a_night(lines=9))
-    alone.be(line=FIRST + 8 if name == "the end" else FIRST + 2)
+    alone.be(line=FIRST + 8 if name == "the end" else FIRST + 2, finished=False)
     page = opens()
     tap(page, "go_on")
     if name in ("asking", "answer"):
