@@ -6,7 +6,7 @@ import pytest
 
 from tests.page_alone_browser import alone, browser, has, opens, tap  # noqa: F401
 from tests.page_browser import until, wait_for
-from tests.page_server import FIRST
+from tests.page_server import FIRST, a_night
 
 pytestmark = pytest.mark.browser
 
@@ -138,6 +138,23 @@ def test_and_then_leads_back_to_the_text_where_it_stood(typing, alone):
     typing.wait_for_selector('button[data-press="ask"]')
     assert typing.evaluate(top) == pytest.approx(stood, abs=2)
     assert alone.said("go_on")[-1]["way"] == "eye" and alone.said("view")
+
+
+def test_after_the_last_line_she_can_still_ask_and_is_at_the_end_again(alone, opens):
+    alone.read(a_night(lines=4))
+    alone.be(line=FIRST + 3)
+    page = opens()
+    tap(page, "go_on")
+    page.wait_for_selector("text=Night One is over.")
+    tap(page, "ask")
+    tap(page, "type")
+    ask(page, "Who?")
+    page.wait_for_selector("text=She has malaria.")
+    assert alone.you["furthest"] == FIRST + 3
+    alone.over = "talk"
+    alone.move("ended")
+    tap(page, "go_on")
+    page.wait_for_selector('button[data-press="ask"], button[data-press="pause"]')
 
 
 def test_no_answer_for_long_offers_the_same_question_again(typing, alone):

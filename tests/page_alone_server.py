@@ -107,8 +107,6 @@ class AloneServer(StandInServer):
         self.made += 1
         place = "reading" if message["way"] == "ear" else "text"
         self.be(message["code"], place, message["way"], FIRST, FIRST - 1)
-        if place == "reading":
-            self._along(FIRST)
         asyncio.ensure_future(self._send({"t": "who", "secret": SECRET}))
 
     def _on_language(self, message):
@@ -120,8 +118,6 @@ class AloneServer(StandInServer):
         if self.you["place"] == "reading":
             self._along(message.get("line"))
         self.you = {**self.you, "ask": None, "way": message["way"], "place": "reading" if message["way"] == "ear" else "text"}
-        if message["way"] == "ear":
-            self._along(self.you["line"])
 
     def _on_restart(self, message):
         if not self.you:

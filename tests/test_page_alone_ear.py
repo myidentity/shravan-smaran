@@ -45,6 +45,18 @@ def test_the_first_press_makes_her_a_person_and_the_book_sounds_in_that_tap(alon
     assert page.evaluate("call = window.call, true") and alone.said("ask") == []
 
 
+def test_the_first_line_counts_as_soon_as_it_sounds(alone, opens):
+    alone.read(a_night(seconds_a_line=8.0))
+    page = opens(script="window.real = HTMLMediaElement.prototype.play;")
+    page.evaluate("() => { HTMLMediaElement.prototype.play = async () => {}; }")  # the phone holds the sound back
+    tap(page, "begin", "ear")
+    page.wait_for_selector("text=Tap to listen")
+    assert (alone.you["line"], alone.you["furthest"]) == (FIRST, FIRST - 1)
+    page.evaluate("() => { HTMLMediaElement.prototype.play = window.real; }")
+    tap(page, "listen")
+    wait_for(page, lambda: (alone.you["line"], alone.you["furthest"]) == (FIRST, FIRST))
+
+
 def test_two_quick_taps_on_a_way_in_make_one_person(alone, opens):
     page = opens()
     page.wait_for_timeout(850)

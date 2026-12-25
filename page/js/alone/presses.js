@@ -1,7 +1,7 @@
 // What each button does for whoever reads alone. What must happen in the tap itself (the sound, the microphone) stands before
 // any await. `value` is what the button carries.
 
-import { onceMore, done, field, no } from "./question.js";
+import { done, field, no, onceMore } from "./question.js";
 
 export const PRESSES = {
   // The first screen
@@ -93,10 +93,9 @@ export const PRESSES = {
   /** No answer for long: the same question once more. */
   retry(reader) {
     const { question, talk } = reader;
-    reader.change({ question: { ...question, note: null, since: Date.now() } });
+    reader.change({ question: onceMore(question, Date.now()) });
     if (question.how === "typed") return void reader.send();
     talk.call.tell(question.q === null ? { t: "done", ask: question.ask } : { t: "retry", q: question.q });
-    reader.change({ question: onceMore(question, Date.now()) });
   },
 
   hear_it: (reader) => reader.said.play(reader.question.sound),

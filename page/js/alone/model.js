@@ -22,6 +22,7 @@ export class Reader {
     this.place = "door"; // where she is, as this page shows it
     this.way = null; // "ear" or "eye"
     this.line = null; // her place in the book
+    this.sounding = null; // the line that the server has been told is heard
     this.furthest = null;
     this.ahead = null; // {first, last}: the screen she is only looking ahead at
     this.opening = null; // the line at which the text is to open
@@ -180,8 +181,7 @@ export class Reader {
   read(line) {
     if (!this.night) return this.book.wake();
     this.line = line ?? this.night.first;
-    this.furthest = Math.max(this.furthest ?? this.line, this.line);
-    Object.assign(this, { held: false, listened: null });
+    Object.assign(this, { held: false, listened: null, sounding: null });
     this.book.play(this.line);
   }
 
@@ -196,7 +196,8 @@ export class Reader {
     const { book, night } = this;
     if (!book.playing) return;
     const line = Math.max(night.lineAt(book.second), this.line);
-    if (line === this.line) return;
+    if (line === this.sounding) return;
+    this.sounding = line;
     this.change({ line, furthest: Math.max(this.furthest, line) });
     this.server.tell("at", { line });
   }
