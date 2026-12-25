@@ -178,7 +178,8 @@ class Cards:
     # What they need
 
     def _has_finished(self, her):
-        return her.furthest >= self.night.last and bool(self.night.cards())
+        """The row of a visit to the open evening stands at the night's end from the beginning, and nobody has finished anything by that."""
+        return her.furthest >= self.night.last and bool(self.night.cards()) and self.store.club(her.club).kind != "evening"
 
     def _finished_on(self, person):
         """The day on which they were given the night's cards, or None: they finished it then, or came from an open evening."""
