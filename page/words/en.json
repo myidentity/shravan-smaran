@@ -333,7 +333,8 @@
   "how": "How will you read it?",
   "ways": {
    "together": ["Together", "The book reads to all of us."],
-   "apart": ["Apart, then we talk", "Each when it suits."]
+   "apart": ["Apart, then we talk", "Each when it suits."],
+   "letters": ["Apart, and we write", "No need to meet."]
   },
   "next": "Next",
   "who_comes": "Who comes along?",
@@ -367,6 +368,8 @@
    "hour": "That hour is over. Choose another one.",
    "in_club": "You are in a club already."
   },
+  "this_is_me": "This is me",
+  "read_in": "{night}, read to you in {minutes}.",
   "would_like": "{name} would like to read a book with you.",
   "read_to_you": "{minutes}, read to you",
   "who_are_you": "Who are you?",
@@ -390,6 +393,75 @@
    "earlier": "Half an hour earlier",
    "later": "Half an hour later",
    "letter": "The invitation"
+  }
+ },
+ "letters": {
+  "after": "After {night}",
+  "have_written": {
+   "one": "{a} has written.",
+   "two": "{a} and {b} have written.",
+   "more": "{a}, {b} and {others} have written."
+  },
+  "others": [
+   "",
+   "one other",
+   "two others",
+   "three others",
+   "four others",
+   "five others",
+   "six others",
+   "seven others",
+   "eight others",
+   "nine others",
+   "ten others"
+  ],
+  "opens_when": "It opens when you finish, so that nobody spoils it for you.",
+  "you_have_written": "You have written. They read it when they finish.",
+  "nobody_yet": "Nobody has written yet. Will you be the first?",
+  "finish_first": "Finish the night, then write to each other.",
+  "write": "Write to them",
+  "see": "See what they wrote",
+  "you": "You",
+  "own_words": "{name}’s own words:",
+  "own_for_now": "{name}’s own words for now. {language} comes a little later.",
+  "own_only": "{name}’s own words.",
+  "take_back": "Take it back",
+  "take_back_sure": "Nobody can read it then.",
+  "not_now": "Not now",
+  "send": "Send",
+  "field": "Write a few words",
+  "will_read": {
+   "same": "{who} will read it.",
+   "in": "{who} will read it {in}.",
+   "two": "{a} will read it {ina}, {b} {inb}.",
+   "each": "{who} will read it, each in their own language.",
+   "whoever": "Whoever comes along will read it."
+  },
+  "names": {
+   "two": "{a} and {b}",
+   "more": "{a}, {b} and {others}"
+  },
+  "in_language": {
+   "en": "in English",
+   "kn": "in Kannada",
+   "te": "in Telugu"
+  },
+  "language_name": {
+   "en": "English",
+   "kn": "Kannada",
+   "te": "Telugu"
+  },
+  "all_today": "That is all for today.",
+  "not_sent": "It was not sent. Your words are still here.",
+  "almost_full": "Almost full.",
+  "full": "That is as long as a letter gets.",
+  "leave": "Leave this club",
+  "leave_sure": "Your place and your cards stay with you. What you wrote stays with them.",
+  "label": {
+   "closed": "A letter from {name}, still closed",
+   "light": "Somebody has written",
+   "who_wrote": "Who has written",
+   "what_they_wrote": "What they wrote"
   }
  }
 }
