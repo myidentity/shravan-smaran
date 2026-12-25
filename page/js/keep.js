@@ -33,13 +33,24 @@ export function clubHere() {
   }
 }
 
-/** This club has just been used: "Club" leads here from now on. */
+/** This club has just been used: "Club" leads here from now on. Whoever came into it before they had a book of their own on this phone is the same person at `/`. */
 export function useClub(link) {
+  const own = keepFor(ALONE);
+  if (!own.get("secret")) own.set("secret", keepFor(link).get("secret"));
   try {
     localStorage.setItem(LAST, link);
   } catch {
     // Then the first one that is held is this phone's.
   }
+}
+
+/** The server knows nobody by the secret that is held for this club: who started it has freed the name. It opened their own book too, and opens nothing now. `kept`: what is held
+ * for the club. */
+export function isNobody(kept) {
+  const own = keepFor(ALONE);
+  if (own.get("secret") === kept.get("secret")) own.set("secret", undefined);
+  kept.set("secret", undefined);
+  kept.set("been", undefined);
 }
 
 /** Where "Club" leads: to this phone's club, or to where there is an open evening and a club can be started. */

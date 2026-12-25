@@ -12,6 +12,7 @@ import { hasWords, loadWords, speaker } from "../words.js";
 import { Controls } from "./controls.js";
 import { Eyes } from "./eyes.js";
 import { clear, fit, forget } from "./fits.js";
+import { goesOnAtOnce } from "./go_on.js";
 import { Reader } from "./model.js";
 import { fetchPlates } from "./plates.js";
 import { PRESSES } from "./presses.js";
@@ -38,6 +39,8 @@ const controls = new Controls((names) => {
   if (button) run(button);
 });
 
+const goOnAtOnce = goesOnAtOnce(reader, () => PRESSES.go_on(reader));
+
 let running = false; // a press of hers is being carried out: what appears now is asked for
 let first = true; // she has just opened the page, and that is asked for too
 
@@ -63,6 +66,7 @@ function draw() {
   fetchPlates(app.querySelector(".page"), reader.night);
   fillField();
   controls.show(reader.place, say);
+  goOnAtOnce();
 }
 
 /** The page of text, when it has just come, stands at her line. */

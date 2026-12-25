@@ -106,6 +106,7 @@ export class Reader {
     const first = !this.server.greeted;
     Object.assign(this, { languages, you, over });
     if (first && this.server.fresh && you) this.adopt(you);
+    if (first && !you) this.kept.set("secret", undefined); // the server knows nobody by it any more
     if (first) setTimeout(() => this.catchUp()); // after this hello is over
     else if (this.waiting === 0 && !this.bringing) this.compare();
     this.cards.hear(cards);
@@ -114,7 +115,7 @@ export class Reader {
 
   /** What the server keeps for her, on a page that has just been opened, or is hers again. */
   adopt({ language, way, line, furthest }) {
-    Object.assign(this, { language, line, furthest, way: this.place === "door" ? way : this.way });
+    Object.assign(this, { language, line, furthest, way: this.place === "door" ? way ?? "ear" : this.way }); // who has only heard it with a club has used no way here
     if (this.place === "reading") this.read(line);
     if (this.place === "text") this.opening = line;
   }
