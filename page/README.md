@@ -2,8 +2,8 @@
 
 What the browser gets: plain HTML, CSS and JavaScript modules, without a framework and without a build step.
 
-Two pages: `alone.html` for whoever opens the bare address and reads alone, and `together.html`, the same for every club. The club's link is the last part
-of its address. They have one look and share all they can.
+Three pages: `alone.html` for whoever opens the bare address and reads alone, `together.html`, the same for every club, and `club.html` for whoever has nobody to read with. The
+club's link is the last part of its address. They have one look and share all they can.
 
 **Both**
 
@@ -44,3 +44,10 @@ of its address. They have one look and share all they can.
   `screens/aside.js` (somebody who cannot get in, the next day and hour, the invitation to be copied); `page_presses.js`: what these buttons do; `hour.js`: the hour in people's words, and
   what can be chosen. `screens/apart.js`: the room and the talk of a club that reads apart.
 - `js/together/talk/`: `model.js` and `told.js`: what Svaram has told the pages; `screens.js`, `board.js`, `bench.js`, `people.js`: how it looks; `presses.js`: its buttons.
+
+**The open evening** (`/club`)
+
+- `css/open_evening.css`: the three string puppets, their words on paper, and the line under their names that says that the app plays them.
+- `js/open_evening/main.js`: the beginning; `model.js`: a club's page (`js/club.js`) with what is different here; `turns.js`: the turns of the three, each from its file, and the words
+  alone where no sound comes; `presses.js`: what each button does; `view.js` and `screens/`: one function for each screen; `puppets.js`: the drawings; `starts.js`: whether a club can be
+  started here.

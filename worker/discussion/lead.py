@@ -203,6 +203,10 @@ class Lead:
     def somebody_asks(self):
         return bool(self._asking or self._unanswered)
 
+    @property
+    def is_out_of_money(self):
+        return self._out_of_money
+
     def _was_saying(self, moment):
         """What came out of the loudspeakers then, and may come back through a microphone."""
         return " ".join(said for said in (self._voice.was_saying(moment), self._was_played(moment)) if said)
@@ -325,7 +329,7 @@ class Lead:
     def _is_quiet(self, quiet_for=QUIET_BEFORE_A_FACT):
         members = self._members.values()
         last = max([self._left_at, *(member.quiet_since for member in members)])
-        busy = self._asking or self._unanswered or self._floor.locked() or any(member.speaks for member in members)
+        busy = self._asking or self._unanswered or self._floor.locked() or self._was_played(now()) or any(member.speaks for member in members)
         return not busy and now() - last >= quiet_for
 
     async def _say(self, words, to, speech, up_to):

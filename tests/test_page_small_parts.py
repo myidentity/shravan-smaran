@@ -40,7 +40,7 @@ def test_the_library_is_one_fixed_version_with_its_hash():
 
 
 COLOURS = "bench.css", "older.css"  # the second once more, for older browsers
-DRAWINGS = ("alone/parts.js", "cards/drawings.js", "together/figures.js", "together/faces.js")
+DRAWINGS = ("alone/parts.js", "cards/drawings.js", "together/figures.js", "together/faces.js", "open_evening/puppets.js")
 
 
 def test_colours_are_named_in_one_place_only():
