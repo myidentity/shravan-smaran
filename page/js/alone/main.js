@@ -13,7 +13,9 @@ import { Controls } from "./controls.js";
 import { Eyes } from "./eyes.js";
 import { clear, fit, forget } from "./fits.js";
 import { Reader } from "./model.js";
+import { fetchPlates } from "./plates.js";
 import { PRESSES } from "./presses.js";
+import { runsOn } from "./screens/question.js";
 import { screen } from "./view.js";
 
 const LOOK = 250; // milliseconds between two looks at the clock
@@ -50,6 +52,7 @@ function draw() {
   const focused = document.activeElement;
   fit(() => put(app, screen(reader, say, words("app")), (button) => appeared(button, running || first)));
   clear(app);
+  runsOn(app);
   colourBar(app);
   pictures.ready(reader.night, reader.line);
   const spoken = app.querySelector(".follows");
@@ -57,6 +60,7 @@ function draw() {
   if (app.querySelector("button")) first = false;
   if (focused?.matches?.("button") && !focused.isConnected) (app.querySelector("button.main") ?? app.querySelector("[data-head]"))?.focus({ preventScroll: true });
   openText();
+  fetchPlates(app.querySelector(".page"), reader.night);
   fillField();
   controls.show(reader.place, say);
 }
@@ -72,14 +76,15 @@ function openText() {
 
 let field = null;
 
-/** A field that has just come shows what stands in it already, and the keyboard opens; one that stands there is hers alone. */
+/** A field that has just come shows what stands in it already, and the keyboard opens; one that stands there is hers alone. A drawing takes its height
+ * away: it is measured again. */
 function fillField() {
   const now = app.querySelector("textarea");
   if (now && now !== field) {
     now.value = reader.question.text;
     now.focus({ preventScroll: true });
-    grow(now);
   }
+  if (now) grow(now);
   field = now;
 }
 
@@ -112,6 +117,8 @@ app.addEventListener("input", ({ target }) => {
   reader.question = { ...reader.question, text: target.value };
   grow(target);
 });
+
+app.addEventListener("scroll", ({ target }) => target.matches(".page") && fetchPlates(target, reader.night), { capture: true, passive: true });
 
 app.addEventListener("keydown", (event) => {
   if (event.target !== field || event.key !== "Enter" || event.shiftKey || event.isComposing) return;

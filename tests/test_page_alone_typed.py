@@ -35,7 +35,7 @@ def test_it_is_asked_answered_and_said_on_a_press(typing, alone):
     sent = alone.said("typed")[0]
     assert sent["text"] == "What is his mother ill with?" and isinstance(sent["q"], int)
     assert typing.locator(".rests").inner_text() == "Shyam looked for the key."
-    assert typing.locator(".quoted").inner_text() == "What is his mother ill with?"
+    assert typing.locator(".quoted").inner_text() == "“What is his mother ill with?”"
     assert alone.said("ask") == [] and alone.said("pass") == []
     assert typing.evaluate("sounds.filter((sound) => !sound.paused).length") == 0
     typing.evaluate("sounds.forEach((sound) => (sound.before = sound.src))")
@@ -73,10 +73,10 @@ def test_what_she_types_stands_there_as_letters(typing, alone):
     alone.answer = {**alone.answer, "text": "<b>No</b> <img src=x onerror=boom()>", "book": "<i>line</i>"}
     ask(typing, "<img src=x onerror=boom()>")
     typing.wait_for_selector(".quoted")
-    assert typing.locator(".quoted").inner_text() == "<img src=x onerror=boom()>"
+    assert typing.locator(".quoted").inner_text() == "“<img src=x onerror=boom()>”"
     assert typing.locator(".answer").inner_text() == "<b>No</b> <img src=x onerror=boom()>"
     assert typing.locator(".rests").inner_text() == "<i>line</i>"
-    assert typing.locator("#app img, #app .answer b, #app .leaf i").count() == 0
+    assert typing.locator("#app .wall img, #app [onerror], #app .answer b, #app .leaf i").count() == 0
 
 
 def test_it_stays_in_the_field_until_the_server_has_taken_it(typing, alone):

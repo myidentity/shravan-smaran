@@ -1,16 +1,18 @@
-// The whole text, to be read by herself, and an answer that stands under it.
+// The whole text, to be read by herself, with the pictures in it like plates in a book; and an answer that stands under it.
 
 import { html } from "../../html.js";
-import { along, back, button, crown, foot, frame, isDark, minutesLeft, notice, seeking, ways } from "./frame.js";
+import { plateAt } from "../plates.js";
+import { along, back, button, foot, isDark, minutesLeft, notice, pair, seeking, ways } from "./frame.js";
 import { told, under } from "./question.js";
+import { paper } from "./sheet.js";
 
-/** Each line of the book is a paragraph with its number: what stands on the screen is measured by them (eyes.js). */
+/** Each line of the book is a paragraph with its number: what stands on the screen is measured by them (eyes.js). A picture stands once, right after its line. */
 function page(reader, say) {
   const { night, listened } = reader;
   const lines = [];
   for (let n = night?.first; n <= night?.last; n++) {
     lines.push(html`<p data-key="${n}" data-line="${n}" ${n === listened && html`class="kept"`}>${night.text(n)}${
-      n === listened && html`<small>${say("listened_so_far")}</small>`}</p>`);
+      n === listened && html`<small>${say("listened_so_far")}</small>`}</p>${plateAt(night, n)}`);
   }
   return html`<article class="page" tabindex="0" aria-label="${say("part")}" data-key="page"><p class="running" data-key="running">${say("part")}</p>
     <div class="text">${lines}</div>${night && end(reader, say)}</article>`;
@@ -22,22 +24,26 @@ const end = ({ cards }, say) => html`<footer class="end">${!cards.any.today && h
 
 export const readFar = (reader, say, kind = "plain") => reader.ahead && button({ press: "read_far", sign: "done", word: say("read_so_far"), kind });
 
+/** "I have read this far" in one row with the main press. In a pair the main press is another button than the one that widens under her finger when she has
+ * pressed the first: a finger that lands twice does not ask or send (guard.js). */
+export const besideReadFar = (reader, say, main, kind) => (reader.ahead ? pair(readFar(reader, say, kind), main) : main);
+
 /** The last line stands before her eyes, and cards have come. */
 const over = (say) => html`<h1 data-key="over">${say("the_end")[0]}</h1>${foot(button({ press: "cards", sign: "cards", word: say.cards("see"), kind: "main" }))}`;
 
-export const text = (reader, say) => frame({
+export const text = (reader, say) => paper({
   kind: "paged",
-  crown: crown({ row: html`${back(say, "leave")}${ways(reader, say)}` }),
+  row: html`${back(say, "leave")}${ways(reader, say)}`,
   field: page(reader, say),
   wall: reader.isAtTheEnd && reader.cards.any.today ? over(say) : html`<div class="progress" data-key="progress">${along(reader)}${isDark(reader) ? seeking(say) : html`<span data-key="left">${minutesLeft(reader, say)}</span>`}</div>
     ${notice(reader, say, { dark: false })}
-    ${foot(readFar(reader, say), button({ press: "ask", sign: "mic", word: say("ask"), kind: "main" }))}`,
+    ${foot(besideReadFar(reader, say, button({ press: "ask", sign: "mic", word: say("ask"), kind: "main" })))}`,
 });
 
 /** By eye the answer stands under the text, and the text stays where it was. */
-export const asked = (reader, say) => frame({
+export const asked = (reader, say) => paper({
   kind: "paged",
-  crown: crown({ row: back(say, "back") }),
+  row: back(say, "back"),
   field: page(reader, say),
-  wall: html`${told(reader, say, reader.question.question)}${notice(reader, say)}${foot(readFar(reader, say, "quiet"), ...under(reader, say))}`,
+  wall: html`${told(reader, say)}${notice(reader, say)}${foot(readFar(reader, say, "quiet"), ...under(say))}`,
 });

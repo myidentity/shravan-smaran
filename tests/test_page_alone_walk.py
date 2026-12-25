@@ -54,7 +54,7 @@ def test_an_evening_alone(code, alone, opens):
     wait_for(page, lambda: alone.you["place"] == "reading")
     assert here <= alone.you["line"] <= here + 1 and alone.you["furthest"] >= furthest
 
-    page.wait_for_selector(".phone.rosy", timeout=20000)
+    page.wait_for_selector(".phone.the-end", timeout=20000)
     wait_for(page, lambda: alone.you["place"] == "ended" and alone.you["furthest"] == FIRST + 15)
     tap(page, "restart")
     wait_for(page, lambda: alone.you["place"] == "reading" and alone.you["line"] == FIRST)
