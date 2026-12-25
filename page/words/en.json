@@ -110,7 +110,7 @@
   "speak_instead": "Ask aloud",
   "your_question": "Your question",
   "send": "Ask",
-  "thinking": "One moment",
+  "thinking": "The book is thinking",
   "answers": "The book answers",
   "from_the_book": "From the book",
   "hear_it": "Hear it",
@@ -124,13 +124,30 @@
   "mic_is_off": "The microphone is off",
   "type_question": "Type your question",
   "press_allow": "Press “Allow”",
-  "the_end": "The banyan tree ends here.",
-  "still_ask": "You can still ask the book.",
-  "over_talk": "Talking is over for today. You can still type your question.",
-  "over_calls": "Talking does not work right now. You can type your question.",
-  "over_all": "No more questions today. The book reads on, and tomorrow you can ask again.",
-  "one_moment": "One moment. Press again in a minute.",
-  "come_tomorrow": "That is all for today. Come back tomorrow.",
+  "the_end": [
+   "Night One is over.",
+   "The book is still here."
+  ],
+  "over_talk": [
+   "Talking is over for today.",
+   "You can still type your question."
+  ],
+  "over_calls": [
+   "Talking does not work right now.",
+   "You can type your question."
+  ],
+  "over_all": [
+   "No more questions today.",
+   "The book reads on, and tomorrow you can ask again."
+  ],
+  "one_moment": [
+   "One moment.",
+   "Press again in a minute."
+  ],
+  "come_tomorrow": [
+   "That is all for today.",
+   "Come back tomorrow."
+  ],
   "label": {
    "languages": "Language",
    "back": "Back",
