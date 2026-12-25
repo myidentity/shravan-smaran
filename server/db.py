@@ -10,6 +10,7 @@ from book.sarvam import Plain
 SCHEMA = Path(__file__).parent / "schema.sql"
 OWNER_ONLY = 0o600  # it holds what people asked in private
 VERSION = 1  # of the tables in schema.sql; the file holds its own as `user_version`. Every change of a table needs a new one
+BESIDE = ("-wal", "-shm")  # what SQLite keeps next to the file while it is open
 NUMBERS = 2**48  # so many random ones; a page counts exactly up to 2**53
 WAIT_FOR_THE_OTHER = 5.0  # seconds one process waits while the other writes
 
@@ -28,7 +29,9 @@ def open_db(path):
 def _open(path):
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     Path(path).touch(mode=OWNER_ONLY)
-    Path(path).chmod(OWNER_ONLY)  # one that was there already; SQLite gives its two files beside it the same mode
+    for found in (Path(path), *(Path(f"{path}{end}") for end in BESIDE)):
+        if found.exists():
+            found.chmod(OWNER_ONLY)  # one that was there already; those that SQLite makes itself take the mode of the store
     db = sqlite3.connect(path, timeout=WAIT_FOR_THE_OTHER, isolation_level=None)
     db.row_factory = sqlite3.Row
     _write_ahead(db)

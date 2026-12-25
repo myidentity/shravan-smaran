@@ -16,6 +16,7 @@ from book.sarvam import NotBilled, Plain
 
 DATA = Path(__file__).parent.parent / "data"
 LEDGER = DATA / "ledger.jsonl"
+OWNER_ONLY, EVERYBODY_ELSE = 0o600, 0o077  # file modes: what was spent is nobody else's on the machine
 USUAL_LIMIT = 20.0  # rupees, over everything the ledger holds; give --limit for more
 
 
@@ -76,6 +77,9 @@ class Ledger:
         with self.path.with_suffix(".lock").open("w") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             yield
+            for found in (self.path, self.path.with_suffix(".lock")):
+                if found.exists() and found.stat().st_mode & EVERYBODY_ELSE:
+                    found.chmod(OWNER_ONLY)
 
     def _write(self, row):
         when = {"when": datetime.now().astimezone().isoformat(timespec="seconds")}

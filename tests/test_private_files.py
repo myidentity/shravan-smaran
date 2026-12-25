@@ -7,6 +7,7 @@ import sys
 
 import pytest
 
+from book.ledger import Ledger
 from server.db import open_db
 
 EVERYBODY = 0o022  # the usual setting: every file that is made can be read by all
@@ -60,3 +61,22 @@ def test_whatever_a_program_makes_is_for_its_own_user(tmp_path, program):
     arguments = [*program, *(["--db", str(tmp_path / "club.db")] if program != ("run",) else ["stop", "--db", str(tmp_path / "none.db")])]
     subprocess.run([sys.executable, "-c", code, *arguments], cwd=tmp_path, env=env, capture_output=True, timeout=30)
     assert mode(tmp_path / "made") == 0o600
+
+
+def test_what_was_open_to_others_beside_the_store_is_closed_too(tmp_path):
+    db = open_db(tmp_path / "club.db")  # still open, so that its two files stay
+    beside = [tmp_path / "club.db-wal", tmp_path / "club.db-shm"]
+    for path in beside:
+        path.chmod(0o644)
+    open_db(tmp_path / "club.db").close()
+    assert [mode(path) for path in beside] == [0o600, 0o600]
+    db.close()
+
+
+def test_a_ledger_that_others_could_read_is_closed_to_them(tmp_path):
+    ledger = tmp_path / "ledger.jsonl"
+    ledger.touch(mode=0o644)
+    ledger.chmod(0o644)
+    with Ledger(ledger, limit=1).hold("a test", "something", 0.1) as entry:
+        entry.settle("something", 0.1)
+    assert {path.name: mode(path) for path in tmp_path.iterdir()} == {"ledger.jsonl": 0o600, "ledger.lock": 0o600}
