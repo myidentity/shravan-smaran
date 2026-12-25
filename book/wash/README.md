@@ -48,4 +48,4 @@ Nobody who knows a house in the Konkan of 1900 has looked at them. No line of th
 - the tall brass lamp of the last two
 - the pennant on Krishna's chariot
 
-The rooms, the clothes and the faces are guesses too, and the faces are much alike.
+The rooms, the clothes and the faces are guesses too, and the men, and the women, have much the same face each time.
