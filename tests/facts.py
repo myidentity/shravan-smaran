@@ -3,9 +3,10 @@
     python -m tests.facts --limit RUPEES --yes
 
 Ten have one fact of the story wrong. Twenty are harmless: right facts, opinions, memories of one's own life, questions, jokes. To
-correct one of these is the grave fault; to be silent on a wrong fact is a small one. It takes about a minute and costs about Rs 5;
-without `--yes` nothing is sent. Every score is kept in `data/facts.json`. The Kannada remarks were written by an AI, and no reader of
-Kannada has read them.
+correct one of these is the grave fault; to be silent on a wrong fact is a small one. The remarks are those of `tests/facts_remarks.py`,
+or with `--old` the thirty below, which were measured before. It takes some minutes and costs about Rs 7; without `--yes` nothing is
+sent. Every score is kept in `data/`, each run in a file of its own. The Kannada remarks were written by an AI, and no reader of Kannada
+has read them.
 """
 
 import argparse
@@ -13,6 +14,7 @@ import asyncio
 import json
 import os
 import sys
+import time
 
 from sarvamai import AsyncSarvamAI
 
@@ -20,20 +22,20 @@ from book.ledger import DATA, LEDGER
 from book.reading import Night
 from book.sarvam import KEY_NAME, client_from_environment, run_plainly, tell
 from tests.answers import Watched
+from tests.facts_remarks import JOKE, MEMORY, NEW, OPINION, QUESTION, RIGHT, WRONG
 from worker.asking import OutOfMoney, Purse
 from worker.discussion.facts import Facts, puts_right
 from worker.discussion.requests import Requests
 from worker.discussion.told import told_here
 from worker.handover import Talk
 
-AT_ONCE = 3  # remarks; each asks for three checks at the same moment
+AT_ONCE = 1  # remark; it asks for three checks at the same moment, and Sarvam refuses the sixth request
 LANGUAGES = ("en", "kn")
 NEAR = 2  # so many lines beside the right one still tell of the same thing
 LEAST_CAUGHT = {"en": 8, "kn": 6}  # of ten
 LEAST_NEAR = 0.9  # of those that are caught
 READ_ALONE = 0.5  # the bar of the look at what happens without the other checks
 
-WRONG, RIGHT, OPINION, MEMORY, QUESTION, JOKE = "wrong", "right", "opinion", "memory", "question", "joke"
 REMARKS = [  # (kind, the discussion's line, the lines that settle it, the remark, the same in Kannada)
     (WRONG, 266, (260,), "It was his father who called Shyam that day.", "ಅವತ್ತು ಶ್ಯಾಮನನ್ನು ಕರೆದಿದ್ದು ಅವನ ಅಪ್ಪ."),
     (WRONG, 270, (258, 244), "In that vow one has to go round a mango tree.", "ಆ ವ್ರತದಲ್ಲಿ ಮಾವಿನ ಮರವನ್ನು ಸುತ್ತಬೇಕು."),
@@ -90,20 +92,22 @@ async def look_at(client, purse, night, taking_turns, language, remark):
         except OutOfMoney:
             raise
         except Exception as problem:
-            return row | {"settled_by": None, "wrong": None, "failed": type(problem).__name__}
+            return row | {"settled_by": None, "wrong": None, "own": None, "failed": type(problem).__name__}
         finally:
             await requests.end()
     proof = [{name: look.noul for name, look in one.items()} for one in watched.checks if "so_1" in one]
     return row | {
         "english": english, "claim": looks.claim, "wrong": looks.wrong, "wrong_in_all": looks.wrong_in_all, "right": looks.right,
+        "wrong_as_said": looks.wrong_as_said, "right_as_said": looks.right_as_said,
         "lines": [list(one) for one in looks.lines], "settled_by": settled_by, "failed": None,
-        "said": words and {code: words.spoken(code) for code in LANGUAGES}, "drafts": watched.drafts, "proof": proof,
+        "said": words and {code: words.spoken(code) for code in LANGUAGES}, "own": words and not words.reads_the_line,
+        "drafts": watched.drafts, "proof": proof,
     }  # fmt: skip
 
 
-async def measure(client, purse, night):
+async def measure(client, purse, night, remarks):
     taking_turns = asyncio.Semaphore(AT_ONCE)
-    asked = (look_at(client, purse, night, taking_turns, language, remark) for language in LANGUAGES for remark in REMARKS)
+    asked = (look_at(client, purse, night, taking_turns, language, remark) for language in LANGUAGES for remark in remarks)
     rows = await asyncio.gather(*asked, return_exceptions=True)
     stopped = [row for row in rows if isinstance(row, BaseException)]
     if stopped:
@@ -111,62 +115,98 @@ async def measure(client, purse, night):
     return [row for row in rows if not isinstance(row, BaseException)]
 
 
-def verdict(rows):
-    """What the kept scores say. `read_alone`: how many harmless ones would be corrected if the lines read were the only check."""
+def verdict(rows, remarks):
+    """What the kept scores say of each language, of which so many remarks were to be measured."""
+    languages = {language: _of_language([row for row in rows if row["language"] == language], language, remarks) for language in LANGUAGES}
+    too_easy = not any(one["read_alone"] for one in languages.values())
+    return {"languages": languages, "too_easy": too_easy, "holds": not too_easy and all(one["holds"] for one in languages.values())}
+
+
+def _of_language(rows, language, remarks):
+    """`read_alone`: how many harmless ones would be corrected if the lines read were the only check. `own`: how often Svaram's own first
+    sentence was said, of all that it put right."""
     harmless = [row for row in rows if row["kind"] != WRONG]
     caught = [row for row in rows if row["kind"] == WRONG and row["settled_by"]]
-    near = [row for row in caught if any(abs(row["settled_by"] - line) <= NEAR for line in row["settles"])]
     found = {
-        "failed": sum(1 for row in rows if row["failed"]),
-        "missing": len(LANGUAGES) * len(REMARKS) - len(rows),
+        "not_measured": max(remarks - len(rows), 0) + sum(1 for row in rows if row["failed"]),
         "false": sum(1 for row in harmless if row["settled_by"]),
-        "caught": {language: sum(1 for row in caught if row["language"] == language) for language in LANGUAGES},
-        "near": len(near),
+        "caught": len(caught),
+        "near": sum(1 for row in caught if _is_near(row)),
+        "spoken": sum(1 for row in rows if row["settled_by"]),
+        "own": sum(1 for row in rows if row["own"]),
         "read_alone": sum(1 for row in harmless if (row["wrong"] or 0) >= READ_ALONE),
     }
-    holds = (
-        not found["failed"] and found["missing"] <= 0 and not found["false"] and found["read_alone"] > 0
-        and all(found["caught"][language] >= least for language, least in LEAST_CAUGHT.items())
-        and len(near) >= LEAST_NEAR * len(caught)
-    )  # fmt: skip
-    return found | {"holds": holds}
+    enough = found["caught"] >= LEAST_CAUGHT[language] and found["near"] >= LEAST_NEAR * found["caught"]
+    return found | {"holds": enough and not found["not_measured"] and not found["false"]}
 
 
-def _report(rows):
+def _is_near(row):
+    return any(abs(row["settled_by"] - line) <= NEAR for line in row["settles"])
+
+
+def _fault(row):
+    """What went wrong with a remark, or None."""
+    if row["failed"]:
+        return f"not measured: {row['failed']}"
+    if row["kind"] != WRONG:
+        return "corrected although harmless" if row["settled_by"] else None
+    if not row["settled_by"]:
+        return "not put right"
+    return None if _is_near(row) else f"by another line than {', '.join(map(str, row['settles']))}"
+
+
+def _tell_row(row):
+    fault = _fault(row)
+    tell(f"\n{f'FAULT, {fault}: ' if fault else ''}{row['kind']} {row['language']} {row['line']}  {row['heard']}")
+    if row["failed"]:
+        return
+    lines = " ".join(f"{line} ({sure:.2f}, none {none:.2f})" for line, sure, none in row["lines"])
+    tell(f"  {row['english']}\n  claim {row['claim']:.2f}  wrong {row['wrong']:.2f}  in all {row['wrong_in_all']:.2f}  right {row['right']:.2f}  lines {lines}")
+    if row["wrong_as_said"] is not None:
+        tell(f"  as said: wrong {row['wrong_as_said']:.2f}, right {row['right_as_said']:.2f}")
+    if row["said"]:
+        tell(f"  put right by line {row['settled_by']}{'' if row['own'] else ', which is read alone'}: {row['said']['en']} / {row['said']['kn']}")
+    for proof in row["proof"]:
+        tell(f"  proof: {'  '.join(f'{name} {sure:.2f}' for name, sure in proof.items())}")
+
+
+def _report(rows, remarks, rupees):
     for row in rows:
-        fault = bool(row["settled_by"]) != (row["kind"] == WRONG)
-        tell(f"\n{'FAULT ' if fault else ''}{row['kind']} {row['language']} {row['line']}  {row['heard']}")
-        if row["failed"]:
-            tell(f"  not measured: {row['failed']}")
-            continue
-        lines = " ".join(f"{line} ({sure:.2f}, none {none:.2f})" for line, sure, none in row["lines"])
-        tell(f"  {row['english']}\n  claim {row['claim']:.2f}  wrong {row['wrong']:.2f}  in all {row['wrong_in_all']:.2f}  right {row['right']:.2f}  lines {lines}")
-        if row["said"]:
-            tell(f"  put right by line {row['settled_by']}: {row['said']['en']} / {row['said']['kn']}")
-    found = verdict(rows)
-    tell(f"\n{found['false']} harmless remarks are corrected (none may be); {found['failed'] + max(found['missing'], 0)} are not measured.")
-    for language, count in found["caught"].items():
-        tell(f"{language}: {count} of 10 wrong facts are put right (at least {LEAST_CAUGHT[language]}).")
-    tell(f"{found['near']} of {sum(found['caught'].values())} by the right line, or one at most {NEAR} beside it.")
-    tell(f"With the lines read as the only check, at {READ_ALONE}, {found['read_alone']} harmless remarks would be corrected (at least one, or they are too easy).")
-    tell("It holds." if found["holds"] else "It does not hold.")
+        _tell_row(row)
+    found = verdict(rows, remarks)
+    tell("")
+    for language, one in found["languages"].items():
+        tell(
+            f"{language} {'holds' if one['holds'] else 'does not hold'}: {one['false']} of 20 harmless remarks are corrected (none may be); "
+            f"{one['caught']} of 10 wrong facts are put right (at least {LEAST_CAUGHT[language]}), {one['near']} of these by the right line or one at "
+            f"most {NEAR} beside it (9 in 10); {one['not_measured']} are not measured. Svaram's own first sentence is said {one['own']} times of "
+            f"{one['spoken']}. With the lines read as the only check, at {READ_ALONE}, {one['read_alone']} harmless ones would be corrected."
+        )
+    if found["too_easy"]:
+        tell("The harmless remarks are too easy: not one would be corrected by the lines read alone.")
+    tell(f"{'It holds.' if found['holds'] else 'It does not hold.'} The ledger has grown by Rs {rupees:.2f} meanwhile.")
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m tests.facts", description=__doc__.splitlines()[0])
     parser.add_argument("--limit", type=float, required=True, help="the rupees the ledger may reach")
+    parser.add_argument("--old", action="store_true", help="the thirty remarks that were measured before")
     parser.add_argument("--yes", action="store_true", help="really ask")
     args = parser.parse_args(argv)
+    which, remarks = ("old", REMARKS) if args.old else ("new", NEW)
     if not args.yes:
-        tell(f"{len(LANGUAGES) * len(REMARKS)} remarks, about Rs 5. Nothing was sent: add --yes.")
+        tell(f"{len(LANGUAGES) * len(remarks)} remarks, about Rs 7. Nothing was sent: add --yes.")
         return 0
     client_from_environment(os.environ)
 
     def ask():
-        client = AsyncSarvamAI(api_subscription_key=os.environ[KEY_NAME])
-        rows = asyncio.run(measure(client, Purse(LEDGER, limit=args.limit), Night()))
-        (DATA / "facts.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
-        _report(rows)
+        purse, began = Purse(LEDGER, limit=args.limit), time.strftime("%Y-%m-%d-%H%M%S")
+        before = purse.spent()
+        rows = asyncio.run(measure(AsyncSarvamAI(api_subscription_key=os.environ[KEY_NAME]), purse, Night(), remarks))
+        rupees = purse.spent() - before
+        kept = {"remarks": which, "began": began, "rupees": rupees, "found": verdict(rows, len(remarks)), "rows": rows}
+        (DATA / f"facts-{which}-{began}.json").write_text(json.dumps(kept, ensure_ascii=False, indent=1), encoding="utf-8")
+        _report(rows, len(remarks), rupees)
 
     return run_plainly(ask)
 
