@@ -35,13 +35,18 @@ async def read_back(card, given, night, client, purse):
     for language in card.question:
         for part, text in texts_of(card):
             if language != ENGLISH:
-                request = _request_for(text[language], language, words_for(night, language)["words"])
-                back = await unless_silent(twice(lambda request=request: _into_english(request, client, purse), SILENT))
+                back = await back_in_english(text[language], language, night, client, purse)
                 words, enough = (ASKS_THE_SAME, SAME_QUESTION) if part == "question" else (SAYS_THE_SAME, SAME)
                 same = await _same(words, text[ENGLISH], back, given, client, purse) if back else None
                 row = {"language": language, "part": part, "text": text[language], "back": back, "same": same}
                 rows.append(row | {"found": same is None or same < enough})
     return rows
+
+
+async def back_in_english(text, language, night, client, purse):
+    """The text put back into English, or None where nothing came that can be used."""
+    request = _request_for(text, language, words_for(night, language)["words"])
+    return await unless_silent(twice(lambda: _into_english(request, client, purse), SILENT))
 
 
 def texts_of(card):

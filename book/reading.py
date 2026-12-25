@@ -6,6 +6,7 @@ from pathlib import Path
 
 from book.cards import GIVEN, SIDES, cards_file, load_cards, sound_file
 from book.cut import FOLDER, read_rows
+from book.evening import evening_file, load_evening, turn_sound
 from book.languages import LANGUAGES
 from book.ledger import DATA
 from book.names import load_names, names_in, spelling_pattern
@@ -79,6 +80,22 @@ class Night:
             return None
         path = sound_file(self.sounds, language, number, side)
         return path if path.exists() else None
+
+    @cached_property
+    def _evening(self):
+        return load_evening(evening_file(self.part, self.folder), self.first, self.last, self.ready())
+
+    def evening(self):
+        """From where the open evening reads, and what the three say in it (`book/evening.py`); None where the part has none."""
+        return self._evening
+
+    def turn_sound(self, language, number):
+        """The file in which a turn of theirs is said, or None where there is none."""
+        evening = self.evening()
+        if language not in self.ready() or evening is None or evening.turn(number) is None:
+            return None
+        path = turn_sound(self.sounds, language, number)
+        return path if path.is_file() else None
 
     @cached_property
     def _pictures(self):

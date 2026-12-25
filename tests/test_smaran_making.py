@@ -253,10 +253,12 @@ def test_no_function_of_the_making_takes_a_person_a_notebook_or_a_store():
 
 def test_the_making_opens_no_store_and_nothing_that_runs_for_somebody_makes_a_card():
     ours = {path for path in (REPO / "worker" / "smaran").glob("*.py") if path.name != "own.py"}
+    evening = set((REPO / "worker" / "open_evening").glob("*.py"))  # a command too, which is run once
     for path in ours:
         assert not re.search(r"^\s*(?:from|import) (?:server|worker\.notebook|sqlite3)", path.read_text(encoding="utf-8"), re.MULTILINE), path.name
-    for path in {*(REPO / "server").rglob("*.py"), *(REPO / "worker").rglob("*.py")} - ours:
+    for path in {*(REPO / "server").rglob("*.py"), *(REPO / "worker").rglob("*.py")} - ours - evening:
         assert not re.search(r"worker\.smaran(?:\.| import )(?:night|making|written|proved)\b", path.read_text(encoding="utf-8")), path.name
+        assert "worker.open_evening" not in path.read_text(encoding="utf-8"), path.name
 
 
 async def test_what_is_asked_of_the_models_holds_the_book_and_nothing_else(make, made_night):

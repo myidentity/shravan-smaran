@@ -9,6 +9,7 @@ import subprocess
 from book.night import NIGHT, times_file, write_json, write_lines
 from book.reading import Night
 from tests.made_cards import cards_in
+from tests.made_evening import evening_in
 from tests.made_pictures import pictures_in
 
 FIRST, LAST, PART = 4, 13, 2
@@ -73,6 +74,7 @@ def night_in(folder):
         _tone(sounds / language / f"part-{PART}.m4a", seconds, 300 + 100 * place)
     cards_in(texts, sounds, PART)
     pictures_in(texts, PART, FIRST, LAST)
+    evening_in(texts, PART)
     return Night(folder=texts, sounds=sounds, part=PART)
 
 

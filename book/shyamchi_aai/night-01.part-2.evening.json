@@ -1,0 +1,49 @@
+{
+ "from": 335,
+ "turns": [
+  {
+   "who": "Leela",
+   "said": {
+    "en": "My grandmother did this too. I was shy, and never went with her.",
+    "kn": "ನನ್ನ ಅಜ್ಜಿಯೂ ಹೀಗೆ ಮಾಡುತ್ತಿದ್ದರು. ನನಗೆ ನಾಚಿಕೆ, ಹಾಗಾಗಿ ನಾನು ಅವರ ಜೊತೆ ಎಂದೂ ಹೋಗಲಿಲ್ಲ."
+   },
+   "seconds": {
+    "en": 4.48,
+    "kn": 6.64
+   }
+  },
+  {
+   "who": "Arun",
+   "said": {
+    "en": "I think his mother is right. Nobody needs to be ashamed of doing good.",
+    "kn": "ಅವನ ತಾಯಿ ಹೇಳಿದ್ದು ಸರಿ ಅಂತ ನನಗೆ ಅನಿಸುತ್ತದೆ. ಒಳ್ಳೆಯದನ್ನು ಮಾಡುವುದಕ್ಕೆ ಯಾರೂ ನಾಚಿಕೆಪಡಬೇಕಾಗಿಲ್ಲ."
+   },
+   "seconds": {
+    "en": 5.04,
+    "kn": 6.56
+   }
+  },
+  {
+   "who": "Dev",
+   "said": {
+    "en": "Shyam's mother was in bed because she had broken her leg.",
+    "kn": "ಶ್ಯಾಮನ ತಾಯಿಯ ಕಾಲು ಮುರಿದಿದ್ದರಿಂದ ಅವಳು ಹಾಸಿಗೆಯಲ್ಲಿ ಮಲಗಿದ್ದಳು."
+   },
+   "seconds": {
+    "en": 4.08,
+    "kn": 4.48
+   }
+  },
+  {
+   "who": "Leela",
+   "said": {
+    "en": "I like how Shyam falls at her feet and says that he will go.",
+    "kn": "ಶ್ಯಾಮ್ ಅವಳ ಕಾಲಿಗೆ ಬಿದ್ದು ತಾನು ಹೋಗುವುದಾಗಿ ಹೇಳುವ ರೀತಿ ನನಗೆ ಇಷ್ಟ."
+   },
+   "seconds": {
+    "en": 4.08,
+    "kn": 4.24
+   }
+  }
+ ]
+}
