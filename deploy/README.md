@@ -88,10 +88,20 @@ sudo systemctl start shravan-smaran-worker
 ```
 
 Both old programs stop before a new one starts, and the server starts first: if the tables have changed since the version before, it brings `data/entry.db` over in place, and everybody keeps their place,
-their cards and their club. Before that it lays a whole copy beside it, `data/entry.db.version-5`, for the app's user only. A worker that is started too early says "Start the server first" and ends; systemd starts it again.
+their cards and their club. It knows the stores of version 5 and 6; one that is older still is refused in one sentence, and has to be moved away. A worker that is started too early says "Start the server first" and ends; systemd starts it again.
 
-The way back to the version before: stop both units, move `data/entry.db`, `data/entry.db-wal` and `data/entry.db-shm` away, copy `data/entry.db.version-5` to `data/entry.db`, and start the older code. Whatever came after the change is
-lost then. A store that is older still is refused in one sentence, and has to be moved away.
+Before anything is changed the server lays a whole copy beside the store, for the app's user only, named after the version that it holds: `data/entry.db.version-6`, or `data/entry.db.version-5`. No copy is ever written over.
+If a file of that name lies there already and does not hold exactly what the store holds now, it stays, and the new copy is called `data/entry.db.version-6.2`, the next one `.version-6.3`. No copy is ever deleted either: that is yours to do.
+
+The way back to the version before:
+
+1. Stop both units, and move `data/entry.db`, `data/entry.db-wal` and `data/entry.db-shm` away.
+2. Copy the newest copy, for example `data/entry.db.version-6`, to `data/entry.db`.
+3. **Move that copy away too**, out of `data/` or to another name. If it stays and somebody has read on meanwhile, the next bringing-over finds that it is older than the store and lays a second one beside it, `.version-6.2`: nothing is lost,
+   but then the plain name is the older of the two.
+4. Start the code that belongs to the version in the copy's name.
+
+Whatever came after the change is lost then: every place and card since, and **every letter**, for the older store has no table for letters.
 
 A restart leaves the calls that are open to themselves. To close them too, stop both units and run this as `app`:
 

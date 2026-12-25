@@ -132,7 +132,7 @@ with one sentence on when to set it. Three things must not go wrong:
 - **Start the server with `--behind-a-proxy`** when something stands in front of it. Without it everybody counts as one visitor, and the first one's rupees of
   the day silence all the others.
 - **Let the proxy keep no log of addresses.** A club's link is the key to the club.
-- **When the tables have changed, start the server before the worker.** It brings a store of the version before over in place, and lays a whole copy beside it first. An older one is refused.
+- **When the tables have changed, start the server before the worker.** It brings a store of an earlier version over in place, and lays a whole copy beside it first. One that is too old for that is refused.
 
 ### The open evening
 
