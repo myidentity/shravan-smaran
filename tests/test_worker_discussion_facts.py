@@ -152,6 +152,12 @@ def test_the_fact_and_the_first_other_sentence_that_holds_are_said(facts):
     assert said.spoken("en") == said.texts["en"]
 
 
+def test_two_sentences_that_were_written_without_a_stop_do_not_run_into_one(facts):
+    said = words(facts, Sarvam(facts=[FACT.replace(".", "")]))
+    assert said.texts["en"] == "The book has it as under the mat. Shyam found a brass key."
+    assert said.texts["kn"] == "ಪುಸ್ತಕದಲ್ಲಿ ಅದು ಚಾಪೆಯ ಕೆಳಗೆ ಇತ್ತು. ಶ್ಯಾಮನಿಗೆ ಹಿತ್ತಾಳೆಯ ಕೀಲಿ ಸಿಕ್ಕಿತು."
+
+
 def test_what_the_fact_is_written_from(facts):
     sarvam = Sarvam()
     words(facts, sarvam)

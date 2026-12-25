@@ -20,9 +20,9 @@ class Requests:
         """Begins at once; await what it gives back."""
         return asyncio.shield(self._under_way.begin(check(self._client, self.purse, state, questions), CHECK_SILENT))
 
-    def write(self, messages, languages=1):
+    def write(self, messages, languages=1, silent=WRITER_SILENT):
         most = TOKENS_A_LANGUAGE * languages
-        return asyncio.shield(self._under_way.begin(write(self._client, self.purse, messages, most), WRITER_SILENT))
+        return asyncio.shield(self._under_way.begin(write(self._client, self.purse, messages, most), silent))
 
     async def end(self):
         """Wait for everything that is on its way: only then is its true cost known."""

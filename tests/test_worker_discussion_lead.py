@@ -91,6 +91,17 @@ def test_what_two_people_say_is_written_down_in_order_although_one_must_be_put_i
     assert scene.said == [(BINA, "remark", "I like the well."), (ANNA, "remark", LIKED)]
 
 
+def test_what_does_not_come_into_english_holds_nobody_up_for_long(run):
+    async def walk(scene):
+        scene.opens(ANNA), scene.opens(BINA)
+        await scene.says(BINA, "ಬಾವಿ ಇಷ್ಟ.")  # complete at 2.5
+        await scene.says(ANNA, LIKED)
+        await asyncio.sleep(5.6)  # until 7.6
+        assert scene.said == [(ANNA, "remark", LIKED)]
+
+    run(walk, sarvam=Sarvam(of=FRIENDLY, goes_wrong={"english": 30.0}))
+
+
 def test_the_same_mistake_twice_in_one_second_is_put_right_once(run):
     async def walk(scene):
         scene.opens(ANNA), scene.opens(CHITRA)

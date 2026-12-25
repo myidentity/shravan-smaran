@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from worker.told import sentences
 
 FACT = "fact"
+ENDS = (".", "!", "?", "।", "…")
 THIS_WAY = "this_way"  # the words before the book's own line, in page/words
 
 
@@ -36,13 +37,19 @@ def fixed(kind, night, languages):
 
 
 def fact(night, line, said):
-    return Words(FACT, said, line, _quotes(night, line, said))
+    whole = {code: tuple(_with_a_stop(sentence) for sentence in rows) for code, rows in said.items()}
+    return Words(FACT, whole, line, _quotes(night, line, said))
 
 
 def the_line_alone(night, line, languages):
     """The book's own line and no more than that: what is left when a fact could not be told surely in other words."""
     before = {code: (sentences(night, code)[THIS_WAY],) for code in languages}
     return Words(FACT, before, line, _quotes(night, line, languages), reads_the_line=True)
+
+
+def _with_a_stop(sentence):
+    """The model leaves it out now and then, and the next sentence would run on."""
+    return sentence if sentence.rstrip("\"'”’").endswith(ENDS) else f"{sentence}."
 
 
 def _quotes(night, line, languages):
