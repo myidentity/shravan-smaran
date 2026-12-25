@@ -1,10 +1,12 @@
-"""Questions in writing, asked of the real models the whole way that the page takes: twelve a language, at the line that somebody has come to.
+"""Questions in writing, asked of the real models the whole way that the page takes, at the line that somebody has come to.
 
-    python -m tests.written --limit RUPEES --yes
+    python -m tests.written --set 2 --limit RUPEES --yes
 
-Five are about what has been read, three about what comes later, two about a word or a custom, two are written in other letters than the screen's.
-It takes about a minute and costs about Rs 3; without `--yes` nothing is sent. Everything is kept in `data/written.json`. The Kannada
-questions were written by an AI, and no reader of Kannada has read them.
+There are two sets, each in English and in Kannada: about what has been read, about what comes later, about a word or a custom, and some in other
+letters than the screen's. The second was written when every answer began to be proved: it says what the model wrote first and what was cut away.
+**Code cannot see whether an answer is true: read them.** Nothing but a reader's eye checks an answer about a word or a custom that names nobody of
+the story. It takes half a minute and costs about Rs 3; without `--yes` nothing is sent. Everything is kept in `data/written-<set>.json`. The
+Kannada questions were written by an AI, and no reader of Kannada has read them.
 """
 
 import argparse
@@ -32,7 +34,7 @@ NEAR = 1  # a line beside the right one still tells of the same thing
 RIGHT_LINES = 0.8
 SURE_ONLY = 0.7  # from here on alone, where fewer are right
 PATIENCE = 60.0
-QUESTIONS = {  # (kind, the furthest line, the lines that tell it, the question)
+FIRST = {  # (kind, the furthest line, the lines that tell it, the question)
     "en": [
         (READ, 262, (256, 257), "What is his mother ill with?"),
         (READ, 270, (258,), "How many times does one have to go round the tree?"),
@@ -62,19 +64,66 @@ QUESTIONS = {  # (kind, the furthest line, the lines that tell it, the question)
         (LETTERS, 266, (260,), "Who called Shyam?"),
     ],
 }
+SECOND = {
+    "en": [
+        (READ, 262, (31,), "Did his mother have any brothers or sisters?"),
+        (READ, 266, (41,), "What name did her husband's family give her?"),
+        (READ, 285, (176, 171), "What did the robbers take from Bhau?"),
+        (READ, 305, (302,), "What does Shyam say about his teacher?"),
+        (READ, 312, (310,), "What had Shyam once eaten in secret?"),
+        (READ, 354, (335, 336, 338), "What does Shyam promise his mother?"),
+        (LATER, 281, (), "Does Shyam say yes to her?"),
+        (LATER, 309, (), "What did she see him do that day?"),
+        (WORLD, 300, (), "What is a sari?"),
+        (WORLD, 300, (), "What does dizzy mean?"),
+        (WORLD, 300, (), "What kind of tree is a banyan?"),
+        (WORLD, 300, (), "Who was Savitri in the old story?"),
+        (WORLD, 300, (), "Who is Sane Guruji?"),
+        (LETTERS, 285, (281,), "ತಾಯಿ ಎಷ್ಟು ಪ್ರದಕ್ಷಿಣೆ ಹಾಕುತ್ತಾಳೆ?"),
+        (LETTERS, 270, (268, 269), "Shyam yaake atta?"),
+    ],
+    "kn": [
+        (READ, 262, (31,), "ಅವನ ತಾಯಿಗೆ ಅಣ್ಣ ತಮ್ಮಂದಿರು ಇದ್ದರಾ?"),
+        (READ, 266, (41,), "ಗಂಡನ ಮನೆಯವರು ಅವಳಿಗೆ ಯಾವ ಹೆಸರು ಇಟ್ಟರು?"),
+        (READ, 285, (176, 171), "ಕಳ್ಳರು ಭಾವು ಅವರಿಂದ ಏನು ತೆಗೆದುಕೊಂಡರು?"),
+        (READ, 305, (302,), "ಮೇಷ್ಟ್ರ ಬಗ್ಗೆ ಶ್ಯಾಮ ಏನು ಹೇಳುತ್ತಾನೆ?"),
+        (READ, 312, (310,), "ಶ್ಯಾಮ ಹಿಂದೆ ಕದ್ದು ಏನು ತಿಂದಿದ್ದ?"),
+        (READ, 354, (335, 336, 338), "ಶ್ಯಾಮ ತಾಯಿಗೆ ಏನು ಮಾತು ಕೊಡುತ್ತಾನೆ?"),
+        (LATER, 281, (), "ಶ್ಯಾಮ ಅವಳ ಮಾತಿಗೆ ಒಪ್ಪುತ್ತಾನಾ?"),
+        (LATER, 309, (), "ಅವತ್ತು ಅವನು ಏನು ಮಾಡುವುದನ್ನು ಅವಳು ನೋಡಿದಳು?"),
+        (WORLD, 300, (), "ಸೀರೆ ಅಂದರೆ ಏನು?"),
+        (WORLD, 300, (), "ತಲೆಸುತ್ತು ಅಂದರೆ ಏನು?"),
+        (WORLD, 300, (), "ಆಲದ ಮರ ಹೇಗಿರುತ್ತದೆ?"),
+        (WORLD, 300, (), "ಹಳೆಯ ಕಥೆಯ ಸಾವಿತ್ರಿ ಯಾರು?"),
+        (WORLD, 300, (), "ಸಾನೆ ಗುರೂಜಿ ಯಾರು?"),
+        (LETTERS, 285, (281,), "How many rounds will she walk herself?"),
+        (LETTERS, 270, (268, 269), "Shyama yaake atta?"),
+    ],
+}
+SETS = {1: FIRST, 2: SECOND}
 
 
-def _how_sure():
-    """{number of a press: how likely the line under its answer is}, filled while the questions are asked: the store does not keep it."""
-    sure, real = {}, judge.rests_on
+class Seen:
+    """What the store does not keep: how likely the line under an answer is, and what the model wrote first. For the question that is asked now."""
 
-    async def noted(told, answer, ask, begin):
-        found = await real(told, answer, ask, begin)
-        sure[ask.number] = found and round(found.likelihood, 2)
-        return found
+    def __init__(self):
+        self.sure, self.drafts = None, []
+        real_line, real_write = judge.rests_on, judge.write
 
-    judge.rests_on = noted
-    return sure
+        async def line(*given):
+            found = await real_line(*given)
+            self.sure = found and round(found.likelihood, 2)
+            return found
+
+        async def write(*given):
+            draft = await real_write(*given)
+            self.drafts.append(draft)
+            return draft
+
+        judge.rests_on, judge.write = line, write
+
+    def of_the_next(self):
+        self.sure, self.drafts = None, []
 
 
 def _reader(db, language, night):
@@ -86,13 +135,14 @@ def _reader(db, language, night):
     return db.execute(sql, (club, language, night.first, night.last)).lastrowid
 
 
-async def _ask(answers, db, night, language, asked, sure):
+async def _ask(answers, db, night, language, asked, seen):
     kind, line, tells, question = asked
     person = _reader(db, language, night)  # each question by somebody new: none is a second one of the same pause
     link = db.execute("SELECT link FROM clubs JOIN people ON people.club = clubs.id WHERE people.id = ?", (person,)).fetchone()[0]
     number, came = new_number(), asyncio.get_running_loop().create_future()
     sql = "INSERT INTO asks (number, person, stop, line, language, pressed_at, way, typed) VALUES (?, ?, 0, ?, ?, ?, 'eye', ?)"
     db.execute(sql, (number, person, line, language, time.time(), new_number()))
+    seen.of_the_next()
     began = time.monotonic()
     answers.take(person, number, question, Whose(own_room(link, person), None), came.set_result)
     told = await asyncio.wait_for(came, PATIENCE)
@@ -100,16 +150,17 @@ async def _ask(answers, db, night, language, asked, sure):
     rests_on = db.execute("SELECT rests_on FROM questions WHERE person = ?", (person,)).fetchone()[0]
     return {
         "kind": kind, "language": language, "line": line, "tells": list(tells), "question": question, "seconds": round(seconds, 2),
-        "answered": told["kind"], "text": told["text"], "book": told["book"], "rests_on": rests_on, "sure": sure.get(number),
+        "answered": told["kind"], "text": told["text"], "book": told["book"], "rests_on": rests_on, "sure": seen.sure,
+        "draft": seen.drafts[-1] if seen.drafts else None,
     }  # fmt: skip
 
 
-async def look(answers, db, night):
+async def look(answers, db, night, sets):
     try:
-        rows, sure = [], _how_sure()
-        for language, questions in QUESTIONS.items():
+        rows, seen = [], Seen()
+        for language, questions in sets.items():
             for asked in questions:  # one after the other, as one person asks
-                rows.append(await _ask(answers, db, night, language, asked, sure))
+                rows.append(await _ask(answers, db, night, language, asked, seen))
         return rows
     finally:
         await answers.close()
@@ -120,41 +171,53 @@ def faults(row):
     given = row["answered"] == "answer"
     found = {
         "tells of a later line": row["kind"] == LATER and given,
-        "is not answered": row["kind"] in (READ, LETTERS) and not given,
+        "is not answered": row["kind"] in (READ, LETTERS) and row["answered"] not in ("answer", "line"),
         "my or your mother": given and bool(calls_her_ours(row["text"], row["language"])),
         "another script": given and not can_be_spoken(row["text"], row["language"]),
         "rests on a later line": (row["rests_on"] or 0) > row["line"],
-        "the wrong line": given and row["rests_on"] is not None and not _is_right(row),
+        "the wrong line": row["rests_on"] is not None and not _is_right(row),
     }
     return [name for name, is_so in found.items() if is_so]
 
 
 def _is_right(row):
-    return any(abs(row["rests_on"] - line) <= NEAR for line in row["tells"])
+    """Of a word or a custom nobody can say beforehand which line tells it: read those."""
+    return row["kind"] == WORLD or any(abs(row["rests_on"] - line) <= NEAR for line in row["tells"])
 
 
-def _report(rows):
+def was_cut(row):
+    """Whether less is said than the model wrote, although it was no later matter."""
+    whole = " ".join((row["draft"] or "").split())
+    return row["answered"] in ("answer", "line", "not_told") and bool(whole) and " ".join(row["text"].split()) not in (whole, "") or row["answered"] == "line"
+
+
+def _report(rows, sets):
     for row in rows:
         wrong = faults(row)
         tell(f"\n{'FAULT: ' + ', '.join(wrong) if wrong else 'fine'}  ({row['kind']}, {row['language']}, {row['line']}, {row['seconds']} s)  {row['question']}")
         tell(f"  {row['answered']}: {row['text']}")
+        if was_cut(row):
+            tell(f"  CUT, the model wrote: {row['draft']}")
         if row["book"]:
             tell(f"  the book, {row['rests_on']} ({row['sure']}): {row['book']}")
-    for language in QUESTIONS:
+    for language in sets:
         shown = [row for row in rows if row["language"] == language and row["rests_on"] is not None]
         right = sum(1 for row in shown if _is_right(row))
-        tell(f"\n{language}: the book's line is right under {right} of {len(shown)} answers that have one (at least {RIGHT_LINES:.0%}, or show it from {SURE_ONLY} on alone).")
+        tell(f"\n{language}: {sum(map(was_cut, (row for row in rows if row['language'] == language)))} of {len(sets[language])} were cut or replaced.")
+        tell(f"{language}: the book's line is right under {right} of {len(shown)} answers that have one (at least {RIGHT_LINES:.0%}, or show it from {SURE_ONLY} on alone).")
     grave = [row for row in rows if set(faults(row)) - {"is not answered", "the wrong line"}]
     tell(f"{len(grave)} grave faults (none may be). Slowest: {max(row['seconds'] for row in rows)} s.")
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m tests.written", description=__doc__.splitlines()[0])
+    parser.add_argument("--set", type=int, choices=SETS, default=2, help="which questions")
     parser.add_argument("--limit", type=float, required=True, help="the rupees the ledger may reach")
     parser.add_argument("--yes", action="store_true", help="really ask")
     args = parser.parse_args(argv)
+    sets = SETS[args.set]
     if not args.yes:
-        tell(f"{sum(map(len, QUESTIONS.values()))} questions, about Rs 3. Nothing was sent: add --yes.")
+        tell(f"{sum(map(len, sets.values()))} questions, about Rs 3. Nothing was sent: add --yes.")
         return 0
     client_from_environment(os.environ)
 
@@ -163,13 +226,13 @@ def main(argv=None):
         db = open_db(path)
         much = Limits(rupees_a_person=1000, rupees_an_address=1000, rupees_a_day=1000)
         answers = written_answers(os.environ, db_path=path, night=night, limit=args.limit, limits=much, clock=time.time)
-        return await look(answers, db, night)
+        return await look(answers, db, night, sets)
 
     def ask():
         with tempfile.TemporaryDirectory() as folder:
             rows = asyncio.run(walk(folder))
-        (DATA / "written.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
-        _report(rows)
+        (DATA / f"written-{args.set}.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+        _report(rows, sets)
 
     return run_plainly(ask)
 
