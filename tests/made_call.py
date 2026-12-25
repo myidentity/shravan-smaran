@@ -5,6 +5,7 @@ a made-up LiveKit between them and a made-up Sarvam behind Svaram. Nothing is pa
 import asyncio
 import json
 import threading
+import time
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -21,6 +22,7 @@ from worker.desk import Desk
 from worker.judge import Judge
 from worker.notebook import Notebook
 from worker.talk import Talk
+from worker.talk_in_writing import TalkInWriting
 from worker.voice import Voice
 
 LIBRARY = Path(__file__).with_name("made_call.js")
@@ -180,7 +182,10 @@ class Svaram:
         self.desk.she_came()
 
     def _open_talk(self, ask):
-        talk = Talk(ask, lambda hearer: EarOf(), self.judge, self.voice, self.notebook, self._tell)
+        if ask.in_writing:
+            talk = TalkInWriting(ask, lambda hearer: EarOf(), self.judge, self.call.night, self.notebook, self._tell)
+        else:
+            talk = Talk(ask, lambda hearer: EarOf(), self.judge, self.voice, self.notebook, self._tell)
         asyncio.get_running_loop().call_soon(talk.ear_open)
         return talk
 
@@ -213,8 +218,10 @@ class Running:
     """The app in a thread of its own; `stop` and `start` are a server that is stopped and started again. `make_written(app)` gives
     what answers in writing; it is called inside the app's loop, at each start."""
 
-    def __init__(self, folder, night, sarvam_for, times=Times(count=2.0), limits=Limits(), make_written=lambda app: MadeWritten()):
-        self.folder, self.night, self.sarvam_for, self.times = folder, night, sarvam_for, times
+    def __init__(
+        self, folder, night, sarvam_for, times=Times(count=2.0), limits=Limits(), make_written=lambda app: MadeWritten(), clock=time.time
+    ):
+        self.folder, self.night, self.sarvam_for, self.times, self.clock = folder, night, sarvam_for, times, clock
         self.limits, self.make_written = limits, make_written
         self.port = 0
         self.start()
@@ -234,8 +241,9 @@ class Running:
         self.call = MadeCall(self.folder, self.night, self.sarvam_for)
         self.written = self.make_written(self)
         app = create_app(
-            night=self.night, db_path=self.folder / "club.db", calls=self.call, written=self.written, times=self.times, limits=self.limits
-        )
+            night=self.night, db_path=self.folder / "club.db", calls=self.call, written=self.written, times=self.times, limits=self.limits,
+            clock=self.clock,
+        )  # fmt: skip
         app.router.add_get("/made-call", self.call.socket)
         runner = web.AppRunner(app, access_log=None, shutdown_timeout=0.2)
         await runner.setup()
