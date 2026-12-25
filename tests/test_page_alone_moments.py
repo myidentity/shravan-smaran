@@ -35,26 +35,29 @@ def book(alone, opens):
     return begin
 
 
+NOW = "Number(document.querySelector('.now')?.dataset.key)"
+
+
 def test_after_again_and_after_a_stop_it_is_that_of_her_line(alone, book):
-    page = book(FIRST + 3, seconds=1.2)
+    """Line 256 is the only one of its moment: before it and after it another picture stands."""
+    page = book(FIRST + 3, seconds=2.6)
     tap(page, "go_on")
-    until(page, f"document.querySelector('.now')?.dataset.key === '{FIRST + 4}'")
+    until(page, f"{NOW} === {FIRST + 4}")
     shows(page, FIRST + 4)
     tap(page, "again")
-    assert alone.you["line"] < FIRST + 7
-    shows(page, page.evaluate("Number(document.querySelector('.now').dataset.key)"))
-    until(page, f"document.querySelector('.now')?.dataset.key === '{FIRST + 5}'")
+    assert page.evaluate(NOW) == FIRST + 4
+    shows(page, FIRST + 4)
     tap(page, "pause")
-    line = page.evaluate("Number(document.querySelector('.now').dataset.key)")
-    shows(page, line)
-    page.wait_for_timeout(1500)  # the clock of the book stands still, and so does the picture
-    assert page.evaluate(STANDS) == moment_of(line)
+    assert page.evaluate(NOW) == FIRST + 4
+    shows(page, FIRST + 4)
+    page.wait_for_timeout(3000)  # the clock goes on, the book stands still, and so does its picture
+    assert page.evaluate(STANDS) == moment_of(FIRST + 4)
     tap(page, "go_on")
-    shows(page, line)
+    shows(page, FIRST + 4)
 
 
 def test_the_next_day_in_mid_night_the_book_opens_with_hers_and_with_no_other(alone, book):
-    page = book(FIRST + 6, furthest=FIRST + 20)
+    page = book(FIRST + 6, furthest=FIRST + 20, seconds=8.0)
     page.evaluate(EVER)
     tap(page, "go_on")
     shows(page, FIRST + 6)

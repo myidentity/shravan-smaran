@@ -70,8 +70,12 @@ def test_it_has_its_height_before_its_picture_comes(text):
     assert page.evaluate(STANDS, FAR + 1) == below, "nothing moves when it comes"
 
 
+ONCE_MORE = """async (name) => { const { pictures } = await import("/page/js/pictures.js");
+  const [address, one] = [...pictures.held].find(([address]) => address.endsWith(`/${name}.webp`)); one.failed = 1; pictures.want(address); }"""
+
+
 @pytest.mark.parametrize("answer", ["404", "none"])
-def test_one_that_cannot_be_had_closes_and_her_line_stays_where_it_stood(text, answer):
+def test_one_that_cannot_be_had_closes_and_her_line_stays_where_it_stood(alone, text, answer):
     held, line = [], 299  # the moment of line 305 is another: this picture was not fetched before the book opened
     page = text(line=305, hold=only(PLATES[line], held))
     wait_for(page, lambda: held)
@@ -88,8 +92,17 @@ def test_one_that_cannot_be_had_closes_and_her_line_stays_where_it_stood(text, a
     gap = "line => { const [a, b] = [line, line + 1].map((n) => document.querySelector(`[data-line='${n}']`).getBoundingClientRect()); return b.top - a.bottom; }"
     assert page.evaluate(gap, line) == pytest.approx(page.evaluate(gap, line + 1), abs=1), "no hole is left"
     assert page.evaluate("[...document.images].every((image) => !image.complete || image.naturalWidth > 0)"), "no broken image"
-    page.wait_for_timeout(300)
-    assert page.locator(".plate").count() == 8, "it stays closed"
+
+    held.clear()  # some time later the page asks for it once more: its place opens again only when it is really there
+    page.evaluate(ONCE_MORE, PLATES[line])
+    wait_for(page, lambda: held)
+    alone.tell_state()
+    page.wait_for_timeout(200)
+    assert page.locator(".plate").count() == 8, "an empty place opens and closes before her eyes"
+    held[0].continue_()
+    page.wait_for_function("document.querySelectorAll('.plate').length === 9")
+    page.wait_for_timeout(100)
+    assert [page.evaluate(STANDS, her) for her in (306, 307)] == pytest.approx(stood, abs=1), "nor does she lose her line when it comes after all"
 
 
 def test_one_that_gets_no_answer_leaves_its_paper_and_the_text_goes_on(alone, text):
