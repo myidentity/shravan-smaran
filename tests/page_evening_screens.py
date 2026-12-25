@@ -80,9 +80,11 @@ def the_book_reads(server, opens, code):
 
 def the_book_is_held_back(server, opens, code):
     """The page was loaded in the count: the phone lets nothing sound before a tap."""
-    server.visits(code, "room").count = {"by": ME, "left_ms": 600}
-    server.loop.call_soon_threadsafe(server.loop.call_later, 0.6, server._begin)
-    page = opens(code, script="HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('no', 'NotAllowedError'));", wait="[data-press=listen]")
+    server.visits(code, "room").count = {"by": ME, "left_ms": 4000}
+    no = "HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('no', 'NotAllowedError'));"
+    page = opens(code, script=no, wait=".counted")
+    server.loop.call_soon_threadsafe(server._begin)
+    page.wait_for_selector("[data-press=listen]")
     return page
 
 
