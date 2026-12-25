@@ -50,11 +50,11 @@ class CardModels:
     """Stands in for Sarvam's client. Like the real one it refuses the sixth request at once. `writings` (whole sets of cards) and `checks` come back
     in order, an error is raised; after them the answers are good ones. `doubts`: {a piece of what is asked: the probability that comes back for it}.
     `voices`: as `writings`. `puts`: {English: what comes for it in Kannada}, `backs`: {Kannada: what comes for it in English}; either may be a list,
-    of which one is taken each time."""
+    of which one is taken each time. `rests`: {a question of a card: {line of the book: how likely the card rests on it}}; without it no line is found."""
 
-    def __init__(self, writings=(), checks=(), voices=(), doubts=None, puts=None, backs=None):
+    def __init__(self, writings=(), checks=(), voices=(), doubts=None, puts=None, backs=None, rests=None):
         self.writings, self.checks, self.voices, self.doubts = list(writings), list(checks), list(voices), doubts or {}
-        self.puts = _dictionary() | (puts or {})
+        self.rests, self.puts = rests or {}, _dictionary() | (puts or {})
         self.backs = {theirs: ours for ours, theirs in _dictionary().items()} | (backs or {})
         self.asked_to_write, self.asked_to_check, self.asked_to_say = [], [], []
         self.asked_to_put, self.asked_to_read_back = [], []
@@ -88,8 +88,17 @@ class CardModels:
         def sure(name, asked):
             return next((sure for piece, sure in self.doubts.items() if piece in asked), GOOD[name.split("_")[0]])
 
-        answers = {name: SimpleNamespace(noul=sure(name, question["instructions"])) for name, question in questions.items()}
+        answers = {name: SimpleNamespace(noul=sure(name, one["instructions"])) for name, one in questions.items() if one["type"] == "noul"}
+        for name, one in questions.items():
+            if one["type"] == "choice":
+                answers[name] = SimpleNamespace(probabilities=self._line_of(one))
         return SimpleNamespace(answers=answers, usage=SimpleNamespace(input_tokens=1000))
+
+    def _line_of(self, asked):
+        """As the real one it can only choose what it was offered."""
+        found = next((lines for question, lines in self.rests.items() if question in asked["instructions"]), {})
+        sure = {name: found.get(int(name), 0.0) for name in asked["criteria"] if name != "none"}
+        return sure | {"none": 1.0 - sum(sure.values())}
 
     async def _next(self, answers, usual):
         if self.under_way == AT_ONCE:

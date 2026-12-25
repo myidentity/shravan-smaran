@@ -5,7 +5,7 @@ import shutil
 
 import pytest
 
-from book.cards import GIVEN, LONGEST, Card, cards_file, load_cards, sound_file, write_cards
+from book.cards import GIVEN, LONGEST, TOGETHER, Card, cards_file, load_cards, sound_file, write_cards
 from book.languages import LANGUAGES
 from book.prices import speech_cost
 from book.reading import Night
@@ -87,16 +87,16 @@ async def test_a_refusal_ends_it(night, tmp_path):
 
 
 def test_the_longest_card_there_can_be_is_said_in_one_request_and_three_of_them_cost_less_than_five_rupees(night):
-    def letters(part):
-        return {"en": "a" * LONGEST[part], "kn": "ಅ" * LONGEST[part]}
+    def letters(part, many=None):
+        return {"en": "a" * (many or LONGEST[part]), "kn": "ಅ" * (many or LONGEST[part])}
 
-    longest = Card(1, 5, letters("question"), letters("title"), [letters("point")] * 3)
+    longest = Card(1, 5, letters("question"), letters("title"), [letters("point", TOGETHER // 3)] * 3)
     lengths = {}
     for language in ("en", "kn"):
         for side in ("front", "back"):
             text = said_of(longest, side, language, letters("line")[language])
             lengths[side, language] = len(request_for(text, LANGUAGES[language])["text"])
-    assert lengths["back", "en"] == 32 + 3 * 60 + 90 + 5 + 4, "each closed by a full stop, and a space between"
+    assert lengths["back", "en"] == 32 + 180 + 90 + 5 + 4, "each closed by a full stop, and a space between"
     assert max(lengths.values()) <= MOST_CHARACTERS
     assert GIVEN * speech_cost(sum(lengths.values())) < 5
 

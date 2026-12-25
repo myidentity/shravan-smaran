@@ -5,7 +5,7 @@ from dataclasses import replace
 import pytest
 
 from book.sarvam import NotBilled
-from tests.made_night import LINES, WHO
+from tests.made_night import WHO
 from tests.smaran_stand_ins import CardModels, a_card, cards
 from tests.stand_in import refused
 from tests.worker_stand_ins import purse_in
@@ -53,33 +53,6 @@ async def test_a_title_is_held_by_the_first_question_alone(prove):
 @pytest.mark.parametrize("sure, stays", [(0.5, True), (0.49, False)])
 async def test_a_title_that_the_lines_do_not_tell_takes_its_card_along(prove, sure, stays):
     assert ((await prove(doubts={'says: "Shyam at one"': sure})) is not None) == stays
-
-
-LINE = LINES["mr"][5]
-
-
-@pytest.mark.parametrize("words", [LINE, f"“{LINE}”", f"'{LINE[:-1]}", "मराठी", f' "{LINE}'])
-async def test_a_quote_stands_word_for_word_but_for_the_marks_at_its_ends(prove, words):
-    assert await prove(words=words) is not None
-
-
-@pytest.mark.parametrize(
-    "line, words",
-    [
-        (5, "ओळ 5 मराठि."),  # one letter changed
-        (5, "ओळ 5 मराठ"),  # its last sign is missing
-        (5, "ओळ मराठी"),  # not an unbroken piece
-        (5, LINES["mr"][6]),  # it stands in another line
-        (10, LINES["mr"][10]),  # after the last line that was heard
-        (3, LINES["mr"][3]),  # before the part's first line: nobody heard it
-        (99, LINE),
-        (5, "“”"),
-        (5, " "),
-    ],
-)
-async def test_a_card_whose_quote_does_not_stand_in_a_line_of_hers_is_dropped_before_anything_is_paid(prove, line, words):
-    assert await prove(quote={"line": line, "words": words}) is None
-    assert prove.models.asked_to_check == []
 
 
 GOOD = [{"en": f"Shyam hid key {n}.", "kn": f"ಶ್ಯಾಮ ಬಚ್ಚಿಟ್ಟ {n}."} for n in (1, 2)]
@@ -179,7 +152,6 @@ async def test_sentences_that_are_not_the_same_in_each_language_stay_together(pr
 @pytest.mark.parametrize(
     "other, doubts, why",
     [
-        ({"words": "ओळ मराठी"}, {}, "its quote does not stand in line 5"),
         ({"points": [{"en": "It fell.", "kn": "ಶ್ಯಾಮ."}] * 2}, {}, "no point is left"),
         ({}, {'says: "Shyam at one"': 0.25}, "the lines do not tell its title (0.25)"),
         ({}, {'says: "Shyam hid key 1': 0.25}, "left out, the lines do not tell it (0.25): Shyam hid key 1 at one."),

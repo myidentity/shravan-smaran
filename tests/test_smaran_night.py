@@ -191,7 +191,7 @@ def test_it_stops_by_itself_at_what_it_says_it_costs_at_most(run, monkeypatch):
 def test_when_none_stands_there_is_no_file_and_it_says_so(run):
     code, said = run(*YES, models=CardModels(doubts={"Do the lines tell this": 0.1}))
     assert code == 1 and said.splitlines()[-1] == "No card stood, so none were written." and run.left_behind() == []
-    assert len(run.record["cards"]) == 12
+    assert len(run.record["cards"]) == 4 * 6
 
 
 def test_when_fewer_than_three_stand_it_keeps_them_and_says_how_many(run):

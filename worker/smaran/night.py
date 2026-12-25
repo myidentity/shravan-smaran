@@ -25,7 +25,7 @@ from book.prices import rupees, speech_cost
 from book.reading import Night
 from book.sarvam import KEY_NAME, Plain, client_from_environment, run_plainly, tell
 from worker.asking import Purse, limit_of
-from worker.smaran.making import Making
+from worker.smaran.making import ASKED_AT_MOST, Making
 from worker.smaran.record import Record
 from worker.smaran.shown import found_by_the_machine, listed, shown, what_went
 from worker.smaran.voices import say_them, to_be_said
@@ -56,7 +56,8 @@ class Command:
             tell(f"The cards of this part are made already: {self._file}. Nothing was sent. --again makes them anew.")
             return
         tell(
-            "Six cards are asked for, and six more if fewer than three stand. Each is proved, put into the other languages and read back: "
+            f"Six cards are asked for, and again while fewer than {GIVEN} stand, {ASKED_AT_MOST} times at most. "
+            "Each is proved, put into the other languages and read back: "
             f"at most Rs {MOST_FOR_THE_CARDS:.2f} ({self._spent()})."
         )
         if not self._args.yes:
@@ -105,7 +106,7 @@ class Command:
     def _tell_of(self, cards, came_back):
         tell("\n".join(["", *shown(cards, came_back, self._night)]))
         if len(cards) < GIVEN:
-            tell(f"Only {len(cards)} of {GIVEN} there: six cards were asked for twice, and the others fell.")
+            tell(f"Only {len(cards)} of {GIVEN} there: six cards were asked for {ASKED_AT_MOST} times, and the others fell.")
         tell(found_by_the_machine(cards, came_back))
         tell(
             f"Now read every card in English against the lines of the book. In {self._file} set `dropped` to true on what is not so, and give each its "

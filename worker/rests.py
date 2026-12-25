@@ -28,7 +28,7 @@ async def rests_on(told, answer, ask, begin):
         async with asyncio.timeout(WITHIN):
             for state, questions in told.rests_on(answer):
                 looks = await asyncio.shield(begin(state, questions))
-                found.append(_likeliest(looks["line"].probabilities))
+                found.append(likeliest(looks["line"].probabilities))
     except Exception as problem:  # also when it takes too long, or no money is left for it
         log.info("no line under an answer: %s", type(problem).__name__)
         return None
@@ -38,7 +38,7 @@ async def rests_on(told, answer, ask, begin):
     return best if best.likelihood >= SHOWN_FROM.get(ask.language, 0.0) else None
 
 
-def _likeliest(probabilities):
+def likeliest(probabilities):
     """The likeliest line of one request, if it is likelier than that there is none."""
     lines = {name: likelihood for name, likelihood in probabilities.items() if name != NO_LINE}
     name = max(lines, key=lines.get)

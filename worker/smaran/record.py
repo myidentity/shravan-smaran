@@ -26,7 +26,7 @@ class Record:
             kept = {"model": request["model"], "questions": {n: one["instructions"] for n, one in request["questions"].items()}, "scores": None}
             self.asked.append(kept)
             answer = await client.decisions.create(**request)
-            kept["scores"] = {name: round(one.noul, 3) for name, one in answer.answers.items()}
+            kept["scores"] = {name: _score(one) for name, one in answer.answers.items()}
             return answer
 
         return SimpleNamespace(chat=SimpleNamespace(completions=completions), decisions=SimpleNamespace(create=create))
@@ -54,3 +54,9 @@ class Record:
             path, more = folder / f"cards-{when:%Y-%m-%d}-{more}.json", more + 1
         write_json(path, {"made": when.isoformat(timespec="seconds"), "cards": self.cards, "asked": self.asked})
         return path
+
+
+def _score(answer):
+    """The likelihood of a yes; of a choice the three likeliest."""
+    likeliest = sorted((getattr(answer, "probabilities", None) or {}).items(), key=lambda one: -one[1])[:3]
+    return {name: round(sure, 3) for name, sure in likeliest} or round(answer.noul, 3)

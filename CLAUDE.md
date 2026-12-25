@@ -29,6 +29,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt && .venv/
 set -a; . ./.env; set +a                         # the keys, see .env.example
 .venv/bin/python run.py start --limit RUPEES     # and: run.py stop
 .venv/bin/python -m server.club --help           # makes a club, prints its two addresses
+.venv/bin/python -m worker.smaran.night          # the cards of the night, once: says what it costs; read them before --sounds
 .venv/bin/python -m tests.evening --help         # a whole evening of a club, live and paid
 .venv/bin/python -m tests.alone_day --help       # a day of one person alone, live and paid
 .venv/bin/python -m tests.facts --help           # whom Svaram puts right in a talk, of 60 remarks, and whom it must not, paid

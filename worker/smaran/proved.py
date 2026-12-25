@@ -4,7 +4,6 @@ only some of its points are left."""
 import re
 from dataclasses import replace
 
-from book.names import LETTERS
 from worker.checks import check, yes_or_no
 from worker.smaran.texts import ADDS, ANSWERS, TELLS
 from worker.smaran.written import MOST_POINTS, twice
@@ -13,7 +12,6 @@ ENOUGH = 1  # points that stand. The model is asked for `written.FEWEST_POINTS` 
 TOLD = 0.5  # from here on the lines tell a point, and the points answer the question
 ADDED = 0.5  # from here on a point adds something that no line tells
 SILENT = 20.0  # seconds after which a check counts as broken off
-MARKS = " '\"‘’“”"  # quotation marks may be missing or added at the ends of a quote
 
 # At the beginning of a sentence, after a quotation mark too. The card is read alone: nobody could know what "It" is.
 NAMES_NOBODY = re.compile(r"(?:^|[.!?]['\"’”]*\s+)['\"‘“]*(?:it|this|that)\b", re.IGNORECASE)
@@ -23,9 +21,6 @@ LEANS = re.compile(r"^['\"‘“]*(?:she|he|they)\b", re.IGNORECASE)
 
 async def proved(card, given, client, purse, note=lambda why: None):
     """The card with the points that may stay, three at most, or None if it may not. `note(why)` is told what went, and why."""
-    if not _stands(card.words, given.author.get(card.line, "")):
-        note(f"its quote does not stand in line {card.line}")
-        return None
     asked = [n for n, point in enumerate(card.points) if not NAMES_NOBODY.search(point["en"])]
     if len(asked) < ENOUGH:
         note("no point is left")
@@ -64,12 +59,6 @@ def that_can_be_read(card, places, note):
 
 async def _look(given, client, purse, questions):
     return await twice(lambda: check(client, purse, given.state, questions), SILENT)
-
-
-def _stands(quote, line):
-    """Whether these words stand in the line letter for letter, each word whole."""
-    words = quote.strip(MARKS)
-    return bool(words) and re.search(rf"(?<![{LETTERS}]){re.escape(words)}(?![{LETTERS}])", line) is not None
 
 
 def _of_title(card):

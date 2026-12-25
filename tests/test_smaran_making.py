@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from book.cards import GIVEN, LONGEST
+from book.cards import GIVEN, LONGEST, TOGETHER
 from book.ledger import Ledger
 from book.sarvam import NotBilled
 from tests.made_night import LINES
@@ -15,7 +15,7 @@ from tests.smaran_stand_ins import CardModels, a_card, cards, english
 from tests.stand_in import refused
 from tests.worker_stand_ins import AT_ONCE, purse_in, spend_everything
 from worker.asking import OutOfMoney
-from worker.smaran import at_once, given, languages, making, proved, read_back, record, written
+from worker.smaran import at_once, given, languages, making, proved, read_back, record, sentence, written
 from worker.smaran.making import Making
 from worker.smaran.record import Record
 
@@ -67,7 +67,7 @@ async def test_the_second_on_a_line_stands_when_the_first_falls(make):
 
 # How long: each number is said here once. One letter more, in English or in Kannada, takes the card along; of a point it takes that point alone.
 
-ROOM = {"question": 64, "title": 32, "point": 60, "line": 90}
+ROOM = {"question": 90, "title": 32, "point": 90, "line": 90}
 
 
 def as_long(text, letters):
@@ -77,7 +77,7 @@ def as_long(text, letters):
 
 
 @pytest.mark.parametrize("language", ["en", "kn"])
-@pytest.mark.parametrize("part, letters", [("question", 64), ("title", 32)])
+@pytest.mark.parametrize("part, letters", [("question", 90), ("title", 32)])
 async def test_a_question_or_a_title_with_one_letter_too_many_takes_its_card_along(make, part, letters, language):
     assert LONGEST == ROOM
     texts = a_card(0)[part]
@@ -99,36 +99,44 @@ def with_a_long_point(letters, language, many=2):
 
 @pytest.mark.parametrize("language", ["en", "kn"])
 async def test_a_point_with_one_letter_too_many_goes_alone_and_in_every_language(make, language):
-    for letters, stay in ((60, 2), (61, 1)):
+    for letters, stay in ((90, 2), (91, 1)):
         six, puts, long = with_a_long_point(letters, language)
         card = next(card for card in await make(six, puts=puts) if card.line == 5)
         assert len(card.points) == stay and card.points[-1]["en"] == "Shyam hid key 2 at one."
-        assert notes_on(make, 5) == ([] if stay == 2 else [f"left out, too long for its place in {language}, 61 letters: {long['en']}"])
+        assert notes_on(make, 5) == ([] if stay == 2 else [f"left out, too long for its place in {language}, 91 letters: {long['en']}"])
 
 
 @pytest.mark.parametrize("language", ["en", "kn"])
 async def test_what_is_left_beside_a_long_point_must_answer_the_question_by_itself(make, language):
-    six, puts, _ = with_a_long_point(61, language)
+    six, puts, _ = with_a_long_point(91, language)
     made = await make(six, puts=puts, doubts={'says: "Shyam hid key 2 at one." Does that answer': 0.2})
     assert 5 not in [card.line for card in made] and notes_on(make, 5)[-1] == "its points do not answer its question (0.20)"
 
 
 @pytest.mark.parametrize("language", ["en", "kn"])
 async def test_a_card_whose_points_are_all_too_long_goes(make, language):
-    points = [{**point, language: as_long(point[language], 61)} for point in a_card(0)["points"]]
+    points = [{**point, language: as_long(point[language], 91)} for point in a_card(0)["points"]]
     six = cards(english(points=[{"en": point["en"]} for point in points]), *(english(n) for n in range(1, 6)))
     made = await make(six, puts={point["en"]: point["kn"] for point in points})
     assert [card.line for card in made] == [6, 7, 8, 9, 10] and notes_on(make, 5)[-1] == "no point is left"
 
 
 @pytest.mark.parametrize("language", ["en", "kn"])
-async def test_a_card_whose_sentence_of_the_book_is_longer_than_90_letters_goes(make, made_night, monkeypatch, language):
-    letter = {"en": "a", "kn": "ಅ"}[language]
-    monkeypatch.setitem(made_night.lines(language), 5, letter * 90)
-    assert 5 in [card.line for card in await make()]
-    monkeypatch.setitem(made_night.lines(language), 5, letter * 91)
-    assert 5 not in [card.line for card in await make()]
-    assert notes_on(make, 5) == [f"too long for its place: line in {language}, 91 letters"]
+async def test_the_points_of_a_card_share_180_letters_and_the_last_goes_first(make, language):
+    assert TOGETHER == 180
+    points = a_card(0, many=3)["points"]
+    for letters, stay in (((60, 60, 60), 3), ((60, 60, 61), 2), ((90, 90, 23), 2), ((90, 89, 23), 2)):
+        long = [{**point, language: as_long(point[language], many)} for point, many in zip(points, letters)]
+        six = cards(english(points=[{"en": point["en"]} for point in long]), *(english(n) for n in range(1, 6)))
+        card = next(card for card in await make(six, puts={point["en"]: point["kn"] for point in long}) if card.line == 5)
+        assert [point[language] for point in card.points] == [point[language] for point in long[:stay]], letters
+        gone = f"left out, there is no room for it beside the others: {long[2]['en']}"
+        assert notes_on(make, 5) == ([] if stay == 3 else [gone])
+
+
+async def test_the_sentence_under_a_card_is_the_one_the_check_finds_for_it(make):
+    made = await make(rests={"What did Shyam do at one?": {12: 0.9}})
+    assert [card.line for card in made] == [6, 7, 8, 9, 10, 12] and made[-1].question["en"] == "What did Shyam do at one?"
 
 
 def falls(*places):
@@ -145,24 +153,24 @@ async def test_when_three_stand_no_more_are_asked_for(make):
     assert len(make.models.asked_to_write) == 1
 
 
-async def test_when_fewer_than_three_stand_six_more_are_asked_for_once_and_joined(make):
+async def test_while_fewer_than_three_stand_six_more_are_asked_for_and_joined(make):
     made = await make(cards(*(english(n) for n in range(6))), cards(*SECOND), doubts=falls(0, 1, 2, 3))
     assert [card.line for card in made] == [4, 5, 6, 9, 10, 11, 12, 13] and [card.number for card in made] == [1, 2, 3, 4, 5, 6, 7, 8]
     first, second = make.models.asked_to_write
     assert first == second
 
 
-async def test_what_comes_the_second_time_on_a_line_that_has_its_card_is_not_even_looked_at(make):
+async def test_what_comes_the_second_time_on_a_line_that_has_its_card_goes(make):
     first = cards(*(english(n) for n in range(6)))
     made = await make(first, cards(english(6, line=9), *SECOND[1:]), doubts=falls(0, 1, 2, 3))
     assert [card.question["en"] for card in made if card.line == 9] == ["What did Shyam do at five?"]
-    assert notes_on(make, 9) == ["another card stands on line 9"] and "Shyam at seven" not in repr(make.models.asked_to_check)
+    assert notes_on(make, 9) == ["another card stands on line 9"]
 
 
 @pytest.mark.parametrize("stand, doubts", [(2, falls(0, 1, 2, 3)), (0, {"Do the lines tell this": 0.1})])
-async def test_there_is_no_third_time_whatever_stands(make, stand, doubts):
+async def test_they_are_asked_for_four_times_and_no_fifth_time_whatever_stands(make, stand, doubts):
     assert len(await make(doubts=doubts)) == stand
-    assert len(make.models.asked_to_write) == 2
+    assert len(make.models.asked_to_write) == making.ASKED_AT_MOST == 4
 
 
 async def test_never_more_than_four_requests_are_under_way(make):
@@ -204,7 +212,7 @@ async def test_a_card_that_calls_her_ours_is_noted_too(make):
 
 # Nobody is in it
 
-MAKING = (at_once, given, languages, making, proved, read_back, record, written)
+MAKING = (at_once, given, languages, making, proved, read_back, record, sentence, written)
 
 
 def test_no_function_of_the_making_takes_a_person_a_notebook_or_a_store():

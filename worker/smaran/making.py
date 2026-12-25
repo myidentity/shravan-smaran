@@ -3,15 +3,16 @@
 from dataclasses import replace
 from functools import partial
 
-from book.cards import GIVEN, LONGEST, Card
+from book.cards import GIVEN, LONGEST, TOGETHER, Card
 from worker.smaran.at_once import at_once
 from worker.smaran.given import ENGLISH, for_the_part
 from worker.smaran.languages import in_every_language
 from worker.smaran.proved import ENOUGH, proved, still_answers, that_can_be_read
 from worker.smaran.read_back import read_back
+from worker.smaran.sentence import its_sentence
 from worker.smaran.written import cards_for, unless_silent
 
-ASKED_AT_MOST = 2  # times, for six cards each: once more where fewer stand than are given
+ASKED_AT_MOST = 4  # times, for six cards each: again only while fewer stand than are given
 
 
 class Making:
@@ -47,21 +48,18 @@ class Making:
     async def _six_more(self, stand):
         cards = await cards_for(self._given, self._client, self._purse, self._left_out)
         kept = [self._record.card(card) for card in cards]
-        wholes = await at_once([partial(self._whole, card, set(stand), one["notes"].append) for card, one in zip(cards, kept)])
+        wholes = await at_once([partial(self._whole, card, one["notes"].append) for card, one in zip(cards, kept)])
         for card, one in zip(wholes, kept):
             if card and card.line in stand:
-                one["notes"].append(_another(card))
+                one["notes"].append(f"another card stands on line {card.line}")
             elif card:
                 stand[card.line] = card, one
 
     def _left_out(self, card, why):
         self._record.card(card)["notes"].append(why)
 
-    async def _whole(self, card, taken, note):
-        """The card, proved, in every language, and with room for all of it; or None."""
-        if card.line in taken:
-            note(_another(card))
-            return None
+    async def _whole(self, card, note):
+        """The card, proved, in every language, with room for all of it, and with the book's sentence that it rests on; or None."""
         return await unless_silent(self._through(card, note), note)
 
     async def _through(self, card, note):
@@ -69,28 +67,39 @@ class Making:
         card = await proved(card, self._given, self._client, self._purse, note)
         card = card and await self._with_room(card, note)
         card = card and await in_every_language(card, self._given, self._night, self._client, self._purse, note)
-        return card and await self._with_room(card, note)
+        card = card and await self._with_room(card, note)
+        line = card and await its_sentence(card, self._given, self._night, self._client, self._purse, note)
+        return replace(card, line=line) if line else None
 
     async def _with_room(self, card, note):
-        """The card without the points that are too long in some language, if what is left answers its question; or None. A question, a title or a
-        sentence of the book that is too long takes the card along."""
-        lines = {language: self._night.lines(language)[card.line] for language in self._night.ready()}
-        for part, text in (("question", card.question), ("title", card.title), ("line", lines)):
+        """The card without the points for which there is no room in some language, if what is left answers its question; or None. A question or a
+        title that is too long takes the card along."""
+        for part, text in (("question", card.question), ("title", card.title)):
             if long := _too_long(part, text):
                 note(f"too long for its place: {part} in {long}")
                 return None
-        long = [_too_long("point", point) for point in card.points]
-        if not any(long):
+        stay = _with_room_together(card, note)
+        if len(stay) == len(card.points):
             return card
-        for point, why in zip(card.points, long):
-            if why:
-                note(f"left out, too long for its place in {why}: {point[ENGLISH]}")
-        stay = that_can_be_read(card, [n for n, why in enumerate(long) if not why], note)
+        stay = that_can_be_read(card, stay, note)
         if len(stay) < ENOUGH:
             note("no point is left")
             return None
         card = replace(card, points=tuple(card.points[n] for n in stay))
         return card if await still_answers(card, self._given, self._client, self._purse, note) else None
+
+
+def _with_room_together(card, note):
+    """The places of the points that have room: each by itself, and all of them together. The last goes first."""
+    stay = []
+    for n, point in enumerate(card.points):
+        if long := _too_long("point", point):
+            note(f"left out, too long for its place in {long}: {point[ENGLISH]}")
+        else:
+            stay.append(n)
+    while any(sum(len(card.points[n][language]) for n in stay) > TOGETHER for language in card.title):
+        note(f"left out, there is no room for it beside the others: {card.points[stay.pop()][ENGLISH]}")
+    return stay
 
 
 def _too_long(part, text):
