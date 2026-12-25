@@ -120,9 +120,19 @@ const holding = () => svg('0 0 120 138', `<svg width="120" height="138" viewBox=
   <g transform="translate(37 76) rotate(-3 24 60)"><rect x="1" y="1.500" width="50" height="62" rx="2" fill="var(--leaf-edge)"/><svg width="48" height="64" viewBox="0 0 84 112"><rect width="84" height="112" rx="5" fill="var(--cover)"/>${coverart()}<rect width="6" height="112" fill="#2B1033" opacity=".2"/></svg></g>
   <g fill="var(--skin)">${[0, 1, 2, 3].map((i) => `<rect x="${i % 3 ? 29 : 31}" y="${100 + i * 6.5}" width="${i % 3 ? 17 : 14}" height="6" rx="3"/><rect x="${i % 3 ? 78 : 79}" y="${97 + i * 6.5}" width="${i % 3 ? 17 : 14}" height="6" rx="3"/>`).join('')}</g>`, 'person');
 
+// the voice on the paper: five dabs of the brush on a square of 24. It is heard: they rise and fall. It stands: they have sunk to a row of dots.
+// It thinks: the dots are lifted in turn (sheet.css, .voice-of)
+const VOICE = {
+  heard: ['M3.4 9.8 3.7 14.4', 'M7.7 7.2 7.9 16.6', 'M12.2 4.2 11.9 19.6', 'M16.3 7.8 16.5 16.2', 'M20.6 10 20.4 14'],
+  stands: ['M3.6 12h.01', 'M7.8 12h.01', 'M12 12h.01', 'M16.2 12h.01', 'M20.4 12h.01'],
+  thinks: ['M3.6 12h.01', 'M7.8 11.9l.02.2', 'M12 11.6l.02.8', 'M16.2 11.9l.02.2', 'M20.4 12h.01'],
+};
+const MOVES = { heard: 'heard-now', stands: 'stands-still', thinks: 'thinks-now' };
+const voiceOf = (how) => svg('0 0 24 24', VOICE[how].map((d) => `<path d="${d}"/>`).join(''), `voice-of ${MOVES[how]}`, 'data-key="voice-of"');
+
 export { coverart, dots, hand, hang, reader, svg };
 
-const NAMES = { sign, edge, leaves, voice, svaram, cover, standing, reader, holding, view };
+const NAMES = { sign, edge, leaves, voice, voiceOf, svaram, cover, standing, reader, holding, view };
 
 /** draw("sign", "mic"): one drawing as markup. */
 export const draw = (name, ...how) => html([NAMES[name](...how)]);

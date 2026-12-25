@@ -63,7 +63,7 @@ class Pictures {
    * had the plate closes (null). Whoever draws the text asks for it in time with `want`. */
   plate(address) {
     if (this.failed(address)) return null;
-    return html`<figure class="plate" data-key="plate ${address}"><span class="pic">${this.has(address) && html`<img alt="" src="${this.url(address)}">`}</span></figure>`;
+    return html`<figure class="plate" data-key="plate ${address}">${this.has(address) && html`<img alt="" src="${this.url(address)}">`}</figure>`;
   }
 }
 

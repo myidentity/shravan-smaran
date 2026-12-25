@@ -42,11 +42,14 @@
   --ink: light-dark(#2b1033, #fff1dc);
   --ink-soft: light-dark(#644c6c, #d6c2da);
 
-  /* the book's own sheet: its paper and what lies under the paper's grain, the panel at its foot, and the dusk that the night lays on a picture */
-  --sheet: light-dark(#fcf7ec, #2a1833);
-  --sheet-under: light-dark(#ffffff, #2f1c39);
-  --panel: light-dark(#fff8ec, #1e1026);
-  --dusk: light-dark(#ffffff, #b49cb4);
+  /* the book's own sheet (sheet.css) */
+  --sheet: light-dark(#f5f0e3, #2e1c34); /* the sheet as it is seen, for the browser's own bar */
+  --sheet-under: light-dark(#ffffff, #2f1c39); /* what the grain of paper.webp is multiplied on */
+  --panel: light-dark(#fff8ec, #1e1026); /* the panel the presses stand on */
+  --panel-edge: light-dark(#ead9bd, #46304f); /* its rim: it is to be seen where no picture lies behind it */
+  --picture-night: light-dark(transparent, #2e1c34); /* by night the same pictures seen by a low light: above it is as dark as the sheet, */
+  --picture-tint: light-dark(transparent, #b59fae); /* and below, where the people are, only dusk; by day nothing */
+  --paper-pencil: light-dark(#8f7a92, #9b84a5); /* a thin line on the paper: under the place to type in */
 
   /* the book */
   --cover: #cc2b56;
@@ -85,7 +88,6 @@
   --promise-size: 41px;
   --head-size: 31px;
   --now-size: 34px;
-  --sheet-now: 35px;
   --now-line: 1.28;
   --answer-size: 24px;
   --answer-line: 1.36;

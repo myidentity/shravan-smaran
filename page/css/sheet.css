@@ -1,80 +1,230 @@
-/* The book's own sheet. Wherever the story is read there is one sheet of pale paper: the sentence that is being read is the largest
-   thing on it, under it stands the picture of its moment, and every press is low and quiet on the cream panel. The tree, its lamps
-   and the flat fields are not here. Loaded after bench.css and alone.css; no colour of its own: every one is a name of bench.css. */
+/* The sheet. Wherever the book is read there is one sheet of pale paper, the sentence that is being read is the largest thing on it, under it the
+   picture of its moment, and every press low and quiet on a cream panel. Loaded LAST on both pages, after bench.css (its letters,
+   its colour names), older.css and the style sheets of the page; no rule here touches a screen that has no .sheet.
+   No colour is written here: every one is a name of bench.css. */
 
-.paper { --bar: var(--sheet); background: var(--sheet-under) url(paper.webp) 0 0 / 260px 260px; background-blend-mode: multiply; color: var(--ink); }
-
-/* ---- the top: Back, and the two ways into the book; three small lights say what the tree's lamps said ---- */
-.paper .crown { display: flex; align-items: center; height: 60px; padding: 8px var(--side) 0 12px; color: var(--ink-soft); }
-.paper .crown::before { content: none; }
-.paper .crown > .row { flex: 1; min-width: 0; }
-.paper .crown button { min-height: 44px; min-width: 44px; }
-.paper .round { width: 44px; border: 0; }
-.paper .choice { gap: 2px; margin-right: -10px; }
-.paper .choice button { padding: 0 12px; border: 0; font-size: 16px; font-weight: 500; }
-.paper .choice [aria-pressed="true"] { background: none; color: var(--ink); font-weight: 650; box-shadow: inset 0 -8px 0 -5px var(--lamp); border-radius: 0; }
-.paper .choice [aria-pressed="true"]::after { content: none; }
-.tells { position: absolute; left: 62px; top: 0; display: flex; gap: 9px; pointer-events: none; }
-.tells i { width: 9px; height: 9px; margin-top: 15px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 0 1.5px var(--ink); transform-origin: 50% -15px; }
-.tells i::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 1.5px; height: 15px; margin-left: -0.75px; background: var(--ink-soft); }
-.tells i { position: relative; }
-.tells.heard i { animation: sways var(--sway) ease-in-out infinite alternate; }
-.tells.heard i:nth-child(2) { animation-delay: -0.5s; }
-.tells.heard i:nth-child(3) { animation-delay: -1s; }
-.tells.said i { animation: sways calc(var(--sway) * 0.7) ease-in-out infinite alternate; }
-.tells.thinks i { animation: glows 1.2s ease-in-out infinite; opacity: 0.35; }
-.tells.thinks i:nth-child(2) { animation-delay: 0.4s; }
-.tells.thinks i:nth-child(3) { animation-delay: 0.8s; }
-@keyframes sways { from { rotate: -16deg; } to { rotate: 16deg; } }
-@keyframes glows { 0%, 100% { opacity: 0.35; } 35% { opacity: 1; } }
-
-/* ---- the words: the sentence that is read, and its neighbours where there is room ---- */
-.paper .words, .paper .words:is(.fits-2, .fits-3, .fits-4) { flex: none; z-index: 1; display: grid; gap: 13px; padding: 14px var(--side) 0; color: var(--ink); }
-.paper .words p { font: 400 19px/1.34 var(--booktype); color: var(--ink-soft); text-wrap: pretty; }
-:root[lang="kn"] .paper .words p { font-size: 17px; line-height: 1.5; }
-:root[lang] .paper .words p.now { position: relative; font-size: var(--sheet-now); line-height: 1.23; color: var(--ink); text-wrap: wrap; }
-:root[lang="kn"] .paper .words p.now { line-height: 1.5; }
-:root[lang] .paper .words.fits-3 p.now { font-size: calc(var(--sheet-now) * 0.84); }
-:root[lang] .paper .words.fits-4 p.now { font-size: calc(var(--sheet-now) * 0.72); }
-/* its mark: one stroke of the brush beside it */
-.paper .words p.now::before { content: ""; position: absolute; left: -15px; top: 0.16em; bottom: 0.1em; width: 8px; background: var(--lamp); mask: url(stroke.svg) center / 100% 100% no-repeat; }
-
-/* ---- the picture of the moment: as wide as the sheet, its foot behind the panel, its sky thinning into the paper. The words never
-   lie on it: it has the room that they leave ---- */
-.moment { position: relative; flex: 1 1 0; min-height: 0; overflow: clip; margin-bottom: -24px; container-type: size; pointer-events: none; mask-image: linear-gradient(transparent, black 72px); }
-.pic { position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 780 / 960; isolation: isolate; background: var(--dusk); animation: comes 0.9s ease both; }
-.pic.out { animation-name: goes; }
-.pic img { display: block; width: 100%; height: 100%; mix-blend-mode: multiply; }
-@keyframes comes { from { opacity: 0; } }
-@keyframes goes { to { opacity: 0; } }
-/* by eye: a plate in the text, after the line that tells it. Its room is there before its image */
-.plate { position: relative; height: var(--plate-high, 276px); margin: -14px 0 -8px; overflow: clip; pointer-events: none; mask-image: linear-gradient(transparent, black 60px, black calc(100% - 26px), transparent); }
-.plate .pic { animation: none; }
-/* under this height the picture goes: less of it than this says nothing */
-@container (max-height: 139px) { .pic { display: none; } }
-@media (prefers-reduced-motion: reduce) {
-  .pic { animation: none; }
-  .pic.out { display: none; }
-  .tells i { animation: none !important; }
+:root {
+  /* What matters on a picture, as a part of its width. As long as less is seen of it above the panel, the sentence after gives way, then the one before,
+     then the letters. Its sky goes last; and when it is lower than the @container rule at .moment says, the one place for that, it goes whole. */
+  --picture-wish: 0.6;
 }
 
-/* ---- the panel: where she is, and the presses in one row ---- */
-.paper .wall { z-index: 2; padding: 13px var(--side) calc(22px + env(safe-area-inset-bottom)); background: var(--panel); border-radius: 26px 26px 0 0; }
-.paper .along { height: 5px; }
-.paper .meta { margin-top: 9px; font-size: 14.5px; line-height: 1.2; }
-.paper .notice { font-size: 15px; margin-top: 8px; }
-.paper .foot { display: flex; gap: 7px; margin-top: 11px; }
-.paper .foot .pair { display: contents; }
-.paper .foot button { flex: 1 1 auto; min-height: 50px; padding: 0 12px; font-size: 16px; gap: 7px; }
-.paper .foot .lit { width: 30px; height: 30px; margin-left: -5px; }
-.paper .foot .lit .sign { width: 19px; height: 19px; }
+/* ---- the sheet ---- */
+.sheet { --bar: var(--sheet); background: var(--sheet-under) url(paper.webp) 0 0 / 260px 260px; background-blend-mode: multiply; color: var(--ink); }
+.sheet .crown { padding: 6px 14px 0 8px; color: var(--ink); height: 56px; }
+.sheet .crown::before { content: none; }
+.sheet .crown .row { height: 50px; gap: 6px; }
+.sheet .round { border: 0; width: 48px; }
+.sheet .right { margin-left: auto; gap: 8px; }
+.sheet .right .mic { position: relative; width: 44px; min-height: 44px; box-shadow: none; }
+.sheet .lock { width: 32px; height: 32px; }
+.sheet .lock .sign { width: 18px; height: 18px; }
+.sheet .crown .where { font: 400 18px/1.2 var(--booktype); color: var(--ink-soft); margin-left: auto; }
+:root[lang="kn"] .sheet .crown .where { font-size: 17px; font-weight: 400; }
+.sheet .choice { margin-left: auto; gap: 0; }
+.sheet .choice button { border: 0; border-radius: 0; padding: 0 10px; font-size: 16.5px; font-weight: 500; gap: 6px; color: var(--ink-soft); }
+.sheet .choice [aria-pressed="true"] { background: none; color: var(--ink); font-weight: 650; }
+.sheet .choice [aria-pressed="true"]::after { left: 10px; right: 10px; bottom: 5px; width: auto; height: 4px; margin: 0; border: 0; border-radius: 2px; }
 
-@media (max-height: 720px) {
-  .paper .crown { height: 54px; padding-top: 4px; }
-  .paper .words, .paper .words:is(.fits-2, .fits-3, .fits-4) { gap: 9px; padding-top: 6px; }
-  .paper .words p { font-size: 17px; }
-  .moment { mask-image: linear-gradient(transparent, black 52px); }
-  .paper .wall { padding: 11px var(--side) calc(14px + env(safe-area-inset-bottom)); }
-  .paper .foot { margin-top: 9px; }
-  .paper .foot button { min-height: 48px; }
+/* ---- the voice: five dabs of the brush. It is heard: they rise and fall. It stands: they have sunk to a row of dots. It thinks: they swell in turn ---- */
+.voice-of { flex: none; margin-right: auto; width: 34px; height: 26px; fill: none; stroke: var(--ink); stroke-width: 2.7; stroke-linecap: round; overflow: visible; }
+.voice-of path { transform-box: fill-box; transform-origin: center; }
+.heard-now path { animation: said 1.1s ease-in-out infinite alternate; }
+.heard-now path:nth-child(2) { animation-duration: 0.8s; animation-delay: -0.4s; }
+.heard-now path:nth-child(3) { animation-duration: 0.95s; animation-delay: -0.7s; }
+.heard-now path:nth-child(4) { animation-duration: 0.75s; animation-delay: -0.2s; }
+.heard-now path:nth-child(5) { animation-duration: 1.2s; animation-delay: -0.9s; }
+@keyframes said { from { transform: scaleY(0.45); } to { transform: scaleY(1.12); } }
+.stands-still, .thinks-now { stroke-width: 3.6; }
+.stands-still { stroke: var(--ink-soft); }
+.thinks-now path { animation: swells 1.5s ease-in-out infinite; }
+.thinks-now path:nth-child(2) { animation-delay: 0.18s; }
+.thinks-now path:nth-child(3) { animation-delay: 0.36s; }
+.thinks-now path:nth-child(4) { animation-delay: 0.54s; }
+.thinks-now path:nth-child(5) { animation-delay: 0.72s; }
+@keyframes swells { 0%, 65%, 100% { transform: none; } 30% { transform: translateY(-5px) scale(1.25); } }
+/* your microphone is open: the yellow round, and rings that leave it. A yellow round without rings is a press that would open it */
+.open-now { position: relative; flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--open); color: var(--on-open); border: 2px solid var(--on-open); }
+:is(.open-now, .sheet .right .mic)::before { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 3px solid var(--open); animation: ring var(--ring) ease-out infinite; }
+
+/* ---- the words ---- */
+.sheet .field { flex: none; color: var(--ink); }
+.sheet .words { z-index: 1; display: flex; justify-content: flex-start; gap: 11px; padding: 8px var(--side) 0 27px; }
+.sheet .words p { font-size: 20px; line-height: 1.34; color: var(--ink-soft); }
+.sheet .words .now { font-size: calc(var(--now-size) * var(--letters, 1)); line-height: 1.24; color: var(--ink); }
+:root[lang="kn"] .sheet .words p { font-size: 19px; line-height: 1.5; }
+:root[lang="kn"] .sheet .words .now { font-size: calc(var(--now-size) * var(--letters, 1)); line-height: 1.46; }
+.sheet .words.fits-3 { --letters: 0.88; }
+.sheet .words.fits-4 { --letters: 0.77; }
+.sheet .words:is(.fits-2, .fits-3, .fits-4) { padding: 8px var(--side) 0 27px; }
+:root .sheet .words:is(.fits-3, .fits-4) p.now { font-size: calc(var(--now-size) * var(--letters)); }
+/* ONE stroke of the brush beside the sentence, however many rows it has: both ends stay a brush's, the middle is stretched */
+.sheet :is(.now, .kept)::before { content: ""; position: absolute; left: -20px; top: 0.14em; bottom: 0.1em; width: 15px; height: auto; border: solid transparent; border-width: 18px 0; border-image: url(stroke.webp) 66 0 66 0 fill stretch; border-radius: 0; background: none; box-shadow: none; clip-path: none; }
+/* it stands: what the sentence is told by stands over it */
+.sheet .place-kept { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 7px; font-family: var(--text); font-size: 17px; }
+
+/* ---- the picture: as wide as the sheet, its foot 24 px behind the panel, never under a word; short of room it loses its sky ---- */
+.moment { position: relative; flex: 1 1 0; min-height: 0; margin: 4px 0 -24px; overflow: hidden; isolation: isolate; container-type: size; pointer-events: none; mask-image: linear-gradient(transparent, black 60px); }
+/* each picture is a node of its own: the one that goes fades while the one that comes does (js/pictures.js) */
+.moment .pic { position: absolute; left: 0; bottom: 0; width: 100%; aspect-ratio: 780 / 960; animation: comes 0.9s ease both; }
+.moment .pic.out { animation-name: goes; }
+.moment .pic img { display: block; width: 100%; height: 100%; mask-image: linear-gradient(transparent, black 18%); }
+@keyframes comes { from { opacity: 0; } }
+@keyframes goes { to { opacity: 0; } }
+.moment:has(.pic)::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; aspect-ratio: 780 / 960; background: linear-gradient(var(--picture-night) 12%, var(--picture-tint) 66%); mix-blend-mode: multiply; }
+@container (min-aspect-ratio: 224 / 100) { .moment .pic, .moment::after { display: none; } } /* less than 150 px to be seen of 390, less than 119 of 320: no picture */
+@media (prefers-reduced-motion: reduce) {
+  .moment .pic { animation: none; }
+  .moment .pic.out { display: none; }
+}
+
+/* ---- the panel: one row of presses wherever they have room ---- */
+.sheet .wall { z-index: 2; padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); background: var(--panel); border-radius: 26px 26px 0 0; box-shadow: 0 -1px 0 var(--panel-edge); }
+.sheet .along { height: 5px; }
+.sheet .along::after { box-sizing: border-box; width: 20px; height: 20px; margin: -10px; }
+.sheet .meta { margin-top: 11px; font-size: 15px; line-height: 1.25; }
+:root[lang="kn"] .sheet .meta { margin-top: 14px; } /* its letters stand high in their line */
+.sheet .notice { margin-top: 8px; font-size: 16px; }
+.sheet .foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.sheet .foot .pair { display: contents; }
+.sheet .foot button { flex: 1 1 auto; min-height: 50px; padding: 0 11px; font-size: 16.5px; gap: 6px; border-width: 1.8px; }
+.sheet .foot .sign { width: 20px; height: 20px; }
+.sheet .foot .main { min-height: 50px; }
+.sheet .foot .lit { width: 30px; height: 30px; margin-left: -5px; }
+.sheet .foot .lit .sign { width: 19px; height: 19px; }
+.sheet .foot .hold { flex: 0 0 50px; padding: 0; }
+.sheet .foot .big { min-height: 64px; font-size: 21px; }
+.sheet .wall > .foot:first-child { margin-top: 0; }
+:root[lang="kn"] .sheet .foot button { font-size: 15.5px; }
+
+/* ---- a question, where the sentence stood. What the book says has its own letters (--booktype); she and Svaram have the others ---- */
+.asks { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 0; padding: 8px var(--side) 0 27px; }
+.sheet .field.asks { flex: 0 1 auto; }
+.asks .spoken { min-height: 0; font: 500 30px/1.24 var(--text); letter-spacing: 0; text-wrap: pretty; }
+.asks .spoken:empty { display: none; }
+.asks .spoken.long { font-size: 22px; line-height: 1.32; max-height: 9.3em; overflow-y: auto; }
+.asks .by { min-height: 44px; font-size: 18px; gap: 11px; }
+.asks .spoken:not(:empty) + .by { margin-top: 12px; }
+.asks .by:first-child { font-size: 23px; gap: 14px; } /* before a word of hers there is nothing else to read */
+.asks .by .voice-of { margin-right: 0; width: 40px; height: 30px; }
+.asks .by .plain { margin-left: auto; min-height: 44px; padding: 0 14px 0 11px; font-size: 16px; gap: 6px; border-width: 1.8px; }
+.asks .quoted { flex: none; font: 500 17px/1.34 var(--text); color: var(--ink-soft); -webkit-line-clamp: 2; }
+.asks .quoted + .by { margin: 4px 0 2px; }
+.asks .quoted + .answer, .asks .quoted + .book { margin-top: 10px; }
+.asks .answer { line-height: 1.34; }
+.asks .answer.long { font-size: 19px; }
+.asks .told { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; padding-bottom: 14px; }
+.asks .told.runs-on { padding-bottom: 34px; mask-image: linear-gradient(black calc(100% - 40px), transparent); }
+.asks .book { min-height: 0; margin: 12px 3px 6px 0; }
+.asks .rests .cover { width: 46px; }
+.asks h1.headline { font: 400 30px/1.2 var(--booktype); }
+:root[lang="kn"] .asks h1.headline { font-size: 26px; line-height: 1.42; }
+.asks .headline + .answer { margin-top: 8px; font-size: 20px; font-weight: 400; }
+.asks .of-no { width: 44px; height: 44px; margin: 0 0 8px -4px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); border: 2px solid var(--ink); }
+:root[lang="kn"] .asks .spoken { font-size: 26px; line-height: 1.44; }
+:root[lang="kn"] .asks .spoken.long { font-size: 20px; line-height: 1.5; }
+
+/* she types on the paper itself, where the sentence stood */
+.asks .typing { display: block; }
+.asks textarea.ask { flex: none; width: 100%; height: auto; min-height: 44px; max-height: 5.4em; padding: 2px 0 8px; font: 500 26px/1.3 var(--text); color: var(--ink); background: none; border: 0; border-bottom: 2px solid var(--paper-pencil); border-radius: 0; caret-color: var(--ink); }
+.asks textarea.ask:focus { outline: 0; border-bottom-color: var(--ink); }
+.sheet .foot .mic { flex: 0 0 50px; width: 50px; min-height: 50px; padding: 0; border-width: 2px; }
+
+/* ---- she reads herself: the text, and in it the pictures like plates in a book, each after the line that tells it ---- */
+/* how high a plate is: any higher, and whoever simply reads on would be told on a low phone that she is ahead (tried: 260 of 664 px does it) */
+.sheet.paged { --plate: clamp(150px, 30.8dvh, 244px); }
+.sheet .page { flex: 1 1 0; color: var(--ink); background: none; padding: 4px var(--side) 20px 27px; mask-image: linear-gradient(transparent, black 10px, black calc(100% - 26px), transparent); }
+.sheet .page .running { font: 500 15px/1.3 var(--text); margin-bottom: 10px; }
+.sheet .kept::before { border-width: 13px 0; }
+.sheet .kept small { font-size: 15px; }
+.plate { position: relative; height: var(--plate); margin: 2px calc(-1 * var(--side)) 12px -27px; overflow: hidden; isolation: isolate; pointer-events: none; mask-image: linear-gradient(transparent, black 40px, black calc(100% - 22px), transparent); }
+.plate img { position: absolute; left: 0; bottom: -24px; width: 100%; height: auto; aspect-ratio: 780 / 960; }
+.plate::after { content: ""; position: absolute; inset: 0; background: var(--picture-tint); mix-blend-mode: multiply; }
+.plate.not-to-be-had { display: none; } /* her line is put back where it stood (eyes.js) */
+.sheet.paged .wall { box-shadow: 0 -1px 0 var(--panel-edge); }
+.sheet.paged .wall .progress { font-size: 15px; }
+.sheet .end .here { font-size: 18px; }
+/* under the text the answer has the panel */
+.sheet.paged .told .rests { margin: 10px 3px 6px 0; }
+.sheet .wall .quoted { font-size: 16px; }
+.sheet .wall .answer { font-size: 21px; line-height: 1.32; }
+.sheet .wall .answer.long { font-size: 18px; }
+.sheet .wall .by { min-height: 44px; font-size: 17px; }
+.sheet .wall .by .voice-of { margin-right: 0; }
+.sheet .wall .by .plain { margin-left: auto; min-height: 44px; padding: 0 14px 0 11px; font-size: 16px; gap: 6px; border-width: 1.8px; }
+
+/* ---- a club: who listens stands on the panel, small: up to four by name, more by their faces alone ---- */
+.who { --names: calc((min(100vw, 430px) - 236px) / 3); display: flex; justify-content: space-between; gap: 6px; } /* --names: so wide may a name be, that four have room */
+.who.of-3 { --names: calc((min(100vw, 430px) - 190px) / 2); }
+.who.of-2 { --names: calc(min(100vw, 430px) - 190px); justify-content: flex-start; gap: 24px; }
+.who li { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.who li:not(:first-child) .its-name { max-width: var(--names); }
+.face { position: relative; flex: none; width: 36px; aspect-ratio: 1; }
+.face::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--paper-low); }
+.face .person { position: absolute; left: -18%; top: -3%; width: 133%; height: auto; clip-path: inset(0 14% 34% 13.6% round 0 0 38% 38%); }
+.face .of-figure { position: absolute; right: -4px; bottom: -2px; width: 14px; height: 14px; }
+:root[lang="kn"] .who li { font-size: 14px; gap: 5px; }
+:root[lang="kn"] .who .face { width: 34px; }
+.who.of-many { justify-content: center; gap: 2px; }
+.who.of-many li { flex: 0 1 40px; min-width: 0; }
+.who.of-many .face { width: 100%; }
+.who.of-many .of-figure { right: 0; width: 12px; height: 12px; }
+.sheet .who + .progress { margin-top: 32px; }
+.sheet .who + .progress.crowded-bar { margin-top: 45px; }
+.sheet .place-of { width: 14px; height: 14px; margin-left: -7px; box-shadow: 0 0 0 1.5px var(--panel); }
+.sheet .talks .main { padding: 0 9px; }
+.sheet .talks button { font-size: 15.5px; gap: 5px; padding: 0 9px; }
+.sheet .talks .sign { width: 18px; height: 18px; }
+.sheet .talks .lit { width: 27px; height: 27px; margin-left: -3px; }
+.sheet .talks .hold { flex: 0 0 46px; }
+.sheet .talks .hold .sign { width: 22px; height: 22px; }
+.sheet .note { margin-top: 10px; font-size: 16px; }
+
+/* somebody wants to talk: the book reads on above it */
+.sheet .asks-you .caller { display: flex; align-items: center; gap: 14px; }
+.sheet .asks-you .face { width: 56px; margin: 3px; }
+.sheet .asks-you .face::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 3px solid var(--open); animation: ring var(--ring) ease-out infinite; }
+.sheet .asks-you h1 { font: 400 23px/1.22 var(--booktype); overflow-wrap: anywhere; }
+.sheet .asks-you .about { font-size: 16px; font-weight: 400; margin-top: 2px; }
+.sheet .asks-you .progress { margin-top: 32px; }
+.sheet .asks-you .progress.crowded-bar { margin-top: 45px; }
+.sheet .asks-you .foot { margin-top: 18px; }
+:root[lang="kn"] .sheet .asks-you h1 { font-size: 20px; line-height: 1.44; }
+
+@media (max-height: 740px) {
+  :root .sheet { --now-size: 31px; }
+  :root[lang="kn"] .sheet { --now-size: 27px; }
+  .sheet .crown { height: 50px; padding-top: 2px; }
+  .sheet .words, .sheet .words:is(.fits-2, .fits-3, .fits-4), .asks { padding-top: 4px; }
+  .sheet .words { gap: 8px; }
+  .sheet .words p { font-size: 18px; }
+  .sheet .wall { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .sheet .foot { margin-top: 10px; }
+  .sheet .meta { margin-top: 10px; }
+  .asks .spoken { font-size: 26px; }
+  .asks .spoken.long { font-size: 20px; }
+  .asks textarea.ask { font-size: 23px; }
+  .asks .answer { font-size: 21px; }
+  .asks .answer.long { font-size: 18px; }
+}
+
+/* a narrow phone: three presses still stand in one row */
+@media (max-width: 374px) {
+  .sheet .wall { padding-left: 14px; padding-right: 14px; }
+  .sheet .foot { gap: 6px; }
+  .sheet .foot button { padding: 0 8px; font-size: 15.5px; gap: 5px; }
+  .sheet .talks button { padding: 0 6px; font-size: 14.5px; gap: 4px; }
+  .sheet .talks .hold { flex-basis: 44px; }
+  .who:not(.of-2, .of-3, .of-many) { --names: calc((100vw - 212px) / 3); gap: 4px; }
+  .who li { font-size: 14px; gap: 4px; }
+  .who .face { width: 32px; }
+  .sheet .foot .lit { width: 26px; height: 26px; margin-left: -3px; }
+}
+/* and as narrow as the first small ones were: the words of a press matter more than its sign */
+@media (max-width: 345px) {
+  .sheet .foot button:not(.hold, .mic) > .sign { display: none; }
+  .sheet .talks button { padding: 0 4px; font-size: 14px; }
+  .who:not(.of-2, .of-3, .of-many) { --names: calc((100vw - 214px) / 3); gap: 3px; }
+  .who .face, :root[lang="kn"] .who .face { width: 30px; }
+  .asks .by { font-size: 16.5px; gap: 8px; }
 }

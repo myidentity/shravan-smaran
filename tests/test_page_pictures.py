@@ -15,7 +15,7 @@ LAST_MOMENT = max(AT)
 WATCH = """
   window.seen = [];
   window.asked = [];
-  const marked = () => Number(document.querySelector(".paper p.now")?.dataset.key ?? 0);
+  const marked = () => Number(document.querySelector(".sheet p.now")?.dataset.key ?? 0);
   const name = (pic) => pic?.dataset.key.slice(-7, -5) ?? null;
   setInterval(() => {
     const pics = [...document.querySelectorAll(".moment .pic")].filter((pic) => getComputedStyle(pic).display !== "none");
@@ -138,7 +138,7 @@ def test_the_picture_is_as_wide_as_the_sheet_and_no_word_lies_on_it(alone, opens
     read_to(page, FIRST + 1)
     box = page.evaluate("""() => {
       const of = (what) => document.querySelector(what).getBoundingClientRect();
-      return { sheet: of(".paper").width, picture: of(".pic.in").width, left: of(".pic.in").left - of(".paper").left, words: of(".paper .words").bottom, room: of(".moment").top, panel: of(".wall").top, foot: of(".pic.in").bottom };
+      return { sheet: of(".sheet").width, picture: of(".pic.in").width, left: of(".pic.in").left - of(".sheet").left, words: of(".sheet .words").bottom, room: of(".moment").top, panel: of(".wall").top, foot: of(".pic.in").bottom };
     }""")
     assert box["picture"] == box["sheet"] == wide and box["left"] == 0, "no bare strip beside it"
     assert box["words"] <= box["room"] + 0.5, "the words end where the picture's room begins"
@@ -150,4 +150,4 @@ def test_the_browsers_own_bar_is_paper_where_the_book_is_read_and_the_trees_else
     bar = """[...document.querySelectorAll("meta[name='theme-color']")].map((meta) => meta.content)"""
     assert page.evaluate(bar) == ["rgb(69, 24, 79)"] * 2
     read_to(page, FIRST + 1)
-    assert page.evaluate(bar) == ["rgb(252, 247, 236)"] * 2
+    assert page.evaluate(bar) == ["rgb(245, 240, 227)"] * 2
