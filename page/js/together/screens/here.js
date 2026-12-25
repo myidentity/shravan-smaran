@@ -61,9 +61,9 @@ const behind = (all) => html`<div class="second-row" aria-hidden="true" data-key
 const risers = (rows) => html`<div class="risers" data-key="risers">${rows.reverse().map((row, step) =>
   html`<div class="riser" data-key="${step}"><ul class="bench">${row.map((one, k) => seat(one, k + step + 1))}</ul></div>`)}</div>`;
 
-/** What Svaram does here, as it is for this reader's own language; or why the talk is over in which they were. */
-const knows = (club, say) => whyOver(club, say) || html`<p class="knows" data-key="knows">${draw("svaram")}<span>${
-  say(club.state.speaks_up ? "speaks_up" : "speaks_when_asked")}</span></p>`;
+/** What Svaram does here, as it is for this reader's own language, while there can be a talk today; or why the talk is over in which they were. */
+const knows = (club, say) => whyOver(club, say) || (!club.state.enough && html`<p class="knows" data-key="knows">${draw("svaram")}<span>${
+  say(club.state.speaks_up ? "speaks_up" : "speaks_when_asked")}</span></p>`);
 
 function presses(club, say, many) {
   const { state, you } = club;

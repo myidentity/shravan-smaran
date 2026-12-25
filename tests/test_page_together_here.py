@@ -84,6 +84,13 @@ def test_no_more_is_promised_of_svaram_than_it_does_in_this_language(room, club,
 # ---- who can be heard
 
 
+def test_nothing_is_promised_of_svaram_on_a_day_whose_talking_is_used_up(room, club):
+    assert room.locator(".knows").count() == 1
+    club.tell_state(enough=True)
+    room.wait_for_selector(".note")
+    assert room.locator(".knows").count() == 0
+
+
 def test_who_can_be_heard_is_read_from_the_call(room):
     until(room, "window.call?.room")
     assert labels(room)[1] == "Rajesh, microphone off, English"
