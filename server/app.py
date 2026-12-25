@@ -8,11 +8,13 @@ from pathlib import Path
 from aiohttp import WSCloseCode, WSMsgType, web
 
 from server.addresses import AddressOf
+from server.discussion_moves import ClubMoves
 from server.limits import Limits
 from server.live import Live, Times
 from server.messages import LONGEST, is_word
-from server.moves import Moves
 from server.said import Said
+from server.smaran.cards import Cards
+from server.smaran.sound import card_sound
 from server.store import Store
 
 PAGE = Path(__file__).parent.parent / "page"
@@ -20,6 +22,7 @@ HERE = json.dumps({"t": "here"})
 CLOSING = 1.0  # seconds a page is given to answer that it is being closed
 
 STORE = web.AppKey("store", Store)
+CARDS = web.AppKey("cards", Cards)
 LIVE = web.AppKey("live", Live)
 ADDRESS_OF = web.AppKey("address_of", AddressOf)
 
@@ -29,7 +32,9 @@ def create_app(*, night, db_path, calls, written, times=Times(), page=PAGE, cloc
     stand-in. `page`: the folder of the page's files. `limits`: how much may be used up."""
     app = web.Application()
     store = app[STORE] = Store(db_path)
-    live = app[LIVE] = Live(store, Moves(store, night, clock, times.count), calls, clock, times, limits, written)
+    cards = app[CARDS] = Cards(store, night, clock)
+    moves = ClubMoves(store, night, clock, times.count, times.invitation)
+    live = app[LIVE] = Live(store, moves, cards, calls, clock, times, limits, written)
     app[ADDRESS_OF] = AddressOf(behind_a_proxy)
     files = _Files(night, store, Path(page))
     app.router.add_get("/", files.alone)
@@ -37,6 +42,7 @@ def create_app(*, night, db_path, calls, written, times=Times(), page=PAGE, cloc
     app.router.add_get("/night/{language}.json", files.night)
     app.router.add_get("/sound/{language}.m4a", files.sound)
     app.router.add_get("/said/{word}", Said(written).answer, allow_head=False)
+    app.router.add_get("/card-sound/{word}.m4a", card_sound)
     app.router.add_get("/ws", _socket)
     app.router.add_static("/page", page)
     app.on_response_prepare.append(_headers)

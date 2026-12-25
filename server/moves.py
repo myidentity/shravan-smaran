@@ -4,6 +4,7 @@ Each move is one change of the store, made whole or not at all. A move that is n
 person is raises `Refused` and changes nothing.
 """
 
+from server.discussions import Discussions
 from server.names import clean_name
 
 READING_PLACES = ("reading", "paused", "asking")  # these have the person's own call room
@@ -21,13 +22,14 @@ class Full(Refused):
 
 
 class Moves:
-    def __init__(self, store, night, clock, count_seconds):
+    def __init__(self, store, night, clock, count_seconds, invitation_seconds=30.0):
         self.store, self.night, self.clock, self.count_seconds = store, night, clock, count_seconds
+        self.discussions = Discussions(store, clock, invitation_seconds)
         self.ready, self.not_yet = night.ready(), night.not_yet()
 
     # Who somebody is
 
-    def join(self, club, code, page):
+    def new_person(self, club, code, page):
         """Somebody unknown has chosen a language: a new person, and the secret their browser keeps."""
         self._must_be_ready(code)
         with self.store.change():
@@ -71,7 +73,7 @@ class Moves:
         if name is not None and not isinstance(name, str):
             raise Refused("a name is text")
         with self.store.change():
-            found = self._from(person, "door")
+            found = self._from(person, "door", "ended")
             if found.language is None:
                 raise Refused("no language yet")
             if not found.been and not found.inviter:
@@ -79,7 +81,9 @@ class Moves:
             if name is not None:
                 self.store.set_name(person, clean_name(name))
             self.store.set_been(person)
+            self._leave_the_end(found)
             self.store.set_place(person, "room")
+            self.discussions.follow(found.club)
 
     # In the club's room
 
@@ -87,6 +91,8 @@ class Moves:
         """The count begins for everybody in the room. One that runs already goes on as it is."""
         with self.store.change():
             club = self.store.club(self._from(person, "room").club)
+            if self.discussions.open_of(club.id):
+                raise Refused("they talk")
             if club.count_ends is None:
                 self.store.set_count(club.id, person, self.clock() + self.count_seconds)
 
@@ -103,7 +109,7 @@ class Moves:
                 return []
             taken = self.store.in_room(club)
             for person in taken:
-                self.store.set_place(person, "reading")
+                self._read_on(person)
             self.store.set_count(club, None, None)
             return taken
 
@@ -120,9 +126,13 @@ class Moves:
             self.store.set_place(person, "paused")
 
     def go_on(self, person):
+        """Back to the book, at their line; from the room whoever has begun it and not finished, alone and without a count."""
         with self.store.change():
-            self._from(person, "paused", "asking")
-            self.store.set_place(person, "reading")
+            found = self._from(person, "paused", "asking", "room")
+            if not found.in_book:
+                raise Refused("no book to go on with")
+            self._read_on(person)
+            self._the_room_has_lost_somebody(found.club)
 
     def ask(self, person, line=None):
         with self.store.change():
@@ -132,16 +142,20 @@ class Moves:
 
     def ended(self, person):
         with self.store.change():
-            if self._from(person, "reading").line != self.night.last:
+            found = self._from(person, "reading")
+            if found.line != self.night.last:
                 raise Refused("the book is not at its last line")
-            self.store.set_line(person, self.night.first)
-            self.store.set_place(person, "room")
+            self.store.set_place(person, "ended")
+            self.store.set_finished(person)
+            self.store.want_cards_of_a_night(person, found.furthest, self.clock())
 
     # Going
 
     def leave(self, person):
         with self.store.change():
-            self._to_door(self._from(person, "room", *READING_PLACES))
+            found = self._from(person, "room", "ended", *READING_PLACES)
+            self._leave_the_end(found)
+            self._to_door(found)
 
     def go_away(self, person):
         """No page of theirs has been open for a while. The room is for those who are there; a book waits."""
@@ -159,10 +173,23 @@ class Moves:
         return found
 
     def _to_door(self, person):
-        """An empty room counts for nobody."""
         self.store.set_place(person.id, "door")
-        if not self.store.in_room(person.club):
-            self.store.set_count(person.club, None, None)
+        self._the_room_has_lost_somebody(person.club)
+
+    def _the_room_has_lost_somebody(self, club):
+        """An empty room counts for nobody, and a discussion needs two."""
+        if not self.store.in_room(club):
+            self.store.set_count(club, None, None)
+        self.discussions.follow(club)
+
+    def _read_on(self, person):
+        self.store.set_place(person, "reading")
+        self.store.set_begun(person)
+
+    def _leave_the_end(self, person):
+        """At the night's end they stand at its last line; the next start begins at the first."""
+        if person.place == "ended":
+            self.store.set_line(person.id, self.night.first)
 
     def _must_have_a_place(self, club):
         if self._is_full(club):
@@ -185,4 +212,5 @@ class Moves:
         if type(line) is not int or line < person.line or line not in self.night.starts(person.language):
             return False
         self.store.set_line(person.id, line)
+        self.store.set_begun(person.id)
         return True

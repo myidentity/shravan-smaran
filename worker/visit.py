@@ -1,4 +1,5 @@
-"""One job: Svaram comes to one person's private room, stays while she is there, and goes. Runs in its own process."""
+"""One job: Svaram comes to one person's private room, stays while she is there, and goes; or it is led to a discussion. Runs in
+its own process."""
 
 import asyncio
 import json
@@ -20,6 +21,7 @@ from server.limits import Limits
 from server.settings import own_room
 from worker.asking import Purse
 from worker.desk import Desk
+from worker.discussion.visit import visit as join_discussion
 from worker.ear import Ear, Listening
 from worker.judge import Judge
 from worker.notebook import Notebook
@@ -44,6 +46,10 @@ def limits():
     return Limits(**json.loads(os.environ[LIMITS]))
 
 
+def _spending():
+    return Spending(Purse(LEDGER, limit=float(os.environ[LIMIT])), limits(), time.time)
+
+
 def prepare(process):
     """Runs once in each job's process, before anything is heard."""
     logging.getLogger("worker").setLevel(logging.INFO)
@@ -52,12 +58,21 @@ def prepare(process):
 
 def person_of(metadata):
     """The person a dispatch names, or None."""
+    return _number_in(metadata, "person")
+
+
+def discussion_of(metadata):
+    """The number of the discussion a dispatch names, or None."""
+    return _number_in(metadata, "discussion")
+
+
+def _number_in(metadata, name):
     try:
         told = json.loads(metadata)
     except ValueError:
         return None
-    person = told.get("person") if isinstance(told, dict) else None
-    return person if type(person) is int else None
+    number = told.get(name) if isinstance(told, dict) else None
+    return number if type(number) is int else None
 
 
 def no_recording(context):
@@ -67,9 +82,13 @@ def no_recording(context):
 
 async def visit(context):
     no_recording(context)
+    discussion = discussion_of(context.job.metadata)
+    if discussion is not None:
+        await join_discussion(context, discussion, os.environ[DB_FILE], _spending())
+        return
     person = person_of(context.job.metadata)
     if person is None:
-        log.warning("job %s names no person", context.job.id)
+        log.warning("job %s names nobody and no discussion", context.job.id)
         context.shutdown("no person")
         return
     db = open_db(os.environ[DB_FILE])
@@ -89,8 +108,7 @@ class _Visit:
     def __init__(self, context, person, notebook, db):
         self._context, self._person, self._notebook, self._db = context, person, notebook, db
         self._night = Night()
-        spending = Spending(Purse(LEDGER, limit=float(os.environ[LIMIT])), limits(), time.time)
-        self._purse = spending.purse(notebook.whose, typed=False, alone=notebook.reads_alone())
+        self._purse = _spending().purse(notebook.whose, typed=False, alone=notebook.reads_alone())
         self._http = aiohttp.ClientSession()
         self._synthesis = SarvamVoice(self._http)
         self._loudspeaker = Loudspeaker(context.room)

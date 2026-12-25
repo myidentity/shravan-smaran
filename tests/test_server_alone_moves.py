@@ -42,7 +42,7 @@ def test_her_link_opens_nothing_and_her_secret_opens_her_book_only(made, made_ni
     assert made.store.club_of(link) is None
     assert made.store.reader_of(made.secret).id == made.id and made.store.reader_of("another") is None
     club = MadeClub(tmp_path / "club.db", made_night)
-    _, secret = club.moves.join(club.club, "en", "a-page")
+    _, secret = club.moves.new_person(club.club, "en", "a-page")
     assert made.store.reader_of(secret) is None, "somebody of a club does not read alone"
 
 
@@ -270,6 +270,7 @@ def test_the_furthest_line_of_somebody_in_a_club_goes_along_too(tmp_path, made_n
     one = club.reader(line=LAST)
     assert club.person(one).furthest == LAST
     club.moves.ended(one)
+    club.moves.come_in(one)
     assert (club.person(one).line, club.person(one).furthest) == (FIRST, LAST)
     club.moves.start(one)
     club.read()

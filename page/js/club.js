@@ -325,7 +325,7 @@ export class Club {
     if (mark !== this.mark) this.change({ mark });
   }
 
-  /** After the last line the server brings her back to the room; it is told until it has. */
+  /** After the last line the server brings her to the night's end; it is told until it has. */
   async ended() {
     if (this.ending) return;
     this.ending = true;

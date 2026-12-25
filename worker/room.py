@@ -1,4 +1,4 @@
-"""LiveKit's side of one person's private room: her microphone's tracks, the messages, and Svaram's loudspeaker."""
+"""LiveKit's side of a room: the microphones' tracks, the messages, and Svaram's loudspeaker; and of one person's private room."""
 
 import asyncio
 import json
@@ -20,17 +20,82 @@ BUFFER_MAY_BE_OLD = 10.0
 TRACK = "svaram"
 
 
-class PrivateRoom:
-    """`sound_of(track)` gives the live frames of a track, `sound_from_before(track's id)` what her browser recorded
-    before the track stood."""
+class Call:
+    """What every room of Svaram's has: microphones whose sound is handed on, and messages that go out in order.
+    `sound_of(track)` gives the live frames of a track, `sound_from_before(track's id)` what the browser recorded before the
+    track stood."""
 
-    def __init__(self, room, desk, person, sound_of, sound_from_before):
-        self._room, self._desk, self._her = room, desk, identity(person)
-        self._sound_of, self._sound_from_before = sound_of, sound_from_before
-        self._open = {}  # {track's id: (the talk, the task that hands on its sound)}
+    def __init__(self, room, sound_of, sound_from_before):
+        self._room, self._sound_of, self._sound_from_before = room, sound_of, sound_from_before
+        self._open = {}  # {track's id: (who listens to it, the task that hands on its sound)}
         self._ending = set()
         self._outbox = asyncio.Queue()
         self._sending = asyncio.create_task(self._send())
+
+    def has_another_worker(self):
+        """Two dispatches can cross. Who comes second leaves, or there would be two voices."""
+        agent = rtc.ParticipantKind.PARTICIPANT_KIND_AGENT
+        return any(participant.kind == agent for participant in self._room.remote_participants.values())
+
+    def _begin_to_hear(self, track, publication, listener):
+        sound = self._sound_of(track)  # from now on, so that nothing is lost while the sound from before is awaited
+        buffered = AudioTrackFeature.TF_PRECONNECT_BUFFER in publication.audio_features
+        task = asyncio.create_task(self._hand_on(publication.sid, sound, buffered, listener))
+        self._open[publication.sid] = listener, task
+
+    async def _hand_on(self, track, sound, buffered, listener):
+        try:
+            if buffered:
+                for frame in await self._from_before(track):
+                    listener.hear(frame)
+            async for event in sound:
+                listener.hear(event.frame)
+        except Exception as problem:
+            log.error("a microphone could not be followed: %s", type(problem).__name__)
+        finally:
+            await sound.aclose()
+
+    async def _from_before(self, track):
+        try:
+            return await self._sound_from_before(track)
+        except Exception as problem:  # then only the live sound is heard
+            log.warning("the sound from before the track did not come: %s", type(problem).__name__)
+            return []
+
+    def _end_to_hear(self, publication):
+        """Gives back who listened to this track, or None."""
+        listener, task = self._open.pop(publication.sid, (None, None))
+        if task:
+            task.cancel()
+            self._ending.add(task)
+            task.add_done_callback(self._ending.discard)
+        return listener
+
+    def _tell(self, message, identities):
+        """Send this to the pages of these people, after everything that was told before. An empty list is everybody."""
+        self._outbox.put_nowait((json.dumps(message, ensure_ascii=False), identities))
+
+    async def _send(self):
+        while True:
+            message, identities = await self._outbox.get()
+            try:
+                await self._room.local_participant.publish_data(
+                    message, reliable=True, topic=TOPIC, destination_identities=identities
+                )
+            except Exception as problem:  # its text may hold the message, so only its kind is logged
+                log.warning("a message did not reach the page: %s", type(problem).__name__)
+
+    async def close(self):
+        tasks = [self._sending, *(task for _, task in self._open.values()), *self._ending]
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+
+
+class PrivateRoom(Call):
+    def __init__(self, room, desk, person, sound_of, sound_from_before):
+        super().__init__(room, sound_of, sound_from_before)
+        self._desk, self._her = desk, identity(person)
         room.on("participant_connected", self._came)
         room.on("participant_disconnected", self._went)
         room.on("track_published", self._published)
@@ -38,11 +103,6 @@ class PrivateRoom:
         room.on("track_unsubscribed", lambda track, publication, participant: self._track_went(publication))
         room.on("track_unpublished", lambda publication, participant: self._track_went(publication))
         room.on("data_received", self._received)
-
-    def has_another_worker(self):
-        """Two dispatches can cross. Who comes second leaves, or there would be two voices."""
-        agent = rtc.ParticipantKind.PARTICIPANT_KIND_AGENT
-        return any(participant.kind == agent for participant in self._room.remote_participants.values())
 
     def look_around(self):
         """Once, after connecting: she may be here already, with her microphone open."""
@@ -69,36 +129,11 @@ class PrivateRoom:
     def _subscribed(self, track, publication, participant):
         talk = self._desk.microphone_came(publication.name)
         if talk:
-            sound = self._sound_of(track)  # from now on, so that nothing is lost while the sound from before is awaited
-            buffered = AudioTrackFeature.TF_PRECONNECT_BUFFER in publication.audio_features
-            task = asyncio.create_task(self._hand_on(publication.sid, sound, buffered, talk))
-            self._open[publication.sid] = talk, task
-
-    async def _hand_on(self, track, sound, buffered, talk):
-        try:
-            if buffered:
-                for frame in await self._from_before(track):
-                    talk.hear(frame)
-            async for event in sound:
-                talk.hear(event.frame)
-        except Exception as problem:
-            log.error("her microphone could not be followed: %s", type(problem).__name__)
-        finally:
-            await sound.aclose()
-
-    async def _from_before(self, track):
-        try:
-            return await self._sound_from_before(track)
-        except Exception as problem:  # then she is heard from the live sound alone
-            log.warning("the sound from before the track did not come: %s", type(problem).__name__)
-            return []
+            self._begin_to_hear(track, publication, talk)
 
     def _track_went(self, publication):
-        talk, task = self._open.pop(publication.sid, (None, None))
+        talk = self._end_to_hear(publication)
         if talk:
-            task.cancel()
-            self._ending.add(task)
-            task.add_done_callback(self._ending.discard)
             self._desk.microphone_went(talk)
 
     def _received(self, packet):
@@ -106,24 +141,8 @@ class PrivateRoom:
             self._desk.page_says(packet.data)
 
     def tell(self, message):
-        """Send this to her page, after everything that was told before."""
-        self._outbox.put_nowait(json.dumps(message, ensure_ascii=False))
-
-    async def _send(self):
-        while True:
-            message = await self._outbox.get()
-            try:
-                await self._room.local_participant.publish_data(
-                    message, reliable=True, topic=TOPIC, destination_identities=[self._her]
-                )
-            except Exception as problem:  # its text may hold the message, so only its kind is logged
-                log.warning("a message did not reach the page: %s", type(problem).__name__)
-
-    async def close(self):
-        tasks = [self._sending, *(task for _, task in self._open.values()), *self._ending]
-        for task in tasks:
-            task.cancel()
-        await asyncio.gather(*tasks, return_exceptions=True)
+        """Send this to her page."""
+        self._tell(message, [self._her])
 
 
 def live_sound(track):

@@ -62,6 +62,7 @@ async def test_you_are_told_everything_about_yourself(tmp_path, made_night):
         inviter = await server.inviter("kn")
         assert inviter.state["you"] == {
             "id": 1, "name": INVITER, "language": "kn", "colour": 0, "inviter": True, "place": "room", "line": FIRST, "ask": None,
+            "in_book": False,
         }
         assert inviter.state["languages"] == {"ready": ["en", "kn"], "not_yet": ["mr", "hi", "ta", "te", "bn", "gu"]}
 

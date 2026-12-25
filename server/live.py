@@ -14,19 +14,23 @@ from dataclasses import dataclass
 from server.addresses import Addresses
 from server.allowance import Allowance
 from server.alone import AloneMoves
+from server.discussion_live import Talks
 from server.her_call import HerCalls
-from server.messages import MOVES, WITHOUT_ANSWER, is_word, understood
+from server.messages import CARD_MOVES, DISCUSSION_MOVES, MOVES, WITHOUT_ANSWER, is_word, understood
 from server.minutes import Minutes
 from server.moves import READING_PLACES, Full, Refused
 from server.pages import Page, make_theirs
 from server.readers import Readers
 from server.rest import Rest
 from server.rooms import Rooms
+from server.smaran import cards as smaran
 from server.state import state_for, without_time
 
 log = logging.getLogger("server")  # numbers of clubs and people, never a name, a link, a secret or a token
 
 TRY_AGAIN = 1.0  # seconds until a change that could not be written is tried once more
+NO_CARDS = {"has": False, "night": None}
+PRESSES = MOVES | DISCUSSION_MOVES
 
 
 @dataclass(frozen=True)
@@ -42,19 +46,25 @@ class Times:
     longest_talk: float = 3600.0  # without a press, in the club's room, whoever speaks
     longest_question: float = 1800.0  # the same in somebody's own room
     after_microphone: float = 60.0  # the longest that the call of somebody who reads alone stays open without a microphone
+    look_at_store: float = 0.5  # how often the server looks whether the worker has written something
+    invitation: float = 30.0  # to a discussion
+    nobody_came: float = 120.0  # from the ask, until a discussion ends to which nobody else has come
+    says_why: float = 120.0  # how long the room is told why its discussion has ended
 
 
 class Live:
-    def __init__(self, store, moves, calls, clock, times, limits, written):
-        self.store, self.moves, self.calls, self.clock, self.times = store, moves, calls, clock, times
+    def __init__(self, store, moves, cards, calls, clock, times, limits, written):
+        self.store, self.moves, self.cards, self.calls, self.clock, self.times = store, moves, cards, calls, clock, times
         self.languages = {"ready": moves.ready, "not_yet": moves.not_yet}
         self.pages = set()
         self.page_of = {}  # person: their one page
         self.left_out = set()  # people without a page for so long that nobody is shown them
         self.absent = {}  # person: the timers of their absence
+        self.gone = set()  # people without a page for so long that they were taken from the room
         self.counts = {}  # club: the timer of its count
         self.errands = set()  # what is being asked of LiveKit
-        self.rest = Rest(calls, lambda club: store.club(club).link, self._since_words, times)
+        self.talks = Talks(moves, clock, times, self._later, self._tell_club, self._send_svaram)
+        self.rest = Rest(calls, lambda club: store.club(club).link, self.talks, self._since_words, times)
         allowance, rooms = Allowance(store, clock, limits), Rooms(store, clock)
         self.minutes = Minutes(store, calls, clock, times.look_again, allowance, rooms, self._may_be_open)
         self.her_calls = HerCalls(calls, lambda person: store.club(store.person(person).club).link, self._since_words, times)
@@ -68,14 +78,16 @@ class Live:
     # The server's own beginning and end
 
     def start(self):
-        """Reads back what the store holds: counts go on or end, and nobody has a page open yet."""
+        """Reads back what the store holds: counts and discussions go on or end, and nobody has a page open yet."""
         for club in self.store.clubs():
             for person in self.store.people(club.id):
                 if person.place != "door":
                     self._watch_absence(person.id)
                     self.rest.stirred(person)
             self._keep_time(club)
+            self.talks.start(club.id)
         self.alone.start()
+        self.watch = asyncio.get_running_loop().create_task(self._watch_store())
         self.counting = asyncio.get_running_loop().create_task(self.minutes.watch(self._calls_were_looked_at))
 
     def stop(self):
@@ -87,6 +99,8 @@ class Live:
             errand.cancel()
         self.rest.stop()
         self.her_calls.stop()
+        self.talks.stop()
+        self.watch.cancel()
         self.counting.cancel()
         for page in self.pages:
             page.out.put_nowait(None)
@@ -125,8 +139,10 @@ class Live:
                 pass  # the answer is all she wants to know
             elif t == "stir":
                 return self._stir(page)
-            elif t in MOVES:
-                self._move(page, t, [message.get(name) for name in MOVES[t]])
+            elif t in CARD_MOVES:
+                self._card(page, t, [message.get(name) for name in CARD_MOVES[t]])
+            elif t in PRESSES:
+                self._move(page, t, [message.get(name) for name in PRESSES[t]])
             else:
                 raise Refused("only for whoever reads alone")
             answer = "ok"
@@ -180,6 +196,8 @@ class Live:
         if secret is not None:
             page.tell("who", secret=secret)
         self._tell_club(club, page)
+        if self.store.person(person).place == "room":
+            self.talks.call_svaram(club)
 
     def _let_go(self, page):
         """The page is closed, or says hello anew: until it does, its person has no page."""
@@ -197,10 +215,14 @@ class Live:
         if page.person is None:
             if t != "language":
                 raise Refused("nobody yet")
-            person, secret = self.moves.join(self.store.club(page.club), *what, page.word)
+            person, secret = self.moves.new_person(self.store.club(page.club), *what, page.word)
             log.info("club %s: person %s is new", page.club, person)
             return self._make_theirs(page, page.club, person, page.word, secret)
         before = self.store.person(page.person)
+        if t == "discuss":
+            if self.minutes.are_over(page.club):
+                raise Refused("the calls have had their most of the day")
+            what = (*what, self._have_a_page())
         getattr(self.moves, t)(page.person, *what)
         after = self.store.person(page.person)
         if before.place != after.place:
@@ -209,11 +231,28 @@ class Live:
             self._stirred(after)
         if t in ("ask", "go_on"):  # Svaram may have gone home in a long pause
             self._ask_livekit(self.calls.send_worker, page.club, page.person)
+        if t == "call_svaram":
+            self.talks.call_svaram(page.club)
         if before.place == "room" and after.place != "room":
             self._ask_livekit(self.calls.put_out, page.club, page.person)
         if before.place in READING_PLACES and after.place not in READING_PLACES:
             self._ask_livekit(self.calls.close_own_room, page.club, page.person)
         self._tell_club(page.club, page)
+
+    def _card(self, page, t, what):
+        """A press on one of her cards, or the wish to see them. Whose cards they are is known from the connection."""
+        if page.person is None:
+            raise Refused("nobody yet")
+        getattr(self.cards, t)(page.person, *what)
+        page.cards = ()  # which no answer is: it is told them now, and from now on after every change
+        self._tell_cards(page)
+        self._tell_club(page.club, page)
+
+    def _tell_cards(self, page):
+        cards = self.cards.shown(page.person)
+        if smaran.without_time(cards) != page.cards:
+            page.cards = smaran.without_time(cards)
+            page.tell("cards", cards=cards)
 
     def _stir(self, page):
         """A press that only her page carries out: "Talk", or the answer once more."""
@@ -254,25 +293,49 @@ class Live:
     def _tell_club(self, club, pressed=None):
         """Every page of the club on which something has changed, and in any case the one that pressed. The others
         get nothing when nothing shows: even an empty word would be a sign that somebody has done something."""
+        self.talks.follow(club)
         club, people, now = self.store.club(club), self.store.people(club), self.clock()
         enough = self.minutes.are_over(club.id)
         self._keep_time(club)
+        here = self._have_a_page()
         for page in [page for page in self.pages if page.club == club.id]:
             ask = self.store.newest_ask(page.person) if page.person else None
             stirred = self.stirs.get(club.id)
-            state = state_for(club, people, page.person, self.left_out, self.languages, ask and ask.number, stirred, enough, now)
+            cards = self.cards.summary(page.person) if page.person else NO_CARDS
+            talk = self.talks.shown(people, page.person, here, enough)
+            state = state_for(
+                club, people, page.person, self.left_out, self.languages, ask and ask.number, stirred, talk, enough, cards, now
+            )
             shows = without_time(state)
             if page is pressed or shows != page.shows:
                 page.shows = shows
                 page.tell(**state)
 
+    async def _watch_store(self):
+        """The worker does not call the server: it writes, and what it has written may show on a page."""
+        seen = self.store.written_by_others()
+        while True:
+            await asyncio.sleep(self.times.look_at_store)
+            try:
+                written = self.store.written_by_others()
+                if written != seen:
+                    seen = written
+                    self._tell_everybody()
+            except sqlite3.Error as problem:
+                log.error("the store could not be looked at: %s", type(problem).__name__)
+
     def _calls_were_looked_at(self):
-        """About once a minute."""
+        """About once a minute. A club that has had its most of the day has no call left in which a discussion could go on."""
+        for club in self.store.clubs():
+            if self.minutes.are_over(club.id):
+                self.moves.end_discussion(club.id, "too_long")
         self.moves.see(self.page_of)
         self._tell_everybody()
         self.alone.looked_at()
 
     def _tell_everybody(self):
+        for page in [page for page in self.pages if page.cards is not None]:
+            self._tell_cards(page)
         for club in {page.club for page in self.pages if page.club is not None}:
             self._tell_club(club)
 
@@ -297,6 +360,10 @@ class Live:
 
     # People without a page
 
+    def _have_a_page(self):
+        """Also whoever has lost their line only for a moment."""
+        return {*self.page_of, *(self.absent.keys() - self.gone)}
+
     def _watch_absence(self, person):
         if not self.stopped:
             self.absent[person] = [
@@ -306,12 +373,14 @@ class Live:
 
     def _end_absence(self, person):
         self.left_out.discard(person)
+        self.gone.discard(person)
         for timer in self.absent.pop(person, []):
             timer.cancel()
 
     def _go_away(self, person):
         before = self.store.person(person)
         self.moves.go_away(person)
+        self.gone.add(person)
         if before.place == "room":
             self._ask_livekit(self.calls.put_out, before.club, person)
         self._tell_club(before.club)
@@ -334,15 +403,19 @@ class Live:
             if not self.stopped:
                 self._later(TRY_AGAIN, do, about)
 
-    def _ask_livekit(self, what, club, person):
-        if what == self.calls.send_worker and self.minutes.are_over(club):
+    def _send_svaram(self, club, discussion):
+        self._ask_livekit(self.calls.send_to_discussion, club, discussion)
+
+    def _ask_livekit(self, what, club, about):
+        """`about`: the number of a person, or of a discussion."""
+        if what in (self.calls.send_worker, self.calls.send_to_discussion) and self.minutes.are_over(club):
             return  # Svaram would open a room in which nobody may be
-        errand = asyncio.get_running_loop().create_task(self._errand(what, club, person))
+        errand = asyncio.get_running_loop().create_task(self._errand(what, club, about))
         self.errands.add(errand)
         errand.add_done_callback(self.errands.discard)
 
-    async def _errand(self, what, club, person):
+    async def _errand(self, what, club, about):
         try:
-            await what(self.store.club(club).link, person)
+            await what(self.store.club(club).link, about)
         except Exception as problem:  # whatever it is, the book goes on; only its kind may stand in a log
-            log.warning("%s for person %s of club %s: %s", what.__name__, person, club, type(problem).__name__)
+            log.warning("%s for %s of club %s: %s", what.__name__, about, club, type(problem).__name__)

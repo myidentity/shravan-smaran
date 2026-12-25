@@ -17,6 +17,9 @@ link, for everybody, and the inviter's own.
 | `schema.sql`, `db.py` | the tables, and opening the file; the worker opens the same one |
 | `store.py` | everything the server reads and writes |
 | `moves.py` | what a person can do from where: each move is one change of the store, whole or not at all |
+| `discussions.py` | a discussion as the store holds it: who is in it, who was invited, how it ends |
+| `discussion_moves.py` | what a person can do about a discussion, and the ends that no press brings |
+| `discussion_live.py` | the discussions as they happen: Svaram is sent for, the clock ends them, each page is told |
 | `state.py` | what one page is told: of its club, or of somebody who reads alone |
 | `messages.py` | reading what a page sends, believing nothing of it |
 | `live.py`, `pages.py` | the open pages, the count, and people who have gone; it writes first and tells afterwards |
@@ -29,6 +32,7 @@ link, for everybody, and the inviter's own.
 | `minutes.py`, `rooms.py` | counting the minutes of calls, and nobody in a room where nobody may be; which rooms are looked for |
 | `limits.py`, `allowance.py` | every number that may be used up, with its option; what is left of minutes, calls and new people |
 | `addresses.py` | where a page comes from, as a mark that nobody can turn back into an address |
+| `smaran/` | her cards: what a press does, when a card comes back, the address of its voice |
 | `app.py` | the addresses |
 | `names.py`, `hour.py` | a name as it may be shown; the hour of this evening |
 | `settings.py` | what is read from the environment, and the names that the worker must know too |

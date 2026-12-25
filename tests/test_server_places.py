@@ -19,7 +19,7 @@ def made(tmp_path, made_night):
 
 
 def newcomer(made):
-    return made.moves.join(made.club, "en", "a-page")[0]
+    return made.moves.new_person(made.club, "en", "a-page")[0]
 
 
 def fill(made):

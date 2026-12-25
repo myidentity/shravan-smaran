@@ -151,8 +151,13 @@ def she_asks(walk, amma, raj):  # noqa: F811
 
 def the_last_line_and_a_second_start(both):
     for phone in both:
-        phone.wait_until(lambda phone=phone: phone.place() == "room", 20, "after the last line, the room")
-        assert phone.state()["you"]["line"] == FIRST
+        phone.wait_until(lambda phone=phone: phone.place() == "ended", 20, "after the last line, the night's end")
+        phone.sees(phone.words["night_ended"])
+        only_her_language(phone)
+    for phone in both:
+        phone.tap("talk")
+        phone.wait_until(lambda phone=phone: phone.place() == "room", why="from there into the room")
+        assert phone.state()["you"]["line"] == FIRST and phone.open_microphones() == 0
         only_her_language(phone)
     raj, amma = both
     raj.wait_until(lambda: place_of(raj, GUEST) == "room", why="both are in the room again")

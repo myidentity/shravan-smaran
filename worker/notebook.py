@@ -46,6 +46,9 @@ def answer_at(db, word):
 HEARD_EVERY = 3.0  # seconds: the moment at which words were heard is written no oftener
 
 
+HEARD_EVERY = 3.0  # seconds: the moment at which words were heard is written no oftener
+
+
 class Notebook:
     """What the store holds of ONE person. Whatever belongs to somebody else is as if it were not there."""
 
@@ -113,6 +116,11 @@ class Notebook:
         sql = "SELECT kind, answer FROM questions WHERE number = ? AND person = ? AND kind IS NOT NULL"
         row = self._db.execute(sql, (question, self._person)).fetchone()
         return tuple(row) if row else None
+
+    def all_answered(self):
+        """[(question, answer)] of all they asked that got an answer, in order, whatever the pause."""
+        sql = "SELECT heard, answer FROM questions WHERE person = ? AND kind = 'answer' ORDER BY id"
+        return [tuple(row) for row in self._db.execute(sql, (self._person,))]
 
     def exchanges(self, ask):
         """[(question, answer, the number of the book's line under it or None)] of the pause that this press belongs to, and of no

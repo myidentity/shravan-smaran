@@ -29,8 +29,11 @@ async def test_two_guests_walk_from_the_door_to_the_last_line_and_start_again(tm
         assert state["people"][0]["name"] == "Asha" and state["you"]["line"] == FIRST
         await one.send(t="at", line=LAST)
         await one.press("ended")
-        assert (one.state["you"]["place"], one.state["you"]["line"]) == ("room", FIRST)
+        assert (one.state["you"]["place"], one.state["you"]["line"]) == ("ended", LAST)
         await server.called("close", one.id)
+        assert (await one.press("pass", room="club"))["t"] == (await one.press("pass", room="own"))["t"] == "sorry"
+        await one.press("come_in")
+        assert (one.state["you"]["place"], one.state["you"]["line"]) == ("room", FIRST)
         await one.press("start")
         await one.until_place("reading")
         assert one.state["you"]["line"] == FIRST

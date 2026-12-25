@@ -9,6 +9,7 @@ import pytest
 from livekit import api
 
 from server.calls import Calls
+from server.live import Times
 from server.settings import club_room, own_room
 from tests.server_livekit import KEY, SECRET, MadeLiveKit
 from tests.server_web import running
@@ -40,7 +41,7 @@ async def test_a_pass_is_for_one_person_one_room_and_two_minutes(calls, own):
     assert (held["iss"], held["sub"]) == (KEY, "p-2")
     assert held["video"] == {
         "roomJoin": True, "room": name, "canPublish": True, "canPublishSources": ["microphone"], "canSubscribe": True,
-        "canPublishData": own,
+        "canPublishData": True,
     }
     assert 110 < held["exp"] - time.time() <= 120
 
@@ -102,6 +103,60 @@ async def test_the_own_room_is_closed_and_a_new_start_sends_a_new_worker(calls, 
     assert livekit.methods()[-1] == "CreateDispatch"
 
 
+TALK = club_room(LINK)
+
+
+async def test_svaram_is_sent_to_the_clubs_room_for_one_discussion(calls, livekit):
+    livekit.rooms[TALK] = [somebody("p-1")]
+    await calls.send_to_discussion(LINK, 77)
+    asked = livekit.asked[-1]
+    assert (asked.method, asked.request.agent_name, asked.request.room) == ("CreateDispatch", "entry-test", TALK)
+    assert json.loads(asked.request.metadata) == {"discussion": 77}
+
+
+async def test_svaram_is_not_sent_twice_to_a_discussion(calls, livekit):
+    livekit.agent_joins = False  # on the way, and nobody sees it yet
+    await asyncio.gather(*(calls.send_to_discussion(LINK, 77) for _ in range(3)))
+    assert livekit.methods().count("CreateDispatch") == 1
+    livekit.rooms[TALK] = [somebody("agent-1", agent=True)]
+    await calls.send_to_discussion(LINK, 77)
+    assert livekit.methods().count("CreateDispatch") == 1
+
+
+async def test_a_server_that_has_just_started_finds_svaram_there(calls, livekit):
+    livekit.rooms[TALK] = [somebody("agent-1", agent=True)]
+    await calls.send_to_discussion(LINK, 77)
+    assert livekit.methods() == ["ListParticipants"]
+
+
+async def test_svaram_who_is_missing_is_sent_again(livekit):
+    calls = Calls(livekit.settings, "entry-test", on_its_way=0.05)
+    await calls.send_to_discussion(LINK, 77)
+    livekit.rooms[TALK] = [somebody("p-1")]
+    await asyncio.sleep(0.06)
+    await calls.send_to_discussion(LINK, 77)
+    assert livekit.methods().count("CreateDispatch") == 2
+    await calls.close()
+
+
+async def test_the_next_discussion_waits_for_the_svaram_of_the_last_to_go_and_gets_its_own(calls, livekit):
+    await calls.send_to_discussion(LINK, 77)
+    next_one = asyncio.create_task(calls.send_to_discussion(LINK, 78))
+    await asyncio.sleep(0.1)
+    assert livekit.methods().count("CreateDispatch") == 1, "two of them would be in the room at once"
+    livekit.rooms[TALK] = []
+    await next_one
+    assert json.loads(livekit.asked[-1].request.metadata) == {"discussion": 78}
+
+
+async def test_an_old_svaram_who_does_not_go_keeps_nobody_from_getting_one(livekit):
+    calls = Calls(livekit.settings, "entry-test", to_leave=0.1)
+    await calls.send_to_discussion(LINK, 77)
+    await calls.send_to_discussion(LINK, 78)
+    assert json.loads(livekit.asked[-1].request.metadata) == {"discussion": 78}
+    await calls.close()
+
+
 def somebody(identity, *muted, agent=False):
     """Somebody in a call, with a microphone for each of `muted`."""
     kind = api.ParticipantInfo.Kind.AGENT if agent else api.ParticipantInfo.Kind.STANDARD
@@ -109,21 +164,22 @@ def somebody(identity, *muted, agent=False):
 
 
 @pytest.mark.parametrize(
-    ("there", "used"),
+    ("there", "in_the_club", "alone"),
     [
-        ([], False),
-        ([somebody("p-2", False)], False),  # she talks to nobody
-        ([somebody("p-1"), somebody("p-2")], False),
-        ([somebody("p-1"), somebody("p-2", True)], False),
-        ([somebody("p-1"), somebody("p-2", False)], True),
-        ([somebody("agent-1", False, agent=True), somebody("p-2")], False),  # Svaram's track stays open
-        ([somebody("agent-1", False, agent=True), somebody("p-2", False)], True),
+        ([], False, False),
+        ([somebody("p-2", False)], False, False),  # she talks to nobody
+        ([somebody("p-1"), somebody("p-2")], False, False),
+        ([somebody("p-1"), somebody("p-2", True)], False, False),
+        ([somebody("p-1"), somebody("p-2", False)], True, True),
+        ([somebody("agent-1", False, agent=True), somebody("p-2")], False, False),  # Svaram's track stays open
+        ([somebody("agent-1", False, agent=True), somebody("p-2", False)], False, True),  # in the club's room Svaram is nobody
+        ([somebody("agent-1", False, agent=True), somebody("p-1"), somebody("p-2", False)], True, True),
     ],
 )
-async def test_a_call_is_used_when_somebody_hears_an_open_microphone(calls, livekit, there, used):
+async def test_a_call_is_used_when_somebody_hears_an_open_microphone(calls, livekit, there, in_the_club, alone):
     livekit.rooms[club_room(LINK)] = livekit.rooms[ROOM] = there
-    assert await calls.is_used(LINK) is used
-    assert await calls.is_used(LINK, 2) is used
+    assert await calls.is_used(LINK) is in_the_club
+    assert await calls.is_used(LINK, 2) is alone
     assert [asked.request.room for asked in livekit.asked] == [club_room(LINK), ROOM]
 
 
@@ -207,3 +263,25 @@ async def test_whoever_asks_in_the_name_of_another_gets_a_pass_of_their_own(tmp_
         await one.until_place("reading")
         async for answer, token in held("own"):
             assert token["sub"] == f"p-{one.id}" and token["video"]["room"] == answer["name"] == own_room(server.link, one.id)
+
+
+async def test_a_discussion_in_which_nobody_speaks_leaves_nobody_at_livekit_and_svaram_neither(tmp_path, made_night, livekit, calls):
+    """Svaram's own track is open all the time, and one microphone, for a page that nobody hears any more."""
+    times = Times(count=0.05, leaves_room=60, left_out=60, rest=0.3, look_again=0.1)
+    async with running(tmp_path, made_night, times=times, calls=calls) as server:
+        one, two = await server.guest(), await server.guest()
+        await one.press("start")
+        for page in (one, two):
+            await page.until_place("reading")
+        talk = club_room(server.link)
+        await one.press("discuss")
+        async with asyncio.timeout(3):
+            while talk not in livekit.rooms:
+                await asyncio.sleep(0.01)
+        await two.press("join")
+        livekit.rooms[talk] = [somebody("agent-1", False, agent=True), somebody(f"p-{one.id}", False)]
+        assert (await one.until(lambda state: state["over"]))["over"] == "quiet"
+        async with asyncio.timeout(3):
+            while talk in livekit.rooms:
+                await asyncio.sleep(0.02)
+        assert [asked.request.room for asked in livekit.asked if asked.method == "CreateDispatch"].count(talk) == 1

@@ -6,6 +6,7 @@ import { door, herName, languages } from "./screens/door.js";
 import { phoneAsks, phoneSaidNo } from "./screens/phone.js";
 import { heldBack, reading } from "./screens/reading.js";
 import { count, room } from "./screens/room.js";
+import { nightEnded } from "./smaran/screens.js";
 
 const DOOR = { door, language: languages, name: herName };
 const PHASES = { listening: speaks, thinking: thinks, answer: answers };
@@ -20,6 +21,7 @@ function pick(club) {
   const { state, mic, place } = club;
   if (!club.you) return languages;
   if (place === "door") return DOOR[club.step];
+  if (place === "ended") return nightEnded;
   if (place === "room" && state.count) return count;
   if (mic.phoneAsks) return phoneAsks;
   if (mic.state === "refused") return phoneSaidNo;

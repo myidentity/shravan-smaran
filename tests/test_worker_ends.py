@@ -23,17 +23,17 @@ ENOUGH = {
 }
 
 
-@pytest.mark.parametrize("in_a_room", [False, True])
-def test_it_ends_within_a_few_seconds_also_with_a_room_open(tmp_path, in_a_room):
+@pytest.mark.parametrize("in_a_room, more", [(None, {}), ("person 1: in the room", {}), (": in the room", {"TEST_DISCUSSION": "yes"})])
+def test_it_ends_within_a_few_seconds_also_with_a_room_open(tmp_path, in_a_room, more):
     command = [sys.executable, str(HOME / "tests" / "worker_in_a_room.py")] if in_a_room else [sys.executable, "-m", "worker"]
     log = tmp_path / "log"
     with log.open("w") as out:
         process = subprocess.Popen(
             [*command, "--limit", "1", "--db", str(tmp_path / "club.db")],
-            cwd=HOME, env=os.environ | ENOUGH, stderr=out, stdout=out,
+            cwd=HOME, env=os.environ | ENOUGH | more, stderr=out, stdout=out,
         )
         try:
-            wait_for(log, "person 1: in the room" if in_a_room else "HTTP server listening", process)
+            wait_for(log, in_a_room or "HTTP server listening", process)
             told = time.monotonic()
             process.send_signal(signal.SIGTERM)
             assert process.wait(timeout=8) == 0

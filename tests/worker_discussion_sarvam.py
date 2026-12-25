@@ -1,0 +1,102 @@
+"""Stands in for Sarvam's two models in a discussion. Many requests are on their way at once there, so it looks at what it is
+asked and answers by that, not in an order. Nothing is paid."""
+
+import asyncio
+from types import SimpleNamespace
+
+from tests.stand_in import written
+
+HID = "Shyam hid the key in the well."  # what a friend has wrong: it was under the mat, line 5
+FACT = (
+    "1\ten\tThe book has it as under the mat.\n1\tkn\tಪುಸ್ತಕದಲ್ಲಿ ಅದು ಚಾಪೆಯ ಕೆಳಗೆ ಇತ್ತು.\n"
+    "2\ten\tThat was at night.\n2\tkn\tಅದು ರಾತ್ರಿ.\n3\ten\tShyam found a brass key.\n3\tkn\tಶ್ಯಾಮನಿಗೆ ಹಿತ್ತಾಳೆಯ ಕೀಲಿ ಸಿಕ್ಕಿತು."
+)
+ANSWER = "en\tHe hid it under the mat.\nkn\tಅವನು ಅದನ್ನು ಚಾಪೆಯ ಕೆಳಗೆ ಬಚ್ಚಿಟ್ಟ."
+WRONG = {  # a remark that is put right with line 5
+    "claim": 0.9, "read": 0.95, "whole": 0.95, "right": 0.05, "line": 5, "sure": 0.8, "none": 0.05, "before": 0.1, "so": 0.9, "same": 0.9,
+}
+HARMLESS = {"claim": 0.1, "read": 0.1, "whole": 0.1, "right": 0.6}
+ASKED = {"later": 0.05, "told": 0.9, "about": "story", "about_sure": 0.9, "tells": 0.9, "adds": 0.1, "gives": 0.9}
+
+
+class Sarvam:
+    """`of`: {a piece of a remark or a question: the scores that differ for it}. `goes_wrong`: {name of a request: an error, or the
+    seconds that it takes}. `english`, `facts` and `answers`: what is written."""
+
+    def __init__(self, of=None, english=None, facts=(), answers=(), goes_wrong=None, **scores):
+        self.scores, self.of = WRONG | ASKED | scores, of or {}
+        self.english, self.facts, self.answers = english or {}, list(facts), list(answers)
+        self.goes_wrong = goes_wrong or {}
+        self.asked_to_check, self.asked_to_write = [], []  # [(name of the request, the request)]
+        self.decisions = SimpleNamespace(create=self._check)
+        self.chat = SimpleNamespace(completions=self._write)
+
+    def names(self):
+        return [name for name, _ in self.asked_to_check + self.asked_to_write]
+
+    def asked(self, name):
+        return [request for one, request in self.asked_to_check + self.asked_to_write if one == name]
+
+    @property
+    def everything_asked(self):
+        return repr(self.asked_to_check) + repr(self.asked_to_write)
+
+    async def _check(self, **request):
+        questions = request["questions"]
+        name = _name_of(questions)
+        _must_be_well_formed(questions)
+        self.asked_to_check.append((name, request))
+        await self._takes_its_time(name)
+        scores = self.scores | next((more for piece, more in self.of.items() if piece in repr(questions)), {})
+        answers = {asked: self._look(name, asked, question, scores) for asked, question in questions.items()}
+        return SimpleNamespace(answers=answers, usage=SimpleNamespace(input_tokens=1000))
+
+    async def _write(self, **request):
+        text = request["messages"][0]["content"]
+        name = "english" if text.startswith("A member") else "fact" if "The line of the book" in text else "answer"
+        self.asked_to_write.append((name, request))
+        await self._takes_its_time(name)
+        if name == "english":
+            heard = text.split("What was said: ")[1].strip()
+            return written(self.english.get(heard, "He said so."))
+        kept, usual = (self.facts, FACT) if name == "fact" else (self.answers, ANSWER)
+        return written(kept.pop(0) if kept else usual)
+
+    async def _takes_its_time(self, name):
+        wrong = self.goes_wrong.get(name, 0.1)
+        await asyncio.sleep(wrong if isinstance(wrong, float) else 0.1)
+        if isinstance(wrong, Exception):
+            raise wrong
+
+    @staticmethod
+    def _look(name, asked, question, scores):
+        if asked.startswith("line"):
+            numbers = [key for key in question["criteria"] if key != "none"]
+            there = f"{scores['line']:03d}" in numbers
+            likeliest = {f"{scores['line']:03d}": scores["sure"]} if there else {numbers[0]: 0.02}
+            none = scores["none"] if there else 0.9
+            return SimpleNamespace(probabilities={key: 0.001 for key in numbers} | likeliest | {"none": none})
+        if asked == "about":
+            others = [kind for kind in question["criteria"] if kind != scores["about"]]
+            rest = (1 - scores["about_sure"]) / len(others)
+            return SimpleNamespace(probabilities={scores["about"]: scores["about_sure"]} | {kind: rest for kind in others})
+        key = {"wrong": name}.get(asked, asked.split("_")[0])
+        return SimpleNamespace(noul=scores[key])
+
+
+def _must_be_well_formed(questions):
+    """What `sarvam-prism` answers with a 422: a criterion that is no text, and too many or too few to choose from."""
+    for question in questions.values():
+        criteria = question.get("criteria", {})
+        assert all(isinstance(text, str) and text for text in criteria.values()), "a criterion is empty"
+        assert question["type"] == "noul" or 2 <= len(criteria) <= 255, "a choice holds 2 to 255"
+
+
+def _name_of(questions):
+    if "claim" in questions:
+        return "claim"
+    if "wrong" in questions:
+        return "whole" if "right" in questions else "read"
+    if "later" in questions:
+        return "question"
+    return "proof" if "tells" in questions else "so"

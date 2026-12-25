@@ -34,11 +34,12 @@ class MadeCall:
 
     url = "ws://made-up"
 
-    def __init__(self, folder, night, sarvam_for):
-        self.folder, self.night, self.sarvam_for = folder, night, sarvam_for
+    def __init__(self, folder, night, sarvam_for, club_svaram=None):
+        """`club_svaram(room)` gives the Svaram of a discussion for a `ClubRoom`; without it none comes."""
+        self.folder, self.night, self.sarvam_for, self.club_svaram = folder, night, sarvam_for, club_svaram
         self.rooms = {}  # name: {identity: its socket, or None for Svaram}
         self.tracks = {}  # (room, sid): (identity, name)
-        self.svarams = {}  # room: Svaram in it
+        self.svarams = {}  # room: Svaram in it, `Svaram` or `ClubRoom`
         self.sent = []  # (room, identity, text) of everything that was handed to a page
         self.put_out_of_the_call = []
         self.worker_is_away = False
@@ -51,15 +52,26 @@ class MadeCall:
 
     async def send_worker(self, link, person):
         room = own_room(link, person)
+        await self._svaram_comes(room, lambda: Svaram(self, room, person))
+
+    async def send_to_discussion(self, link, number):
+        room, last = club_room(link), self.svarams.get(club_room(link))
+        if last and last.number != number:
+            await last.leave()
+        if self.club_svaram:
+            await self._svaram_comes(room, lambda: ClubRoom(self, room, number))
+
+    async def _svaram_comes(self, room, made):
         if not self.worker_is_away and room not in self.svarams:
-            self.svarams[room] = Svaram(self, room, person)
+            self.svarams[room] = made()
             self.rooms.setdefault(room, {})[SVARAM] = None
             await self._tell_who_is_there(room)
 
     async def is_used(self, link, person=None):
         room = own_room(link, person) if person else club_room(link)
         speak = [who for (at, _), (who, _) in self.tracks.items() if at == room]
-        return len(self.rooms.get(room, {})) > 1 and bool(speak)
+        there = [who for who in self.rooms.get(room, {}) if person or who != SVARAM]
+        return len(there) > 1 and bool(speak)
 
     async def crowd(self, rooms):
         return {room: list(self.rooms[room]) for room in rooms if self.rooms.get(room)}
@@ -101,6 +113,8 @@ class MadeCall:
             if "in" in message:
                 room, who = (json.loads(message["in"])[key] for key in ("room", "identity"))
                 self.rooms.setdefault(room, {})[who] = socket
+                if room in self.svarams:
+                    self.svarams[room].came(who)
                 await self._tell_who_is_there(room)
                 await socket.send_json({"welcome": True})
             else:
@@ -109,6 +123,8 @@ class MadeCall:
             self._track_went(key)
         if self.rooms.get(room, {}).get(who) is socket:
             del self.rooms[room][who]
+            if room in self.svarams:
+                self.svarams[room].went(who)
             await self._tell_who_is_there(room)
         return socket
 
@@ -117,17 +133,19 @@ class MadeCall:
         if "publish" in message:
             self.tracks[key] = who, message["publish"]
             if svaram:
-                svaram.track_came(key, message["publish"])
+                svaram.track_came(key, who, message["publish"])
             await self._tell_who_is_there(room)
         elif "unpublish" in message:
             self._track_went(key)
             await self._tell_who_is_there(room)
-        elif "said" in message and svaram:
-            asyncio.create_task(svaram.hears(key, message["said"]))
         elif "said" in message:
+            if svaram:
+                asyncio.create_task(svaram.hears(key, message["said"]))
             await self._hand_out(room, {"heard": message["said"], "from": who}, but=who)
-        elif "data" in message and svaram:
-            svaram.desk.page_says(message["data"].encode())
+        elif "data" in message:  # it goes to everybody in the room, as LiveKit has it
+            if svaram:
+                svaram.page_says(who, message["data"].encode())
+            await self._hand_out(room, {"data": message["data"], "from": who}, but=who)
 
     def _track_went(self, key):
         if self.tracks.pop(key, None) and key[0] in self.svarams:
@@ -137,7 +155,7 @@ class MadeCall:
         there = list(self.rooms.get(room, {}))
         for who in there:
             people = [
-                {"identity": other, "tracks": [sid for (at, sid), (owner, _) in self.tracks.items() if at == room and owner == other]}
+                {"identity": other, "agent": other == SVARAM, "tracks": [sid for (at, sid), (owner, _) in self.tracks.items() if at == room and owner == other]}
                 for other in there
                 if other != who
             ]
@@ -181,6 +199,15 @@ class Svaram:
         self.desk = Desk(person, self.notebook, self._open_talk, lambda: None)
         self.desk.she_came()
 
+    def came(self, who):
+        pass  # the worker comes when she does
+
+    def went(self, who):
+        pass
+
+    def page_says(self, who, data):
+        self.desk.page_says(data)
+
     def _open_talk(self, ask):
         if ask.in_writing:
             talk = TalkInWriting(ask, lambda hearer: EarOf(), self.judge, self.call.night, self.notebook, self._tell)
@@ -190,10 +217,10 @@ class Svaram:
         return talk
 
     def _tell(self, message):
-        data = {"data": json.dumps(message, ensure_ascii=False)}
+        data = {"data": json.dumps(message, ensure_ascii=False), "from": SVARAM}
         asyncio.create_task(self.call._send(self.room, identity(self.person), data))
 
-    def track_came(self, key, name):
+    def track_came(self, key, who, name):
         self.talks[key] = self.desk.microphone_came(name)
 
     def track_went(self, key):
@@ -214,15 +241,76 @@ class Svaram:
         self.db.close()
 
 
+class ClubRoom:
+    """The club's room as the Svaram of one discussion has it. That one is any object with `came(person)`, `went(person)`,
+    `track_came(key, person, name)`, `track_went(key)`, `page_says(person, data)`, and `hears(key, text)` and `close()` to
+    be waited for. Whoever is there already, and their microphones, come right after it is made."""
+
+    def __init__(self, call, room, number):
+        self.call, self.room, self.number, self.folder, self.night = call, room, number, call.folder, call.night
+        self.svaram = call.club_svaram(self)
+        for person in self.people():
+            self.svaram.came(person)
+        for (at, sid), (who, name) in list(call.tracks.items()):
+            if at == room:
+                self.track_came((at, sid), who, name)
+
+    # For Svaram
+
+    def people(self):
+        """The numbers of the people in the call."""
+        return [_person(who) for who in self.call.rooms.get(self.room, {}) if who != SVARAM]
+
+    def tell(self, message, to=None):
+        """Hands a message to the page of one person, or to every page in the call."""
+        data = {"data": json.dumps(message, ensure_ascii=False), "from": SVARAM}
+        asyncio.create_task(self.call._hand_out(self.room, data) if to is None else self.call._send(self.room, identity(to), data))
+
+    async def leave(self):
+        if self.call.svarams.get(self.room) is self:
+            del self.call.svarams[self.room]
+            self.call.rooms.get(self.room, {}).pop(SVARAM, None)
+            await self.close()
+            await self.call._tell_who_is_there(self.room)
+
+    # For the call
+
+    def came(self, who):
+        self.svaram.came(_person(who))
+
+    def went(self, who):
+        self.svaram.went(_person(who))
+
+    def track_came(self, key, who, name):
+        self.svaram.track_came(key, _person(who), name)
+
+    def track_went(self, key):
+        self.svaram.track_went(key)
+
+    def page_says(self, who, data):
+        self.svaram.page_says(_person(who), data)
+
+    async def hears(self, key, text):
+        await self.svaram.hears(key, text)
+
+    async def close(self):
+        await self.svaram.close()
+
+
+def _person(who):
+    return int(who.removeprefix("p-"))
+
+
 class Running:
     """The app in a thread of its own; `stop` and `start` are a server that is stopped and started again. `make_written(app)` gives
     what answers in writing; it is called inside the app's loop, at each start."""
 
     def __init__(
-        self, folder, night, sarvam_for, times=Times(count=2.0), limits=Limits(), make_written=lambda app: MadeWritten(), clock=time.time
-    ):
+        self, folder, night, sarvam_for, times=Times(count=2.0), club_svaram=None, limits=Limits(), make_written=lambda app: MadeWritten(),
+        clock=time.time,
+    ):  # fmt: skip
         self.folder, self.night, self.sarvam_for, self.times, self.clock = folder, night, sarvam_for, times, clock
-        self.limits, self.make_written = limits, make_written
+        self.club_svaram, self.limits, self.make_written = club_svaram, limits, make_written
         self.port = 0
         self.start()
 
@@ -238,7 +326,7 @@ class Running:
 
     async def _run(self, up):
         self.loop, self.over = asyncio.get_running_loop(), asyncio.Event()
-        self.call = MadeCall(self.folder, self.night, self.sarvam_for)
+        self.call = MadeCall(self.folder, self.night, self.sarvam_for, self.club_svaram)
         self.written = self.make_written(self)
         app = create_app(
             night=self.night, db_path=self.folder / "club.db", calls=self.call, written=self.written, times=self.times, limits=self.limits,

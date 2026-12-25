@@ -44,7 +44,7 @@ WHAT = {
     "calls_at_once": "the same for everybody who reads alone",
     "rupees_a_person": "rupees at Sarvam that the asking of one person who reads alone may cost in a day",
     "rupees_an_address": "the same for one address",
-    "rupees_a_day": "rupees at Sarvam that all asking together may cost in a day, that of clubs too",
+    "rupees_a_day": "rupees at Sarvam that all asking together may cost in a day, what clubs ask and talk about and the cards too",
     "rupees_for_typing": "how many of these, the last ones, are kept for asking in writing",
     "typed_a_person": "how often one person may ask in writing before the first answer is there",
     "typed_an_address": "the same for one address",

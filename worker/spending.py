@@ -54,11 +54,15 @@ class Spending:
         """Around one request, as in `book.ledger`. Raises OutOfMoney, and then nothing is sent."""
 
         def look(most):
-            if most > self._left(self._purse.sums().of, whose, typed, alone) + NEARLY_NOTHING:
-                raise OutOfMoney("Stopped at what may be asked in a day.")
+            self.must_be_left(most, whose, typed, alone)
 
         about = {"day": self._today(), "whose": whose.room, "mark": whose.mark}
         return self._purse.hold(COMMAND, product, most, about=about, also=look)
+
+    def must_be_left(self, cost, whose, typed, alone):
+        """Raises OutOfMoney if so much is not left for them now. Nothing is held."""
+        if cost > self._left(self._purse.sums().of, whose, typed, alone) + NEARLY_NOTHING:
+            raise OutOfMoney("Stopped at what may be asked in a day.")
 
     def _left(self, spent, whose, typed, alone):
         """The rupees that may still be spent for them: the least that is left of any of the sums."""
@@ -81,3 +85,7 @@ class _TheirPurse:
 
     def take(self, product, most):
         return self._spending.hold(product, most, self._whose(), self._typed, self._alone)
+
+    def check(self, cost):
+        """Raises OutOfMoney if so much is not left."""
+        self._spending.must_be_left(cost, self._whose(), self._typed, self._alone)

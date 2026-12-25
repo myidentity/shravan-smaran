@@ -3,9 +3,11 @@
 import asyncio
 import sqlite3
 import time
+from dataclasses import replace
 
 import pytest
 
+from server.app import STORE
 from server.live import Times
 from tests.server_web import StandInCalls, running
 
@@ -182,6 +184,85 @@ async def test_a_stir_of_nobody_changes_nothing(tmp_path, made_night, before_hel
             await one.hello()
         await one.send(t="stir")
         assert (await one.press("pass", room="club"))["t"] == "sorry"
+
+
+async def talking(server):
+    """Two in a discussion, both in the room."""
+    one, two = await reader(server), await reader(server)
+    assert (await one.press("discuss"))["t"] == "ok"
+    assert (await two.press("join"))["t"] == "ok"
+    return one, two
+
+
+def heard(server):
+    """An ear of Svaram's has heard words just now."""
+    with sqlite3.connect(server.db_path) as db:
+        db.execute("UPDATE discussions SET heard_at = ?", (time.time(),))
+
+
+def why(server):
+    return server.stored("SELECT why FROM discussions ORDER BY id DESC LIMIT 1")[0][0]
+
+
+async def test_a_discussion_in_which_nobody_speaks_or_presses_ends_and_its_room_is_closed(tmp_path, made_night):
+    async with running(tmp_path, made_night, times=SOON) as server:
+        one, two = await talking(server)
+        assert why(server) is None and one.state["discussion"]
+        for page in (one, two):
+            state = await page.until(lambda state: state["over"])
+            assert (state["over"], state["discussion"], state["you"]["place"]) == ("quiet", None, "room")
+        await server.called("close club")
+        assert not await may_enter(one, "club")
+        await one.send(t="stir")
+        assert await may_enter(two, "club"), "one press, and they talk on without Svaram"
+
+
+async def test_words_that_svaram_hears_hold_the_call_as_long_as_they_come(tmp_path, made_night):
+    async with running(tmp_path, made_night, times=replace(SOON, longest_talk=5)) as server:
+        await talking(server)
+        for _ in range(4):
+            await asyncio.sleep(0.1)
+            heard(server)
+        await asyncio.sleep(0.1)
+        assert why(server) is None and ("close club",) not in server.calls.done
+        await server.called("close club")
+        assert why(server) == "quiet"
+
+
+async def test_a_discussion_in_which_people_talk_ends_at_last_and_says_why(tmp_path, made_night):
+    async with running(tmp_path, made_night, times=SOON) as server:
+        one, two = await talking(server)
+        began = time.monotonic()
+        while why(server) is None:
+            heard(server)
+            await asyncio.sleep(0.02)
+            assert time.monotonic() - began < 2
+        assert 0.5 < time.monotonic() - began
+        assert (await two.until(lambda state: state["over"]))["over"] == "too_long"
+        await server.called("close club")
+
+
+async def test_open_microphones_hold_a_discussion_no_longer_either(tmp_path, made_night):
+    async with running(tmp_path, made_night, times=SOON, calls=Used("club")) as server:
+        one, _ = await talking(server)
+        assert (await one.until(lambda state: state["over"]))["over"] == "too_long"
+
+
+async def test_the_longest_time_is_not_overstepped_until_the_next_look(tmp_path, made_night):
+    async with running(tmp_path, made_night, times=replace(SOON, look_again=60), calls=Used("club")) as server:
+        one, _ = await talking(server)
+        assert (await one.until(lambda state: state["over"]))["over"] == "too_long"
+
+
+async def test_an_end_that_cannot_be_written_closes_no_call_and_is_tried_again(tmp_path, made_night):
+    async with running(tmp_path, made_night, times=SOON) as server:
+        one, _ = await talking(server)
+        server.app[STORE].db.execute("PRAGMA query_only = ON")
+        await asyncio.sleep(0.4)
+        assert ("close club",) not in server.calls.done and one.state["over"] is None
+        server.app[STORE].db.execute("PRAGMA query_only = OFF")
+        await server.called("close club")
+        assert why(server) == "quiet"
 
 
 def heard_alone(server, person):

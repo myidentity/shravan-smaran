@@ -1,5 +1,7 @@
 -- The app's one SQLite file. Every change is written here before anyone is told of it, and read back at start.
 -- Times are seconds since 1970. No secret is kept, only its SHA-256.
+-- `number`, wherever it stands: what a page is told. It is random, for a running number would tell how often others did something.
+-- A change of this file needs a new VERSION in db.py: a store of another version is refused.
 
 CREATE TABLE IF NOT EXISTS clubs (
   id               INTEGER PRIMARY KEY,
@@ -25,6 +27,7 @@ CREATE TABLE IF NOT EXISTS people (
   line     INTEGER NOT NULL,                  -- the line being read to them; the next start begins here
   furthest INTEGER NOT NULL,                  -- the furthest line they have come to; it never goes back. Who has not
                                               -- begun stands before the part's first line
+  in_book  INTEGER NOT NULL DEFAULT 0,        -- they have begun and not finished: "And then?" leads back to their line
   way      TEXT CHECK (way IN ('ear', 'eye')),  -- who reads alone: the way they used last
   stop     INTEGER NOT NULL DEFAULT 0,        -- goes up by one each time their book stops; by eye, each time they go on with it
   page     TEXT                               -- the one page that is theirs now (the newest)
@@ -68,7 +71,6 @@ CREATE TABLE IF NOT EXISTS browsers (
 
 -- One row for each press on "Ask a question". The server writes it; the worker reads it.
 -- `line` is read ONCE, at the press: the check, the answer and the store all use this one.
--- `number` is what the page and the call know it by. It is random: `id` would tell her how often others have asked.
 CREATE TABLE IF NOT EXISTS asks (
   id         INTEGER PRIMARY KEY,
   number     INTEGER NOT NULL UNIQUE,
@@ -86,7 +88,7 @@ CREATE TABLE IF NOT EXISTS asks (
 -- `worker/written.py`, which runs in the server's process for the questions in writing. No other code names it.
 CREATE TABLE IF NOT EXISTS questions (
   id          INTEGER PRIMARY KEY,
-  number      INTEGER NOT NULL UNIQUE,        -- random, as in `asks`
+  number      INTEGER NOT NULL UNIQUE,
   ask         INTEGER NOT NULL REFERENCES asks (id),
   person      INTEGER NOT NULL REFERENCES people (id),
   heard       TEXT NOT NULL,
@@ -96,4 +98,100 @@ CREATE TABLE IF NOT EXISTS questions (
   answered_at REAL,
   rests_on    INTEGER,                        -- the book's line that stands under an answer in writing, or null
   sound       TEXT UNIQUE                     -- the word of its address `/said/<word>`, or null
+);
+
+-- A discussion is a state of the club's one room: whoever is in the room while it is open is in it.
+CREATE TABLE IF NOT EXISTS discussions (
+  id        INTEGER PRIMARY KEY,
+  number    INTEGER NOT NULL UNIQUE,
+  club      INTEGER NOT NULL REFERENCES clubs (id),
+  asked_by  INTEGER NOT NULL REFERENCES people (id),
+  line      INTEGER NOT NULL,                 -- the asker's furthest line at that moment. Written once; it never moves
+  opened_at REAL NOT NULL,
+  ended_at  REAL,                             -- null while it is open
+  why       TEXT CHECK (why IN ('one_left', 'nobody_came', 'quiet', 'too_long')),
+  heard_at  REAL,                             -- when Svaram last heard words here. The worker writes it, never which words
+  spoken    INTEGER NOT NULL DEFAULT 0        -- something stands in `said`. The worker writes it with the first row there
+);
+CREATE UNIQUE INDEX IF NOT EXISTS one_open_discussion ON discussions (club) WHERE ended_at IS NULL;
+
+-- Who was in it, from when to when. Whoever leaves and comes back has two rows.
+CREATE TABLE IF NOT EXISTS attendances (
+  discussion INTEGER NOT NULL REFERENCES discussions (id),
+  person     INTEGER NOT NULL REFERENCES people (id),
+  came_at    REAL NOT NULL,
+  left_at    REAL
+);
+CREATE INDEX IF NOT EXISTS attendances_of ON attendances (discussion, person);
+
+-- Who was asked to come, and until when the invitation stands open on their page. What they answered is told to nobody.
+CREATE TABLE IF NOT EXISTS invitations (
+  discussion INTEGER NOT NULL REFERENCES discussions (id),
+  person     INTEGER NOT NULL REFERENCES people (id),
+  until      REAL NOT NULL,
+  PRIMARY KEY (discussion, person)
+);
+
+-- PRIVATE to the worker's program: what was said in a discussion, in English, one row each, in order. As with `questions`,
+-- no code of the server's touches it. See worker/handover.py.
+CREATE TABLE IF NOT EXISTS said (
+  id         INTEGER PRIMARY KEY,
+  discussion INTEGER NOT NULL REFERENCES discussions (id),
+  person     INTEGER REFERENCES people (id),  -- null: Svaram
+  kind       TEXT NOT NULL CHECK (kind IN ('remark', 'question', 'answer', 'fact', 'fixed')),
+  english    TEXT NOT NULL,                   -- the sentences of a fact stand on lines of their own
+  line       INTEGER,                         -- of a fact put right: the book's line that settles it
+  about      INTEGER REFERENCES said (id),    -- of what Svaram said: the remark or the question it belongs to
+  said_at    REAL NOT NULL
+);
+
+-- Cards that are wanted: from a person's night or from a discussion. The server writes a row in the change that ends the one
+-- or the other; the worker's program makes the cards. A night makes one set for a person, however often it is heard.
+CREATE TABLE IF NOT EXISTS card_sets (
+  id         INTEGER PRIMARY KEY,
+  person     INTEGER REFERENCES people (id),  -- whose night it was, or null
+  discussion INTEGER UNIQUE REFERENCES discussions (id),
+  line       INTEGER NOT NULL,                -- no card uses a line after this one
+  -- late: it did not work, and is tried again when the worker next starts; failed: that was the third time; none: all dropped
+  state      TEXT NOT NULL DEFAULT 'wanted' CHECK (state IN ('wanted', 'late', 'made', 'none', 'failed')),
+  tries      INTEGER NOT NULL DEFAULT 0,      -- how often the making was begun
+  wanted_at  REAL NOT NULL,
+  CHECK ((person IS NULL) <> (discussion IS NULL))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS one_night_a_person ON card_sets (person) WHERE person IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS cards (
+  id       INTEGER PRIMARY KEY,
+  card_set INTEGER NOT NULL REFERENCES card_sets (id),
+  line     INTEGER NOT NULL                   -- the book's line on which it rests; each reader is shown it in their language
+);
+
+CREATE TABLE IF NOT EXISTS card_texts (
+  card     INTEGER NOT NULL REFERENCES cards (id),
+  language TEXT NOT NULL,
+  question TEXT NOT NULL,
+  title    TEXT NOT NULL,
+  points   TEXT NOT NULL,                     -- two or three sentences, each on a line of its own
+  PRIMARY KEY (card, language)
+);
+
+-- One person's copy of a card, and when it comes back.
+CREATE TABLE IF NOT EXISTS held_cards (
+  id     INTEGER PRIMARY KEY,
+  number INTEGER NOT NULL UNIQUE,
+  person INTEGER NOT NULL REFERENCES people (id),
+  card   INTEGER NOT NULL REFERENCES cards (id),
+  days   INTEGER,                             -- how many it was sent away for the last time; 0 after "I forgot"; null: new
+  due_at REAL,                                -- null: new
+  UNIQUE (person, card)
+);
+
+-- "Read it to me": the voice of one side of a card in one language, for everybody who holds the card. Made at the first press.
+CREATE TABLE IF NOT EXISTS card_sounds (
+  card     INTEGER NOT NULL REFERENCES cards (id),
+  side     TEXT NOT NULL CHECK (side IN ('question', 'idea')),
+  language TEXT NOT NULL,
+  word     TEXT NOT NULL UNIQUE,              -- long and random: the file's name, and all there is of its address
+  state    TEXT NOT NULL DEFAULT 'wanted' CHECK (state IN ('wanted', 'made', 'failed')),
+  PRIMARY KEY (card, side, language)
 );

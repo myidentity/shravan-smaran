@@ -24,7 +24,7 @@ async def test_the_bare_address_gives_the_page_and_opening_it_makes_nothing(tmp_
         page = await server.alone()
         assert (await page.hello())["t"] == "ok"
         assert page.state == {"t": "reader", "languages": ["en", "kn"], "you": None, "over": None}
-        for press in ("go_on", "ask", "typed", "leave", "pass", "come_in", "start", "restart"):
+        for press in ("go_on", "ask", "typed", "leave", "pass", "come_in", "start", "restart", "discuss", "join", "cards"):
             assert (await page.press(press, way="ear", q=1, text="Who?", room="own"))["t"] == "sorry"
         assert server.stored("SELECT (SELECT count(*) FROM people), (SELECT count(*) FROM clubs), (SELECT count(*) FROM seen)") == before
 
@@ -116,6 +116,7 @@ async def test_by_ear_to_the_last_line_and_again_from_the_beginning(tmp_path, ma
             await one.send(t="at", line=line)
         assert (await one.press("ended"))["t"] == "ok"
         assert (one.you["place"], *one.numbers) == ("ended", LAST, LAST)
+        assert server.stored("SELECT * FROM card_sets") == [], "cards are made for a club's evening only"
         assert (await one.ask_in_writing(5))["q"] == 5 and one.you["place"] == "ended"
         await one.press("restart", way="ear")
         assert (one.you["place"], *one.numbers) == ("reading", FIRST, LAST)

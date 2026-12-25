@@ -16,6 +16,7 @@ class Page:
     def free(self):
         """It is nobody's."""
         self.club = self.person = self.word = self.shows = None
+        self.cards = None  # what it was last told of its cards; None: it has not asked for them
 
     def tell(self, t, **what):
         self.out.put_nowait(json.dumps({"t": t, **what}, ensure_ascii=False))

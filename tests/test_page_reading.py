@@ -140,13 +140,16 @@ def test_a_sound_that_does_not_move_within_a_second_is_held_back_too(reader, clu
     reader.wait_for_selector("button[data-press=listen]", timeout=800)
 
 
-def test_after_the_last_line_she_is_back_in_the_room(club, phone):
+def test_after_the_last_line_the_night_has_ended_and_a_second_start_reads_from_the_first(club, phone):
     club.read(numbered(lines=3, seconds_a_line=0.6))
     club.be("en", "paused", "Amma", line=FIRST + 1)
     page = phone()
     press(page, "go_on")
-    page.wait_for_selector(".room")
+    page.wait_for_selector(".night-ended")
     assert len(club.said("ended")) == 1
+    live(page)
+    press(page, "come_in")
+    page.wait_for_selector(".room")
     club.move("reading", line=FIRST)
     until(page, "!book().paused && book().currentTime < 0.6")
 

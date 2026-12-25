@@ -57,7 +57,7 @@ def club_in(folder):
     db.execute("INSERT INTO clubs (id, link, name, inviter_key_hash, made_at) VALUES (?, ?, 'Club', 'hash', 0)", (CLUB, LINK))
     for person, language in ((ANNA, "en"), (BINA, "kn"), (CHITRA, "en")):
         db.execute(
-            "INSERT INTO people (id, club, language, colour, line, furthest, stop, place) VALUES (?, ?, ?, ?, 7, 7, 1, 'asking')",
+            "INSERT INTO people (id, club, language, colour, line, furthest, in_book, stop, place) VALUES (?, ?, ?, ?, 7, 7, 1, 1, 'asking')",
             (person, CLUB, language, person),
         )
     return db

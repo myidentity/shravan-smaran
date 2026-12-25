@@ -33,11 +33,18 @@ class Store:
                 self.db.execute("ROLLBACK")
             raise
 
-    def _one(self, sql, *values):
+    def one(self, sql, *values):
         return _Row.of(self.db.execute(sql, values).fetchone())
 
-    def _all(self, sql, *values):
+    def all(self, sql, *values):
         return [_Row.of(row) for row in self.db.execute(sql, values)]
+
+    def write(self, sql, *values):
+        return self.db.execute(sql, values)
+
+    def written_by_others(self):
+        """A number that is another one when a program other than this has written to the file."""
+        return self.db.execute("PRAGMA data_version").fetchone()[0]
 
     # Clubs
 
@@ -57,14 +64,14 @@ class Store:
 
     def club_of(self, link):
         """The club of this link, or None. The book of somebody who reads alone has a link too, and it opens nothing."""
-        return self._one("SELECT * FROM clubs WHERE link = ? AND alone = 0", link)
+        return self.one("SELECT * FROM clubs WHERE link = ? AND alone = 0", link)
 
     def club(self, club):
-        return self._one("SELECT * FROM clubs WHERE id = ?", club)
+        return self.one("SELECT * FROM clubs WHERE id = ?", club)
 
     def clubs(self):
         """Those that were made for several people, none of somebody who reads alone."""
-        return self._all("SELECT * FROM clubs WHERE alone = 0")
+        return self.all("SELECT * FROM clubs WHERE alone = 0")
 
     def set_count(self, club, by, ends):
         self.db.execute("UPDATE clubs SET count_by = ?, count_ends = ? WHERE id = ?", (by, ends, club))
@@ -84,7 +91,7 @@ class Store:
 
     def reader_of(self, secret):
         """Who reads alone, by the secret of their browser."""
-        return self._one(
+        return self.one(
             "SELECT people.* FROM people JOIN browsers ON browsers.person = people.id JOIN clubs ON clubs.id = people.club"
             " WHERE secret_hash = ? AND alone = 1",
             _hash(secret),
@@ -102,7 +109,7 @@ class Store:
 
     def day_key(self, day):
         """The random key of this day, or None if it has none yet."""
-        row = self._one("SELECT key FROM day_key WHERE day = ?", day)
+        row = self.one("SELECT key FROM day_key WHERE day = ?", day)
         return row and row.key
 
     def begin_day(self, day, key):
@@ -117,7 +124,7 @@ class Store:
         self.db.execute("UPDATE seen SET mark = ? WHERE person = ?", (mark, person))
 
     def mark_of(self, person):
-        row = self._one("SELECT mark FROM seen WHERE person = ?", person)
+        row = self.one("SELECT mark FROM seen WHERE person = ?", person)
         return row and row.mark
 
     def add_new_person(self, day, mark):
@@ -135,7 +142,7 @@ class Store:
 
     def from_address(self, day, mark):
         """(minutes, new people) that came from there this day."""
-        row = self._one("SELECT minutes, people FROM addresses WHERE day = ? AND mark = ?", day, mark)
+        row = self.one("SELECT minutes, people FROM addresses WHERE day = ? AND mark = ?", day, mark)
         return (row.minutes, row.people) if row else (0.0, 0)
 
     # The minutes of the calls
@@ -155,24 +162,24 @@ class Store:
     # People
 
     def person(self, person):
-        return self._one("SELECT * FROM people WHERE id = ?", person)
+        return self.one("SELECT * FROM people WHERE id = ?", person)
 
     def people(self, club):
         """Everybody of the club, in the order they came."""
-        return self._all("SELECT * FROM people WHERE club = ? ORDER BY colour", club)
+        return self.all("SELECT * FROM people WHERE club = ? ORDER BY colour", club)
 
     def in_room(self, club):
         return [person.id for person in self.people(club) if person.place == "room"]
 
     def person_of(self, club, secret):
-        return self._one(
+        return self.one(
             "SELECT people.* FROM people JOIN browsers ON browsers.person = people.id WHERE secret_hash = ? AND club = ?",
             _hash(secret), club,
         )
 
     def inviter_of(self, club, key):
         """The inviter, if `key` is the secret of their own address."""
-        return self._one(
+        return self.one(
             "SELECT people.* FROM people JOIN clubs ON clubs.id = people.club"
             " WHERE clubs.id = ? AND inviter_key_hash = ? AND inviter = 1",
             club, _hash(key),
@@ -208,7 +215,7 @@ class Store:
 
     def heard_at(self, person):
         """When Svaram last heard words of theirs in private, or None. The worker writes it, and the server never learns which."""
-        row = self._one("SELECT heard_at FROM seen WHERE person = ?", person)
+        row = self.one("SELECT heard_at FROM seen WHERE person = ?", person)
         return row and row.heard_at
 
     def not_seen_since(self, club, moment):
@@ -233,6 +240,17 @@ class Store:
     def end_pause(self, person):
         self.db.execute("UPDATE people SET stop = stop + 1 WHERE id = ?", (person,))
 
+    def set_begun(self, person):
+        """The book is being read to them, at their line."""
+        self.db.execute("UPDATE people SET in_book = 1, furthest = max(furthest, line) WHERE id = ?", (person,))
+
+    def set_finished(self, person):
+        self.db.execute("UPDATE people SET in_book = 0 WHERE id = ?", (person,))
+
+    def want_cards_of_a_night(self, person, line, now):
+        """Once for each person: a second hearing makes no second set."""
+        self.db.execute("INSERT OR IGNORE INTO card_sets (person, line, wanted_at) VALUES (?, ?, ?)", (person, line, now))
+
     def set_place(self, person, place):
         """Leaving `reading` is a stop of the book, whatever the reason."""
         self.db.execute(
@@ -253,10 +271,10 @@ class Store:
         )
 
     def typed_ask(self, person, typed):
-        return self._one("SELECT * FROM asks WHERE person = ? AND typed = ?", person, typed)
+        return self.one("SELECT * FROM asks WHERE person = ? AND typed = ?", person, typed)
 
     def newest_ask(self, person):
-        return self._one("SELECT * FROM asks WHERE person = ? ORDER BY id DESC LIMIT 1", person)
+        return self.one("SELECT * FROM asks WHERE person = ? ORDER BY id DESC LIMIT 1", person)
 
 
 class _Row(dict):

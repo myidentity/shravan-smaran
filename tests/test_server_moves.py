@@ -27,7 +27,7 @@ def test_a_new_club_holds_its_inviter_at_the_door(made):
 
 
 def test_no_secret_is_kept(made):
-    _, secret = made.moves.join(made.club, "en", "a-page")
+    _, secret = made.moves.new_person(made.club, "en", "a-page")
     made.store.close()
     kept = b"".join(path.read_bytes() for path in made.path.parent.iterdir())
     assert secret.encode() not in kept and made.key.encode() not in kept
@@ -35,7 +35,7 @@ def test_no_secret_is_kept(made):
 
 
 def test_a_secret_proves_a_person_of_its_own_club_only(made):
-    guest, secret = made.moves.join(made.club, "en", "a-page")
+    guest, secret = made.moves.new_person(made.club, "en", "a-page")
     other_link, _ = made.store.make_club("Other", "Other", None, FIRST, made.clock())
     assert made.store.person_of(made.club.id, secret).id == guest
     assert made.store.person_of(made.store.club_of(other_link).id, secret) is None
@@ -48,7 +48,7 @@ def test_guests_get_their_colours_in_the_order_they_came(made):
 
 def test_a_language_without_sound_or_words_is_refused(made):
     for code in ("hi", "te", "xx", None, 7, ["en"]):
-        refused(made.moves.join, made.club, code, "a-page")
+        refused(made.moves.new_person, made.club, code, "a-page")
         refused(made.moves.language, made.inviter.id, code)
     assert len(made.store.people(made.club.id)) == 1
 
@@ -164,7 +164,70 @@ def test_the_book_ends_at_its_last_line_only(made):
     refused(made.moves.ended, guest)
     made.moves.at(guest, LAST)
     made.moves.ended(guest)
-    assert (made.person(guest).place, made.person(guest).line) == ("room", FIRST)
+    assert (made.person(guest).place, made.person(guest).line) == ("ended", LAST)
+
+
+@pytest.mark.parametrize("way", ["come_in", "leave"])
+def test_from_the_nights_end_the_next_start_begins_at_the_first_line_again(made, way):
+    guest = made.reader(line=LAST)
+    made.moves.ended(guest)
+    getattr(made.moves, way)(guest)
+    person = made.person(guest)
+    assert (person.place, person.line, person.furthest) == ({"come_in": "room", "leave": "door"}[way], FIRST, LAST)
+    refused(made.moves.go_on, guest)
+
+
+def sets(made):
+    return [tuple(row) for row in made.store.db.execute("SELECT person, discussion, line, state, tries FROM card_sets ORDER BY id")]
+
+
+def test_a_night_that_is_heard_to_its_end_wants_cards_once(made):
+    guest, other = made.reader(line=LAST), made.reader(line=8)
+    assert sets(made) == []
+    made.moves.ended(guest)
+    assert sets(made) == [(guest, None, LAST, "wanted", 0)]
+    made.moves.come_in(guest)
+    made.read()
+    made.moves.at(guest, LAST)
+    made.moves.ended(guest)
+    made.moves.leave(other)
+    assert sets(made) == [(guest, None, LAST, "wanted", 0)], "a second hearing makes no second set, half a night none"
+
+
+def test_the_furthest_line_never_goes_back(made):
+    guest = made.guest()
+    assert made.person(guest).furthest == FIRST - 1, "who has not begun stands before the first line"
+    made.read()
+    assert made.person(guest).furthest == FIRST
+    made.moves.at(guest, 9)
+    made.moves.pause(guest, 10)
+    assert made.person(guest).furthest == 10
+    made.moves.go_on(guest)
+    made.moves.at(guest, LAST)
+    made.moves.ended(guest)
+    made.moves.come_in(guest)
+    made.read()
+    assert (made.person(guest).line, made.person(guest).furthest) == (FIRST, LAST)
+
+
+def test_from_the_room_back_to_the_book_without_a_count(made):
+    guest, new = made.reader(line=8), made.guest()
+    made.moves.leave(guest)
+    made.moves.come_in(guest)
+    made.moves.start(new)
+    made.moves.go_on(guest)
+    assert (made.person(guest).place, made.person(guest).line) == ("reading", 8)
+    assert made.person(new).place == "room" and made.club.count_ends is not None
+    refused(made.moves.go_on, new)  # who has not begun starts the story, with a count
+
+
+def test_a_count_in_a_room_that_is_left_by_the_last_one_ends(made):
+    guest = made.reader(line=8)
+    made.moves.leave(guest)
+    made.moves.come_in(guest)
+    made.moves.start(guest)
+    made.moves.go_on(guest)
+    assert made.club.count_ends is None
 
 
 def test_who_leaves_and_comes_back_is_at_their_line(made):
@@ -180,7 +243,8 @@ def test_who_leaves_and_comes_back_is_at_their_line(made):
     ("place", "allowed"),
     [
         ("door", {"language", "come_in"}),
-        ("room", {"start", "wait", "leave"}),
+        ("room", {"start", "wait", "go_on", "leave"}),
+        ("ended", {"come_in", "leave"}),
         ("reading", {"at", "pause", "ask", "ended", "leave"}),
         ("paused", {"go_on", "ask", "leave"}),
         ("asking", {"pause", "go_on", "ask", "leave"}),
@@ -248,7 +312,7 @@ def test_the_server_never_names_the_private_table():
     import server.store
 
     private = "quest" + "ions"
-    code = {path.name: path.read_text(encoding="utf-8") for path in Path(server.store.__file__).parent.glob("*.py")}
+    code = {path.name: path.read_text(encoding="utf-8") for path in Path(server.store.__file__).parent.rglob("*.py")}
     assert "store.py" in code
     assert [name for name, text in code.items() if private in text] == []
 
@@ -260,10 +324,10 @@ def crowd(made, people):
 
 def test_twelve_people_can_be_in_a_club_and_the_thirteenth_cannot(made):
     crowd(made, 11)
-    waits, _ = made.moves.join(made.club, "en", "a-page")
+    waits, _ = made.moves.new_person(made.club, "en", "a-page")
     last = made.guest()
     with pytest.raises(Full):
-        made.moves.join(made.club, "en", "a-page")
+        made.moves.new_person(made.club, "en", "a-page")
     with pytest.raises(Full):
         made.moves.come_in(waits, "Late")
     assert (made.person(waits).place, made.person(waits).name) == ("door", "")
@@ -278,11 +342,11 @@ def test_twelve_people_can_be_in_a_club_and_the_thirteenth_cannot(made):
 
 
 def test_a_club_is_not_full_of_people_who_only_chose_a_language(made):
-    waits = [made.moves.join(made.club, "en", "a-page")[0] for _ in range(20)]
+    waits = [made.moves.new_person(made.club, "en", "a-page")[0] for _ in range(20)]
     assert made.person(made.guest()).place == "room"
     with pytest.raises(Full):
         for _ in range(48):
-            made.moves.join(made.club, "en", "a-page")
+            made.moves.new_person(made.club, "en", "a-page")
     assert len(made.store.people(made.club.id)) == 48
     made.moves.come_in(waits[0])
     assert made.person(waits[0]).place == "room"
