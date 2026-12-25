@@ -29,5 +29,6 @@
 
 ## The letters
 
-From [Google Fonts](https://fonts.google.com), each under the SIL Open Font License: **Anek Latin** and **Anek Kannada**
-by Ek Type for the buttons, **Tiro Kannada** and **Tiro Devanagari Marathi** by Tiro Typeworks for the book's lines.
+From [Google Fonts](https://fonts.google.com), each under the SIL Open Font License. For the buttons the **Anek** family by
+Ek Type: Anek Latin and Anek Kannada, and on the first screen, which names eight languages, also Anek Devanagari, Bangla,
+Gujarati, Tamil and Telugu. For the book's lines **Tiro Kannada** and **Tiro Devanagari Marathi** by Tiro Typeworks.

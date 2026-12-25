@@ -16,7 +16,7 @@ remember it by. Listening together and asking in private exist; the README says 
 - `tests/`: the tests. `made_night.py` is a night of ten lines, `stand_in.py` and `worker_stand_ins.py` stand in for Sarvam,
   `made_call.py` for LiveKit, `phone.py` is a pretend phone.
 
-Each folder has a README that says what each file is for.
+`server/`, `worker/`, `page/` and `book/shyamchi_aai/` have a README that says what each file is for.
 
 ## Run and test
 

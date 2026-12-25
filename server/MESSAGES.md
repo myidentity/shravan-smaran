@@ -44,7 +44,7 @@ Every change of place by the server ends with the microphone closed on her page,
 
 Each message is one JSON object; `t` says which. A press carries `n`, a number the page counts up; the server answers it
 with `ok` or `sorry` and the same `n`, after the change is in the store and after the new `state` has been sent. A message that is
-not understood, or holds a number that makes no sense, changes nothing and closes nothing.
+not understood, or holds a number that makes no sense, changes nothing and closes nothing. One longer than 4,096 bytes ends its connection.
 
 | `t` | With it | From | What the server does |
 |---|---|---|---|

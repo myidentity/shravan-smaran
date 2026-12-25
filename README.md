@@ -116,6 +116,7 @@ the app can open the file. How each message travels is written down in [server/M
 
 - No discussion with Svaram in the club's room, and no cards. No home, no settings, no choosing of a text size or a speed.
 - A club is made by a command, not on the page. Only the second part of Night One can be read, in English and Kannada.
+- A page that is left open keeps its call open, and with it LiveKit's minutes: close the page, or stop the app.
 - **No real phone and no real voice has been tried**, only browsers with a made-up microphone.
 - Svaram keeps to your line, but the check is not perfect: of 26 typed questions it held back two that it should have answered, and
   let one through that asks about later (it is then answered from the lines before yours, never from later ones).
