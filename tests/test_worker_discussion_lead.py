@@ -61,6 +61,56 @@ def test_a_remark_in_kannada_is_written_down_in_english_and_put_right_in_kannada
     assert scene.ears[BINA][0].language == "kn"
 
 
+HID_KN = "ಶಾಮ ಅದನ್ನು ಬಾವಿಯಲ್ಲಿ ಬಚ್ಚಿಟ್ಟ."
+IN_ENGLISH = {HID_KN: HID}
+
+
+def test_what_was_said_in_kannada_is_looked_at_once_more_as_the_ear_wrote_it(run):
+    scene = run(one_remark(HID_KN, BINA), sarvam=Sarvam(english=IN_ENGLISH))
+    assert scene.of("says") and HID_KN in repr(scene.sarvam.asked("as_said"))
+
+
+@pytest.mark.parametrize("wrong", [{"as_said": 0.89}, {"right_as_said": 0.31}, {"goes_wrong": {"as_said": refused(429)}}])
+def test_what_is_not_surely_wrong_as_it_was_said_is_written_down_and_nothing_is_said(run, wrong):
+    scene = run(one_remark(HID_KN, BINA), sarvam=Sarvam(english=IN_ENGLISH, **wrong))
+    assert scene.said == [(BINA, "remark", HID)] and scene.kinds == ["hears", "heard"]
+
+
+def test_in_a_language_in_which_svaram_speaks_only_when_asked_nobody_is_put_right(run):
+    async def walk(scene):
+        scene.opens(ANNA), scene.opens(BINA)
+        await scene.says(BINA, HID_KN)
+        await asyncio.sleep(20)
+        assert scene.said == [(BINA, "remark", HID)] and scene.sarvam.asked_to_check == [] and not scene.of("thinking")
+        scene.presses(BINA, "ask")
+        await scene.says(BINA, "ಕೀಲಿ ಎಲ್ಲಿದೆ?")
+        await asyncio.sleep(15)
+        assert scene.of("says")[-1].text == THE_ANSWER_KN, "whoever asks is answered as ever"
+        await scene.says(ANNA, HID)
+        await asyncio.sleep(20)
+        assert [message.text for message in scene.of("says")[-2:]] == [THE_FACT, THE_FACT_KN], "in English Svaram speaks up"
+
+    run(walk, sarvam=Sarvam(english=IN_ENGLISH), silent_in=("kn",))
+
+
+def test_every_message_carries_the_number_of_its_talk(run):
+    """The number that the server's state shows to the pages: what comes late from an older talk can be told apart."""
+    async def walk(scene):
+        scene.opens(ANNA), scene.opens(BINA)
+        await scene.says(ANNA, HID)
+        await asyncio.sleep(20)
+        await asks()(scene)
+        scene.lead.came(CHITRA)
+        await asyncio.sleep(61)
+        scene.presses(CHITRA, "ask")
+        await asyncio.sleep(11)
+
+    scene = run(walk)
+    assert {"hears", "asked", "heard", "thinking", "says", "spoken", "quiet", "nothing"} <= set(scene.kinds)
+    shown = scene.db.execute("SELECT number FROM discussions WHERE id = ?", (scene.discussion,)).fetchone()[0]
+    assert {message.discussion for message in scene.told} == {shown} and shown != scene.discussion
+
+
 def test_one_word_alone_is_written_down_but_not_checked(run):
     scene = run(one_remark("Yes."))
     assert scene.said == [(ANNA, "remark", "Yes.")] and scene.sarvam.asked_to_check == []

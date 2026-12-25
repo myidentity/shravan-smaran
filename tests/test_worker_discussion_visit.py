@@ -5,6 +5,7 @@ import asyncio
 import json
 import logging
 import sqlite3
+import time
 from dataclasses import asdict
 from types import SimpleNamespace
 
@@ -16,11 +17,14 @@ from server.limits import Limits
 from server.settings import club_room, own_room
 from tests.test_worker_visit import Microphone, Room
 from tests.worker_discussion_kit import discussion_in, rows_of
-from tests.worker_discussion_sarvam import Sarvam
+from tests.worker_discussion_sarvam import HID, Sarvam
+from tests.worker_discussion_scene import EarStandIn
 from tests.worker_made_up_sarvam import SECRET, made_up, until  # noqa: F401 (made_up is a fixture)
 from tests.worker_stand_ins import ANNA, BINA, LINK, club_in
 from worker import visit
+from worker.asking import Purse
 from worker.discussion import visit as discussion_visit
+from worker.spending import Spending
 
 
 def microphone_of(person, number, sid, went=None):
@@ -97,6 +101,27 @@ async def test_one_discussion_from_the_dispatch_to_the_end_in_the_store(called, 
     assert all(row["amount"] != "on its way" for row in settled)
     assert {(row["whose"], row["mark"]) for row in settled} == {(club_room(LINK), None)}, "of everybody's day, and of no single person's"
     assert SECRET not in caplog.text and SECRET not in (tmp_path / "ledger.jsonl").read_text()
+
+
+@pytest.mark.parametrize("silent_in, checked", [((), True), (("en",), True), (("kn",), False)])
+async def test_a_remark_is_checked_but_not_in_a_language_in_which_svaram_speaks_only_when_asked(called, tmp_path, monkeypatch, silent_in, checked):
+    ears = []
+    monkeypatch.setattr(discussion_visit, "Ear", lambda listening, purse, hearer, terms: ears.append(EarStandIn("kn", hearer)) or ears[-1])
+    called.sarvam.english = {"ಅದು ಬಾವಿಯಲ್ಲಿದೆ.": HID}
+    microphone, bina = microphone_of(BINA, called.number, "TR_1")
+    called.room.remote_participants = {bina.identity: bina}
+    spending = Spending(Purse(tmp_path / "ledger.jsonl", limit=10), Limits(), time.time)
+    await discussion_visit.visit(called.context, called.number, str(tmp_path / "club.db"), spending, silent_in)
+    called.room.emit("track_subscribed", SimpleNamespace(sid="TR_1"), microphone, bina)
+    await until(lambda: ears)
+    ears[0].hearer.speech_began()
+    ears[0].hearer.words("ಅದು ಬಾವಿಯಲ್ಲಿದೆ.")
+    ears[0].hearer.speech_ended(quiet_for=5.0)
+    await until(lambda: rows_of(called.db, called.discussion))
+    await asyncio.sleep(0.05)
+    assert [one.english for one in rows_of(called.db, called.discussion)] == [HID] and bool(called.sarvam.asked("claim")) is checked
+    assert {message["discussion"] for message in called.room.told} == {called.number}
+    await end(called)
 
 
 async def test_when_only_the_rupees_for_typing_are_left_nobody_is_heard(called, made_up, tmp_path, monkeypatch):  # noqa: F811

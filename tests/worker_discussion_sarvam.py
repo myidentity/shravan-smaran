@@ -1,10 +1,11 @@
 """Stands in for Sarvam's two models in a discussion. Many requests are on their way at once there, so it looks at what it is
-asked and answers by that, not in an order. Nothing is paid."""
+asked and answers by that, not in an order. Like the real one it refuses a request that comes while five are under way. Nothing is paid."""
 
 import asyncio
 from types import SimpleNamespace
 
-from tests.stand_in import written
+from tests.stand_in import refused, written
+from tests.worker_stand_ins import AT_ONCE
 
 HID = "Shyam hid the key in the well."  # what a friend has wrong: it was under the mat, line 5
 FACT = (
@@ -14,6 +15,7 @@ FACT = (
 ANSWER = "en\tHe hid it under the mat.\nkn\tಅವನು ಅದನ್ನು ಚಾಪೆಯ ಕೆಳಗೆ ಬಚ್ಚಿಟ್ಟ."
 WRONG = {  # a remark that is put right with line 5
     "claim": 0.9, "read": 0.95, "whole": 0.95, "right": 0.05, "line": 5, "sure": 0.8, "none": 0.05, "before": 0.1, "so": 0.9, "same": 0.9,
+    "as_said": 0.95, "right_as_said": 0.05,  # asked once more in the language in which it was said
 }
 HARMLESS = {"claim": 0.1, "read": 0.1, "whole": 0.1, "right": 0.6}
 ASKED = {"later": 0.05, "told": 0.9, "about": "story", "about_sure": 0.9, "tells": 0.9, "adds": 0.1, "gives": 0.9}
@@ -28,6 +30,7 @@ class Sarvam:
         self.english, self.facts, self.answers = english or {}, list(facts), list(answers)
         self.goes_wrong = goes_wrong or {}
         self.asked_to_check, self.asked_to_write = [], []  # [(name of the request, the request)]
+        self.under_way = self.most_at_once = self.too_many = 0
         self.decisions = SimpleNamespace(create=self._check)
         self.chat = SimpleNamespace(completions=self._write)
 
@@ -60,11 +63,22 @@ class Sarvam:
             heard = text.split("What was said: ")[1].strip()
             return written(self.english.get(heard, "He said so."))
         kept, usual = (self.facts, FACT) if name == "fact" else (self.answers, ANSWER)
-        return written(kept.pop(0) if kept else usual)
+        answer = kept.pop(0) if kept else usual
+        if isinstance(answer, Exception):
+            raise answer
+        return written(answer)
 
     async def _takes_its_time(self, name):
+        if self.under_way == AT_ONCE:
+            self.too_many += 1
+            raise refused(429)
+        self.under_way += 1
+        self.most_at_once = max(self.most_at_once, self.under_way)
         wrong = self.goes_wrong.get(name, 0.1)
-        await asyncio.sleep(wrong if isinstance(wrong, float) else 0.1)
+        try:
+            await asyncio.sleep(wrong if isinstance(wrong, float) else 0.1)
+        finally:
+            self.under_way -= 1
         if isinstance(wrong, Exception):
             raise wrong
 
@@ -80,7 +94,7 @@ class Sarvam:
             others = [kind for kind in question["criteria"] if kind != scores["about"]]
             rest = (1 - scores["about_sure"]) / len(others)
             return SimpleNamespace(probabilities={scores["about"]: scores["about_sure"]} | {kind: rest for kind in others})
-        key = {"wrong": name}.get(asked, asked.split("_")[0])
+        key = {"wrong": name, "right": "right_as_said" if name == "as_said" else "right"}.get(asked, asked.split("_")[0])
         return SimpleNamespace(noul=scores[key])
 
 
@@ -96,7 +110,9 @@ def _name_of(questions):
     if "claim" in questions:
         return "claim"
     if "wrong" in questions:
-        return "whole" if "right" in questions else "read"
+        if "right" not in questions:
+            return "read"
+        return "whole" if any(asked.startswith("line") for asked in questions) else "as_said"
     if "later" in questions:
         return "question"
     return "proof" if "tells" in questions else "so"

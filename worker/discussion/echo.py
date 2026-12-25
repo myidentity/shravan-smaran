@@ -27,9 +27,14 @@ SOFT_C = re.compile("c(?=[eiy])")
 
 def what_is_theirs(heard, said):
     """`heard` without the words that Svaram was saying; an empty text means: it was only an echo."""
-    if said and _is_indian(heard) != _is_indian(said) and _sounds_alike(_sounds(heard), _sounds(said)):
+    if said and is_in_other_letters(heard, said):
         return ""
     return what_is_hers(heard, said)
+
+
+def is_in_other_letters(text, other):
+    """Whether `other` holds the very words of `text`, written in the letters of another language."""
+    return _is_indian(text) != _is_indian(other) and _sounds_alike(_sounds(text), _sounds(other))
 
 
 def _is_indian(text):

@@ -29,9 +29,9 @@ log = logging.getLogger(__name__)
 LOOK_EVERY = 0.5  # seconds between two looks at the store: it goes within a second of the end
 
 
-async def visit(context, number, db_file, spending):
+async def visit(context, number, db_file, spending, silent_in=()):
     """`number` is the discussion that the dispatch names. `spending`: a `worker.spending.Spending`; a discussion is paid from what
-    everybody has together."""
+    everybody has together. `silent_in`: the languages of `Limits.only_when_asked()`."""
     db = open_db(db_file)
     record = Record(db, number)
     if record.number is None or context.job.room.name != club_room(record.link()) or not record.is_open():
@@ -39,13 +39,13 @@ async def visit(context, number, db_file, spending):
         db.close()
         context.shutdown("no such discussion")
         return
-    await _Visit(context, record, db, spending).begin()
+    await _Visit(context, record, db, spending, silent_in).begin()
 
 
 class _Visit:
     """What one job holds open, and how it is let go."""
 
-    def __init__(self, context, record, db, spending):
+    def __init__(self, context, record, db, spending, silent_in):
         self._context, self._record, self._db = context, record, db
         self._night = Night()
         room = club_room(record.link())
@@ -58,7 +58,7 @@ class _Visit:
         self._requests = Requests(AsyncSarvamAI(api_subscription_key=os.environ[KEY_NAME]), self._purse)
         facts, answers = Facts(self._requests, self._night), Answers(self._requests, self._night)
         self._before = SoundFromBefore(context.room)
-        self._lead = Lead(record, facts, answers, self._voice, self._open_ear, self._tell)
+        self._lead = Lead(record, facts, answers, self._voice, self._open_ear, self._tell, silent_in)
         self._room = ClubRoom(context.room, self._lead, record.number, live_sound, self._before)
         self._watching = None
 

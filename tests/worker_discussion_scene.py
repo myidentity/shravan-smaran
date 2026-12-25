@@ -37,10 +37,10 @@ class EarStandIn:
 class Scene:
     """`told`: all that was told, each with its time, to whom (None: everybody) and what stood in the store by then."""
 
-    def __init__(self, folder, night, sarvam=None, synthesis=None, purse=None, people=(ANNA, BINA), db=None):
+    def __init__(self, folder, night, sarvam=None, synthesis=None, purse=None, people=(ANNA, BINA), db=None, silent_in=()):
         self.db, self.night, self.sarvam = db or club_in(folder), night, sarvam or Sarvam()
         self.synthesis, self.loudspeaker, self.people = synthesis or Synthesis(), Loudspeaker(), people
-        self.purse = purse or purse_in(folder)
+        self.purse, self.silent_in = purse or purse_in(folder), silent_in
         self.discussion, self.number = discussion_in(self.db, people=people)
         self.told, self.ears, self.microphones = [], {}, {}
 
@@ -49,7 +49,8 @@ class Scene:
         requests = Requests(self.sarvam, self.purse)
         self.voice = Voice(self.purse, self.synthesis, self.loudspeaker)
         self.lead = Lead(
-            Record(self.db, self.number), Facts(requests, self.night), Answers(requests, self.night), self.voice, self._open_ear, self._tell
+            Record(self.db, self.number), Facts(requests, self.night), Answers(requests, self.night), self.voice, self._open_ear, self._tell,
+            self.silent_in,
         )
         for person in self.people:
             self.lead.came(person)

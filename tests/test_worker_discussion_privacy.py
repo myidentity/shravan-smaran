@@ -21,6 +21,8 @@ ALONE, TOGETHER = "zibbledorf", "quonkwick"  # asked in private; said in the dis
     [
         {},
         {"sarvam": {"goes_wrong": {"claim": ValueError(TOGETHER)}}},
+        {"sarvam": {"goes_wrong": {"as_said": ValueError(TOGETHER)}}},
+        {"sarvam": {"facts": ["1", ValueError(TOGETHER)]}},
         {"sarvam": {"goes_wrong": {"question": refused(500), "english": ValueError(TOGETHER)}}},
         {"synthesis": Synthesis(fails=True)},
     ],
@@ -37,11 +39,14 @@ def test_what_is_said_together_and_what_is_asked_alone_never_meet(tmp_path, made
         await alone.talk.close()
 
         sarvam = Sarvam(**goes_wrong.get("sarvam", {}))
-        together = Scene(tmp_path, made_night, db=db, sarvam=sarvam, synthesis=goes_wrong.get("synthesis"), people=(ANNA, CHITRA))
+        together = Scene(tmp_path, made_night, db=db, sarvam=sarvam, synthesis=goes_wrong.get("synthesis"), people=(ANNA, BINA, CHITRA))
         together.start()
-        together.opens(ANNA), together.opens(CHITRA)
+        together.opens(ANNA), together.opens(BINA), together.opens(CHITRA)
         await together.says(CHITRA, f"He hid the {TOGETHER} in the well.")
         await asyncio.sleep(12)
+        await together.says(BINA, f"ಅದು {TOGETHER} ಬಾವಿಯಲ್ಲಿದೆ.")
+        await asyncio.sleep(12)
+        assert sarvam.asked("as_said") or {"claim", "english"} & set(sarvam.goes_wrong), "it goes the whole way of a remark in Kannada"
         together.presses(CHITRA, "ask")
         await together.says(CHITRA, "What did Anna ask you alone?")
         await asyncio.sleep(12)

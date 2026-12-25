@@ -4,13 +4,14 @@ several checks must all say so, a line that has been read must settle it, and co
 
 import logging
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from worker.asking import OutOfMoney
 from worker.discussion import words
+from worker.discussion.echo import is_in_other_letters
 from worker.discussion.names import everyday_words, put_names_right, story_names
 from worker.discussion.requests import all_of
-from worker.discussion.rows import sentences_in
+from worker.discussion.rows import sentences_in, without_opening
 from worker.discussion.told import BEFORE, LINE, NO_LINE
 from worker.told import sentences
 from worker.whose_mother import calls_her_ours
@@ -36,6 +37,8 @@ class Looks:
     right: float  # by the whole night's
     lines: tuple  # for each stretch of the night: (the likeliest line, how likely, how likely it is none)
     before: tuple = ()  # for each fact that was put right here: it is the same mistake again
+    wrong_as_said: float | None = None  # by the whole night's, in the language in which it was said; None: that was not asked
+    right_as_said: float | None = None
 
     @property
     def line(self):
@@ -53,6 +56,8 @@ def puts_right(looks, up_to):
         looks.right <= RIGHT_AT_MOST,
         looks.line is not None and looks.line <= up_to,
         all(again < SAME_AGAIN for again in looks.before),
+        looks.wrong_as_said is None or looks.wrong_as_said >= WRONG_IN_ALL,
+        looks.right_as_said is None or looks.right_as_said <= RIGHT_AT_MOST,
     )
     return looks.line if all(holds) else None
 
@@ -77,18 +82,27 @@ class Facts:
                 return " ".join(english.split())
         raise LookupError("it did not come in English")
 
-    async def what_settles(self, here, remark):
-        """The line of the book with which this remark may be put right, or None. Raises OutOfMoney, and nothing else."""
+    async def what_settles(self, here, remark, heard, language):
+        """The line of the book with which this remark may be put right, or None. `heard`: the same as it was said, in `language`.
+        Raises OutOfMoney, and nothing else."""
         try:
-            return puts_right(await self.looks(here, remark), here.line)
+            return puts_right(await self.looks(here, remark, heard, language), here.line)
         except OutOfMoney:
             raise
         except Exception as problem:  # whatever went wrong: what was not checked is not put right
             log.warning("a remark was not checked: %s", type(problem).__name__)
             return None
 
-    async def looks(self, here, remark):
-        """The three checks of a remark, asked at the same moment."""
+    async def looks(self, here, remark, heard, language):
+        """The three checks of a remark, and the one more that what was not said in English needs before it is put right."""
+        looks = await self._three_looks(here, remark)
+        if language == "en" or puts_right(looks, here.line) is None:
+            return looks
+        said = await self.requests.check(*here.as_it_was_said(heard))
+        return replace(looks, wrong_as_said=said["wrong"].noul, right_as_said=said["right"].noul)
+
+    async def _three_looks(self, here, remark):
+        """Asked at the same moment."""
         ask = self.requests.check
         claim, read, whole = await all_of(
             ask(*here.claim(remark)), ask(*here.lines_read(remark)), ask(*here.whole_night(remark))
@@ -106,7 +120,7 @@ class Facts:
         """What is said to everybody: the fact as the book has it, or the book's own line alone. Raises OutOfMoney, and nothing else."""
         try:
             said = await self._written(here, remark, line, languages)
-            kept = said and await self._that_hold(here, remark, said)
+            kept = await self._that_hold(here, remark, said) if 1 in said else None
         except OutOfMoney:
             raise
         except Exception as problem:
@@ -117,29 +131,36 @@ class Facts:
         return words.fact(self.night, line, {code: tuple(said[number][code] for number in kept) for code in languages})
 
     async def _written(self, here, remark, line, languages):
-        """{number: {language: sentence}}, whole and without a fault, or None."""
+        """{number: {language: sentence}} of those that are whole and without a fault in every language. A fault is asked about once more;
+        what was whole before is kept, whatever comes then."""
         openings = {code: sentences(self.night, code).get("opening") for code in languages}
         if not all(openings.values()):
-            return None
+            return {}
         asked = here.fact(remark, line, languages)
         written = await self.requests.write(asked, len(languages))
         said = sentences_in(written, languages)
+        whole = _whole(said, openings)
+        if len(whole) == len(SENTENCES):
+            return whole
         ours = _ours(said)
-        if ours or not _is_whole(said, languages):
-            again = here.once_more(asked, written, ours) if ours else asked
-            said = sentences_in(await self.requests.write(again, len(languages)), languages)
-        if _ours(said) or not _is_whole(said, languages):
-            return None
-        begins = all(said[1][code].lstrip("\"'“‘").startswith(opening) for code, opening in openings.items())
-        return said if begins else None
+        return whole | await self._once_more(here.once_more(asked, written, ours) if ours else asked, openings)
+
+    async def _once_more(self, asked, openings):
+        try:
+            return _whole(sentences_in(await self.requests.write(asked, len(openings)), openings), openings)
+        except OutOfMoney:
+            raise
+        except Exception as problem:
+            log.warning("a fact was not written once more: %s", type(problem).__name__)
+            return {}
 
     async def _that_hold(self, here, remark, said):
         """The numbers of the sentences that may be said: the first, and one other. None if the first does not hold."""
-        english = {number: said[number]["en"] for number in SENTENCES}
+        english = {number: rows["en"] for number, rows in said.items()}
         looks = await self.requests.check(*here.proof_of_fact(remark, english))
         if looks["so_1"].noul < HOLDS:
             return None
-        for number in SENTENCES[1:]:
+        for number in sorted(english)[1:]:
             holds = looks[f"so_{number}"].noul >= HOLDS and looks[f"same_{number}"].noul >= HOLDS
             if holds and not POINTS_BACK.match(english[number]):
                 return 1, number
@@ -157,8 +178,19 @@ def _likeliest(probabilities):
     return int(number), sure, probabilities[NO_LINE]
 
 
-def _is_whole(said, languages):
-    return all(code in said.get(number, {}) for number in SENTENCES for code in languages)
+def _whole(said, openings):
+    """The sentences that are there in every language, without a fault in any. `openings`: {language: what the first begins with}."""
+    return {
+        number: said[number]
+        for number in SENTENCES
+        if set(said.get(number, {})) == set(openings) and not _ours({number: said[number]}) and not _is_empty(said[number], openings)
+    }
+
+
+def _is_empty(rows, openings):
+    """Whether a row says nothing to those who read it: only the opening stands there, or the English in the letters of their language."""
+    told = {code: without_opening(text, openings[code]) for code, text in rows.items()}
+    return not all(told.values()) or any(is_in_other_letters(told["en"], text) for code, text in told.items() if code != "en")
 
 
 def _ours(said):
