@@ -170,5 +170,69 @@
    "svaram_hears": "Svaram hears {name}",
    "from_the_book": "The book"
   }
+ },
+ "cards": {
+  "read_it": "Read it to me",
+  "read_both": "Read both to me",
+  "read_them": "Read them to me",
+  "finished_night": "You finished Night One.",
+  "so_that_it_stays": [
+   "One small card, so that it stays with you.",
+   "Two small cards, so that it stays with you.",
+   "Three small cards, so that it stays with you."
+  ],
+  "show_it": "Show it",
+  "forgot": "I forgot",
+  "remembered": "I remembered",
+  "back_in": {
+   "1": "back tomorrow",
+   "3": "back in 3 days",
+   "7": "back in a week",
+   "16": "back in 16 days",
+   "35": "back in 5 weeks"
+  },
+  "came_back": [
+   "A card came back.",
+   "Two cards came back.",
+   "Three cards came back.",
+   "Four cards came back.",
+   "Five cards came back."
+  ],
+  "takes_a_minute": "It takes a minute.",
+  "the_next": "And the next one.",
+  "the_last": "And the last one for today.",
+  "take_your_time": "Take your time.",
+  "not_today": "Not today",
+  "asked": {
+   "yesterday": "You asked this yesterday",
+   "on": [
+    "You asked this on Monday",
+    "You asked this on Tuesday",
+    "You asked this on Wednesday",
+    "You asked this on Thursday",
+    "You asked this on Friday",
+    "You asked this on Saturday",
+    "You asked this on Sunday"
+   ],
+   "last_week": "You asked this last week",
+   "weeks_ago": "You asked this {n} weeks ago"
+  },
+  "all_done": "That’s all for today.",
+  "next_tomorrow": "The next one comes tomorrow.",
+  "next_in": "The next one comes in {n} days.",
+  "tomorrow_then": ["Tomorrow, then.", "Your cards stay here in the tree."],
+  "none_yet": "When Night One is over, three small cards will hang here.",
+  "see": "See the cards",
+  "back_to_book": "Back to the book",
+  "no_sound": "No sound just now. You can read it here.",
+  "aloud_over": "That is all the reading aloud for today. You can still read it here.",
+  "no_connection": ["No connection just now.", "Your cards are safe."],
+  "try_again": "Try again",
+  "tab_book": "Book",
+  "tab_cards": "Cards",
+  "label": {
+   "tabs": "Book and cards",
+   "cards_are_here": "Cards are here"
+  }
  }
 }
