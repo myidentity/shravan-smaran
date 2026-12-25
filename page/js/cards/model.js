@@ -38,11 +38,10 @@ export class Cards {
     this.await(() => (this.isOpen = true));
   }
 
-  /** The last line is over. If there are new cards of this night, they come by themselves. */
+  /** The last line is over. If there are new cards of this night, they come by themselves: `await` asks for them, once the server knows of the last line. */
   expect() {
     this.close();
-    this.wish = "night";
-    this.await();
+    Object.assign(this, { wish: "night", isAwaited: true });
   }
 
   await(then = () => {}) {

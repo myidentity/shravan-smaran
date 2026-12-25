@@ -31,7 +31,10 @@ def near_the_end(alone, opens):
 
 def test_after_the_last_line_the_first_card_stands_there_at_once(alone, near_the_end):
     page = near_the_end(*NIGHT)
-    page.evaluate("() => { window.ends = 0; setInterval(() => { if (document.querySelector('.phone.the-end')) window.ends++; }, 5); }")
+    page.evaluate(
+        "() => { window.ends = 0; new MutationObserver(() => { if (document.querySelector('.phone.the-end')) window.ends++; })"
+        ".observe(document.body, { subtree: true, childList: true, attributes: true }); }"
+    )  # every drawing, however short it stands: on a phone it stands until the server has answered
     page.wait_for_selector(".keep")
     assert question(page) == ASKS[0] and page.evaluate("window.ends") == 0, "the end itself was not to be seen before it"
     assert wall(page) == "You finished Night One. Three small cards, so that it stays with you. Show it"

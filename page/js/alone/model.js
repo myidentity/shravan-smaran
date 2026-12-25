@@ -234,10 +234,11 @@ export class Reader {
   /** After the last line. */
   ended() {
     const line = this.night.last;
+    this.cards.expect(); // before the first drawing: where cards come, the end itself is not to be seen
     this.change({ place: "ended", line, furthest: line });
     this.server.tell("at", { line });
     this.tell("ended");
-    this.cards.expect();
+    this.cards.await(); // asked for after "ended", or the server has none yet
   }
 
   /** The sound has stopped without a press of hers: a call came in, or the headphones went. */
