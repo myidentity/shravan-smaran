@@ -264,11 +264,11 @@ async def test_a_server_that_starts_again_ends_it_when_only_one_comes_back(tmp_p
 async def test_a_server_that_starts_again_ends_it_when_nobody_comes_back(tmp_path, made_night):
     before, _, _ = await stopped_in_a_discussion(tmp_path, made_night)
     async with running(tmp_path, made_night, times=SOON, club=(before.link, before.key)) as server:
+        places = lambda: server.stored("SELECT DISTINCT place FROM people WHERE inviter = 0")  # noqa: E731
         async with asyncio.timeout(3):
-            while open_now(server):
+            while open_now(server) or places() != [("door",)]:  # with the first of them who is missed it is over, and the second is missed a moment later
                 await asyncio.sleep(0.02)
         assert server.stored("SELECT why FROM discussions") == [("one_left",)]
-        assert server.stored("SELECT DISTINCT place FROM people WHERE inviter = 0") == [("door",)]
         assert "send to" not in [what[0] for what in server.calls.done], "Svaram comes back when somebody does"
 
 
