@@ -74,7 +74,10 @@ class StandInServer(HasCards):
         self.read(night or a_night())
         self.inviter = {"id": 1, "name": "Rajesh", "colour": 0}
         self.name = "Our family book club"
+        self.kind = "together"
         self.hour = None
+        self.door = {"names": [], "free": list(range(1, 12)), "full": False}  # what whoever is nobody here yet is told
+        self.page = {"people": [], "mine": "not_begun"}  # what somebody of the club is told who stands at the door
         self.you = None
         self.people = []
         self.count = None
@@ -235,7 +238,7 @@ class StandInServer(HasCards):
         return {
             "t": "state",
             "languages": {"ready": ["en", "kn"], "not_yet": ["mr", "hi", "ta", "te", "bn", "gu"]},
-            "club": {"name": self.name, "hour": self.hour, "inviter": self.inviter},
+            "club": {"name": self.name, "kind": self.kind, "hour": self.hour, "inviter": self.inviter},
             "you": self.you,
             "inside": bool(here),
             "people": [] if place == "door" else self.people,
@@ -249,6 +252,8 @@ class StandInServer(HasCards):
             "all_here": self.all_here and place == "room",
             "speaks_up": self.speaks_up,
             "svaram_spent": self.svaram_spent,
+            "door": None if self.you else self.door,
+            "page": self.page if self.you and place == "door" else None,
         }
 
     async def _take(self, message):

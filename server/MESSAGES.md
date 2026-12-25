@@ -123,7 +123,7 @@ not understood, or holds a number that makes no sense, changes nothing and close
 ```json
 {"t": "state",
  "languages": {"ready": ["en", "kn"], "not_yet": ["mr", "hi"]},
- "club": {"name": "...", "hour": {"text": "8:30", "left_ms": 5400000}, "inviter": {"id": 1, "name": "...", "colour": 0}},
+ "club": {"name": "...", "kind": "together", "hour": null, "inviter": {"id": 1, "name": "...", "colour": 0}},
  "you": {"id": 2, "name": "", "language": "kn", "colour": 1, "inviter": false, "place": "room", "line": 252, "ask": null, "in_book": false},
  "inside": true,
  "people": [{"id": 1, "name": "...", "colour": 0, "inviter": true, "language": "en", "place": "reading", "line": 260}],
@@ -139,14 +139,14 @@ not understood, or holds a number that makes no sense, changes nothing and close
  "cards": {"has": false, "today": false}}
 ```
 
-- `club.hour` is null when none was given and once it has passed; a page that stays open lets it go when `left_ms` is over.
+- `club.hour`: see "Starting a club, and coming in"; a page that stays open lets it go when `left_ms` is over.
 - `you` is null until a language is chosen. `you.ask` is the number of the newest press on "Ask a question" while the
   place is `asking`, else null. It is random: a number that was counted up would tell her how often the others have asked.
 - `inside`: somebody else is in the club's room. It is what the door needs, and all that the door gets: at the door `people` is empty.
 - `people`: the others who are in the room, reading, paused or at the night's end, never those at the door. Their place is `room`, `reading`,
   `paused` or `ended`; who has ended stands at the last line. `language`: the one they read in, or null.
 - `you.in_book`: she has begun the book and not finished it, so "And then?" may lead her there from the room.
-- `discussion` is null unless one is open and she is in the room, reading or paused. `line` is how far it goes, `by` who asked for it, `open_ms` for how
+- `discussion` is null unless one is open and she is in the room, reading or paused. `line` is how far it goes (it changes as people come and go), `by` who asked for it, `open_ms` for how
   long it has been open. Who is in the room is in it. `invited_ms` is what is left of an invitation to her: 0 when she has put it away, when its 30
   seconds are over, when she was asking Svaram as it opened, and in the room.
 - `may_discuss`: somebody else of the club has a page open, and she (while she reads) or somebody in the room (while she is there) has begun the book,
@@ -177,14 +177,63 @@ its pings after 15 seconds at most, and leaves the person in the room for anothe
 
 ## A discussion
 
-- It opens with `discuss`. Its line is the furthest line of the one who asked, at that moment; the server writes it once, and it never moves, whoever
-  comes in. Every microphone in the room is closed when it opens: a page closes its own when `discussion` appears, and Svaram hears only tracks that
+- It opens with `discuss`. **Its line is the furthest line of whoever of those in it is least far**, written anew in the same change in which somebody comes or goes: nobody there is
+  told what they have not reached. Svaram looks at it once more just before it speaks: a fact that a later line settles is let go, and in the place of an answer it says "Not everybody here has come that
+  far yet.", as it does wherever others in the talk are further than it goes (`held`). Every microphone in the room is closed when it opens: a page closes its own when `discussion` appears, and Svaram hears only tracks that
   carry the discussion's number.
 - Whoever reads or is paused then is invited for 30 seconds. Who is invited, and what they do about it, is told to nobody else.
 - It ends when one person is left who was not alone from the beginning (`one_left`), two minutes after it opened if nobody came (`nobody_came`), when nobody has
   pressed or spoken for so long that the room comes to rest (`quiet`), and 60 minutes after the last press at the latest, or when the calls have had their most of the
   day (`too_long`). Then the room is the open room.
 - A discussion that is open when the server starts goes on if its people come back within the 30 seconds that everybody has.
+## One person on two roads
+
+`/` is somebody's own book, also for who is in a club; `/c/<link>` is the club. **One row of `people` walks both.** Whoever has read alone and comes into a club takes the row along
+(`Store.move_to_club`): place, furthest line, questions, cards, the secret of the browser, and what was used up today. The club of one stays behind without anybody in it (`people.home`): by its
+link the own room at `/` is named, and what is asked and talked there is counted for it, and for the club too. Whoever came into a club first gets such a home when `/` is opened.
+
+- Which road a page comes by is said by its hello (`alone`, `evening`, or a `link`), never by the store. Whose own book it is at `/` is found by the secret.
+- **One page at a time on both roads together:** the older one gets `replaced`. A page that comes by the other road than the last finds her at `door`: her line and her furthest line stay, being in the
+  middle of the book does not, and what she asked until then is another pause's (`people.own_road`).
+- While she is on `/` the others see her as not here: not in `people`, not invited, not counted for who may talk.
+- A question is told what stands up to her furthest line at `/`, and up to the line being read to her in the club.
+- **"Start the book" begins at ONE line for all in the room:** that of whoever is least far of those in the middle of the night. Who has finished it, and who has not begun, are left out; with nobody in the
+  middle it begins at the beginning. Nobody's `furthest` goes back.
+
+## Starting a club, and coming in
+
+The page of `/club` also starts a club. Nothing is written before the last press.
+
+`visit` has three things more: `"clubs": true`, for this server starts clubs; `"club": null`, or `{"name": "..."}` of the club in which she is already, and then she can start none here; `"india": {"weekday": 4, "half_hours": 42}`: today in
+India, 0 for Monday, and how many half hours of it are over, for the days and hours that can be chosen.
+
+| `t` | With it | From | What the server does |
+|---|---|---|---|
+| `start_club` | `n`, `code`, `kind`: `"together"` or `"apart"`, `name`, `her`: `{name, colour}`, `friends`: `[{name, colour}]`, `hour`: `{days, half_hour}` or null | `visit` | makes the club, in one change: she is its inviter, by her own row if she has one; each of `friends` (none to eleven) is a row that waits at the door under its name and figure. Answers with `who`, if she was nobody yet, then `started` with `link`, then `ok`. `sorry` with `why`: `"clubs"` (three a person or ten an address today), `"in_club"`, `"hour"` (it is over meanwhile), `"name"` (her own first name, or the club's, has nothing to see in it) |
+| `be` | `n`, `code`, `who`?, `name`?, `colour`?, `own`? | the club's address, from a browser that is nobody there yet | "Come in" at the door. `who`: the number of a name that waits: this browser has it from now on. Without it: somebody else, with `name` and `colour`. `own`: the secret of `/`, only if she has said that it was she who read here: then her own row comes, takes that name and figure, and the row that waited goes. Answers with `who`, unless `own` was given, then `state`. `sorry` with `why`: `"taken"`, `"full"`, `"in_club"` |
+| `set_hour` | `n`, `days`, `half_hour`, or neither for no day | `door`, from who started the club | keeps it, tells everybody |
+| `let_in_again` | `n`, `person` | `door`, from who started the club | frees a name: the row loses its browser and waits at the door again. Place and the night's cards stay; **what that person asked, and the cards of it, are deleted in the same change**, so that nobody who takes the name reads them |
+
+- `colour` is a figure, 0 to 11, one for each in a club; it stays for good and does not go by the order of coming. One that is taken meanwhile becomes the next free one. The same first name may stand twice.
+- A name that waits holds one of the twelve places. `language` and `come_in` with a `name`, from somebody unknown, stay for a club that the command has made.
+- **The invitation** is the page's own work: a sentence with the first name of who invites and the club's name, and the club's address `/c/<link>`; never the address the page itself stands at, never a secret, nobody else's name.
+
+`club.kind` is `together` or `apart`. `club.hour` is null when no day is set or its evening is over, else as below; `days`: how many days from today in India; `of_day`: the hour from 0 to 23. For three hours after it
+`meeting` is true, and `left_ms` is what is left of them; before that `left_ms` is what is left until it.
+
+```json
+{"meeting": false, "days": 2, "weekday": 6, "of_day": 20, "minute": 0, "left_ms": 169200000}
+```
+
+At the door two things more stand in `state`:
+
+- `door`, for whoever is nobody here yet: `{"names": [{"id": 5, "name": "Meera", "colour": 1, "taken": false}], "free": [2, 4], "full": false}`: the names that were given, whether a browser has each, and the figures that are free. Else null.
+- `page`, for whoever is somebody here and stands at the `door`: `{"people": [{"id": 5, "name": "Meera", "colour": 1, "inviter": false, "in": true, "here": true, "far": "ahead"}], "mine": "begun"}`. All the others of the club. `in`: a browser has this
+  name. `here`: in the room or with the book of the club open. `far`: `finished`, `not_begun`, `ahead`, `behind` or `beside`, measured by the furthest lines, from where the reader stands. `mine`: `finished`, `not_begun` or `begun`. Else null.
+
+**Apart** (`club.kind`): each reads at `/` when it suits, and they meet to talk. There is no `start`. "Go to the talk" is `come_in`; the talk opens by itself when the second one has come, if one of those in the room has begun the book: once
+for each visit of a page, and after a talk has ended by `discuss`. While somebody is alone in the room no pass is given for its call.
+
 ## The open evening
 
 `/club` is for whoever has nobody to read with, and for whoever starts a club. "Join now" opens **an evening of the visitor's own**, with Leela, Arun and Dev, **whom the app
@@ -469,7 +518,7 @@ Every message of the worker's carries `discussion`, the number of the talk it be
 
 - What a person says without `ask` is a remark; with pauses under 1.5 seconds it is one. A question ends with `done` or after 1.5 quiet seconds.
 - Anybody's word stops Svaram's voice. The words stay on the pages until the next `says`.
-- Whoever comes into the call is sent the last `hears`, `asked` and `says` once more.
+- Whoever comes into the call is sent the last `hears` and `asked` once more, and the last `says` if it told nothing that lies after her own furthest line.
 - What a person says in a language in which Svaram puts nobody right by itself (`--only-when-asked-in`) is written down like the rest, and not checked.
 
 ## What the server and the worker leave each other in the store

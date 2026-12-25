@@ -46,13 +46,20 @@ MOVES_ALONE = {
     "ask": ("line",),
     "leave": (),
 }
-# What only the page of `/club` sends: the open evening.
+# At the club's door: who a browser is, and what only she who started the club can change.
+DOOR_MOVES = {
+    "be": ("code", "who", "name", "colour", "own"),
+    "set_hour": ("days", "half_hour"),
+    "let_in_again": ("person",),
+}
+# What only the page of `/club` sends: the open evening, and starting a club.
 EVENING_MOVES = {
     "join_now": ("code",),
     "enough": (),
+    "start_club": ("code", "kind", "name", "her", "friends", "hour"),
 }
 WITHOUT_ANSWER = ("at", "view", "stir")
-KNOWN = {"hello", "here", "pass", "stir", "begin", "typed", *MOVES, *DISCUSSION_MOVES, *CARD_MOVES, *MOVES_ALONE, *EVENING_MOVES}
+KNOWN = {"hello", "here", "pass", "stir", "begin", "typed", *MOVES, *DISCUSSION_MOVES, *CARD_MOVES, *MOVES_ALONE, *EVENING_MOVES, *DOOR_MOVES}
 
 
 def understood(text):

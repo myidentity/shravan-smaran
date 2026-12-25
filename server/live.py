@@ -13,11 +13,12 @@ from dataclasses import dataclass
 
 from server.addresses import Addresses
 from server.allowance import Allowance
-from server.alone import AloneMoves
+from server.alone import AloneMoves, NotNow
+from server.club_page import ClubPage
 from server.discussion_live import Talks
 from server.evenings import Evenings
 from server.her_call import HerCalls
-from server.messages import CARD_MOVES, DISCUSSION_MOVES, MOVES, WITHOUT_ANSWER, is_word, understood
+from server.messages import CARD_MOVES, DISCUSSION_MOVES, DOOR_MOVES, MOVES, WITHOUT_ANSWER, is_word, understood
 from server.minutes import Minutes
 from server.moves import READING_PLACES, Full, Refused
 from server.open_evening import OpenEvening
@@ -28,6 +29,7 @@ from server.rooms import Rooms
 from server.settings import club_room
 from server.smaran import telling
 from server.smaran.cards import NONE
+from server.starting import Starting
 from server.state import state_for, without_time
 from worker.spending import of_a_talk
 
@@ -81,6 +83,7 @@ class Live:
         )
         evenings = Evenings(store, moves.night, clock, times.count, cards, allowance, written.a_visit_is_left)
         self.open_evening = OpenEvening(self, evenings, addresses)
+        self.starting, self.club_page = Starting(self, addresses), ClubPage(self)
         self.stirs = {}  # club: a word that changes when somebody in its room stirs
         self.stopped = False
 
@@ -137,7 +140,19 @@ class Live:
         if message["t"] == "hello" and page.road != (road := _road(message)):
             self._whoever_it_was_lets_go(page)
             page.road = road
+        if page.road == EVENING and message["t"] == "start_club":
+            return self._start_a_club(page, message)
         {OWN: self.alone.take, EVENING: self.open_evening.take, CLUB: self.take_in_a_club}[page.road](page, message)
+
+    def _start_a_club(self, page, message):
+        try:
+            self.starting.start(page, message)
+            page.tell("ok", n=message["n"])
+        except Refused as no:
+            page.tell("sorry", n=message["n"], **({"why": no.why} if isinstance(no, NotNow) else {}))
+        except sqlite3.Error as problem:
+            log.error("a club could not be written: %s", type(problem).__name__)
+            page.tell("sorry", n=message["n"])
 
     def take_in_a_club(self, page, message):
         """One message of a page whose person is in a club, or in an evening."""
@@ -155,19 +170,23 @@ class Live:
                 self._card(page, t, message)
             elif t in PRESSES:
                 self._move(page, t, [message.get(name) for name in PRESSES[t]])
+            elif t in DOOR_MOVES:
+                self._at_the_door(page, t, message)
             else:
                 raise Refused("only for whoever reads alone")
-            answer = "ok"
+            answer, why = "ok", {}
         except Full:
             page.tell("full")
-            answer = "sorry"
+            answer, why = "sorry", {}
+        except NotNow as no:
+            answer, why = "sorry", {"why": no.why}
         except Refused:
-            answer = "sorry"
+            answer, why = "sorry", {}
         except sqlite3.Error as problem:
             log.error("%s of person %s could not be written: %s", t, page.person, type(problem).__name__)
-            answer = "sorry"
+            answer, why = "sorry", {}
         if n is not None and t not in WITHOUT_ANSWER:
-            page.tell(answer, n=n)
+            page.tell(answer, n=n, **why)
 
     # Whose page it is
 
@@ -267,6 +286,8 @@ class Live:
         self.cards.reached(before, page.person)
         if t == "leave":
             telling.forget(page)
+        if t == "come_in":
+            self.club_page.came_in(page.person)
         after = self.store.person(page.person)
         if before.place != after.place:
             log.info("club %s: person %s: %s", page.club, page.person, after.place)
@@ -280,6 +301,17 @@ class Live:
             self._ask_livekit(self.calls.put_out, page.club, page.person)
         if before.place in READING_PLACES and after.place not in READING_PLACES:
             self._ask_livekit(self.calls.close_own_room, page.club, page.person)
+        self.tell_club(page.club, page)
+
+    def _at_the_door(self, page, t, message):
+        """Who a browser is, and what only she who started the club can change."""
+        if page.club is None:
+            raise Refused("no hello yet")
+        if t == "be":
+            return self.starting.be(page, message)
+        if page.person is None:
+            raise Refused("nobody yet")
+        getattr(self.club_page, t)(page, *[message.get(name) for name in DOOR_MOVES[t]])
         self.tell_club(page.club, page)
 
     def _card(self, page, t, message):
@@ -322,7 +354,8 @@ class Live:
         person = None if page.person is None else self.store.person(page.person)
         place = person.place if person else "door"
         room = "club" if place == "room" else "own" if place in READING_PLACES else None
-        if room is None or message.get("room") != room or not self._may_call(person):
+        alone_there = room == "club" and not self.club_page.may_call(person.id)
+        if room is None or message.get("room") != room or not self._may_call(person) or alone_there:
             return page.tell("sorry", n=message["n"])
         link = self.store.club(page.club).link
         name, token = self.calls.make_pass(link, person.id, own=room == "own")
@@ -349,10 +382,20 @@ class Live:
             )
             if club.kind == "evening":
                 state |= self.open_evening.shown(club, people, page.person, state)
+            else:
+                state |= self._at_its_door(club, people, state["you"], here)
             shows = without_time(state)
             if page is pressed or shows != page.shows:
                 page.shows = shows
                 page.tell(**state)
+
+    def _at_its_door(self, club, people, you, here):
+        """`door` and `page` of `MESSAGES.md`."""
+        person = you and next(one for one in people if one.id == you["id"])
+        return {
+            "door": None if you else self.starting.door(club, people),
+            "page": self.club_page.shown(club, people, person, here) if you and you["place"] == "door" else None,
+        }
 
     def is_spent(self, club):
         """Whether Svaram's rupees for the talks of this club, or of this evening, are used up."""
