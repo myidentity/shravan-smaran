@@ -56,16 +56,87 @@ class Store:
         return link, key
 
     def club_of(self, link):
-        return self._one("SELECT * FROM clubs WHERE link = ?", link)
+        """The club of this link, or None. The book of somebody who reads alone has a link too, and it opens nothing."""
+        return self._one("SELECT * FROM clubs WHERE link = ? AND alone = 0", link)
 
     def club(self, club):
         return self._one("SELECT * FROM clubs WHERE id = ?", club)
 
     def clubs(self):
-        return self._all("SELECT * FROM clubs")
+        """Those that were made for several people, none of somebody who reads alone."""
+        return self._all("SELECT * FROM clubs WHERE alone = 0")
 
     def set_count(self, club, by, ends):
         self.db.execute("UPDATE clubs SET count_by = ?, count_ends = ? WHERE id = ?", (by, ends, club))
+
+    # Who reads alone: the one person of a club that nobody can come into
+
+    def add_reader(self, language, way, place, line, page, now):
+        nobody_knows = _hash(secrets.token_urlsafe(32))
+        club = self.db.execute(
+            "INSERT INTO clubs (link, name, inviter_key_hash, made_at, alone) VALUES (?, '', ?, ?, 1)",
+            (secrets.token_urlsafe(32), nobody_knows, now),
+        ).lastrowid
+        return self.db.execute(
+            "INSERT INTO people (club, inviter, language, colour, place, line, furthest, way, page) VALUES (?, 1, ?, 0, ?, ?, ?, ?, ?)",
+            (club, language, place, line, line - 1, way, page),
+        ).lastrowid
+
+    def reader_of(self, secret):
+        """Who reads alone, by the secret of their browser."""
+        return self._one(
+            "SELECT people.* FROM people JOIN browsers ON browsers.person = people.id JOIN clubs ON clubs.id = people.club"
+            " WHERE secret_hash = ? AND alone = 1",
+            _hash(secret),
+        )
+
+    def asked_aloud_since(self, moment):
+        """Those who read alone and have asked aloud since then, or ask now: only they can have a call open."""
+        sql = (
+            "SELECT people.id FROM people JOIN clubs ON clubs.id = people.club WHERE alone = 1 AND (place = 'asking'"
+            " OR people.id IN (SELECT person FROM asks WHERE typed IS NULL AND pressed_at >= ?))"
+        )
+        return [row[0] for row in self.db.execute(sql, (moment,))]
+
+    # Addresses, by the mark that is made of each for one day
+
+    def day_key(self, day):
+        """The random key of this day, or None if it has none yet."""
+        row = self._one("SELECT key FROM day_key WHERE day = ?", day)
+        return row and row.key
+
+    def begin_day(self, day, key):
+        """A new key; those of every other day are thrown away, with all that was counted and marked by them."""
+        self.db.execute("DELETE FROM day_key")
+        self.db.execute("DELETE FROM addresses")
+        self.db.execute("UPDATE seen SET mark = NULL WHERE mark IS NOT NULL")
+        self.db.execute("INSERT INTO day_key (day, key) VALUES (?, ?)", (day, key))
+
+    def set_mark(self, person, mark):
+        """After `set_seen`: the mark of the address their newest page came from."""
+        self.db.execute("UPDATE seen SET mark = ? WHERE person = ?", (mark, person))
+
+    def mark_of(self, person):
+        row = self._one("SELECT mark FROM seen WHERE person = ?", person)
+        return row and row.mark
+
+    def add_new_person(self, day, mark):
+        self._add_to_address(day, mark, "people", 1)
+
+    def add_address_minutes(self, day, mark, minutes):
+        self._add_to_address(day, mark, "minutes", minutes)
+
+    def _add_to_address(self, day, mark, column, more):
+        self.db.execute(
+            f"INSERT INTO addresses (day, mark, {column}) VALUES (?, ?, ?)"
+            f" ON CONFLICT (day, mark) DO UPDATE SET {column} = {column} + excluded.{column}",
+            (day, mark, more),
+        )
+
+    def from_address(self, day, mark):
+        """(minutes, new people) that came from there this day."""
+        row = self._one("SELECT minutes, people FROM addresses WHERE day = ? AND mark = ?", day, mark)
+        return (row.minutes, row.people) if row else (0.0, 0)
 
     # The minutes of the calls
 
@@ -149,7 +220,18 @@ class Store:
         self.db.execute("UPDATE people SET page = ? WHERE id = ?", (page, person))
 
     def set_line(self, person, line):
-        self.db.execute("UPDATE people SET line = ? WHERE id = ?", (line, person))
+        """The line being read to them; the furthest goes along."""
+        self.set_numbers(person, line, line)
+
+    def set_numbers(self, person, line, furthest):
+        """Their place, and how far they have come: that never goes back, whatever is given here."""
+        self.db.execute("UPDATE people SET line = ?, furthest = max(furthest, ?) WHERE id = ?", (line, furthest, person))
+
+    def set_way(self, person, way):
+        self.db.execute("UPDATE people SET way = ? WHERE id = ?", (way, person))
+
+    def end_pause(self, person):
+        self.db.execute("UPDATE people SET stop = stop + 1 WHERE id = ?", (person,))
 
     def set_place(self, person, place):
         """Leaving `reading` is a stop of the book, whatever the reason."""
@@ -160,13 +242,18 @@ class Store:
 
     # Presses on "Ask a question": that there was one, and at which line. Never what was said.
 
-    def add_ask(self, person, now):
-        """A press, with the line, the language and the stop as they stand in the store at this moment."""
+    def add_ask(self, person, now, typed=None):
+        """A press, with the line, the language and the stop as they stand in the store at this moment. Who reads alone is told
+        what stands up to their furthest line. `typed`: the page's own number for a press that asks in writing."""
         self.db.execute(
-            "INSERT INTO asks (number, person, stop, line, language, pressed_at)"
-            " SELECT ?, id, stop, line, language, ? FROM people WHERE id = ?",
-            (new_number(), now, person),
+            "INSERT INTO asks (number, person, stop, line, language, pressed_at, way, typed)"
+            " SELECT ?, people.id, stop, CASE WHEN alone THEN furthest ELSE line END, language, ?, coalesce(way, 'ear'), ?"
+            " FROM people JOIN clubs ON clubs.id = people.club WHERE people.id = ?",
+            (new_number(), now, typed, person),
         )
+
+    def typed_ask(self, person, typed):
+        return self._one("SELECT * FROM asks WHERE person = ? AND typed = ?", person, typed)
 
     def newest_ask(self, person):
         return self._one("SELECT * FROM asks WHERE person = ? ORDER BY id DESC LIMIT 1", person)

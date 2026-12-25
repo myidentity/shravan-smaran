@@ -19,8 +19,21 @@ MOVES = {
     "ended": (),
     "leave": (),
 }
-WITHOUT_ANSWER = ("at", "stir")
-KNOWN = {"hello", "here", "pass", "stir", *MOVES}
+# The same for whoever reads alone.
+MOVES_ALONE = {
+    "language": ("code",),
+    "go_on": ("way", "line"),
+    "restart": ("way",),
+    "at": ("line",),
+    "view": ("first", "last"),
+    "read_far": ("first", "last"),
+    "pause": ("line",),
+    "ended": (),
+    "ask": ("line",),
+    "leave": (),
+}
+WITHOUT_ANSWER = ("at", "view", "stir")
+KNOWN = {"hello", "here", "pass", "stir", "begin", "typed", *MOVES, *MOVES_ALONE}
 
 
 def understood(text):
@@ -31,7 +44,7 @@ def understood(text):
         return None
     if not isinstance(message, dict) or not isinstance(message.get("t"), str) or message["t"] not in KNOWN:
         return None
-    if message["t"] not in WITHOUT_ANSWER and not _is_count(message.get("n")):
+    if message["t"] not in WITHOUT_ANSWER and not is_count(message.get("n")):
         return None
     return message
 
@@ -41,5 +54,6 @@ def is_word(value):
     return isinstance(value, str) and value.isascii() and 0 < len(value) <= LONGEST_WORD
 
 
-def _is_count(value):
+def is_count(value):
+    """Whether a page can have counted or thrown this number."""
     return type(value) is int and 0 <= value < BIGGEST_NUMBER
