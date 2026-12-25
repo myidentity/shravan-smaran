@@ -5,7 +5,7 @@ import pytest
 from tests.page_alone_browser import has, tap
 from tests.page_browser import until, wait_for
 from tests.page_talk_browser import browser, club, into_the_talk, is_open, opens, svaram, text  # noqa: F401
-from tests.page_talk_screens import FACT, QUOTE, a_fact, says
+from tests.page_talk_screens import QUOTE, THIS_WAY, a_fact, says
 from tests.page_talk_server import ME, NUMBER, a_club
 
 pytestmark = pytest.mark.browser
@@ -19,10 +19,11 @@ def page(club, opens):  # noqa: F811
 
 def test_a_fact_hangs_there_with_the_books_own_sentence_under_it(page):
     a_fact(page, "en")
-    assert text(page, ".board h1") == FACT["en"][0]
-    assert text(page, ".board .answer") == FACT["en"][1]
+    assert text(page, ".board h1") == THIS_WAY["en"]
     assert text(page, ".rests .leaf") == QUOTE["en"]
-    assert page.locator("mark").all_inner_texts() == ["malaria"]
+    assert page.locator(".rests").get_attribute("aria-label") == "The book"
+    sizes = page.evaluate("['.board h1', '.rests p'].map((one) => parseFloat(getComputedStyle(document.querySelector(one)).fontSize))")
+    assert sizes[0] < sizes[1], "the book's sentence is what is to be read"
 
 
 def test_an_answer_has_no_sentence_of_the_book_under_it(page):
@@ -31,30 +32,13 @@ def test_an_answer_has_no_sentence_of_the_book_under_it(page):
     assert page.locator(".rests").count() == 0
 
 
-@pytest.mark.parametrize(
-    ("quote", "sentence", "marked"),
-    [
-        ("My mother was ill with malaria.", "The book has it as malaria.", ["malaria"]),
-        ("ನನ್ನ ತಾಯಿ ಮಲೇರಿಯಾದಿಂದ ಬಳಲುತ್ತಿದ್ದಳು.", "ಪುಸ್ತಕದಲ್ಲಿ ಅದು ಮಲೇರಿಯಾ.", []),  # the same word, but not the very same letters
-        ("ಮಲೇರಿಯಾ ಅವಳನ್ನು ಕಾಡುತ್ತಿತ್ತು.", "ಪುಸ್ತಕದಲ್ಲಿ ಅದು ಮಲೇರಿಯಾ.", ["ಮಲೇರಿಯಾ"]),
-        ("One makes 108 rounds of the banyan tree.", "The book has it as 108 rounds.", ["108"]),
-        ("He was at the well.", "It was at the door.", []),  # small words stand everywhere
-        ("Malarial air.", "The book has it as malaria.", []),
-    ],
-)
-def test_a_word_is_marked_only_where_the_very_same_letters_stand(page, quote, sentence, marked):
-    a_fact(page, "en", [sentence], quote)
-    assert page.locator("mark").all_inner_texts() == marked
-    assert text(page, ".rests .leaf") == quote
-
-
 def test_the_words_stay_until_the_next_come(page):
     a_fact(page, "en", q=7)
     svaram(page, "spoken", q=7)
     svaram(page, "asked", person=MEERA)
     svaram(page, "thinking")
     page.wait_for_timeout(100)
-    assert text(page, ".board h1") == FACT["en"][0]
+    assert text(page, ".board h1") == THIS_WAY["en"]
     svaram(page, "asked", person=None)
     says(page, "answer", ["It is a tree."], q=8)
     assert text(page, ".board h1") == "It is a tree." and text(page, ".board .by") == "Svaram"
@@ -62,8 +46,8 @@ def test_the_words_stay_until_the_next_come(page):
 
 def test_what_looks_like_a_tag_stands_there_as_letters(page):
     nasty = "<img src=x onerror='window.broken = 1'>"
-    a_fact(page, "en", [nasty, nasty], f"{nasty} & so on")
-    assert text(page, ".board h1") == nasty and text(page, ".rests .leaf") == f"{nasty} & so on"
+    says(page, "fact", [nasty, nasty], quote=f"{nasty} & so on")
+    assert text(page, ".board h1") == nasty and text(page, ".board .answer") == nasty and text(page, ".rests .leaf") == f"{nasty} & so on"
     assert page.locator("#app img").count() == 0 and page.evaluate("window.broken === undefined")
 
 
@@ -101,7 +85,7 @@ def test_a_message_that_makes_no_sense_changes_nothing(page):
     svaram(page, "hears", people="all")
     svaram(page, "sings")
     page.wait_for_timeout(100)
-    assert text(page, ".board h1") == FACT["en"][0]
+    assert text(page, ".board h1") == THIS_WAY["en"]
 
 
 def test_the_book_may_have_the_word_alone_when_no_sentences_came(page):
@@ -129,7 +113,7 @@ def test_a_call_that_breaks_closes_the_microphone_and_what_was_so_there_is_not_s
     page.evaluate("call.breaks()")
     page.wait_for_selector("text=Looking for the connection")
     assert not is_open(page) and page.get_by_text("asks Svaram").count() == 0 and page.locator(".hears").count() == 0
-    assert text(page, ".board h1") == FACT["en"][0], "the words stay"
+    assert text(page, ".board h1") == THIS_WAY["en"], "the words stay"
     until(page, "call.rooms.length === 2 && call.room")
     page.evaluate("call.join('svaram')")
     page.wait_for_selector("text=Looking for the connection", state="detached")
@@ -146,7 +130,7 @@ def test_a_line_to_the_server_that_dies_and_comes_back_keeps_the_talk(page, club
     wait_for(page, lambda: len(club.said("hello")) == 2)
     club.tell_state(people=a_club(4))
     page.wait_for_selector(".bench li:nth-child(4)")
-    assert is_open(page) and text(page, ".board h1") == FACT["en"][0]
+    assert is_open(page) and text(page, ".board h1") == THIS_WAY["en"]
 
 
 def test_svaram_that_has_gone_hears_nobody(page):

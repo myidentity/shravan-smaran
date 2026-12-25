@@ -1,11 +1,11 @@
-// What hangs from the tree in a talk: who asks Svaram, that it thinks, and its last words, with the book's own sentence under a fact.
+// What hangs from the tree in a talk: who asks Svaram, that it thinks, and its last words. When it puts a fact right these are a few that lead to
+// the book's own sentence, which hangs under them and is the largest thing there.
 
 import { draw } from "../../alone/parts.js";
 import { levelOf } from "../../alone/fits.js";
 import { html } from "../../html.js";
 import { voiceBetween } from "../figures.js";
 import { nameOf } from "./people.js";
-import { parted } from "./mark.js";
 
 const SCROLLS = 4; // the last level: what is still too long is scrolled
 
@@ -21,11 +21,8 @@ function doing(club, say) {
 const by = (words) => html`<p class="by" data-key="by">${draw("svaram")}<span>${words}</span></p>`;
 
 /** The book's own sentence, on a leaf with its cover. */
-function fromTheBook({ quote, first }, say) {
-  const parts = parted(quote, first);
-  return html`<blockquote class="book rests" aria-label="${say("label.from_the_book")}" data-key="rests">${draw("cover")}<div class="leaf"><p>${
-    parts ? html`${parts[0]}<mark>${parts[1]}</mark>${parts[2]}` : quote}</p></div></blockquote>`;
-}
+const fromTheBook = ({ quote }, say) => html`<blockquote class="book rests" aria-label="${say("label.from_the_book")}" data-key="rests">${
+  draw("cover")}<div class="leaf"><p>${quote}</p></div></blockquote>`;
 
 const says = (words) => html`<h1 data-key="first">${words.first}</h1>${words.more && html`<p class="answer" data-key="more">${words.more}</p>`}`;
 
@@ -43,7 +40,7 @@ export function hanging(club, say) {
   const key = `talk ${number} ${words?.q} ${does} ${club.you.language} ${innerWidth} ${innerHeight}`;
   const level = levelOf(key);
   const quiet = !club.call.svaram.speaking && !now.thinking;
-  const board = html`<div class="hung ${!words?.quote && "whole"}" ${level === SCROLLS && html`tabindex="0"`} data-key="${words ? `says ${words.q}` : "asks"}">
+  const board = html`<div class="hung ${words?.quote ? "leads" : "whole"}" ${level === SCROLLS && html`tabindex="0"`} data-key="${words ? `says ${words.q}` : "asks"}">
     <div class="cords ${now.thinking && "thinking"} ${quiet && "still"}"><i></i>${voiceBetween()}<i></i></div>
     <div class="board" data-key="board">${by(does ?? say("svaram"))}${words && says(words)}</div>${words?.quote && fromTheBook(words, say)}</div>`;
   return { board, key, level };

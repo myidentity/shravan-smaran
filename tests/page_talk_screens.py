@@ -16,20 +16,23 @@ from tests.page_talk_server import ME, TalkServer, a_club
 from tests.phone import words_in
 
 LINE = FIRST + 8
-FACT = {
-    "en": ["The book has it as malaria.", "The fever kept coming back to Shyam’s mother."],
-    "kn": ["ಪುಸ್ತಕದಲ್ಲಿ ಅದು ಮಲೇರಿಯಾ.", "ಆ ಜ್ವರ ಶ್ಯಾಮನ ತಾಯಿಯನ್ನು ಬಿಡದೆ ಕಾಡುತ್ತಿತ್ತು."],
-}
 QUOTE = {code: TEXTS[code][1] for code in TEXTS}
 THIS_WAY = {"en": "The book has it this way:", "kn": "ಪುಸ್ತಕದಲ್ಲಿ ಅದು ಹೀಗಿದೆ:"}
+
+LONGEST = {  # as long as the longest lines of the part, and made of its words
+    "en": "The household members told him not to go to the village today, saying it was the night of no moon and all, but he said, “What kind of night of no moon, "
+    "what kind of Saturday!”",
+    "kn": "ಹಳ್ಳಿಯ ಶ್ರಮಜೀವಿಗಳಾದ ಗಂಡಸರು ಮತ್ತು ಹೆಂಗಸರು ಬದನೆಕಾಯಿಗಳನ್ನು ನೆಡಬೇಕಿತ್ತು, ಮೆಣಸಿನಕಾಯಿಗಳನ್ನು ಬೆಳೆಯಬೇಕಿತ್ತು; ಜೋಳ, ಕರಿಂದೆ, ರತಾಳಿಯನ್ನು ನೆಡಬೇಕಿತ್ತು; "
+    "ಸೋರೆಕಾಯಿ ಮತ್ತು ಕಲ್ಲಂಗಡಿಗಳ ಬಳ್ಳಿಗಳನ್ನು ಹರಡಬೇಕಿತ್ತು.",
+}
 
 
 def says(page, kind, sentences, q=7, **more):
     svaram(page, "says", q=q, kind=kind, text=" ".join(sentences), sentences=sentences, **more)
 
 
-def a_fact(page, code, sentences=None, quote=None, q=7):
-    says(page, "fact", sentences or FACT[code], q, line=FIRST + 1, quote=quote or QUOTE[code])
+def a_fact(page, code, quote=None, q=7):
+    says(page, "fact", [THIS_WAY[code]], q, line=FIRST + 1, quote=quote or QUOTE[code])
 
 
 def _long(code, letters):
@@ -148,21 +151,21 @@ def fact(server, opens, code):
     return page
 
 
-def the_books_line_alone(server, opens, code):
+def fact_with_the_longest_line(server, opens, code):
     page = into_the_talk(server, opens, code, many=4, away=1)
-    a_fact(page, code, [THIS_WAY[code]])
+    a_fact(page, code, LONGEST[code])
     return page
 
 
-def a_long_fact(server, opens, code):
+def a_long_answer(server, opens, code):
     page = into_the_talk(server, opens, code, many=4, away=1)
-    a_fact(page, code, [_long(code, 90), _long(code, 110)], _long(code, 160))
+    says(page, "answer", [_long(code, 80), _long(code, 230)])
     return page
 
 
-def a_very_long_fact(server, opens, code):
+def a_very_long_answer(server, opens, code):
     page = into_the_talk(server, opens, code, many=4, away=1)
-    a_fact(page, code, [_long(code, 170), _long(code, 260)], _long(code, 300))
+    says(page, "answer", [_long(code, 200), _long(code, 700)])
     return page
 
 

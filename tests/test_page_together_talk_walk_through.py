@@ -6,7 +6,7 @@ import pytest
 
 from tests.page_browser import LOW, PHONE
 from tests.page_talk_browser import browser, club, everything, opens  # noqa: F401
-from tests.page_talk_screens import SCREENS, bring
+from tests.page_talk_screens import LONGEST, SCREENS, bring
 from tests.test_words_alone import KANNADA, LATIN
 from tests.test_words_together import NEVER
 
@@ -43,7 +43,7 @@ WRONG = """() => {
 
 @pytest.mark.parametrize(
     ("name", "size", "most"),
-    [("fact", PHONE, 0), ("fact", LOW, 1), ("answer", PHONE, 0), ("answer", LOW, 1), ("asking", LOW, 0), ("fact_among_twelve", LOW, 2)],
+    [("fact", PHONE, 0), ("fact", LOW, 1), ("answer", PHONE, 0), ("answer", LOW, 1), ("asking", LOW, 0), ("fact_among_twelve", LOW, 2), ("fact_with_the_longest_line", PHONE, 2)],
 )  # fmt: skip
 @pytest.mark.parametrize("code", ["en", "kn"])
 def test_what_is_not_long_gives_way_no_more_than_it_must(club, opens, name, code, size, most):  # noqa: F811
@@ -55,7 +55,7 @@ def test_what_is_not_long_gives_way_no_more_than_it_must(club, opens, name, code
 def _holds(club, opens, name, code, size, look):  # noqa: F811
     page = bring(name, club, opens, code, size=size, look=look)
     assert page.evaluate(WRONG) == []
-    said = everything(page).replace("Shravan Smaran", "").replace(club.name, "")
+    said = everything(page).replace("Shravan Smaran", "").replace(club.name, "").replace(LONGEST[code], "")  # the book may use any word
     if code == "kn":
         assert set(LATIN.findall(said)) <= NAMES
     else:
@@ -67,6 +67,13 @@ def _holds(club, opens, name, code, size, look):  # noqa: F811
 # Two functions for each language and size, so that they can be run side by side.
 _half = len(SCREENS) // 2
 some, others = (pytest.mark.parametrize("name", names) for names in (list(SCREENS)[:_half], list(SCREENS)[_half:]))
+
+
+@pytest.mark.parametrize("code", ["en", "kn"])
+def test_the_longest_line_of_the_book_is_seen_whole_on_a_low_phone(club, opens, code):  # noqa: F811
+    page = bring("fact_with_the_longest_line", club, opens, code, size=LOW)
+    assert page.evaluate("document.querySelector('.rests').getBoundingClientRect().bottom <= document.querySelector('.wall').getBoundingClientRect().top")
+    assert page.evaluate("parseFloat(getComputedStyle(document.querySelector('.rests p')).fontSize)") >= 17
 
 
 @some

@@ -7,7 +7,7 @@ from tests.page_alone_browser import has, tap
 from tests.page_browser import until, wait_for
 from tests.page_server import FIRST
 from tests.page_talk_browser import browser, club, everything, is_open, opens, svaram, text, told, tracks  # noqa: F401
-from tests.page_talk_screens import FACT, a_fact, says
+from tests.page_talk_screens import QUOTE, THIS_WAY, a_fact, says
 from tests.page_talk_server import ME, NUMBER, a_club
 from tests.phone import words_in
 
@@ -55,15 +55,16 @@ def test_an_evening_of_talks_without_loading_the_page_again(club, opens, code): 
     tap(page, "talk")
     until(page, "call.published.length === 1")
     a_fact(page, code)
-    assert text(page, ".board h1") == FACT[code][0]
+    assert text(page, ".board h1") == THIS_WAY[code]
     tap(page, "ask_svaram")
     until(page, "call.told.length === 1")
     svaram(page, "asked", person=ME)
     tap(page, "svaram_done")
     svaram(page, "thinking")
     svaram(page, "asked", person=None)
-    says(page, "answer", [FACT[code][1]], q=8)
-    page.wait_for_selector(f"text={FACT[code][1]}")
+    says(page, "answer", [QUOTE[code]], q=8)
+    page.wait_for_selector(".rests", state="detached")
+    assert text(page, ".board h1") == QUOTE[code]
     assert told(page) == ["ask", "done"] and is_open(page), "it was open before the question, and is open after it"
 
     # Back to the book, alone, and asked again by the others, who talk on.
