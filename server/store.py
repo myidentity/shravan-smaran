@@ -7,7 +7,7 @@ import hashlib
 import secrets
 from contextlib import contextmanager
 
-from server.db import open_db
+from server.db import new_number, open_db
 
 
 def _hash(secret):
@@ -129,9 +129,9 @@ class Store:
     def add_ask(self, person, now):
         """A press, with the line, the language and the stop as they stand in the store at this moment."""
         self.db.execute(
-            "INSERT INTO asks (person, stop, line, language, pressed_at)"
-            " SELECT id, stop, line, language, ? FROM people WHERE id = ?",
-            (now, person),
+            "INSERT INTO asks (number, person, stop, line, language, pressed_at)"
+            " SELECT ?, id, stop, line, language, ? FROM people WHERE id = ?",
+            (new_number(), now, person),
         )
 
     def newest_ask(self, person):

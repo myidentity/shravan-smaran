@@ -237,7 +237,7 @@ class Live:
         for page in [page for page in self.pages if page.club == club.id]:
             ask = self.store.newest_ask(page.person) if page.person else None
             stirred = self.stirs.get(club.id)
-            state = state_for(club, people, page.person, self.left_out, self.languages, ask and ask.id, stirred, now)
+            state = state_for(club, people, page.person, self.left_out, self.languages, ask and ask.number, stirred, now)
             shows = without_time(state)
             if page is pressed or shows != page.shows:
                 page.shows = shows

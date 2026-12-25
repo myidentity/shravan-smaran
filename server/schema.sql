@@ -33,8 +33,10 @@ CREATE TABLE IF NOT EXISTS browsers (
 
 -- One row for each press on "Ask a question". The server writes it; the worker reads it.
 -- `line` is read ONCE, at the press: the check, the answer and the store all use this one.
+-- `number` is what the page and the call know it by. It is random: `id` would tell her how often others have asked.
 CREATE TABLE IF NOT EXISTS asks (
   id         INTEGER PRIMARY KEY,
+  number     INTEGER NOT NULL UNIQUE,
   person     INTEGER NOT NULL REFERENCES people (id),
   stop       INTEGER NOT NULL,                -- people.stop at the press: which pause this is
   line       INTEGER NOT NULL,
@@ -46,6 +48,7 @@ CREATE TABLE IF NOT EXISTS asks (
 -- server's touches it, so no message of the server's can carry it.
 CREATE TABLE IF NOT EXISTS questions (
   id          INTEGER PRIMARY KEY,
+  number      INTEGER NOT NULL UNIQUE,        -- random, as in `asks`
   ask         INTEGER NOT NULL REFERENCES asks (id),
   person      INTEGER NOT NULL REFERENCES people (id),
   heard       TEXT NOT NULL,

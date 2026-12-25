@@ -3,6 +3,8 @@
 import time
 from dataclasses import dataclass
 
+from server.db import new_number
+
 
 @dataclass(frozen=True)
 class Ask:
@@ -28,23 +30,25 @@ class Notebook:
         return row["link"] if row else None
 
     def ask(self, number):
-        sql = "SELECT id, person, stop, line, language FROM asks WHERE id = ? AND person = ?"
+        sql = "SELECT number, person, stop, line, language FROM asks WHERE number = ? AND person = ?"
         row = self._db.execute(sql, (number, self._person)).fetchone()
         return Ask(*row) if row else None
 
     def write_question(self, ask, heard):
         """Write a question down as it was heard; gives back its number."""
-        sql = "INSERT INTO questions (ask, person, heard, heard_at) VALUES (?, ?, ?, ?)"
-        return self._db.execute(sql, (ask.number, self._person, heard, time.time())).lastrowid
+        number = new_number()
+        sql = "INSERT INTO questions (number, ask, person, heard, heard_at) SELECT ?, id, ?, ?, ? FROM asks WHERE number = ?"
+        self._db.execute(sql, (number, self._person, heard, time.time(), ask.number))
+        return number
 
     def write_answer(self, question, kind, answer):
         """Write the answer down. A question has one answer: False if it has one already."""
-        sql = "UPDATE questions SET kind = ?, answer = ?, answered_at = ? WHERE id = ? AND person = ? AND kind IS NULL"
+        sql = "UPDATE questions SET kind = ?, answer = ?, answered_at = ? WHERE number = ? AND person = ? AND kind IS NULL"
         return self._db.execute(sql, (kind, answer, time.time(), question, self._person)).rowcount == 1
 
     def answer(self, question):
         """(kind, answer) of an answered question, else None."""
-        sql = "SELECT kind, answer FROM questions WHERE id = ? AND person = ? AND kind IS NOT NULL"
+        sql = "SELECT kind, answer FROM questions WHERE number = ? AND person = ? AND kind IS NOT NULL"
         row = self._db.execute(sql, (question, self._person)).fetchone()
         return tuple(row) if row else None
 

@@ -44,14 +44,14 @@ async def test_a_question_shows_to_the_others_as_a_pause_and_as_nothing_else(tmp
         told = len(two.told)
         await one.press("ask", line=6)
         assert one.state["you"]["place"] == "asking"
-        assert one.state["you"]["ask"] == server.stored("SELECT max(id) FROM asks")[0][0]
+        assert one.state["you"]["ask"] == server.stored("SELECT number FROM asks ORDER BY id DESC LIMIT 1")[0][0]
         heard = await two.heard_since(told)
         assert [message["people"][0]["place"] for message in heard] == ["paused"]
         assert set(heard[0]["people"][0]) == SHOWN
         await one.press("pause")
         await one.press("ask")
         assert await two.heard_since(told + 2) == []  # not even that something happened
-        assert one.state["you"]["ask"] == server.stored("SELECT max(id) FROM asks")[0][0]
+        assert one.state["you"]["ask"] == server.stored("SELECT number FROM asks ORDER BY id DESC LIMIT 1")[0][0]
         await one.press("go_on")
         assert one.state["you"]["ask"] is None
         assert "asking" not in str(two.told)
@@ -118,3 +118,21 @@ async def test_the_inviters_address_makes_any_browser_the_inviter(tmp_path, made
         await turned.hello(inviter=server.key)
         assert turned.state["you"]["inviter"] is True and turned.secret != guest.secret
         assert server.stored("SELECT count(*) FROM browsers WHERE person = 1") == [(2,)]
+
+
+async def test_the_numbers_of_her_presses_tell_nothing_of_what_others_asked(tmp_path, made_night):
+    async with running(tmp_path, made_night) as server:
+        one, two = await server.guest(), await server.guest()
+        await one.press("start")
+        for page in (one, two):
+            await page.until_place("reading")
+        await two.press("ask")
+        first = two.state["you"]["ask"]
+        for _ in range(3):
+            await one.press("ask")
+        await two.press("ask")
+        second = two.state["you"]["ask"]
+        rows = [number for (number,) in server.stored("SELECT id FROM asks WHERE person = ? ORDER BY id", two.id)]
+        assert rows == [1, 5], "the store counts them, and tells nobody"
+        assert first not in range(1000) and second not in range(1000) and abs(second - first) > 1000
+        assert max(first, second) < 2**48, "a page can hold it"

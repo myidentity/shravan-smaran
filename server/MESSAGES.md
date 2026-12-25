@@ -98,7 +98,7 @@ not understood, or holds a number that makes no sense, changes nothing and close
 
 - `club.hour` is null when none was given and once it has passed; a page that stays open lets it go when `left_ms` is over.
 - `you` is null until a language is chosen. `you.ask` is the number of the newest press on "Ask a question" while the
-  place is `asking`, else null.
+  place is `asking`, else null. It is random: a number that was counted up would tell her how often the others have asked.
 - `inside`: somebody else is in the club's room. It is what the door needs, and all that the door gets: at the door `people` is empty.
 - `people`: the others who are in the room, reading or paused, never those at the door. Their place is `room`, `reading` or `paused`.
 - `count` is null unless one runs and she is in the room.
@@ -143,7 +143,8 @@ LiveKit counts the minutes of everybody who is in a room, whether they speak or 
 
 ## Data messages in a private room
 
-Topic `svaram`, reliable, one JSON object, `t` says which. `ask` is the number of the press, `q` the number of the question.
+Topic `svaram`, reliable, one JSON object, `t` says which. `ask` is the number of the press, `q` the number of the
+question; both are random.
 
 | Worker to page | With it | When |
 |---|---|---|

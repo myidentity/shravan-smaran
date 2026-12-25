@@ -4,7 +4,7 @@ import asyncio
 from types import SimpleNamespace
 
 from book.ledger import Ledger
-from server.db import open_db
+from server.db import new_number, open_db
 from tests.stand_in import written
 from worker.asking import Purse
 from worker.notebook import Notebook
@@ -66,8 +66,10 @@ def club_in(folder):
 def press(db, person, line=7, stop=1, language=None):
     """One press on "Ask a question", as the server writes it; gives back its number."""
     language = language or db.execute("SELECT language FROM people WHERE id = ?", (person,)).fetchone()[0]
-    row = "INSERT INTO asks (person, stop, line, language, pressed_at) VALUES (?, ?, ?, ?, 0)"
-    return db.execute(row, (person, stop, line, language)).lastrowid
+    number = new_number()
+    row = "INSERT INTO asks (number, person, stop, line, language, pressed_at) VALUES (?, ?, ?, ?, ?, 0)"
+    db.execute(row, (number, person, stop, line, language))
+    return number
 
 
 def purse_in(folder, limit=100.0):

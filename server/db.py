@@ -1,9 +1,11 @@
 """Opening the app's one SQLite file. The server and the worker each open it; both may be running at once."""
 
+import secrets
 import sqlite3
 from pathlib import Path
 
 SCHEMA = Path(__file__).parent / "schema.sql"
+NUMBERS = 2**48  # so many random ones; a page counts exactly up to 2**53
 WAIT_FOR_THE_OTHER = 5.0  # seconds one process waits while the other writes
 
 
@@ -16,3 +18,8 @@ def open_db(path):
     db.execute("PRAGMA foreign_keys = ON")
     db.executescript(SCHEMA.read_text(encoding="utf-8"))
     return db
+
+
+def new_number():
+    """What a press or a question is called outside of the store: nothing can be learnt from it, also not how many there are."""
+    return secrets.randbelow(NUMBERS)

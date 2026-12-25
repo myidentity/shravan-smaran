@@ -58,3 +58,16 @@ def test_the_questions_of_somebody_else_are_never_read(db):
 def test_the_link_of_a_persons_club(db):
     assert notebook_of(db, ANNA).link() == LINK
     assert notebook_of(db, 99).link() is None
+
+
+def test_the_number_of_a_question_tells_nothing_of_what_others_asked(db):
+    anna, bina = notebook_of(db, ANNA), notebook_of(db, BINA)
+    his, hers = anna.ask(press(db, ANNA)), bina.ask(press(db, BINA))
+    first = bina.write_question(hers, "Who?")
+    for _ in range(3):
+        anna.write_question(his, "Where?")
+    second = bina.write_question(hers, "When?")
+    assert first not in range(1000) and second not in range(1000) and abs(second - first) > 1000
+    assert max(first, second) < 2**48
+    assert bina.write_answer(second, "answer", "Then.") and bina.answer(second) == ("answer", "Then.")
+    assert bina.answer(first) is None
