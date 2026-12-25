@@ -84,7 +84,7 @@ async def look_at(client, purse, night, taking_turns, language, remark):
         facts, here = Facts(requests, night), told_here(Talk(discussion=0, line=line, people=()), {}, night)
         try:
             english = await facts.into_english(here, row["heard"], language)
-            looks = await facts.looks(here, english)
+            looks = await facts.looks(here, english, row["heard"], language)
             settled_by = puts_right(looks, line)
             words = await facts.words(here, english, settled_by, LANGUAGES) if settled_by else None
         except OutOfMoney:

@@ -17,13 +17,14 @@ said. A name of the story that was misheard is written as it is spelled above.
 What was said: {heard}
 """
 
-# The checks of a remark, for sarvam-prism: the remark alone; the lines read; the whole night.
+# The checks of a remark, for sarvam-prism: the remark alone, beside the names of the story; the lines read; the whole night.
 CLAIM = (
     'A friend in a book club says: "{remark}" Does the friend tell, as a fact, what is so in the story: what '
     'happened in it, or what somebody or something in it was, had, did or said?'
 )
 CLAIM_YES = (
-    'it tells the story as the friend has it, right or wrong; a vow or a custom of the story counts too.'
+    'it says, as a fact, what somebody or something of this story was, had, did, said or was called, right or wrong, '
+    'however short it is; a vow, a custom or a belief of the story counts too.'
 )
 CLAIM_NO = (
     "an opinion, a feeling, a guess at somebody's reasons, a question, a joke, a wish, or something from the "
@@ -67,7 +68,7 @@ The lines read so far:
 {lines}
 """
 
-# The check of each of its sentences, for sarvam-prism. `first`: its first sentence.
+# The check of each of its sentences, for sarvam-prism. The first is asked about without its opening. `first`: all of it.
 SO = (
     'To "{remark}" a friend is told: "{sentence}" Do the lines tell it so, of the same person or thing?'
 )

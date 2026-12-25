@@ -13,6 +13,7 @@ from worker.writer import can_be_spoken
 NOT_TOLD, PRIVATE = "NOT_TOLD", "PRIVATE"  # what the model writes in place of an answer
 FIXED = re.compile(rf"\b({NOT_TOLD}|{PRIVATE})\b[.।]?")
 A_NUMBER = re.compile(r"\s*([1-9])\s*(?:[.):]\s*|\t\s*|$)")
+A_FIRST_LETTER = re.compile(r"^\W*[^\W\d_]")
 
 
 def answer_in(written, languages):
@@ -31,6 +32,14 @@ def sentences_in(written, languages):
         if number is not None and line.strip():
             lines.setdefault(number, []).append(line)
     return {number: _by_language("\n".join(rows), languages) for number, rows in lines.items()}
+
+
+def without_opening(sentence, opening):
+    """The sentence without the words that it was to begin with; as it is, if it begins otherwise; empty, if it has no others."""
+    if not sentence.startswith(opening):
+        return sentence
+    rest = sentence[len(opening) :].lstrip(" :,")
+    return A_FIRST_LETTER.sub(lambda found: found[0].upper(), rest) if any(map(str.isalnum, rest)) else ""
 
 
 def _fixed_word(written):
@@ -54,14 +63,14 @@ def _by_language(written, languages):
 
 def _pieces(written, languages):
     """[(code, text)] of the pieces that have a code, and [text] of those that have none."""
-    code = re.compile(rf"(?:^|(?<=\s))({'|'.join(languages)})\s*[\t:]\s*")
+    code = re.compile(rf"(?:^|(?<=\s))({'|'.join(languages)})\s*[\t:]\s*", re.IGNORECASE)
     named, nameless = [], []
     for line in written.splitlines():
         before, *rest = code.split(line)
         nameless += [piece.strip() for piece in before.split("\t")]
         for name, text in zip(rest[::2], rest[1::2]):
             first, *more = text.split("\t")
-            named.append((name, first.strip()))
+            named.append((name.lower(), first.strip()))
             nameless += [piece.strip() for piece in more]
     return named, [piece for piece in nameless if piece]
 

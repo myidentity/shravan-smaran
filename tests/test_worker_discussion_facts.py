@@ -4,13 +4,14 @@ import asyncio
 
 import pytest
 
-from tests.made_night import LINES
+from tests.made_night import LINES, WHO
 from tests.stand_in import refused
 from tests.worker_discussion_kit import here_with
 from tests.worker_discussion_sarvam import FACT, HARMLESS, HID, Sarvam
 from tests.worker_stand_ins import ANNA, now, play, purse_in, spend_everything
 from worker.asking import OutOfMoney
 from worker.discussion.facts import Facts
+from worker.discussion.names import story_names
 from worker.discussion.requests import Requests
 from worker.handover import FACT as A_FACT
 from worker.handover import REMARK, Said
@@ -27,10 +28,10 @@ def facts(tmp_path, made_night):
     return facts
 
 
-def settles(facts, sarvam, remark=HID, **here):
-    """The line with which Svaram may put this remark right, or None."""
+def settles(facts, sarvam, remark=HID, said_as=(HID, "en"), **here):
+    """The line with which Svaram may put this remark right, or None. `said_as`: as it was heard, and in which language."""
     one = facts(sarvam)
-    return play(one.what_settles(here_with(one.night, **here), remark))
+    return play(one.what_settles(here_with(one.night, **here), remark, *said_as))
 
 
 def test_a_fact_that_is_wrong_is_settled_by_the_books_line(facts):
@@ -52,6 +53,47 @@ def test_at_the_bars_themselves_it_is_put_right(facts):
     assert settles(facts, Sarvam(claim=0.5, read=0.9, whole=0.9, right=0.3, line=9, sure=0.21, none=0.2)) == 9
 
 
+HID_KN = "ಶಾಮ ಅದನ್ನು ಬಾವಿಯಲ್ಲಿ ಬಚ್ಚಿಟ್ಟ."  # with his name misheard
+IN_KANNADA = {"said_as": (HID_KN, "kn")}
+
+
+def test_what_the_remark_alone_is_asked_with(facts):
+    """Beside a remark that names somebody the model must know that this is somebody of the story."""
+    sarvam = Sarvam()
+    settles(facts, sarvam)
+    asked = sarvam.asked("claim")[0]
+    names = ", ".join(story_names())
+    assert asked["state"] == f"Who is who: {WHO}\nNames in the story: {names}\n" and "Shyam, " in names
+    assert asked["questions"]["claim"]["criteria"]["true"] == (
+        "it says, as a fact, what somebody or something of this story was, had, did, said or was called, right or wrong, however short "
+        "it is; a vow, a custom or a belief of the story counts too."
+    )
+
+
+@pytest.mark.parametrize("scores", [{"as_said": 0.89}, {"right_as_said": 0.31}])
+def test_what_was_not_said_in_english_must_be_wrong_as_it_was_said_too(facts, scores):
+    assert settles(facts, Sarvam(**scores), **IN_KANNADA) is None
+    assert settles(facts, Sarvam(**scores)) == 5, "what was said in English is not asked again"
+    assert settles(facts, Sarvam(as_said=0.9, right_as_said=0.3), **IN_KANNADA) == 5
+
+
+def test_it_is_asked_once_more_with_the_whole_night_and_as_it_was_heard(facts):
+    sarvam = Sarvam()
+    assert settles(facts, sarvam, **IN_KANNADA) == 5
+    (asked,), whole = sarvam.asked("as_said"), sarvam.asked("whole")[0]
+    assert asked["state"] == whole["state"] and LINES["en"][13] in asked["state"]
+    assert {name: question["instructions"] for name, question in asked["questions"].items()} == {
+        name: whole["questions"][name]["instructions"].replace(HID, HID_KN) for name in ("wrong", "right")
+    }
+
+
+@pytest.mark.parametrize("scores", [HARMLESS, {"claim": 0.49}, {"line": 10}, {"right": 0.31}, {"before": 0.5}])
+def test_what_is_not_put_right_anyway_is_not_asked_once_more(facts, scores):
+    sarvam = Sarvam(**scores)
+    assert settles(facts, sarvam, **IN_KANNADA, said=EARLIER) is None
+    assert sarvam.asked("whole") and not sarvam.asked("as_said")
+
+
 EARLIER = (Said(1, ANNA, REMARK, HID), Said(2, None, A_FACT, "The book has it as under the mat.\nHe hid it.", 5, 1))
 
 
@@ -65,10 +107,10 @@ def test_a_mistake_that_was_put_right_already_is_not_put_right_again(facts):
     assert settles(facts, Sarvam(before=0.49), said=EARLIER) == 5
 
 
-@pytest.mark.parametrize("name", ["claim", "read", "whole"])
+@pytest.mark.parametrize("name", ["claim", "read", "whole", "as_said"])
 @pytest.mark.parametrize("wrong", [refused(429), refused(500), ValueError("x"), 4.1])
 def test_a_check_that_is_refused_failed_or_silent_keeps_svaram_silent(facts, name, wrong):
-    assert settles(facts, Sarvam(goes_wrong={name: wrong})) is None
+    assert settles(facts, Sarvam(goes_wrong={name: wrong}), **IN_KANNADA) is None
 
 
 def test_the_three_checks_are_asked_at_the_same_moment(facts):
@@ -77,28 +119,49 @@ def test_the_three_checks_are_asked_at_the_same_moment(facts):
 
     async def walk():
         began = now()
-        await one.what_settles(here_with(one.night), HID)
+        await one.what_settles(here_with(one.night), HID, HID, "en")
         return now() - began
 
     assert play(walk()) == pytest.approx(1.0) and len(sarvam.asked_to_check) == 3
 
 
+def test_two_talks_at_one_moment_ask_more_than_sarvam_takes_and_nobody_harmless_is_put_right(facts):
+    """Each asks for three things at once, and Sarvam refuses the sixth. It is asked once more; refused again, it is silence."""
+    sarvam = Sarvam(of={"I liked": HARMLESS})
+    one, other = facts(sarvam), facts(sarvam)
+
+    async def walk():
+        here = here_with(one.night)
+        both = one.what_settles(here, HID, HID, "en"), other.what_settles(here, "I liked the well.", "I liked the well.", "en")
+        return await asyncio.gather(*both)
+
+    assert play(walk()) == [5, None] and (sarvam.most_at_once, sarvam.too_many) == (5, 1)
+    long = Sarvam(goes_wrong={name: 2.0 for name in ("claim", "read", "whole")})
+    one, other = facts(long), facts(long)
+
+    async def crowded():
+        here = here_with(one.night)
+        return await asyncio.gather(one.what_settles(here, HID, HID, "en"), other.what_settles(here, HID, HID, "en"))
+
+    assert play(crowded()) == [5, None] and long.too_many == 2
+
+
 def test_only_the_checks_see_a_line_after_the_discussions(facts):
     sarvam = Sarvam()
     one = facts(sarvam)
-    play(one.what_settles(here_with(one.night), HID))
+    play(one.what_settles(here_with(one.night), HID, HID_KN, "kn"))
     play(one.words(here_with(one.night), HID, 5, BOTH))
     play(one.into_english(here_with(one.night), "ಹೌದು, ಸರಿ.", "kn"))
     later = [LINES["en"][number] for number in range(10, 14)]
     for name, request in sarvam.asked_to_check + sarvam.asked_to_write:
-        assert any(line in repr(request) for line in later) == (name == "whole"), name
+        assert any(line in repr(request) for line in later) == (name in ("whole", "as_said")), name
     assert "009\tThe well filled to the brim." in sarvam.asked("read")[0]["state"]
 
 
 def test_the_money_that_is_out_is_told(facts, tmp_path):
     one = facts(Sarvam(), spend_everything(tmp_path))
     with pytest.raises(OutOfMoney):
-        play(one.what_settles(here_with(one.night), HID))
+        play(one.what_settles(here_with(one.night), HID, HID, "en"))
 
 
 def test_a_night_too_long_for_one_choice_is_asked_about_in_stretches(facts, made_night, monkeypatch):
@@ -190,23 +253,64 @@ def test_a_second_sentence_about_something_else_is_left_out(facts):
     assert words(facts, Sarvam(same=0.49)).texts["en"] == "The book has it as under the mat."
 
 
+FIRST = "The book has it as under the mat."
+KN_1, KN_2, KN_3 = (row for row in FACT.splitlines() if "\tkn\t" in row)
+
+
+def test_the_first_sentence_is_proved_without_the_words_it_begins_with(facts):
+    """No line tells "the book has it as": with these words in it the proof failed for sentences that repeat their line."""
+    sarvam = Sarvam()
+    words(facts, sarvam)
+    asked = {name: question["instructions"] for name, question in sarvam.asked("so")[0]["questions"].items()}
+    assert asked["so_1"].startswith(f'To "{HID}" a friend is told: "Under the mat." Do the lines tell it so')
+    assert asked["so_3"].startswith(f'To "{HID}" a friend is told: "Shyam found a brass key." ')
+    assert asked["same_3"] == f'Is "Shyam found a brass key." about the same matter as "{FIRST}"?'
+
+
+def test_a_first_sentence_that_begins_otherwise_is_proved_as_it_is(facts):
+    sarvam = Sarvam(facts=[FACT.replace("The book has it as under", "it was under").replace("ಪುಸ್ತಕದಲ್ಲಿ ಅದು", "ಅದು")])
+    assert words(facts, sarvam).texts["en"] == "it was under the mat. Shyam found a brass key."
+    assert '"it was under the mat."' in sarvam.asked("so")[0]["questions"]["so_1"]["instructions"]
+
+
 @pytest.mark.parametrize(
-    "faulty",
+    "faulty, said",
     [
-        FACT.replace("2\tkn\tಅದು ರಾತ್ರಿ.\n", ""),
-        FACT.replace("ಅದು ಚಾಪೆಯ ಕೆಳಗೆ", "ಅದು mat ಕೆಳಗೆ"),
-        FACT.replace("Shyam found a brass key.", "Your mother found a brass key."),
+        (FACT.replace(f"{KN_2}\n", ""), f"{FIRST} Shyam found a brass key."),
+        (FACT.replace(f"\n{KN_3}", ""), FIRST),  # the second begins with "That"
+        (FACT.replace("Shyam found a brass key.", "Your mother found a brass key."), FIRST),
+        (FACT.replace("ಹಿತ್ತಾಳೆಯ", "brass"), FIRST),
+        (FACT.splitlines()[0] + "\n" + KN_1, FIRST),
+        (FACT.replace("ಅದು ಚಾಪೆಯ ಕೆಳಗೆ", "ಅದು mat ಕೆಳಗೆ"), THIS_WAY),
+        (FACT.replace(f"{KN_1}\n", ""), THIS_WAY),
+        (FACT.replace("under the mat", "under my mother's mat"), THIS_WAY),
+        (FACT.replace("The book has it as under the mat.", "The book has it as"), THIS_WAY),
+        (FACT.replace("ಪುಸ್ತಕದಲ್ಲಿ ಅದು ಚಾಪೆಯ ಕೆಳಗೆ ಇತ್ತು.", "ಪುಸ್ತಕದಲ್ಲಿ"), THIS_WAY),
+        (FACT.replace("ಅದು ಚಾಪೆಯ ಕೆಳಗೆ ಇತ್ತು", "ಅಂಡರ್ ದ ಮ್ಯಾಟ್ ಆಫ್ ಶ್ಯಾಮ್ಸ್").replace("under the mat", "under the mat of Shyam's"), THIS_WAY),
     ],
 )
-def test_a_text_with_a_fault_is_asked_for_once_more_and_then_the_books_line_stands_alone(facts, faulty):
+def test_a_faulty_row_is_asked_for_once_more_and_then_costs_only_its_own_sentence(facts, faulty, said):
     mended = Sarvam(facts=[faulty, FACT])
-    assert words(facts, mended).texts["en"].startswith("The book has it as") and len(mended.asked("fact")) == 2
+    assert words(facts, mended).texts["en"] == THE_WHOLE and len(mended.asked("fact")) == 2
     sarvam = Sarvam(facts=[faulty, faulty, FACT])
-    assert words(facts, sarvam).texts["en"] == THIS_WAY and len(sarvam.asked("fact")) == 2
+    came = words(facts, sarvam)
+    assert came.texts["en"] == said and len(sarvam.asked("fact")) == 2
+    assert len(came.said["kn"]) == len(came.said["en"]), "a sentence is said in every language or in none"
 
 
-def test_an_opening_that_is_missing_in_one_language_leaves_the_books_line_alone(facts):
-    assert words(facts, Sarvam(facts=[FACT.replace("ಪುಸ್ತಕದಲ್ಲಿ ಅದು", "ಅದು")] * 2)).texts["en"] == THIS_WAY
+THE_WHOLE = f"{FIRST} Shyam found a brass key."
+
+
+@pytest.mark.parametrize("second", [refused(429), refused(500), ValueError("x"), FACT.splitlines()[2]])
+def test_what_was_whole_the_first_time_is_kept_when_the_second_time_brings_nothing(facts, second):
+    sarvam = Sarvam(facts=[FACT.replace(f"{KN_2}\n", ""), second])
+    assert words(facts, sarvam).texts["en"] == THE_WHOLE
+
+
+def test_what_the_second_time_brings_goes_before_the_first(facts):
+    once_more = FACT.replace("under the mat", "beneath the mat").replace(f"\n{KN_3}", "")
+    said = words(facts, Sarvam(facts=[FACT.replace(f"{KN_2}\n", ""), once_more]))
+    assert said.texts["en"] == "The book has it as beneath the mat. Shyam found a brass key."
 
 
 def test_a_text_that_does_not_come_leaves_the_books_line_alone(facts):
@@ -222,7 +326,7 @@ def test_requests_that_are_under_way_can_be_ended(facts):
     one = facts(sarvam)
 
     async def walk():
-        asking = asyncio.create_task(one.what_settles(here_with(one.night), HID))
+        asking = asyncio.create_task(one.what_settles(here_with(one.night), HID, HID, "en"))
         await asyncio.sleep(0.5)
         await one.requests.close()
         await asyncio.wait({asking})

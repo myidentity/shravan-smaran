@@ -8,6 +8,7 @@ from book.languages import LANGUAGES
 from worker.checks import MOST_CHOICES, yes_or_no
 from worker.discussion import texts
 from worker.discussion.names import story_names
+from worker.discussion.rows import without_opening
 from worker.handover import FACT
 from worker.told import (
     ABOUT, KINDS, LATER, LATER_NO, LATER_YES, ONCE_MORE, PROOF, STATE, TO_BE_TOLD, TOLD, TOLD_NO, TOLD_YES, sentences,
@@ -36,12 +37,11 @@ class Here:
     # A remark.
 
     def into_english(self, heard, language):
-        names = ", ".join(story_names())
-        return _ask(texts.INTO_ENGLISH.format(language=LANGUAGES[language].name, who=self.who, names=names, heard=heard))
+        return _ask(texts.INTO_ENGLISH.format(language=LANGUAGES[language].name, who=self.who, names=_names(), heard=heard))
 
     def claim(self, remark):
         questions = {"claim": yes_or_no(texts.CLAIM.format(remark=remark), texts.CLAIM_YES, texts.CLAIM_NO)}
-        return f"Who is who: {self.who}\n", questions
+        return f"Who is who: {self.who}\nNames in the story: {_names()}\n", questions
 
     def lines_read(self, remark):
         questions = {"wrong": yes_or_no(texts.WRONG.format(remark=remark))}
@@ -52,8 +52,7 @@ class Here:
 
     def whole_night(self, remark):
         """Wrong, right, and which line settles it: the last once for each stretch of the night, for a choice holds only so many."""
-        wrong, right = texts.WRONG.format(remark=remark), texts.RIGHT.format(remark=remark)
-        questions = {"wrong": yes_or_no(wrong), "right": yes_or_no(right)}
+        state, questions = self.as_it_was_said(remark)
         lines = [row.split("\t", 1) for row in self.whole.splitlines()]
         stretches = -(-len(lines) // (MOST_CHOICES - 1))
         length = -(-len(lines) // stretches)
@@ -61,7 +60,13 @@ class Here:
             choices = {number: text[:MOST_LETTERS] for number, text in lines[start : start + length]}
             criteria = choices | {NO_LINE: NO_LINE_SETTLES}
             questions[f"{LINE}_{start}"] = {"type": "choice", "instructions": texts.LINE.format(remark=remark), "criteria": criteria}
-        return self._state(self.whole), questions
+        return state, questions
+
+    def as_it_was_said(self, remark):
+        """Wrong and right by the whole night. What was not said in English is asked about once more, as it was heard: in the English of
+        a model a right remark may have become a wrong one."""
+        wrong, right = texts.WRONG.format(remark=remark), texts.RIGHT.format(remark=remark)
+        return self._state(self.whole), {"wrong": yes_or_no(wrong), "right": yes_or_no(right)}
 
     # The fact put right.
 
@@ -79,8 +84,9 @@ class Here:
         )
 
     def proof_of_fact(self, remark, said):
-        """`said`: its English sentences by their numbers."""
-        questions = {f"so_{n}": yes_or_no(texts.SO.format(remark=remark, sentence=sentence)) for n, sentence in said.items()}
+        """`said`: its English sentences by their numbers. No line tells that "the book has it": the first is proved without that."""
+        told = said | {1: without_opening(said[1], sentences(self.night, "en")["opening"])}
+        questions = {f"so_{n}": yes_or_no(texts.SO.format(remark=remark, sentence=sentence)) for n, sentence in told.items()}
         others = {n: sentence for n, sentence in said.items() if n != 1}
         same = {f"same_{n}": yes_or_no(texts.SAME.format(sentence=sentence, first=said[1])) for n, sentence in others.items()}
         return self._state(self.read), questions | same
@@ -140,6 +146,10 @@ def _put_right(talk):
     remarks = {one.number: one.english for one in talk.said}
     facts = [one for one in talk.said if one.kind == FACT and one.about in remarks]
     return tuple((remarks[fact.about], fact.english.splitlines()[0]) for fact in facts)
+
+
+def _names():
+    return ", ".join(story_names())
 
 
 def _named(languages):

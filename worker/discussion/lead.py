@@ -42,11 +42,12 @@ class Heard:
 
 
 class Lead:
-    """`tell(message, people)` hands a message to the pages of these people, or to everybody's; `open_ear` is `Member`'s."""
+    """`tell(message, people)` hands a message to the pages of these people, or to everybody's; `open_ear` is `Member`'s. `silent_in`: the
+    languages in which nobody is put right who has not asked."""
 
-    def __init__(self, record, facts, answers, voice, open_ear, tell):
+    def __init__(self, record, facts, answers, voice, open_ear, tell, silent_in=()):
         self._record, self._facts, self._answers, self._voice = record, facts, answers, voice
-        self._open_ear, self._tell_pages = open_ear, tell
+        self._open_ear, self._tell_pages, self._silent_in = open_ear, tell, silent_in
         self._in_call = set()
         self._members = {}  # {person: whose microphone is open}
         self._left_at = 0.0  # when somebody whose microphone is closed by now was last speaking
@@ -202,7 +203,7 @@ class Lead:
                 if row is not None:
                     self._tell("thinking")
                 self._asked_no_more(heard.person)
-        if not heard.asks and len(english.split()) > 1:
+        if not heard.asks and heard.language not in self._silent_in and len(english.split()) > 1:
             self._remarks.put_nowait(heard)
 
     async def _answer(self, heard):
@@ -227,7 +228,7 @@ class Lead:
         if now() >= until:
             return
         here, remark = self._here(), heard.english.result()
-        line = await self._facts.what_settles(here, remark)
+        line = await self._facts.what_settles(here, remark, heard.text, heard.language)
         if line is None:
             return
         self._tell("thinking")
@@ -337,7 +338,8 @@ class Lead:
             self._tell(t, **what)
 
     def _tell(self, t, to=None, **what):
-        self._tell_pages({"t": t, **what}, to)
+        """With the number of this talk: a page may still get a word of the talk before."""
+        self._tell_pages({"t": t, "discussion": self._record.number, **what}, to)
 
     # The money, and the end.
 
