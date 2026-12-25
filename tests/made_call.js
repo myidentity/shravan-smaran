@@ -5,6 +5,8 @@
 const NAMES = ["ParticipantConnected", "ParticipantDisconnected", "TrackPublished", "TrackUnpublished", "TrackMuted", "TrackUnmuted",
   "ActiveSpeakersChanged", "TrackSubscribed", "TrackUnsubscribed", "DataReceived", "Disconnected"];
 const RoomEvent = Object.fromEntries(NAMES.map((name) => [name, name]));
+const ParticipantKind = { STANDARD: 0, AGENT: 4 };
+const kindOf = (agent) => ({ kind: agent ? ParticipantKind.AGENT : ParticipantKind.STANDARD, isAgent: agent });
 const locals = [];
 const madeCall = (window.madeCall = { heard: [], order: [], rooms: new Set() });
 
@@ -62,7 +64,7 @@ class Room {
         if (message.people) this.fill(message.people);
         if (message.welcome) { madeCall.order.push("in"); madeCall.rooms.add(this); resolve(); }
         if (message.heard) this.hear(message);
-        if (message.data) this.emit("DataReceived", new TextEncoder().encode(message.data), {}, 0, "svaram");
+        if (message.data) this.emit("DataReceived", new TextEncoder().encode(message.data), this.somebody(message.from), 0, "svaram");
       };
     });
   }
@@ -76,11 +78,16 @@ class Room {
 
   fill(people) {
     const before = this.remoteParticipants;
-    this.remoteParticipants = new Map(people.map(({ identity, tracks }) => [
-      identity, { identity, audioTrackPublications: new Map(tracks.map((sid) => [sid, { isMuted: false }])) },
+    this.remoteParticipants = new Map(people.map(({ identity, agent, tracks }) => [
+      identity,
+      { identity, ...kindOf(agent), audioTrackPublications: new Map(tracks.map((sid) => [sid, { isMuted: false }])) },
     ]));
     for (const person of this.remoteParticipants.values()) if (!before.has(person.identity)) this.emit("ParticipantConnected", person);
     this.emit("TrackPublished");
+  }
+
+  somebody(identity) {
+    return this.remoteParticipants.get(identity) ?? { identity, ...kindOf(false) };
   }
 
   hear({ heard, from }) {
@@ -91,7 +98,7 @@ class Room {
   }
 }
 
-const kit = { Room, RoomEvent, LocalAudioTrack };
+const kit = { Room, RoomEvent, LocalAudioTrack, ParticipantKind };
 let coming = null;
 
 export function library() {

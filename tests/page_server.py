@@ -20,6 +20,7 @@ PAGE = Path(__file__).parent.parent / "page"
 LINK = "k7Qm2x"
 FIRST = 252
 IN_THE_BOOK = ("reading", "paused", "asking")
+MAY_TALK = ("room", "reading", "paused")  # where a discussion shows
 
 
 def a_night(lines=30, seconds_a_line=1.0, texts=None, seconds=None):
@@ -100,14 +101,15 @@ class StandInServer:
         self._do(self._push())
 
     def move(self, place, **more):
-        self.you = {**self.you, "ask": None, **more, "place": place}
+        begun = place in IN_THE_BOOK or (place == "room" and self.you["in_book"])
+        self.you = {**self.you, "ask": None, "in_book": begun, **more, "place": place}
         self.tell_state()
 
     def be(self, language, place="door", name="", inviter=False, line=FIRST):
         """This browser is somebody already."""
         self.you = {
             "id": 1 if inviter else 2, "name": name, "language": language, "colour": 0 if inviter else 1,
-            "inviter": inviter, "place": place, "line": line, "ask": None,
+            "inviter": inviter, "place": place, "line": line, "ask": None, "in_book": place in IN_THE_BOOK,
         }  # fmt: skip
         return self
 
@@ -213,9 +215,9 @@ class StandInServer:
             "people": [] if place == "door" else self.people,
             "count": self.count if place == "room" else None,
             "stirred": self.stirred if place == "room" else None,
-            "discussion": self.discussion,
-            "may_discuss": self.may_discuss,
-            "over": self.over,
+            "discussion": self.discussion if place in MAY_TALK else None,
+            "may_discuss": self.may_discuss and place in MAY_TALK,
+            "over": self.over if place == "room" else None,
             "cards": self.cards,
         }
 
@@ -269,13 +271,15 @@ class StandInServer:
         return self._change({}, ["door", "ended"], place="room", name=message.get("name", self.you["name"]), **first)
 
     def _on_start(self, _):
+        if self.discussion:
+            return False
         self.count = {"by": self.you["id"], "left_ms": self.count_ms}
         self.loop.call_later(self.count_ms / 1000, self._begin)
 
     def _begin(self):
         if self.count:
             self.count = None
-            self._change({}, ["room"], place="reading")
+            self._change({}, ["room"], place="reading", in_book=True)
             asyncio.ensure_future(self._push())
 
     def _on_wait(self, _):
@@ -288,7 +292,7 @@ class StandInServer:
         return self._change(message, ["reading", "asking"], place="paused")
 
     def _on_go_on(self, message):
-        return self._change({}, ["paused", "asking"], place="reading")
+        return self._change({}, ["paused", "asking", *(["room"] if self.you["in_book"] else [])], place="reading")
 
     def _on_ask(self, message):
         self.asks += 1
@@ -297,10 +301,36 @@ class StandInServer:
     def _on_ended(self, _):
         if self.you["line"] != self.night["en"]["last"]:
             return False
-        return self._change({}, ["reading"], place="ended")
+        return self._change({}, ["reading"], place="ended", in_book=False)
 
     def _on_leave(self, _):
-        return self._change({}, ["room", *IN_THE_BOOK], place="door")
+        self.over = None
+        return self._change({}, ["room", "ended", *IN_THE_BOOK], place="door")
+
+    def _on_discuss(self, message):
+        """Opens one as far as her own line, or joins the one that a test has opened."""
+        if not self.may_discuss or self._change(message, MAY_TALK, place="room") is False:
+            return False
+        self.over = self.count = None
+        if self.discussion:
+            return self._answered()
+        self.discussion = {"number": 8812734551, "line": self.you["line"], "by": self.you["id"], "open_ms": 0, "invited_ms": 0}
+
+    def _on_join(self, message):
+        if self._change(message, ["reading", "paused"], place="room") is False:
+            return False
+        self._answered()
+
+    def _on_not_now(self, _):
+        if self.you["place"] not in ("reading", "paused"):
+            return False
+        self._answered()
+
+    def _answered(self):
+        self.discussion = self.discussion and {**self.discussion, "invited_ms": 0}
+
+    def _on_call_svaram(self, _):
+        return self.you["place"] == "room" and self.discussion is not None
 
     def _on_pass(self, message):
         place = self.you["place"] if self.you else "door"
