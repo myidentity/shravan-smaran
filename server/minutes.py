@@ -11,16 +11,9 @@ import asyncio
 import logging
 import random
 
-from server.limits import WHAT, Limits
 from server.settings import identity
 
 log = logging.getLogger("server")
-
-
-def add_most(parser):
-    """Two of the options of `limits.py`, for `run.py` until it takes all of them."""
-    for name in ("minutes_a_day", "minutes_a_club"):
-        parser.add_argument("--" + name.replace("_", "-"), type=float, default=getattr(Limits, name), help=WHAT[name])
 
 
 class Minutes:
