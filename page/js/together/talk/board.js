@@ -32,7 +32,7 @@ const says = (words) => html`<h1 data-key="first">${words.first}</h1>${words.mor
 /** The field between the tree and the wall: a board that hangs there, or the hill and whoever stands on `steps`. What comes to hang there is
  * read out, so its place is there from the beginning. */
 export const field = (hung, steps) => html`<section class="field ${hung && "asked-field"}" ${hung && html`data-fits="${hung.key}"`} data-key="field">
-  ${!hung && draw("view")}${steps}<div class="hangs" aria-live="polite" data-key="hangs">${hung?.board}</div>${hung && html`<div class="over-the-faces"></div>`}</section>`;
+  ${!hung && draw("view")}${steps}<div class="hangs" aria-live="polite" data-key="hangs">${hung?.board}</div></section>`;
 
 /** `{board, key, level}`, or null when nothing hangs there. `level`: how much gives way until it hangs above the faces (../../alone/fits.js). */
 export function hanging(club, say) {

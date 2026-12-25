@@ -22,9 +22,10 @@ export function invitation(club, say) {
     <nav class="talking">${button({ press: "not_now", word: say("not_now") })}${button({ press: "join", word: say("join"), kind: "main" })}</nav></div>`;
 }
 
-/** In the club's room: why the talk ended that this reader was in, and the way into a new one. */
+/** In the club's room: why the talk ended that this reader was in. Whoever has begun the book finds "Stop and talk" among the presses there;
+ * whoever has not may begin a new talk from here. */
 export const whyOver = (club, say) => club.state.over && html`<p class="note" role="status" data-key="over">${say(`over.${club.state.over}`)}</p>
-  ${club.state.may_discuss && button({ press: "discuss", word: say("stop_and_talk") })}`;
+  ${club.state.may_discuss && !club.you.in_book && button({ press: "discuss", word: say("stop_and_talk") })}`;
 
 export function talk(club, say) {
   const hung = hanging(club, say);
@@ -33,7 +34,7 @@ export function talk(club, say) {
     kind: `rosy talk seats ${kind} ${hung ? `gives-${hung.level}` : ""}`,
     crown: crown({ voice: hung ? null : "open", still: !club.call.svaram.speaking, row: html`${back(say, "leave")}<p class="where">${club.state.club.name}</p>` }),
     field: field(hung, steps),
-    wall: html`${wall}${tells(club, say)}${presses(club, say)}`,
+    wall: html`${hung && html`<i class="lean heads" data-key="heads"></i>`}${wall}${tells(club, say)}${presses(club, say)}`,
   });
 }
 

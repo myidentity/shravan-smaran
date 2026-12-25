@@ -79,15 +79,15 @@ def test_an_evening_of_talks_without_loading_the_page_again(club, opens, code): 
     page.wait_for_selector('button[data-press="ask_svaram"]', state="detached")
     club.ends("quiet")
     page.wait_for_selector(f"text={_together(code, 'over.quiet')}")
-    tap(page, "discuss")
-    page.wait_for_selector(".talk")
-    club.opens(by=ME, number=77).tell_state()
+    club.over = None
+    club.opens(by=1, number=77).tell_state()
     page.wait_for_selector('button[data-press="ask_svaram"]')
+    assert page.locator(".board").count() == 0 and not is_open(page)
     tap(page, "talk")
     until(page, "call.published.length === 2")
     assert tracks(page) == [f"talk-{NUMBER}", "talk-77"]
     assert page.evaluate("phone.asked.every(({ tap }) => tap)")
     assert [one["t"] for one in club.heard if one["t"] not in ("hello", "pass", "at")] == [
-        "go_on", "not_now", "discuss", "call_svaram", "go_on", "join", "discuss",
+        "go_on", "not_now", "discuss", "call_svaram", "go_on", "join",
     ]  # fmt: skip
     assert everything(page)

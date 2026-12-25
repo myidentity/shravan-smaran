@@ -128,7 +128,8 @@ def thinking(server, opens, code):
 
 def answer(server, opens, code):
     page = into_the_talk(server, opens, code, many=4, away=1)
-    says(page, "answer", [ALOUD_ANSWER[code]])
+    first, more = ALOUD_ANSWER[code].split(". ", 1)
+    says(page, "answer", [f"{first}.", more])
     return page
 
 

@@ -7,7 +7,10 @@ import { figure } from "../figures.js";
 const WITH_THE_BOOK = ["reading", "paused"];
 const TILTS = [6, 3, -4, 7, -3, 4]; // no two who lean side by side hold their heads alike
 
-export const nameOf = (person, say) => person.name || say("guest");
+export const nameOf = (person, say) => person.name.trim() || say("guest");
+
+/** In the order in which they came, so that nobody changes seats. */
+const inOrder = (people) => [...people].sort((a, b) => a.colour - b.colour || a.id - b.id);
 
 /** Everybody the screen shows. Who is heard and who speaks is read from the call itself, whom Svaram hears from what it told. */
 export function seats(club, say) {
@@ -15,12 +18,12 @@ export function seats(club, say) {
   const { hears } = discussion.now;
   const open = mic.state === "open";
   const mine = { id: you.id, colour: you.colour, name: say("you"), you: true, mic: open, speaks: open && Boolean(call.speaking) };
-  const others = club.here.filter(({ id }) => id !== you.id).map((person) => {
+  const others = inOrder(club.here).filter(({ id }) => id !== you.id).map((person) => {
     const { mic: heard = false, speaking = false } = call.people.get(`p-${person.id}`) ?? {};
     return { id: person.id, colour: person.colour, name: nameOf(person, say), mic: heard, speaks: speaking };
   });
   const there = new Set(others.map(({ id }) => id));
-  const away = club.state.people.filter(({ id, place }) => WITH_THE_BOOK.includes(place) && !there.has(id)).map((person) => (
+  const away = inOrder(club.state.people).filter(({ id, place }) => WITH_THE_BOOK.includes(place) && !there.has(id)).map((person) => (
     { id: person.id, colour: person.colour, name: nameOf(person, say), away: true, listens: person.place === "reading" }));
   return [mine, ...others, ...away].map((seat, i) => ({ ...seat, tilt: TILTS[i % TILTS.length], heard: seat.mic && hears.includes(seat.id) }));
 }

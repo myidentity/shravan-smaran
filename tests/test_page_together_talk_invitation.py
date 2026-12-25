@@ -88,6 +88,7 @@ def test_somebody_without_a_name_is_a_guest(club, opens):  # noqa: F811
 def test_one_sentence_says_why_it_is_over_and_a_new_one_can_begin(club, opens, why, says):  # noqa: F811
     club.may_discuss = True
     page = into_the_talk(club, opens, many=3)
+    club.you["in_book"] = False  # they came before the book had begun for them
     club.ends(why)
     page.wait_for_selector(f"text={says}")
     assert page.locator(".talk").count() == 0

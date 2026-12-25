@@ -41,6 +41,17 @@ WRONG = """() => {
 }"""
 
 
+@pytest.mark.parametrize(
+    ("name", "size", "most"),
+    [("fact", PHONE, 0), ("fact", LOW, 1), ("answer", PHONE, 0), ("answer", LOW, 1), ("asking", LOW, 0), ("fact_among_twelve", LOW, 2)],
+)  # fmt: skip
+@pytest.mark.parametrize("code", ["en", "kn"])
+def test_what_is_not_long_gives_way_no_more_than_it_must(club, opens, name, code, size, most):  # noqa: F811
+    page = bring(name, club, opens, code, size=size)
+    assert int(page.locator(".talk").get_attribute("class").split("gives-")[1][0]) <= most
+    assert page.locator(".bench .person").first.is_visible()
+
+
 def _holds(club, opens, name, code, size, look):  # noqa: F811
     page = bring(name, club, opens, code, size=size, look=look)
     assert page.evaluate(WRONG) == []
