@@ -8,10 +8,12 @@ import logging
 import sqlite3
 
 from server.alone import NotNow
-from server.messages import MOVES_ALONE, WITHOUT_ANSWER, is_word
+from server.messages import CARD_MOVES, MOVES_ALONE, WITHOUT_ANSWER, is_word
 from server.moves import Refused
 from server.pages import make_theirs
 from server.settings import own_room
+from server.smaran import telling
+from server.smaran.cards import NONE
 from server.state import reader_for
 from worker.written import Whose
 
@@ -24,8 +26,8 @@ ASKS = ("asking", "paused")  # her call may be open in these; in the second for 
 class Readers:
     """`ask_livekit(what, club, person)` begins something that takes its time. `written`: a `worker.written.WrittenAnswers`."""
 
-    def __init__(self, *, store, moves, calls, her_calls, rooms, allowance, addresses, written, ask_livekit):
-        self.store, self.moves, self.calls, self.her_calls, self.rooms = store, moves, calls, her_calls, rooms
+    def __init__(self, *, store, moves, cards, calls, her_calls, rooms, allowance, addresses, written, ask_livekit):
+        self.store, self.moves, self.cards, self.calls, self.her_calls, self.rooms = store, moves, cards, calls, her_calls, rooms
         self.allowance, self.addresses, self.written, self.ask_livekit = allowance, addresses, written, ask_livekit
         self.page_of = {}  # person: their one page
 
@@ -41,7 +43,9 @@ class Readers:
         with self.store.change():
             for person in self.page_of:
                 self.store.set_seen(person, self.moves.clock())
-        for page in list(self.page_of.values()):
+        for person, page in list(self.page_of.items()):
+            self.cards.look(person)  # a day may have turned
+            telling.tell(self.cards, page)
             self._tell(page)
 
     # Messages
@@ -73,6 +77,8 @@ class Readers:
                 return self._pass(page, message.get("room"))
             if t == "typed":
                 self._typed(page, message.get("q"), message.get("text"))
+            elif t in CARD_MOVES:
+                self._card(page, t, message)
             elif t in MOVES_ALONE:
                 self._move(page, t, [message.get(name) for name in MOVES_ALONE[t]])
             else:
@@ -95,6 +101,8 @@ class Readers:
             raise Refused("a newer page is theirs")
         self.moves.arrive(her.id, word, fresh, self.addresses.mark(page.address))
         make_theirs(self.page_of, page, her.id, word)
+        self.cards.look(her.id)
+        self.cards.ask_again(her.id, lambda: self._cards_came(her.id))
         if fresh:
             self._after(her, page)
         else:
@@ -126,6 +134,9 @@ class Readers:
         if t == "ask" and before.place != "door":
             self._must_have_a_call(before, page)
         getattr(self.moves, t)(page.person, *what)
+        self.cards.reached(before, page.person)
+        if t == "leave":
+            telling.forget(page)
         if t == "ask":
             self.her_calls.open(page.person)
             self.rooms.may_open(page.person)
@@ -144,6 +155,20 @@ class Readers:
         if place != before.place:
             log.info("person %s: %s", before.id, place)
         self._tell(page, pressed)
+
+    # Her cards
+
+    def _card(self, page, t, message):
+        telling.press(self.cards, page, t, message)
+        self._tell(page, pressed=True)
+
+    def _cards_came(self, person):
+        """A question of hers has been asked again: a card may have come of it."""
+        page = self.page_of.get(person)
+        if page is not None:
+            self.cards.look(person)
+            telling.tell(self.cards, page)
+            self._tell(page)
 
     # Asking aloud
 
@@ -204,7 +229,8 @@ class Readers:
         """All that shows on her page, if she has pressed or if something else shows now."""
         her = page.person and self.store.person(page.person)
         ask = self.store.newest_ask(her.id) if her and her.place == "asking" else None
-        reader = reader_for(her, ask and ask.number, self.moves.ready, her and self._over(her, page))
+        cards = self.cards.summary(her.id) if her else NONE
+        reader = reader_for(her, ask and ask.number, self.moves.ready, her and self._over(her, page), cards)
         if pressed or reader != page.shows:
             page.shows = reader
             page.tell(**reader)

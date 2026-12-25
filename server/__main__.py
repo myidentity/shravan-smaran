@@ -58,16 +58,16 @@ async def _in_the_loop(make_written, args, limits, about):
     return create_app(written=make_written(), db_path=args.db, limits=limits, behind_a_proxy=args.behind_a_proxy, **about)
 
 
-def _serve(args, env, night, times, written_answers):
+def _serve(args, env, night, times, written_answers, clock):
     calls, limit, limits = Calls(livekit(env), agent_name(env)), _rupees(args.limit), limits_of(args)
     _must_have_sarvams_key(env)
     open_db(args.db).close()  # one that cannot be used is said before anything has begun
-    make_written = partial(written_answers, env, db_path=args.db, night=night, limit=limit, limits=limits, clock=time.time)
+    make_written = partial(written_answers, env, db_path=args.db, night=night, limit=limit, limits=limits, clock=clock)
     if not night.ready():
         tell("No language has its sound on this machine yet, so nobody can choose one.")
     try:
         web.run_app(
-            _in_the_loop(make_written, args, limits, {"night": night, "calls": calls, "times": times}),
+            _in_the_loop(make_written, args, limits, {"night": night, "calls": calls, "times": times, "clock": clock}),
             host=HOST,
             port=args.port,
             shutdown_timeout=STOPPING,
@@ -78,12 +78,12 @@ def _serve(args, env, night, times, written_answers):
         raise Plain(f"The server cannot listen on port {args.port}: {problem.strerror}.") from None
 
 
-def main(argv=None, env=None, night=None, times=Times(), written_answers=written_answers):
+def main(argv=None, env=None, night=None, times=Times(), written_answers=written_answers, clock=time.time):
     keep_files_private()
     args = _arguments(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s: %(message)s")
     env = os.environ if env is None else env
-    return run_plainly(lambda: _serve(args, env, night or Night(), times, written_answers))
+    return run_plainly(lambda: _serve(args, env, night or Night(), times, written_answers, clock))
 
 
 if __name__ == "__main__":

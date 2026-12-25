@@ -1,31 +1,188 @@
-"""The cards of one person: which come today, and what a press does to them. `MESSAGES.md`, "The cards"."""
+"""The cards of one person: which come today, and what a press does to them. `MESSAGES.md`, "The cards".
 
+Two kinds: those of the night, which everybody is given who has finished it, and what they asked themselves. Of the second the table `my_cards` holds
+only the number of the question: its words come from `worker/smaran/own.py`, for this one person, and go on to their page alone.
+"""
+
+from dataclasses import dataclass
+from datetime import date
+
+from book.cards import SIDES, Card
+from server.db import new_number
 from server.messages import BIGGEST_NUMBER
 from server.moves import Refused
+from server.settings import club_room, own_room
+from server.smaran.days import A_DAY, FORGOTTEN, back_in, climbed, in_days, today
+from server.smaran.sound import sounds_of
+from worker.smaran.own import OwnCard
+from worker.spending import Whose
 
 PLACES = ("door", "ended", "text")  # where nobody is in a call and no book is being read aloud
 NONE = {"has": False, "today": False}
+AGAIN_A_DAY = 5  # so much of what one person was answered aloud is asked once more
+FIRST_DAY = 1  # what they asked comes so many days after they asked it or finished the night, whichever is later
+OWN_DRAWING = "bird"
+
+
+@dataclass(frozen=True)
+class _Held:
+    """A row of `my_cards`, and what stands on it."""
+
+    row: dict
+    on_it: Card | OwnCard
 
 
 class Cards:
-    def __init__(self, store, night, clock):
-        self.store, self.night, self.clock = store, night, clock
+    """`own`: a `worker.smaran.own.Own` on the same store. `written`: a `worker.written.WrittenAnswers`, or a stand-in."""
+
+    def __init__(self, store, night, clock, own, written):
+        self.store, self.night, self.clock, self.own, self.written = store, night, clock, own, written
+
+    # Getting them
+
+    def look(self, person):
+        """Gives them what they have not got yet: the night's cards when they have finished it, and with a day to come what they asked."""
+        her = self.store.person(person)
+        if not self._has_finished(her):
+            return
+        day = today(self.clock())
+        with self.store.change():
+            if self._finished_on(person) is None:
+                for card in self.night.cards():
+                    self._give(person, day, day, card=card.number)
+            self.own.name(person)
+            theirs = {row.question for row in self._rows(person)}
+            for card in self.own.cards(person, day):
+                if theirs.isdisjoint(card.numbers):
+                    self._give(person, day, self._comes(person, card.first), question=card.numbers[-1])
+
+    def reached(self, before, person):
+        """After a move: they may have come to the last line for the first time."""
+        if before.furthest < self.night.last:
+            self.look(person)
+
+    def ask_again(self, person, told):
+        """Has what they were answered aloud asked once more, so much a day. `told()` is called whenever one is done. A row in `my_cards` is
+        written for each before: so the store knows how many it were today."""
+        if self._finished_on(person) is None:
+            return
+        day = today(self.clock())
+        aloud, waiting = self.own.aloud(person)
+        counted = {row.question for row in self._rows(person) if row.question in aloud and row.given == day}
+        more = [number for number in waiting if number not in counted][: max(0, AGAIN_A_DAY - len(counted))]
+        with self.store.change():
+            for number in more:
+                # one of an earlier day, on which it did not come to its turn
+                self.store.write("DELETE FROM my_cards WHERE question = ? AND person = ?", number, person)
+                self._give(person, day, self._comes(person, aloud[number]), question=number)
+        if again := [number for number in waiting if number in counted or number in more]:
+            self.written.ask_again(person, again, told)
+
+    def _comes(self, person, asked):
+        """The first day of what they asked on that day."""
+        return in_days(max(asked, self._finished_on(person)), FIRST_DAY)
+
+    def _give(self, person, day, due, card=None, question=None):
+        sql = "INSERT INTO my_cards (number, person, card, question, given, due) VALUES (?, ?, ?, ?, ?, ?)"
+        self.store.write(sql, new_number(), person, card, question, day, due)
+
+    # Which there are
 
     def summary(self, person):
         """For `state` and `reader`: whether they have cards at all, and whether one of them comes today."""
-        return NONE
+        if self._finished_on(person) is None:
+            return NONE
+        return {"has": True, "today": bool(self._today(person))}
 
     def shown(self, person):
         """What their page is told: see `MESSAGES.md`."""
-        return {"finished": False, "next": None, "aloud": True, "cards": []}
+        if self._finished_on(person) is None:
+            return {"finished": False, "next": None, "aloud": True, "cards": []}
+        aloud = self.written.over(self._whose(person)) is None
+        cards = [self._told(held, person, aloud) for held in self._today(person)]
+        return {"finished": True, "next": None if cards else self._next(person), "aloud": aloud, "cards": cards}
+
+    def _next(self, person):
+        day = today(self.clock())
+        waits = [_days(day, held.row.due) for held in self._all(person)]
+        return max(1, min(waits)) if waits else None  # one that is left over from today comes tomorrow
+
+    def _today(self, person):
+        """Those of today that have not been pressed yet."""
+        day = today(self.clock())
+        pressed = sum(row.pressed == day for row in self._rows(person))
+        return [held for held in self._all(person) if held.row.due <= day][: max(0, A_DAY - pressed)]
+
+    def _all(self, person):
+        """Every card they can be shown in the language in which they read now: the one that has waited longest first, on the same day the night's
+        before their own."""
+        rows, language = self._rows(person), self.store.person(person).language
+        nights = [_Held(row, card) for row in rows if row.card and (card := self.night.card(row.card)) and card.stands_in(language)]
+        own = [
+            _Held(next(row for row in rows if row.question in card.numbers), card)  # the oldest row, which keeps its place on the ladder
+            for card in self.own.cards(person, today(self.clock()))
+            if card.language == language and any(row.question in card.numbers for row in rows)
+        ]
+        return sorted([*nights, *own], key=lambda held: (held.row.due, held.row.card is None, held.row.id))
+
+    def _told(self, held, person, aloud):
+        row, card, language = held.row, held.on_it, self.store.person(person).language
+        about = {"number": row.number, "new": row.pressed is None, "back_in": back_in(row.rung)}
+        if isinstance(card, OwnCard):
+            return about | _own(card, today(self.clock()), aloud)
+        return about | {
+            "from": "night",
+            "drawing": card.drawing,
+            "question": card.question[language],
+            "title": card.title[language],
+            "points": [point[language] for point in card.points],
+            "quote": self.night.lines(language).get(card.line),
+            "sounds": sounds_of(self.night, language, card.number),
+        }
 
     # The presses. Each looks at the card as it stands now, so one that is sent twice counts once.
 
     def cards(self, person):
-        """The wish to see them, which changes nothing."""
+        """The wish to see them, which changes no day."""
         self._must_be_free(person)
+        self.look(person)
+
+    def remembered(self, person, number):
+        with self.store.change():
+            row = self._held_today(person, number)
+            self._goes_away(row, back_in(row.rung), climbed(row.rung))
+
+    def forgot(self, person, number):
+        with self.store.change():
+            self._goes_away(self._held_today(person, number), FORGOTTEN, 0)
+
+    def not_today(self, person):
+        with self.store.change():
+            self._must_be_free(person)
+            day = today(self.clock())
+            self.store.write("UPDATE my_cards SET due = ? WHERE person = ? AND due <= ?", in_days(day, FORGOTTEN), person, day)
+
+    def _goes_away(self, row, days, rung):
+        day = today(self.clock())
+        self.store.write("UPDATE my_cards SET due = ?, rung = ?, pressed = ? WHERE id = ?", in_days(day, days), rung, day, row.id)
 
     # What they need
+
+    def _has_finished(self, her):
+        return her.furthest >= self.night.last and bool(self.night.cards())
+
+    def _finished_on(self, person):
+        """The day on which they were given the night's cards, or None."""
+        row = self.store.one("SELECT min(given) AS day FROM my_cards WHERE person = ? AND card IS NOT NULL", person)
+        return row.day
+
+    def _rows(self, person):
+        return self.store.all("SELECT * FROM my_cards WHERE person = ? ORDER BY id", person)
+
+    def _whose(self, person):
+        """For whom the reading aloud of their own cards is paid."""
+        club = self.store.club(self.store.person(person).club)
+        return Whose(own_room(club.link, person), self.store.mark_of(person), None if club.alone else club_room(club.link))
 
     def _must_be_free(self, person):
         if self.store.person(person).place not in PLACES:
@@ -40,3 +197,27 @@ class Cards:
         if held is None:
             raise Refused("no card of theirs")
         return held
+
+    def _held_today(self, person, number):
+        row = self._held(person, number)
+        if row.id not in [held.row.id for held in self._today(person)]:
+            raise Refused("it does not come today")
+        return row
+
+
+def _own(card, day, aloud):
+    """What is told of a card of what they asked."""
+    return {
+        "from": "own",
+        "drawing": OWN_DRAWING,
+        "asked": {"days": _days(card.asked, day), "weekday": date.fromisoformat(card.asked).weekday()},
+        "question": card.question,
+        "answer": card.answer,
+        "quote": card.quote,
+        "sounds": {side: f"/said/{card.word}/{side}" if aloud and card.word else None for side in SIDES},
+    }
+
+
+def _days(one, other):
+    """How many days lie between two dates."""
+    return (date.fromisoformat(other) - date.fromisoformat(one)).days

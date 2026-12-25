@@ -36,10 +36,36 @@ class Answered:
     sound: str | None = None
 
 
+@dataclass(frozen=True)
+class ForACard:
+    """A question that got an answer, and all that its card needs (`worker/smaran/own.py`)."""
+
+    number: int
+    question: str
+    answer: str
+    line: int | None  # of the book, under the answer
+    language: str
+    pressed_at: float
+    aloud: bool  # it was answered aloud, so nothing has proved the answer
+    again: str | None  # what came when it was asked once more, in writing
+    again_text: str | None
+    again_line: int | None
+    card_word: str | None
+
+
+IN_WRITING = "(asks.way = 'eye' OR asks.typed IS NOT NULL)"  # as `Ask.in_writing`
+
+
 def answer_at(db, word):
     """(whose it is, the answer, its language) of the answer whose sound has the address `/said/<word>`, or None."""
     sql = """SELECT questions.person, answer, language FROM questions JOIN asks ON asks.id = questions.ask WHERE sound = ?"""
     row = db.execute(sql, (word,)).fetchone()
+    return tuple(row) if row else None
+
+
+def card_at(db, word):
+    """(whose it is, the number of its question) of the card that is read aloud at `/said/<word>/front` and `/back`, or None."""
+    row = db.execute("SELECT person, number FROM questions WHERE card_word = ?", (word,)).fetchone()
     return tuple(row) if row else None
 
 
@@ -115,11 +141,6 @@ class Notebook:
         row = self._db.execute(sql, (question, self._person)).fetchone()
         return tuple(row) if row else None
 
-    def all_answered(self):
-        """[(question, answer)] of all they asked that got an answer, in order, whatever the pause."""
-        sql = "SELECT heard, answer FROM questions WHERE person = ? AND kind = 'answer' ORDER BY id"
-        return [tuple(row) for row in self._db.execute(sql, (self._person,))]
-
     def exchanges(self, ask):
         """[(question, answer, the number of the book's line under it or None)] of the pause that this press belongs to, and of no
         other. An empty answer means: the line was the whole of it."""
@@ -127,3 +148,42 @@ class Notebook:
                  WHERE questions.person = ? AND asks.person = ? AND asks.stop = ? AND kind IS NOT NULL
                  ORDER BY questions.id"""
         return [tuple(row) for row in self._db.execute(sql, (self._person, self._person, ask.stop))]
+
+    # For the cards of what they asked
+
+    def for_cards(self):
+        """Every question of theirs that got an answer, or the book's line for one, in the order they were asked."""
+        sql = f"""SELECT questions.number, heard, answer, rests_on, language, pressed_at, NOT {IN_WRITING}, again, again_text, again_line, card_word
+                  FROM questions JOIN asks ON asks.id = questions.ask
+                  WHERE questions.person = ? AND kind IN ('answer', 'line') ORDER BY questions.id"""
+        return [ForACard(*row) for row in self._db.execute(sql, (self._person,))]
+
+    def name_card(self, question, word):
+        """The word at which its card is read aloud. It keeps the first one."""
+        sql = "UPDATE questions SET card_word = ? WHERE number = ? AND person = ? AND card_word IS NULL"
+        self._db.execute(sql, (word, question, self._person))
+
+    def asked_aloud(self, question):
+        """(the Ask, the words) of a question that was answered aloud, or None."""
+        sql = f"""SELECT asks.number, heard FROM questions JOIN asks ON asks.id = questions.ask
+                  WHERE questions.number = ? AND questions.person = ? AND kind = 'answer' AND NOT {IN_WRITING}"""
+        row = self._db.execute(sql, (question, self._person)).fetchone()
+        return (self.ask(row["number"]), row["heard"]) if row else None
+
+    def begin_again(self, question):
+        """It is asked once more from now on. False if it was before: that happens once, whatever comes of it."""
+        sql = "UPDATE questions SET again = 'begun' WHERE number = ? AND person = ? AND again IS NULL"
+        return self._db.execute(sql, (question, self._person)).rowcount == 1
+
+    def end_again(self, question, kind, text, line):
+        """What came of it."""
+        sql = """UPDATE questions SET again = ?, again_text = ?, again_line = ? WHERE number = ? AND person = ? AND again = 'begun'"""
+        self._db.execute(sql, (kind, text, line, question, self._person))
+
+    def proved_before(self, ask, question):
+        """As `exchanges`, for a question that is asked once more: what stood before it in its pause, and of that only what was proved."""
+        sql = f"""SELECT heard, CASE WHEN {IN_WRITING} THEN answer ELSE again_text END, CASE WHEN {IN_WRITING} THEN rests_on ELSE again_line END
+                  FROM questions JOIN asks ON asks.id = questions.ask
+                  WHERE questions.person = ? AND asks.stop = ? AND kind IN ('answer', 'line') AND ({IN_WRITING} OR again IN ('answer', 'line'))
+                  AND questions.id < (SELECT id FROM questions WHERE number = ?) ORDER BY questions.id"""
+        return [tuple(row) for row in self._db.execute(sql, (self._person, ask.stop, question))]

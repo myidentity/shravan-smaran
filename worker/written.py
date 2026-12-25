@@ -1,9 +1,11 @@
 """Questions in writing, answered in the server's process: `MESSAGES.md`, "A question in writing". It opens no call and needs no
-LiveKit. This is the only code outside of the worker's own program that sees a private question.
+LiveKit. This and the cards of what somebody asked (`worker/smaran/own.py`) are the only code outside of the worker's own program that sees a private
+question.
 """
 
 import asyncio
 import logging
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 
 from sarvamai import AsyncSarvamAI
@@ -17,6 +19,7 @@ from worker.judge import Judge
 from worker.notebook import Notebook, answer_at
 from worker.quiet_log import keep_words_out
 from worker.said import Sounds
+from worker.smaran.own import Again, read_aloud
 from worker.spending import Spending, Whose, most_of_a_question
 from worker.turns import Turns
 from worker.voice import SarvamVoice
@@ -48,6 +51,9 @@ class WrittenAnswers:
         self._turns = Turns(limits.requests_at_once)
         self._under_way = {}  # {the number of its press: _Question}
         self._judges, self._tasks = set(), set()
+        self._nobody_types = asyncio.Event()  # no question in writing is under way
+        self._nobody_types.set()
+        self._again = Again(self._db, self._judged, self._nobody_types)
 
     def refuses(self, person, whose):
         """Whether a new question of theirs is taken now: None, or why not: "all" (no rupees are left for it), "busy" (one of theirs, or
@@ -80,19 +86,29 @@ class WrittenAnswers:
         self._under_way[ask] = _Question(person, whose, [tell])
         task = asyncio.get_running_loop().create_task(self._think(self._turns.next(), notebook, press, number, text))
         self._tasks.add(task)
-        task.add_done_callback(self._tasks.discard)
+        self._nobody_types.clear()
+        task.add_done_callback(self._ended)
 
     async def _think(self, turn, notebook, press, number, text):
         whose = self._under_way[press.number].whose
-        purse = self._spending.purse(lambda: whose, typed=True, alone=notebook.reads_alone())
-        judge = Judge(turn.client(self._client), purse, self._night, notebook, self._limits.only_the_book())
-        self._judges.add(judge)
+        judge = self._judge(turn, notebook, lambda: whose)
         told = await self._answer(turn, judge, notebook, press, number, text)
         turn.end()
         for tell in self._under_way.pop(press.number).tell:
             _tell(tell, told)
         await judge.at_rest()
         self._judges.discard(judge)
+
+    def _judge(self, turn, notebook, whose):
+        purse = self._spending.purse(whose, typed=True, alone=notebook.reads_alone())
+        judge = Judge(turn.client(self._client), purse, self._night, notebook, self._limits.only_the_book())
+        self._judges.add(judge)
+        return judge
+
+    def _ended(self, task):
+        self._tasks.discard(task)
+        if not self._tasks:
+            self._nobody_types.set()
 
     async def _answer(self, turn, judge, notebook, press, number, text):
         try:
@@ -104,14 +120,34 @@ class WrittenAnswers:
             log.warning("question %s has no answer: %s", number, type(problem).__name__)
         return without_an_answer(self._night, notebook, press, number)
 
+    def ask_again(self, person, questions, told):
+        """For their cards: ask these questions of theirs, which were answered aloud, once more in writing. Returns at once; `told()` is called
+        whenever one has been asked. They wait behind every question in writing, and one that was asked again before is not asked."""
+        self._again.ask(person, questions, told)
+
+    @asynccontextmanager
+    async def _judged(self, notebook):
+        """A judge whose turn has come, for a question that is asked again."""
+        turn = self._turns.next()
+        judge = self._judge(turn, notebook, notebook.whose)
+        try:
+            await turn.comes(WAITS_FOR_ITS_TURN)
+            yield judge
+        finally:
+            turn.end()
+            await judge.at_rest()
+            self._judges.discard(judge)
+
     def over(self, whose):
         """What is used up for them today: None, "talk" or "all". Cheap enough to be asked for each message to a page."""
         return self._spending.over(whose)
 
     async def sound(self, word):
         """The sound at `/said/<word>` as (content type, an async iterator of bytes that begins as soon as there is sound), or None for a word
-        that stands under no answer. Raises `worker.voice.VoiceFailed`, or `worker.asking.OutOfMoney`."""
-        found = answer_at(self._db, word)
+        that stands under no answer. One side of a card of what somebody asked is `<word of the card>/front` or `/back`. Raises
+        `worker.voice.VoiceFailed`, or `worker.asking.OutOfMoney`."""
+        card, _, side = word.partition("/")
+        found = read_aloud(self._db, self._night, card, side) if side else answer_at(self._db, word)
         if found is None:
             return None
         person, text, language = found
@@ -125,7 +161,8 @@ class WrittenAnswers:
         for task in tasks:
             task.cancel()
         voice = [self._synthesis.close()] if isinstance(self._synthesis, SarvamVoice) else []
-        await asyncio.gather(*tasks, *(judge.close() for judge in self._judges), self._sounds.close(), *voice, return_exceptions=True)
+        judges = [judge.close() for judge in self._judges]
+        await asyncio.gather(*tasks, *judges, self._again.close(), self._sounds.close(), *voice, return_exceptions=True)
         self._db.close()
 
 

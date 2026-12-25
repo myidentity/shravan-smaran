@@ -29,8 +29,8 @@ def state_for(club, people, person, left_out, languages, ask, stirred, talk, eno
     }
 
 
-def reader_for(person, ask, languages, over):
-    """`person`: her row, or None while nobody has begun here. `over`: what is used up for today."""
+def reader_for(person, ask, languages, over, cards):
+    """`person`: her row, or None while nobody has begun here. `over`: what is used up for today. `cards`: as in `state_for`."""
     you = person and {
         "language": person.language,
         "way": person.way,
@@ -39,7 +39,7 @@ def reader_for(person, ask, languages, over):
         "furthest": person.furthest,
         "ask": ask,
     }
-    return {"t": "reader", "languages": languages, "you": you, "over": over}
+    return {"t": "reader", "languages": languages, "you": you, "over": over, "cards": cards}
 
 
 def without_time(state):

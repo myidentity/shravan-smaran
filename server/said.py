@@ -1,4 +1,5 @@
-"""The address of the sound of one answer in writing, `/said/<word>`: it begins as soon as there is any. Whoever has the word may hear it."""
+"""The address of the sound of one answer in writing, `/said/<word>`, and of a card of what somebody asked, `/said/<word>/front` and `/back`: it begins
+as soon as there is any. Whoever has the word may hear it."""
 
 import logging
 
@@ -20,7 +21,7 @@ class Said:
         self._written = written
 
     async def answer(self, request):
-        word = request.match_info["word"]
+        word = "/".join(request.match_info.values())  # with the side of the card, where there is one
         try:
             found = await self._written.sound(word) if is_word(word) else None
             if found is None:

@@ -23,6 +23,7 @@ from server.pages import Page, make_theirs
 from server.readers import Readers
 from server.rest import Rest
 from server.rooms import Rooms
+from server.smaran import telling
 from server.smaran.cards import NONE
 from server.state import state_for, without_time
 
@@ -69,7 +70,7 @@ class Live:
         self.minutes = Minutes(store, calls, clock, times.look_again, allowance, rooms, self._may_be_open)
         self.her_calls = HerCalls(calls, lambda person: store.club(store.person(person).club).link, self._since_words, times)
         self.alone = Readers(
-            store=store, moves=AloneMoves(store, moves.night, clock), calls=calls, her_calls=self.her_calls, rooms=rooms,
+            store=store, moves=AloneMoves(store, moves.night, clock), cards=cards, calls=calls, her_calls=self.her_calls, rooms=rooms,
             allowance=allowance, addresses=Addresses(store, clock), written=written, ask_livekit=self._ask_livekit,
         )
         self.stirs = {}  # club: a word that changes when somebody in its room stirs
@@ -140,7 +141,7 @@ class Live:
             elif t == "stir":
                 return self._stir(page)
             elif t in CARD_MOVES:
-                self._card(page, t, [message.get(name) for name in CARD_MOVES[t]])
+                self._card(page, t, message)
             elif t in PRESSES:
                 self._move(page, t, [message.get(name) for name in PRESSES[t]])
             else:
@@ -176,6 +177,8 @@ class Live:
             page.tell("replaced")
             raise Refused("a newer page is theirs")
         secret = self.moves.arrive(person.id, word, fresh, new_browser)
+        self.cards.look(person.id)
+        self.cards.ask_again(person.id, lambda: self._cards_came(person.id))
         if fresh:
             self._stirred(self.store.person(person.id))
         self._make_theirs(page, club.id, person.id, word, secret)
@@ -224,6 +227,9 @@ class Live:
                 raise Refused("the calls have had their most of the day")
             what = (*what, self._have_a_page())
         getattr(self.moves, t)(page.person, *what)
+        self.cards.reached(before, page.person)
+        if t == "leave":
+            telling.forget(page)
         after = self.store.person(page.person)
         if before.place != after.place:
             log.info("club %s: person %s: %s", page.club, page.person, after.place)
@@ -239,20 +245,17 @@ class Live:
             self._ask_livekit(self.calls.close_own_room, page.club, page.person)
         self._tell_club(page.club, page)
 
-    def _card(self, page, t, what):
-        """A press on one of her cards, or the wish to see them. Whose cards they are is known from the connection."""
-        if page.person is None:
-            raise Refused("nobody yet")
-        getattr(self.cards, t)(page.person, *what)
-        page.cards = {}  # which no answer is: it is told them now, and from now on after every change
-        self._tell_cards(page)
+    def _card(self, page, t, message):
+        telling.press(self.cards, page, t, message)
         self._tell_club(page.club, page)
 
-    def _tell_cards(self, page):
-        cards = self.cards.shown(page.person)
-        if cards != page.cards:
-            page.cards = cards
-            page.tell("cards", **cards)
+    def _cards_came(self, person):
+        """A question of theirs has been asked again: what came of it shows on their own page alone."""
+        page = self.page_of.get(person)
+        if page is not None:
+            self.cards.look(person)
+            telling.tell(self.cards, page)
+            self._tell_club(page.club)
 
     def _stir(self, page):
         """A press that only her page carries out: "Talk", or the answer once more."""
@@ -331,12 +334,14 @@ class Live:
             if self.minutes.are_over(club.id):
                 self.moves.end_discussion(club.id, "too_long")
         self.moves.see(self.page_of)
+        for person in self.page_of:  # a day may have turned
+            self.cards.look(person)
         self._tell_everybody()
         self.alone.looked_at()
 
     def _tell_everybody(self):
-        for page in [page for page in self.pages if page.cards is not None]:
-            self._tell_cards(page)
+        for page in self.pages:
+            telling.tell(self.cards, page)
         for club in {page.club for page in self.pages if page.club is not None}:
             self._tell_club(club)
 
