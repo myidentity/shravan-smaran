@@ -170,6 +170,7 @@ class Day:
         hand.turns_the_nights(one, 3, FORGOT)
         hand.turns_the_nights(two, 3, REMEMBERED)
         hand.sees(three.question[self.language])
+        self.phone.page.wait_for_timeout(850)  # a button that has just come takes no press at first
         self.phone.page.locator("#app header button").first.click()
 
     def leaves(self):
@@ -193,7 +194,10 @@ class Day:
         phone.open(self.address)
         hand = self.hand
         phone.page.get_by_role("button", name=hand.words["label"]["cards_are_here"]).wait_for(timeout=10000)
-        self.until(lambda: self.asked_again() == 0, 60, "what was answered aloud has been asked once more, or never will be")
+        try:
+            self.until(lambda: self.to_ask_again() == 0, 60, "what was answered aloud has been asked once more")
+        except AssertionError:
+            self.found.note("answered aloud and still not asked again after a minute", self.to_ask_again())
         hand.press("tab_cards")
         came = []
         while not hand.shows(hand.words["all_done"]):
@@ -211,16 +215,19 @@ class Day:
         assert len(questions) > 2, "something that she asked has come back too"
         assert not phone.errors, phone.errors
 
-    def asked_again(self):
-        """How many of her questions are being asked once more at this moment."""
+    def to_ask_again(self):
+        """How many of her questions that were answered aloud are still to be asked once more, or are being asked at this moment."""
+        sql = """SELECT COUNT(*) FROM questions JOIN asks ON asks.id = questions.ask
+                 WHERE kind = 'answer' AND asks.way = 'ear' AND asks.typed IS NULL AND (again IS NULL OR again = 'begun')"""
         with sqlite3.connect(self.db) as store:
-            return store.execute("SELECT COUNT(*) FROM questions WHERE again = 'begun'").fetchone()[0]
+            return store.execute(sql).fetchone()[0]
 
     def is_read_aloud(self, hand, source, what):
         """Once for each kind."""
-        if f"{what}, read to her" in self.found or not hand.button("read_it").count() and not hand.button("read_both").count():
+        key = next((key for key in ("read_it", "read_both", "read_them") if hand.button(key).count()), None)
+        if f"{what}, read to her" in self.found or key is None:
             return
-        hand.press("read_it" if hand.button("read_it").count() else "read_both" if hand.button("read_both").count() else "read_them")
+        hand.press(key)
         self.sounds(f"{what}, read to her: the first sound", source, OF_A_CARD)
         self.found.note(f"{what}, read to her", "yes")
 

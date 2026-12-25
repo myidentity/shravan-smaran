@@ -168,7 +168,9 @@ async def test_a_second_person_who_finishes_costs_no_request_and_no_row_in_the_l
     async with app.start() as server:
         for _ in range(2):
             page = await rested(await to_the_end(server, "by ear"), "by ear")
-            assert len((await her_cards(page))["cards"]) == 3
+            cards = (await her_cards(page))["cards"]
+            async with server.http.get(server.address + cards[0]["sounds"]["front"]) as answer:
+                assert len(cards) == 3 and answer.status == 200 and await answer.read(), "and she hears one: the same file for everybody"
         await asyncio.sleep(0.3)
         assert (app.sarvam.asked_to_check, app.sarvam.asked_to_write, app.voice.asked) == ([], [], [])
         ledger = app.folder / "ledger.jsonl"
