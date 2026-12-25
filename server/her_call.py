@@ -81,8 +81,9 @@ class HerCalls:
             if call.over or self._of.get(person) is not call:
                 return
             try:
-                if await self._is_at_its_end(person, call):
-                    return self.close(person) if self._of.get(person) is call else None
+                at_its_end = await self._is_at_its_end(person, call)
+                if at_its_end and self._of.get(person) is call:  # she may have asked again while LiveKit was asked
+                    return self.close(person)
             except Exception as problem:  # whatever it is, only its kind may stand in a log
                 log.warning("person %s: nobody says whether their microphone is open: %s", person, type(problem).__name__)
 

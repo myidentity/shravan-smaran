@@ -12,6 +12,7 @@ from datetime import datetime
 
 import pytest
 
+from server.__main__ import main as start
 from server.club import main as make_club
 from server.hour import INDIA
 from server.store import Store
@@ -177,11 +178,11 @@ async def test_without_its_settings_it_does_not_start(tmp_path, made_night, miss
 
 
 @pytest.mark.parametrize("limit", [(), ("--limit", "0"), ("--limit", "much"), ("--limit", "nan")])
-async def test_without_a_limit_for_what_it_may_spend_it_does_not_start(tmp_path, made_night, limit):
-    async with program(tmp_path, made_night, free_port(), more=limit) as process:
-        assert await asyncio.wait_for(process.wait(), 20) == 1
-    said = [line for line in (tmp_path / "log").read_text().splitlines() if not line.startswith("DEBUG:")]
-    assert len(said) == 1 and "--limit" in said[0]
+def test_without_a_limit_for_what_it_may_spend_it_does_not_start(tmp_path, made_night, capsys, limit):
+    never = pytest.fail  # what answers in writing is not even made
+    assert start(["--db", str(tmp_path / "club.db"), *limit], env=ENV, night=made_night, written_answers=never) == 1
+    said = capsys.readouterr().err.splitlines()
+    assert len(said) == 1 and "--limit" in said[0] and not (tmp_path / "club.db").exists()
 
 
 async def test_a_port_that_is_taken_is_said_in_one_sentence(tmp_path, made_night):
