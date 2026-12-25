@@ -2,6 +2,7 @@
 
 import secrets
 import sqlite3
+import time
 from pathlib import Path
 
 from book.sarvam import Plain
@@ -11,6 +12,7 @@ VERSION = 1  # the shape that schema.sql describes; the file holds its own as `u
 OWNER_ONLY = 0o600  # it holds what people asked in private
 NUMBERS = 2**48  # so many random ones; a page counts exactly up to 2**53
 WAIT_FOR_THE_OTHER = 5.0  # seconds one process waits while the other writes
+TRY_AGAIN = 0.02
 
 
 def open_db(path):
@@ -21,11 +23,23 @@ def open_db(path):
     Path(path).chmod(OWNER_ONLY)  # one that was there already; SQLite gives its two files beside it the same mode
     db = sqlite3.connect(path, timeout=WAIT_FOR_THE_OTHER, isolation_level=None)
     db.row_factory = sqlite3.Row
-    db.execute("PRAGMA journal_mode = WAL")
+    _write_ahead(db)
     if _version(db) != VERSION:
         _bring_up_to_date(db, path)
     db.execute("PRAGMA foreign_keys = ON")
     return db
+
+
+def _write_ahead(db):
+    """SQLite waits for the other program with every statement but this one, so here it is tried again."""
+    until = time.monotonic() + WAIT_FOR_THE_OTHER
+    while True:
+        try:
+            return db.execute("PRAGMA journal_mode = WAL")
+        except sqlite3.OperationalError:
+            if time.monotonic() > until:
+                raise
+            time.sleep(TRY_AGAIN)
 
 
 def new_number():
