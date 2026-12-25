@@ -40,6 +40,9 @@ These three are the heart of the app. **All three work: the first for somebody w
   [fewer than half](#what-does-not-work-yet). Or somebody asks it. One whole evening was tried with the real LiveKit and Sarvam, on two browsers driven by a
   script: "Shyam's mother was in bed because she had broken her leg", said in Kannada by a made voice, was put right on both screens, in English and in
   Kannada, 3.0 seconds later.
+  Then Smaran: whoever finishes the night gets its three cards, and from the next day on what they asked comes back too. It was walked through by a
+  script with the days turned by 1, 3, 7 and 16, alone and in a club, and once across two days with the real LiveKit and Sarvam: the card that was forgotten
+  and the one that was left came back the next day, the remembered one did not, and three questions of the day before came as cards.
 
 ## Run it
 
@@ -146,6 +149,7 @@ They send nothing to Sarvam or LiveKit and cost nothing. Some drive a real brows
 ```
 
 `python -m tests.evening --help` does an evening of a club with the real LiveKit and Sarvam, and measures it. It costs about two rupees.
+`python -m tests.alone_day --help` does two days of one person alone in the same way, the second with the server's clock a day ahead, also for about two rupees.
 
 ## Which file uses which Sarvam product
 
@@ -184,6 +188,8 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
 - **A card can be wrong.** The three of the night were read against the lines in English, by the AI that builds this app and by no person; what the checks had let through held one untrue point ("women would laugh at
   his mother": they would laugh at him). A card of your own question is read by nobody. It shows only an answer that was checked against the lines, one given aloud is asked again in writing for
   it, but the same kind of mistake can stand on it. What a word or a custom means is checked by nothing, on a card too.
+- A card of what you asked aloud shows the answer that was written and checked afterwards, which can differ from the one you heard. If you typed the same
+  question later, the card shows the typed answer and the spoken one is never asked again.
 - `--only-the-book-in` does not reach the cards.
 - No settings, no choosing of a text size or a speed.
 - A club is made by a command, not on the page. In a club nobody reads by eye or asks in writing yet.

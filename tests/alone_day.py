@@ -1,4 +1,4 @@
-"""One day of somebody who reads alone, and the next one, on a pretend phone, with the real LiveKit and the real Sarvam. It costs about three rupees and
+"""One day of somebody who reads alone, and the next one, on a pretend phone, with the real LiveKit and the real Sarvam. It costs about two rupees and
 four minutes for each language.
 
     python -m tests.alone_day --voices FOLDER --limit RUPEES --language en --yes
@@ -12,6 +12,7 @@ she forgot, what she left and what she asked have come back, and one of each is 
 import argparse
 import sqlite3
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -34,6 +35,7 @@ TYPES = {
 }
 LAST_ONES = 10  # so many sentences before the end she begins to listen again
 SOUND, WORD, WRITTEN, OF_A_CARD = 1000, 3000, 4000, 1500  # milliseconds: the goals
+STILL = 5  # seconds without a change, after which nothing more of hers is asked again
 
 
 class Day:
@@ -70,7 +72,7 @@ class Day:
         self.phone.open(self.address)
         self.tap("begin", "ear")
         self.sounds("the first press to the book's first sound", "/sound/")
-        self.until(lambda: self.her["line"] >= ILL, 40, "the book has come to what she asks about")
+        self.until(lambda: self.her is not None and self.her["line"] >= ILL, 40, "the book has come to what she asks about")
         assert self.rooms() == [], "no call while the book is read"
 
     def asks_aloud(self, which, voice):
@@ -194,13 +196,13 @@ class Day:
         phone.open(self.address)
         hand = self.hand
         phone.page.get_by_role("button", name=hand.words["label"]["cards_are_here"]).wait_for(timeout=10000)
-        try:
-            self.until(lambda: self.to_ask_again() == 0, 60, "what was answered aloud has been asked once more")
-        except AssertionError:
-            self.found.note("answered aloud and still not asked again after a minute", self.to_ask_again())
+        self.until(self.nothing_more_is_asked_again(), 60, "what was answered aloud has been asked once more")
         hand.press("tab_cards")
-        came = []
-        while not hand.shows(hand.words["all_done"]):
+        came, done = [], phone.page.locator("#app").get_by_text(hand.words["all_done"])
+        while True:
+            done.or_(hand.button("show_it")).first.wait_for()  # the next card is drawn, or none is left
+            if done.count():
+                break
             came.append(phone.page.locator("#app h1").last.inner_text())
             theirs = next((card for card in (one, two, three) if hand.shows(card.question[self.language])), None)
             self.is_read_aloud(hand, "/card-sound/" if theirs else "/said/", "a card of the night" if theirs else "what she asked")
@@ -215,12 +217,19 @@ class Day:
         assert len(questions) > 2, "something that she asked has come back too"
         assert not phone.errors, phone.errors
 
-    def to_ask_again(self):
-        """How many of her questions that were answered aloud are still to be asked once more, or are being asked at this moment."""
-        sql = """SELECT COUNT(*) FROM questions JOIN asks ON asks.id = questions.ask
-                 WHERE kind = 'answer' AND asks.way = 'ear' AND asks.typed IS NULL AND (again IS NULL OR again = 'begun')"""
-        with sqlite3.connect(self.db) as store:
-            return store.execute(sql).fetchone()[0]
+    def nothing_more_is_asked_again(self):
+        """A function that says so: none is being asked at this moment, and for five seconds none has begun or ended. (One whose words she typed
+        later is never asked again: the newer answer is its card's.)"""
+        seen = [None, time.monotonic()]
+
+        def quiet():
+            with sqlite3.connect(self.db) as store:
+                now = store.execute("SELECT COUNT(again), SUM(again = 'begun') FROM questions").fetchone()
+            if now != seen[0]:
+                seen[:] = now, time.monotonic()
+            return not now[1] and time.monotonic() - seen[1] > STILL
+
+        return quiet
 
     def is_read_aloud(self, hand, source, what):
         """Once for each kind."""

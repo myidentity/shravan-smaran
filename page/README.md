@@ -14,6 +14,12 @@ of its address. They have one look and share all they can.
   nobody uses is let go. What they say to each other: `server/MESSAGES.md`.
 - `js/html.js`, `js/guard.js`: how a screen is drawn, and that a button which has just come takes no press at first.
 
+- `css/cards.css` and `js/cards/`: the cards, the same on both pages. `model.js`: which come today, which side is shown, what is read aloud, and the presses
+  that the server has not heard of yet; `screens.js`: a card's two sides, by the night's end and on a later day; `resting.js`: what stands there when no card
+  does; `foot.js`: the two places at the foot, Book and Cards; `presses.js`: its buttons; `sound.js`: one audio element for every side; `drawings.js`: the
+  seven pictures.
+- `js/alone/line.js`: the line to the server with the reason of a refusal, for both pages.
+
 **Alone**
 
 - `css/alone.css`: what longer texts, a real field and a phone's keyboard need.
@@ -21,7 +27,7 @@ of its address. They have one look and share all they can.
   server's own rule; `presses.js`: what each button does; `view.js` and `screens/`: one function for each screen.
 - `js/alone/eyes.js`: which lines stand on the screen, when it has stood still, and that she stays at her line; `fits.js`: a long sentence on a low phone.
 - `js/alone/talk.js`: a question aloud; `question.js`: the steps of a question, aloud or in writing; `said.js`: an answer that is said on a press.
-- `js/alone/controls.js`: the phone's own controls; `line.js`: the line to the server; `parts.js`: the drawings.
+- `js/alone/controls.js`: the phone's own controls; `parts.js`: the drawings.
 
 **A club**
 
