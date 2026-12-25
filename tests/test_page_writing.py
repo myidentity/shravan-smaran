@@ -285,6 +285,9 @@ def test_who_went_back_before_the_answer_stays_where_she_is(club, writes):
     assert page.locator(".our-club").count() == 1
     to_the_field(page)
     assert page.input_value(FIELD) == ""
+    live(page)
+    press(page, "write_back")
+    page.wait_for_selector(".our-club")  # where she came from, and not the letters, although hers is there now
 
 
 def test_who_went_back_and_got_no_answer_finds_her_words_again(club, writes):
