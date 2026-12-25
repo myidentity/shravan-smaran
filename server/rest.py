@@ -21,10 +21,12 @@ def _room(person):
 
 
 class Rest:
-    """`link_of` gives a club's link; `talks` knows of its discussion. Must be used inside a running loop."""
+    """`link_of` gives a club's link; `talks` knows of its discussion; `since_words` tells how many seconds ago Svaram heard
+    words of a person's in private. Must be used inside a running loop."""
 
-    def __init__(self, calls, link_of, talks, times):
+    def __init__(self, calls, link_of, talks, since_words, times):
         self._calls, self._link_of, self._talks, self._times = calls, link_of, talks, times
+        self._since_words = since_words
         self._watches = {}  # room: the task that counts since somebody last stirred there
         self._awake = set()  # rooms that may be open; in every other one nobody has any business
 
@@ -51,15 +53,19 @@ class Rest:
 
     async def _watch(self, club, person):
         """Waits until the room has been quiet for long enough, then closes it. If LiveKit does not answer, once more. A
-        discussion ends before its room is closed; the words that Svaram hears in it hold it as an open microphone does."""
+        discussion ends before its room is closed; the words that Svaram hears in it hold it as an open microphone does. Words
+        in private count like a press."""
         clock, link, times = asyncio.get_running_loop().time, self._link_of(club), self._times
-        longest = clock() + (times.longest_talk if person is None else times.longest_question)
+        most = times.longest_talk if person is None else times.longest_question
+        longest = clock() + most
         wait = times.rest
         while True:
             await asyncio.sleep(wait)
-            left = longest - clock()
             wait = times.look_again
             try:
+                if person is not None:
+                    longest = max(longest, clock() - self._since_words(person) + most)
+                left = longest - clock()
                 if left > 0 and (held := await self._held(link, club, person)):
                     wait = min(held, left)
                     continue
@@ -73,7 +79,7 @@ class Rest:
 
     async def _held(self, link, club, person):
         """For how many seconds the room is not to be closed, because it is used; 0: it is not used."""
-        words = self._talks.held(club) if person is None else 0
+        words = self._talks.held(club) if person is None else self._times.rest - self._since_words(person)
         if words > 0:
             return words
         return self._times.look_again if await self._calls.is_used(link, person) else 0

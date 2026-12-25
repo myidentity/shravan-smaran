@@ -17,11 +17,15 @@ class Ask:
     language: str
 
 
+HEARD_EVERY = 3.0  # seconds: the moment at which words were heard is written no oftener
+
+
 class Notebook:
     """What the store holds of ONE person. Whatever belongs to somebody else is as if it were not there."""
 
     def __init__(self, db, person):
         self._db, self._person = db, person
+        self._heard_at = None
 
     def link(self):
         """The link of the person's club, after which their room is named."""
@@ -33,6 +37,15 @@ class Notebook:
         sql = "SELECT number, person, stop, line, language FROM asks WHERE number = ? AND person = ?"
         row = self._db.execute(sql, (number, self._person)).fetchone()
         return Ask(*row) if row else None
+
+    def heard(self):
+        """Words of theirs were heard: a sign of life for the server, which learns only the moment."""
+        moment = time.time()
+        if self._heard_at is None or moment - self._heard_at >= HEARD_EVERY:
+            sql = """INSERT INTO seen (person, at, heard_at) VALUES (?, ?, ?)
+                     ON CONFLICT (person) DO UPDATE SET heard_at = excluded.heard_at"""
+            self._db.execute(sql, (self._person, moment, moment))
+            self._heard_at = moment
 
     def write_question(self, ask, heard):
         """Write a question down as it was heard; gives back its number."""

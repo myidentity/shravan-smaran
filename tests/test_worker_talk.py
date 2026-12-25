@@ -286,3 +286,11 @@ def test_the_quiet_is_counted_from_her_last_word_and_not_from_when_the_ear_notic
         await asyncio.sleep(10)
 
     assert run(walk).of("thinking")[0].at == pytest.approx(1 + 1.0)
+
+
+@pytest.mark.parametrize("said, moments", [("Where is the key?", 1), ("", 0)])
+def test_words_are_a_sign_of_life_and_a_noise_is_none(run, said, moments):
+    async def walk(scene):
+        await scene.says(said)
+
+    assert run(walk).db.execute("SELECT count(heard_at) FROM seen").fetchone()[0] == moments

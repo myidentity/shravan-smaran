@@ -206,6 +206,9 @@ LiveKit counts the minutes of everybody who is in a room, whether they speak or 
 In a discussion a sign of life is also a word that Svaram has heard: the worker writes the moment into `discussions.heard_at`, never the words, and tells
 the pages with `heard`. Like an open microphone it holds the call, but not longer than 60 minutes after the last press.
 
+In private a word that Svaram has heard counts like a press, for the page (`heard`) and for the server (`seen.heard_at`, again the moment only), so nobody is
+cut off who is talking with Svaram. When the longest time does close a microphone, her page says so until her next press.
+
 ## Data messages in a private room
 
 Topic `svaram`, reliable, one JSON object, `t` says which. `ask` is the number of the press, `q` the number of the
@@ -270,8 +273,9 @@ nobody else can put words into Svaram's mouth. The worker takes each from the pe
 |---|---|---|
 | `asks` | server | worker |
 | `questions`, `said` | worker | worker only |
-| `discussions`: `heard_at`, `spoken` | worker | server |
+| `discussions`: `heard_at`, `spoken`; `seen`: `heard_at` | worker | server |
 | `discussions`, the rest; `attendances` | server | worker |
+| `seen`: `at` | server | server |
 | `card_sets` | server (that cards are wanted), worker (what became of it) | both |
 | `cards`, `card_texts`, `held_cards` | worker makes them; the server writes only `days` and `due_at` | both |
 | `card_sounds` | server (that one is wanted), worker (that it is made) | both |

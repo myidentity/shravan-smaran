@@ -22,7 +22,8 @@ export class Rest {
     const now = Date.now();
     if (inUse) this.used = now;
     if (this.asleep || !room) return false;
-    this.asleep = now - this.used > REST || now - this.stirred > LONGEST[room];
+    this.wasLong = now - this.stirred > LONGEST[room];
+    this.asleep = now - this.used > REST || this.wasLong;
     return this.asleep;
   }
 }

@@ -206,3 +206,42 @@ def test_the_book_reads_on_without_a_call_and_without_a_question(club, phone):
     line = club.you["line"]
     wait_for(page, lambda: club.you["line"] > line)
     assert page.evaluate("!call.room && phone.tracks.every((track) => track.readyState === 'ended')")
+
+
+LONG = "The microphone was open for long, and has closed."
+
+
+def test_words_that_svaram_hears_count_like_a_press(club, phone):
+    page = opened(club, phone, "paused")
+    page.evaluate("call.join('svaram')")
+    press(page, "ask")
+    until(page, "call.published.length")
+    for number in range(9):
+        later(page, 4.5)
+        page.evaluate("(message) => call.svaram(message)", {"t": "heard", "ask": 41, "text": f"And {number}?"})
+        page.wait_for_selector(f"text=And {number}?")
+    assert in_the_call(page), "forty minutes of talk without a press"
+    assert page.evaluate("phone.tracks.at(-1).readyState") == "live"
+
+
+def test_when_the_longest_time_is_over_the_screen_says_so_until_the_next_press(club, phone):
+    page = opened(club, phone, "room", RAJESH)
+    page.evaluate("call.join('p-1')")
+    press(page, "talk")
+    until(page, "call.published.length")
+    for _ in range(11):
+        later(page, 5)
+    assert page.locator(f"text={LONG}").count() == 0
+    later(page, 6)
+    until(page, "!call.room")
+    page.wait_for_selector(f"text={LONG}")
+    live(page)
+    press(page, "talk")
+    page.wait_for_selector(f"text={LONG}", state="detached")
+
+
+def test_a_quiet_call_that_is_let_go_needs_no_sentence(club, phone):
+    page = opened(club, phone, "room")
+    later(page, 5.5)
+    until(page, "!call.room")
+    assert page.locator(f"text={LONG}").count() == 0

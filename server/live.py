@@ -7,6 +7,7 @@ page is to be sent. A page that is slow to read, or a LiveKit that does not answ
 import asyncio
 import json
 import logging
+import math
 import secrets
 import sqlite3
 from dataclasses import dataclass
@@ -72,7 +73,7 @@ class Live:
         self.counts = {}  # club: the timer of its count
         self.errands = set()  # what is being asked of LiveKit
         self.talks = Talks(moves, clock, times, self._later, self._tell_club, self._send_svaram)
-        self.rest = Rest(calls, lambda club: store.club(club).link, self.talks, times)
+        self.rest = Rest(calls, lambda club: store.club(club).link, self.talks, self._since_words, times)
         self.minutes = Minutes(store, calls, clock, times.look_again, most, self.rest.may_be_open)
         self.stirs = {}  # club: a word that changes when somebody in its room stirs
         self.stopped = False
@@ -262,6 +263,10 @@ class Live:
         self.rest.stirred(person)
         if person.place == "room":
             self.stirs[person.club] = secrets.token_hex(4)
+
+    def _since_words(self, person):
+        """How many seconds ago Svaram heard words of theirs in private."""
+        return self.clock() - (self.store.heard_at(person) or -math.inf)
 
     def _may_call(self, person):
         return self.rest.is_awake(person) and not self.minutes.are_over(person.club)
