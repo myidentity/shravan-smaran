@@ -70,7 +70,7 @@ The files here hold made-up places: `example.org`, the user `app`, `/home/app`. 
    systemctl status shravan-smaran-server shravan-smaran-worker
    ```
 
-A club, as the user `app` in `/home/app/shravan-smaran`. It prints the club's link and the inviter's own:
+People start their clubs themselves on the page, under "Club". A club by a command, as the user `app` in `/home/app/shravan-smaran`, prints the club's link and the inviter's own address, which a club from the page does not have:
 
 ```bash
 .venv/bin/python -m server.club --inviter Asha --club "Our book club" --address https://example.org --db data/entry.db
