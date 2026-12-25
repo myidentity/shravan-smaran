@@ -94,7 +94,6 @@ class StandInServer(HasCards):
         self.becomes = []  # said before the state: this browser is somebody now
         self.whys = {}  # a press that is refused, and the reason that is given for it
         self.knows_own = True  # the secret of her own book, which a guest may bring
-        self.before_sorry = None  # a message that goes with every refusal
         self.open = True
         self.library = threading.Event()  # set: the call's library may come
         self.library.set()
@@ -282,8 +281,6 @@ class StandInServer(HasCards):
         if kind == "pass" and works is not False:
             await self._send({"t": "pass", "n": n, "room": message["room"], "name": message["room"], "url": "ws://x", "token": "t"})
         elif n is not None:
-            if works is False and self.before_sorry:
-                await self._send(self.before_sorry)
             why = {"why": self.whys[kind]} if kind in self.whys else {}
             await self._send({"t": "sorry" if works is False else "ok", "n": n, **why})
 

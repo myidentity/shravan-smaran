@@ -8,7 +8,6 @@ export class Door {
   constructor(club, link) {
     this.club = club;
     this.other = otherClub(link); // {address, name, colour} of the club that this phone is in already
-    this.hers = keepFor("/").get("secret") ?? null; // of whoever has read alone here
     this.wasHer = null; // whether that was who stands here now; null: not asked yet
     this.who = null; // the number of the name they have pressed
     this.isElse = false; // "Somebody else"
@@ -20,6 +19,11 @@ export class Door {
 
   get names() {
     return this.club.state.door.names;
+  }
+
+  /** The secret of whoever has read alone here. */
+  get hers() {
+    return keepFor("/").get("secret") ?? null;
   }
 
   /** This phone may have two readers: what one of them has asked is never handed to the other unasked. */
