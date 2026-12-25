@@ -12,6 +12,7 @@ from tests.made_call import LIBRARY, running
 from tests.made_club_svaram import ClubSvaram
 from tests.made_evening import FROM, TURNS
 from tests.made_night import FIRST, LAST, LINES, _tone
+from tests.page_server import PAGE
 from tests.walk import FONTS, Lines
 from tests.walk import browser  # noqa: F401
 from tests.worker_discussion_sarvam import HARMLESS, HID
@@ -20,6 +21,7 @@ from tests.worker_stand_ins import Sarvam
 
 pytestmark = pytest.mark.browser
 LIKED = {"en": "I love the rain in that part.", "kn": "ಆ ಮಳೆ ನನಗೆ ತುಂಬಾ ಇಷ್ಟ."}
+STARTS = PAGE / "js" / "open_evening" / "starts.js"
 ASKED = {"en": "Where did he hide it?", "kn": "ಅವನು ಅದನ್ನು ಎಲ್ಲಿ ಬಚ್ಚಿಟ್ಟ?"}
 ANSWER = {"en": "He hid it under the mat.", "kn": "ಅವನು ಅದನ್ನು ಚಾಪೆಯ ಕೆಳಗೆ ಬಚ್ಚಿಟ್ಟ."}
 FACT = {"en": "The book has it this way:", "kn": "ಪುಸ್ತಕದಲ್ಲಿ ಅದು ಹೀಗಿದೆ:"}
@@ -99,7 +101,7 @@ def nobody_to_read_with(visit):
     phone.sees_word("nobody")
     phone.sees(phone.word("not_real")[1])
     phone.is_clean()
-    assert not phone.button("start_own").count(), "no word of what cannot be done yet"
+    assert phone.button("start_own").count() == ("= true" in STARTS.read_text(encoding="utf-8")), "no word of what cannot be done yet"
     phone.tap("join")
 
 

@@ -4,56 +4,12 @@ import pytest
 from aiohttp import web
 
 from tests.page_browser import browser, live, opener, press, until, wait_for, words  # noqa: F401
+from tests.page_server import PAGE
 from tests.page_together_browser import TogetherServer
 
 STARTED = "n3wCl-ub_" + "x7Qm" * 8  # as long as a real one
 FRIDAY = {"weekday": 4, "half_hours": 41}  # half past eight in the evening
 VISIT = {"t": "visit", "languages": ["en", "kn"], "you": None, "open": False, "over": False, "clubs": True, "club": None, "india": FRIDAY}
-
-HOST = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<script type="module">
-import { Line } from "/page/js/alone/line.js";
-import { clear } from "/page/js/alone/fits.js";
-import { put } from "/page/js/html.js";
-import { room } from "/page/js/keyboard.js";
-import { keepFor } from "/page/js/keep.js";
-import { phoneLanguage } from "/page/js/languages.js";
-import { Starting } from "/page/js/starting/model.js";
-import { fillFields, hearFields, PRESSES } from "/page/js/starting/presses.js";
-import { screen } from "/page/js/starting/screens.js";
-import { loadWords, speaker } from "/page/js/words.js";
-const app = document.getElementById("app"), code = phoneLanguage(["en", "kn"]);
-document.documentElement.lang = code;
-await loadWords(code);
-const words = speaker(code);
-const say = (key, values) => words(`${key.split(".").reduce((part, name) => part?.[name], words("together")) !== undefined ? "together" : "alone"}.${key}`, values);
-say.starting = (key, values) => words(`starting.${key}`, values);
-let typing = false;
-const line = new Line({ address: `ws://${location.host}/ws`, hello: () => ({ evening: true, page: "a-page", ...(keepFor("/").get("secret") && { secret: keepFor("/").get("secret") }) }), hear });
-const starting = new Starting({ line, draw, language: () => code });
-function hear(message) {
-  if (message.t === "visit") (starting.takes(message), line.greet());
-  if (message.t === "who") keepFor("/").set("secret", message.secret);
-  if (message.t === "started") starting.link = message.link;
-  draw();
-}
-function draw() {
-  starting.say = say;
-  if (starting.step) put(app, screen(starting, say, "Shravan Smaran", { line, typing }));
-  else app.innerHTML = '<main class="phone first"><button data-press="start_a_club">+</button></main>';
-  clear(app);
-  fillFields(app, starting);
-}
-hearFields(app, starting);
-app.addEventListener("click", ({ target }) => {
-  const button = target.closest("button[data-press]");
-  if (button && button.getAttribute("aria-disabled") !== "true") PRESSES[button.dataset.press]({ starting }, button.dataset.value);
-});
-window.visualViewport.addEventListener("resize", () => { typing = room(); draw(); });
-draw();
-line.open();
-</script>SHEETS</head><body><div id="app"></div></body></html>"""
-
 
 class StartingServer(TogetherServer):
     """`visit`: what the page is told first."""
@@ -64,10 +20,16 @@ class StartingServer(TogetherServer):
 
     def _more_addresses(self, app):
         app.router.add_get("/club", self._where_clubs_are_started)
+        app.router.add_get("/page/js/guard.js", self._guard)
 
     async def _where_clubs_are_started(self, _):
-        sheets = "".join(f'<link rel="stylesheet" href="/page/css/{one}.css">' for one in ("bench", "older", "alone", "evening", "talk", "cards", "sheet", "starting"))
-        return web.Response(text=HOST.replace("SHEETS", sheets), content_type="text/html")
+        return web.FileResponse(PAGE / "club.html")
+
+    async def _guard(self, _):
+        """A button that has just come takes a press at once: these tests press many, one after the other. The walks have the real one."""
+        text = (PAGE / "js" / "guard.js").read_text(encoding="utf-8")
+        assert "MOMENT = 800" in text
+        return web.Response(text=text.replace("MOMENT = 800", "MOMENT = 0"), content_type="text/javascript")
 
     async def _push(self):
         await self._send(self.visit)

@@ -8,7 +8,8 @@ import { halves, nameOf, THREE } from "./parts.js";
 
 const asLine = (evening) => ({ notice: evening.trouble ? "did_not_work" : null, server: evening.connection });
 
-export const startAClub = (evening, say) => evening.startsClubs && button({ press: "start_a_club", sign: "club", word: say.evening("start_own"), kind: "plain" });
+/** Whoever is in a club already starts none here. */
+export const startAClub = (evening, say) => evening.startsClubs && evening.starting.canStart && button({ press: "start_a_club", sign: "club", word: say.evening("start_own"), kind: "plain" });
 
 /** The server has not said yet whether she is in one. */
 export const awaited = (evening, say) => frame({
@@ -30,7 +31,7 @@ export function nobody(evening, say) {
   });
 }
 
-/** Whichever top it was. The book is there all the same. */
+/** Whichever top it was. The book is there all the same, and so is a club of one's own: no other page leads to it. */
 export function overForToday(evening, say, app) {
   const [over, here] = halves(say.evening("over_today"));
   return frame({
@@ -38,6 +39,6 @@ export function overForToday(evening, say, app) {
     crown: crown({ row: back(say, "back"), more: html`${draw("leaves")}<div class="promise-box"><h1 class="saying-first" role="status">${together(over, 2)}</h1><p>${here}</p></div>` }),
     field: field(draw("view")),
     wall: html`${lean(draw("reader", "closed", "phones"), "left:30px;--wide:min(186px, 23dvh);--tilt:6deg")}${book(say, app, "--wide:min(140px, 17dvh);right:36px")}
-      ${foot(button({ press: "read_to_me", sign: "play", word: say("read_to_me"), kind: "main" }))}`,
+      ${foot(startAClub(evening, say), button({ press: "read_to_me", sign: "play", word: say("read_to_me"), kind: "main" }))}`,
   });
 }

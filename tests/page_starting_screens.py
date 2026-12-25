@@ -8,7 +8,8 @@ import tempfile
 from pathlib import Path
 
 from tests.page_browser import settle
-from tests.page_server import a_night
+from tests.page_server import LINK, a_night
+from tests.page_starting_browser import SHEET, StartingServer
 from tests.page_together_browser import TogetherServer
 from tests.page_together_screens import CLUB, LONG_NAME, LONGEST_CLUB, YOU
 
@@ -140,6 +141,134 @@ def door_in_a_club_with_a_long_name(club, code):
     return _holds(**{OTHER: {"secret": "hers", "name": LONGEST_CLUB[code]}})
 
 
+# ---- starting a club, on the page of `/club`
+
+
+def _start(page):
+    page.evaluate(SHEET, "none")
+    _tap(page, "start_a_club")
+    page.wait_for_selector(".ways")
+
+
+def _to_the_people(page, many=0, her="Asha"):
+    _start(page)
+    _tap(page, "next")
+    if many:
+        _tap(page, "add_name")
+        for name in FRIENDS[:many]:
+            page.fill("#friend-name", name)
+            page.keyboard.press("Enter")
+        if many < 11:
+            _tap(page, "step_back")
+    page.fill("#her-name", her)
+    page.evaluate("document.activeElement.blur()")
+
+
+def start_how(club, code):
+    return _start
+
+
+def start_nobody_yet(club, code):
+    return lambda page: _to_the_people(page, her="")
+
+
+def start_one(club, code):
+    return lambda page: _to_the_people(page, 1)
+
+
+def start_three(club, code):
+    return lambda page: _to_the_people(page, 3)
+
+
+def start_four(club, code):
+    return lambda page: _to_the_people(page, 4)
+
+
+def start_seven(club, code):
+    return lambda page: _to_the_people(page, 7)
+
+
+def start_eleven(club, code):
+    return lambda page: _to_the_people(page, 11)
+
+
+def start_apart(club, code):
+    return lambda page: (_start(page), _tap(page, "way", "apart"), _tap(page, "next"), page.fill("#her-name", "Asha"), page.evaluate("document.activeElement.blur()"))
+
+
+def start_without_her_name(club, code):
+    return lambda page: (_to_the_people(page, 3, her=""), _tap(page, "invite"), page.wait_for_selector(".notice:not(:empty)"))
+
+
+def start_eleven_and_no_more_today(club, code):
+    club.whys["start_club"] = "clubs"
+    return lambda page: (_to_the_people(page, 11), _tap(page, "invite"), page.wait_for_selector(".notice:not(:empty)"))
+
+
+def start_long_names(club, code):
+    def go(page):
+        _to_the_people(page, 2, her=LONG_NAME)
+        _tap(page, "add_name")
+        page.fill("#friend-name", LONG_NAME)
+        page.keyboard.press("Enter")
+        _tap(page, "step_back")
+        _our_name(page, LONGEST_CLUB[code])
+        _tap(page, "name_done")
+
+    return go
+
+
+def _our_name(page, name):
+    _tap(page, "our_name")
+    page.fill("#our-name", name)
+
+
+def start_a_name_with_the_keyboard(club, code):
+    return lambda page: (_to_the_people(page, 2), _tap(page, "add_name"), page.fill("#friend-name", "Nikhil"), _keyboard(page))
+
+
+def start_her_name_with_the_keyboard(club, code):
+    return lambda page: (_to_the_people(page, 2), page.locator("#her-name").focus(), _keyboard(page))
+
+
+def start_our_name_with_the_keyboard(club, code):
+    return lambda page: (_to_the_people(page), _our_name(page, CLUB[code]), _keyboard(page))
+
+
+def start_the_hour(club, code):
+    return lambda page: (_to_the_people(page), _tap(page, "when"))
+
+
+def start_the_hour_late_today(club, code):
+    club.visit["india"] = {"weekday": 2, "half_hours": 47}
+    return lambda page: (_to_the_people(page), _tap(page, "when"))
+
+
+def _the_letter(page):
+    _to_the_people(page, 1)
+    _tap(page, "invite")
+    page.wait_for_selector(".to-copy")
+
+
+def start_letter(club, code):
+    return _the_letter
+
+
+def _copies(page, works):
+    does = "async () => {}" if works else "async () => { throw new DOMException('no', 'NotAllowedError'); }"
+    page.evaluate(f"Object.defineProperty(navigator, 'clipboard', {{ configurable: true, value: {{ writeText: {does} }} }})")
+    _tap(page, "copy")
+    page.wait_for_selector(".notice:not(:empty)")
+
+
+def start_letter_copied(club, code):
+    return lambda page: (_the_letter(page), _copies(page, True))
+
+
+def start_letter_not_copied(club, code):
+    return lambda page: (_the_letter(page), _copies(page, False))
+
+
 SCREENS = {
     name: value
     for name, value in list(globals().items())
@@ -147,8 +276,17 @@ SCREENS = {
 }
 
 
+def server_for(name):
+    """Which stand-in it needs."""
+    return StartingServer if name.startswith("start_") else TogetherServer
+
+
+def path_of(name):
+    return "/club" if name.startswith("start_") else f"/c/{LINK}"
+
+
 def bring(name, club, code, phone, **more):
-    """The page of a phone that shows this screen."""
+    """The page of a phone that shows this screen. `phone` opens `path_of(name)` of the server `server_for(name)`."""
     club.read(a_night(seconds=350))
     club.name = CLUB[code]
     then = SCREENS[name](club, code)
@@ -178,9 +316,9 @@ def _picture(browser, folder, name, code, look, high):
     from tests.page_browser import opener
 
     with tempfile.TemporaryDirectory() as made:
-        club, opened = TogetherServer(Path(made)), []
+        club, opened = server_for(name)(Path(made)), []
         try:
-            page = bring(name, club, code, opener(browser, club, opened), size=(390, high), look=look)
+            page = bring(name, club, code, opener(browser, club, opened, path=path_of(name)), size=(390, high), look=look)
             page.screenshot(path=folder / f"{name}--{code}--{look}--{high}.png")
             print(name, code, look, high, *page.problems)
         except Exception as problem:

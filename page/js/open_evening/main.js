@@ -5,7 +5,9 @@ import { colourBar } from "../bar.js";
 import { appeared, pressed, tooEarly } from "../guard.js";
 import { put } from "../html.js";
 import { keepFor } from "../keep.js";
+import { room } from "../keyboard.js";
 import { pictures } from "../pictures.js";
+import { fillFields, hearFields } from "../starting/presses.js";
 import { hasWords, loadWords, speaker } from "../words.js";
 import { Evening } from "./model.js";
 import { PRESSES } from "./presses.js";
@@ -40,6 +42,8 @@ function draw() {
   const say = (key, values) => words(`${own(key) ? "together" : "alone"}.${key}`, values);
   say.cards = (key, values) => words(`cards.${key}`, values);
   say.evening = (key, values) => words(`evening.${key}`, values);
+  say.starting = (key, values) => words(`starting.${key}`, values);
+  evening.starting.say = say;
   evening.callThem(say.evening("title"), say.evening("names"));
   document.documentElement.lang = code;
   document.title = words("app");
@@ -52,17 +56,20 @@ function draw() {
   if (waits) waits.setAttribute("aria-busy", "true");
   if (app.querySelector("button")) first = false;
   if (focused?.matches?.("button") && !focused.isConnected) app.querySelector("button.main")?.focus({ preventScroll: true });
+  fillFields(app, evening.starting);
 }
+
+hearFields(app, evening.starting);
 
 app.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-press]");
   if (!button || tooEarly(button) || button.getAttribute("aria-busy") === "true" || button.getAttribute("aria-disabled") === "true") return;
-  const { press } = button.dataset;
+  const { press, value } = button.dataset;
   pressed(button);
   evening.pressedOn = press;
   running = true;
   if (evening.place !== "door") evening.pressed();
-  PRESSES[press](evening);
+  PRESSES[press](evening, value);
   if (evening.place !== "door") evening.wake();
   running = false;
 });
@@ -78,6 +85,7 @@ setInterval(() => {
 }, LOOK);
 
 function resized() {
+  evening.typing = room();
   forget();
   draw();
 }

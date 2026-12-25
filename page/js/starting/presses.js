@@ -1,7 +1,6 @@
 // What the presses and the fields of starting a club do. The page they stand on has the model as `page.starting`.
 
 export const PRESSES = {
-  start_a_club: ({ starting }) => starting.open(),
   step_back: ({ starting }) => starting.back(),
   way: ({ starting }, kind) => starting.change({ kind }),
   next: ({ starting }) => starting.change({ step: "people" }),

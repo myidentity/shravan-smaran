@@ -32,8 +32,8 @@ class Phones:
         )  # fmt: skip
         self.opened.append(context)
         context.route(FONTS, _font)
-        if starts:
-            context.route(STARTS, lambda route: route.fulfill(content_type="text/javascript", body="export const CLUBS_CAN_BE_STARTED = true;"))
+        body = f"export const CLUBS_CAN_BE_STARTED = {'true' if starts else 'false'};"
+        context.route(STARTS, lambda route: route.fulfill(content_type="text/javascript", body=body))
         page = context.new_page()
         page.problems = []
         page.on("pageerror", lambda problem: page.problems.append(str(problem)))

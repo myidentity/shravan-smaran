@@ -102,13 +102,13 @@ def test_every_screen_that_the_view_knows_is_gone_through():
     """A function of a screen that no test brings a page to would be one that nobody has counted."""
     view = (PAGE / "js" / "open_evening" / "view.js").read_text(encoding="utf-8")
     assert set(re.findall(r"return ([^;]+);", view.split("function pick")[1])) == {
-        "awaited", "visit?.over && !visit.open ? overForToday : nobody", "ended", "noMicrophone", "state.discussion ? talk : count",
+        "awaited", "aClubOfHerOwn", "visit?.over && !visit.open ? overForToday : nobody", "ended", "noMicrophone", "state.discussion ? talk : count",
         'place === "reading" ? listening : stopped',
     }  # fmt: skip
 
 
 def test_start_a_club_of_your_own_stands_only_where_the_page_is_told_that_clubs_can_be_started(evening, opens):  # noqa: F811
-    for name, stands in (("nobody_to_read_with", 0), ("where_clubs_can_be_started", 1), ("the_end", 0), ("the_end_where_clubs_can_be_started", 1)):
+    for name, stands in (("nobody_to_read_with", 0), ("where_clubs_can_be_started", 1), ("over_for_today", 0), ("over_where_clubs_can_be_started", 1), ("the_end", 0), ("the_end_where_clubs_can_be_started", 1)):
         page = bring(name, evening, opens, "en")
         assert page.get_by_role("button", name=word("en", "start_own")).count() == stands, name
         evening.you, evening.discussion = None, None

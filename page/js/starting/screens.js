@@ -12,6 +12,7 @@ import { free, way } from "./drawings.js";
 import { letter } from "./letter.js";
 import { MOST } from "./model.js";
 
+const LONG = 20; // letters of the club's name: more than this is set smaller on its board
 const LEAN_ON_THE_WALL = 3; // so many friends have room for their whole figure
 const STEP = { how: 1, people: 2, name: 2, our_name: 2, when: 2 };
 const SCREENS = { how, people, name: aName, our_name: ourName, when: theHour, letter: ({ invitation, copied }) => letter(invitation, copied) };
@@ -99,7 +100,7 @@ function people(starting, say, _, { line, typing }) {
   const many = starting.friends.length > LEAN_ON_THE_WALL;
   const first = say.starting("first")[starting.kind], hour = shortly(starting, say);
   const send = foot(button({ press: "invite", sign: "give", word: say.starting("send"), kind: "main", off: starting.busy }));
-  const ourName = html`<button class="plank" type="button" data-press="our_name" data-key="plank"><small>${say.starting("our_name")}</small><b><span>${starting.clubName}</span>${draw("sign", "pen")}</b></button>`;
+  const ourName = html`<button class="plank ${starting.clubName.length > LONG && "long-name"}" type="button" data-press="our_name" data-key="plank"><small>${say.starting("our_name")}</small><b><span>${starting.clubName}</span>${draw("sign", "pen")}</b></button>`;
   return frame({
     kind: `rosy ${many && "crewed"}`,
     crown: top(starting, say, say.starting("who_comes")),

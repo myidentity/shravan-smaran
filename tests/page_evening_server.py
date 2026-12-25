@@ -14,7 +14,7 @@ FROM = FIRST + 20
 
 class EveningServer(TalkServer):
     def __init__(self, folder, night=None):
-        self.visit = {"you": None, "open": False, "over": False}
+        self.visit = {"you": None, "open": False, "over": False, "clubs": True, "club": None, "india": {"weekday": 4, "half_hours": 41}}
         self.turn, self.why = 0, None
         self.sounds = {number: a_sound(0.6) for number in range(1, len(THE_EVENING.turns) + 1)}  # a test takes one away, or makes it endless
         self.seconds = 0.6  # which each is said to last

@@ -3,6 +3,7 @@
 
 import { Club } from "../club.js";
 import { phoneLanguage } from "../languages.js";
+import { Starting } from "../starting/model.js";
 import { Turns } from "./turns.js";
 
 const COMES_WITHIN = 8000; // milliseconds in the talk without Svaram: then it is sent for once more
@@ -12,6 +13,7 @@ export class Evening extends Club {
   constructor({ startsClubs, ...how }) {
     super(how);
     Object.assign(this, { startsClubs, visit: null, missing: null });
+    this.starting = new Starting({ line: this.connection, draw: () => this.draw(), language: () => this.language }); // a club of her own
     this.turns = new Turns({
       changed: () => this.draw(),
       tell: (t, number) => this.call.svaram.here && this.call.tell({ t, number }), // one that comes later begins anew
@@ -58,12 +60,14 @@ export class Evening extends Club {
 
   take(message) {
     if (message.t === "visit") this.takeVisit(message);
+    else if (message.t === "started") this.starting.link = message.link;
     else super.take(message);
   }
 
   /** The first screen: she is in no evening. */
   takeVisit(visit) {
     Object.assign(this, { visit, state: null, replaced: false, wish: null, still: false });
+    this.starting.takes(visit);
     this.silence();
     this.call.want(null);
     this.connection.greet();
@@ -137,6 +141,12 @@ export class Evening extends Club {
     if (why === "evening") this.visit = { ...this.visit, open: false, over: true };
     else if (!answer) this.complain();
     this.follow();
+  }
+
+  /** From the night's end by way of the first screen: there the evening is behind her. */
+  async startAClub() {
+    if (this.state && !(await this.send("leave", {}, { wish: "door" }))) return;
+    if (this.starting.canStart) this.starting.open();
   }
 
   askSvaram() {

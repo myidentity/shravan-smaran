@@ -266,6 +266,11 @@ def the_end(server, opens, code):
     return page
 
 
+def over_where_clubs_can_be_started(server, opens, code):
+    server.visit["over"] = True
+    return opens(code, starts=True)
+
+
 def the_end_where_clubs_can_be_started(server, opens, code):
     return the_end(server, lambda code, **more: opens(code, starts=True, **more), code)
 
