@@ -59,7 +59,7 @@ class _Into:
         for language in self._languages:
             words = sentences(self._night, language)["from_english"]
             put = put_into(text[ENGLISH], language, words, self._given.state, self._write, self._check, task)
-            each[language] = await unless_silent(put)
+            each[language] = await unless_silent(put, self._note)
             if each[language] is None:
                 said = f": {text[ENGLISH]}" if task == PUT_INTO else ""
                 self._note(f"{what} did not come right into {LANGUAGES[language].name}{said}")

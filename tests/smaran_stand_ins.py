@@ -124,4 +124,4 @@ class CardModels:
 def _translated(dictionary, text):
     answer = dictionary[text]
     answer = answer.pop(0) if isinstance(answer, list) else answer
-    return answer if isinstance(answer, Exception) else written(answer)
+    return written(answer) if isinstance(answer, str) else answer
