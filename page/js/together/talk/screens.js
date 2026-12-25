@@ -1,11 +1,11 @@
 // What a reader sees of the talk: the invitation over the book, the talk itself, and why it is over.
 
 import { draw } from "../../alone/parts.js";
-import { along, andThen, back, button, crown, field, foot, frame, lean, pair, seeking } from "../../alone/screens/frame.js";
+import { along, andThen, back, button, crown, foot, frame, lean, pair, seeking } from "../../alone/screens/frame.js";
 import { html } from "../../html.js";
 import { figure } from "../figures.js";
 import { bench } from "./bench.js";
-import { board } from "./board.js";
+import { field, hanging } from "./board.js";
 import { nameOf, seats } from "./people.js";
 
 /** Somebody wants to talk: the inside of the wall in the place of the book's presses, for half a minute, while the book reads on above it.
@@ -16,7 +16,8 @@ export function invitation(club, say) {
   const who = club.whoIs(`p-${discussion.by}`);
   const areAhead = discussion.line > Math.max(club.line ?? 0, club.you.line);
   return html`<div class="asks-you" role="dialog" aria-labelledby="wants" data-key="invitation">${lean(figure(who.colour, "waves"), "")}
-    <h1 id="wants">${say("wants_to_talk", { name: nameOf(who, say) })}</h1><p class="about">${say(areAhead ? "ahead_of_you" : "book_waits")}</p>
+    <h1 id="wants">${say("wants_to_talk", { name: nameOf(who, say) })}</h1><p class="about" role="status">${
+    say(club.trouble ? "did_not_work" : areAhead ? "ahead_of_you" : "book_waits")}</p>
     <div class="progress" role="img" aria-label="${say("label.so_far")}">${along(club)}</div>
     <nav class="talking">${button({ press: "not_now", word: say("not_now") })}${button({ press: "join", word: say("join"), kind: "main" })}</nav></div>`;
 }
@@ -26,12 +27,12 @@ export const whyOver = (club, say) => club.state.over && html`<p class="note" ro
   ${club.state.may_discuss && button({ press: "discuss", word: say("stop_and_talk") })}`;
 
 export function talk(club, say) {
-  const hung = board(club, say);
+  const hung = hanging(club, say);
   const { kind, steps, wall } = bench(seats(club, say), club, say, hung !== null);
   return frame({
     kind: `rosy talk seats ${kind} ${hung ? `gives-${hung.level}` : ""}`,
     crown: crown({ voice: hung ? null : "open", still: !club.call.svaram.speaking, row: html`${back(say, "leave")}<p class="where">${club.state.club.name}</p>` }),
-    field: hung?.field ?? field(html`${draw("view")}${steps}`),
+    field: field(hung, steps),
     wall: html`${wall}${tells(club, say)}${presses(club, say)}`,
   });
 }

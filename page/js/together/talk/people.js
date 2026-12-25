@@ -40,7 +40,8 @@ export const leaning = (seat, say, { looksUp = false, crowd = false, under = tru
   style="--tilt:${seat.tilt}deg" aria-label="${label(seat, say)}" data-key="${seat.id}">${figure(seat.colour, ...poses(seat, looksUp))}<b>${
   !seat.away && (seat.mic || seat.you || !crowd) && microphone(seat.mic)}<span class="its-name">${seat.name}</span></b>${
   under && seat.listens && html`<span>${say("still_listening")}</span>`}${
-  seat.heard && html`<i class="hears" role="img" aria-label="${say("label.svaram_hears", { name: seat.name })}"></i>`}</li>`;
+  seat.heard && html`<i class="hears" role="img" aria-label="${
+    seat.you ? say("you_ask_svaram") : say("label.svaram_hears", { name: seat.name })}"></i>`}</li>`;
 
 /** Only a face, in a row of many. */
 export const face = (seat, say) => html`<li class="${seat.speaks && "speaks"}" aria-label="${label(seat, say)}" data-key="${seat.id}">${

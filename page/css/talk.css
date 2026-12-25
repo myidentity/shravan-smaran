@@ -16,7 +16,7 @@
 .hears::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 17px; height: 17px; margin-left: -8.5px; border-radius: 50%; background: var(--lamp); border: 2px solid var(--lamp-ring); box-shadow: 0 0 0 5px var(--hearing); animation: hearing 1.4s ease-in-out infinite alternate; }
 @keyframes hearing { from { box-shadow: 0 0 0 3px var(--hearing); } to { box-shadow: 0 0 0 9px var(--hearing); } }
 .seats .crown { z-index: 3; }
-.crown .where { min-width: 0; overflow-wrap: anywhere; }
+.crown .where { min-width: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .talk .mute .lit { margin-left: 0; }
 .talk .bench { justify-content: center; }
 .talk .bench .away > span { display: block; font-size: 15px; line-height: 1.25; }
@@ -48,7 +48,8 @@
 :root[lang="kn"] .talk:is(.gives-3, .gives-4) :is(.board h1, .board .answer, .hung .leaf p) { line-height: 1.4; }
 .talk:is(.gives-3, .gives-4) :is(.bench .person, .hears), .talk:is(.gives-3, .gives-4) .speaking::before { display: none; }
 .talk:is(.gives-3, .gives-4) .over-the-faces { height: 12px; }
-.talk.gives-4 .hangs { flex: 0 1 auto; min-height: 0; overflow-y: auto; padding-bottom: 6px; }
+.talk.gives-4 .hangs { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.talk.gives-4 .hung { flex: 0 1 auto; min-height: 0; overflow-y: auto; margin: 0; padding: 0 var(--side) 6px; }
 
 /* ---- the rows of many ---- */
 .talk.few { --seat: calc(134px + (100dvh - 664px) * 0.2); }
@@ -60,8 +61,8 @@
 .talk .listeners li, .talk .listeners li b { font-size: 14px; }
 .listeners p { font-size: 15px; line-height: 1.2; text-align: center; color: var(--ink-soft); }
 
-/* on steps a root would hang across those who stand higher: the lamp alone */
-.talk.many .hears { height: 0; }
+/* on steps a root would hang across those who stand higher, and a lamp over a head across their names: the lamp alone, beside the head */
+.talk.many .hears { height: 0; left: calc(50% + var(--seat) * 0.46); bottom: calc(100% + var(--seat) * 0.86); }
 
 /* only the faces, in one row */
 .faces { display: flex; justify-content: center; gap: 4px; padding: 3px 0; }
@@ -73,3 +74,8 @@
 /* ---- one sentence above the presses ---- */
 .hears-whom { margin-top: 10px; }
 .hears-whom .svaram { width: 34px; height: 35px; }
+
+/* ---- a narrow phone: the name matters more than the sign of a closed microphone, which is read out all the same ---- */
+@media (max-width: 374px) {
+  .talk .bench li:not(:first-child) .off { display: none; }
+}

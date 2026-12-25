@@ -90,6 +90,19 @@ def twelve_mostly_with_the_book(server, opens, code):
     return into_the_talk(server, opens, code, many=12, away=9)
 
 
+def five(server, opens, code):
+    page = into_the_talk(server, opens, code, many=5)
+    page.evaluate("call.join('p-1', true); call.join('p-5', true); call.speak('p-5')")
+    svaram(page, "hears", people=[1, 5])
+    return page
+
+
+def fact_among_five(server, opens, code):
+    page = five(server, opens, code)
+    a_fact(page, code)
+    return page
+
+
 def asking(server, opens, code):
     page = into_the_talk(server, opens, code, many=4, away=1)
     tap(page, "ask_svaram")
@@ -199,7 +212,8 @@ def no_microphone(server, opens, code):
 
 
 def not_begun(server, opens, code):
-    """A long name, a guest, and a reader who has not begun the book."""
+    """A long name, a guest, a club with a long name, and a reader who has not begun the book."""
+    server.name = "The Sunday evening readers of the banyan tree at the end of Laxmi Road"
     server.be(code, "door", "Asha").people = a_club(3)
     page = opens(code)
     server.people = [{**server.people[0], "name": "Venkatalakshmi Subramaniam"}, {**server.people[1], "name": ""}]

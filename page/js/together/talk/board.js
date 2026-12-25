@@ -18,7 +18,7 @@ function doing(club, say) {
   return asks || now.thinking ? say("svaram_thinks") : null;
 }
 
-const by = (words) => html`<p class="by" role="status" data-key="by">${draw("svaram")}<span>${words}</span></p>`;
+const by = (words) => html`<p class="by" data-key="by">${draw("svaram")}<span>${words}</span></p>`;
 
 /** The book's own sentence, on a leaf with its cover. */
 function fromTheBook({ quote, first }, say) {
@@ -29,8 +29,13 @@ function fromTheBook({ quote, first }, say) {
 
 const says = (words) => html`<h1 data-key="first">${words.first}</h1>${words.more && html`<p class="answer" data-key="more">${words.more}</p>`}`;
 
-/** `{field, level}`, or null when nothing hangs there. `level`: how much gives way until it hangs above the faces (../../alone/fits.js). */
-export function board(club, say) {
+/** The field between the tree and the wall: a board that hangs there, or the hill and whoever stands on `steps`. What comes to hang there is
+ * read out, so its place is there from the beginning. */
+export const field = (hung, steps) => html`<section class="field ${hung && "asked-field"}" ${hung && html`data-fits="${hung.key}"`} data-key="field">
+  ${!hung && draw("view")}${steps}<div class="hangs" aria-live="polite" data-key="hangs">${hung?.board}</div>${hung && html`<div class="over-the-faces"></div>`}</section>`;
+
+/** `{board, key, level}`, or null when nothing hangs there. `level`: how much gives way until it hangs above the faces (../../alone/fits.js). */
+export function hanging(club, say) {
   const { now, number } = club.discussion;
   const { words } = now;
   const does = doing(club, say);
@@ -38,11 +43,8 @@ export function board(club, say) {
   const key = `talk ${number} ${words?.q} ${does} ${club.you.language} ${innerWidth} ${innerHeight}`;
   const level = levelOf(key);
   const quiet = !club.call.svaram.speaking && !now.thinking;
-  const field = html`<section class="field asked-field" data-fits="${key}" data-key="field"><div class="hangs" aria-live="polite" ${
-    level === SCROLLS && html`tabindex="0"`} data-key="hangs">
-    <div class="hung ${!words?.quote && "whole"}" data-key="${words ? `says ${words.q}` : "asks"}">
-      <div class="cords ${now.thinking && "thinking"} ${quiet && "still"}"><i></i>${voiceBetween()}<i></i></div>
-      <div class="board" data-key="board">${by(does ?? say("svaram"))}${words && says(words)}</div>
-      ${words?.quote && fromTheBook(words, say)}</div></div><div class="over-the-faces"></div></section>`;
-  return { field, level };
+  const board = html`<div class="hung ${!words?.quote && "whole"}" ${level === SCROLLS && html`tabindex="0"`} data-key="${words ? `says ${words.q}` : "asks"}">
+    <div class="cords ${now.thinking && "thinking"} ${quiet && "still"}"><i></i>${voiceBetween()}<i></i></div>
+    <div class="board" data-key="board">${by(does ?? say("svaram"))}${words && says(words)}</div>${words?.quote && fromTheBook(words, say)}</div>`;
+  return { board, key, level };
 }

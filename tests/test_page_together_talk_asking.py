@@ -37,7 +37,7 @@ def test_svaram_is_said_to_listen_only_when_it_does(page):
     assert text(page, ".board .by") == "One moment."
     svaram(page, "hears", people=[ME])
     page.wait_for_selector("text=Svaram is listening to you")
-    assert page.locator(".bench li").first.locator(".hears").get_attribute("aria-label") == "Svaram hears You"
+    assert page.locator(".bench li").first.locator(".hears").get_attribute("aria-label") == "Svaram is listening to you"
 
 
 def test_done_stands_there_alone_until_she_presses_it(page):

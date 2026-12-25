@@ -20,19 +20,19 @@ WRONG = """() => {
   for (const node of document.querySelectorAll("button, h1, .answer, .about, .notice:not(:empty), .leaf p, .by, .bench li b, .faces li, .where, .knows span, .now")) {
     const { left, right, top, bottom, width, height } = node.getBoundingClientRect();
     if (!width || !height) { say("not to be seen", node); continue; }
-    const hangs = node.closest(".hangs");
-    const scrolled = hangs && getComputedStyle(hangs).overflowY === "auto";
+    const hung = node.closest(".hung");
+    const scrolled = hung && getComputedStyle(hung).overflowY === "auto";
     if (left < -0.5 || right > wide + 0.5) say("beside the phone", node);
     if (!scrolled && (top < -0.5 || bottom > high + 0.5)) say("above or below the phone", node);
     if (node.matches("button")) {
       if (height < 44 || width < 44) say("too small", node);
       const on = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
       if (!node.contains(on)) say("under something else", node);
-    } else if (node.scrollWidth > node.clientWidth + 1 && !node.matches("b, .faces li")) say("wider than its place", node);
+    } else if (node.scrollWidth > node.clientWidth + 1 && !node.matches("b, .where, .faces li")) say("wider than its place", node);
   }
   const box = (where) => document.querySelector(where)?.getBoundingClientRect();
   const wall = box(".wall"), end = box(".hangs")?.bottom ?? 0;
-  if (box(".board")?.top < box(".crown .edge").top + 34 && document.querySelector(".hangs").scrollTop === 0) wrong.push("the board begins in the tree");
+  if (box(".board")?.top < box(".crown .edge").top + 34 && document.querySelector(".hung").scrollTop === 0) wrong.push("the board begins in the tree");
   if (end > wall.top) wrong.push(`the board ends ${end - wall.top} below the wall's edge`);
   for (const face of document.querySelectorAll(".wall .bench .person")) if (face.getBoundingClientRect().height && end > face.getBoundingClientRect().top + 10) say("a face behind the board", face);
   const steps = box(".risers"), tree = box(".crown");
