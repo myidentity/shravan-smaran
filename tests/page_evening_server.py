@@ -106,6 +106,8 @@ class EveningServer(TalkServer):
         if self.visit["over"]:
             self.no = "evening"
             return False
+        if self.you and self.you["place"] != "door":
+            return None  # back to where she is
         self.visits(message["code"], "room")
         self.count = {"by": 1, "left_ms": self.count_ms}
         self.loop.call_later(self.count_ms / 1000, self._begin)
