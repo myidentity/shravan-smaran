@@ -1,4 +1,4 @@
-"""Makes the cards of a night's part, the same for everybody; and then, when a person has read them, their sounds.
+"""Makes the cards of a night's part, the same for everybody; and then, when they have been read against the lines, their sounds.
 
     python -m worker.smaran.night                                  (sends nothing: says what it costs at most)
     python -m worker.smaran.night --limit RUPEES --yes             (makes the cards: sends, and costs)
@@ -137,7 +137,7 @@ class Command:
         numbers = sorted({one.number for one in todo})
         tell(
             f"{len(todo)} sounds, of card{'s' if len(numbers) > 1 else ''} {listed(numbers)}: {letters} characters, {rupees(speech_cost(letters))} "
-            f"({self._spent()}). Make them when a person has read the cards."
+            f"({self._spent()}). Make them when the cards have been read against the lines."
         )
         if not self._args.yes:
             tell(NOTHING_WAS_SENT)
@@ -166,7 +166,7 @@ def _arguments(argv):
     which = parser.add_mutually_exclusive_group()
     which.add_argument("--again", action="store_true", help="make the cards anew although they are there; the sounds of the old ones go")
     which.add_argument("--more", action="store_true", help="keep the cards that were not dropped, and make more until three are given")
-    which.add_argument("--sounds", action="store_true", help="make the sounds of the cards that are given, after a person has read them")
+    which.add_argument("--sounds", action="store_true", help="make the sounds of the cards that are given, after they have been read against the lines")
     return parser.parse_args(argv)
 
 

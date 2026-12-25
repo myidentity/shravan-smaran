@@ -71,6 +71,13 @@ async def _into_english(request, client, purse):
 
 
 async def _same(words, english, back, given, client, purse):
+    if _bare(english) == _bare(back):  # the check gave "Banyan tree rounds" 0.29 against itself: it is made for sentences about people
+        return 1.0
     asked_for = words.format(english=english, language=LANGUAGES[ENGLISH].name, text=back)
     looks = await unless_silent(twice(lambda: check(client, purse, given.state, {"same": yes_or_no(asked_for)}), SILENT))
     return round(looks["same"].noul, 3) if looks else None
+
+
+def _bare(text):
+    """Its words, whatever marks and capitals stand on them."""
+    return re.findall(r"[\w']+", text.replace("’", "'").casefold())

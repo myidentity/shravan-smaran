@@ -1,4 +1,4 @@
-"""The cards of a night's part: made once by `python -m worker.smaran.night`, read by a person, and kept beside the book's texts. Everybody who has
+"""The cards of a night's part: made once by `python -m worker.smaran.night`, read against its lines, and kept beside the book's texts. Everybody who has
 finished the part is given the same three, in their own language.
 
 The file holds every card that stood in all languages, in the book's order. `dropped` is set by whoever reads them; no word is ever changed.

@@ -34,9 +34,13 @@ async def test_every_text_goes_back_into_english_and_is_held_against_the_english
         ("point", "ಶ್ಯಾಮ ಬಚ್ಚಿಟ್ಟ 1 ಅ.", "Shyam hid key 1 at one."),
         ("point", "ಶ್ಯಾಮ ಬಚ್ಚಿಟ್ಟ 2 ಅ.", "Shyam hid key 2 at one."),
     ]
-    assert all((row["language"], row["same"], row["found"]) == ("kn", 0.9, False) for row in rows)
-    assert back.models.questions[0].endswith('In English: "What did Shyam do at one?" Do both ask the same thing, about the same person?')
-    assert 'In English: "Shyam at one" In English: "Shyam at one" Do both say the same' in back.models.questions[1]
+    assert all((row["language"], row["same"], row["found"]) == ("kn", 1.0, False) for row in rows)
+
+
+async def test_what_comes_back_in_other_words_is_asked_about_a_question_as_a_question(back):
+    await back(backs={"ಶ್ಯಾಮ ಏನು ಮಾಡಿದ ಅ?": "At one, what did Shyam do?", TITLE: "At one, Shyam"})
+    assert back.models.questions[0].endswith('In English: "At one, what did Shyam do?" Do both ask the same thing, about the same person?')
+    assert 'In English: "Shyam at one" In English: "At one, Shyam" Do both say the same' in back.models.questions[1]
 
 
 async def test_its_meaning_is_asked_for_in_english_and_not_its_sound_in_english_letters(back):
@@ -65,6 +69,15 @@ async def test_a_question_is_found_from_another_number_on_which_was_measured_for
 async def test_what_says_something_else_when_it_comes_back_is_found(back, sure, found):
     rows = await back(backs={TITLE: "Shyam wins a prize"}, doubts={"Shyam wins a prize": sure})
     assert [row["found"] for row in rows] == [False, found, False, False] and rows[1]["back"] == "Shyam wins a prize"
+
+
+async def test_what_comes_back_word_for_word_is_the_same_and_no_model_is_asked(back):
+    """Of "Banyan tree rounds" and "Banyan tree rounds" the check said 0.29: it is made for sentences about people."""
+    rows = await back(backs={TITLE: "shyam at one."}, doubts={"Shyam at one": 0.29, "shyam at one": 0.29})
+    assert (rows[1]["same"], rows[1]["found"]) == (1.0, False)
+    assert not [asked for asked in back.models.questions if "hyam at one" in asked]
+    rows = await back(backs={TITLE: "Shyam at two"}, doubts={"Shyam at two": 0.29})
+    assert rows[1]["found"], "another word is another title"
 
 
 @pytest.mark.parametrize("bad", [refused(500), written(""), written("ಶ್ಯಾಮ"), written("Shyam at", finish="length")])

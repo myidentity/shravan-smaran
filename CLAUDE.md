@@ -2,7 +2,7 @@
 
 A book that is read to you, or that you read yourself, and that you can ask. Alone, or in a club of people you know that works like a call: they
 hear it together and talk about it. In the talk Svaram is silent but where it finds a fact of the story told wrong, which it does fewer than half of the
-times. It is being built so that people also keep small cards to remember it by. The README says what does not exist yet.
+times. Small cards of what they read, and of what they asked, come back on their days. The README says what does not exist yet.
 
 ## The folders
 

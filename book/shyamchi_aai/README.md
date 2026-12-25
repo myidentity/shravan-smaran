@@ -16,6 +16,7 @@ reader of the language has checked it, and there are mistakes in it. The voice i
 | `night-01.<language>.tsv` | the lines in that language, with the same numbers |
 | `night-01.<language>.second-read.tsv` | the lines the second read put right: as they were, as they are |
 | `night-01.<language>.part-<n>.times.json` | the second at which each line starts in that part's sound file |
+| `night-01.part-2.cards.json` | the cards of part two: every one that stood, also those that were dropped in the reading. The first three that were not dropped are given |
 | `sample.m4a` | lines 268 to 274, in English and then in Kannada, to be heard |
 | `night-01.made.json` | which part has text and which has sound, in which language |
 

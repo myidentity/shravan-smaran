@@ -12,16 +12,16 @@ Being built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, on the tr
 
 ## What is being built
 
-These three are the heart of the app. **The first one works, for somebody who reads alone and in a club. The second works too, with the faults that are
-[named below](#what-does-not-work-yet). The third does not exist yet.**
+These three are the heart of the app. **All three work: the first for somebody who reads alone and in a club, the second and the third with the faults that are
+[named below](#what-does-not-work-yet).**
 
 1. **Stop and ask.** Stop the book and ask it, aloud or in writing, one question after another, in private. It answers from the story as far as you
    have come, and under an answer in writing stands the sentence of the book it rests on.
 2. **A club with no homework.** People you know. Nobody prepares anything. People bring a memory or an opinion. When someone has a
    fact of the story wrong, Svaram is to put it right for everyone, with the book's own line, and otherwise stay quiet
    unless it is asked.
-3. **Smaran.** Small cards that make themselves from what you read and talked about, and come back a few days later
-   so that you remember.
+3. **Smaran.** Small cards, so that the book stays. Whoever has finished the night gets three of it. A card asks, you try to remember and turn it over: "I forgot"
+   brings it back tomorrow, "I remembered" after 3 days, then after 7, 16 and 35. From the next day on what you asked the book comes back too.
 
 ## Built so far
 
@@ -85,7 +85,7 @@ be left out. A club holds twelve people.
 ```
 
 In a talk Svaram checks each remark by itself, and is silent on most ([how well](#what-does-not-work-yet)). `run.py start --only-when-asked-in en,kn` stops
-that for what is said in the languages you name: there it answers only when it is asked. `python -m worker --make-cards` makes cards from what a club read and said; no page shows them yet.
+that for what is said in the languages you name: there it answers only when it is asked.
 
 A question aloud costs 30 to 70 paise, most of it for the voice; one in writing about 13, and as much again or more when its answer is read aloud.
 
@@ -99,9 +99,22 @@ with one sentence on when to set it. Three things must not go wrong:
 - **Let the proxy keep no log of addresses.** A club's link is the key to the club.
 - **A new version of the tables needs a new store.** The programs refuse an older one: move the file away, and everybody begins anew.
 
+### The cards
+
+The three cards of the night are part of the book, the same for everybody, in [one file](book/shyamchi_aai/night-01.part-2.cards.json) that is here in git. `python -m worker.smaran.night`
+made them once. A model writes six in English from the lines, another looks at each point (do the lines tell it, does it add anything), what passes is put into Kannada, and a
+machine puts the Kannada back into English. Then each English card is read against the lines, and dropped if it is not so, or not good; no word is changed by hand. The AI that builds
+this app, Claude, has done this reading, and no person yet. Of the last 42 that were written ten came through, and seven of those were dropped in the reading. The command is not needed to run the app. Their voice is not in git; this makes it, for about Rs 2.70:
+
+```bash
+.venv/bin/python -m worker.smaran.night --sounds --limit 50 --yes
+```
+
+Without it the cards are there, and cannot be heard. A card of your own question is read aloud like an answer, at the price of one.
+
 ### What a day may use up
 
-Anybody who finds the address can ask, so there is a most for everything. A day begins at five in the morning in India. When something is used up, the book still
+Anybody who finds the address can ask, so there is a most for everything. A day begins at five in the morning in India (for a card it begins at midnight, also in India, wherever you are). When something is used up, the book still
 reads, by ear and by eye. Each number is an option of `run.py start`:
 
 | What | One person who reads alone | One address | Everybody |
@@ -148,6 +161,7 @@ They send nothing to Sarvam or LiveKit and cost nothing. Some drive a real brows
 | `worker/voice.py` | `bulbul:v4-flash`, streamed | says it |
 | `worker/written.py` | the same `sarvam-prism`, `sarvam-105b-conversations`, `bulbul:v4-flash` | answers a question in writing, and says the answer aloud when asked to |
 | `worker/rests.py`, `worker/into_language.py` | `sarvam-prism`, `sarvam-105b-conversations` | which sentence of the book stands under an answer; the answer in the reader's language |
+| `worker/smaran/` | `sarvam-105b-conversations`, `sarvam-prism`, `sarvam-105b`, `bulbul:v4-flash` | writes the cards of the night, checks each point, puts them into Kannada, reads that back, and says them. `own.py` there asks again, in writing, what you had asked aloud |
 | `worker/discussion/facts.py` | `sarvam-prism`, `sarvam-105b-conversations` | in a talk: is this a fact of the story, does the book have it otherwise, and by which line? The other puts what was said into English for it |
 | `worker/discussion/answers.py` | the same two | answers what is asked in a talk, in the language of each who is there |
 
@@ -158,14 +172,20 @@ They go through Sarvam's own `sarvamai` kit and, for the live ear and voice, Liv
 
 What you ask aloud goes from your browser through LiveKit to Svaram's worker, from there to Sarvam and back. What you ask in writing goes through the app's
 server to Sarvam and back; the server hands it on and writes it into no log. Both end in the `questions` table of the app's own file, which only Svaram's code
-reads. In a club the others see your name, the language you read in and how far you have come; of a question only that your book is paused. **What is said in a talk is heard by everybody in it.** While your microphone is open there,
+reads. In a club the others see your name, the language you read in and how far you have come; of a question only that your book is paused, and of your cards nothing. A question of yours comes back to your own page, as a card, and to nobody else's. **What is said in a talk is heard by everybody in it.** While your microphone is open there,
 it goes to Sarvam too, and what you said is kept in the same file, in English, with your number beside it, so that Svaram knows what the talk is about. What
 is said before the book begins, or between two talks, goes only to the others: Svaram is not there. No sound is kept. Who runs the app can open the file, no other user of that machine can. How each message
 travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page loads its letters from Google Fonts, so Google sees that a browser opened it.
 
 ## What does not work yet
 
-- No cards. No settings, no choosing of a text size or a speed.
+- No cards from what a club talked about. No list of all your cards, and no reminder: they wait in the app until you open it. Alone and in a club you are two people to the app, each
+  with cards of their own.
+- **A card can be wrong.** The three of the night were read against the lines in English, by the AI that builds this app and by no person; what the checks had let through held one untrue point ("women would laugh at
+  his mother": they would laugh at him). A card of your own question is read by nobody. It shows only an answer that was checked against the lines, one given aloud is asked again in writing for
+  it, but the same kind of mistake can stand on it. What a word or a custom means is checked by nothing, on a card too.
+- `--only-the-book-in` does not reach the cards.
+- No settings, no choosing of a text size or a speed.
 - A club is made by a command, not on the page. In a club nobody reads by eye or asks in writing yet.
 - **Svaram catches fewer than half of the wrong facts.** Sixty remarks a language were given to it in two rounds (`python -m tests.facts`), the second after its checks
   had been changed. Of twenty wrong facts it spoke at 9 in English, two of them with a sentence of the book that is beside the point, and at 7 in Kannada, each with the right one. Of forty harmless
@@ -193,7 +213,7 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
 |---|---|
 | `book/` | the texts, the names, and the scripts that make text and sound |
 | `server/` | the page's server, the web socket, the store |
-| `worker/` | Svaram: in a private call, in a club's talk, and in writing |
+| `worker/` | Svaram: in a private call, in a club's talk, and in writing; and the making of cards |
 | `page/` | what the browser gets, and the app's words, one file a language |
 | `deploy/` | how it runs on a machine with https |
 | `tests/` | the tests |

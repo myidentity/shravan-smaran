@@ -1,0 +1,248 @@
+{
+ "cards": [
+  {
+   "number": 9,
+   "line": 258,
+   "question": {
+    "en": "What custom did the Savitri vow require?",
+    "kn": "ಸಾವಿತ್ರಿ ವ್ರತದಲ್ಲಿ ಯಾವ ಪದ್ಧತಿ ಇತ್ತು?"
+   },
+   "title": {
+    "en": "Banyan tree rounds",
+    "kn": "ಆಲದ ಮರದ ಪ್ರದಕ್ಷಿಣೆ"
+   },
+   "points": [
+    {
+     "en": "The Savitri vow required 108 rounds around the banyan tree for three days.",
+     "kn": "ಸಾವಿತ್ರಿ ವ್ರತಕ್ಕೆ ಮೂರು ದಿನಗಳ ಕಾಲ ಆಲದ ಮರದ ಸುತ್ತ ನೂರ ಎಂಟು ಪ್ರದಕ್ಷಿಣೆ ಹಾಕಬೇಕಿತ್ತು."
+    },
+    {
+     "en": "Shyam's mother was too ill to walk even a little without getting dizzy.",
+     "kn": "ಶ್ಯಾಮನ ತಾಯಿಗೆ ಸ್ವಲ್ಪ ದೂರ ನಡೆದರೂ ತಲೆತಿರುಗಿ ಬೀಳುವಷ್ಟು ಹುಷಾರಿರಲಿಲ್ಲ."
+    }
+   ],
+   "drawing": "path",
+   "dropped": false
+  },
+  {
+   "number": 6,
+   "line": 281,
+   "question": {
+    "en": "How did Shyam's mother make him agree to do her religious rounds?",
+    "kn": "ಶ್ಯಾಮನ ತಾಯಿ ಅವನನ್ನು ತನ್ನ ಪ್ರದಕ್ಷಿಣೆ ಮಾಡಲು ಹೇಗೆ ಒಪ್ಪಿಸಿದಳು?"
+   },
+   "title": {
+    "en": "Mother's emotional appeal",
+    "kn": "ಅಮ್ಮನ ಭಾವುಕ ಮನವಿ"
+   },
+   "points": [
+    {
+     "en": "Shyam's mother said she would faint if she tried to walk around the banyan tree alone.",
+     "kn": "ಶ್ಯಾಮನ ತಾಯಿ, ತಾನು ಒಬ್ಬಳೇ ಆಲದ ಮರದ ಸುತ್ತ ನಡೆದರೆ ಮೂರ್ಛೆ ಹೋಗುತ್ತೇನೆ ಎಂದು ಹೇಳಿದಳು."
+    },
+    {
+     "en": "Shyam's mother told Shyam that doing God's work carries no shame.",
+     "kn": "ಶ್ಯಾಮನ ತಾಯಿ ಶ್ಯಾಮನಿಗೆ, ದೇವರ ಕೆಲಸ ಮಾಡುವುದರಲ್ಲಿ ಯಾವ ನಾಚಿಕೆಯೂ ಇಲ್ಲ ಎಂದು ಹೇಳಿದಳು."
+    }
+   ],
+   "drawing": "book",
+   "dropped": true
+  },
+  {
+   "number": 1,
+   "line": 294,
+   "question": {
+    "en": "What did Shyam's mother mean by saying God has eyes?",
+    "kn": "ಶ್ಯಾಮನ ತಾಯಿ ದೇವರಿಗೆ ಕಣ್ಣುಗಳಿವೆ ಅಂತ ಹೇಳಿದ್ದರ ಅರ್ಥ ಏನು?"
+   },
+   "title": {
+    "en": "God sees all",
+    "kn": "ದೇವರಿಗೆ ಎಲ್ಲವೂ ಕಾಣುತ್ತದೆ"
+   },
+   "points": [
+    {
+     "en": "Shyam's mother said the rounds Shyam does will be hers.",
+     "kn": "ಶ್ಯಾಮನ ತಾಯಿ, ಶ್ಯಾಮ್ ಮಾಡುವ ಪ್ರದಕ್ಷಿಣೆ ತನ್ನದು ಎಂದು ಹೇಳಿದಳು."
+    }
+   ],
+   "drawing": "lamp",
+   "dropped": false
+  },
+  {
+   "number": 2,
+   "line": 297,
+   "question": {
+    "en": "What excuse did Shyam give to avoid walking?",
+    "kn": "ಶ್ಯಾಮ್ ನಡೆದುಕೊಂಡು ಹೋಗುವುದನ್ನು ತಪ್ಪಿಸಿಕೊಳ್ಳಲು ಯಾವ ನೆಪ ಹೇಳಿದನು?"
+   },
+   "title": {
+    "en": "Shyam's fear of mockery",
+    "kn": "ಶ್ಯಾಮನಿಗೆ ಅವಮಾನದ ಭಯ"
+   },
+   "points": [
+    {
+     "en": "Shyam said women would laugh at his mother walking alone.",
+     "kn": "ಶ್ಯಾಮ್ ತನ್ನ ತಾಯಿ ಒಬ್ಬಳೇ ನಡೆದುಕೊಂಡು ಹೋದರೆ ಹೆಣ್ಣುಮಕ್ಕಳು ಅವಳನ್ನು ನೋಡಿ ನಗುತ್ತಾರೆ ಎಂದು ಹೇಳಿದನು."
+    },
+    {
+     "en": "Shyam started making up many excuses to avoid doing the rounds.",
+     "kn": "ಶ್ಯಾಮ್ ಪ್ರದಕ್ಷಿಣೆ ಮಾಡುವುದನ್ನು ತಪ್ಪಿಸಿಕೊಳ್ಳಲು ಅನೇಕ ನೆಪಗಳನ್ನು ಹೇಳಲು ಶುರುಮಾಡಿದನು."
+    }
+   ],
+   "drawing": "book",
+   "dropped": true
+  },
+  {
+   "number": 7,
+   "line": 305,
+   "question": {
+    "en": "How did Shyam's mother answer his shame?",
+    "kn": "ಶ್ಯಾಮನ ತಾಯಿಯು ಅವನ ನಾಚಿಕೆಗೆ ಹೇಗೆ ಉತ್ತರಿಸಿದಳು?"
+   },
+   "title": {
+    "en": "God's work no shame",
+    "kn": "ದೇವರ ಕೆಲಸಕ್ಕೆ ನಾಚಿಕೆ ಇಲ್ಲ"
+   },
+   "points": [
+    {
+     "en": "Shyam's mother said doing a mother's work is God's work.",
+     "kn": "ತಾಯಿಯ ಕೆಲಸ ಮಾಡುವುದು ದೇವರ ಕೆಲಸ ಎಂದು ಶ್ಯಾಮನ ತಾಯಿ ಹೇಳಿದಳು."
+    },
+    {
+     "en": "She called anyone laughing at him a fool.",
+     "kn": "ಅವನನ್ನು ನೋಡಿ ನಗುವವರನ್ನು ಅವಳು ದಡ್ಡರು ಎಂದು ಬೈದಳು."
+    }
+   ],
+   "drawing": "book",
+   "dropped": true
+  },
+  {
+   "number": 3,
+   "line": 308,
+   "question": {
+    "en": "What custom or rule did Shyam's mother teach him about shame?",
+    "kn": "ಶ್ಯಾಮನ ತಾಯಿ ಅವನಿಗೆ ನಾಚಿಕೆಯ ಬಗ್ಗೆ ಯಾವ ಪದ್ಧತಿ ಅಥವಾ ನಿಯಮವನ್ನು ಕಲಿಸಿದಳು?"
+   },
+   "title": {
+    "en": "Shame for sin only",
+    "kn": "ಪಾಪಕ್ಕೆ ಮಾತ್ರ ಅವಮಾನ"
+   },
+   "points": [
+    {
+     "en": "Shyam's mother said there is no shame in doing God's work.",
+     "kn": "ದೇವರ ಕೆಲಸ ಮಾಡುವುದರಲ್ಲಿ ಯಾವುದೇ ನಾಚಿಕೆ ಇಲ್ಲ ಎಂದು ಶ್ಯಾಮನ ತಾಯಿ ಹೇಳಿದಳು."
+    },
+    {
+     "en": "A person should feel ashamed to commit sin.",
+     "kn": "ಪಾಪ ಕೆಲಸ ಮಾಡೋಕೆ ಮನುಷ್ಯನಿಗೆ ನಾಚಿಕೆ ಆಗಬೇಕು."
+    }
+   ],
+   "drawing": "book",
+   "dropped": true
+  },
+  {
+   "number": 4,
+   "line": 308,
+   "question": {
+    "en": "What did Shyam's mother say about feeling shame?",
+    "kn": "ಶ್ಯಾಮನ ತಾಯಿ ನಾಚಿಕೆ ಪಡುವ ಬಗ್ಗೆ ಏನು ಹೇಳಿದರು?"
+   },
+   "title": {
+    "en": "Shame in good deeds",
+    "kn": "ಒಳ್ಳೆಯ ಕೆಲಸಗಳಲ್ಲಿ ನಾಚಿಕೆ"
+   },
+   "points": [
+    {
+     "en": "Shyam's mother said no shame exists in doing God's work.",
+     "kn": "ಶ್ಯಾಮನ ತಾಯಿ ದೇವರ ಕೆಲಸ ಮಾಡುವುದರಲ್ಲಿ ಯಾವ ನಾಚಿಕೆಯೂ ಇಲ್ಲ ಎಂದು ಹೇಳಿದಳು."
+    },
+    {
+     "en": "Shyam's mother called anyone laughing at Shyam a fool.",
+     "kn": "ಶ್ಯಾಮನನ್ನು ನೋಡಿ ನಗುವವರನ್ನು ಶ್ಯಾಮನ ತಾಯಿ ದಡ್ಡರು ಎಂದು ಕರೆದಳು."
+    }
+   ],
+   "drawing": "book",
+   "dropped": true
+  },
+  {
+   "number": 10,
+   "line": 308,
+   "question": {
+    "en": "What lesson did Shyam's mother teach about shame?",
+    "kn": "ಶ್ಯಾಮನ ತಾಯಿ ನಾಚಿಕೆಯ ಬಗ್ಗೆ ಏನು ಪಾಠ ಕಲಿಸಿದಳು?"
+   },
+   "title": {
+    "en": "Shame in sin only",
+    "kn": "ಪಾಪದಲಿ ಮಾತ್ರ ನಾಚಿಕೆ"
+   },
+   "points": [
+    {
+     "en": "Shyam's mother said there is no shame in doing God's work.",
+     "kn": "ಶ್ಯಾಮನ ತಾಯಿ ದೇವರ ಕೆಲಸ ಮಾಡುವುದರಲ್ಲಿ ನಾಚಿಕೆ ಇಲ್ಲ ಎಂದು ಹೇಳಿದಳು."
+    },
+    {
+     "en": "A person should feel ashamed to commit sin.",
+     "kn": "ಪಾಪ ಮಾಡುವುದಕ್ಕೆ ಒಬ್ಬನಿಗೆ ನಾಚಿಕೆ ಆಗಬೇಕು."
+    },
+    {
+     "en": "Shyam's mother asked why he felt shy to walk around.",
+     "kn": "ಶ್ಯಾಮನ ತಾಯಿ, ಅವನು ಸುತ್ತಾಡಲು ಯಾಕೆ ನಾಚಿಕೆ ಪಡುತ್ತಿದ್ದಾನೆ ಎಂದು ಕೇಳಿದಳು."
+    }
+   ],
+   "drawing": "book",
+   "dropped": true
+  },
+  {
+   "number": 8,
+   "line": 326,
+   "question": {
+    "en": "How did Shyam react to his mother's words?",
+    "kn": "ಶ್ಯಾಮನ ತಾಯಿ ಹೇಳಿದ ಮಾತಿಗೆ ಅವನು ಹೇಗೆ ಪ್ರತಿಕ್ರಿಯಿಸಿದ?"
+   },
+   "title": {
+    "en": "Shyam's heart melted",
+    "kn": "ಶ್ಯಾಮನ ಮನಸ್ಸು ಕರಗಿತು"
+   },
+   "points": [
+    {
+     "en": "Shyam's mother's words went deep into his mind.",
+     "kn": "ಶ್ಯಾಮನ ತಾಯಿಯ ಮಾತುಗಳು ಅವನ ಮನಸ್ಸಿನಲ್ಲಿ ಆಳವಾಗಿ ನಾಟಿದವು."
+    },
+    {
+     "en": "They made his heart melt and become pure.",
+     "kn": "ಅವರು ಅವನ ಹೃದಯವನ್ನು ಕರಗಿಸಿ ಶುದ್ಧವಾಗುವಂತೆ ಮಾಡಿದರು."
+    }
+   ],
+   "drawing": "rain",
+   "dropped": false
+  },
+  {
+   "number": 5,
+   "line": 339,
+   "question": {
+    "en": "What did Shyam promise his mother after she spoke?",
+    "kn": "ಅವಳು ಮಾತನಾಡಿದ ಮೇಲೆ ಶ್ಯಾಮ್ ತನ್ನ ತಾಯಿಗೆ ಏನು ಮಾತು ಕೊಟ್ಟನು?"
+   },
+   "title": {
+    "en": "Shyam's promise to go",
+    "kn": "ಶ್ಯಾಮ ಹೋಗುವ ಮಾತು"
+   },
+   "points": [
+    {
+     "en": "Shyam fell at Shyam's mother's feet and promised to go.",
+     "kn": "ಶ್ಯಾಮ್ ತನ್ನ ತಾಯಿಯ ಪಾದಗಳಿಗೆ ಬಿದ್ದು, ತಾನು ಹೋಗುವುದಾಗಿ ಮಾತು ಕೊಟ್ಟನು."
+    },
+    {
+     "en": "Shyam said let someone laugh or say anything.",
+     "kn": "ಶ್ಯಾಮ್ ಯಾರಾದರೂ ನಗಲಿ ಅಥವಾ ಏನೇ ಹೇಳಲಿ ಅಂದನು."
+    },
+    {
+     "en": "Shyam said Pundalik became great by serving his parents.",
+     "kn": "ಶ್ಯಾಮ್ ಪುಂಡಲೀಕ್ ತನ್ನ ತಂದೆ ತಾಯಿಯ ಸೇವೆ ಮಾಡಿ ದೊಡ್ಡವನಾದನು ಎಂದು ಹೇಳಿದನು."
+    }
+   ],
+   "drawing": "book",
+   "dropped": true
+  }
+ ]
+}
