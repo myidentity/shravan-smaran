@@ -19,6 +19,6 @@ function pick(club) {
   if (place === "room" && state.count) return count;
   if (mic.state === "refused") return noMicrophone;
   if (place === "room") return state.discussion ? talk : here;
-  if (asking || mic.purpose === "ask") return ask;
+  if (asking) return ask;
   return place === "reading" ? listening : stopped;
 }

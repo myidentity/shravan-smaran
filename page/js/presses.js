@@ -133,7 +133,7 @@ export function goOn(club) {
 }
 
 /** From the page that a newer one had replaced: this one is hers again. */
-export async function comeBack(club) {
+async function comeBack(club) {
   const there = await club.comeBack();
   if (there && club.you?.place === "door" && club.isKnown) await club.send("come_in");
 }

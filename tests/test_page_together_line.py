@@ -110,6 +110,22 @@ def test_the_replaced_page_goes_from_the_door_into_the_room_with_one_press(club,
     assert len(club.said("come_in")) == 1
 
 
+def test_a_language_chosen_on_the_replaced_page_goes_in_with_them(club, phone):
+    club.be("en", "room", "Amma")
+    page = phone()
+    page.wait_for_selector("main.gather")
+    club.say({"t": "replaced"})
+    page.wait_for_selector("main.door")
+    club.you = {**club.you, "place": "door"}
+    live(page)
+    page.locator("button[data-value=kn]").click()
+    page.wait_for_selector("main.door:lang(kn)")
+    live(page)
+    press(page, "come_in")
+    page.wait_for_selector("main.gather")
+    assert club.you["language"] == "kn" and page.evaluate("document.documentElement.lang") == "kn"
+
+
 def test_a_message_that_makes_no_sense_changes_nothing(club, phone):
     club.be("en", "room", "Amma")
     page = phone()

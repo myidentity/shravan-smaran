@@ -1,6 +1,6 @@
 // What each button of the club's page does. What must happen in the tap itself (the microphone, the first sound) stands before any await.
 
-import { comeBack, goOn, PRESSES as OF_A_CLUB } from "../presses.js";
+import { goOn, PRESSES as OF_A_CLUB } from "../presses.js";
 import { PRESSES as OF_THE_TALK } from "./talk/presses.js";
 
 const OF_THE_EVENING = {
@@ -10,7 +10,7 @@ const OF_THE_EVENING = {
 
   async come_in(club) {
     club.wake();
-    if (club.replaced) return comeBack(club);
+    if (club.replaced && (!(await club.comeBack()) || club.you?.place !== "door")) return; // a newer page had taken this one's place
     const atTheEnd = club.place === "ended";
     const code = club.language;
     if (club.you?.language !== code && !(await club.send("language", { code }))) return;
