@@ -109,7 +109,9 @@ class Cards:
             return {"finished": False, "next": None, "aloud": True, "day": today(self.clock()), "cards": []}
         aloud = self.written.over(self._whose(person)) is None
         cards = [self._told(held, person, aloud) for held in self._today(person)]
-        return {"finished": True, "next": None if cards else self._next(person), "aloud": aloud, "day": today(self.clock()), "cards": cards}
+        evening = self.store.person(person).furthest < self.night.last  # an open evening gave them: she has not come to the last line herself
+        told = {"finished": True, "evening": evening, "next": None if cards else self._next(person), "aloud": aloud}
+        return {**told, "day": today(self.clock()), "cards": cards}
 
     def _next(self, person):
         day = today(self.clock())

@@ -61,6 +61,7 @@ class HasCards:
     def _begin_cards(self):
         self.gives = []
         self.has_finished = False
+        self.from_evening = False  # the night's cards came from an open evening, and her own book has not come to its end
         self.held = []  # {card, due, rung, new}: hers, in the order in which they come
         self.day = 0
         self.pressed = {}  # day: how many presses it has had
@@ -128,7 +129,8 @@ class HasCards:
         today = self._today()
         later = [max(1, one["due"] - self.day) for one in self.held]
         after = min(later) if later and not today else None
-        return {"t": "cards", "finished": True, "next": after, "aloud": self.aloud, "day": self.date, "cards": [self._as_told(one) for one in today]}
+        told = {"t": "cards", "finished": True, "evening": self.from_evening, "next": after, "aloud": self.aloud, "day": self.date}
+        return {**told, "cards": [self._as_told(one) for one in today]}
 
     async def _push_all(self):
         if self.tells:

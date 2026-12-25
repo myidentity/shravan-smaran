@@ -119,7 +119,7 @@ def test_not_today_moves_all_that_is_due_to_tomorrow_and_counts_as_neither(finis
     finished.days_pass(3)
     before = {number: (finished.row(number).rung, finished.row(number).pressed) for number in (first, *others)}
     finished.cards.not_today(finished.her)
-    assert finished.shown() == {"finished": True, "next": 1, "aloud": True, "day": finished.today, "cards": []}
+    assert finished.shown() == {"finished": True, "evening": False, "next": 1, "aloud": True, "day": finished.today, "cards": []}
     assert {number: stands(finished, number)[1] for number in (first, *others)} == dict.fromkeys((first, *others), 1)
     assert {number: (finished.row(number).rung, finished.row(number).pressed) for number in (first, *others)} == before
 

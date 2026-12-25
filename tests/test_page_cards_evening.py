@@ -8,6 +8,7 @@ from tests.page_browser import settle, until, wait_for
 from tests.page_cards_browser import behind, buttons, counts, head, question, wall
 from tests.page_cards_server import NIGHT, OWN
 from tests.page_server import FIRST, a_night
+from tests.phone import words_in
 
 pytestmark = pytest.mark.browser
 ASKS = [card["question"]["en"] for card in NIGHT]
@@ -37,6 +38,18 @@ def test_after_the_last_line_the_first_card_stands_there_at_once(alone, near_the
     assert buttons(page) == ["back_to_it", "say", "show"] and not page.locator(".tabs").count()
     assert heard_of(alone, "ended", "cards") == ["ended", "cards"]
     assert page.evaluate("document.activeElement.dataset.press") == "show"
+
+
+@pytest.mark.parametrize(("code", "says"), [("en", "From the evening at the banyan tree. Three small cards, so that it stays with you. Show it"), ("kn", None)])
+def test_cards_from_an_open_evening_do_not_say_that_she_finished_the_night(alone, opens, code, says):
+    alone.be(code, line=FIRST).hold(*NIGHT, new=True)
+    alone.from_evening = True
+    page = opens(locale=f"{code}-IN")
+    tap(page, "cards")
+    page.wait_for_selector(".keep")
+    words = words_in(code)["cards"]
+    assert words["finished_night"] not in wall(page) and wall(page).startswith(f"{words['from_the_evening']} {words['so_that_it_stays'][2]}")
+    assert says is None or wall(page) == says
 
 
 def test_one_line_before_the_end_there_is_no_card_by_ear(alone, near_the_end):

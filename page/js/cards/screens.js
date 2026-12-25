@@ -83,7 +83,7 @@ const question = (cards, say) => hung(cards, "front", html`${
 function tonight(cards, say) {
   const { coming, isFirst } = cards;
   const about = isFirst
-    ? html`<b>${say.cards("finished_night")}</b> ${say.cards("so_that_it_stays")[coming.length - 1]}`
+    ? html`<b>${say.cards(cards.told.evening ? "from_the_evening" : "finished_night")}</b> ${say.cards("so_that_it_stays")[coming.length - 1]}`
     : html`<b>${say.cards(coming.length === 1 ? "the_last" : "the_next")}</b>`;
   return frame({
     kind: kind(cards),

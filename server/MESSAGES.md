@@ -554,7 +554,7 @@ once by `python -m worker.smaran.night`, read against the lines, and kept in one
 Whoever has not finished is told no word of a card.
 
 ```json
-{"t": "cards", "finished": true, "next": null, "aloud": true, "day": "2026-12-26",
+{"t": "cards", "finished": true, "evening": false, "next": null, "aloud": true, "day": "2026-12-26",
  "cards": [
   {"number": 5510238847, "from": "night", "new": true, "drawing": "lamp",
    "question": "...", "title": "...", "points": ["...", "..."], "quote": "...", "back_in": 3,
@@ -566,7 +566,7 @@ Whoever has not finished is told no word of a card.
 
 - `cards`: those of today that have not been pressed, five a day at most, the pressed ones counted: the one that has waited longest first, on the same day the night's before her own.
   The words of another day's card are not sent. A card's place on the screen is its place here.
-- `finished`: she has finished the night. When false there is nothing else to say. `next`: in how many days the next one comes; null while some are left today, or when none will come.
+- `finished`: she has the night's cards: she has finished the night, or an open evening gave them to her. `evening`: it was an evening, and her own book has not come to its last line; then no page says that she finished the night. When `finished` is false there is nothing else to say. `next`: in how many days the next one comes; null while some are left today, or when none will come.
 - `new`: it has never been pressed. `back_in`: how many days it stays away if she remembers it now: 3, 7, 16 or 35.
 - `quote`: the book's own line under it, in her language, copied by its number. On a card of her own it may be null, and `answer` may be empty: then the book's sentence alone is the
   answer, as in `written`.

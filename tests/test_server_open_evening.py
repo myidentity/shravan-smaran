@@ -104,6 +104,7 @@ async def test_and_then_ends_it_in_one_change_and_her_own_row_has_the_cards(tmp_
         assert alone.state["cards"] == {"has": True, "today": True}
         assert (alone.you["line"], alone.you["furthest"]) == (FIRST, FIRST - 1), "her own place has not moved"
         assert (await alone.press("cards"))["t"] == "ok" and [len(one["cards"]) for one in alone.told if one["t"] == "cards"] == [3]
+        assert [one["evening"] for one in alone.told if one["t"] == "cards"] == [True], "she has not finished the night: the evening gave them"
         assert (await page.press("enough"))["t"] == "sorry" and server.stored("SELECT count(*) FROM my_cards") == [(3,)]
 
 
