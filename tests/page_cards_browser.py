@@ -41,7 +41,7 @@ def question(page):
 
 def head(page):
     """The headline of the screen itself, not that of a card."""
-    return page.evaluate("(document.querySelector('.crown h1') ?? document.querySelector('.wall h1'))?.innerText.replace(/\\s+/g, ' ') ?? null")
+    return page.evaluate("(document.querySelector('.crown h1') ?? document.querySelector('.asks h1') ?? document.querySelector('.wall h1'))?.innerText.replace(/\\s+/g, ' ') ?? null")
 
 
 def wall(page):

@@ -228,3 +228,15 @@
   .who .face, :root[lang="kn"] .who .face { width: 30px; }
   .asks .by { font-size: 16.5px; gap: 8px; }
 }
+
+/* ---- small things that the built screens showed ---- */
+.sheet .moment { min-height: 24px; } /* so much of it is behind the panel: where there is no room for a picture the words still end above it */
+.sheet .wall > .notice:first-child { margin-top: 0; }
+.sheet .wall > .notice:empty:first-child + .foot { margin-top: 0; }
+.sheet .wall .told.runs-on { padding-bottom: 34px; mask-image: linear-gradient(black calc(100% - 40px), transparent); }
+@media (prefers-reduced-motion: reduce) { /* the ring stands still, and outside of the round: lying on it, it would hide its edge */
+  main.sheet :is(.open-now, .sheet .right .mic) { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 5px var(--open); }
+  main.sheet :is(.open-now, .sheet .right .mic)::before { content: none; }
+}
+/* a club's name of two rows of Kannada has room beside Back on a low phone too */
+:root[lang="kn"] .sheet .crown .where { line-height: 1.34; }

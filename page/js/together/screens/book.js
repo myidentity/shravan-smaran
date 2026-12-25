@@ -2,9 +2,9 @@
 // picture of its moment, and on the panel under it who listens, how far each of them is, and the presses, or whoever wants to talk.
 
 import { html } from "../../html.js";
-import { levelOf } from "../../alone/fits.js";
 import { along, andThen, button, foot, notice, pair } from "../../alone/screens/frame.js";
-import { moment, paper, told } from "../../alone/screens/sheet.js";
+import { kept } from "../../alone/screens/book.js";
+import { paper, told } from "../../alone/screens/sheet.js";
 import { CROWDED, dots, inTheBook, inWords, who } from "../people.js";
 import { asReader } from "../reader.js";
 import { invitation } from "../talk/screens.js";
@@ -52,18 +52,6 @@ function book(club, say, { others, voice, words, presses }) {
     wall: asked || html`${others.length > 0 && who(club, others, say)}${bar(club, say, others)}${isEnough ? enough(say) : meta(club, say)}
       ${notice(reader, say, { dark: isEnough })}${presses}`,
   });
-}
-
-/** The sentence at which this reader has stopped, as large as when it is read; that its place is kept stands where the one before it stood. */
-function kept(reader, say, below) {
-  const { night, line, language } = reader;
-  const scene = moment(reader);
-  const key = `kept ${language} ${line} ${innerWidth} ${innerHeight} ${below}`;
-  const level = levelOf(key);
-  const [one, two] = say("stopped");
-  return html`<section class="field words fits-${level}" data-fits="${key}" data-key="field"><p class="place-kept" role="status" data-key="kept"><b>${one}</b><span>${two}</span></p>
-    ${night && html`<p class="now" data-key="${line}" aria-current="true"><b>${night.text(line)}</b></p>`}${
-    level === 0 && night?.has(line + 1) && html`<p class="after" data-key="${line + 1}">${night.text(line + 1)}</p>`}</section>${scene}`;
 }
 
 /** Where everybody is: this reader's place is the lamp on the bar, the others are dots over it. It is read out in words, with every name. */

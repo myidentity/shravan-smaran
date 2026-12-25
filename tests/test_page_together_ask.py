@@ -267,7 +267,7 @@ def test_a_no_of_the_phone_leads_on_with_the_book_or_to_another_try(reader, club
 
 def test_an_answer_longer_than_its_place_is_moved_by_them_and_by_nobody_else(reader, club):
     ask(reader)
-    long = "Shyam’s mother was called Bayo when she was small. " * 14
+    long = "Shyam’s mother was called Bayo when she was small. " * 24
     svaram(reader, club, t="answer", q=7, text=long, kind="answer")
     presses = "[...document.querySelectorAll('.foot button')].map((one) => one.getBoundingClientRect().y)"
     before = reader.evaluate(presses)

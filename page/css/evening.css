@@ -113,9 +113,3 @@
   .gather .crown h1, :root[lang="en"] .steep.gather .crown h1 { font-size: 22px; }
   .many { --seat: 56px; }
 }
-
-/* for sheet.css */
-/* with nothing to say over them the presses are the first thing on the panel */
-.sheet .wall > .notice:empty:first-child + .foot { margin-top: 0; }
-/* a club's name of two rows of Kannada has room beside Back on a low phone too */
-:root[lang="kn"] .sheet .crown .where { line-height: 1.34; }

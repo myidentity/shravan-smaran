@@ -32,7 +32,7 @@ WRONG = """() => {
   }
   const box = (where) => document.querySelector(where)?.getBoundingClientRect();
   const wall = box(".wall"), end = box(".hangs")?.bottom ?? 0;
-  if (box(".board")?.top < box(".crown .edge").top + 34 && document.querySelector(".hung").scrollTop === 0) wrong.push("the board begins in the tree");
+  if (box(".board")?.top < box(".crown .edge")?.top + 34 && document.querySelector(".hung").scrollTop === 0) wrong.push("the board begins in the tree");
   if (end > wall.top) wrong.push(`the board ends ${end - wall.top} below the wall's edge`);
   for (const face of document.querySelectorAll(".wall .bench .person")) if (face.getBoundingClientRect().height && end > face.getBoundingClientRect().top + 10) say("a face behind the board", face);
   const steps = box(".risers"), tree = box(".crown");

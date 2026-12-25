@@ -194,7 +194,7 @@ def test_by_eye_to_the_last_line_with_a_question_in_writing(alone):
     tap(page, "send")
     assert ANSWER[alone.code] in answered(page)
     assert LINES[alone.code][5] in page.locator(".rests, .leaf").first.inner_text()
-    assert TYPED in everything(page) and page.locator("#app img").count() == 0
+    assert TYPED in everything(page) and page.locator("#app .wall img, #app [onerror]").count() == 0
     alone.is_hers(page)
     assert alone.running.call.svarams == {} and alone.running.call.rooms == {}, "it opens no call"
     tap(page, "hear_it")

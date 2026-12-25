@@ -1,6 +1,7 @@
 // The beginning, for whoever opens a club's link: which club, who, and the drawing of the page.
 
 import { clear, fit, forget } from "../alone/fits.js";
+import { runsOn } from "../alone/screens/question.js";
 import { stillNoAnswer } from "../asking.js";
 import { Club } from "../club.js";
 import { appeared, pressed, tooEarly } from "../guard.js";
@@ -55,6 +56,7 @@ function draw() {
   const focused = document.activeElement;
   fit(() => put(app, screen(club, say, words("app")), (button) => appeared(button, running || first || club.busy !== null)));
   clear(app);
+  runsOn(app);
   colourBar(app);
   pictures.ready(club.state && club.night, club.line);
   const waits = club.busy && [...app.querySelectorAll("button[data-press]")].find(({ dataset }) => club.pressedOn === `${dataset.press} ${dataset.value ?? null}`);

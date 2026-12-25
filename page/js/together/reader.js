@@ -1,14 +1,11 @@
 // Somebody of a club as the screens of a single reader know a reader (`../alone/screens/`): for what a club shows just as somebody alone sees it,
 // the words of the book and a question for this reader only.
 
-import { figure } from "./figures.js";
-
-/** `inClub`: a padlock stands where only this reader sees something, their own figure in the place of the reader's, and there is no typing. */
+/** `inClub`: a padlock stands where only this reader sees something, and there is no typing. */
 export function asReader(club) {
   const { asking, connection, mic, night, you } = club;
   return {
     inClub: true,
-    figure: (...how) => figure(you.colour, ...how),
     language: you.language,
     way: "ear",
     place: club.place,

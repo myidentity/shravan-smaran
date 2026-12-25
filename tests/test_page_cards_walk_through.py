@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from tests.page_alone_browser import alone, browser, everything, opens  # noqa: F401
+from tests.page_alone_paper import ON_PAPER
 from tests.page_alone_screens import bring
 from tests.page_browser import LOW, PHONE
 from tests.page_cards_screens import SCREENS
@@ -66,10 +67,11 @@ def look(name, code, alone, opens):
     assert not re.search(rf"\b({NEVER})\b", said, re.IGNORECASE), said
     assert not re.search(NEVER_KN, said), said
     assert page.evaluate("document.documentElement.lang") == code
-    assert page.evaluate(FITS) == []
+    ruler = ON_PAPER if name == "the_end_by_eye" else FITS  # the text stands on the book's own sheet
+    assert page.evaluate(ruler) == []
     page.set_viewport_size({"width": LOW[0], "height": LOW[1]})
     page.wait_for_timeout(200)
-    assert page.evaluate(FITS) == []
+    assert page.evaluate(ruler) == []
 
 
 @CODES

@@ -30,7 +30,7 @@ def near_the_end(alone, opens):
 
 def test_after_the_last_line_the_first_card_stands_there_at_once(alone, near_the_end):
     page = near_the_end(*NIGHT)
-    page.evaluate("() => { window.ends = 0; setInterval(() => { if (document.querySelector('.phone.rosy')) window.ends++; }, 5); }")
+    page.evaluate("() => { window.ends = 0; setInterval(() => { if (document.querySelector('.phone.the-end')) window.ends++; }, 5); }")
     page.wait_for_selector(".keep")
     assert question(page) == ASKS[0] and page.evaluate("window.ends") == 0, "the end itself was not to be seen before it"
     assert wall(page) == "You finished Night One. Three small cards, so that it stays with you. Show it"
@@ -78,7 +78,7 @@ def test_the_next_the_last_and_then_the_end(alone, near_the_end):
         seen.append((question(page), wall(page).removesuffix(" Show it"), behind(page)))
         tap(page, "show")
         tap(page, press)
-    page.wait_for_selector(".phone.rosy")
+    page.wait_for_selector(".phone.the-end")
     assert head(page) == "Night One is over." and buttons(page) == ["leave", "read", "restart", "ask"]
     sentences = ["You finished Night One. Three small cards, so that it stays with you.", "And the next one.", "And the last one for today."]
     assert seen == [(ASKS[0], sentences[0], 2), (ASKS[1], sentences[1], 1), (ASKS[2], sentences[2], 0)]
@@ -101,7 +101,7 @@ def test_the_arrow_leads_to_the_end_and_the_cards_are_not_lost(alone, near_the_e
     tap(page, "front")
     assert question(page) == ASKS[0], "from the other side the arrow turns it back"
     tap(page, "book")
-    page.wait_for_selector(".phone.rosy")
+    page.wait_for_selector(".phone.the-end")
     assert head(page) == "Night One is over." and alone.counted == []
     tap(page, "leave")
     page.wait_for_selector(".tabs .due")
@@ -116,9 +116,9 @@ def test_without_new_cards_of_the_night_the_end_is_as_it_was(alone, near_the_end
     """None at all; what she asked, which comes on another day; the cards of a night that she has heard before."""
     alone.hold(*cards)
     page = near_the_end(line=LAST)
-    page.wait_for_selector(".phone.rosy")
+    page.wait_for_selector(".phone.the-end")
     assert buttons(page) == ["leave", "read", "restart", "ask"]
-    assert head(page) == "Night One is over." and page.locator(".wall .answer").inner_text() == "The book is still here."
+    assert head(page) == "Night One is over." and page.locator(".asks .answer").inner_text() == "The book is still here."
     page.wait_for_timeout(300)
     assert page.locator(".keep").count() == 0
 
@@ -128,7 +128,7 @@ def test_when_the_server_says_nothing_the_end_comes_all_the_same_and_the_cards_w
     page = near_the_end(*NIGHT)
     wait_for(page, lambda: alone.said("cards"))
     assert page.locator(".now").count() == 1, "what was said last stands there for a moment"
-    page.wait_for_selector(".phone.rosy", timeout=2000)
+    page.wait_for_selector(".phone.the-end", timeout=2000)
     alone.silent.clear()
     page.wait_for_selector(".keep", timeout=8000)
 
@@ -136,7 +136,7 @@ def test_when_the_server_says_nothing_the_end_comes_all_the_same_and_the_cards_w
 def test_who_has_pressed_something_at_the_end_is_not_taken_away_from_it(alone, near_the_end):
     alone.silent.add("cards")
     page = near_the_end(*NIGHT)
-    page.wait_for_selector(".phone.rosy", timeout=3000)
+    page.wait_for_selector(".phone.the-end", timeout=3000)
     tap(page, "ask")
     alone.silent.clear()
     alone.you = {**alone.you, "place": "ended"}
@@ -150,7 +150,7 @@ def test_a_press_that_was_meant_for_the_book_does_nothing_when_the_book_is_over(
     page = near_the_end(*NIGHT)
     wait_for(page, lambda: alone.said("cards"))
     page.locator('button[data-press="pause"]').click()
-    page.wait_for_selector(".phone.rosy")
+    page.wait_for_selector(".phone.the-end")
     assert heard_of(alone, "pause") == [] and alone.you["place"] == "ended"
 
 
