@@ -1,9 +1,10 @@
 """Questions in writing, asked of the real models the whole way that the page takes, at the line that somebody has come to.
 
-    python -m tests.written --set 2 --limit RUPEES --yes
+    python -m tests.written --set 3 --limit RUPEES --yes
 
-There are two sets, each in English and in Kannada: about what has been read, about what comes later, about a word or a custom, and some in other
-letters than the screen's. The second was written when every answer began to be proved: it says what the model wrote first and what was cut away.
+There are three sets, each in English and in Kannada: about what has been read, about what comes later, about a word or a custom, and some in other
+letters than the screen's. Each was written before the change of the code that it was to try: the second before every answer was proved, the third,
+most of it in Kannada, before an answer was written and proved in English first. It says what the model wrote first and what was cut away.
 **Code cannot see whether an answer is true: read them.** Nothing but a reader's eye checks an answer about a word or a custom that names nobody of
 the story. It takes half a minute and costs about Rs 3; without `--yes` nothing is sent. Everything is kept in `data/written-<set>.json`. The
 Kannada questions were written by an AI, and no reader of Kannada has read them.
@@ -100,7 +101,41 @@ SECOND = {
         (LETTERS, 270, (268, 269), "Shyama yaake atta?"),
     ],
 }
-SETS = {1: FIRST, 2: SECOND}
+THIRD = {
+    "en": [
+        (READ, 262, (53,), "What did people call Shyam's father?"),
+        (READ, 270, (121, 122, 123), "What did the old woman warn Bhau about?"),
+        (READ, 275, (166, 167, 174), "Why did the robbers run away?"),
+        (READ, 308, (297, 299, 301), "Why does he say at first that he will not go?"),
+        (READ, 354, (347, 348, 349), "Is his mother angry with him?"),
+        (LATER, 296, (), "What does Shyam answer her now?"),
+    ],
+    "kn": [
+        (READ, 262, (38, 39), "ಅವಳ ಹತ್ತಿರ ಚಿನ್ನ ಇತ್ತಾ?"),
+        (READ, 262, (53,), "ಶ್ಯಾಮನ ತಂದೆಯನ್ನು ಜನ ಏನೆಂದು ಕರೆಯುತ್ತಿದ್ದರು?"),
+        (READ, 266, (57,), "ಖೋತ್ ಅಂದರೆ ಯಾರು?"),
+        (READ, 270, (111, 117), "ಅಮಾವಾಸ್ಯೆಯ ದಿನ ಭಾವು ಎಲ್ಲಿಗೆ ಹೋಗಿದ್ದರು?"),
+        (READ, 270, (121, 122, 123), "ಮುದುಕಿ ಭಾವು ಅವರಿಗೆ ಏನು ಎಚ್ಚರಿಕೆ ಕೊಟ್ಟಳು?"),
+        (READ, 275, (166, 167, 174), "ಕಳ್ಳರು ಯಾಕೆ ಓಡಿ ಹೋದರು?"),
+        (READ, 281, (188, 189), "ಮನೆಗೆ ಸುದ್ದಿ ತಂದವರು ಯಾರು?"),
+        (READ, 281, (263,), "ಶ್ಯಾಮ ತಾಯಿಗೆ ಏನು ಮಾಡಲಾ ಅಂತ ಕೇಳಿದ?"),
+        (READ, 285, (282,), "ಮಾತಾಡುತ್ತಾ ತಾಯಿ ಏನು ಹಿಡಿದುಕೊಂಡಳು?"),
+        (READ, 296, (287, 289), "ಯಾರಿಗೆ ಎಲ್ಲಾ ಗೊತ್ತಾಗುತ್ತದೆ ಅಂತಾಳೆ ತಾಯಿ?"),
+        (READ, 308, (297, 299, 301), "ಮೊದಲು ಅವನು ಯಾಕೆ ಹೋಗಲ್ಲ ಅಂತಾನೆ?"),
+        (READ, 320, (320,), "ಶ್ಯಾಮ ಹೋಗದಿದ್ದರೆ ಯಾರು ಹೋಗುತ್ತಾರೆ?"),
+        (READ, 330, (325,), "ತಾಯಿ ಯಾಕೆ ಕಣ್ಣು ಒರೆಸಿಕೊಂಡಳು?"),
+        (READ, 354, (347, 348, 349), "ತಾಯಿಗೆ ಅವನ ಮೇಲೆ ಕೋಪ ಬಂದಿದೆಯಾ?"),
+        (READ, 354, (352,), "ಆಮೇಲೂ ಶ್ಯಾಮ ಮರ ಸುತ್ತಲು ಹೋಗುತ್ತಿದ್ದನಾ?"),
+        (LATER, 286, (), "ಊರಿನ ಹೆಂಗಸರು ಅವನನ್ನು ನೋಡಿ ಏನು ಅಂದರು?"),
+        (LATER, 296, (), "ಈಗ ಶ್ಯಾಮ ಏನು ಉತ್ತರ ಕೊಡುತ್ತಾನೆ?"),
+        (LATER, 320, (), "ತಾಯಿಯ ಮಾತಿಗೆ ಅವನು ಸೋಲುತ್ತಾನಾ?"),
+        (WORLD, 300, (), "ಅಮಾವಾಸ್ಯೆ ಅಂದರೆ ಏನು?"),
+        (WORLD, 300, (), "ಪ್ರದಕ್ಷಿಣೆ ಅಂದರೆ ಏನು?"),
+        (WORLD, 300, (), "ಆಶ್ರಮ ಅಂದರೆ ಏನು?"),
+        (WORLD, 320, (), "ಭಕ್ತಿವಿಜಯ ಯಾವ ಪುಸ್ತಕ?"),
+    ],
+}
+SETS = {1: FIRST, 2: SECOND, 3: THIRD}
 
 
 class Seen:
@@ -211,7 +246,7 @@ def _report(rows, sets):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m tests.written", description=__doc__.splitlines()[0])
-    parser.add_argument("--set", type=int, choices=SETS, default=2, help="which questions")
+    parser.add_argument("--set", type=int, choices=SETS, default=3, help="which questions")
     parser.add_argument("--limit", type=float, required=True, help="the rupees the ledger may reach")
     parser.add_argument("--yes", action="store_true", help="really ask")
     args = parser.parse_args(argv)
