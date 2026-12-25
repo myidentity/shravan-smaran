@@ -248,6 +248,12 @@ async def test_open_microphones_hold_a_discussion_no_longer_either(tmp_path, mad
         assert (await one.until(lambda state: state["over"]))["over"] == "too_long"
 
 
+async def test_the_longest_time_is_not_overstepped_until_the_next_look(tmp_path, made_night):
+    async with running(tmp_path, made_night, times=replace(SOON, look_again=60), calls=Used("club")) as server:
+        one, _ = await talking(server)
+        assert (await one.until(lambda state: state["over"]))["over"] == "too_long"
+
+
 async def test_an_end_that_cannot_be_written_closes_no_call_and_is_tried_again(tmp_path, made_night):
     async with running(tmp_path, made_night, times=SOON) as server:
         one, _ = await talking(server)
