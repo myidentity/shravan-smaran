@@ -24,10 +24,16 @@ async def test_a_clubs_link_gives_the_page(server):
     assert answer.headers["Content-Type"].startswith("text/html")
 
 
+@pytest.mark.parametrize("path", ["/c/nothing", "/c/a-word-that-was-never-made-0000000000000000"])
+async def test_a_link_of_no_club_gives_the_page_that_says_so(server, path):
+    answer, body = await fetched(server, path)
+    assert (answer.status, body.decode()) == (404, INDEX)
+
+
 @pytest.mark.parametrize(
     "path",
     [
-        "/c", "/c/", "/c/nothing", "/c/%FF", "/c/%E0%B2%95", "/page/none.js", "/page/../club.db", "/page/%2e%2e/club.db",
+        "/c", "/c/", "/c/%FF", "/c/%E0%B2%95", "/page/none.js", "/page/../club.db", "/page/%2e%2e/club.db",
         "/night/hi.json", "/night/xx.json", "/sound/te.m4a", "/sound/..%2Fen.m4a",
     ],
 )

@@ -223,7 +223,7 @@ async def running(tmp_path, night, times=CALM, calls=None, club=None, hour=None,
         store.close()
     page = tmp_path / "page"
     page.mkdir(exist_ok=True)
-    (page / "index.html").write_text(INDEX, encoding="utf-8")
+    (page / "together.html").write_text(INDEX, encoding="utf-8")
     (page / "alone.html").write_text(ALONE, encoding="utf-8")
     (page / "app.js").write_text("let a", encoding="utf-8")
     calls, written = calls or StandInCalls(), written or MadeWritten()

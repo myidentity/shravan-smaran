@@ -73,10 +73,10 @@ class _Files:
         return web.FileResponse(self._page / "alone.html")
 
     async def club(self, request):
+        """The same page where no club has this link: it says so in the reader's language."""
         link = request.match_info["link"]
-        if not is_word(link) or self._store.club_of(link) is None:
-            raise web.HTTPNotFound
-        return web.FileResponse(self._page / "index.html")
+        known = is_word(link) and self._store.club_of(link) is not None
+        return web.FileResponse(self._page / "together.html", status=200 if known else 404)
 
     async def night(self, request):
         language, night = self._ready(request), self._night

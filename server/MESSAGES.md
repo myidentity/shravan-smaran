@@ -31,7 +31,7 @@ worker's program reads that table (`worker/handover.py`). The cards that are mad
 |---|---|
 | `/` | the page of somebody who reads alone: see "Somebody who reads alone" |
 | `/said/<word>` | the sound of one written answer. `word` is long and random, and stands in the `written` or `answer` it belongs to. Made at the first request, kept in memory for an hour at most; after that made again. 404 for a word that stands under no answer, 503 when no voice comes |
-| `/c/<link>` | the page of a club. Who reads alone has a club of one in the store, and its link opens nothing: 404, like a link that was never made. The inviter's own address is the same with `#<secret>`; a browser never sends what stands after `#` |
+| `/c/<link>` | the page of a club. Who reads alone has a club of one in the store, and its link opens nothing: 404, like a link that was never made, with the same page, which says in the reader's language that no club has this address. The inviter's own address is the same with `#<secret>`; a browser never sends what stands after `#` |
 | `/page/<file>` | the page's files |
 | `/night/<language>.json` | `{language, first, last, seconds, sound, lines: {"252": "..."}, starts: {"252": 0.0}}`: the part being read; `sound` is the address below |
 | `/sound/<language>.m4a` | the part's sound, in byte ranges (an iPhone plays nothing without them) |
