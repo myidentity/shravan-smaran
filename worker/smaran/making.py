@@ -16,7 +16,7 @@ ASKED_AT_MOST = 4  # times, for six cards each: again only while fewer stand tha
 
 
 class Making:
-    """`record` is a `Record`: it is told what became of each card. `kept`: the cards that are there already, those that a person has dropped too."""
+    """`record` is a `Record`: it is told what became of each card. `kept`: the cards that are there already, those that were dropped too."""
 
     def __init__(self, night, client, purse, record, kept=()):
         self._night, self._given = night, for_the_part(night)

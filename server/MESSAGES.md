@@ -402,7 +402,7 @@ Neither calls the other: the server notices within half a second that the worker
 ## The cards
 
 Whoever has finished the night, by ear or by eye, alone or in a club, has three small cards of it, the same for everybody, in their own language. They are part of the book: made
-once by `python -m worker.smaran.night`, read by a person, and kept in one file beside the book's texts (`book/cards.py`). From the day after, what she asked comes back to her too.
+once by `python -m worker.smaran.night`, read against the lines, and kept in one file beside the book's texts (`book/cards.py`). From the day after, what she asked comes back to her too.
 Whoever has not finished is told no word of a card.
 
 ```json
