@@ -25,6 +25,7 @@ from book.ledger import DATA, LEDGER
 from book.reading import Night
 from book.sarvam import Plain, run_plainly, tell
 from server.close import close_calls
+from server.limits import Limits, as_options
 from server.settings import livekit
 from tests.phone import Phone
 
@@ -218,9 +219,11 @@ def _evening(args):
     HOME.mkdir(parents=True, exist_ok=True)
     db = HOME / f"evening-{int(time.time())}.db"
     here = [sys.executable, "-m"]
+    today = as_options(Limits(rupees_a_day=args.limit))  # the ledger holds what was spent today already
+    both = ["--db", str(db), "--limit", str(args.limit), *today]
     programs = {
-        "server": [*here, "server", "--port", str(PORT), "--db", str(db)],
-        "worker": [*here, "worker", "--limit", str(args.limit), "--db", str(db)],
+        "server": [*here, "server", "--port", str(PORT), *both],
+        "worker": [*here, "worker", *both],
     }
     mark = len(LEDGER.read_text(encoding="utf-8").splitlines()) if LEDGER.exists() else 0
     run.start(programs, HOME)

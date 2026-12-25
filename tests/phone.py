@@ -68,8 +68,8 @@ class Phone:
         return self.ask_js("() => window.__phone.open()")
 
     def state(self):
-        """The last `state` the server told this page."""
-        return next((m for m in map(json.loads, reversed(self.told)) if m.get("t") == "state"), None)
+        """The last `state` the server told this page, or the last `reader` for somebody who reads alone."""
+        return next((m for m in map(json.loads, reversed(self.told)) if m.get("t") in ("state", "reader")), None)
 
     def place(self):
         state = self.state()
