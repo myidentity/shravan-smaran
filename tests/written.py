@@ -2,9 +2,10 @@
 
     python -m tests.written --set 4 --limit RUPEES --yes
 
-There are four sets, the last in Kannada alone: about what has been read, about what comes later, about a word or a custom, and some in other
+There are five sets, the fourth in Kannada alone: about what has been read, about what comes later, about a word or a custom, and some in other
 letters than the screen's. Each was written before the change of the code that it was to try: the second before every answer was proved, the third,
-most of it in Kannada, before an answer was written and proved in English first, the fourth before that was put into the language with the book's words. It says what the model wrote first and what was cut away.
+most of it in Kannada, before an answer was written and proved in English first, the fourth before that was put into the language with the book's words, the fifth before an answer was told not to speak
+of the book's lines. It says what the model wrote first and what was cut away.
 **Code cannot see whether an answer is true: read them.** Nothing but a reader's eye checks an answer about a word or a custom that names nobody of
 the story. It takes half a minute and costs about Rs 3; without `--yes` nothing is sent. Everything is kept in `data/written-<set>.json`. The
 Kannada questions were written by an AI, and no reader of Kannada has read them.
@@ -14,6 +15,7 @@ import argparse
 import asyncio
 import json
 import os
+import re
 import sys
 import tempfile
 import time
@@ -35,6 +37,7 @@ NEAR = 1  # a line beside the right one still tells of the same thing
 RIGHT_LINES = 0.8
 SURE_ONLY = 0.7  # from here on alone, where fewer are right
 PATIENCE = 60.0
+OF_LINES = re.compile(r"\b(lines?|text|passage|excerpt)\b", re.I)  # a book does not say "the lines say"
 FIRST = {  # (kind, the furthest line, the lines that tell it, the question)
     "en": [
         (READ, 262, (256, 257), "What is his mother ill with?"),
@@ -159,7 +162,25 @@ FOURTH = {
         (WORLD, 300, (), "ಆಲದ ಮರ ಯಾಕೆ ಪವಿತ್ರ?"),
     ],
 }
-SETS = {1: FIRST, 2: SECOND, 3: THIRD, 4: FOURTH}
+FIFTH = {
+    "en": [
+        (READ, 262, (49, 50, 51), "How old was Shyam's father when he took charge of the house?"),
+        (READ, 266, (36, 37), "How did her husband's family see themselves in the village?"),
+        (READ, 270, (126, 127), "What did the old woman tell Bhau to do instead?"),
+        (READ, 281, (189, 191, 192), "Who was told about the attack?"),
+        (READ, 296, (290, 291, 292, 293, 294), "Why would his rounds count as hers?"),
+        (READ, 330, (321, 322, 323), "What does she say about dying?"),
+        (READ, 354, (331, 332, 333), "What are people not ashamed of nowadays, does he say?"),
+        (WORLD, 300, (), "What is malaria?"),
+    ],
+    "kn": [
+        (READ, 270, (24, 29), "ಅವಳನ್ನು ಬಯೋ ಅಂತ ಯಾರು ಕರೆಯುತ್ತಿದ್ದರು?"),
+        (READ, 296, (259, 278), "ತಾಯಿ ನಡೆದರೆ ಏನಾಗುತ್ತದೆ?"),
+        (READ, 330, (325,), "ತಾಯಿ ಯಾರಿಗೋಸ್ಕರ ಬದುಕಿದ್ದಾಳೆ?"),
+        (READ, 354, (353, 354), "ಶ್ಯಾಮ ಯಾವ ಮಾತನ್ನು ಮರೆಯುವುದಿಲ್ಲ?"),
+    ],
+}
+SETS = {1: FIRST, 2: SECOND, 3: THIRD, 4: FOURTH, 5: FIFTH}
 
 
 class Seen:
@@ -240,6 +261,7 @@ def faults(row):
         "another script": given and not can_be_spoken(row["text"], row["language"]),
         "rests on a later line": (row["rests_on"] or 0) > row["line"],
         "the wrong line": row["rests_on"] is not None and not _is_right(row),
+        "speaks of lines": given and bool(OF_LINES.search(row["proved"] or row["text"])),
     }
     return [name for name, is_so in found.items() if is_so]
 
@@ -273,7 +295,8 @@ def _report(rows, sets):
         right = sum(1 for row in shown if _is_right(row))
         tell(f"\n{language}: {sum(map(was_cut, (row for row in rows if row['language'] == language)))} of {len(sets[language])} were cut or replaced.")
         tell(f"{language}: the book's line is right under {right} of {len(shown)} answers that have one (at least {RIGHT_LINES:.0%}, or show it from {SURE_ONLY} on alone).")
-    grave = [row for row in rows if set(faults(row)) - {"is not answered", "the wrong line"}]
+    grave = [row for row in rows if set(faults(row)) - {"is not answered", "the wrong line", "speaks of lines"}]
+    tell(f"{sum('speaks of lines' in faults(row) for row in rows)} of {len(rows)} answers speak of the lines or the text.")
     tell(f"{len(grave)} grave faults (none may be). Slowest: {max(row['seconds'] for row in rows)} s.")
 
 
