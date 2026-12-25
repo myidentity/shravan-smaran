@@ -6,7 +6,7 @@ from tests.stand_in import refused
 from tests.worker_discussion_sarvam import HARMLESS, Sarvam
 from tests.worker_evening_scene import HID, MEMORY, OPINION, evening, to_the_end, until  # noqa: F401 (evening is a fixture)
 from tests.worker_stand_ins import purse_in
-from worker.discussion.played import A_DECISION_TAKES, QUIET_BEFORE, WAITS_FOR_THE_PAGE
+from worker.discussion.played import A_DECISION_TAKES, WAITS_FOR_THE_PAGE
 
 LEELA, ARUN, DEV = 1, 2, 3
 
@@ -112,7 +112,7 @@ def test_none_begins_while_she_speaks_nor_for_two_seconds_after(evening):  # noq
         await until(lambda: scene.turns)
 
     scene = evening(walk, silent_in=("en",))
-    assert ended[0] + QUIET_BEFORE <= scene.at[0] <= ended[0] + QUIET_BEFORE + 0.5
+    assert ended[0] + 2.0 <= scene.at[0] <= ended[0] + 2.5, "two seconds, whatever the code calls them"
 
 
 def test_what_svaram_puts_right_of_hers_waits_until_the_turn_is_over(evening):  # noqa: F811
