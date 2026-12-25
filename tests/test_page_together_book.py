@@ -6,8 +6,8 @@ import re
 import pytest
 
 from tests.page_browser import SMALL
-from tests.page_screens import LONG_LINE
 from tests.page_server import FIRST, a_night
+from tests.page_texts import LONG_LINE
 from tests.page_together_browser import box, browser, club, friend, friends, live, phone, press, settle, until, wait_for, words  # noqa: F401
 
 pytestmark = pytest.mark.browser

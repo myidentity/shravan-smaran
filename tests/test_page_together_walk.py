@@ -5,8 +5,8 @@ import re
 
 import pytest
 
-from tests.page_screens import ANSWER, QUESTION
 from tests.page_server import FIRST, a_night
+from tests.page_texts import ANSWER, QUESTION
 from tests.page_together_browser import browser, club, friend, friends, live, phone, press, until, wait_for, words  # noqa: F401
 from tests.page_together_fits import FITS
 

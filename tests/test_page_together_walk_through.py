@@ -1,18 +1,19 @@
-"""Every screen of a club's evening, with one, two, four and twelve people, long names and guests, in both languages, on a high phone and on a low one,
-in the light and in the dark: nothing is cut off or covered, one language, and no word that is not one of the page's words."""
+"""Every screen of a club's evening, with one, two, four and twelve people, long names and guests, in both languages, on a high phone, on a low one and on
+two small ones, in the light and in the dark: nothing is cut off or covered, one language, and no word that is not one of the page's words."""
 
 import re
 
 import pytest
 
 from tests.page_alone_screens import AHEAD, ALOUD, ALOUD_ANSWER, HELD, TEXTS
-from tests.page_browser import LOW, PHONE
-from tests.page_screens import LONG_LINE
+from tests.page_browser import LOW, PHONE, SMALL
+from tests.page_texts import LONG_LINE
 from tests.page_together_browser import NAMES, browser, club, phone  # noqa: F401
 from tests.page_together_fits import FITS, everything, strange
 from tests.page_together_screens import CLUB, LONG_NAME, LONGEST_CLUB, SCREENS, YOU, bring
 
 pytestmark = pytest.mark.browser
+NARROW = (360, 640)
 KANNADA, LATIN = re.compile("[\u0c80-\u0cff]"), re.compile("[A-Za-z]")
 CODES = pytest.mark.parametrize("code", ["en", "kn"])
 FREE = ("door_typing", "book_with_an_invitation", "book_at_a_long_line_with_an_invitation")  # the keyboard, or whoever wants to talk, has the place of the main press
@@ -34,8 +35,8 @@ def look(name, code, club, phone):
         said = said.replace(one, "")
     assert {"en": KANNADA, "kn": LATIN}[code].search(said) is None, said
     assert page.evaluate("document.documentElement.lang") == code
-    for size, dark in ((PHONE, "light"), (PHONE, "dark"), (LOW, "dark"), (LOW, "light")):
-        if name == "door_typing" and size == LOW:
+    for size, dark in ((PHONE, "light"), (PHONE, "dark"), (LOW, "dark"), (LOW, "light"), (NARROW, "light"), (SMALL, "dark")):
+        if name == "door_typing" and size != PHONE:
             continue  # its keyboard is as high as the first phone's
         page.emulate_media(color_scheme=dark)
         page.set_viewport_size({"width": size[0], "height": size[1]})

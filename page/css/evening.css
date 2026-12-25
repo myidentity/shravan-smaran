@@ -125,3 +125,29 @@
 .seats .bench li > span { display: block; }
 .steep .bench li > span, .promise-box p:empty { display: none; } /* three steps: the languages are only read out */
 .crowded .bench .person, .crowded .shoulders .person, .crowded .second-row, .crowded .risers { display: none; } /* fits.js */
+
+/* ---- a phone that is lower still ---- */
+@media (max-height: 650px) {
+  .many { --seat: 62px; }
+  .gather:not(.many, .few) { --seat: 96px; }
+  :root[lang="kn"] .steep.gather .crown h1 { font-size: 22px; }
+  .door { --seat: 108px; }
+  .door .plank { --hang: 4px; }
+  .timed ~ .wall .stands { display: none; } /* the book gives way to the hour */
+  .on-with-it .voice { --drawn: 16px; }
+}
+/* ---- and as narrow as the first small ones were ---- */
+@media (max-width: 345px) {
+  .seats .pair { gap: 6px; }
+  .seats .pair button { padding: 0 8px; font-size: 16px; }
+  .on-with-it .pair .sign { display: none; }
+  .seats .talking .mute { padding: 0 8px; font-size: 15px; gap: 4px; }
+  .seats .talking .main { padding: 0 6px; gap: 4px; font-size: 16px; }
+  .on-with-it .welcome.fits-4 .cover { display: none; }
+  .on-with-it .welcome.fits-4 .leaf { border-radius: 14px; }
+  .on-with-it .welcome.fits-4 .leaf p { font-size: 14.5px; }
+  .door .plank { right: 10px; padding: 3px 12px 5px; }
+  .door .plank b { font-size: 18px; }
+  .gather .crown h1, :root[lang="en"] .steep.gather .crown h1 { font-size: 22px; }
+  .many { --seat: 56px; }
+}

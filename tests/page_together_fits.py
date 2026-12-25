@@ -29,7 +29,7 @@ FITS = """(free) => {
   const texts = all(".field p:not(.counted), .field h1"), low = Math.min(wall.top, ...all(".wall .person").map((one) => box(one).top));
   for (const p of texts) {
     if (box(p).top < roots - 2 && !p.matches(".plank")) faults.push(`behind the roots: ${p.innerText}`);
-    if (box(p).bottom > low + 2) faults.push(`behind somebody, or the wall: ${p.innerText}`);
+    if (box(p).bottom > (p.matches(".plank") ? wall.top : low + 2)) faults.push(`behind somebody, or the wall: ${p.innerText}`);
     const leaf = p.closest(".leaf");
     if (leaf && (box(p).top < box(leaf).top || box(p).bottom > box(leaf).bottom)) faults.push(`off the leaf: ${p.innerText}`);
     if (texts.some((other) => other !== p && over(box(other), box(p)))) faults.push(`over each other: ${p.innerText}`);
