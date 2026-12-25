@@ -221,8 +221,8 @@ def test_the_letter_she_is_asked_about_is_in_view(club, phone):  # noqa: F811
     page.evaluate("() => { const list = document.querySelector('.letters'); list.scrollTop += document.querySelector('[data-press=take_back]').getBoundingClientRect().bottom - 560; }")
     tap(page, "take_back")
     page.wait_for_selector(".is-asking")
-    words_end = page.locator(".asked-about .reads").evaluate("one => one.getBoundingClientRect().bottom")
-    assert words_end <= page.locator(".wall").bounding_box()["y"]
+    leaf_ends = page.locator(".asked-about").evaluate("one => one.getBoundingClientRect().bottom")
+    assert leaf_ends <= page.locator(".wall").bounding_box()["y"]
 
 
 def test_one_that_could_not_be_taken_back_stays_and_it_says_so(club, phone):  # noqa: F811
