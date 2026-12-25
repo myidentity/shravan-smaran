@@ -2,9 +2,13 @@
 
 import time
 
+import pytest
+
 from tests.made_night import FIRST
 from tests.server_club import CLUB, INVITER
+from tests.made_written import MadeWritten
 from tests.server_web import running
+from worker.spending import Whose
 
 SHOWN = {"id", "name", "language", "colour", "inviter", "place", "line"}
 
@@ -167,3 +171,22 @@ async def test_a_page_promises_that_svaram_speaks_up_only_where_it_does(tmp_path
         stranger = await server.browser()
         await stranger.hello()
         assert (english.state["speaks_up"], kannada.state["speaks_up"], stranger.state["speaks_up"]) == (True, False, False)
+
+
+@pytest.mark.parametrize("over", ["talk", "all"])
+async def test_a_page_is_told_when_svarams_rupees_for_the_club_or_the_day_are_used_up(tmp_path, made_night, over):
+    asked = []
+
+    class Asked(MadeWritten):
+        def over(self, whose):
+            asked.append(whose)
+            return self.used_up
+
+    async with running(tmp_path, made_night, written=Asked()) as server:
+        guest = await server.guest(name="Asha")
+        assert guest.state["svaram_spent"] is False
+        room = asked[-1].room
+        assert asked[-1] == Whose(room, None, room) and room.endswith("-club"), "the sum of the club's talk, as the worker counts it there"
+        server.written.used_up = over
+        await guest.press("leave")
+        assert guest.state["svaram_spent"] is True

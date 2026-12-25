@@ -22,6 +22,11 @@ class Whose:
     club: str | None = None  # the name of the club's room, if it is asked or said in a club
 
 
+def of_a_talk(room):
+    """For whom Svaram's requests in a club's talk are paid: the club, and no person. `room`: the name of the club's room."""
+    return Whose(room, None, room)
+
+
 def most_of_a_question(night):
     """The rupees that a question can need at one moment: its writing and its check, both with every line of the night."""
 

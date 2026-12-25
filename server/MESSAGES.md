@@ -131,6 +131,7 @@ not understood, or holds a number that makes no sense, changes nothing and close
  "over": null,
  "all_here": false,
  "speaks_up": true,
+ "svaram_spent": false,
  "cards": {"has": false, "today": false}}
 ```
 
@@ -151,6 +152,8 @@ not understood, or holds a number that makes no sense, changes nothing and close
 - `all_here`: she is in the room, and so is everybody who has a place in the club; only then may a page say "all".
 - `speaks_up`: whether Svaram puts a wrong fact right by itself where somebody says it in the reader's own language (`--only-when-asked-in`). When false, it speaks in a
   talk only when it is asked, and no screen may promise more.
+- `svaram_spent`: the rupees of Svaram for this club's talks, or for the day, are used up ("What can be used up"): it neither speaks up nor answers in a talk today, and no
+  screen may promise either. The server looks at every `state`, so a page learns of it at the next change, and after a minute at the latest.
 - `cards.has`: she has finished the night, and has cards. `cards.today`: one of them at least comes today, and has not been pressed yet. No page of anybody else is told either.
 - `count` is null unless one runs and she is in the room.
 - `stirred` is null unless she is in the room. It is a random word that becomes another one whenever somebody in the room presses something

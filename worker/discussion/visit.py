@@ -21,7 +21,7 @@ from worker.discussion.requests import Requests
 from worker.discussion.room import ClubRoom
 from worker.ear import Ear, Listening
 from worker.room import Loudspeaker, SoundFromBefore, live_sound
-from worker.spending import Whose
+from worker.spending import of_a_talk
 from worker.voice import SarvamVoice, Voice
 
 log = logging.getLogger(__name__)
@@ -49,7 +49,7 @@ class _Visit:
         self._context, self._record, self._db = context, record, db
         self._night = Night()
         room = club_room(record.link())
-        theirs = Whose(room, None, room)
+        theirs = of_a_talk(room)
         self._purse = spending.purse(lambda: theirs, typed=False, alone=False)
         self._http = aiohttp.ClientSession()
         self._synthesis = SarvamVoice(self._http)

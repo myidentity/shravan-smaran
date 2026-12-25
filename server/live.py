@@ -23,9 +23,11 @@ from server.pages import Page, make_theirs
 from server.readers import Readers
 from server.rest import Rest
 from server.rooms import Rooms
+from server.settings import club_room
 from server.smaran import telling
 from server.smaran.cards import NONE
 from server.state import state_for, without_time
+from worker.spending import of_a_talk
 
 log = logging.getLogger("server")  # numbers of clubs and people, never a name, a link, a secret or a token
 
@@ -298,7 +300,7 @@ class Live:
         get nothing when nothing shows: even an empty word would be a sign that somebody has done something."""
         self.talks.follow(club)
         club, people, now = self.store.club(club), self.store.people(club), self.clock()
-        enough = self.minutes.are_over(club.id)
+        enough, spent = self.minutes.are_over(club.id), self.alone.written.over(of_a_talk(club_room(club.link))) is not None
         self._keep_time(club)
         here = self._have_a_page()
         for page in [page for page in self.pages if page.club == club.id]:
@@ -308,7 +310,7 @@ class Live:
             talk = self.talks.shown(people, page.person, here, enough)
             state = state_for(
                 club, people, page.person, self.left_out, self.languages, ask and ask.number, stirred, talk, enough, cards,
-                self.silent_in, now,
+                self.silent_in, spent, now,
             )
             shows = without_time(state)
             if page is pressed or shows != page.shows:

@@ -81,6 +81,14 @@ def test_no_more_is_promised_of_svaram_than_it_does_in_this_language(room, club,
     assert sentence in room.locator(".knows").inner_text().replace("\n", " ")
 
 
+@pytest.mark.parametrize("speaks_up", [True, False])
+def test_nothing_is_promised_of_svaram_when_its_rupees_for_the_club_or_the_day_are_used_up(room, club, speaks_up):
+    club.tell_state(speaks_up=speaks_up, svaram_spent=True)
+    room.locator(".knows", has_text="Svaram cannot join in any more today.").wait_for()
+    said = room.locator(".knows").inner_text().replace("\n", " ")
+    assert "speaks up" not in said and "Ask, and it answers" not in said and room.locator(".knows").count() == 1
+
+
 # ---- who can be heard
 
 

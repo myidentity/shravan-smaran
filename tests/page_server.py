@@ -78,7 +78,7 @@ class StandInServer(HasCards):
         self.stirred = None  # the word of the last press in the room
         self.discussion, self.may_discuss, self.over = None, False, None
         self.enough = False  # the calls have had their most of the day
-        self.all_here, self.speaks_up = False, True
+        self.all_here, self.speaks_up, self.svaram_spent = False, True, False
         self.silent, self.refused = set(), set()
         self.before_sorry = None  # a message that goes with every refusal
         self.open = True
@@ -231,6 +231,7 @@ class StandInServer(HasCards):
             "enough": self.enough,
             "all_here": self.all_here and place == "room",
             "speaks_up": self.speaks_up,
+            "svaram_spent": self.svaram_spent,
         }
 
     async def _take(self, message):
