@@ -127,7 +127,6 @@ class Live(WhosePage, Watching):
 
     def opened(self, address=None):
         page = Page(address)
-        page.tell("made", word=self.made)  # of the files that pages are made of: before anything else on every line
         self.pages.add(page)
         return page
 

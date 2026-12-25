@@ -162,6 +162,7 @@ async def _socket(request):
     socket = web.WebSocketResponse(heartbeat=live.times.heartbeat, max_msg_size=LONGEST, timeout=CLOSING)
     await socket.prepare(request)
     page = live.opened(request.app[ADDRESS_OF](request))
+    page.tell("made", word=live.made)  # of the files that pages are made of: before anything else on every line
     writing = asyncio.create_task(_write(socket, page.out, live.times.heartbeat))
     try:
         async for message in socket:
