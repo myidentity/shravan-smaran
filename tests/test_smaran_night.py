@@ -183,9 +183,9 @@ def test_it_stops_by_itself_at_what_it_says_it_costs_at_most(run, monkeypatch):
     assert command.MOST_FOR_THE_CARDS == 4
     run.data.mkdir()
     spend_everything(run.data)
-    monkeypatch.setattr(command, "MOST_FOR_THE_CARDS", 0.3)
+    monkeypatch.setattr(command, "MOST_FOR_THE_CARDS", 0.15)
     code, said = run("--limit", "100", "--yes")
-    assert code == 1 and "Stopped at the limit of Rs 5.30" in said and 5 < run.spent <= 5.3 and run.left_behind() == []
+    assert code == 1 and "Stopped at the limit of Rs 5.15" in said and 5 < run.spent <= 5.15 and run.left_behind() == []
 
 
 def test_when_none_stands_there_is_no_file_and_it_says_so(run):

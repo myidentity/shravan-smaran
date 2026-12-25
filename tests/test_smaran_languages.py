@@ -60,7 +60,9 @@ async def test_each_text_goes_alone_with_the_books_words_and_is_held_against_the
     examples = sentences(made_night, "kn")["from_english"]["examples"]
     assert all([messages[1]["content"], messages[2]["content"]] == list(examples[0]) for messages in asked)
     assert all("Shyam = ಶ್ಯಾಮ್" in messages[0]["content"] for messages in asked)
-    assert len(put.models.questions) == 5 and all("Do both say the same" in text for text in put.models.questions)
+    first, *others = put.models.questions
+    assert first == f'Two questions about the story: "{QUESTION}" and "ಶ್ಯಾಮ ಏನು ಮಾಡಿದ ಅ?" Do both ask exactly the same, about the same person?'
+    assert len(others) == 4 and all("Do both say the same" in text for text in others)
     assert put.notes == []
 
 
@@ -72,9 +74,19 @@ async def test_a_question_and_a_title_are_called_so_and_a_point_goes_as_an_answe
     assert "{" not in "".join(said)
 
 
-@pytest.mark.parametrize("text, name", [(QUESTION, "question"), (TITLE, "title")])
+async def test_the_rounds_of_the_tree_go_in_the_books_own_word_on_a_card(put, made_night):
+    """A model wrote "roaming" and "girth" for them."""
+    said, theirs = "Shyam made the rounds.", "ಶ್ಯಾಮ ಪ್ರದಕ್ಷಿಣೆ ಹಾಕಿದ."
+    points = [{"en": said}, {"en": TWO}]
+    card = await put(english(points=points), puts={said: ["ಶ್ಯಾಮ ಸುತ್ತಾಟ ಮಾಡಿದ.", theirs]})
+    assert card.points[0] == {"en": said, "kn": theirs}
+    assert "rounds = ಪ್ರದಕ್ಷಿಣೆ" in put.models.asked_to_put[2]["messages"][0]["content"]
+    assert "rounds" not in [row[0] for row in sentences(made_night, "kn")["from_english"]["words"]], "answers in writing go as before"
+
+
+@pytest.mark.parametrize("text, name", [(f'the story: "{QUESTION}"', "question"), (f'In English: "{TITLE}"', "title")])
 async def test_a_question_or_a_title_that_fails_takes_its_card_along(put, text, name):
-    assert await put(doubts={f'In English: "{text}"': 0.2}) is None
+    assert await put(doubts={text: 0.2}) is None
     assert put.notes == [f"its {name} did not come right into Kannada"]
 
 

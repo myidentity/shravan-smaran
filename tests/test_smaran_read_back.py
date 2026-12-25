@@ -33,9 +33,24 @@ async def test_every_text_goes_back_into_english_and_is_held_against_the_english
         ("point", "ಶ್ಯಾಮ ಬಚ್ಚಿಟ್ಟ 2 ಅ.", "Shyam hid key 2 at one."),
     ]
     assert all((row["language"], row["same"], row["found"]) == ("kn", 0.9, False) for row in rows)
-    asked = back.models.asked_to_read_back[0]
-    assert asked["model"] == "sarvam-105b" and "Put the sentence you are given into English" in asked["messages"][0]["content"]
+    assert back.models.questions[0].endswith('In English: "What did Shyam do at one?" Do both ask the same thing, about the same person?')
     assert 'In English: "Shyam at one" In English: "Shyam at one" Do both say the same' in back.models.questions[1]
+
+
+async def test_its_meaning_is_asked_for_in_english_and_not_its_sound_in_english_letters(back):
+    """Asked to write every word in the Latin script, the model gave "Shyamana tayi avana seveyannu hege nodidalu?" """
+    await back()
+    asked = back.models.asked_to_read_back[0]
+    assert asked["model"] == "sarvam-105b" and asked["messages"][1] == {"role": "user", "content": "ಶ್ಯಾಮ ಏನು ಮಾಡಿದ ಅ?"}
+    task = asked["messages"][0]["content"]
+    assert "in Kannada" in task and "Say in English what it means" in task and "Latin" not in task
+    assert task.endswith("The names in it: ಶ್ಯಾಮ್ = Shyam.")
+
+
+@pytest.mark.parametrize("sure, found", [(0.25, False), (0.24, True)])
+async def test_a_question_is_found_from_another_number_on_which_was_measured_for_questions(back, sure, found):
+    rows = await back(backs={"ಶ್ಯಾಮ ಏನು ಮಾಡಿದ ಅ?": "What did Shyam's mother do?"}, doubts={"What did Shyam's mother do?": sure})
+    assert [row["found"] for row in rows] == [found, False, False, False]
 
 
 @pytest.mark.parametrize("sure, found", [(0.5, False), (0.49, True)])
