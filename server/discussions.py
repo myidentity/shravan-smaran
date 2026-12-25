@@ -7,6 +7,8 @@ What is said there stands in a table that no code of the server's names.
 
 from server.db import new_number
 
+LEFT = "UPDATE attendances SET left_at = ? WHERE left_at IS NULL AND discussion = ?"
+
 
 class Discussions:
     def __init__(self, store, clock, invitation):
@@ -53,12 +55,13 @@ class Discussions:
         if found is None:
             return
         room = set(self.store.in_room(club))
-        in_it = {row.person for row in self.store.all("SELECT person FROM attendances WHERE discussion = ? AND left_at IS NULL", found.id)}
+        there = self.store.all("SELECT person FROM attendances WHERE discussion = ? AND left_at IS NULL", found.id)
+        in_it = {row.person for row in there}
         for person in sorted(room - in_it):
             self.store.write("INSERT INTO attendances (discussion, person, came_at) VALUES (?, ?, ?)", found.id, person, self.clock())
             self.put_away(found.id, person)
         for person in in_it - room:
-            self._left(found.id, person)
+            self.store.write(LEFT + " AND person = ?", self.clock(), found.id, person)
         if len(room) < 2 and self.came(found.id) > 1:
             self.end(found, "one_left")
         elif not room:
@@ -68,11 +71,6 @@ class Discussions:
         """Cards are wanted from it if two people were in it and something was said."""
         now = self.clock()
         self.store.write("UPDATE discussions SET ended_at = ?, why = ? WHERE id = ?", now, why, found.id)
-        self.store.write("UPDATE attendances SET left_at = ? WHERE discussion = ? AND left_at IS NULL", now, found.id)
+        self.store.write(LEFT, now, found.id)
         if found.spoken and self.came(found.id) > 1:
             self.store.write("INSERT INTO card_sets (discussion, line, wanted_at) VALUES (?, ?, ?)", found.id, found.line, now)
-
-    def _left(self, discussion, person):
-        self.store.write(
-            "UPDATE attendances SET left_at = ? WHERE discussion = ? AND person = ? AND left_at IS NULL", self.clock(), discussion, person
-        )

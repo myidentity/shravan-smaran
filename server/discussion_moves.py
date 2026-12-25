@@ -63,7 +63,7 @@ class ClubMoves(Moves):
         return bool(others) and any(person.furthest >= self.night.first for person in tell_of_it)
 
     def _to_the_room(self, person, line):
-        """At the room's door the line on a screen counts for nothing: only a book that is open has one."""
+        """`line`: the one marked on her screen. Who is in the room already has no book open, and none is taken from there."""
         if person.place != "room":
             self._keep_line(person, line)
             self.store.set_place(person.id, "room")
