@@ -26,7 +26,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt && .venv/
 set -a; . ./.env; set +a                         # the keys, see .env.example
 .venv/bin/python run.py start --limit RUPEES     # and: run.py stop
 .venv/bin/python -m server.club --help           # makes a club, prints its two addresses
-.venv/bin/python -m tests.evening --help         # a whole evening, live and paid
+.venv/bin/python -m tests.evening --help         # a whole evening of a club, live and paid
+.venv/bin/python -m tests.alone_day --help       # a day of one person alone, live and paid
 .venv/bin/python -m tests.gate --help            # what the check makes of 26 questions, paid
 .venv/bin/python -m tests.gate_wide --help       # which of 80 more are answered, paid
 .venv/bin/python -m tests.answers --help         # what Svaram answers to 96 questions, most about Shyam's mother, paid

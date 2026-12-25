@@ -30,5 +30,6 @@
 ## The letters
 
 From [Google Fonts](https://fonts.google.com), each under the SIL Open Font License. For the buttons the **Anek** family by
-Ek Type: Anek Latin and Anek Kannada, and on the first screen, which names eight languages, also Anek Devanagari, Bangla,
-Gujarati, Tamil and Telugu. For the book's lines **Tiro Kannada** and **Tiro Devanagari Marathi** by Tiro Typeworks.
+Ek Type: Anek Latin and Anek Kannada, and on a club's first screen, which names eight languages, also Anek Devanagari, Bangla,
+Gujarati, Tamil and Telugu. For the book's lines **Tiro Kannada** and **Tiro Devanagari Marathi** by Tiro Typeworks. For the large
+words of whoever reads alone **Young Serif** by Bastien Sozeau, and **Noto Serif Kannada** by Google.

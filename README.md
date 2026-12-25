@@ -139,7 +139,7 @@ They go through Sarvam's own `sarvamai` kit and, for the live ear and voice, Liv
 What you ask aloud goes from your browser through LiveKit to Svaram's worker, from there to Sarvam and back. What you ask in writing goes through the app's
 server to Sarvam and back; the server hands it on and writes it into no log. Both end in the `questions` table of the app's own file, which only Svaram's code
 reads. In a club the others only see that your book is paused. Who runs the app can open the file, no other user of that machine can. How each message
-travels is written down in [server/MESSAGES.md](server/MESSAGES.md).
+travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page loads its letters from Google Fonts, so Google sees that a browser opened it.
 
 ## What does not work yet
 
@@ -149,8 +149,8 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md).
 - Where you stopped is kept for the browser you read in. Another phone begins anew.
 - **No real phone and no real voice has been tried**, only browsers with a made-up microphone.
 - **An answer can be wrong.** What is asked in writing is answered in English first and checked against the lines; only what passes is put into your
-  language, and else you get its first sentence, or the book's own line. In the last tries nothing untrue was found in 16 English answers, and something in 1 of
-  12 Kannada ones, by a machine's reading of the Kannada. An answer about a word, a custom or a place that names nobody of the story is not checked, for no line tells it.
+  language, and else you get its first sentence, or the book's own line. In the last tries something untrue, or not told yet, was found in 1 of 18 English
+  answers and in 1 of 16 Kannada ones, by a machine's reading of the Kannada. An answer about a word, a custom or a place that names nobody of the story is not checked, for no line tells it.
 - It says "we haven't come to that yet" to some questions that it could answer, and does not understand Kannada that is typed in Latin letters.
 - Aloud, Svaram is told only the lines up to yours, but it is not without fault. Of 80 typed questions, half of them about what comes after the line
   where the book stood, it left 13 of the 40 about lines already read unanswered, and answered 4 of the 40 about later: two of those said only that
