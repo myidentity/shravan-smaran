@@ -192,6 +192,20 @@ class Store:
         sql = "SELECT DISTINCT person FROM browsers JOIN people ON people.id = browsers.person WHERE club = ?"
         return {row[0] for row in self.db.execute(sql, (club,))}
 
+    def forget_cards_of_what_they_asked(self, person):
+        """Those of the night stay."""
+        self.db.execute("DELETE FROM my_cards WHERE person = ? AND question IS NOT NULL", (person,))
+
+    def free_name(self, person):
+        """No browser has it any more, and it waits at the door. Their place, how far they have come, their figure and the night's cards stay. Inside a change, and
+        after what they asked has been deleted (`worker/notebook.py`), for that hangs on the presses."""
+        self.db.execute("DELETE FROM asks WHERE person = ?", (person,))
+        self.db.execute("DELETE FROM browsers WHERE person = ?", (person,))
+        self.db.execute("UPDATE seen SET heard_at = NULL, mark = NULL WHERE person = ?", (person,))
+        self.db.execute(
+            "UPDATE people SET named = 1, page = NULL, place = 'door', stop = stop + 1, in_book = 0, own_road = 0 WHERE id = ?", (person,)
+        )
+
     # Addresses, by the mark that is made of each for one day
 
     def day_key(self, day):

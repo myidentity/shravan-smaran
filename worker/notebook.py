@@ -69,6 +69,12 @@ def card_at(db, word):
     return tuple(row) if row else None
 
 
+def forget_what_was_asked(db, person):
+    """All that was asked under this name is deleted: somebody else may have it from now on. Called by the server's program, inside a change of its own, once
+    the cards of it are gone; no word of it is read."""
+    db.execute("DELETE FROM questions WHERE person = ?", (person,))
+
+
 HEARD_EVERY = 3.0  # seconds: the moment at which words were heard is written no oftener
 
 

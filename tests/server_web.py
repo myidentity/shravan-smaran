@@ -106,6 +106,11 @@ class Browser:
     async def until_place(self, place):
         return await self.until(lambda state: state["you"]["place"] == place)
 
+    async def told_until(self, t):
+        """Reads on until this has been told, if it was not before."""
+        while t not in [message["t"] for message in self.told]:
+            await self.next()
+
     async def heard_since(self, count):
         """Everything told after the first `count` messages, up to the answer of a press that changes nothing."""
         await self.press("pass", room="nowhere")

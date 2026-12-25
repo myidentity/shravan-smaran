@@ -8,6 +8,7 @@ from server.discussions import Discussions
 from server.names import clean_name
 
 READING_PLACES = ("reading", "paused", "asking")  # these have the person's own call room
+APART = "apart"  # `clubs.kind`: each reads at `/` when it suits; in the club's room they only talk
 MOST_PEOPLE = 12  # in one club, the inviter among them
 MOST_BROWSERS = 48  # that may choose a language with one link: one person may open it in two
 PLACE_IS_KEPT = 24 * 60 * 60.0  # seconds without a page; after them somebody new may have it
@@ -96,8 +97,8 @@ class Moves:
         """The count begins for everybody in the room. One that runs already goes on as it is."""
         with self.store.change():
             club = self.store.club(self._from(person, "room").club)
-            if self.discussions.open_of(club.id):
-                raise Refused("they talk")
+            if club.kind == APART or self.discussions.open_of(club.id):
+                raise Refused("each reads alone, or they talk")
             if club.count_ends is None:
                 self.store.set_count(club.id, person, self.clock() + self.count_seconds)
 

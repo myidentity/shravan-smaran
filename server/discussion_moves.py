@@ -1,6 +1,6 @@
 """What a person can do about a discussion, beside the moves of `moves.py`, and the ends that no press brings."""
 
-from server.moves import Moves, Refused
+from server.moves import APART, Moves, Refused
 
 WITH_THE_BOOK = ("reading", "paused")
 
@@ -52,7 +52,8 @@ class ClubMoves(Moves):
                 self.discussions.end(found, why)
 
     def may_discuss(self, people, you, here):
-        """Somebody else of the club has a page open, and she who reads, or somebody in the room with her, has begun the book."""
+        """Somebody else of the club has a page open, and she who reads, or somebody in the room with her, has begun the book. Where they read apart the other one has to be in
+        the room too: whoever looks at the club's page only is not taken for somebody to talk with."""
         if you.place in WITH_THE_BOOK:
             tell_of_it = [you]
         elif you.place == "room":
@@ -60,6 +61,8 @@ class ClubMoves(Moves):
         else:
             return False
         others = [person for person in people if person.id != you.id and person.id in here and (person.been or person.inviter)]
+        if you.place == "room" and self.store.club(you.club).kind == APART:
+            others = [person for person in others if person.place == "room"]
         return bool(others) and any(person.furthest >= self.night.first for person in tell_of_it)
 
     def _to_the_room(self, person, line):
