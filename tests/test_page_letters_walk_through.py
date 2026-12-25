@@ -32,6 +32,8 @@ LISTED = """() => {
   }
   const wall = box(document.querySelector(".wall")), main = box(document.querySelector(".main"));
   if (wall.bottom > innerHeight + 1 || main.top < wall.top || main.bottom > innerHeight - 14) faults.push("the main press is not in view");
+  const asks = document.querySelector(".asks-once");
+  if (asks && box(document.querySelector(".pair")).top - box(asks).bottom < 6) faults.push("the question stands on its presses");
   for (const part of document.querySelectorAll(".letter > p, .letter .own, .as-written, .whose-words")) {
     const leaf = box(part.closest(".letter")), own = box(part);
     if (!own.height) faults.push(`hidden: ${part.innerText}`);

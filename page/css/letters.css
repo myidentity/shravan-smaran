@@ -74,7 +74,7 @@
 .letters > * { transition: opacity 0.2s; }
 .is-asking .letters > :not(.asked-about) { opacity: 0.4; }
 .is-asking .takes-back { visibility: hidden; }
-.asks-once { font: var(--head-weight) 27px / var(--head-line) var(--head); }
+.asks-once { margin-bottom: 10px; font: var(--head-weight) 27px / var(--head-line) var(--head); }
 :root[lang="kn"] .asks-once { font-size: 24px; }
 .even-pair button { flex: 1 1 0; min-height: var(--main-high); font-size: 18px; }
 
