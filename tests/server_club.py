@@ -1,6 +1,6 @@
 """A made-up club for the server's tests: the store, the moves, and a clock that a test turns by hand."""
 
-from server.moves import Moves
+from server.discussion_moves import ClubMoves
 from server.store import Store
 
 INVITER, CLUB = "Sunanda", "The well readers"
@@ -23,7 +23,7 @@ class MadeClub:
         self.path, self.night, self.clock = path, night, Clock()
         self.store = Store(path)
         self.link, self.key = self.store.make_club(INVITER, CLUB, hour, night.first, self.clock())
-        self.moves = Moves(self.store, night, self.clock, COUNT)
+        self.moves = ClubMoves(self.store, night, self.clock, COUNT)
 
     @property
     def club(self):
@@ -38,7 +38,7 @@ class MadeClub:
 
     def guest(self, language="en", name=None, page="a-page"):
         """Somebody who has chosen a language and come in."""
-        guest, _ = self.moves.join(self.club, language, page)
+        guest, _ = self.moves.new_person(self.club, language, page)
         self.moves.come_in(guest, name)
         return guest
 
@@ -56,8 +56,12 @@ class MadeClub:
         self.clock.now += COUNT
         return self.moves.end_count(self.club.id)
 
+    def discuss(self, who, line=None):
+        """Everybody of the club has a page open."""
+        self.moves.discuss(who, line, {person.id for person in self.store.people(self.club.id)})
+
     def again(self):
         """The same file, opened by a server that has just been started."""
         self.store.close()
         self.store = Store(self.path)
-        self.moves = Moves(self.store, self.night, self.clock, COUNT)
+        self.moves = ClubMoves(self.store, self.night, self.clock, COUNT)

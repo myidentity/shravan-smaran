@@ -4,6 +4,7 @@ Each move is one change of the store, made whole or not at all. A move that is n
 person is raises `Refused` and changes nothing.
 """
 
+from server.discussions import Discussions
 from server.names import clean_name
 
 READING_PLACES = ("reading", "paused", "asking")  # these have the person's own call room
@@ -20,13 +21,14 @@ class Full(Refused):
 
 
 class Moves:
-    def __init__(self, store, night, clock, count_seconds):
+    def __init__(self, store, night, clock, count_seconds, invitation_seconds=30.0):
         self.store, self.night, self.clock, self.count_seconds = store, night, clock, count_seconds
+        self.discussions = Discussions(store, clock, invitation_seconds)
         self.ready, self.not_yet = night.ready(), night.not_yet()
 
     # Who somebody is
 
-    def join(self, club, code, page):
+    def new_person(self, club, code, page):
         """Somebody unknown has chosen a language: a new person, and the secret their browser keeps."""
         self._must_be_ready(code)
         with self.store.change():
@@ -67,6 +69,7 @@ class Moves:
             self.store.set_been(person)
             self._leave_the_end(found)
             self.store.set_place(person, "room")
+            self.discussions.follow(found.club)
 
     # In the club's room
 
@@ -74,6 +77,8 @@ class Moves:
         """The count begins for everybody in the room. One that runs already goes on as it is."""
         with self.store.change():
             club = self.store.club(self._from(person, "room").club)
+            if self.discussions.open_of(club.id):
+                raise Refused("they talk")
             if club.count_ends is None:
                 self.store.set_count(club.id, person, self.clock() + self.count_seconds)
 
@@ -113,7 +118,7 @@ class Moves:
             if not found.in_book:
                 raise Refused("no book to go on with")
             self._read_on(person)
-            self._an_empty_room_counts_for_nobody(found.club)
+            self._the_room_has_lost_somebody(found.club)
 
     def ask(self, person, line=None):
         with self.store.change():
@@ -155,11 +160,13 @@ class Moves:
 
     def _to_door(self, person):
         self.store.set_place(person.id, "door")
-        self._an_empty_room_counts_for_nobody(person.club)
+        self._the_room_has_lost_somebody(person.club)
 
-    def _an_empty_room_counts_for_nobody(self, club):
+    def _the_room_has_lost_somebody(self, club):
+        """An empty room counts for nobody, and a discussion needs two."""
         if not self.store.in_room(club):
             self.store.set_count(club, None, None)
+        self.discussions.follow(club)
 
     def _read_on(self, person):
         self.store.set_place(person, "reading")

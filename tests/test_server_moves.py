@@ -27,7 +27,7 @@ def test_a_new_club_holds_its_inviter_at_the_door(made):
 
 
 def test_no_secret_is_kept(made):
-    _, secret = made.moves.join(made.club, "en", "a-page")
+    _, secret = made.moves.new_person(made.club, "en", "a-page")
     made.store.close()
     kept = b"".join(path.read_bytes() for path in made.path.parent.iterdir())
     assert secret.encode() not in kept and made.key.encode() not in kept
@@ -35,7 +35,7 @@ def test_no_secret_is_kept(made):
 
 
 def test_a_secret_proves_a_person_of_its_own_club_only(made):
-    guest, secret = made.moves.join(made.club, "en", "a-page")
+    guest, secret = made.moves.new_person(made.club, "en", "a-page")
     other_link, _ = made.store.make_club("Other", "Other", None, FIRST, made.clock())
     assert made.store.person_of(made.club.id, secret).id == guest
     assert made.store.person_of(made.store.club_of(other_link).id, secret) is None
@@ -48,7 +48,7 @@ def test_guests_get_their_colours_in_the_order_they_came(made):
 
 def test_a_language_without_sound_or_words_is_refused(made):
     for code in ("hi", "te", "xx", None, 7, ["en"]):
-        refused(made.moves.join, made.club, code, "a-page")
+        refused(made.moves.new_person, made.club, code, "a-page")
         refused(made.moves.language, made.inviter.id, code)
     assert len(made.store.people(made.club.id)) == 1
 
@@ -324,10 +324,10 @@ def crowd(made, people):
 
 def test_twelve_people_can_be_in_a_club_and_the_thirteenth_cannot(made):
     crowd(made, 11)
-    waits, _ = made.moves.join(made.club, "en", "a-page")
+    waits, _ = made.moves.new_person(made.club, "en", "a-page")
     last = made.guest()
     with pytest.raises(Full):
-        made.moves.join(made.club, "en", "a-page")
+        made.moves.new_person(made.club, "en", "a-page")
     with pytest.raises(Full):
         made.moves.come_in(waits, "Late")
     assert (made.person(waits).place, made.person(waits).name) == ("door", "")
@@ -342,11 +342,11 @@ def test_twelve_people_can_be_in_a_club_and_the_thirteenth_cannot(made):
 
 
 def test_a_club_is_not_full_of_people_who_only_chose_a_language(made):
-    waits = [made.moves.join(made.club, "en", "a-page")[0] for _ in range(20)]
+    waits = [made.moves.new_person(made.club, "en", "a-page")[0] for _ in range(20)]
     assert made.person(made.guest()).place == "room"
     with pytest.raises(Full):
         for _ in range(48):
-            made.moves.join(made.club, "en", "a-page")
+            made.moves.new_person(made.club, "en", "a-page")
     assert len(made.store.people(made.club.id)) == 48
     made.moves.come_in(waits[0])
     assert made.person(waits[0]).place == "room"

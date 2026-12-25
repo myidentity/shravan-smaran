@@ -196,7 +196,7 @@ class Live:
         if page.person is None:
             if t != "language":
                 raise Refused("nobody yet")
-            person, secret = self.moves.join(self.store.club(page.club), *what, page.word)
+            person, secret = self.moves.new_person(self.store.club(page.club), *what, page.word)
             log.info("club %s: person %s is new", page.club, person)
             return self._make_theirs(page, page.club, person, page.word, secret)
         before = self.store.person(page.person)
