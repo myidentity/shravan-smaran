@@ -122,4 +122,5 @@
 @media (max-height: 650px) {
   .of-two-rows { --window: 44px; row-gap: 4px; }
   .of-many-names { --window: 34px; row-gap: 3px; }
+  .friend-door.names-one:not(.typed):has(.long-name) .lean { --wide: 68px !important; } /* the headline has a row more, too */
 }
