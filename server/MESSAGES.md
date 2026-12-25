@@ -131,7 +131,8 @@ not understood, or holds a number that makes no sense, changes nothing and close
 - `discussion` is null unless one is open and she is in the room, reading or paused. `line` is how far it goes, `by` who asked for it, `open_ms` for how
   long it has been open. Who is in the room is in it. `invited_ms` is what is left of an invitation to her: 0 when she has put it away, when its 30
   seconds are over, when she was asking Svaram as it opened, and in the room.
-- `may_discuss`: somebody else of the club has a page open, and she (while she reads) or somebody in the room (while she is there) has begun the book.
+- `may_discuss`: somebody else of the club has a page open, and she (while she reads) or somebody in the room (while she is there) has begun the book,
+  and the calls have not had their most of the day.
 - `over`: why the discussion ended that she was in when it ended: `one_left`, `nobody_came`, `quiet` or `too_long`. Null once she has left the
   room, when a new one opens, and after two minutes.
 - `cards.has`: she holds at least one card. `cards.night`: how it stands with the cards of her night: `wanted`, `made`, `none` (none was good enough),
@@ -159,7 +160,8 @@ its pings after 15 seconds at most, and leaves the person in the room for anothe
   carry the discussion's number.
 - Whoever reads or is paused then is invited for 30 seconds. Who is invited, and what they do about it, is told to nobody else.
 - It ends when one person is left who was not alone from the beginning (`one_left`), two minutes after it opened if nobody came (`nobody_came`), when nobody has
-  pressed or spoken for so long that the room comes to rest (`quiet`), and 60 minutes after the last press at the latest (`too_long`). Then the room is the open room.
+  pressed or spoken for so long that the room comes to rest (`quiet`), and 60 minutes after the last press at the latest, or when the calls have had their most of the
+  day (`too_long`). Then the room is the open room.
 - In the change that ends it the server writes that cards are wanted, if two people were in it and something was said. Whether something was said it
   reads from `discussions.spoken`; what, it cannot read.
 - A discussion that is open when the server starts goes on if its people come back within the 30 seconds that everybody has.

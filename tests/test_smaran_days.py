@@ -22,7 +22,7 @@ def made(tmp_path, made_night):
     made = MadeClub(tmp_path / "club.db", made_night)
     made.clock.now = moment("2026-12-25 21:40")
     made.cards = Cards(made.store, made_night, made.clock)
-    made.anna, made.bina = (made.moves.join(made.club, language, "a-page")[0] for language in ("en", "kn"))
+    made.anna, made.bina = (made.moves.new_person(made.club, language, "a-page")[0] for language in ("en", "kn"))
     made.card, copies = card_in(made.store.db, set_in(made.store.db, made.anna), (made.anna,))
     made.number = copies[made.anna]
     return made

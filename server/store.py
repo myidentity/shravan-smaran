@@ -33,11 +33,14 @@ class Store:
                 self.db.execute("ROLLBACK")
             raise
 
-    def _one(self, sql, *values):
+    def one(self, sql, *values):
         return _Row.of(self.db.execute(sql, values).fetchone())
 
-    def _all(self, sql, *values):
+    def all(self, sql, *values):
         return [_Row.of(row) for row in self.db.execute(sql, values)]
+
+    def write(self, sql, *values):
+        return self.db.execute(sql, values)
 
     def written_by_others(self):
         """A number that is another one when a program other than this has written to the file."""
@@ -60,13 +63,13 @@ class Store:
         return link, key
 
     def club_of(self, link):
-        return self._one("SELECT * FROM clubs WHERE link = ?", link)
+        return self.one("SELECT * FROM clubs WHERE link = ?", link)
 
     def club(self, club):
-        return self._one("SELECT * FROM clubs WHERE id = ?", club)
+        return self.one("SELECT * FROM clubs WHERE id = ?", club)
 
     def clubs(self):
-        return self._all("SELECT * FROM clubs")
+        return self.all("SELECT * FROM clubs")
 
     def set_count(self, club, by, ends):
         self.db.execute("UPDATE clubs SET count_by = ?, count_ends = ? WHERE id = ?", (by, ends, club))
@@ -88,24 +91,24 @@ class Store:
     # People
 
     def person(self, person):
-        return self._one("SELECT * FROM people WHERE id = ?", person)
+        return self.one("SELECT * FROM people WHERE id = ?", person)
 
     def people(self, club):
         """Everybody of the club, in the order they came."""
-        return self._all("SELECT * FROM people WHERE club = ? ORDER BY colour", club)
+        return self.all("SELECT * FROM people WHERE club = ? ORDER BY colour", club)
 
     def in_room(self, club):
         return [person.id for person in self.people(club) if person.place == "room"]
 
     def person_of(self, club, secret):
-        return self._one(
+        return self.one(
             "SELECT people.* FROM people JOIN browsers ON browsers.person = people.id WHERE secret_hash = ? AND club = ?",
             _hash(secret), club,
         )
 
     def inviter_of(self, club, key):
         """The inviter, if `key` is the secret of their own address."""
-        return self._one(
+        return self.one(
             "SELECT people.* FROM people JOIN clubs ON clubs.id = people.club"
             " WHERE clubs.id = ? AND inviter_key_hash = ? AND inviter = 1",
             club, _hash(key),
@@ -168,7 +171,7 @@ class Store:
         )
 
     def newest_ask(self, person):
-        return self._one("SELECT * FROM asks WHERE person = ? ORDER BY id DESC LIMIT 1", person)
+        return self.one("SELECT * FROM asks WHERE person = ? ORDER BY id DESC LIMIT 1", person)
 
 
 class _Row(dict):

@@ -16,6 +16,9 @@ The first prints two addresses: the club's link, for everybody, and the inviter'
 | `schema.sql`, `db.py` | the tables, and opening the file; the worker opens the same one |
 | `store.py` | everything the server reads and writes |
 | `moves.py` | what a person can do from where: each move is one change of the store, whole or not at all |
+| `discussions.py` | a discussion as the store holds it: who is in it, who was invited, how it ends |
+| `discussion_moves.py` | what a person can do about a discussion, and the ends that no press brings |
+| `discussion_live.py` | the discussions as they happen: Svaram is sent for, the clock ends them, each page is told |
 | `state.py` | what one page is told of its club |
 | `messages.py` | reading what a page sends, believing nothing of it |
 | `live.py` | the open pages, the count, and people who have gone; it writes first and tells afterwards |

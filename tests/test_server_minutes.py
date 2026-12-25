@@ -2,6 +2,7 @@
 a most of them a day."""
 
 import asyncio
+from dataclasses import replace
 from datetime import datetime
 
 import pytest
@@ -163,3 +164,45 @@ def test_the_minutes_of_a_day_are_added_up_for_a_club_and_for_all(tmp_path, made
     store.add_minutes("2026-12-26", one, 9.0)
     assert store.minutes("2026-12-25", one) == 3.5 and store.minutes("2026-12-25") == 7.5
     assert store.minutes("2026-12-27", one) == store.minutes("2026-12-27") == 0
+
+
+AWAKE = replace(SOON, rest=60)  # nobody has been quiet for long: only the most of the day can end it
+
+
+async def two_who_read(server):
+    """Both with the book, so that they have something to talk about."""
+    pages = [await server.guest(), await server.guest()]
+    await pages[0].press("start")
+    for page in pages:
+        await page.until_place("reading")
+    return pages
+
+
+def discussions(server):
+    return server.stored("SELECT ended_at IS NULL, why FROM discussions")
+
+
+async def test_a_discussion_ends_with_the_most_of_the_day_and_says_that_it_was_long(tmp_path, made_night):
+    calls = Rooms()
+    async with running(tmp_path, made_night, times=AWAKE, calls=calls, most=Most(club=0.02, everybody=1)) as server:
+        one, other = await two_who_read(server)
+        assert (await one.press("discuss"))["t"] == "ok"
+        assert (await other.press("join"))["t"] == "ok"
+        assert discussions(server) == [(1, None)]
+        calls.enter(club_room(server.link), f"p-{one.id}", f"p-{other.id}", "agent-1")
+        state = await one.until(lambda state: state["enough"] and state["discussion"] is None)
+        assert state["over"] == "too_long" and discussions(server) == [(0, "too_long")]
+
+
+async def test_when_the_day_has_had_its_most_nobody_can_open_a_discussion(tmp_path, made_night):
+    calls = Rooms()
+    async with running(tmp_path, made_night, times=AWAKE, calls=calls, most=Most(club=0.02, everybody=1)) as server:
+        one, other = await two_who_read(server)
+        assert (await one.until(lambda state: len(state["people"]) == 1))["may_discuss"]
+        calls.enter(own_room(server.link, one.id), f"p-{one.id}", "agent-1")
+        state = await one.until(lambda state: state["enough"])
+        assert not state["may_discuss"]
+        calls.done.clear()
+        assert (await one.press("discuss"))["t"] == "sorry"
+        assert discussions(server) == [] and one.state["you"]["place"] == "reading"
+        assert not [what for what in calls.done if what[0] == "send to"]

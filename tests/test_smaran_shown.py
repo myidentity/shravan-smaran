@@ -21,7 +21,7 @@ def made(tmp_path, made_night):
     made = MadeClub(tmp_path / "club.db", made_night)
     made.db = made.store.db
     made.cards = Cards(made.store, made_night, made.clock)
-    made.anna, made.bina = (made.moves.join(made.club, language, "a-page")[0] for language in ("en", "kn"))
+    made.anna, made.bina = (made.moves.new_person(made.club, language, "a-page")[0] for language in ("en", "kn"))
     return made
 
 
@@ -93,7 +93,7 @@ def test_the_voice_is_wanted_once_for_a_card_a_side_and_a_language(made):
 
 
 def test_who_reads_in_the_same_language_finds_the_voice_made(made):
-    chitra, _ = made.moves.join(made.club, "en", "a-page")
+    chitra, _ = made.moves.new_person(made.club, "en", "a-page")
     _, copies = card_in(made.db, set_in(made.db, made.anna), (made.anna, chitra))
     made.cards.read_card(made.anna, copies[made.anna], "idea")
     made.db.execute("UPDATE card_sounds SET state = 'made'")

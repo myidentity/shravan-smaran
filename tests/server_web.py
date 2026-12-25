@@ -34,6 +34,9 @@ class StandInCalls:
     async def send_worker(self, link, person):
         self.done.append(("send", person))
 
+    async def send_to_discussion(self, link, number):
+        self.done.append(("send to", number))
+
     async def close_own_room(self, link, person):
         self.done.append(("close", person))
 

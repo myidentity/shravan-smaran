@@ -42,7 +42,12 @@ STAND_IN = """
     async startAudio() {}
   }
 
-  const somebody = (identity) => ({ identity, audioTrackPublications: new Map() });
+  const ParticipantKind = { STANDARD: 0, AGENT: 4 };
+  const somebody = (identity) => {
+    const agent = !identity.startsWith("p-");
+    const kind = agent ? ParticipantKind.AGENT : ParticipantKind.STANDARD;
+    return { identity, kind, isAgent: agent, audioTrackPublications: new Map() };
+  };
 
   call.join = (identity, mic = false) => {
     const person = somebody(identity);
@@ -55,12 +60,14 @@ STAND_IN = """
     call.room.activeSpeakers = identities.map((identity) => ({ identity }));
     call.room.emit("ActiveSpeakersChanged", call.room.activeSpeakers);
   };
-  call.svaram = (message) => {
+  // Data of whoever this is: at LiveKit another page's reaches this one too.
+  call.says = (identity, message) => {
     const bytes = new TextEncoder().encode(JSON.stringify(message));
-    call.room.emit("DataReceived", bytes, { identity: "svaram" }, 0, "svaram");
+    call.room.emit("DataReceived", bytes, somebody(identity), 0, "svaram");
   };
+  call.svaram = (message) => call.says("svaram", message);
   call.breaks = () => call.room.emit("Disconnected");
 
-  window.LivekitClient = { Room, RoomEvent, LocalAudioTrack };
+  window.LivekitClient = { Room, RoomEvent, LocalAudioTrack, ParticipantKind };
 })();
 """
