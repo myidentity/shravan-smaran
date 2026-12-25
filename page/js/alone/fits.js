@@ -15,7 +15,7 @@ export const forget = () => known.clear();
 export function fit(draw) {
   draw();
   for (let tries = 0; tries < LEVELS; tries++) {
-    const words = document.querySelector(".words[data-fits]");
+    const words = document.querySelector(".field[data-fits]");
     if (!words) return;
     if (level === LEVELS - 1 || !overflows(words)) return void known.set(words.dataset.fits, level);
     known.set(words.dataset.fits, level + 1);
@@ -23,11 +23,19 @@ export function fit(draw) {
   }
 }
 
-/** The one who listens stands in front of the field's foot; the roots hang from its top. */
+/** The words stand below the roots, wherever these swing, and above the one who listens. */
 function overflows(field) {
-  const box = field.getBoundingClientRect();
-  const style = getComputedStyle(field);
-  const inside = [...field.querySelectorAll("p")].map((p) => p.getBoundingClientRect());
-  if (!inside.length) return false;
-  return inside[0].top < box.top + parseFloat(style.paddingTop) - 1 || inside.at(-1).bottom > box.bottom - parseFloat(style.paddingBottom) + 1;
+  const boxes = [...field.children].map((each) => each.getBoundingClientRect());
+  if (!boxes.length) return false;
+  const figure = document.querySelector(".wall .lean")?.getBoundingClientRect();
+  const low = figure?.height ? figure.top : field.getBoundingClientRect().bottom;
+  return boxes[0].top < rootsEnd() || boxes.at(-1).bottom > low;
+}
+
+/** Where the longest root ends when it hangs down: a lamp is drawn on a field of 390 by 100. */
+function rootsEnd() {
+  const voice = document.querySelector(".crown .voice");
+  const { top, width } = voice.getBoundingClientRect();
+  const lamps = [...voice.querySelectorAll(".lamp")].map((lamp) => Number(lamp.getAttribute("cy")) + Number(lamp.getAttribute("r")));
+  return top + (Math.max(...lamps) * width) / 390;
 }

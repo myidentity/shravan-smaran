@@ -32,6 +32,7 @@ export class Reader {
     this.held = false; // the phone does not let the book be heard
     this.replaced = false; // a newer page is hers
     this.waiting = 0; // presses that have no answer yet
+    this.told = null; // the last screen the server has heard of
     this.untold = []; // what she has seen while there was no line
     this.nights = new Nights(() => this.follow());
     this.book = new Book({ moved: () => this.moved(), ended: () => this.ended(), heldBack: (yes) => this.change({ held: yes }) });
@@ -159,9 +160,15 @@ export class Reader {
 
   follow() {
     this.book.use(this.night);
+    if (this.night && this.line === null && this.place !== "door") this.beginAt(this.night.first);
     if (this.place === "reading" && !this.book.playing && !this.book.finished) this.read(this.line);
     this.talk.follow();
     this.draw();
+  }
+
+  /** Nobody has begun before the first line is there: she stands at it, and has reached nothing. */
+  beginAt(line) {
+    Object.assign(this, { line, furthest: line - 1 });
   }
 
   /** The book is read from the beginning of a line, and on. In the tap itself where the phone asks for one. */

@@ -25,16 +25,19 @@ button { user-select: none; -webkit-user-select: none; -webkit-tap-highlight-col
 }
 
 /* ---- a long sentence: the letters give way, never the words (fits.js) ---- */
-.words.fits-3 .now { font-size: calc(var(--now-size) * 0.84); }
-.words.fits-4 .now { font-size: calc(var(--now-size) * 0.7); }
+.words:is(.fits-2, .fits-3, .fits-4) { padding-top: 104px; padding-bottom: 122px; }
+:root .words.fits-3 p.now { font-size: calc(var(--now-size) * 0.8); }
+:root .words.fits-4 p.now { font-size: calc(var(--now-size) * 0.68); }
+.welcome > * { flex: none; }
 .welcome .book { min-height: 0; }
 .welcome.fits-0 .book { min-height: 116px; }
 .welcome.fits-1 .leaf p { font-size: calc(var(--book-size) * 0.88); }
 .welcome:is(.fits-2, .fits-3, .fits-4) .cover { width: 56px; }
-.welcome:is(.fits-2, .fits-3, .fits-4) .leaf p { font-size: calc(var(--book-size) * 0.8); }
-.welcome:is(.fits-3, .fits-4) { padding-top: 34px; gap: 8px; }
-.welcome.fits-4 h1 br { display: none; }
-.welcome.fits-4 .leaf p { font-size: calc(var(--book-size) * 0.72); }
+.welcome:is(.fits-2, .fits-3, .fits-4) .leaf p { font-size: calc(var(--book-size) * 0.82); }
+.welcome:is(.fits-3, .fits-4) { padding-top: 64px; padding-bottom: 14px; gap: 10px; }
+.welcome:is(.fits-3, .fits-4) ~ .wall .lean { display: none; }
+.welcome.fits-4 .leaf { padding: 8px 34px 8px 14px; }
+.welcome.fits-4 .leaf p { font-size: calc(var(--book-size) * 0.74); }
 
 /* ---- a sentence that comes and goes, above the presses ---- */
 .notice { font-size: 17px; font-weight: 600; margin-top: 10px; text-wrap: balance; }
@@ -67,7 +70,7 @@ textarea.ask { display: block; resize: none; height: 60px; min-height: 60px; max
 .awaited .meta { justify-content: center; min-height: 160px; }
 
 @media (max-height: 740px) {
-  .welcome { padding-bottom: 132px; }
+  .words:is(.fits-2, .fits-3, .fits-4) { padding-top: 84px; padding-bottom: 8px; }
   .wall .answer { max-height: 30dvh; }
   .typed .lean { --wide: 92px !important; }
 }

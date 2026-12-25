@@ -22,7 +22,7 @@ export function button({ press, value = null, sign = null, word = null, label = 
 }
 
 /** The last words of a row stay together. */
-export const together = (text) => text.replace(/ (\S+) (\S+)$/, " $1\u00a0$2");
+export const together = (text) => text.replace(/ (\S+) (\S+) (\S+)$/, " $1\u00a0$2\u00a0$3");
 
 export const foot = (...buttons) => html`<nav class="foot" data-key="foot">${buttons}</nav>`;
 export const pair = (...buttons) => html`<div class="pair" data-key="pair">${buttons}</div>`;
@@ -48,9 +48,10 @@ const at = ({ night, line }) => (night ? Math.round((100 * night.start(line ?? n
 export const share = (reader) => at(reader) / 100;
 export const along = (reader) => html`<div class="along" style="--at:${at(reader)}%"></div>`;
 
-export function minutesLeft(reader, say) {
-  if (!reader.night) return "";
-  const n = reader.night.minutesFrom(reader.line ?? reader.night.first);
+/** Rounded like the minutes of the whole part on the first screen, or the first line would have more left than there is. */
+export function minutesLeft({ night, line }, say) {
+  if (!night) return "";
+  const n = Math.max(1, Math.round((night.seconds - night.start(line ?? night.first)) / 60));
   return n === 1 ? say("minute_left") : say("minutes_left", { n });
 }
 

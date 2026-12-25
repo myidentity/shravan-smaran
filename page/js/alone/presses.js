@@ -13,8 +13,7 @@ export const PRESSES = {
   /** A way in: the first time it makes her a person. */
   async begin(reader, way) {
     if (reader.you) return goOn(reader, way);
-    reader.line = reader.night?.first ?? null;
-    reader.furthest = reader.line === null ? null : reader.line - 1;
+    if (reader.night) reader.beginAt(reader.night.first);
     into(reader, way);
     const why = await reader.tell("begin", { code: reader.language, way });
     if (!why || why === "here") return;
@@ -123,7 +122,8 @@ function close(reader) {
 /** Into the book, by ear or by eye. The sound begins, or ends, in this same tap. */
 function into(reader, way) {
   const { place: from, way: before } = reader;
-  Object.assign(reader, { way, place: way === "ear" ? "reading" : "text", ahead: null });
+  Object.assign(reader, { way, place: way === "ear" ? "reading" : "text", told: null });
+  if (way !== before || from === "door") reader.ahead = null;
   if (way === "ear") {
     reader.talk.call.prepare();
     reader.talk.call.voices.wake();

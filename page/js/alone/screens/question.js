@@ -31,7 +31,7 @@ export function listens(reader, say) {
     field: field(""),
     wall: html`<div class="heard" style="--wide:min(246px, 29dvh)" data-key="lean">${state === "open" && html`<span class="rings"><i></i><i></i></span>`}${
       draw("reader", "speaks")}</div>${by(mic(), words)}<h1 class="spoken ${long(question.heard)}" data-key="spoken">${question.heard}</h1>
-      ${notice(reader, say)}${foot(type(say, "quiet", "type_instead"), button({ press: "done", sign: "done", word: say("done"), kind: "main" }))}`,
+      ${notice(reader, say)}${foot(type(say, "quiet", "type_instead"), button({ press: "done", sign: "done", word: say("done"), kind: "main", off: state !== "open" }))}`,
   });
 }
 

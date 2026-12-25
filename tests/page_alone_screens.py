@@ -102,6 +102,7 @@ def no_connection(server, code):
     def lost(page):
         go(page)
         server.drop(stay_away=True)
+        page.wait_for_timeout(300)  # what was on its way has come
         page.evaluate("() => { const now = Date.now; Date.now = () => now() + 26000; }")
         page.wait_for_selector(".seeking")
 
@@ -218,7 +219,7 @@ def typing(server, code):
     return go
 
 
-def _written(server, code, way, **answer):
+def _written(server, code, way, then=".quoted", **answer):
     server.be(code, line=LINE, way=way)
     server.answer = {"kind": "answer", "text": TYPED_ANSWER[code], "book": TEXTS[code][1], "sound": "Vq0w", **answer}
 
@@ -231,7 +232,7 @@ def _written(server, code, way, **answer):
             _tap(page, "ask")
         page.locator("textarea").fill(TYPED[code])
         _tap(page, "send")
-        page.wait_for_selector(".quoted")
+        page.wait_for_selector(then)
 
     return go
 
@@ -276,18 +277,7 @@ def talking_does_not_work(server, code):
 
 
 def no_more_questions(server, code):
-    go = _written(server, code, "eye", kind="over", text="", book=None, sound=None)
-
-    def over(page):
-        server.over = "all"
-        try:
-            page.set_default_timeout(1500)
-            go(page)
-        except Exception:
-            page.set_default_timeout(5000)
-        page.wait_for_selector(".phone.rosy")
-
-    return over
+    return _written(server, code, "eye", ".phone.rosy", kind="over", text="", book=None, sound=None)
 
 
 def no_more_questions_while_listening(server, code):

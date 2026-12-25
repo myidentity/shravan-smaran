@@ -59,6 +59,42 @@ def test_a_fling_to_the_end_counts_for_nothing_until_she_says_so(text, alone):
     until(text, "!document.querySelector('button[data-press=read_far]')")
 
 
+def test_beside_a_question_asked_from_there_she_can_say_it_too(text, alone):
+    text.wait_for_timeout(STILL)
+    scroll_to(text, FIRST + 70)
+    text.wait_for_selector('button[data-press="read_far"]')
+    lines = seen(text)
+    tap(text, "ask")
+    text.locator("textarea").fill("Who?")
+    tap(text, "read_far")
+    wait_for(text, lambda: alone.you["furthest"] == lines[-1])
+    assert text.locator("textarea").input_value() == "Who?" and not has(text, "read_far")
+
+
+def test_the_same_screen_counts_again_after_she_has_listened(text, alone):
+    text.wait_for_timeout(STILL)
+    scroll_to(text, FIRST + 5)
+    text.wait_for_timeout(STILL)
+    tap(text, "listen_on")
+    wait_for(text, lambda: alone.you["line"] >= FIRST + 7)
+    tap(text, "read")
+    text.wait_for_selector(".page")
+    text.wait_for_timeout(STILL)
+    scroll_to(text, FIRST + 5)
+    text.wait_for_timeout(STILL)
+    assert alone.you["line"] == FIRST + 5
+
+
+@pytest.mark.parametrize("way", ["ear", "eye"])
+def test_a_book_that_is_slow_to_come_still_begins_at_its_first_line(alone, opens, way):
+    page = opens(script="""const real = window.fetch; window.fetch = async (...given) => {
+      if (String(given[0]).startsWith("/night/")) await new Promise((go) => setTimeout(go, 2500));
+      return real(...given); };""")
+    tap(page, "begin", way)
+    wait_for(page, lambda: alone.you and alone.you["furthest"] >= FIRST, seconds=8)
+    assert alone.you["line"] == FIRST and not has(page, "read_far")
+
+
 def test_a_flick_of_a_screenful_counts_and_looking_back_moves_only_her_place(text, alone):
     text.wait_for_timeout(STILL)
     many = len(seen(text))

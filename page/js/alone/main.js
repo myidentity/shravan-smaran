@@ -125,8 +125,9 @@ setInterval(() => {
 function room() {
   const { height = innerHeight } = window.visualViewport ?? {};
   const style = document.documentElement.style;
-  if (innerHeight - height > KEYBOARD) style.setProperty("--seen", `${height}px`);
-  else style.removeProperty("--seen");
+  if (innerHeight - height <= KEYBOARD) return style.removeProperty("--seen");
+  style.setProperty("--seen", `${height}px`);
+  scrollTo(0, 0); // a phone may have pushed the whole page up to show the field
 }
 
 function resized() {
