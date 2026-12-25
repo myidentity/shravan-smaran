@@ -1,11 +1,13 @@
 """One evening of a club on two phones, from the command that makes the club to the night's end, without one reload: the real server, the real page
-and the real Svaram, with a made-up LiveKit and a made-up Sarvam. Once with a club that is made by somebody who reads English, once Kannada."""
+and the real Svaram, with a made-up LiveKit and a made-up Sarvam. Once with a club that is made by somebody who reads English, once Kannada: Svaram puts
+right by itself what the other one says, and what is said in the maker's language only when it is asked."""
 
 import logging
 
 import pytest
 
 from server.club import main as make_club
+from server.limits import Limits
 from server.live import Times
 from tests.club_phone import ClubPhone
 from tests.made_call import LIBRARY, running
@@ -55,13 +57,13 @@ class Evening:
 
 @pytest.fixture(params=[("en", "kn"), ("kn", "en")], ids=["host-en", "host-kn"])
 def evening(request, tmp_path, made_night, browser, capsys):  # noqa: F811
-    sarvams, log = {}, Lines()
+    sarvams, log, limits = {}, Lines(), Limits(only_when_asked_in=request.param[0])
     talk = SarvamOfTheTalk(of={LIKED["en"]: HARMLESS}, english={LIKED["kn"]: LIKED["en"], MISTAKE["kn"]: HID, ASKED["kn"]: ASKED["en"]})
     logging.getLogger().addHandler(log)
     try:
         with running(
             tmp_path, made_night, lambda person: sarvams.setdefault(person, Sarvam()), times=Times(count=1.5, invitation=3.0),
-            club_svaram=lambda room: ClubSvaram(room, talk),
+            club_svaram=lambda room: ClubSvaram(room, talk, limits.only_when_asked()), limits=limits,
         ) as app:  # fmt: skip
             assert make_club(["--inviter", INVITER, "--club", CLUB, "--address", app.address, "--db", str(tmp_path / "club.db")], night=made_night) == 0
             evening = Evening(app, browser, *capsys.readouterr().out.split(), request.param, sarvams, talk)
@@ -98,7 +100,8 @@ def the_way_in(evening):
     host.sees(GUEST)
     for phone in evening.both:
         phone.sees(phone.word("all_here")[1])
-        phone.sees_word("speaks_up")
+    host.sees_word("speaks_when_asked")
+    friend.sees_word("speaks_up")
     evening.clean()
 
 
@@ -170,10 +173,18 @@ def they_talk(evening):
     friend.wait_until(lambda: friend.page.get_by_label(label).count(), why="the other sees the open microphone")
     evening.says(host, LIKED[host.language])
     friend.wait_until(lambda: friend.page.get_by_label(friend.word("label.speaking", name=INVITER)).count(), why="and who speaks")
+    host.page.wait_for_timeout(1200)
+    evening.says(host, MISTAKE[host.language])
     host.page.wait_for_timeout(2500)
-    assert not any(FACT[phone.language] in phone.shown[1] for phone in evening.both), "a harmless remark is left alone"
     host.tap("mute")
     assert host.open_microphones() == 0
+    friend.tap("talk")
+    friend.button("mute").wait_for()
+    friend.page.wait_for_timeout(300)
+    evening.says(friend, LIKED[friend.language])
+    friend.page.wait_for_timeout(2500)
+    friend.tap("mute")
+    assert not any(FACT[phone.language] in phone.shown[1] for phone in evening.both), "a harmless remark is left alone, and so is all that the host says"
 
 
 def a_fact_is_put_right(evening):

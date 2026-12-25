@@ -1,7 +1,8 @@
 # Shravan Smaran: how this code is written
 
-A book that is read to you, or that you read yourself, and that you can ask. Alone, or in a club of people you know that works like a call. It is being
-built so that people can also talk about the book together, and keep small cards to remember it by. The README says what does not exist yet.
+A book that is read to you, or that you read yourself, and that you can ask. Alone, or in a club of people you know that works like a call: they
+hear it together and talk about it, and Svaram puts a fact of the story right when it slips. It is being built so that people also keep small cards to
+remember it by. The README says what does not exist yet.
 
 ## The folders
 
@@ -10,7 +11,8 @@ built so that people can also talk about the book together, and keep small cards
   `book/ledger.py`. How the book is made, in order: `book/shyamchi_aai/README.md`.
 - `server/`: the page's server, the web socket, the store. `server/MESSAGES.md` is the agreement between page, server and
   worker: change it first, then the code.
-- `worker/`: Svaram, in a private room and in writing. `told.py` holds the one function that builds what a model is given. `written.py` runs in the server's process.
+- `worker/`: Svaram, in a private room and in writing; `worker/discussion/`: in a club's talk. `told.py` holds the one function that builds what a model is
+  given of a person, `discussion/told.py` the one that builds it of a talk. `written.py` runs in the server's process.
 - `page/`: what the browser gets: plain HTML, CSS and modules, no build step. All words in `page/words/`, one file a language.
 - `tests/`: the tests. `made_night.py` is a night of ten lines, `stand_in.py` and `worker_stand_ins.py` stand in for Sarvam,
   `made_call.py` for LiveKit, `phone.py` is a pretend phone.

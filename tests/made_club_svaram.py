@@ -33,14 +33,14 @@ class EarOf:
 
 
 class ClubSvaram:
-    def __init__(self, room, sarvam):
+    def __init__(self, room, sarvam, silent_in=()):
         self.room, self.microphones = room, {}
         self.db = open_db(room.folder / "club.db")
         self.record, purse = Record(self.db, room.number), purse_in(room.folder)
         self.requests = Requests(sarvam, purse)
         self.voice = Voice(purse, Synthesis(), Loudspeaker())
         facts, answers = Facts(self.requests, room.night), Answers(self.requests, room.night)
-        self.lead = Lead(self.record, facts, answers, self.voice, lambda language, hearer: EarOf(hearer), room.tell)
+        self.lead = Lead(self.record, facts, answers, self.voice, lambda language, hearer: EarOf(hearer), room.tell, silent_in)
         self.watching = asyncio.get_running_loop().create_task(self._watch())
 
     async def _watch(self):

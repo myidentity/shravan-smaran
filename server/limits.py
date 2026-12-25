@@ -29,7 +29,7 @@ class Limits:
     people_a_minute: int = 10
     people_a_day: int = 200
     only_the_book_in: str = ""
-    only_when_asked_in: str = ""
+    only_when_asked_in: str = "en"  # where one harmless remark is corrected in the measure (`tests/facts.py`), Svaram waits until it is asked
 
     def only_the_book(self):
         """The codes of these languages."""

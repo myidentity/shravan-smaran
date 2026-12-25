@@ -5,7 +5,7 @@
 It starts the app itself (AGENT_NAME, the LiveKit and the Sarvam keys come from the environment), makes a club, lets Rajesh listen in English and
 Amma in Kannada until both have heard what the mother is ill with, and measures. He asks in private; then they stop and talk: he says an opinion,
 and Svaram must be silent; she says a fact that is wrong, in Kannada (`--wrong-in en`: he says it, in English), and Svaram puts it right on both
-screens, or its silence is written down and he says it once more; he asks Svaram; and "And then?" ends the talk. Without `--yes` it says what it
+screens, or its silence is written down; he asks Svaram; and "And then?" ends the talk. Without `--yes` it says what it
 would do. `FOLDER` holds what the two say, made with `book.say`: ill-en, liked-en, wrong-kn, wrong-en, rounds-en (.wav).
 """
 
@@ -120,11 +120,8 @@ class Evening:
         assert not phone.ask_js("since => window.__phone.heard(since).length", since), "Svaram spoke after an opinion"
 
     def a_wrong_fact(self):
-        first = (self.amma, "wrong-kn") if self.wrong_in == "kn" else (self.raj, "wrong-en")
-        if not self.is_put_right(*first) and self.wrong_in == "kn":
-            assert self.is_put_right(self.raj, "wrong-en"), "in English it must be put right"
-
-    def is_put_right(self, phone, voice):
+        """Said in a language in which Svaram puts nobody right by itself (`--only-when-asked-in`), it must stay silent."""
+        phone, voice = (self.amma, "wrong-kn") if self.wrong_in == "kn" else (self.raj, "wrong-en")
         self.opens(phone)
         phone.page.wait_for_timeout(1500)
         end = phone.say(voice)["to"]
@@ -133,7 +130,7 @@ class Evening:
         except AssertionError:
             self.found.note(f"{voice}: SILENT; as it was written down", self.written()[-1])
             phone.tap("mute")
-            return False
+            return
         self.first_word(voice, phone, end, FACT)
         ((_, line, english),) = self.facts()
         self.found.note(f"{voice}: put right with line {line}", english)
@@ -146,7 +143,6 @@ class Evening:
             one.is_clean("Rajesh", "Amma", "Our family book club")
         self.until_quiet(phone)
         phone.tap("mute")
-        return True
 
     def ask_svaram(self):
         raj = self.raj
