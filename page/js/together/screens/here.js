@@ -4,7 +4,7 @@ import { html } from "../../html.js";
 import { andThen, button, crown, field, foot, frame, notice, pair } from "../../alone/screens/frame.js";
 import { draw } from "../../alone/parts.js";
 import { figure } from "../figures.js";
-import { everybodyHere, seat, shoulders, tilt } from "../people.js";
+import { everybodyHere, nameOf, seat, shoulders, tilt } from "../people.js";
 import { asReader } from "../reader.js";
 import { whyOver } from "../talk/screens.js";
 import { enough, meta, stands, top } from "./parts.js";
@@ -68,8 +68,8 @@ const knows = (club, say) => whyOver(club, say) || html`<p class="knows" data-ke
 function presses(club, say, many) {
   const { state, you } = club;
   const talks = state.enough ? enough(say) : null;
-  if (you.in_book) return html`${talks}${foot(!talks && inTheMiddle(club, say, many), andThen(say))}`;
   const start = button({ press: "start", sign: "play", word: say("start_book"), kind: "main" });
+  if (you.in_book || state.over) return html`${talks}${foot(!talks && inTheMiddle(club, say, many), you.in_book ? andThen(say) : start)}`;
   const mic = !talks && (many > 1 || club.mic.state !== "off") && microphone(club, say);
   return html`${talks}<nav class="${mic ? "talking" : "foot"}" data-key="foot">${mic}${start}</nav>`;
 }
@@ -78,7 +78,7 @@ const microphone = (club, say) => (club.mic.state === "open"
   ? button({ press: "stop_talking", sign: "micoff", word: say("mute"), kind: "plain mute" })
   : button({ press: "talk", sign: "mic", word: say("talk"), kind: "plain mute" }));
 
-/** Whoever has begun the book goes on with it; before that they can talk about it, with Svaram there. */
+/** In the middle of the book, or after a talk: a talk with Svaram in it can begin; an open microphone can be closed. */
 function inTheMiddle(club, say, many) {
   const talk = club.state.may_discuss && button({ press: "discuss", word: say("stop_and_talk") });
   const mic = (many > 1 || club.mic.state !== "off") && (club.mic.state !== "off" || !talk) && microphone(club, say);
@@ -88,13 +88,13 @@ function inTheMiddle(club, say, many) {
 export function count(club, say) {
   const { state, you } = club;
   const all = everybodyHere(club, say);
-  const starter = all.find(({ id }) => id === state.count.by);
+  const { by } = state.count;
   const left = Math.min(5, Math.max(1, Math.ceil(club.left(state.count.left_ms) / 1000)));
   return frame({
     kind: `rosy gather seats counting ${all.length <= 2 ? "few" : ""}`,
     crown: crown({
       row: top(club, say),
-      more: html`<div class="promise-box" data-key="head"><h1 role="status">${starter?.id === you.id ? say("you_start") : say("starts", { name: starter?.name ?? say("guest") })}</h1></div>`,
+      more: html`<div class="promise-box" data-key="head"><h1 role="status">${by === you.id ? say("you_start") : say("starts", { name: nameOf(club.whoIs(`p-${by}`), say) })}</h1></div>`,
     }),
     field: field(html`${draw("view", "bare")}<p class="counted" role="timer" aria-live="assertive" data-key="counted"><span data-key="${left}">${left}</span></p>`),
     wall: html`${all.length > BENCH ? shoulders(all) : bench(all, say, { how: ["phones"], quiet: true })}

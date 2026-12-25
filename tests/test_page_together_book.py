@@ -177,6 +177,19 @@ def test_after_the_last_line_the_others_are_one_press_away_and_a_second_start_re
     until(page, "!book().paused && book().currentTime < 0.6")
 
 
+@pytest.mark.parametrize("open_already", [False, True])
+def test_talk_with_the_others_at_the_end_leads_into_the_talk_and_opens_none_beside_the_open_one(club, phone, open_already):
+    page = to_the_end(club, phone, friend(0, "ended", FIRST + 2))
+    club.may_discuss = True
+    if open_already:
+        club.discussion = {"number": 77, "line": FIRST + 2, "by": 1, "open_ms": 900, "invited_ms": 0}
+    live(page)
+    press(page, "come_in")
+    wait_for(page, lambda: club.you["place"] == "room" and club.discussion)
+    page.wait_for_timeout(200)
+    assert len(club.said("discuss")) == (0 if open_already else 1)
+
+
 def test_at_the_end_with_nobody_there_no_talk_is_offered_and_there_is_a_way_out(club, phone):
     page = to_the_end(club, phone)
     assert page.locator("button[data-press=come_in]").count() == 0

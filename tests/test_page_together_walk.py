@@ -70,7 +70,7 @@ def test_an_evening(club, phone, code):
     page.wait_for_selector("button[data-press=enough]", timeout=14_000)
     walk.look()
     until(page, "!call.room")
-    club.tell_state(people=friends(1))
+    club.tell_state(people=friends(1), may_discuss=False)
     walk.step("come_in", "main.gather")
     assert club.you["line"] == FIRST and walk.closed()
     assert page.locator("button.main").get_attribute("data-press") == "start", "the page knows that the night is over"

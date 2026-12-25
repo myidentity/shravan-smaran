@@ -325,6 +325,22 @@ def test_in_the_middle_of_the_book_and_then_goes_on_for_this_reader_alone(club, 
     assert club.said("start") == []
 
 
+def test_after_a_talk_a_new_one_can_begin_also_for_whoever_has_finished_the_book(club, phone):
+    club.be("en", "room", "Amma").people = [RAJESH]
+    club.may_discuss, club.over = True, "quiet"
+    page = phone()
+    page.wait_for_selector("text=It has gone quiet. The talk is over.")
+    assert page.locator("button.main").get_attribute("data-press") == "start"
+    live(page)
+    press(page, "discuss")
+    wait_for(page, lambda: club.discussion)
+
+
+def test_the_name_of_whoever_started_the_book_stays_when_they_have_left_the_room(room, club):
+    club.tell_state(count={"by": 1, "left_ms": 4900}, people=[])
+    room.wait_for_selector("text=Rajesh starts the book")
+
+
 def test_somebody_who_comes_while_the_room_is_open_is_seen_without_loading_anew(club, phone):
     club.be("en", "room", "Amma")
     page = phone()

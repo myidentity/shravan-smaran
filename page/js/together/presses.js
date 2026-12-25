@@ -11,9 +11,12 @@ const OF_THE_EVENING = {
   async come_in(club) {
     club.wake();
     if (club.replaced) return comeBack(club);
+    const atTheEnd = club.place === "ended";
     const code = club.language;
     if (club.you?.language !== code && !(await club.send("language", { code }))) return;
-    if (await club.send("come_in", club.isKnown ? {} : { name: club.name.trim() }, { then: { chosen: null } })) club.kept.set("been", true);
+    if (!(await club.send("come_in", club.isKnown ? {} : { name: club.name.trim() }, { then: { chosen: null } }))) return;
+    club.kept.set("been", true);
+    if (atTheEnd && !club.state.discussion && club.state.may_discuss) await OF_THE_TALK.discuss(club); // "Talk with the others"
   },
 
   read_alone: () => location.assign("/"),

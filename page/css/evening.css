@@ -108,13 +108,14 @@
 
 /* ---- a long sentence over many heads (fits.js): it keeps clear of them, and when it cannot, they go ---- */
 .evening .with-friends:is(.fits-2, .fits-3, .fits-4) { padding-bottom: 112px; }
-.evening .words.fits-4 ~ .wall .person, .evening .welcome:is(.fits-3, .fits-4) ~ .wall .person { display: none; }
+.evening:not(.invited) .words.fits-4 ~ .wall .person, .evening .welcome:is(.fits-3, .fits-4) ~ .wall .person { display: none; }
 .evening .with-friends.fits-4 { padding-bottom: 14px; }
 :root .evening .with-friends.fits-4 p.now { font-size: calc(var(--now-size) * 0.8); }
 /* above whoever waves and wants to talk */
 .evening.invited .with-reader { padding-bottom: 180px; }
+.evening.invited .words:is(.fits-2, .fits-3, .fits-4) { justify-content: flex-start; padding-top: 116px; padding-bottom: 0; }
 @media (max-height: 740px) {
-  .evening .words:is(.fits-2, .fits-3, .fits-4) { padding-top: 62px; }
+  .evening .words:is(.fits-2, .fits-3, .fits-4), .evening.invited .words:is(.fits-2, .fits-3, .fits-4) { padding-top: 62px; }
   .evening .with-friends:is(.fits-2, .fits-3) { padding-bottom: 82px; }
   .evening.invited .with-reader { padding-bottom: 0; }
 }
