@@ -4,7 +4,7 @@ import { html } from "../html.js";
 import { inPhoneOrder, NAMES } from "../languages.js";
 import { cover, envelope, hem } from "../pictures.js";
 import { sign } from "../signs.js";
-import { button, colourOf, foot, nameOf } from "./parts.js";
+import { button, colourOf, foot, nameOf, trouble } from "./parts.js";
 
 const LARGE = { icon: "speaker", size: 36 };
 
@@ -20,7 +20,7 @@ export function languages(club, say) {
     <p class="not-yet" data-key="not-yet">${missing.length > 0 && html`<span role="img"
       aria-label="${say("label.not_yet", { languages: missing.join(", ") })}">${sign("not_recorded", 24)}
       <span aria-hidden="true">${missing.join(" · ")}</span></span>`}</p>
-    <p class="trouble low" role="status">${club.trouble && say("did_not_work")}</p>
+    ${trouble(club, say, "low")}
   </main>`;
 }
 

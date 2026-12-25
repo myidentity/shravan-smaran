@@ -13,7 +13,13 @@ export function button(club, { press, icon, word = null, label = null, kind = "p
 
 /** The foot of a screen. The sentence of a press that did not work lies over the empty space above it. */
 export const foot = (club, say, buttons, kind = "") => html`<div class="foot ${kind}" data-key="foot">
-  <p class="trouble" role="status">${club.trouble && say("did_not_work")}</p>${buttons}</div>`;
+  ${trouble(club, say)}${buttons}</div>`;
+
+/** What is wrong now: a press that did not work, or a line to the server that is dark. */
+export const trouble = (club, say, kind = "") => html`<p class="trouble ${kind} ${isDark(club) && "searching"}" role="status">${
+  club.trouble ? say("did_not_work") : isDark(club) && say("searching")}</p>`;
+
+const isDark = (club) => !club.trouble && club.connection.isDark;
 
 /** In the place of a button that would open a microphone, when no call can be had any more today. */
 export const enough = (say) => html`<p class="enough" data-key="enough" role="status">${say("enough")}</p>`;

@@ -2,7 +2,7 @@
 
 import pytest
 
-from tests.page_browser import browser, club, live, phone, press, until, wait_for  # noqa: F401
+from tests.page_browser import box, browser, club, live, phone, press, until, wait_for  # noqa: F401
 from tests.page_server import FIRST, somebody
 
 pytestmark = pytest.mark.browser
@@ -171,3 +171,29 @@ def test_a_line_that_is_only_being_made_when_the_network_comes_is_made_anew(in_t
     club.open = True
     in_the_room.evaluate("dispatchEvent(new Event('online'))")
     wait_for(in_the_room, lambda: len(club.said("hello")) == 2, seconds=0.4)
+
+
+@pytest.mark.parametrize("place", ["room", "reading"])
+def test_while_her_line_is_dark_the_screen_says_that_it_is_looking_for_it(club, phone, place):
+    club.be("en", place if place == "room" else "paused", "Amma", line=FIRST + 1).people = [somebody(1, "Rajesh", 0, inviter=True)]
+    page = phone(clock=True)
+    page.wait_for_selector(".room" if place == "room" else ".reading")
+    dead(club, page)
+    club.open = False
+    page.clock.fast_forward(24_000)
+    page.wait_for_timeout(300)
+    assert page.locator(".searching").count() == 0
+    page.clock.fast_forward(2_000)
+    page.wait_for_selector("text=Looking for the connection")
+    where = box(page, "talk" if place == "room" else "go_on")
+    club.deaf, club.open = False, True
+    page.clock.fast_forward(6_000)
+    page.wait_for_selector(".searching", state="detached")
+    assert box(page, "talk" if place == "room" else "go_on") == where, "and it moves nothing"
+
+
+def test_a_page_whose_line_never_was_open_says_so_too(club, phone):
+    club.open = False
+    page = phone(clock=True, wait=".screen")
+    page.clock.fast_forward(26_000)
+    page.wait_for_selector("text=Looking for the connection")

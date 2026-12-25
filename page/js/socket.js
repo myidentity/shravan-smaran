@@ -11,6 +11,7 @@ export class Connection {
     this.fresh = true; // the first hello of a page, and the first after a press
     this.wanted = false;
     this.greeted = false; // the server has answered this connection's hello
+    this.lastWord = Date.now(); // when the server last said anything, on whichever line
     this.tries = 0;
     this.count = 0;
     this.pending = new Map(); // number: {message, sent, settle}
@@ -18,6 +19,7 @@ export class Connection {
 
   open({ fresh = this.fresh } = {}) {
     this.fresh = fresh;
+    if (!this.wanted) this.lastWord = Date.now();
     this.wanted = true;
     this.tries = 0;
     this.connect();
@@ -38,6 +40,11 @@ export class Connection {
   /** Looks at the clock: a line that has said nothing for long is made anew. */
   look() {
     if (this.socket && Date.now() - this.heardAt > SILENCE) this.connect();
+  }
+
+  /** For so long nothing has come, however often it was tried, that what the screen shows may not be true any more. */
+  get isDark() {
+    return this.wanted && Date.now() - this.lastWord > SILENCE;
   }
 
   connect() {
@@ -63,7 +70,7 @@ export class Connection {
   }
 
   take(text) {
-    this.heardAt = Date.now();
+    this.heardAt = this.lastWord = Date.now();
     let message;
     try {
       message = JSON.parse(text);
