@@ -32,3 +32,19 @@ async def test_only_this_stores_rooms_are_closed(made_livekit, tmp_path):
 async def test_with_no_club_nobody_is_asked(made_livekit, tmp_path):
     assert await close_calls(made_livekit.address, tmp_path / "club.db") == 0
     assert made_livekit.asked == []
+
+
+async def test_a_room_that_empties_itself_meanwhile_stops_nothing(made_livekit, tmp_path, monkeypatch):
+    store = Store(tmp_path / "club.db")
+    link, _ = store.make_club("Sunanda", "The well readers", None, 4, time.time())
+    store.close()
+    made_livekit.rooms = {club_room(link): [], own_room(link, 2): []}
+    delete = made_livekit.DeleteRoom
+
+    def gone_already(asked):
+        made_livekit.rooms.pop(club_room(link), None)
+        return delete(asked)
+
+    monkeypatch.setattr(made_livekit, "DeleteRoom", gone_already)
+    await close_calls(made_livekit.address, tmp_path / "club.db")
+    assert made_livekit.rooms == {}

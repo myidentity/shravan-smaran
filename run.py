@@ -4,7 +4,8 @@
     python run.py stop
 
 `--limit` is the sum the ledger may reach (`book/ledger.py`); without it nothing starts, for the worker spends money.
-What they print goes to `data/run/`. `stop` also closes the calls that are still open.
+What they print goes to `data/run/`. Nothing starts when LiveKit cannot be reached. `stop` also closes the calls that are
+still open, of the store that was started.
 """
 
 import argparse
@@ -12,6 +13,8 @@ import asyncio
 import json
 import os
 import signal
+import socket
+import sqlite3
 import subprocess
 import sys
 import time
@@ -24,6 +27,7 @@ from server.settings import DB, PORT, agent_name, keep_files_private, livekit
 RUN = DATA / "run"
 RUNNING = "running.json"
 SETTLE = 4.0  # seconds in which a program that cannot run has said so
+ANSWERS = 15.0  # seconds the server has, after that, until it must answer
 WAIT = 5.0  # seconds a program has to end by itself
 
 
@@ -36,15 +40,31 @@ def _began(pid):
     return None if fields[0] == "Z" else fields[19]
 
 
+def _note(folder):
+    """What was started, and with which store: {"programs": {name: {pid, began}}, "db": path or None}."""
+    file = folder / RUNNING
+    if not file.exists():
+        return {"programs": {}, "db": None}
+    try:
+        note = json.loads(file.read_text())
+        return {"programs": note["programs"], "db": note["db"] and Path(note["db"])}
+    except (ValueError, KeyError, TypeError):
+        raise Plain(f"{file} cannot be read. End the server and the worker by hand, then delete it.") from None
+
+
+def _write_note(folder, programs, db):
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / RUNNING).write_text(json.dumps({"programs": programs, "db": db and str(Path(db).absolute())}))
+
+
 def _ours(folder):
     """{name: pid} of what this file started and what still runs. A number given to another program since is not ours."""
-    file = folder / RUNNING
-    rows = json.loads(file.read_text()) if file.exists() else {}
+    rows = _note(folder)["programs"]
     return {name: row["pid"] for name, row in rows.items() if _began(row["pid"]) == row["began"]}
 
 
-def start(programs, folder=RUN, settle=SETTLE, env=None):
-    """Start each program in a group of its own; if one cannot run, end the others and say why."""
+def start(programs, folder=RUN, settle=SETTLE, env=None, db=None, is_up=lambda: True, most=ANSWERS):
+    """Start each program in a group of its own; if one cannot run, or they are not up in time, end them all and say why."""
     if _ours(folder):
         raise Plain("It is already running: `python run.py stop` ends it.")
     folder.mkdir(parents=True, exist_ok=True)
@@ -54,9 +74,12 @@ def start(programs, folder=RUN, settle=SETTLE, env=None):
             process = subprocess.Popen(command, stdout=log, stderr=log, stdin=subprocess.DEVNULL, start_new_session=True, env=env)
         started[name] = process
     rows = {name: {"pid": process.pid, "began": _began(process.pid)} for name, process in started.items()}
-    (folder / RUNNING).write_text(json.dumps(rows))
-    end = time.monotonic() + settle
-    while time.monotonic() < end:
+    _write_note(folder, rows, db)
+    began = time.monotonic()
+    while time.monotonic() < began + settle or not is_up():
+        if time.monotonic() > began + settle + most:
+            stop(folder)
+            raise Plain("The server did not answer: nothing runs now.")
         for name, process in started.items():
             if process.poll() is not None:
                 stop(folder)
@@ -88,27 +111,53 @@ def _signal(pid, which):
         pass
 
 
+def _listens(port):
+    try:
+        socket.create_connection(("127.0.0.1", port), timeout=0.5).close()
+    except OSError:
+        return False
+    return True
+
+
 def _start(args, env):
     if not (env.get(KEY_NAME) or "").strip():
         raise Plain(f"No Sarvam key was found: put yours into the environment as {KEY_NAME} and run this again.")
-    agent_name(env), livekit(env)
+    agent_name(env)
+    from server.close import must_answer  # LiveKit is only needed here
+
+    if not _ours(RUN):
+        asyncio.run(must_answer(livekit(env)))
+    db = args.db or DB
     here = [sys.executable, "-m"]
     start(
         {
-            "server": [*here, "server", "--port", str(args.port), "--db", str(args.db)],
-            "worker": [*here, "worker", "--limit", str(args.limit), "--db", str(args.db)],
-        }
+            "server": [*here, "server", "--port", str(args.port), "--db", str(db)],
+            "worker": [*here, "worker", "--limit", str(args.limit), "--db", str(db)],
+        },
+        RUN,
+        db=db,
+        is_up=lambda: _listens(args.port),
     )
     tell(f"It runs at http://127.0.0.1:{args.port}. Make a club: python -m server.club --help")
 
 
 def _stop(args, env):
-    ended = stop()
+    db = args.db or _note(RUN)["db"] or DB
+    ended = stop(RUN)
     tell(f"Ended: {', '.join(ended)}." if ended else "Nothing was running.")
-    if args.db.exists():
-        from server.close import close_calls  # LiveKit is only needed here
+    if not db.exists():
+        return
+    from server.close import close_calls
 
-        tell(f"Calls closed: {asyncio.run(close_calls(livekit(env), args.db))}.")
+    _write_note(RUN, {}, db)  # until its calls are closed: a second `stop` must know it too
+    try:
+        closed = asyncio.run(close_calls(livekit(env), db))
+    except Plain as problem:
+        raise Plain(f"Calls may still be open. {problem} Then run `python run.py stop` again.") from None
+    except sqlite3.DatabaseError:
+        raise Plain(f"{db} is not a store of this app, so no call was closed.") from None
+    (RUN / RUNNING).unlink()
+    tell(f"Calls closed: {closed}.")
 
 
 def main(argv=None, env=None):
@@ -118,7 +167,7 @@ def main(argv=None, env=None):
     for name, does in (("start", _start), ("stop", _stop)):
         command = commands.add_parser(name)
         command.set_defaults(does=does)
-        command.add_argument("--db", type=Path, default=DB, help="the app's one file")
+        command.add_argument("--db", type=Path, help="the app's one file; `stop` knows by itself which one was started")
         if name == "start":
             command.add_argument("--limit", type=float, required=True, help="the rupees the ledger may reach")
             command.add_argument("--port", type=int, default=PORT)

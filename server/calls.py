@@ -58,7 +58,7 @@ class Calls:
         try:
             await self._api().room.remove_participant(api.RoomParticipantIdentity(**there, revoke_token_ts=int(time.time())))
         except api.ServerError as problem:
-            _unless_missing(problem)
+            unless_missing(problem)
 
     async def close_own_room(self, link, person):
         await self._close_room(own_room(link, person))
@@ -72,7 +72,7 @@ class Calls:
             try:
                 await self._api().room.delete_room(api.DeleteRoomRequest(room=room))
             except api.ServerError as problem:
-                _unless_missing(problem)
+                unless_missing(problem)
 
     async def is_used(self, link, person=None):
         """Whether somebody's microphone is open in this person's own room, or in the club's, and somebody else is there to
@@ -103,11 +103,11 @@ class Calls:
         try:
             return (await self._api().room.list_participants(api.ListParticipantsRequest(room=room))).participants
         except api.ServerError as problem:
-            _unless_missing(problem)
+            unless_missing(problem)
             return []
 
 
-def _unless_missing(problem):
+def unless_missing(problem):
     """A room that is not there has nobody in it and needs no closing, and nobody can be put out who is not there. Any other
     answer is an error."""
     if problem.code != "not_found":

@@ -30,7 +30,7 @@ def alive(pid):
 
 
 def pids(folder):
-    return [row["pid"] for row in json.loads((folder / run.RUNNING).read_text()).values()]
+    return [row["pid"] for row in json.loads((folder / run.RUNNING).read_text())["programs"].values()]
 
 
 def test_stop_ends_both_also_one_that_does_not_want_to(started):
@@ -63,8 +63,8 @@ def test_a_number_that_now_belongs_to_another_program_is_left_alone(started):
     run.start(programs(QUIET, QUIET), started, settle=0.2)
     file = started / run.RUNNING
     rows = json.loads(file.read_text())
-    ours = [row["pid"] for row in rows.values()]
-    rows["server"]["began"] = "1"
+    ours = [row["pid"] for row in rows["programs"].values()]
+    rows["programs"]["server"]["began"] = "1"
     file.write_text(json.dumps(rows))
     assert run.stop(started, wait=0.5) == ["worker"]
     assert alive(ours[0])
