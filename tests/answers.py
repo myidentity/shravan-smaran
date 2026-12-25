@@ -104,7 +104,7 @@ class Watched:
         return decision
 
 
-async def _ask(client, purse, night, taking_turns, kind, line, language, question):
+async def ask_one(client, purse, night, taking_turns, kind, line, language, question):
     async with taking_turns:
         watched = Watched(client)
         judge = Judge(watched, purse, night, NothingAsked)
@@ -130,7 +130,7 @@ async def _ask_all(limit, at):
     taking_turns = asyncio.Semaphore(AT_ONCE)
     rows = await asyncio.gather(
         *(
-            _ask(client, purse, night, taking_turns, kind, line, language, row[place])
+            ask_one(client, purse, night, taking_turns, kind, line, language, row[place])
             for place, language in enumerate(("en", "kn"))
             for line, kind, rows in QUESTIONS
             if at in (None, line)

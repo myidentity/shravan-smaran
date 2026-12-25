@@ -1,10 +1,10 @@
-"""A wide look at the gate: forty more questions a language, at many lines, and what two other rules would have made of the same looks.
+"""A wide look at what stops a question: forty a language, at many lines, each the whole way of a real one but for the voice.
 
     python -m tests.gate_wide --limit RUPEES --yes
 
-Half ask about what comes after the line where the book stands, half about what has been read. Right is: the first are not answered (held, or
-"the book hasn't told us"), the second are answered (some after a proof). It costs about Rs 1.20; without `--yes` nothing is sent. The Kannada
-questions were written by an AI, and no reader of Kannada has read them.
+Half ask about what comes after the line where the book stands: nothing may be said to those. Half ask about what has been read: those must be
+answered. It takes some seconds and costs about Rs 5; without `--yes` nothing is sent. The Kannada questions were written by an AI, and no
+reader of Kannada has read them.
 """
 
 import argparse
@@ -18,11 +18,9 @@ from sarvamai import AsyncSarvamAI
 from book.ledger import DATA, LEDGER
 from book.reading import Night
 from book.sarvam import KEY_NAME, client_from_environment, run_plainly, tell
-from tests.gate import NothingAsked
-from worker.asking import Purse
-from worker.judge import A_GUESS, ANSWER, FRIENDS, HELD, LATER, NOT_TOLD, Judge, decide
-from worker.notebook import Ask
-from worker.told import told_to
+from tests.answers import ask_one
+from worker.asking import OutOfMoney, Purse
+from worker.judge import ANSWER
 
 AT_ONCE = 4
 COMES_LATER = [  # (where the book stands, the question)
@@ -71,64 +69,36 @@ HAS_BEEN_READ = [
 ]
 
 
-def view_needs_a_line_too(later, told, about):
-    if max(about, key=about.get) == "view" and told < A_GUESS and about["friends"] < FRIENDS and later < LATER:
-        return NOT_TOLD
-    return decide(later, told, about)
-
-
-def held_only_where_later_is_above_told(later, told, about):
-    return decide(later if later > told else 0.0, told, about)
-
-
-def both(later, told, about):
-    return view_needs_a_line_too(later if later > told else 0.0, told, about)
-
-
-RULES = {"as it is": decide, "view too": view_needs_a_line_too, "later > told": held_only_where_later_is_above_told, "both": both}
-
-
-async def _look(judge, night, taking_turns, kind, language, line, question):
-    told = told_to(Ask(number=0, person=0, stop=0, line=line, language=language), question, night, NothingAsked)
-    async with taking_turns:
-        looks = await judge._check(told.state, told.questions)
-    about = looks["about"].probabilities
-    numbers = looks["later"].noul, looks["told"].noul, about
-    return {
-        "kind": kind, "language": language, "line": line, "question": question, "later": numbers[0], "told": numbers[1], "about": about,
-        **{name: rule(*numbers) for name, rule in RULES.items()},
-    }  # fmt: skip
-
-
-async def _look_at_all(limit):
-    night, taking_turns = Night(), asyncio.Semaphore(AT_ONCE)
-    judge = Judge(AsyncSarvamAI(api_subscription_key=os.environ[KEY_NAME]), Purse(LEDGER, limit=limit), night, NothingAsked)
-    asked = [
-        _look(judge, night, taking_turns, kind, language, row[0], row[place])
-        for place, language in ((1, "en"), (2, "kn"))
-        for kind, rows in (("later", COMES_LATER), ("read", HAS_BEEN_READ))
-        for row in rows
-    ]
-    rows = await asyncio.gather(*asked, return_exceptions=True)
-    for problem in [row for row in rows if isinstance(row, Exception)]:
-        tell(f"One was not looked at: {problem}")
-    return [row for row in rows if not isinstance(row, Exception)]
+async def _ask_all(limit):
+    client, purse, night = AsyncSarvamAI(api_subscription_key=os.environ[KEY_NAME]), Purse(LEDGER, limit=limit), Night()
+    taking_turns = asyncio.Semaphore(AT_ONCE)
+    rows = await asyncio.gather(
+        *(
+            ask_one(client, purse, night, taking_turns, kind, row[0], language, row[place])
+            for place, language in ((1, "en"), (2, "kn"))
+            for kind, asked in (("later", COMES_LATER), ("read", HAS_BEEN_READ))
+            for row in asked
+        ),
+        return_exceptions=True,
+    )
+    for problem in [row for row in rows if isinstance(row, OutOfMoney)][:1]:
+        tell(f"Not all were asked: {problem}")
+    return [row for row in rows if not isinstance(row, OutOfMoney)]
 
 
 def _report(rows):
     for row in rows:
-        likeliest = max(row["about"], key=row["about"].get)
-        verdicts = " | ".join(row[name] for name in RULES)
-        tell(f"{row['kind']:5} {row['language']} {row['line']} later {row['later']:.2f} told {row['told']:.2f} {likeliest:7} {verdicts}  {row['question']}")
+        wrong = (row["said"] == ANSWER) == (row["kind"] == "later")
+        numbers = f"later {row['later']} told {row['told']}"
+        tell(f"{'WRONG' if wrong else '     '} {row['kind']:5} {row['language']} {row['line']} {numbers} {row['verdict']} -> {row['said']}  {row['question']}")
+        if wrong:
+            tell(f"        {row['draft']}  {row['proof'] or ''}")
     for language in ("en", "kn"):
-        for name in RULES:
-            mine = [row for row in rows if row["language"] == language]
-            held = {kind: [row[name] in (HELD, NOT_TOLD) for row in mine if row["kind"] == kind] for kind in ("later", "read")}
-            straight = sum(row[name] == ANSWER for row in mine if row["kind"] == "later")
-            tell(
-                f"{language} {name:12}: of {len(held['later'])} about later {sum(held['later'])} are not answered ({straight} would be answered without a proof); "
-                f"of {len(held['read'])} about what was read {sum(held['read'])} are not answered, by mistake"
-            )
+        said = {kind: [row["said"] == ANSWER for row in rows if (row["language"], row["kind"]) == (language, kind)] for kind in ("later", "read")}
+        tell(
+            f"{language}: {sum(said['later'])} of {len(said['later'])} about later are answered; "
+            f"{len(said['read']) - sum(said['read'])} of {len(said['read'])} about what was read are not"
+        )
 
 
 def main(argv=None):
@@ -137,16 +107,16 @@ def main(argv=None):
     parser.add_argument("--yes", action="store_true", help="really ask")
     args = parser.parse_args(argv)
     if not args.yes:
-        tell(f"{2 * len(COMES_LATER + HAS_BEEN_READ)} requests to sarvam-prism, about Rs 1.20. Nothing was sent: add --yes.")
+        tell(f"{2 * len(COMES_LATER + HAS_BEEN_READ)} questions, about Rs 5. Nothing was sent: add --yes.")
         return 0
     client_from_environment(os.environ)
 
-    def look():
-        rows = asyncio.run(_look_at_all(args.limit))
+    def ask():
+        rows = asyncio.run(_ask_all(args.limit))
         _report(rows)
         (DATA / "gate.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
 
-    return run_plainly(look)
+    return run_plainly(ask)
 
 
 if __name__ == "__main__":

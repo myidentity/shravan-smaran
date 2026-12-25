@@ -11,7 +11,7 @@ from book.sarvam import NO_RETRIES_BY_THE_KIT
 from worker.asking import OutOfMoney, asked, size
 from worker.told import sentences, told_to
 from worker.whose_mother import calls_her_ours
-from worker.writer import can_be_spoken, write
+from worker.writer import can_be_spoken, without_tail, write
 
 log = logging.getLogger(__name__)
 
@@ -24,7 +24,7 @@ TO_PROVE = "to prove"
 THE_WORLD = "the world"  # needs no line, unless the answer names somebody of the story
 
 FRIENDS = 0.5
-LATER = 0.4  # measured
+LATER = 0.4  # measured. From here on a question is held if the lines do not tell it more surely, and else its answer is proved
 A_GUESS, SURE = 0.3, 0.7  # not measured: between the two the finished answer is proved
 PROVED = 0.5
 
@@ -40,11 +40,11 @@ def decide(later, told, about):
     likeliest = max(about, key=about.get)
     if about["friends"] >= FRIENDS:
         return NOT_HEARD
-    if later >= LATER and likeliest != "world":
+    if later >= LATER and later > told and likeliest != "world":
         return HELD
     if likeliest == "story" and told < A_GUESS:
         return NOT_TOLD
-    if likeliest == "story" and told <= SURE:
+    if (likeliest == "story" and told <= SURE) or later >= LATER:
         return TO_PROVE
     return THE_WORLD if likeliest == "world" else ANSWER
 
@@ -75,8 +75,9 @@ class Judge:
                 if calls_her_ours(text, language):
                     return NOT_TOLD, None
             for fixed in (NOT_TOLD, NOT_HEARD):
-                if text == words[fixed]:
+                if text and not without_tail(text, words[fixed]):
                     return fixed, None
+            text = without_tail(text, words[NOT_TOLD])
             if not can_be_spoken(text, language):
                 return NO_CHECK, None
             about_the_story = kind == TO_PROVE or (kind == THE_WORLD and self._night.names_somebody(text, language))
