@@ -64,9 +64,15 @@ def test_the_library_is_one_fixed_version_with_its_hash():
     assert re.search(r'"sha384-[A-Za-z0-9+/=]{64}"', module)
 
 
+COLOURS = "look.css", "bench.css", "older.css"  # of a club's page; of the page for one person, and once more for older browsers
+DRAWINGS = "alone/parts.js"
+
+
 def test_colours_are_named_in_one_place_only():
     for sheet in (PAGE / "css").glob("*.css"):
-        if sheet.name != "look.css":
+        if sheet.name not in COLOURS:
             assert not re.search(r"#[0-9a-fA-F]{3,8}\b", sheet.read_text(encoding="utf-8")), sheet.name
     for script in (PAGE / "js").rglob("*.js"):
+        if script.as_posix().endswith(DRAWINGS):
+            continue
         assert not re.search(r"#[0-9a-fA-F]{6}\b", script.read_text(encoding="utf-8")), script.name

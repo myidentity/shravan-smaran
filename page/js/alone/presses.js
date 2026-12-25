@@ -1,0 +1,144 @@
+// What each button does for whoever reads alone. What must happen in the tap itself (the sound, the microphone) stands before
+// any await. `value` is what the button carries.
+
+import { done, field, no, onceMore } from "./question.js";
+
+export const PRESSES = {
+  // The first screen
+  language(reader, code) {
+    reader.change({ language: code });
+    if (reader.you) reader.tell("language", { code });
+  },
+
+  /** A way in: the first time it makes her a person. */
+  async begin(reader, way) {
+    if (reader.you) return goOn(reader, way);
+    if (reader.night) reader.beginAt(reader.night.first);
+    into(reader, way);
+    const why = await reader.tell("begin", { code: reader.language, way });
+    if (!why || why === "here") return;
+    reader.quiet();
+    reader.change({ place: "door", way: null, line: null, furthest: null, question: null, notice: SAYS[why] ?? "one_moment" });
+  },
+
+  restart(reader) {
+    close(reader);
+    reader.line = reader.night.first;
+    into(reader, reader.way);
+    if (reader.way === "eye") Object.assign(reader, { opening: reader.line, listened: null });
+    reader.tell("restart", { way: reader.way });
+  },
+
+  leave(reader) {
+    reader.quiet();
+    Object.assign(reader, { place: "door", question: null });
+    reader.tell("leave");
+  },
+
+  enough: (reader) => PRESSES.leave(reader),
+
+  // The book
+  go_on: (reader) => goOn(reader, reader.way),
+  pause: (reader) => reader.pause(),
+  again: (reader) => reader.read(reader.line),
+
+  listen(reader) {
+    reader.book.start();
+    reader.change({ held: false });
+  },
+
+  // Changing over
+  read: (reader) => goOn(reader, "eye"),
+  listen_on: (reader) => goOn(reader, "ear"),
+
+  read_far(reader) {
+    if (!reader.ahead) return; // she has gone back meanwhile, and what stands there has counted
+    const { first, last } = reader.ahead;
+    Object.assign(reader, { ahead: null, line: first, furthest: Math.max(reader.furthest, last) });
+    reader.tell("read_far", { first, last });
+  },
+
+  // A question
+  /** From listening she asks aloud; from the text she types, and the microphone stands beside the field. */
+  ask(reader) {
+    if (reader.over === "all") return reader.change({ notice: "over_all" });
+    if (reader.way === "eye") return PRESSES.type(reader);
+    return PRESSES.speak(reader);
+  },
+
+  speak(reader) {
+    if (reader.over !== "talk") return void reader.talk.start();
+    if (reader.place === "reading") reader.pause();
+    reader.change({ question: no("over_talk") });
+  },
+
+  type(reader) {
+    reader.said.stop();
+    if (reader.place === "asking") return void reader.talk.leave(field());
+    reader.talk.close();
+    reader.change({ question: field() });
+    reader.talk.call.prepare();
+  },
+
+  send(reader) {
+    if (reader.question.text.trim()) reader.write(reader.question);
+  },
+
+  done(reader) {
+    const { question, talk } = reader;
+    if (question.ask) talk.call.tell({ t: "done", ask: question.ask });
+    reader.change({ question: { ...question, ...done(question, Date.now()) } });
+  },
+
+  /** No answer for long: the same question once more. */
+  retry(reader) {
+    const { question, talk } = reader;
+    reader.change({ question: onceMore(question, Date.now()) });
+    if (question.how === "typed") return void reader.send();
+    talk.call.tell(question.q === null ? { t: "done", ask: question.ask } : { t: "retry", q: question.q });
+  },
+
+  hear_it: (reader) => reader.said.play(reader.question.sound),
+  mic_off: (reader) => reader.talk.silence(),
+
+  /** Out of a question, without going on: the stopped book, or the text. */
+  back(reader) {
+    if (reader.place === "asking") return void reader.talk.stop();
+    if (reader.way === "eye" && reader.question?.phase === "answer") return goOn(reader, "eye");
+    close(reader);
+    reader.draw();
+  },
+};
+
+const SAYS = { people: "one_moment", people_today: "come_tomorrow" };
+
+/** Whatever belongs to a question is over. */
+function close(reader) {
+  reader.said.stop();
+  reader.talk.close();
+  reader.question = null;
+}
+
+/** Into the book, by ear or by eye. The sound begins, or ends, in this same tap. */
+function into(reader, way) {
+  const { place: from, way: before } = reader;
+  Object.assign(reader, { way, place: way === "ear" ? "reading" : "text", told: null });
+  if (way !== before || from === "door") reader.ahead = null;
+  if (way === "ear") {
+    reader.talk.call.prepare();
+    reader.talk.call.voices.wake();
+    return reader.read(reader.line);
+  }
+  reader.book.stop();
+  if (before === "ear") reader.listened = reader.line;
+  if (before !== "eye" || from === "door") reader.opening = reader.line; // else it opens where it stood
+}
+
+/** "And then?", and changing over. */
+function goOn(reader, way) {
+  const { place, line } = reader;
+  close(reader);
+  if (place === "ended" && way === "ear") return reader.draw(); // there is nothing after it
+  into(reader, way);
+  reader.tell("go_on", place === "reading" ? { way, line } : { way });
+}

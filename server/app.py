@@ -64,7 +64,7 @@ class _Files:
         self._night, self._store, self._page = night, store, page
 
     async def alone(self, request):
-        return web.FileResponse(self._page / "index.html")
+        return web.FileResponse(self._page / "alone.html")
 
     async def club(self, request):
         link = request.match_info["link"]

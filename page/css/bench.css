@@ -1,0 +1,355 @@
+/* The bench. The tree at the top is the voice; its hanging roots move when it speaks.
+   The cream wall at the foot is where one leans, and where every press is.
+   The book is a real book, with its cover on. */
+
+:root {
+  color-scheme: light dark;
+
+  /* the tree: by day, by night */
+  --tree: light-dark(#45184f, #1b0a23);
+  --tree-far: light-dark(#6c2f7c, #3c1a48);
+  --on-tree: light-dark(#fff8ec, #fff1dc);
+  --fig: light-dark(#ff7f94, #e8697f);
+  --root: light-dark(#6c2f7c, #a884bd);
+  --lamp: #ffc94d;
+  --lamp-ring: light-dark(#45184f, #1b0a23);
+  --mark: light-dark(#45184f, #a884bd);
+  --bark: light-dark(#6c2f7c, #4b2360);
+  --grain: light-dark(#45184f, #2f1b39);
+  --ground: light-dark(#17777c, #0d4f55);
+
+  /* a field for each place; the sun's yellow field is an indigo night in the dark, never a brown */
+  --lagoon: light-dark(#8fd6d0, #0c4248);
+  --rose: light-dark(#f9a8b8, #6b2547);
+  --sunny: light-dark(#ffc94d, #2f2c74);
+  --on-field: light-dark(#2b1033, #fff1dc);
+  --on-field-soft: light-dark(#4d2c58, #a9ccca);
+  --sun: light-dark(#ffc94d, #f0bd4c);
+  --halo: light-dark(#fff8ec, #17646a);
+
+  /* the wall */
+  --paper: light-dark(#fff8ec, #2f1b39);
+  --paper-low: light-dark(#f4e6cb, #41294d);
+  --ink: light-dark(#2b1033, #fff1dc);
+  --ink-soft: light-dark(#644c6c, #d6c2da);
+
+  /* the book */
+  --cover: #cc2b56;
+  --on-cover: #fff8ec;
+  --leaf: light-dark(#ffffff, #f6e7cb);
+  --leaf-edge: light-dark(#dcc59c, #cdb285);
+  --leaf-ink: #2b1033;
+  --page: light-dark(#fffdf8, #24142c);
+  --page-ink: light-dark(#2b1033, #f3e4cd);
+  --ribbon: #ffc94d;
+  --ribbon-edge: light-dark(#b8820a, #ffc94d);
+
+  /* the presses */
+  --press: light-dark(#45184f, #ffc94d);
+  --on-press: light-dark(#fff8ec, #2b1033);
+  --line: light-dark(#45184f, #c9a9d2);
+  --open: #ffc94d;
+  --on-open: #2b1033;
+  --track: light-dark(#9a7d94, #8a6d95);
+
+  /* the people */
+  --you: #f2a51f;
+  --you-low: #d98a10;
+  --friend-1: #17777c;
+  --friend-2: #4457c4;
+  --friend-3: #a98ae0;
+  --skin: #b9774a;
+  --hair: #2b1033;
+
+  /* type */
+  --head: "Young Serif", "Noto Serif Kannada", serif;
+  --booktype: "Tiro Kannada", serif;
+  --text: "Anek Latin", "Anek Kannada", sans-serif;
+  --head-weight: 400;
+  --head-line: 1.15;
+  --promise-size: 41px;
+  --head-size: 31px;
+  --now-size: 34px;
+  --now-line: 1.28;
+  --answer-size: 24px;
+  --answer-line: 1.36;
+  --book-size: 22px;
+  --book-line: 1.5;
+  --small: 16px;
+
+  /* shapes */
+  --side: 22px;
+  --round-wall: 34px;
+  --round-card: 24px;
+  --main-high: 60px;
+
+  /* movements */
+  --sway: 1.5s;
+  --rise: -14px;
+  --ring: 2.4s;
+}
+
+:root[data-look="light"] { color-scheme: light; }
+:root[data-look="dark"] { color-scheme: dark; }
+
+:root[lang="kn"] {
+  --head: "Noto Serif Kannada", serif;
+  --text: "Anek Kannada", "Anek Latin", sans-serif;
+  --head-weight: 700;
+  --head-line: 1.46;
+  --promise-size: 33px;
+  --head-size: 27px;
+  --now-size: 30px;
+  --now-line: 1.54;
+  --answer-size: 21px;
+  --answer-line: 1.52;
+  --book-size: 21px;
+  --book-line: 1.66;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root[lang="en"] [lang="kn"]:not(.own), :root[lang="kn"] [lang="en"]:not(.own) { display: none; }
+[data-part] { display: contents; }
+ul, ol { list-style: none; }
+
+body { font: 400 17px/1.35 var(--text); color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; }
+:root[lang="kn"] body { line-height: 1.5; }
+
+/* ---- the phone: the tree, a field, the wall. Only the book's page scrolls ---- */
+.phone {
+  --field: var(--lagoon);
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--field);
+}
+.rosy { --field: var(--rose); }
+.sunny { --field: var(--sunny); --sun: light-dark(#fff8ec, #fff1dc); }
+.paged { --field: var(--page); }
+.field { position: relative; flex: 1; min-height: 0; color: var(--on-field); }
+
+/* ---- words ---- */
+h1 { font: var(--head-weight) var(--head-size) / var(--head-line) var(--head); letter-spacing: -0.005em; text-wrap: balance; }
+.promise { font-size: var(--promise-size); }
+.answer { font-size: var(--answer-size); line-height: var(--answer-line); font-weight: 500; text-wrap: pretty; }
+.quoted { font-size: 19px; color: var(--ink-soft); }
+.by { display: flex; align-items: center; gap: 9px; font-weight: 650; font-size: 17px; }
+
+/* ---- the tree's edge ---- */
+.crown { position: relative; z-index: 2; isolation: isolate; flex: none; padding: 10px 16px 8px; color: var(--on-tree); }
+.crown::before { content: ""; position: absolute; inset: 0 0 -1px; background: var(--tree); }
+.crown > .row, .crown > .promise-box { position: relative; z-index: 2; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.edge { position: absolute; left: 0; top: 100%; width: 100%; height: auto; overflow: visible; pointer-events: none; z-index: 1; }
+.near { fill: var(--tree); }
+.far { fill: var(--tree-far); }
+.figs { fill: var(--fig); }
+.leaves { position: absolute; right: 0; bottom: 0; width: 390px; height: 100%; z-index: 1; fill: var(--tree-far); pointer-events: none; }
+.name { font: 400 21px/1.18 var(--head); }
+.name i { font: 400 16px/1 var(--text); margin-left: 3px; }
+:root[lang="kn"] .name { font-weight: 700; font-size: 20px; line-height: 1.42; }
+
+/* ---- the voice: roots with lamps, hung from the edge; .still when it is quiet ---- */
+.voice { position: absolute; left: 0; top: calc(100% - var(--drawn, 0px)); width: 100%; height: auto; overflow: visible; pointer-events: none; z-index: -1; }
+.roots { fill: var(--root); }
+.lamp { fill: var(--lamp); stroke: var(--lamp-ring); stroke-width: 1.6; }
+.r0, .r1, .r2, .r3, .r4 { animation: sway var(--sway) ease-in-out infinite alternate; }
+.r1 { animation-duration: 1.1s; animation-delay: -0.5s; }
+.r2 { animation-duration: 0.9s; animation-delay: -0.3s; }
+.r3 { animation-duration: 1.3s; animation-delay: -0.9s; }
+.r4 { animation-duration: 1s; animation-delay: -0.7s; }
+.still g { animation: none; }
+.thinking g { animation: none; }
+.thinking .lamp { transform-box: fill-box; transform-origin: center; animation: glow 1.5s ease-in-out infinite; }
+.thinking g:nth-child(2) .lamp { animation-delay: 0.2s; }
+.thinking g:nth-child(3) .lamp { animation-delay: 0.4s; }
+.thinking g:nth-child(4) .lamp { animation-delay: 0.6s; }
+.thinking g:nth-child(5) .lamp { animation-delay: 0.8s; }
+@keyframes glow { 0%, 70%, 100% { transform: scale(1); } 30% { transform: scale(1.7); } }
+@keyframes sway { from { transform: translateY(0); } to { transform: translateY(var(--rise)); } }
+.voice.side, .voice.thinking { top: calc(100% + (100dvh - 664px) * var(--drop, 0.5)); }
+.svaram { width: 32px; height: 33px; flex: none; }
+.svaram .trees { fill: var(--mark); }
+
+/* ---- the wall, and the presses on it: the main press stands at one height on every screen ---- */
+.wall { position: relative; z-index: 1; flex: none; padding: 20px var(--side) calc(20px + env(safe-area-inset-bottom)); background: var(--paper); color: var(--ink); border-radius: var(--round-wall) var(--round-wall) 0 0; }
+.foot { display: grid; gap: 10px; margin-top: 16px; }
+.pair { display: flex; gap: 8px; }
+.pair button { flex: 1 1 auto; padding: 0 12px; font-size: 17px; }
+
+.sign { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.sign .full { fill: currentColor; }
+button {
+  font: 600 18px/1.2 var(--text);
+  color: inherit;
+  background: none;
+  border: 0;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:active { transform: scale(0.97); }
+button:focus-visible { outline: 3px solid var(--fig); outline-offset: 3px; }
+.main { min-height: var(--main-high); padding: 0 24px; background: var(--press); color: var(--on-press); font-size: 21px; }
+.plain { min-height: 52px; padding: 0 18px; border: 2px solid var(--line); }
+.quiet { min-height: 52px; font-size: 17px; background: var(--paper-low); }
+.round { width: 48px; border: 2px solid currentColor; flex: none; }
+.mic { width: 52px; min-height: 52px; background: var(--open); color: var(--on-open); border: 2px solid var(--on-open); flex: none; }
+.lit { width: 34px; height: 34px; margin-left: -8px; border-radius: 50%; display: grid; place-items: center; background: var(--open); color: var(--on-open); }
+.by .lit { margin-left: 0; }
+.lit .sign { width: 20px; height: 20px; }
+.ask { flex: 1; min-width: 0; height: 60px; padding: 0 20px; font: 500 20px/1.2 var(--text); color: var(--ink); background: var(--paper-low); border: 2px solid var(--line); border-radius: 30px; }
+.typing { display: flex; align-items: center; gap: 10px; }
+.ask:focus { outline: 3px solid var(--open); outline-offset: 2px; }
+.ask::placeholder { color: var(--ink-soft); opacity: 1; }
+/* Anek's Kannada letters stand high in their line */
+:root[lang="kn"] button > [lang="kn"] { position: relative; top: 2px; }
+
+/* ---- a choice of two: a lamp hangs from the chosen one ---- */
+.choice { display: flex; gap: 8px; }
+.choice button { position: relative; padding: 0 16px; border: 2px solid var(--on-tree); font-size: 17px; }
+.choice [aria-pressed="true"] { background: var(--on-tree); color: var(--tree); }
+.choice [aria-pressed="true"]::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--lamp); border: 2px solid var(--tree); }
+
+/* ---- the progress: how far along the wall one leans ---- */
+.along { position: relative; flex: 1; height: 6px; border-radius: 3px; background: var(--track); }
+.along::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--at); border-radius: 3px; background: var(--ink); }
+.along::after { content: ""; position: absolute; left: var(--at); top: 50%; width: 18px; height: 18px; margin: -9px; border-radius: 50%; background: var(--lamp); border: 2.5px solid var(--ink); }
+:root[data-look="dark"] .along::after { border-color: var(--paper); }
+.progress { display: flex; align-items: center; gap: 16px; font-size: var(--small); color: var(--ink-soft); }
+.meta { display: flex; justify-content: space-between; font-size: var(--small); color: var(--ink-soft); margin-top: 10px; }
+.meta b { color: var(--ink); font-weight: 650; }
+
+/* ---- a person, leaning on the wall ---- */
+.lean { position: absolute; bottom: 100%; margin-bottom: -9px; width: var(--wide, 112px); z-index: 2; pointer-events: none; }
+.lean.at { left: calc(var(--side) + (100% - 2 * var(--side)) * var(--part)); transform: translateX(-50%); }
+.person { display: block; width: 100%; overflow: visible; }
+.head { transform-origin: 60px 88px; transform: rotate(var(--tilt, 0deg)); }
+.waves { transform-origin: 100px 108px; animation: wave 1.1s ease-in-out infinite alternate; }
+@keyframes wave { from { transform: rotate(-5deg); } to { transform: rotate(9deg); } }
+
+/* ---- the book: standing on the wall, and one leaf of it with its cover ---- */
+.stands { position: absolute; bottom: 100%; margin-bottom: -4px; right: 34px; width: var(--wide, 118px); z-index: 1; transform: rotate(3deg); transform-origin: 50% 100%; }
+.stands svg { display: block; width: 100%; overflow: visible; }
+.title { font: var(--head-weight) 19px var(--head); fill: var(--on-cover); }
+.author { font: 600 16px var(--text); fill: var(--on-cover); }
+:root[lang="kn"] .title { font-size: 18px; }
+.book { position: relative; display: flex; align-items: stretch; min-height: 116px; filter: drop-shadow(0 5px 0 rgb(43 16 51 / 0.16)); }
+.cover { width: 84px; flex: none; height: auto; display: block; border-radius: 7px 0 0 7px; background: var(--cover); }
+.leaf {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 14px 40px 14px 18px;
+  color: var(--leaf-ink);
+  background: linear-gradient(90deg, rgb(43 16 51 / 0.14), transparent 12px) var(--leaf);
+  border-radius: 0 14px 14px 0;
+  box-shadow: inset -3px -3px 0 var(--leaf-edge);
+}
+.leaf p { font: 400 var(--book-size) / 1.32 var(--booktype); text-wrap: pretty; }
+:root[lang="kn"] .leaf p { line-height: 1.52; }
+.ribbon { position: absolute; right: 16px; top: -6px; width: 20px; height: 54px; background: var(--ribbon); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
+
+/* ---- the view under the tree: sun, hill, trunk ---- */
+.view { position: absolute; left: 0; bottom: -40px; width: 100%; height: auto; overflow: visible; }
+.sun { fill: var(--sun); }
+.ground { fill: var(--ground); }
+.bark { fill: var(--bark); }
+.grain { fill: none; stroke: var(--grain); stroke-width: 3; stroke-linecap: round; opacity: 0.55; }
+
+/* ---- the words, as they are being said ---- */
+.words { display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 56px var(--side) 0; }
+.words p { font: 400 21px/1.36 var(--booktype); color: var(--on-field-soft); text-wrap: pretty; }
+:root[lang="kn"] .words p { font-size: 20px; line-height: 1.56; }
+:root[lang] .words .now { font-size: var(--now-size); line-height: var(--now-line); color: var(--on-field); }
+.now span { border-radius: 8px; padding: 0.04em 0.16em; margin: 0 -0.16em; transition: background-color 0.15s, color 0.15s; }
+/* the under-letters of Kannada hang low: the mark goes down with them */
+:root[lang="kn"] .now span { padding-bottom: 0.24em; }
+.now .word { background: var(--open); color: var(--on-open); }
+
+/* ---- a page of the book ---- */
+.page { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 54px 26px 20px 36px; color: var(--page-ink); background: var(--page); scrollbar-width: none; mask-image: linear-gradient(#000 calc(100% - 26px), transparent); }
+.page p { font: 400 var(--book-size) / var(--book-line) var(--booktype); margin-bottom: 0.55em; text-wrap: pretty; }
+.page .running { font: 500 var(--small) / 1.3 var(--text); color: var(--ink-soft); text-align: center; margin-bottom: 14px; }
+/* where the voice stopped: the same ribbon that keeps the place */
+.kept { position: relative; }
+.kept::before { content: ""; position: absolute; left: -27px; top: 0.05em; width: 15px; height: 36px; background: var(--ribbon); box-shadow: inset 0 0 0 1px var(--ribbon-edge); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
+.kept small { display: block; font: 500 var(--small) / 1.4 var(--text); color: var(--ink-soft); margin-top: 2px; }
+.paged .wall { box-shadow: 0 -6px 24px rgb(43 16 51 / 0.14); }
+/* ---- the book's own words under an answer: a small leaf with its cover ---- */
+.rests { min-height: 0; margin-top: 12px; }
+.rests .cover { width: 50px; }
+.rests .leaf { padding: 11px 14px 12px 16px; background: linear-gradient(90deg, rgb(43 16 51 / 0.14), transparent 10px) var(--leaf); }
+.rests .leaf p { font-size: 20px; line-height: 1.3; }
+:root[lang="kn"] .rests .leaf p { line-height: 1.5; }
+.own-words { font: 400 var(--book-size) / 1.4 var(--booktype); text-wrap: pretty; }
+.own-words + .own-words { margin-top: 0.4em; }
+:root[lang="kn"] .own-words { line-height: 1.55; }
+
+/* ---- one is heard: rings round the one who speaks ---- */
+.heard { position: absolute; left: 50%; bottom: 100%; width: var(--wide, 214px); margin: 0 0 -14px; transform: translateX(-50%); z-index: 2; pointer-events: none; }
+.rings { position: absolute; left: 50%; top: 40%; width: 100%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: var(--halo); }
+.rings i { position: absolute; inset: 0; border-radius: 50%; border: 4px solid var(--open); animation: ring var(--ring) ease-out infinite; }
+.rings i + i { animation-delay: calc(var(--ring) / -2); }
+@keyframes ring { from { transform: scale(1); opacity: 1; } to { transform: scale(1.42); opacity: 0.1; } }
+.heard .person { position: relative; }
+
+/* ---- a state of a screen: ?held=1, ?ahead=1 ---- */
+:root:not([data-held]) .if-held, :root[data-held] .not-held, :root:not([data-ahead]) .if-ahead, :root[data-ahead] .not-ahead { display: none; }
+.big { min-height: 84px; font-size: 24px; }
+
+/* ---- the lock: only you ---- */
+.lock { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--open); color: var(--on-open); }
+
+/* ---- the keyboard's own place, left free ---- */
+.keyboard { flex: none; height: 300px; background: var(--paper-low); }
+.typed .wall { padding-bottom: 14px; }
+
+/* ---- what one screen alone needs ---- */
+.promise-box { padding: 20px 6px 14px; }
+.promise-box p { font-size: 19px; margin-top: 8px; }
+.about { font-size: 18px; font-weight: 500; }
+.now b { font-weight: 400; }
+.with-reader { padding-bottom: 104px; }
+.welcome { display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 48px var(--side) 128px; }
+.spoken { margin-top: 8px; }
+.seeking { display: flex; align-items: center; gap: 7px; color: var(--ink); font-weight: 600; }
+.seeking .sign { animation: breathe 1.6s ease-in-out infinite alternate; }
+@keyframes breathe { from { opacity: 1; } to { opacity: 0.45; } }
+.at-main { min-height: var(--main-high); font-size: 21px; }
+.badge { position: absolute; right: -6px; top: 6px; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--paper); color: var(--ink); border: 2.5px solid var(--ink); }
+.badge .sign { width: 28px; height: 28px; }
+.quoted + .by { margin: 6px 0 4px; }
+.quoted + .answer { margin-top: 2px; }
+h1 + .by { margin-top: 10px; }
+h1 + .answer, h1 + .own-words { margin-top: 6px; }
+
+/* ---- a small phone: drawings give way, words and presses stay ---- */
+@media (max-height: 740px) {
+  :root { --drawn: 14px; --rise: -8px; --promise-size: 34px; --head-size: 27px; --now-size: 27px; --answer-size: 22px; --book-line: 1.42; }
+  :root[lang="kn"] { --promise-size: 27px; --head-size: 24px; --now-size: 24px; --answer-size: 20px; --answer-line: 1.46; --book-line: 1.58; }
+  .wall { padding-top: 16px; padding-bottom: 16px; }
+  .foot { gap: 8px; margin-top: 12px; }
+  .tall { display: none; }
+  .still { --drawn: 0px; }
+  .with-reader { padding: 100px var(--side) 0; }
+  .promise-box { padding: 12px 6px 8px; }
+  .welcome { gap: 12px; padding: 62px var(--side) 104px; }
+  .leaves { display: none; }
+  .keyboard { height: 270px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

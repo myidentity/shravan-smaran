@@ -1,0 +1,155 @@
+// The beginning, for whoever opens the bare address: the drawing of the page, and what the page listens to.
+
+import { stillNoAnswer } from "../asking.js";
+import { appeared, pressed, tooEarly } from "../guard.js";
+import { put } from "../html.js";
+import { keepFor } from "../keep.js";
+import { phoneLanguage } from "../languages.js";
+import { hasWords, loadWords, speaker } from "../words.js";
+import { Controls } from "./controls.js";
+import { Eyes } from "./eyes.js";
+import { clear, fit, forget } from "./fits.js";
+import { Reader } from "./model.js";
+import { PRESSES } from "./presses.js";
+import { screen } from "./view.js";
+
+const LOOK = 250; // milliseconds between two looks at the clock
+const KEYBOARD = 120; // pixels: so much lower at once is a phone's keyboard
+const app = document.getElementById("app");
+
+/** A long random word: which page this is among the pages of one person. */
+const newPage = () => [...crypto.getRandomValues(new Uint8Array(16))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+
+const reader = new Reader({
+  address: `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`,
+  page: newPage(),
+  kept: keepFor("/"),
+  language: phoneLanguage(["en", "kn"]),
+  draw: () => draw(),
+});
+const eyes = new Eyes(() => reader.sees(eyes.seen()));
+const controls = new Controls((names) => {
+  const button = names.map((name) => app.querySelector(`button[data-press="${name}"]:not([data-value])`)).find(Boolean);
+  if (button) run(button);
+});
+
+let running = false; // a press of hers is being carried out: what appears now is asked for
+let first = true; // she has just opened the page, and that is asked for too
+
+function draw() {
+  const code = reader.language;
+  if (!hasWords(code)) return void loadWords(code).then(draw, () => setTimeout(draw, 1100));
+  const words = speaker(code);
+  const say = (key, values) => words(`alone.${key}`, values);
+  document.documentElement.lang = code;
+  document.title = words("app");
+  const focused = document.activeElement;
+  fit(() => put(app, screen(reader, say, words("app")), (button) => appeared(button, running || first)));
+  clear(app);
+  const spoken = app.querySelector(".follows");
+  if (spoken) spoken.scrollTop = spoken.scrollHeight; // her last words are the ones to see
+  if (app.querySelector("button")) first = false;
+  if (focused?.matches?.("button") && !focused.isConnected) app.querySelector("button.main")?.focus({ preventScroll: true });
+  openText();
+  fillField();
+  controls.show(reader.place, say);
+}
+
+/** The page of text, when it has just come, stands at her line. */
+function openText() {
+  const article = app.querySelector(".page");
+  eyes.attend(article);
+  if (!article || reader.opening === null || !reader.night) return;
+  eyes.open(reader.opening);
+  reader.opening = null;
+}
+
+let field = null;
+
+/** A field that has just come shows what stands in it already, and the keyboard opens; one that stands there is hers alone. */
+function fillField() {
+  const now = app.querySelector("textarea");
+  if (now && now !== field) {
+    now.value = reader.question.text;
+    now.focus({ preventScroll: true });
+    grow(now);
+  }
+  field = now;
+}
+
+/** As high as what stands in it. */
+function grow(area) {
+  area.style.height = "auto";
+  area.style.height = `${area.scrollHeight + area.offsetHeight - area.clientHeight}px`;
+}
+
+function run(button) {
+  const { press, value } = button.dataset;
+  pressed(button);
+  reader.sees(eyes.seen()); // at a press what stands on the screen counts at once
+  if (reader.place !== "door") reader.server.tell("stir");
+  reader.talk.rest.stir();
+  running = true;
+  Object.assign(reader, { notice: null, trouble: false });
+  PRESSES[press](reader, value);
+  running = false;
+}
+
+app.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-press]");
+  if (button && !tooEarly(button) && button.getAttribute("aria-disabled") !== "true") run(button);
+});
+
+app.addEventListener("input", ({ target }) => {
+  if (target !== field) return;
+  reader.question = { ...reader.question, text: target.value };
+  grow(target);
+});
+
+app.addEventListener("keydown", (event) => {
+  if (event.target !== field || event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+  event.preventDefault();
+  run(app.querySelector('button[data-press="send"]'));
+});
+
+// Some screens change with the clock alone.
+let shown = "";
+setInterval(() => {
+  reader.talk.look();
+  reader.server.look();
+  const { question, server } = reader;
+  const slow = question?.since > 0 && (stillNoAnswer(question, Date.now()) || question.phase === "sending");
+  const now = `${server.isDark} ${slow && Math.floor((Date.now() - question.since) / 1000)}`;
+  if (now !== shown) draw();
+  shown = now;
+}, LOOK);
+
+/** With the keyboard open there is less to see than the browser's window is high. */
+function room() {
+  const { height = innerHeight } = window.visualViewport ?? {};
+  const style = document.documentElement.style;
+  if (innerHeight - height <= KEYBOARD) return style.removeProperty("--seen");
+  style.setProperty("--seen", `${height}px`);
+  scrollTo(0, 0); // a phone may have pushed the whole page up to show the field
+}
+
+function resized() {
+  room();
+  forget();
+  draw();
+  eyes.settle();
+}
+
+addEventListener("resize", resized);
+window.visualViewport?.addEventListener("resize", resized);
+document.fonts?.addEventListener("loadingdone", resized);
+addEventListener("pagehide", () => reader.sees(eyes.seen()));
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return reader.sees(eyes.seen());
+  eyes.wait();
+  reader.server.check();
+});
+addEventListener("online", () => reader.server.check());
+
+draw();
+reader.server.open();
