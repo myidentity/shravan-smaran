@@ -1,0 +1,105 @@
+"""What Svaram may say to a question in a discussion. As in a private talk the answer is written and checked at the same time,
+and code decides, in a fixed order, before anything is given back.
+"""
+
+import logging
+
+from worker.asking import OutOfMoney
+from worker.discussion import words
+from worker.discussion.rows import NOT_TOLD as SAYS_NOT_TOLD
+from worker.discussion.rows import PRIVATE as SAYS_PRIVATE
+from worker.discussion.rows import answer_in
+from worker.judge import ANSWER, HELD, NO_CHECK, NOT_TOLD, PROVED, THE_WORLD, TO_PROVE, decide
+from worker.whose_mother import calls_her_ours
+
+log = logging.getLogger(__name__)
+
+PRIVATE, SAID = "private", "said"
+PRIVATE_FROM = 0.5
+
+
+def decide_here(later, told, about):
+    """What the check allows: a kind, TO_PROVE or THE_WORLD, as in a private talk; SAID: it asks for what was said here."""
+    if about[PRIVATE] >= PRIVATE_FROM:
+        return PRIVATE
+    others = {kind: sure for kind, sure in about.items() if kind != PRIVATE}
+    if max(others, key=others.get) == SAID:
+        return SAID
+    return decide(later, told, others | {"friends": 0.0})
+
+
+class Answers:
+    def __init__(self, requests, night):
+        self.requests, self.night = requests, night
+
+    async def answer(self, here, question, languages):
+        """The one thing that may be said to this question, as it was heard. Raises OutOfMoney, and nothing else."""
+        asked = here.answer(question, languages)
+        writing = self.requests.write(asked, len(languages))
+        checking = self.requests.check(*here.question(question))
+        try:
+            kind, texts = await self._decided(here, question, languages, asked, checking, writing)
+        except OutOfMoney:
+            raise
+        except Exception as problem:  # whatever went wrong: an answer that was not checked is not said
+            log.warning("no check or no answer: %s", type(problem).__name__)
+            kind, texts = NO_CHECK, None
+        finally:
+            _let_go(writing)
+        if kind != ANSWER:
+            return words.fixed(kind, self.night, languages)
+        return words.Words(ANSWER, {code: (texts[code],) for code in languages})
+
+    async def _decided(self, here, question, languages, asked, checking, writing):
+        looks = await checking
+        kind = decide_here(looks["later"].noul, looks["told"].noul, looks["about"].probabilities)
+        if kind in (HELD, NOT_TOLD) and await _says_private(writing, languages):
+            return PRIVATE, None
+        if kind in (PRIVATE, HELD, NOT_TOLD):
+            return kind, None
+        written = await writing
+        texts = answer_in(written, languages)
+        ours = None if kind == SAID and _somebody_said_so(here) else _ours(texts)
+        if ours or len(texts) < len(languages):
+            again = here.once_more(asked, written, ours) if ours else asked
+            texts = answer_in(await self.requests.write(again, len(languages)), languages)
+            if ours and _ours(texts):
+                return NOT_TOLD, None
+        if len(texts) < len(languages):
+            return NO_CHECK, None
+        if texts["en"] in (SAYS_NOT_TOLD, SAYS_PRIVATE):
+            return (NOT_TOLD if texts["en"] == SAYS_NOT_TOLD else PRIVATE), None
+        about_the_story = kind == TO_PROVE or (kind == THE_WORLD and self.night.names_somebody(texts["en"], "en"))
+        if about_the_story and not await self._proved(here, question, texts["en"]):
+            return NOT_TOLD, None
+        return ANSWER, texts
+
+    async def _proved(self, here, question, answer):
+        looks = await self.requests.check(*here.proof_of_answer(question, answer))
+        return looks["tells"].noul >= PROVED and looks["adds"].noul < PROVED and looks["gives"].noul >= PROVED
+
+
+async def _says_private(writing, languages):
+    """Whether the model that writes has seen that the question is about a private talk. If it does not come, it has not."""
+    try:
+        return SAYS_PRIVATE in answer_in(await writing, languages).values()
+    except OutOfMoney:
+        raise
+    except Exception:
+        return False
+
+
+def _let_go(writing):
+    """Nobody waits for it any more. It comes to its end by itself."""
+    if not writing.cancel() and not writing.cancelled():
+        writing.exception()  # looked at here, so that asyncio does not write it into the log
+
+
+def _somebody_said_so(here):
+    """A friend may speak of her own mother, and be quoted."""
+    return calls_her_ours(here.talk, "en") is not None
+
+
+def _ours(texts):
+    found = (calls_her_ours(text, code) for code, text in texts.items())
+    return next((said for said in found if said), None)

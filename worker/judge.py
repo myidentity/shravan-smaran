@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from worker.asking import OutOfMoney
 from worker.checks import check
 from worker.told import sentences, told_to
+from worker.under_way import UnderWay
 from worker.whose_mother import calls_her_ours
 from worker.writer import can_be_spoken, without_tail, write
 
@@ -50,7 +51,7 @@ def decide(later, told, about):
 class Judge:
     def __init__(self, client, purse, night, notebook):
         self._client, self._purse, self._night, self._notebook = client, purse, night, notebook
-        self._under_way = set()
+        self._under_way = UnderWay()
 
     async def answer(self, ask, question):
         """The one thing that may be said to this question. Raises OutOfMoney, and nothing else."""
@@ -99,18 +100,7 @@ class Judge:
         return self._begin(write(self._client, self._purse, messages), WRITER_SILENT)
 
     def _begin(self, request, silent):
-        """Start a request and let it come to its end even if nobody waits for it: only then is its true cost known."""
-        task = asyncio.create_task(asyncio.wait_for(request, silent))
-        self._under_way.add(task)
-        task.add_done_callback(self._ended)
-        return task
-
-    def _ended(self, task):
-        self._under_way.discard(task)
-        if not task.cancelled():
-            task.exception()  # looked at here, so that asyncio does not write it into the log
+        return self._under_way.begin(request, silent)
 
     async def close(self):
-        for task in list(self._under_way):
-            task.cancel()
-        await asyncio.gather(*self._under_way, return_exceptions=True)
+        await self._under_way.close()
