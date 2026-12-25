@@ -9,6 +9,7 @@ from livekit import rtc
 from livekit.agents import JobContext
 from livekit.protocol import agent, models
 
+from server.limits import Limits, as_options
 from tests.worker_stand_ins import club_in
 from worker import visit
 from worker.__main__ import main
@@ -48,16 +49,18 @@ def test_it_refuses_in_one_plain_sentence_before_anything_connects(capsys, argv,
     assert told.out == "" and len(told.err.strip().splitlines()) == 1 and sentence in told.err
 
 
-def test_it_answers_to_its_name_only_and_hands_on_the_limit_and_the_file(tmp_path, monkeypatch):
+def test_it_answers_to_its_name_only_and_hands_on_the_limits_and_the_file(tmp_path, monkeypatch):
     made = []
 
     async def run(server):
         made.append(server)
 
     monkeypatch.setenv("LIVEKIT_AGENT_NAME_OVERRIDE", "somebody-else")
-    for name in ("WORKER_LIMIT", "WORKER_DB", "LIVEKIT_AGENTS_PRELOAD_LOCAL_INFERENCE"):
+    for name in ("WORKER_LIMIT", "WORKER_LIMITS", "WORKER_DB", "LIVEKIT_AGENTS_PRELOAD_LOCAL_INFERENCE"):
         monkeypatch.setenv(name, "before")
-    assert main(["--limit", "12.5", "--db", str(tmp_path / "club.db")], ENOUGH, run) == 0
+    limits = Limits(rupees_a_person=3.0, typed_in_turn=7)
+    assert main(["--limit", "12.5", "--db", str(tmp_path / "club.db"), *as_options(limits)], ENOUGH, run) == 0
+    assert visit.limits() == limits
     server = made[0]
     assert server._agent_name == "entry-test"
     assert (server._num_idle_processes, server._port, server._host) == (1, 0, "127.0.0.1")
@@ -126,7 +129,7 @@ def test_a_worker_that_cannot_go_on_says_so_in_one_sentence(capsys, monkeypatch)
     async def fails(self, **how):
         raise RuntimeError("failed to connect to livekit after 16 attempts")
 
-    for name in ("WORKER_LIMIT", "WORKER_DB", "LIVEKIT_AGENTS_PRELOAD_LOCAL_INFERENCE"):
+    for name in ("WORKER_LIMIT", "WORKER_LIMITS", "WORKER_DB", "LIVEKIT_AGENTS_PRELOAD_LOCAL_INFERENCE"):
         monkeypatch.setenv(name, "before")
     monkeypatch.setattr("livekit.agents.AgentServer.run", fails)
     assert main(["--limit", "5"], ENOUGH) == 1
