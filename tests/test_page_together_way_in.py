@@ -126,6 +126,21 @@ def test_another_language_is_one_press_away_and_goes_in_with_them(club, phone):
     assert club.said("language") == []
 
 
+def test_who_had_only_chosen_a_language_once_and_presses_another_comes_in_in_that_one(club, phone):
+    """From before the door asked for all at once: somebody of whom the club knows nothing but a language."""
+    club.be("en")
+    page = phone()
+    live(page)
+    page.locator(KN).click()
+    page.wait_for_selector("main:lang(kn)")
+    page.fill("#name", "Amma")
+    live(page)
+    press(page, "come_in")
+    page.wait_for_selector("main.gather")
+    assert [said["code"] for said in club.said("language")] == ["kn"] and club.said("come_in")[0]["name"] == "Amma"
+    assert club.you["language"] == "kn" and page.evaluate("document.documentElement.lang") == "kn"
+
+
 def test_the_name_that_was_typed_stays_when_the_language_changes_and_when_a_press_fails(club, phone):
     page = phone()
     page.fill("#name", "Amma")
