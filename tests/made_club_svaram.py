@@ -40,8 +40,12 @@ class ClubSvaram:
         self.requests = Requests(sarvam, purse)
         self.voice = Voice(purse, Synthesis(), Loudspeaker())
         facts, answers = Facts(self.requests, room.night), Answers(self.requests, room.night)
-        self.lead = Lead(self.record, facts, answers, self.voice, lambda language, hearer: EarOf(hearer), room.tell, silent_in)
+        self.lead = Lead(self.record, facts, answers, self.voice, lambda language, hearer: EarOf(hearer), self._tell, silent_in)
         self.watching = asyncio.get_running_loop().create_task(self._watch())
+
+    def _tell(self, message, people=None):
+        for person in [None] if people is None else people:
+            self.room.tell(message, person)
 
     async def _watch(self):
         """As the worker does: when the talk has ended in the store, it goes."""
