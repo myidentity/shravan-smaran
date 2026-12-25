@@ -6,11 +6,11 @@ import time
 from pathlib import Path
 
 from book.sarvam import Plain
-from server.bring_over import FROM, bring_over
+from server.bring_over import STEPS, bring_over
 
 SCHEMA = Path(__file__).parent / "schema.sql"
 OWNER_ONLY = 0o600  # it holds what people asked in private
-VERSION = 6  # of the tables in schema.sql; the file holds its own as `user_version`. Every change of a table needs a new one
+VERSION = 7  # of the tables in schema.sql; the file holds its own as `user_version`. Every change of a table needs a new one
 BESIDE = ("-wal", "-shm")  # what SQLite keeps next to the file while it is open
 NUMBERS = 2**48  # so many random ones; a page counts exactly up to 2**53
 WAIT_FOR_THE_OTHER = 5.0  # seconds one process waits while the other writes
@@ -18,8 +18,8 @@ WAIT_FOR_THE_OTHER = 5.0  # seconds one process waits while the other writes
 
 def open_db(path, may_bring_over=False):
     """The file at `path`, made with its tables if it is not there yet. Each statement is its own transaction. Raises Plain where
-    it cannot be opened, or was made by another version of the app. `may_bring_over`: only the server says it; a store of the version
-    before this one becomes one of this version then (`bring_over.py`)."""
+    it cannot be opened, or was made by another version of the app. `may_bring_over`: only the server says it; a store of an earlier
+    version that `bring_over.py` knows becomes one of this version then."""
     try:
         return _open(path, may_bring_over)
     except OSError as problem:
@@ -37,7 +37,7 @@ def _open(path, may_bring_over):
     db = sqlite3.connect(path, timeout=WAIT_FOR_THE_OTHER, isolation_level=None)
     db.row_factory = sqlite3.Row
     _write_ahead(db)
-    if _version(db) == FROM and may_bring_over:
+    if _version(db) in STEPS and may_bring_over:
         bring_over(db, path)
     if _version(db) != VERSION:
         _make_tables(db, path)
@@ -68,8 +68,8 @@ def _make_tables(db, path):
     db.execute("BEGIN IMMEDIATE")
     try:
         if _version(db) != VERSION:
-            if _version(db) == FROM:
-                raise Plain(f"The store {path} is of the version before this one. Start the server first: it brings it over.")
+            if _version(db) in STEPS:
+                raise Plain(f"The store {path} is of an earlier version of this app. Start the server first: it brings it over.")
             if db.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone():
                 raise Plain(f"The store {path} was made by another version of this app. Move it away, or give another one with --db.")
             for statement in _statements(SCHEMA.read_text(encoding="utf-8")):
