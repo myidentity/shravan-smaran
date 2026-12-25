@@ -55,6 +55,7 @@ def test_whatever_a_program_makes_is_for_its_own_user(tmp_path, program):
         "import os, runpy, sys\n"
         "sys.argv = sys.argv[1:]\n"
         "import atexit; atexit.register(lambda: open('made', 'w').close())\n"
+        "import pathlib, book.ledger; book.ledger.DATA = pathlib.Path('data')\n"  # where `run.py` keeps what it knows
         "runpy.run_module(sys.argv[0], run_name='__main__', alter_sys=False)\n"
     )
     env = {"PATH": os.environ["PATH"], "PYTHONPATH": os.getcwd(), "PYTHONDONTWRITEBYTECODE": "1", "HOME": str(tmp_path)}

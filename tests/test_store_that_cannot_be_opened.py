@@ -10,7 +10,7 @@ import pytest
 
 from book.sarvam import Plain
 from server.db import VERSION, open_db
-from tests.server_commands_env import ENV
+from tests.server_commands_env import ENV, RUN_ELSEWHERE
 
 SCHEMA_4 = Path(__file__).with_name("schema_4.sql")
 
@@ -82,23 +82,24 @@ COMMANDS = {
     "server": ["-m", "server", "--port", "0", "--limit", "1"],
     "worker": ["-m", "worker", "--limit", "1"],
     "club": ["-m", "server.club", "--inviter", "Asha", "--club", "Readers"],
-    "stop": ["run.py", "stop"],
+    "stop": ["-c", RUN_ELSEWHERE, "{here}", "stop"],
 }
 
 
-def said_by(command, path):
+def said_by(command, path, here):
     env = {**ENV, "SARVAM_API_KEY": "a-key", "PATH": os.environ["PATH"], "PYTHONDONTWRITEBYTECODE": "1"}
-    done = subprocess.run([sys.executable, *COMMANDS[command], "--db", str(path)], env=env, capture_output=True, text=True, timeout=30)
+    arguments = [str(here / "run") if part == "{here}" else part for part in COMMANDS[command]]
+    done = subprocess.run([sys.executable, *arguments, "--db", str(path)], env=env, capture_output=True, text=True, timeout=30)
     return done.returncode, done.stderr.strip().splitlines()
 
 
 @pytest.mark.parametrize("command", COMMANDS)
 @pytest.mark.parametrize("kind", ["earlier", "closed"])
-def test_each_command_ends_in_a_sentence_and_not_in_a_trace(request, command, kind):
+def test_each_command_ends_in_a_sentence_and_not_in_a_trace(request, tmp_path, command, kind):
     if kind == "closed" and os.geteuid() == 0:
         pytest.skip("nothing is closed to root")
     path = request.getfixturevalue(kind)
-    code, said = said_by(command, path)
+    code, said = said_by(command, path, tmp_path)
     assert code == 1 and "Traceback" not in "".join(said)
     beside = ("Nothing was running.", "No language has its sound")  # said before the store is looked at
     assert str(path) in said[-1] and len([line for line in said if not line.startswith(beside)]) == 1
