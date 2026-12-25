@@ -29,7 +29,8 @@ async def test_taken_is_said_at_once_and_the_answer_comes_by_itself_to_the_page_
         ((number, person, line, way, typed),) = rows(server)
         assert (person, line, way, typed) == (one.number, 7, "eye", 482913)
         ((who, ask, text, whose),) = server.written.taken
-        link, mark = server.stored("SELECT link, mark FROM clubs JOIN people ON club = clubs.id JOIN seen ON person = people.id WHERE person = ?", who)[0]
+        hers = "SELECT link, mark FROM clubs JOIN people ON club = clubs.id JOIN seen ON person = people.id WHERE person = ?"
+        link, mark = server.stored(hers, who)[0]
         assert (who, ask, text) == (one.number, number, "ಯಾರು?") and (whose.room, whose.mark) == (own_room(link, who), mark) and mark
         assert await other.heard_since(told) == []
 

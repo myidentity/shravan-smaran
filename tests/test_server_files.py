@@ -38,13 +38,13 @@ async def test_what_is_not_there_is_not_found(server, path):
 
 
 async def test_no_answer_tells_another_site_where_it_was_read(server):
-    for path in (f"/c/{server.link}", "/page/app.js", "/night/en.json", "/sound/en.m4a", "/ws"):
+    for path in ("/", f"/c/{server.link}", "/page/app.js", "/night/en.json", "/sound/en.m4a", "/said/a-long-random-word", "/ws"):
         answer, _ = await fetched(server, path)
         assert answer.headers["Referrer-Policy"] == "no-referrer", path
 
 
 async def test_the_text_is_asked_for_anew_each_time(server):
-    for path in (f"/c/{server.link}", "/page/app.js", "/night/kn.json"):
+    for path in ("/", f"/c/{server.link}", "/page/app.js", "/night/kn.json"):
         answer, _ = await fetched(server, path)
         assert answer.headers["Cache-Control"] == "no-cache", path
 

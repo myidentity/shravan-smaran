@@ -51,8 +51,9 @@ async def test_the_first_sound_does_not_wait_for_the_last(tmp_path, made_night, 
 async def test_an_iphone_gets_it_in_parts_and_is_told_how_long_it_is(tmp_path, made_night):
     async with running(tmp_path, made_night, written=Sounds()) as server:
         server.written.go_on.set()
-        for asked, part, place in [("bytes=0-1", b"01", "0-1"), ("bytes=0-9", WHOLE, "0-9"), ("bytes=4-99", b"456789", "4-9"), ("bytes=-3", b"789", "7-9")]:
-            answer, body = await fetched(server, Range=asked)
+        parts = [("0-1", b"01", "0-1"), ("0-9", WHOLE, "0-9"), ("4-99", b"456789", "4-9"), ("-3", b"789", "7-9")]
+        for asked, part, place in parts:
+            answer, body = await fetched(server, Range=f"bytes={asked}")
             assert (answer.status, body, answer.headers["Content-Range"]) == (206, part, f"bytes {place}/10")
             assert answer.headers["Content-Type"] == "audio/wav"
         assert (await fetched(server, Range="bytes=10-"))[0].status == 416
@@ -74,6 +75,16 @@ async def test_only_who_wants_to_hear_it_has_it_made(tmp_path, made_night):
 async def test_a_voice_that_does_not_come_is_an_error_and_no_silence(tmp_path, made_night, problem):
     async with running(tmp_path, made_night, written=Sounds(problem)) as server:
         assert [(await fetched(server, **headers))[0].status for headers in ({}, {"Range": "bytes=0-1"})] == [503, 503]
+
+
+async def test_who_stops_listening_in_the_middle_is_no_fault(tmp_path, made_night, caplog):
+    async with running(tmp_path, made_night, written=Sounds()) as server:
+        async with server.http.get(f"{server.address}/said/{WORD}") as answer:
+            await answer.content.readexactly(4)
+        server.written.go_on.set()
+        await asyncio.sleep(0.1)
+        assert (await fetched(server))[1] == WHOLE
+    assert [record for record in caplog.records if record.levelname == "ERROR"] == []
 
 
 async def test_a_voice_that_breaks_off_does_not_pass_for_a_whole_one(tmp_path, made_night, caplog):

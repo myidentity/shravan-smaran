@@ -121,6 +121,20 @@ async def test_by_ear_to_the_last_line_and_again_from_the_beginning(tmp_path, ma
         assert (one.you["place"], *one.numbers) == ("reading", FIRST, LAST)
 
 
+async def test_by_eye_to_the_last_line_and_back(tmp_path, made_night):
+    async with running(tmp_path, made_night) as server:
+        one = await server.reader("eye", "kn")
+        for first in (4, 7, 10, 12):
+            await one.view(first, min(first + 3, LAST))
+        await one.press("here")
+        assert one.numbers == (12, LAST) and one.you["place"] == "text"
+        await one.view(5, 8)
+        assert (await one.press("ask"))["t"] == "ok" and one.numbers == (5, LAST)
+        assert server.stored("SELECT line FROM asks") == [(LAST,)], "she may ask about all she has read"
+        await one.press("pause")
+        assert (one.you["place"], one.you["way"], *one.numbers) == ("text", "eye", 5, LAST)
+
+
 async def test_every_new_page_begins_at_the_first_screen_and_a_line_that_died_changes_nothing(tmp_path, made_night):
     async with running(tmp_path, made_night) as server:
         one = await server.reader("ear")

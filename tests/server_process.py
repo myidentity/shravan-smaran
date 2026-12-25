@@ -1,5 +1,6 @@
 """`python -m tests.server_process FOLDER ...`: the real server as a program of its own, reading the made-up night of
-FOLDER instead of the book, with a short count and a stand-in for the answers in writing. Everything that anything logs, down to the smallest, goes to stderr."""
+FOLDER instead of the book, with a short count and a stand-in for the answers in writing. Everything that anything logs, down to
+the smallest, goes to stderr."""
 
 import logging
 import sys
