@@ -6,9 +6,12 @@ import time
 
 import pytest
 
+from server.close import close_calls
 from server.live import Times
 from server.settings import identity
 from server.store import Store
+from tests.made_night import FIRST
+from tests.server_livekit import MadeLiveKit
 from tests.server_web import StandInCalls, running
 from tests.test_server_minutes import Rooms, until
 from tests.test_server_rooms import room_of
@@ -61,7 +64,7 @@ async def test_it_ends_when_the_book_goes_on_or_she_leaves(tmp_path, made_night,
 
 
 async def test_by_eye_it_ends_with_the_answer_and_by_ear_the_answer_is_said_to_its_end(tmp_path, made_night):
-    async with running(tmp_path, made_night, times=SOON) as server:
+    async with running(tmp_path, made_night, times=SOON, calls=Talking()) as server:
         eye, ear = await server.reader("eye"), await server.reader("ear")
         for one in (eye, ear):
             await one.press("ask")
@@ -127,6 +130,51 @@ async def test_who_comes_back_with_an_old_pass_is_out_again_soon(tmp_path, made_
     calls.enter(room, identity(one.number))
     async with running(tmp_path, made_night, times=SOON, calls=calls, club=(server.link, server.key)):
         await until(lambda: room not in calls.there, 0.6)
+
+
+async def test_a_room_that_nobody_has_been_in_for_ten_minutes_is_not_looked_for_any_more(tmp_path, made_night):
+    class Asked(Talking):
+        rooms = ()
+
+        async def crowd(self, rooms):
+            self.rooms = set(rooms)
+            return await super().crowd(rooms)
+
+    class Later:
+        by = 0
+
+        def __call__(self):
+            return time.time() + self.by
+
+    calls, clock = Asked(), Later()
+    plenty = dict.fromkeys(("minutes_a_person", "minutes_an_address", "minutes_a_day"), 1e9)
+    async with running(tmp_path, made_night, times=SOON, calls=calls, clock=clock, **plenty) as server:
+        gone, talks = await server.reader("ear"), await server.reader("ear")
+        for page in (gone, talks):
+            await page.press("ask")
+        her, other = (room_of(Store(server.db_path), page.number) for page in (gone, talks))
+        calls.enter(other, identity(talks.number), "agent-1")
+        await until(lambda: {her, other} <= set(calls.rooms))
+        clock.by = 599
+        await asyncio.sleep(0.25)
+        assert {her, other} <= set(calls.rooms)
+        clock.by = 605
+        await until(lambda: her not in calls.rooms)
+        assert other in calls.rooms
+
+
+async def test_after_a_stop_her_call_is_closed_and_only_rooms_that_may_be_open_are_asked_for(tmp_path, made_night):
+    made = MadeLiveKit()
+    address = await made.run()
+    try:
+        store = Store(tmp_path / "club.db")
+        asked, never = [store.add_reader("en", "ear", "paused", FIRST, "a-page", time.time()) for _ in range(2)]
+        store.add_ask(asked, time.time() - 3600)
+        made.rooms = {room_of(store, asked): [], "somebody-elses": []}
+        assert await close_calls(address, tmp_path / "club.db") == 1 and list(made.rooms) == ["somebody-elses"]
+        assert room_of(store, never) not in str(made.asked)
+    finally:
+        await made.stop()
 
 
 async def test_the_book_and_the_text_go_on_when_livekit_is_away(tmp_path, made_night):
