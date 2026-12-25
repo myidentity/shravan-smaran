@@ -38,13 +38,11 @@ const edge = () => svg('0 0 390 40',
 const leaves = () => svg('0 0 390 280', [[374, 122, 20], [300, 176, -30], [340, 150, 40], [372, 196, 0], [288, 214, 25], [318, 224, -15], [356, 246, 30], [286, 252, 50], [246, 256, -20]]
   .map(([x, y, turn]) => `<path d="M-11 0q11-13 22 0q-11 13-22 0z" transform="translate(${x} ${y}) rotate(${turn})"/>`).join(''), 'leaves', 'preserveAspectRatio="xMaxYMax slice"');
 
-// the voice: roots with a lamp at the end. "still": quiet; "thinking": five of one length; "side": only over the book; "open": beside the trunk
+// the voice: roots with a lamp at the end. "still": quiet; "open": beside the trunk
 const hang = (x, long, i) => `<g class="r${i % 5}"><rect x="${x - 2.5}" y="-220" width="5" height="${long + 220}" rx="2.500"/><circle class="lamp" cx="${x}" cy="${long}" r="6.500"/></g>`;
 const ROOTS = {
   wide: [[40, 62], [78, 88], [116, 70], [154, 98], [192, 76], [230, 102], [268, 72], [306, 92], [344, 64]],
-  side: [[222, 66], [246, 92], [270, 72], [294, 104], [318, 78], [342, 96], [366, 64]],
   open: [[34, 66], [66, 90], [98, 72], [130, 98], [162, 78], [190, 60]],
-  thinking: [[139, 84], [167, 84], [195, 84], [223, 84], [251, 84]],
 };
 const voice = (kind = 'wide', still = false) => svg('0 0 390 100',
   `<g class="roots">${ROOTS[kind].map(([x, long], i) => hang(x, still ? 46 + (long % 4) * 5 : long, i)).join('')}</g>`,
@@ -72,7 +70,7 @@ const standing = (one, two, by) => svg('0 0 128 168', `<path d="M8 4h114a4 4 0 0
     <g transform="translate(-1 -6) scale(1.430)">${coverart([63, 20])}</g><rect width="9" height="164" fill="#2B1033" opacity=".2"/></g>
     <text class="title" x="18" y="26">${one}</text><text class="title" x="18" y="${root.lang === 'kn' ? 49 : 47}">${two}</text><text class="author" x="18" y="155">${by}</text>`);
 
-// the reader. Eyes: "closed"; mouth: "speaks"; arms: "chin" on a hand, "waves", "writes", "nohands"; "phones" on the ears; "back": in a second
+// the reader. Eyes: "closed"; mouth: "speaks"; arms: "chin" on a hand, "waves", "nohands"; "phones" on the ears; "back": in a second
 // row, behind the wall
 const hand = (x) => [0, 6.5, 13, 19.5].map((dx, i) => `<rect x="${x + dx}" y="${i % 3 ? 122 : 123}" width="6" height="${i % 3 ? 15 : 13}" rx="3" fill="var(--skin)"/>`).join('');
 const reader = (...is) => {
@@ -86,7 +84,6 @@ const reader = (...is) => {
     : `<g fill="#E0456B">${dots([[40.5, 66], [82, 66]], 4)}</g>`;
   const right = has('chin') ? `<path d="M108 131 94 106" stroke="var(--you-low)" stroke-width="21" stroke-linecap="round"/><path d="M93 104 85 90" stroke="var(--skin)" stroke-width="12" stroke-linecap="round"/><circle cx="82" cy="82" r="9.500" fill="var(--skin)"/><path d="M76 80q5-3 10 0M76 85q5-3 10 0" ${ink} stroke-width="1.200" opacity=".35"/>`
     : has('waves') ? `<g class="waves"><path d="M100 112 112 82" stroke="var(--you-low)" stroke-width="19" stroke-linecap="round"/><path d="M113 78 117 60" stroke="var(--skin)" stroke-width="11" stroke-linecap="round"/><circle cx="118" cy="50" r="9" fill="var(--skin)"/><path d="M111 46l-4-9M116 42l-1-11M121.500 42l3-10M126 47l6-7" stroke="var(--skin)" stroke-width="5" stroke-linecap="round"/></g>`
-    : has('writes') ? `<path d="M92 128h38l6 10H86z" fill="var(--leaf)" stroke="var(--leaf-edge)" stroke-width="1.500"/><path d="M96 126 112 100" stroke="var(--cover)" stroke-width="5" stroke-linecap="round"/>${hand(80)}`
     : hand(72);
   return svg(has('back') ? '0 0 120 160' : '0 0 120 138', `${has('back') ? '<rect x="14" y="128" width="94" height="32" fill="var(--you)"/>' : ''}
     <path d="M14 130C13 104 30 94 50 90c6 6 16 6 22 0 22 4 37 14 36 40v8H14z" fill="var(--you)"/>
@@ -115,11 +112,6 @@ const view = (...is) => {
     ${is.includes('boy') ? `<g fill="#A5673D">${[164, 172, 180].map((y, i) => `<rect x="${i === 1 ? 292 : 295}" y="${y}" width="${i === 1 ? 21 : 18}" height="7" rx="3.500"/>`).join('')}</g>` : ''}`, 'view');
 };
 
-// the night is over: she holds the closed book to her
-const holding = () => svg('0 0 120 138', `<svg width="120" height="138" viewBox="0 0 120 138">${reader('closed', 'nohands')}</svg>
-  <g transform="translate(37 76) rotate(-3 24 60)"><rect x="1" y="1.500" width="50" height="62" rx="2" fill="var(--leaf-edge)"/><svg width="48" height="64" viewBox="0 0 84 112"><rect width="84" height="112" rx="5" fill="var(--cover)"/>${coverart()}<rect width="6" height="112" fill="#2B1033" opacity=".2"/></svg></g>
-  <g fill="var(--skin)">${[0, 1, 2, 3].map((i) => `<rect x="${i % 3 ? 29 : 31}" y="${100 + i * 6.5}" width="${i % 3 ? 17 : 14}" height="6" rx="3"/><rect x="${i % 3 ? 78 : 79}" y="${97 + i * 6.5}" width="${i % 3 ? 17 : 14}" height="6" rx="3"/>`).join('')}</g>`, 'person');
-
 // the voice on the paper: five dabs of the brush on a square of 24. It is heard: they rise and fall. It stands: they have sunk to a row of dots.
 // It thinks: the dots are lifted in turn (sheet.css, .voice-of)
 const VOICE = {
@@ -132,7 +124,7 @@ const voiceOf = (how) => svg('0 0 24 24', VOICE[how].map((d) => `<path d="${d}"/
 
 export { coverart, dots, hand, hang, reader, svg };
 
-const NAMES = { sign, edge, leaves, voice, voiceOf, svaram, cover, standing, reader, holding, view };
+const NAMES = { sign, edge, leaves, voice, voiceOf, svaram, cover, standing, reader, view };
 
 /** draw("sign", "mic"): one drawing as markup. */
 export const draw = (name, ...how) => html([NAMES[name](...how)]);
