@@ -12,7 +12,7 @@ from book.sarvam import Plain, run_plainly, tell
 from server.app import create_app
 from server.calls import Calls
 from server.live import Times
-from server.settings import DB, PORT, agent_name, livekit
+from server.settings import DB, PORT, agent_name, keep_files_private, livekit
 
 HOST = "127.0.0.1"
 STOPPING = 0.5  # seconds that what is still being sent is given when the server is stopped
@@ -44,6 +44,7 @@ def _serve(args, env, night, times):
 
 
 def main(argv=None, env=None, night=None, times=Times()):
+    keep_files_private()
     args = _arguments(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s: %(message)s")
     env = os.environ if env is None else env

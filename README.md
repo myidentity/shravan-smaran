@@ -110,7 +110,7 @@ They go through Sarvam's own `sarvamai` kit and, for the live ear and voice, Liv
 
 What you ask Svaram goes from your browser through LiveKit to Svaram's worker, from there to Sarvam and back, and into the
 `questions` table of the app's own file. The server does not read that table, and the others only see that your book is paused. Who runs
-the app can open the file. How each message travels is written down in [server/MESSAGES.md](server/MESSAGES.md).
+the app can open the file, no other user of that machine can. How each message travels is written down in [server/MESSAGES.md](server/MESSAGES.md).
 
 ## What does not work yet
 

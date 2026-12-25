@@ -15,7 +15,7 @@ import sys
 from livekit.agents import AgentServer
 
 from book.sarvam import Plain, client_from_environment, run_plainly
-from server.settings import DB, agent_name, livekit
+from server.settings import DB, agent_name, keep_files_private, livekit
 from worker import visit
 
 ENDS_WITHIN = 3.0  # seconds that a job gets to leave its room
@@ -75,6 +75,7 @@ async def run_until_told(server, **how):
 
 
 def main(argv=None, env=None, run=run_until_told):
+    keep_files_private()
     args = _arguments(argv)
     env = os.environ if env is None else env
 

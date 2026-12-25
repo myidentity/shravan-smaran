@@ -5,6 +5,7 @@ import sqlite3
 from pathlib import Path
 
 SCHEMA = Path(__file__).parent / "schema.sql"
+OWNER_ONLY = 0o600  # it holds what people asked in private
 NUMBERS = 2**48  # so many random ones; a page counts exactly up to 2**53
 WAIT_FOR_THE_OTHER = 5.0  # seconds one process waits while the other writes
 
@@ -12,6 +13,8 @@ WAIT_FOR_THE_OTHER = 5.0  # seconds one process waits while the other writes
 def open_db(path):
     """The file at `path`, made with its tables if it is not there yet. Each statement is its own transaction."""
     Path(path).parent.mkdir(parents=True, exist_ok=True)
+    Path(path).touch(mode=OWNER_ONLY)
+    Path(path).chmod(OWNER_ONLY)  # one that was there already; SQLite gives its two files beside it the same mode
     db = sqlite3.connect(path, timeout=WAIT_FOR_THE_OTHER, isolation_level=None)
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA journal_mode = WAL")

@@ -12,7 +12,7 @@ from book.reading import Night
 from book.sarvam import Plain, run_plainly
 from server.hour import hour_from
 from server.names import clean_name
-from server.settings import DB, PORT
+from server.settings import DB, PORT, keep_files_private
 from server.store import Store
 
 
@@ -41,6 +41,7 @@ def _make(args, night, clock):
 
 
 def main(argv=None, night=None, clock=time.time):
+    keep_files_private()
     args = _arguments(argv)
     return run_plainly(lambda: _make(args, night or Night(), clock))
 

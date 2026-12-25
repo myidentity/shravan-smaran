@@ -1,6 +1,7 @@
 """What the server and the worker read from the environment, and the names both must agree on."""
 
 import hashlib
+import os
 from dataclasses import dataclass
 
 from book.ledger import DATA
@@ -11,6 +12,12 @@ DB = DATA / "club.db"
 PORT = 8810
 
 TOPIC = "svaram"  # the topic of every data message in a private room
+OURS_ALONE = 0o077  # what a new file does not allow: everything, to everybody else
+
+
+def keep_files_private():
+    """First of all in every program of the app: nobody else on the machine can read what it writes, the logs included."""
+    os.umask(OURS_ALONE)
 
 
 @dataclass(frozen=True)

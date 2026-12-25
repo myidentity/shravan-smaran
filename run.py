@@ -19,7 +19,7 @@ from pathlib import Path
 
 from book.ledger import DATA
 from book.sarvam import KEY_NAME, Plain, run_plainly, tell
-from server.settings import DB, PORT, agent_name, livekit
+from server.settings import DB, PORT, agent_name, keep_files_private, livekit
 
 RUN = DATA / "run"
 RUNNING = "running.json"
@@ -112,6 +112,7 @@ def _stop(args, env):
 
 
 def main(argv=None, env=None):
+    keep_files_private()
     parser = argparse.ArgumentParser(prog="python run.py", description="Start or stop the server and the worker.")
     commands = parser.add_subparsers(dest="command", required=True)
     for name, does in (("start", _start), ("stop", _stop)):
