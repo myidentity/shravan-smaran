@@ -1,0 +1,12 @@
+# Caddy gets the certificate for the name by itself. A club's link is its key, so no log may keep an address: there is no `log` for the site,
+# and the two parts of Caddy that write the address of a request that failed (while the server starts anew, say) are silenced.
+{
+	log {
+		exclude http.log.error http.handlers.reverse_proxy
+	}
+}
+
+example.org {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8810
+}

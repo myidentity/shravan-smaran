@@ -1,0 +1,180 @@
+"""Makes the cards of a night's part, the same for everybody; and then, when a person has read them, their sounds.
+
+    python -m worker.smaran.night                                  (sends nothing: says what it costs at most)
+    python -m worker.smaran.night --limit RUPEES --yes             (makes the cards: sends, and costs)
+    python -m worker.smaran.night --more --limit RUPEES --yes      (keeps the cards that were not dropped, and makes more until three are given)
+    python -m worker.smaran.night --sounds --limit RUPEES --yes    (makes the sounds of those that are given)
+
+The cards are ONE file beside the book's texts, and part of the book. Where it is there, nothing is sent; `--again` makes them anew, and the
+sounds of the old ones go. Whoever reads them sets `dropped` and `drawing` in the file, and changes no word; with
+`--more` a card keeps its number and its sounds. What was asked for, every score
+and why a card fell is kept in `data/`.
+"""
+
+import argparse
+import asyncio
+import os
+import sys
+from datetime import datetime
+from pathlib import Path
+
+from sarvamai import AsyncSarvamAI
+
+from book.cards import DRAWINGS, GIVEN, cards_file, load_cards, write_cards
+from book.languages import LANGUAGES
+from book.ledger import DATA, Ledger
+from book.prices import rupees, speech_cost
+from book.reading import Night
+from book.sarvam import KEY_NAME, Plain, client_from_environment, run_plainly, tell
+from worker.asking import Purse, limit_of
+from worker.smaran.making import ASKED_AT_MOST, Making
+from worker.smaran.record import Record
+from worker.smaran.shown import found_by_the_machine, listed, shown, what_went
+from worker.smaran.voices import say_them, to_be_said
+
+MOST_FOR_THE_CARDS = 4.0  # rupees: the making stops by itself before it passes them, whatever `--limit` says
+NOTHING_WAS_SENT = "Nothing was sent. Add --limit RUPEES and --yes to send it."
+
+
+def client_from(env):
+    client_from_environment(env)  # refuses in a plain sentence when there is no key
+    return AsyncSarvamAI(api_subscription_key=env[KEY_NAME].strip())
+
+
+class Command:
+    """One run. `data` is the folder of the ledger and of what is kept."""
+
+    def __init__(self, args, env, make_client, night, data, now):
+        self._args, self._env, self._make_client = args, env, make_client
+        self._night, self._data, self._now = night, data, now
+        self._ledger = data / "ledger.jsonl"
+        self._file = cards_file(night.part, night.folder)
+
+    def run(self):
+        self._sounds() if self._args.sounds else self._cards()
+
+    def _cards(self):
+        kept = load_cards(self._file) if self._args.more else []
+        if why := self._none_wanted(kept):
+            tell(f"{why} Nothing was sent.")
+            return
+        tell(
+            f"Six cards are asked for, and again while fewer than {GIVEN} stand, {ASKED_AT_MOST} times at most. "
+            "Each is proved, put into the other languages and read back: "
+            f"at most Rs {MOST_FOR_THE_CARDS:.2f} ({self._spent()})."
+        )
+        if not self._args.yes:
+            tell(NOTHING_WAS_SENT)
+            return
+        limit, client = limit_of(self._args.limit), self._make_client(self._env)
+        limit = min(limit, Ledger(self._ledger).spent() + MOST_FOR_THE_CARDS)
+        cards, came_back = self._made(client, Purse(self._ledger, limit=limit), kept)
+        self._keep(sorted([*kept, *cards], key=lambda card: card.line))
+        self._tell_of(cards, came_back, len(cards) + _given_of(kept))
+
+    def _none_wanted(self, kept):
+        """Why no card is asked for, or None."""
+        if self._args.more:
+            return f"{GIVEN} cards are given already." if _given_of(kept) >= GIVEN else None
+        if self._file.exists() and not self._args.again:
+            return f"The cards of this part are made already: {self._file}. --more makes more where some were dropped, --again makes them anew."
+        return None
+
+    def _made(self, client, purse, kept):
+        record = Record()
+        making = Making(self._night, record.client(client), purse, record, kept)
+
+        async def make():
+            cards = await making.cards()
+            return cards, await making.read_back(cards)
+
+        try:
+            cards, came_back = asyncio.run(make())
+        except TimeoutError:
+            raise Plain("Sarvam did not answer in time.") from None
+        finally:
+            if record.cards:
+                for one in what_went(record.cards):
+                    tell(one)
+                tell(f"What was asked for, every score and what fell is kept in {record.write(self._data, self._now())}.")
+        if not cards:
+            raise Plain("No card stood, so none were written.")
+        return cards, came_back
+
+    def _keep(self, cards):
+        """The file is there whole or not at all. When they are made anew the sounds of the cards before go first: under the same numbers they
+        would say other words."""
+        half = self._file.with_name(f"half-{self._file.name}")
+        try:
+            write_cards(half, cards)
+            for old in [] if self._args.more else self._night.sounds.glob("*/card-*-*.m4a"):
+                old.unlink()
+            half.replace(self._file)
+        except OSError as problem:
+            raise Plain(f"{self._file} could not be written ({type(problem).__name__}).") from None
+        finally:
+            half.unlink(missing_ok=True)
+
+    def _tell_of(self, cards, came_back, stand):
+        tell("\n".join(["", *shown(cards, came_back, self._night)]))
+        if stand < GIVEN:
+            tell(f"Only {stand} of {GIVEN} there: six cards were asked for {ASKED_AT_MOST} times, and the others fell.")
+        tell(found_by_the_machine(cards, came_back))
+        tell(
+            f"Now read every one of these in English against the lines of the book. In {self._file} set `dropped` to true on what is not so, and give each its "
+            f"`drawing` ({', '.join(DRAWINGS)}), no two of the first {GIVEN} the same. Change no word. Then make the sounds with --sounds."
+        )
+        tell(f"Done: {self._spent()}.")
+
+    def _sounds(self):
+        if not self._night.cards():
+            raise Plain("No card is given: make them first, without --sounds, and leave one that is not dropped.")
+        todo = to_be_said(self._night)
+        if not todo:
+            tell("Every side of the cards that are given has its sound. Nothing was sent.")
+            return
+        letters = sum(len(one.text) for one in todo)
+        numbers = sorted({one.number for one in todo})
+        tell(
+            f"{len(todo)} sounds, of card{'s' if len(numbers) > 1 else ''} {listed(numbers)}: {letters} characters, {rupees(speech_cost(letters))} "
+            f"({self._spent()}). Make them when a person has read the cards."
+        )
+        if not self._args.yes:
+            tell(NOTHING_WAS_SENT)
+            return
+        purse = Purse(self._ledger, limit=limit_of(self._args.limit))
+        client = self._make_client(self._env)
+        purse.check(speech_cost(letters))  # all of them, or none is begun
+        failed = asyncio.run(say_them(todo, client, purse))
+        tell(f"Made {len(todo) - len(failed)} in {self._night.sounds}: {self._spent()}.")
+        if failed:
+            names = "; ".join(f"card {one.number}, {one.side}, {LANGUAGES[one.language].name}" for one in failed)
+            raise Plain(f"These did not come: {names}. Run the same command again, it makes only what is missing.")
+
+    def _spent(self):
+        return f"the ledger holds Rs {Ledger(self._ledger).spent():.2f}"
+
+
+def _given_of(cards):
+    return sum(not card.dropped for card in cards)
+
+
+def _arguments(argv):
+    parser = argparse.ArgumentParser(prog="python -m worker.smaran.night", description="Make the cards of the night's part, or their sounds.")
+    parser.add_argument("--limit", help="stop before the ledger's sum passes this many rupees")
+    parser.add_argument("--yes", action="store_true", help="really send it (this costs); without it nothing is sent")
+    which = parser.add_mutually_exclusive_group()
+    which.add_argument("--again", action="store_true", help="make the cards anew although they are there; the sounds of the old ones go")
+    which.add_argument("--more", action="store_true", help="keep the cards that were not dropped, and make more until three are given")
+    which.add_argument("--sounds", action="store_true", help="make the sounds of the cards that are given, after a person has read them")
+    return parser.parse_args(argv)
+
+
+def main(argv=None, env=None, make_client=client_from, night=None, data=DATA, now=datetime.now):
+    args = _arguments(argv)
+    env = os.environ if env is None else env
+    return run_plainly(Command(args, env, make_client, night or Night(), Path(data), now).run)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -89,6 +89,16 @@ that for what is said in the languages you name: there it answers only when it i
 
 A question aloud costs 30 to 70 paise, most of it for the voice; one in writing about 13, and as much again or more when its answer is read aloud.
 
+### On a machine
+
+To let others in, the app has to run on a machine with an https address. [deploy/](deploy/README.md) has the steps, an example of each file, and every option
+with one sentence on when to set it. Three things must not go wrong:
+
+- **Start the server with `--behind-a-proxy`** when something stands in front of it. Without it everybody counts as one visitor, and the first one's rupees of
+  the day silence all the others.
+- **Let the proxy keep no log of addresses.** A club's link is the key to the club.
+- **A new version of the tables needs a new store.** The programs refuse an older one: move the file away, and everybody begins anew.
+
 ### What a day may use up
 
 Anybody who finds the address can ask, so there is a most for everything. A day begins at five in the morning in India. When something is used up, the book still
@@ -185,6 +195,7 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
 | `server/` | the page's server, the web socket, the store |
 | `worker/` | Svaram: in a private call, in a club's talk, and in writing |
 | `page/` | what the browser gets, and the app's words, one file a language |
+| `deploy/` | how it runs on a machine with https |
 | `tests/` | the tests |
 | `run.py` | starts and stops the server and the worker |
 

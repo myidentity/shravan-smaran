@@ -13,7 +13,8 @@ from book.cut import FOLDER
 from book.night import NIGHT, write_json
 
 GIVEN = 3  # cards for whoever has finished the part
-LONGEST = {"question": 64, "title": 32, "point": 60, "line": 90}  # letters: so much has room on the lowest phone, in every language
+LONGEST = {"question": 90, "title": 32, "point": 90, "line": 90}  # letters: so much has room on the lowest phone, in every language
+TOGETHER = 180  # letters of all points of a card: two that take three rows each, or three that take two
 DRAWINGS = ("lamp", "hands", "home", "path", "bird", "rain", "book")  # page/js/cards/drawings.js draws them
 SIDES = ("front", "back")
 
@@ -46,12 +47,6 @@ def load_cards(path):
 
 def write_cards(path, cards):
     write_json(path, {"cards": [asdict(card) for card in cards]})
-
-
-def is_short(card, lines):
-    """Whether all of it has room on the lowest phone. `lines`: {language: the book's line under the card}."""
-    texts = [("question", card.question), ("title", card.title), *(("point", point) for point in card.points), ("line", lines)]
-    return all(len(text) <= LONGEST[part] for part, by_language in texts for text in by_language.values())
 
 
 def sound_file(sounds, language, number, side):

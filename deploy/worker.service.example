@@ -1,0 +1,17 @@
+# Svaram, who hears and speaks in the calls. Copy to /etc/systemd/system/shravan-smaran-worker.service
+[Unit]
+Description=Shravan Smaran, Svaram in the calls
+Wants=network-online.target
+After=network-online.target shravan-smaran-server.service
+
+[Service]
+User=app
+WorkingDirectory=/home/app/shravan-smaran
+EnvironmentFile=/home/app/shravan-smaran.env
+UMask=0077
+ExecStart=/home/app/shravan-smaran/.venv/bin/python -m worker --db /home/app/shravan-smaran/data/entry.db --limit 200
+Restart=always
+MemoryMax=1200M
+
+[Install]
+WantedBy=multi-user.target

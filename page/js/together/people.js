@@ -58,6 +58,8 @@ export function whereIs({ place, line }, mine) {
   return line > mine ? "ahead" : "behind";
 }
 
+export const isAhead = (one, mine) => ["ahead", "finished"].includes(whereIs(one, mine));
+
 /** How far everybody is, in words. */
 export const inWords = (club, others, say) => [say("label.places"), others.map((one) =>
   say("label.place", { name: nameOf(one, say), where: say(whereIs(one, club.line)) })).join("; ")].join(": ");

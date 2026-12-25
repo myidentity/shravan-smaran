@@ -39,8 +39,24 @@ says to the page and to the store: [server/MESSAGES.md](../server/MESSAGES.md).
 | `quiet_log.py` | nobody's words in a log, the server's included |
 | `checks.py` | one request to the model that checks, for all its questions |
 | `whose_mother.py` | finds "my mother" and "your mother" in a finished answer |
-| `handover.py` | what was said in a discussion: written there, read by the making of cards |
-| `smaran/` | the making of cards, beside the jobs: `maker.py` looks for what is wanted, `given.py` builds what the model gets (one function for a night, one for a discussion), `written.py` reads its cards, `proved.py` checks them, `shelf.py` puts them into the store, `voices.py` makes "Read it to me" |
+| `handover.py` | what was said in a discussion, in English; kept for the cards of a talk, which do not exist yet |
+| `smaran/` | the cards of a night, below |
+
+The cards of a night, in `smaran/`. All but `own.py` is one command, `python -m worker.smaran.night`, which a person runs once for a part of the book; nobody who
+uses the app makes a card, and nothing in it takes a person or a store:
+
+| File | What for |
+|---|---|
+| `night.py` | the command: what it costs, the one file it leaves in `book/shyamchi_aai/`, and with `--sounds` the voice of the cards that are given |
+| `making.py` | from the part's lines to the cards that stand: the order of all that follows, how long a text may be, and asking for more |
+| `given.py`, `texts.py` | what the model gets that writes them, and the one that checks: the part's lines, who is who, and nobody |
+| `written.py` | the cards as they are written, in English, in a shape that code believes nothing of |
+| `proved.py` | the check of a card: its quote, its title, each point, and whether what is left answers the question |
+| `languages.py` | puts what is proved into the other languages; what fails in one is in none |
+| `sentence.py` | which sentence of the book stands under a card: chosen by a check, copied by its number |
+| `read_back.py`, `shown.py`, `record.py` | the other languages back in English by a machine, what is shown on the terminal, what is kept in `data/` |
+| `voices.py`, `at_once.py` | each side of a card said aloud and kept as a file; four requests at a time |
+| `own.py` | the one part that is about a person: what they asked, as cards of their own. It runs in the server's process |
 
 A club's talk, in `discussion/`:
 

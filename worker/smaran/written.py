@@ -12,7 +12,7 @@ from worker.told import ONCE_MORE
 from worker.whose_mother import calls_her_ours
 from worker.writer import can_be_spoken, write
 
-MOST_TOKENS_OUT = 2600  # four cards in two languages
+MOST_TOKENS_OUT = 2600  # six cards in English, each with a line of Marathi
 SILENT = 60.0  # seconds after which a request counts as broken off
 FEWEST_POINTS, MOST_POINTS = 2, 3
 SENTENCE = re.compile(r"\S.*?[.!?।]['\"’”)]*(?=\s|$)|\S.*$")
@@ -32,14 +32,17 @@ class Card:
         return [text[language] for text in (self.question, self.title, *self.points)]
 
 
-async def cards_for(given, client, purse):
-    """The cards, whole and in their scripts. Raises Plain when they do not come so."""
+async def cards_for(given, client, purse, left_out=lambda card, why: None):
+    """The cards, whole and in their scripts. Raises Plain when they do not come so. `left_out(card, why)` is told of one that is not given."""
     text, cards = await _whole(given, given.to_write, client, purse)
     if said := next(filter(None, (_ours(card) for card in cards)), None):
         names = " and ".join(LANGUAGES[code].name for code in given.languages)
         fault = ONCE_MORE.format(said=said, language=names)
         again = [*given.to_write, {"role": "assistant", "content": text}, {"role": "user", "content": fault}]
         _, cards = await _whole(given, again, client, purse)
+    for card in cards:
+        if said := _ours(card):
+            left_out(card, f'it says "{said}"')
     return [card for card in cards if not _ours(card)]
 
 
@@ -65,6 +68,17 @@ async def twice(ask, silent):
         raise
     except (Plain, TimeoutError):
         return await asyncio.wait_for(ask(), silent)
+
+
+async def unless_silent(answer, note=lambda why: None):
+    """What it gives, or None if Sarvam was silent or broke off twice. A refusal and the end of the money are raised."""
+    try:
+        return await answer
+    except (OutOfMoney, NotBilled):
+        raise
+    except (Plain, TimeoutError):
+        note("Sarvam gave no answer, twice")
+        return None
 
 
 def _ours(card):

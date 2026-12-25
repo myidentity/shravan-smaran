@@ -45,6 +45,14 @@ def test_the_check_is_asked_in_english_whatever_her_language(db, made_night):
     assert set(given.questions["later"]["criteria"]) == {"true", "false"}
 
 
+@pytest.mark.parametrize("way", ["ear", "eye"])
+def test_whoever_asks_what_a_word_means_is_told_it_and_not_sent_elsewhere(db, made_night, way):
+    """"What is malaria?" once brought: "You can learn its meaning from general knowledge outside this story."""
+    system = told(db, made_night, ANNA, "What is malaria?", way=way).to_write[0]["content"]
+    told_of_words = next(part for part in system.split("\n\n") if part.startswith("What a word means"))
+    assert "Say what it is, in one plain sentence" in told_of_words and "never send anybody elsewhere for it" in told_of_words
+
+
 def test_a_question_with_braces_in_it_is_passed_on_as_it_is(db, made_night):
     given = told(db, made_night, ANNA, "Who is {who}?")
     assert given.to_write[-1] == {"role": "user", "content": "Who is {who}?"}

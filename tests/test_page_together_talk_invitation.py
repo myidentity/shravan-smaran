@@ -73,6 +73,21 @@ def test_it_says_when_the_talk_goes_further_than_this_reader_has_come(club, open
     assert (text(page, ".asks-you .about") == "They are a little ahead of you.") is ahead
 
 
+@pytest.mark.parametrize(
+    ("lines", "says"),
+    [((FIRST + 8, FIRST + 8), True), ((FIRST + 8, FIRST + 5), False), ((FIRST + 1, FIRST + 2), False)],
+    ids=["all of them are", "one is where they are", "all of them are behind"],
+)
+def test_it_never_says_that_the_others_are_ahead_when_the_bar_under_it_shows_something_else(club, opens, lines, says):  # noqa: F811
+    club.be("en", "paused", "Asha", line=FIRST + 5)
+    asker, *others = a_club(4)
+    club.people = [asker, *({**one, "place": "reading", "line": line} for one, line in zip(others, lines, strict=True))]
+    club.opens(line=FIRST + 8, invited_ms=30_000)
+    page = opens()
+    page.wait_for_selector(".asks-you .place-of >> nth=1")
+    assert text(page, ".asks-you .about") == ("They are a little ahead of you." if says else "The book waits while you talk.")
+
+
 def test_how_far_the_others_are_stands_on_its_bar_too(club, opens):  # noqa: F811
     club.be("en", "paused", "Asha", line=FIRST + 5)
     whoever = [{**one, "place": place, "line": line} for one, place, line in zip(

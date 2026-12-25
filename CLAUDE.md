@@ -14,6 +14,7 @@ times. It is being built so that people also keep small cards to remember it by.
 - `worker/`: Svaram, in a private room and in writing; `worker/discussion/`: in a club's talk. `told.py` holds the one function that builds what a model is
   given of a person, `discussion/told.py` the one that builds it of a talk. `written.py` runs in the server's process.
 - `page/`: what the browser gets: plain HTML, CSS and modules, no build step. All words in `page/words/`, one file a language.
+- `deploy/`: how it runs on a machine; every option of the two programs is explained there, and a test looks that none is missing.
 - `tests/`: the tests. `made_night.py` is a night of ten lines, `stand_in.py` and `worker_stand_ins.py` stand in for Sarvam,
   `made_call.py` for LiveKit, `phone.py` is a pretend phone.
 
@@ -28,6 +29,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt && .venv/
 set -a; . ./.env; set +a                         # the keys, see .env.example
 .venv/bin/python run.py start --limit RUPEES     # and: run.py stop
 .venv/bin/python -m server.club --help           # makes a club, prints its two addresses
+.venv/bin/python -m worker.smaran.night          # the cards of the night, once: says what it costs; read them before --sounds
 .venv/bin/python -m tests.evening --help         # a whole evening of a club, live and paid
 .venv/bin/python -m tests.alone_day --help       # a day of one person alone, live and paid
 .venv/bin/python -m tests.facts --help           # whom Svaram puts right in a talk, of 60 remarks, and whom it must not, paid

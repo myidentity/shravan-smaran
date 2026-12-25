@@ -29,28 +29,29 @@ SAYS_THE_SAME = (
 )
 
 
-def asked_to_put(english, language, given):
+def asked_to_put(english, language, given, task=PUT_INTO):
     """The messages for the model that writes. `given`: what the words file of the language holds for this: some of the book's words,
-    and examples. The names that stand in the answer are given as the book spells them."""
+    and examples. The names that stand in the answer are given as the book spells them. `task`: what is said of a text that is no answer."""
     into = LANGUAGES[language]
-    names = [f"{name.spelled['en']} = {name.spelled[language]}" for name in _names_in(english, "en")]
+    names = [f"{name.spelled['en']} = {name.spelled[language]}" for name in names_in_it(english, "en")]
     spelled = [*names, *(f"{word} = {theirs}" for word, theirs, _ in _words_in(english, given))]
-    task = PUT_INTO.format(language=into.name, script=into.script_name) + (SPELLED.format(spelled=", ".join(spelled)) if spelled else "")
+    task = task.format(language=into.name, script=into.script_name) + (SPELLED.format(spelled=", ".join(spelled)) if spelled else "")
     messages = [{"role": "system", "content": task}]
     for one, same in given["examples"]:
         messages += [{"role": "user", "content": one}, {"role": "assistant", "content": same}]
     return [*messages, {"role": "user", "content": english}]
 
 
-async def put_into(english, language, given, state, write, check):
-    """The answer in this language, or None if it did not come right in two tries. `given`: see `asked_to_put`. `write(messages)` gives
-    the model's text; `check(state, questions)` what the checking model says. `state`: who is who, and the lines."""
+async def put_into(english, language, given, state, write, check, task=PUT_INTO, same=SAYS_THE_SAME):
+    """The answer in this language, or None if it did not come right in two tries. `given`, `task`: see `asked_to_put`. `write(messages)` gives
+    the model's text; `check(state, questions)` what the checking model says. `state`: who is who, and the lines. `same`: what the
+    checking model is asked of the two."""
     for _ in range(TRIES):
-        text = await write(asked_to_put(english, language, given))
+        text = await write(asked_to_put(english, language, given, task))
         if fault := _fault_of(text, english, language, given):
             log.info("an answer did not come right into %s: %s", language, fault)
             continue
-        asked = SAYS_THE_SAME.format(english=english, language=LANGUAGES[language].name, text=text)
+        asked = same.format(english=english, language=LANGUAGES[language].name, text=text)
         if (await check(state, {"same": yes_or_no(asked)}))["same"].noul >= SAME:
             return text
         log.info("an answer did not come right into %s: it says something else", language)
@@ -65,7 +66,7 @@ def _fault_of(text, english, language, given):
         return "a heading"
     if calls_her_ours(text, language):
         return "whose mother"
-    if set(_names_in(text, language)) != set(_names_in(english, "en")):
+    if set(names_in_it(text, language)) != set(names_in_it(english, "en")):
         return "names"
     if not all(re.search(as_it_stands, text) for _, _, as_it_stands in _words_in(english, given)):
         return "a word of the book"
@@ -77,7 +78,7 @@ def _words_in(english, given):
     return [row for row in given["words"] if re.search(rf"\b{row[0]}", english, re.IGNORECASE)]
 
 
-def _names_in(text, language):
+def names_in_it(text, language):
     """The names of the book in it. The longest is looked for first, so that Bhaurao is no Bhau, and Bhau beside him is one."""
     found = []
     for name in sorted(load_names(), key=lambda one: -len(one.spelled[language])):
