@@ -90,7 +90,7 @@ reads, by ear and by eye. Each number is an option of `run.py start`:
 |---|---|---|---|
 | Minutes in calls, Svaram's counted | 20 `--minutes-a-person` | 60 `--minutes-an-address` | 300 `--minutes-a-day`; a club 150 `--minutes-a-club` |
 | Calls open at one moment | 1 `--calls-a-person` | 3 `--calls-an-address` | 8 `--calls-at-once` |
-| Rupees at Sarvam | 8 `--rupees-a-person` | 20 `--rupees-an-address` | 40 `--rupees-a-day`, the last 10 for asking in writing `--rupees-for-typing` |
+| Rupees at Sarvam | 8 `--rupees-a-person` | 20 `--rupees-an-address` | 40 `--rupees-a-day`, the last 10 for asking in writing `--rupees-for-typing`; a club 15 `--rupees-a-club` |
 | Questions in writing under way | 1 `--typed-a-person` | 3 `--typed-an-address` | 5 requests at Sarvam `--requests-at-once`, 20 people in line `--typed-in-turn` |
 | New people | | 10 a minute `--people-a-minute`, 200 a day `--people-a-day` | |
 

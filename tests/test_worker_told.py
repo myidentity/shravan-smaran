@@ -112,6 +112,7 @@ def test_an_answer_in_writing_is_asked_for_in_three_other_places_and_the_rest_is
     assert other == [0, len(before) - 2, len(before) - 1]
     assert paragraphs[0].startswith("You are Svaram, a warm and plain voice that knows this book. One reader is reading it")
     assert "letters the question is in" in paragraphs[0] and "Answer in English" in paragraphs[0]
+    assert 'Speak of "the book", never of "the lines" or "the text".' in paragraphs[0]
     assert "You talk with this one reader only. If you are asked what other readers say, ask or do, your whole answer is" in system
     assert "\nThe lines the reader has read, the last one being as far as the reader has come:\n" in system
     assert "listener" not in system and "{" not in system

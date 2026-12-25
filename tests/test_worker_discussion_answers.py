@@ -151,6 +151,7 @@ def test_what_the_answer_is_written_from(answers):
         "Anna: I think she knew.\nSvaram: The book has it as under the mat. Shyam found a key.\nA guest: My mother kept this fast.\n"
     )
     assert "each of these languages: en (English), kn (Kannada)." in instruction["content"]
+    assert 'no brackets. Speak of "the book", never of "the lines" or "the text".' in " ".join(instruction["content"].split())
     assert question == {"role": "user", "content": "Where is it?"}
     assert LINES["en"][9] in instruction["content"] and LINES["en"][10] not in sarvam.everything_asked
     kinds = sarvam.asked("question")[0]["questions"]["about"]["criteria"]
