@@ -17,6 +17,7 @@ link, for everybody, and the inviter's own.
 | `schema.sql`, `db.py` | the tables, and opening the file; the worker opens the same one |
 | `bring_over.py` | a store of the version before becomes one of this version, with a whole copy beside it |
 | `store.py` | everything the server reads and writes |
+| `counted.py` | the part of `store.py` that counts for a day: the marks of addresses, and the minutes of the calls |
 | `moves.py` | what a person can do from where: each move is one change of the store, whole or not at all |
 | `discussions.py` | a discussion as the store holds it: who is in it, who was invited, how it ends |
 | `discussion_moves.py` | what a person can do about a discussion, and the ends that no press brings |
