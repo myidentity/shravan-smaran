@@ -3,6 +3,7 @@
 
 import { html } from "../../html.js";
 import { draw } from "../../alone/parts.js";
+import { places } from "../../cards/foot.js";
 import { button, crown, field, foot, frame, isDark, notice, seeking } from "../../alone/screens/frame.js";
 import { NAMES } from "../../languages.js";
 import { crowd, figure, keeper, keptPlace } from "../figures.js";
@@ -49,6 +50,7 @@ export function wayIn(club, say, app) {
     wall: html`${!state.inside && !club.typing && stands(say, "--wide:min(116px, 14.5dvh);right:26px")}
       <ul class="bench ${!asksName && "even-seats"}" data-key="bench">${asksName ? kept(say) : mine(you ?? { colour: 0 }, say)}${beside(club, say)}</ul>
       ${!club.typing && theBook(club, say, !hangs && hour)}${notice(asLine(club), say)}${foot(button({ press: "come_in", word: say("come_in"), kind: "main" }))}`,
+    tabs: Boolean(you) && club.isKnown && places(club.cards, say, "book"),
   });
 }
 

@@ -1,0 +1,279 @@
+// The cards of one person, as this page holds them: which come today, which of them stands on the screen and with which side, what is read aloud, and the
+// presses that the server has not heard of yet. The same for whoever reads alone and for somebody of a club. What is said: `server/MESSAGES.md`, "The cards".
+
+import { CardSound } from "./sound.js";
+
+const FROM = ["door", "ended", "text"]; // where the server takes a press on a card
+const PATIENT = 1000; // milliseconds that the screen she comes from stands there while the cards are fetched
+const AGAIN = 2000; // milliseconds until the server is asked once more
+const QUIET = 4000; // milliseconds in which she tries to remember, when both sides are read to her
+const HANGING = 3; // pictures in the tree when all is done
+
+/** Whether the server still has the card of this press for today. "Not today" is of all of them. */
+const holds = ({ cards }, { card }) => (card === null ? cards.length > 0 : cards.some(({ number }) => number === card));
+const isOfTheNight = (cards) => cards.length > 0 && cards.every((card) => card.new && card.from === "night");
+
+export class Cards {
+  /** `line`: the line to the server; `ask(t, more)`: a press, answered with {answer, why}; `place()`: where this page is; `there()`: where the server has
+   * her; `comeBack()`: this page is hers again, if a newer one had replaced it. */
+  constructor({ line, ask, place, there, comeBack, draw }) {
+    Object.assign(this, { line, ask, place, there, comeBack, draw });
+    this.any = { has: false, today: false }; // what the server says without being asked
+    this.untold = []; // {t, card, drawing}: presses, until the server has answered
+    this.standing = null; // the one of them that found no line: its card stays on the screen until the server has it
+    this.sound = new CardSound({ heard: () => this.draw(), over: () => this.sideIsOver(), failed: () => this.unheard() });
+    this.close();
+  }
+
+  // Coming and going
+
+  /** She wants to see them. What stands on the screen stays there until they have come, but not for long. */
+  open() {
+    this.close();
+    this.wish = "all";
+    this.comeBack();
+    this.await(() => (this.isOpen = true));
+  }
+
+  /** The last line is over. If there are new cards of this night, they come by themselves. */
+  expect() {
+    this.close();
+    this.wish = "night";
+    this.await();
+  }
+
+  await(then = () => {}) {
+    this.isAwaited = true;
+    this.fetch(true);
+    this.timer = setTimeout(() => {
+      this.isAwaited = false;
+      then();
+      this.draw();
+    }, PATIENT);
+  }
+
+  /** Back to where she came from. What she has pressed is told to the server all the same. */
+  close() {
+    this.hush();
+    clearTimeout(this.timer);
+    Object.assign(this, { wish: null, isAwaited: false, isOpen: false, asked: false, told: null, rests: false, evening: false });
+    Object.assign(this, { number: null, turned: false, many: 0, pictures: [], gone: new Set() });
+  }
+
+  /** Any press while the night's cards were expected: whatever comes now comes too late. True if the screen it was meant for is over already. */
+  isTooLate() {
+    if (this.wish !== "night" || this.isOpen) return false;
+    const { isAwaited } = this;
+    this.close();
+    return isAwaited;
+  }
+
+  tryAgain() {
+    this.line.check();
+    this.await();
+    this.draw();
+  }
+
+  // From the server
+
+  /** What stands in every `state` and `reader`. */
+  hear(any) {
+    this.any = any ?? this.any;
+    if (!FROM.includes(this.place()) && this.wish) this.close();
+    this.follow();
+  }
+
+  take(message) {
+    if (this.standing && !holds(message, this.standing)) this.goOn(this.standing);
+    if (!this.wish) return;
+    const before = this.card?.number;
+    this.told = message;
+    this.gone = new Set(this.untold.filter((press) => press !== this.standing).map(({ card }) => card)); // the rest is in the message already
+    if (!this.isOpen && this.wish === "night" && !isOfTheNight(this.left)) return void (this.close(), this.draw());
+    clearTimeout(this.timer);
+    Object.assign(this, { isOpen: true, isAwaited: false });
+    if (this.card?.number !== before) {
+      this.hush();
+      Object.assign(this, { number: null, turned: false });
+    }
+    this.sit();
+    this.draw();
+  }
+
+  /** The first cards of an evening, or of a day: how many there are, and whether they are the new ones of the night. */
+  sit() {
+    const { left } = this;
+    if (left.length === 0) this.many = 0;
+    else if (this.many === 0) Object.assign(this, { many: left.length, evening: isOfTheNight(left), pictures: [], rests: false });
+  }
+
+  /** The line is new: the server tells this page nothing of cards before it is asked. */
+  connected() {
+    this.asked = false;
+    this.follow();
+  }
+
+  follow() {
+    this.tell();
+    this.fetch();
+  }
+
+  /** `sure`: the press that brings the server to where cards are told is on its way. */
+  async fetch(sure = false) {
+    if (!this.wish || this.asked || !this.line.greeted || !(sure || FROM.includes(this.there()))) return;
+    const turn = (this.asked = {});
+    const { answer } = await this.ask("cards");
+    if (answer || this.asked !== turn) return;
+    this.asked = false;
+    this.later();
+  }
+
+  later() {
+    clearTimeout(this.next);
+    this.next = setTimeout(() => this.follow(), AGAIN);
+  }
+
+  // Reading the model
+
+  /** Those of today that she has not pressed. */
+  get left() {
+    return this.told?.cards.filter(({ number }) => !this.gone.has(number)) ?? [];
+  }
+
+  /** The one on the screen, or null. */
+  get card() {
+    return this.left.find(({ number }) => number === this.number) ?? this.left[0] ?? null;
+  }
+
+  /** This one and those behind it. */
+  get coming() {
+    return this.left.slice(this.left.indexOf(this.card));
+  }
+
+  /** The first card of today: nothing has been pressed yet, and nothing stood before it. */
+  get isFirst() {
+    return this.left.length === this.many && this.card === this.left[0];
+  }
+
+  /** A press on this card is still on its way, and there is no line. */
+  get isSearching() {
+    return this.untold.length > 0 && !this.line.greeted;
+  }
+
+  /** Where one side can be heard, or null. The day's reading aloud is used up for what she asked, never for a card of the night. */
+  address(card, side) {
+    return card.from === "own" && !this.told.aloud ? null : (card.sounds?.[side] ?? null);
+  }
+
+  /** The cards from this one on that can be read one after the other, both sides of each. */
+  get aloud() {
+    const whole = (card) => this.address(card, "front") && this.address(card, "back");
+    return whole(this.card) ? this.coming.filter(whole) : [];
+  }
+
+  // What she presses
+
+  turn(over) {
+    this.hush();
+    this.turned = over;
+    this.draw();
+  }
+
+  /** "I forgot", "I remembered", "Not today". The next card comes at once; without a line this one stands until the server has heard of it. */
+  press(t) {
+    this.hush();
+    const { number, drawing } = t === "not_today" ? { number: null } : this.card;
+    const press = { t, card: number, drawing };
+    this.untold = [...this.untold.filter((one) => one !== this.standing), press]; // she may think better of it while it stands there
+    if (this.line.greeted) this.goOn(press);
+    else this.standing = press;
+    this.tell();
+    this.draw();
+  }
+
+  goOn({ card, drawing }) {
+    this.standing = null;
+    const at = this.left.findIndex(({ number }) => number === card);
+    const after = this.left[at + 1] ?? null;
+    if (card === null) this.rests = true;
+    else if (at < 0) return;
+    else {
+      this.gone = new Set([...this.gone, card]);
+      this.pictures = [...this.pictures, drawing].slice(-HANGING);
+    }
+    Object.assign(this, { number: after?.number ?? null, turned: false });
+    if (this.left.length > 0 && !this.rests) return;
+    this.any = { ...this.any, today: false };
+    if (this.evening && this.place() !== "door") this.close(); // there the end of the night stands still
+  }
+
+  /** Tells the server, one press after the other. One that finds no line, or no answer, is told again: a second time it counts for nothing. */
+  async tell() {
+    if (this.telling) return;
+    this.telling = true;
+    while (this.untold.length > 0 && this.line.greeted && FROM.includes(this.there())) {
+      const [press] = this.untold;
+      const { answer, why } = await this.ask(press.t, press.card === null ? {} : { card: press.card });
+      if (!answer && why === null) continue; // as soon as there is a line
+      this.untold = this.untold.filter((one) => one !== press && one.card !== press.card);
+      if (this.standing?.card === press.card) this.goOn(this.standing);
+      if (!answer) this.asked = false; // what stands here is not what the server has
+      this.fetch();
+      this.draw();
+    }
+    this.telling = false;
+  }
+
+  // Reading aloud
+
+  /** In the tap itself. A second press ends it. With more than one card on a front it goes on by itself: the front, a quiet while, the back, the next. */
+  readAloud() {
+    const goes = this.isReading;
+    this.hush();
+    if (!goes) {
+      this.all = !this.turned && !this.evening && this.aloud.length > 1;
+      this.say();
+    }
+    this.draw();
+  }
+
+  get isReading() {
+    return this.sound.playing || this.quiet;
+  }
+
+  /** The side that is shown. */
+  say() {
+    const address = this.address(this.card, this.turned ? "back" : "front");
+    if (address) this.sound.play(address);
+    else this.unheard(); // it was used up meanwhile
+  }
+
+  sideIsOver() {
+    const [, next] = this.aloud;
+    if (this.all && !this.turned) {
+      this.quiet = true;
+      this.clock = setTimeout(() => this.sayOn({ quiet: false, turned: true }), QUIET);
+    } else if (this.all && next) return this.sayOn({ number: next.number, turned: false });
+    else this.all = false;
+    this.draw();
+  }
+
+  sayOn(then) {
+    Object.assign(this, then);
+    this.say();
+    this.draw();
+  }
+
+  unheard() {
+    this.hush();
+    this.noSound = true;
+    this.draw();
+  }
+
+  /** Everything that is read aloud ends, with whatever she presses. */
+  hush() {
+    clearTimeout(this.clock);
+    this.sound.stop();
+    Object.assign(this, { all: false, quiet: false, noSound: false });
+  }
+}

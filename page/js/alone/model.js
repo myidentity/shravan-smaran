@@ -1,6 +1,7 @@
 // The one model of the page of whoever reads alone: where she is, which line, her question. What she presses happens here at
 // once, with a line to the server or without one; the server is told, and brought along when it did not hear.
 
+import { Cards } from "../cards/model.js";
 import { Nights } from "../night.js";
 import { Book } from "../sound.js";
 import { Line } from "./line.js";
@@ -26,6 +27,7 @@ export class Reader {
     this.furthest = null;
     this.ahead = null; // {first, last}: the screen she is only looking ahead at
     this.opening = null; // the line at which the text is to open
+    this.last = null; // the last line that stood whole on her screen, by eye
     this.listened = null; // the line where the listening stopped, for whoever then reads herself
     this.question = null; // see question.js
     this.notice = null; // a sentence that stands until her next press
@@ -41,6 +43,10 @@ export class Reader {
     this.said = new Said(() => this.complain());
     this.talk = new Talk(this);
     this.server = new Line({ address, hello: () => this.hello(page), hear: (message) => this.take(message) });
+    this.cards = new Cards({
+      line: this.server, ask: (t, more) => this.server.ask(t, more), place: () => this.place, there: () => this.you?.place,
+      comeBack: () => this.replaced && this.comeBack(), draw: () => this.draw(),
+    });
   }
 
   hello(page) {
@@ -57,6 +63,11 @@ export class Reader {
   /** This browser has been here, and the server has not said yet where she was. */
   get isAwaited() {
     return !this.you && !this.replaced && this.place === "door" && Boolean(this.kept.get("secret")) && !this.server.greeted;
+  }
+
+  /** By eye: the last line stands on her screen, or she has scrolled past it. */
+  get isAtTheEnd() {
+    return Boolean(this.night) && this.last === this.night.last;
   }
 
   /** She has come to some line: there is something to go on from. */
@@ -82,15 +93,17 @@ export class Reader {
     if (message.t === "who") this.kept.set("secret", message.secret);
     else if (message.t === "reader") this.takeReader(message);
     else if (message.t === "written") this.takeWritten(message);
+    else if (message.t === "cards") this.cards.take(message);
     else if (message.t === "replaced") this.giveUp();
   }
 
-  takeReader({ languages, you, over }) {
+  takeReader({ languages, you, over, cards }) {
     const first = !this.server.greeted;
     Object.assign(this, { languages, you, over });
     if (first && this.server.fresh && you) this.adopt(you);
     if (first) setTimeout(() => this.catchUp()); // after this hello is over
     else if (this.waiting === 0 && !this.bringing) this.compare();
+    this.cards.hear(cards);
     this.follow();
   }
 
@@ -112,6 +125,7 @@ export class Reader {
 
   /** What the server could not hear while there was no line. */
   async catchUp() {
+    this.cards.connected();
     if (this.place === "asking" && this.you?.place !== "asking" && this.waiting === 0) this.talk.ended();
     await this.bring();
     if (["sending", "thinking"].includes(this.question?.phase) && this.question.how === "typed") this.send();
@@ -190,6 +204,7 @@ export class Reader {
     this.book.stop();
     this.said.stop();
     this.talk.close();
+    this.cards.close();
   }
 
   moved() {
@@ -208,6 +223,7 @@ export class Reader {
     this.change({ place: "ended", line, furthest: line });
     this.server.tell("at", { line });
     this.tell("ended");
+    this.cards.expect();
   }
 
   /** The sound has stopped without a press of hers: a call came in, or the headphones went. */
@@ -229,8 +245,8 @@ export class Reader {
     if (!view || this.place !== "text") return;
     const { line, furthest, ahead } = look(this, view.first, view.last);
     const told = `${view.first} ${view.last}`;
-    const news = line !== this.line || furthest !== this.furthest || ahead !== Boolean(this.ahead);
-    Object.assign(this, { line, furthest, ahead: ahead ? view : null });
+    const news = line !== this.line || furthest !== this.furthest || ahead !== Boolean(this.ahead) || view.last !== this.last;
+    Object.assign(this, { line, furthest, ahead: ahead ? view : null, last: view.last });
     if (told !== this.told && !this.server.tell("view", view) && !ahead) this.untold = [...this.untold, view];
     this.told = told;
     if (news) this.draw();

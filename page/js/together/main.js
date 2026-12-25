@@ -45,6 +45,7 @@ function draw() {
   /** The club's own words; what is said in the same way to somebody alone stands there only. */
   const own = (key) => key.split(".").reduce((part, name) => part?.[name], words("together")) !== undefined;
   const say = (key, values) => words(`${own(key) ? "together" : "alone"}.${key}`, values);
+  say.cards = (key, values) => words(`cards.${key}`, values);
   document.documentElement.lang = code;
   document.title = words("app");
   const focused = document.activeElement;
@@ -55,7 +56,7 @@ function draw() {
   const spoken = app.querySelector(".follows");
   if (spoken) spoken.scrollTop = spoken.scrollHeight; // their last words are the ones to see
   if (app.querySelector("button")) first = false;
-  if (focused?.matches?.("button") && !focused.isConnected) app.querySelector("button.main")?.focus({ preventScroll: true });
+  if (focused?.matches?.("button") && !focused.isConnected) (app.querySelector("button.main") ?? app.querySelector("[data-head]"))?.focus({ preventScroll: true });
   fillName();
 }
 

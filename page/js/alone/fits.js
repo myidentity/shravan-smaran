@@ -35,8 +35,10 @@ export function clear(app) {
   app.classList.toggle("crowded", tops.some(({ top }) => top < edge - 8) || wall < rootsEnd());
 }
 
-/** The words stand below the roots, wherever these swing, and above the one who listens. */
+/** The words stand below the roots, wherever these swing, and above the one who listens; those of a card stand in it whole. */
 function overflows(field) {
+  const card = field.querySelector(".runs");
+  if (card) return card.scrollHeight > card.clientHeight + 1;
   const boxes = [...field.children].map((each) => each.getBoundingClientRect());
   if (!boxes.length) return false;
   const heads = [...document.querySelectorAll(LEANS)].map((each) => each.getBoundingClientRect()).filter(({ height }) => height > 0);

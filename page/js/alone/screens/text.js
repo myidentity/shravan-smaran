@@ -13,20 +13,23 @@ function page(reader, say) {
       n === listened && html`<small>${say("listened_so_far")}</small>`}</p>`);
   }
   return html`<article class="page" tabindex="0" aria-label="${say("part")}" data-key="page"><p class="running" data-key="running">${say("part")}</p>
-    <div class="text">${lines}</div>${night && end(say)}</article>`;
+    <div class="text">${lines}</div>${night && end(reader, say)}</article>`;
 }
 
-/** The end is simply under the text. */
-const end = (say) => html`<footer class="end"><h2>${say("the_end")[0]}</h2><p class="here">${say("the_end")[1]}</p>${
+/** The end is simply under the text. When cards have come, the wall says that the night is over. */
+const end = ({ cards }, say) => html`<footer class="end">${!cards.any.today && html`<h2>${say("the_end")[0]}</h2>`}<p class="here">${say("the_end")[1]}</p>${
   button({ press: "restart", word: say("from_beginning"), kind: "plain" })}</footer>`;
 
 export const readFar = (reader, say, kind = "plain") => reader.ahead && button({ press: "read_far", sign: "done", word: say("read_so_far"), kind });
+
+/** The last line stands before her eyes, and cards have come. */
+const over = (say) => html`<h1 data-key="over">${say("the_end")[0]}</h1>${foot(button({ press: "cards", sign: "cards", word: say.cards("see"), kind: "main" }))}`;
 
 export const text = (reader, say) => frame({
   kind: "paged",
   crown: crown({ row: html`${back(say, "leave")}${ways(reader, say)}` }),
   field: page(reader, say),
-  wall: html`<div class="progress" data-key="progress">${along(reader)}${isDark(reader) ? seeking(say) : html`<span data-key="left">${minutesLeft(reader, say)}</span>`}</div>
+  wall: reader.isAtTheEnd && reader.cards.any.today ? over(say) : html`<div class="progress" data-key="progress">${along(reader)}${isDark(reader) ? seeking(say) : html`<span data-key="left">${minutesLeft(reader, say)}</span>`}</div>
     ${notice(reader, say, { dark: false })}
     ${foot(readFar(reader, say), button({ press: "ask", sign: "mic", word: say("ask"), kind: "main" }))}`,
 });

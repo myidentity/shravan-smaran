@@ -2,12 +2,13 @@
 // the call in step with where the person is.
 
 import { hear, newQuestion } from "./asking.js";
+import { Line } from "./alone/line.js";
 import { Call } from "./call.js";
+import { Cards } from "./cards/model.js";
 import { phoneLanguage } from "./languages.js";
 import { Microphone } from "./mic.js";
 import { Nights } from "./night.js";
 import { Rest } from "./rest.js";
-import { Connection } from "./socket.js";
 import { Book } from "./sound.js";
 import { Discussion } from "./together/talk/model.js";
 
@@ -54,10 +55,10 @@ export class Club {
       unheard: () => this.unheard(),
     });
     this.discussion = new Discussion(this); // the club's talk
-    this.connection = new Connection({
-      address,
-      hello: () => this.hello(link, page),
-      hear: (message) => this.take(message),
+    this.connection = new Line({ address, hello: () => this.hello(link, page), hear: (message) => this.take(message) });
+    this.cards = new Cards({
+      line: this.connection, ask: (t, more) => this.connection.ask(t, more), place: () => this.place, there: () => this.you?.place,
+      comeBack: () => this.replaced && this.comeBack(), draw: () => this.draw(),
     });
   }
 
@@ -138,6 +139,7 @@ export class Club {
   take(message) {
     if (message.t === "who") this.kept.set("secret", message.secret);
     else if (message.t === "state") this.takeState(message);
+    else if (message.t === "cards") this.cards.take(message);
     else if (message.t === "no_club") this.change({ noClub: true });
     else if (message.t === "full") this.change({ full: true });
     else if (message.t === "replaced") this.giveUp();
@@ -151,6 +153,7 @@ export class Club {
     for (const person of state.people) this.seen.set(`p-${person.id}`, person);
     if (this.isCalled(before)) this.stir();
     this.discussion.follow(before);
+    this.cards.hear(state.cards);
     this.follow();
     if (first) setTimeout(() => this.catchUp()); // after this hello is over
   }
@@ -163,6 +166,7 @@ export class Club {
 
   /** What the server could not hear while the line was lost. */
   catchUp() {
+    this.cards.connected();
     if (this.you?.place === "reading" && this.book.playing) this.connection.tell("at", { line: this.line });
     if (this.untold) this.untold = !this.connection.tell("stir");
   }
@@ -225,6 +229,7 @@ export class Club {
   }
 
   silence() {
+    this.cards.close();
     this.book.stop();
     this.closeMic();
     this.asking = null;

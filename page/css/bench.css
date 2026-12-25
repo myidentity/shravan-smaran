@@ -27,6 +27,15 @@
   --sun: light-dark(#ffc94d, #f0bd4c);
   --halo: light-dark(#fff8ec, #17646a);
 
+  /* a card in the tree: its picture's sky, the light behind it, the sun in it on every field; the edges of those behind it */
+  --sky-rose: light-dark(#f9a8b8, #8c2f52);
+  --sky-lagoon: light-dark(#8fd6d0, #1c6f74);
+  --sky-dusk: light-dark(#cdb9f0, #54439a);
+  --glow: light-dark(#fff8ec, #f6e1b8);
+  --sun-drawn: light-dark(#ffc94d, #f0bd4c);
+  --under: light-dark(#e39a1d, #1d1a52);
+  --under-2: light-dark(#c47c0c, #141340);
+
   /* the wall */
   --paper: light-dark(#fff8ec, #2f1b39);
   --paper-low: light-dark(#f4e6cb, #41294d);

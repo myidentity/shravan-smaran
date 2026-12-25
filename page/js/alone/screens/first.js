@@ -2,6 +2,7 @@
 
 import { html } from "../../html.js";
 import { NAMES } from "../../languages.js";
+import { places } from "../../cards/foot.js";
 import { draw } from "../parts.js";
 import { andThen, book, button, crown, field, foot, frame, isDark, lean, minutesLeft, notice, pair, seeking, together } from "./frame.js";
 
@@ -67,5 +68,6 @@ export function again(reader, say, app) {
         pair(button({ press: other[0], word: say(other[1]) }), button({ press: "restart", word: say("from_beginning"), kind: "quiet" })),
         andThen(say),
       )}`,
+    tabs: places(reader.cards, say, "book"),
   });
 }

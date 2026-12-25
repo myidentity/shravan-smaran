@@ -1,0 +1,208 @@
+"""The end of the night, alone: by ear the first card stands there as soon as the last line is over; by eye the end stays under the text. Where no cards
+have come, both ends are as they are without any."""
+
+import pytest
+
+from tests.page_alone_browser import STILL, alone, browser, everything, has, heard_of, opens, scroll_to, tap  # noqa: F401
+from tests.page_browser import settle, until, wait_for
+from tests.page_cards_browser import behind, buttons, counts, head, question, wall
+from tests.page_cards_server import NIGHT, OWN
+from tests.page_server import FIRST, a_night
+
+pytestmark = pytest.mark.browser
+ASKS = [card["question"]["en"] for card in NIGHT]
+LAST = FIRST + 7
+
+
+@pytest.fixture
+def near_the_end(alone, opens):
+    """She listens to the last lines; each takes 0.6 seconds."""
+
+    def begin(*cards, line=LAST, **phone):
+        alone.read(a_night(lines=8, seconds_a_line=0.6))
+        alone.be("en", line=line, furthest=line - 1).gives = list(cards)
+        page = opens(**phone)
+        tap(page, "go_on")
+        return page
+
+    return begin
+
+
+def test_after_the_last_line_the_first_card_stands_there_at_once(alone, near_the_end):
+    page = near_the_end(*NIGHT)
+    page.evaluate("() => { window.ends = 0; setInterval(() => { if (document.querySelector('.phone.rosy')) window.ends++; }, 5); }")
+    page.wait_for_selector(".keep")
+    assert question(page) == ASKS[0] and page.evaluate("window.ends") == 0, "the end itself was not to be seen before it"
+    assert wall(page) == "You finished Night One. Three small cards, so that it stays with you. Show it"
+    assert buttons(page) == ["book", "say", "show"] and not page.locator(".tabs").count()
+    assert heard_of(alone, "ended", "cards") == ["ended", "cards"]
+    assert page.evaluate("document.activeElement.dataset.press") == "show"
+
+
+def test_one_line_before_the_end_there_is_no_card_by_ear(alone, near_the_end):
+    """Also not for somebody who has cards already, new ones of this night among them: the last line has to be over."""
+    alone.hold(*NIGHT, new=True)
+    page = near_the_end(line=LAST - 2)
+    until(page, f"document.querySelector('.now').dataset.key === '{LAST - 1}'")
+    assert not has(page, "show") and heard_of(alone, "cards") == []
+    until(page, f"document.querySelector('.now')?.dataset.key === '{LAST}'")
+    assert not has(page, "show") and heard_of(alone, "cards") == [], "nor while the last one is being read"
+    page.wait_for_selector(".keep")
+
+
+def test_one_line_before_the_end_there_is_no_card_by_eye(alone, opens):
+    alone.read(a_night(lines=40))
+    alone.be("en", line=FIRST + 38, way="eye", furthest=FIRST + 39).hold(*NIGHT, new=True)
+    page = opens()
+    settle(page)
+    tap(page, "go_on")
+    page.wait_for_selector(".page")
+    settle(page)
+    page.evaluate(
+        """(line) => { const page = document.querySelector(".page"), next = page.querySelector(`[data-line="${line}"]`);
+        page.scrollTop -= page.getBoundingClientRect().bottom - 26 - next.getBoundingClientRect().bottom + 6; }""",
+        FIRST + 39,
+    )
+    page.wait_for_timeout(STILL)
+    assert alone.said("view")[-1]["last"] == FIRST + 38, "the last line but one is the last on the screen"
+    assert has(page, "ask") and not has(page, "cards") and "Night One is over" not in wall(page)
+    scroll_to(page, FIRST + 39)
+    page.wait_for_selector('.wall button[data-press="cards"]')
+
+
+def test_the_next_the_last_and_then_the_end(alone, near_the_end):
+    page = near_the_end(*NIGHT)
+    page.wait_for_selector(".keep")
+    seen = []
+    for press in ("remembered", "forgot", "remembered"):
+        seen.append((question(page), wall(page).removesuffix(" Show it"), behind(page)))
+        tap(page, "show")
+        tap(page, press)
+    page.wait_for_selector(".phone.rosy")
+    assert head(page) == "Night One is over." and buttons(page) == ["leave", "read", "restart", "ask"]
+    sentences = ["You finished Night One. Three small cards, so that it stays with you.", "And the next one.", "And the last one for today."]
+    assert seen == [(ASKS[0], sentences[0], 2), (ASKS[1], sentences[1], 1), (ASKS[2], sentences[2], 0)]
+    counts(page, alone, ("remembered", NIGHT[0]["number"]), ("forgot", NIGHT[1]["number"]), ("remembered", NIGHT[2]["number"]))
+    tap(page, "leave")
+    page.wait_for_selector(".tabs")
+    assert page.locator(".tabs .due").count() == 0, "nothing is left for today"
+
+
+@pytest.mark.parametrize(("many", "says"), [(1, "One small card"), (2, "Two small cards")])
+def test_the_sentence_goes_by_how_many_there_are(near_the_end, many, says):
+    page = near_the_end(*NIGHT[:many])
+    page.wait_for_selector(".keep")
+    assert says in wall(page) and behind(page) == many - 1
+
+
+def test_the_arrow_leads_to_the_end_and_the_cards_are_not_lost(alone, near_the_end):
+    page = near_the_end(*NIGHT)
+    tap(page, "show")
+    tap(page, "front")
+    assert question(page) == ASKS[0], "from the other side the arrow turns it back"
+    tap(page, "book")
+    page.wait_for_selector(".phone.rosy")
+    assert head(page) == "Night One is over." and alone.counted == []
+    tap(page, "leave")
+    page.wait_for_selector(".tabs .due")
+    tap(page, "cards")
+    page.wait_for_selector(".keep")
+    assert question(page) == ASKS[0] and "You finished Night One." in wall(page), "they did not come back: they are still those of the night"
+    assert not page.locator(".tabs").count()
+
+
+@pytest.mark.parametrize("cards", [[], [OWN], NIGHT])
+def test_without_new_cards_of_the_night_the_end_is_as_it_was(alone, near_the_end, cards):
+    """None at all; what she asked, which comes on another day; the cards of a night that she has heard before."""
+    alone.hold(*cards)
+    page = near_the_end(line=LAST)
+    page.wait_for_selector(".phone.rosy")
+    assert buttons(page) == ["leave", "read", "restart", "ask"]
+    assert head(page) == "Night One is over." and page.locator(".wall .answer").inner_text() == "The book is still here."
+    page.wait_for_timeout(300)
+    assert page.locator(".keep").count() == 0
+
+
+def test_when_the_server_says_nothing_the_end_comes_all_the_same_and_the_cards_when_they_can(alone, near_the_end):
+    alone.silent.add("cards")
+    page = near_the_end(*NIGHT)
+    wait_for(page, lambda: alone.said("cards"))
+    assert page.locator(".now").count() == 1, "what was said last stands there for a moment"
+    page.wait_for_selector(".phone.rosy", timeout=2000)
+    alone.silent.clear()
+    page.wait_for_selector(".keep", timeout=8000)
+
+
+def test_who_has_pressed_something_at_the_end_is_not_taken_away_from_it(alone, near_the_end):
+    alone.silent.add("cards")
+    page = near_the_end(*NIGHT)
+    page.wait_for_selector(".phone.rosy", timeout=3000)
+    tap(page, "ask")
+    alone.silent.clear()
+    alone.you = {**alone.you, "place": "ended"}
+    alone.say(alone.cards_message())
+    page.wait_for_timeout(300)
+    assert page.locator(".keep").count() == 0
+
+
+def test_a_press_that_was_meant_for_the_book_does_nothing_when_the_book_is_over(alone, near_the_end):
+    alone.silent.add("cards")
+    page = near_the_end(*NIGHT)
+    wait_for(page, lambda: alone.said("cards"))
+    page.locator('button[data-press="pause"]').click()
+    page.wait_for_selector(".phone.rosy")
+    assert heard_of(alone, "pause") == [] and alone.you["place"] == "ended"
+
+
+@pytest.fixture
+def the_end_of_the_text(alone, opens):
+    def begin(*cards):
+        alone.read(a_night(lines=60))
+        alone.be("en", line=FIRST + 40, way="eye", furthest=FIRST + 46).gives = list(cards)
+        page = opens()
+        tap(page, "go_on")
+        page.wait_for_selector(".page")
+        settle(page)
+        page.wait_for_timeout(STILL)
+        assert not has(page, "cards")
+        scroll_to(page, FIRST + 49)
+        return page
+
+    return begin
+
+
+def test_by_eye_the_end_stays_under_the_text_and_leads_to_the_cards_and_back(alone, the_end_of_the_text):
+    page = the_end_of_the_text(*NIGHT)
+    page.wait_for_selector('.wall button[data-press="cards"]')
+    assert wall(page) == "Night One is over. See the cards"
+    assert "The book is still here." in page.locator(".end").inner_text() and "is over" not in page.locator(".end").inner_text()
+    stood = page.evaluate("document.querySelector('.page').scrollTop")
+    tap(page, "cards")
+    page.wait_for_selector(".keep")
+    assert question(page) == ASKS[0] and "Three small cards" in wall(page)
+    tap(page, "book")
+    page.wait_for_selector(".page")
+    assert abs(page.evaluate("document.querySelector('.page').scrollTop") - stood) < 3 and has(page, "cards")
+    tap(page, "cards")
+    for _ in NIGHT:
+        tap(page, "show")
+        tap(page, "remembered")
+    page.wait_for_selector(".page")
+    assert has(page, "ask") and page.locator('.wall button[data-press="cards"]').count() == 0, "nothing more for today: the text as ever"
+    assert alone.you["place"] == "text" and heard_of(alone, "leave", "ended") == []
+
+
+def test_by_eye_without_cards_the_end_is_as_it_was(alone, the_end_of_the_text):
+    page = the_end_of_the_text()
+    page.wait_for_timeout(STILL)
+    assert page.locator(".end").inner_text().split("\n")[0] == "Night One is over." and has(page, "ask")
+    assert page.locator(".wall h1").count() == 0 and page.locator(".wall .progress").count() == 1
+
+
+def test_back_at_the_beginning_nothing_says_that_the_night_is_over(the_end_of_the_text):
+    page = the_end_of_the_text(*NIGHT)
+    page.wait_for_selector('.wall button[data-press="cards"]')
+    page.evaluate("document.querySelector('.page').scrollTop = 1e6")
+    tap(page, "restart")
+    page.wait_for_timeout(100)
+    assert "is over" not in wall(page) and has(page, "ask")
