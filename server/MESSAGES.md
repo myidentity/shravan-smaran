@@ -360,6 +360,7 @@ question; both are random.
 
 The same topic and form, in the club's room. A page takes them only from the worker's own place in the call (a participant of LiveKit's kind "agent"):
 nobody else can put words into Svaram's mouth. The worker takes each from the person whose connection it came from, never from a number in it.
+Every message of the worker's carries `discussion`, the number of the talk it belongs to: a page lets one of another talk than the open one go by.
 
 | Worker to page | To | With it | When |
 |---|---|---|---|
