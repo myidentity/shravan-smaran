@@ -38,17 +38,21 @@ class Heard:
     text: str  # as it was heard
     asks: bool
     at: float
-    english: asyncio.Task
+    english: asyncio.Future
     row: asyncio.Future = field(default_factory=lambda: asyncio.get_running_loop().create_future())  # its number, or None
+    played: bool = False  # a turn of one whom the app plays (played.py)
+    goes_on: bool = False  # it stands in the store, and waits for its check
+    decided: asyncio.Event = field(default_factory=asyncio.Event)  # of a remark: Svaram has put it right, or will not
 
 
 class Lead:
     """`tell(message, people)` hands a message to the pages of these people, or to everybody's; `open_ear` is `Member`'s. `silent_in`: the
-    languages in which nobody is put right who has not asked."""
+    languages in which nobody is put right who has not asked. `was_played(moment)`: what one whom the app plays said then."""
 
-    def __init__(self, record, facts, answers, voice, open_ear, tell, silent_in=()):
+    def __init__(self, record, facts, answers, voice, open_ear, tell, silent_in=(), was_played=lambda moment: ""):
         self._record, self._facts, self._answers, self._voice = record, facts, answers, voice
         self._open_ear, self._tell_pages, self._silent_in = open_ear, tell, silent_in
+        self._was_played = was_played
         self._in_call = set()
         self._members = {}  # {person: whose microphone is open}
         self._left_at = 0.0  # when somebody whose microphone is closed by now was last speaking
@@ -91,7 +95,7 @@ class Lead:
             return None
         if person in self._members:
             self.microphone_went(self._members[person])
-        member = self._members[person] = Member(person, friend.language, self._open_ear, self._voice.was_saying, self)
+        member = self._members[person] = Member(person, friend.language, self._open_ear, self._was_saying, self)
         if person in self._comes_soon:
             self._comes_soon.pop(person).stop()
             member.ask()
@@ -177,12 +181,38 @@ class Lead:
             self._asked_no_more(member.person)
             self._tell("failed", [member.person])
 
+    # A turn of one whom the app plays.
+
+    async def take_turn(self, person, language, text, english):
+        """It was heard by everybody just now. It goes the way of a person's remark, and is always checked. Comes back when that is decided, or
+        when nothing is decided any more."""
+        if self._out_of_money:
+            return
+        ready = asyncio.get_running_loop().create_future()
+        ready.set_result(english)
+        heard = Heard(person, language, text, False, now(), ready, played=True)
+        self._to_write.put_nowait(heard)
+        await heard.decided.wait()
+
+    def is_free(self, quiet_for):
+        """Whether nobody speaks or asks, Svaram neither, and nobody has for so many seconds."""
+        return self._is_quiet(quiet_for)
+
+    @property
+    def somebody_asks(self):
+        return bool(self._asking or self._unanswered)
+
+    def _was_saying(self, moment):
+        """What came out of the loudspeakers then, and may come back through a microphone."""
+        return " ".join(said for said in (self._voice.was_saying(moment), self._was_played(moment)) if said)
+
     # What was said, one after the other.
 
     async def _one_by_one(self, work, queue):
         while True:
             one = await queue.get()
             if self._out_of_money:
+                one.decided.set()
                 continue
             try:
                 await work(one)
@@ -190,6 +220,8 @@ class Lead:
                 self._no_more_money()
             except Exception as problem:  # its text may hold somebody's words, so only its kind is logged
                 log.error("discussion %s: something said was not dealt with: %s", self._record.number, type(problem).__name__)
+            if not one.goes_on:
+                one.decided.set()
 
     async def _write_down(self, heard):
         if heard.asks:  # all that was said before it is written by now
@@ -204,7 +236,9 @@ class Lead:
                 if row is not None:
                     self._tell("thinking")
                 self._asked_no_more(heard.person)
-        if not heard.asks and heard.language not in self._silent_in and len(english.split()) > 1:
+        checked = heard.played or heard.language not in self._silent_in
+        if not heard.asks and checked and len(english.split()) > 1:
+            heard.goes_on = True
             self._remarks.put_nowait(heard)
 
     async def _answer(self, heard):
@@ -225,6 +259,7 @@ class Lead:
             self._unanswered -= 1
 
     async def _put_right(self, heard):
+        heard.goes_on = False
         until = heard.at + DROPPED_AFTER
         if now() >= until:
             return
@@ -276,11 +311,11 @@ class Lead:
             await asyncio.sleep(LOOK_AGAIN)
         return False
 
-    def _is_quiet(self):
+    def _is_quiet(self, quiet_for=QUIET_BEFORE_A_FACT):
         members = self._members.values()
         last = max([self._left_at, *(member.quiet_since for member in members)])
         busy = self._asking or self._unanswered or self._floor.locked() or any(member.speaks for member in members)
-        return not busy and now() - last >= QUIET_BEFORE_A_FACT
+        return not busy and now() - last >= quiet_for
 
     async def _say(self, words, to, speech):
         """Into the store, onto the pages, and once aloud."""

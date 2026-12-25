@@ -49,7 +49,7 @@ class _Visit:
         self._context, self._record, self._db = context, record, db
         self._night = Night()
         room = club_room(record.link())
-        theirs = of_a_talk(room)
+        theirs = of_a_talk(room, record.is_evening())
         self._purse = spending.purse(lambda: theirs, typed=False, alone=False)
         self._http = aiohttp.ClientSession()
         self._synthesis = SarvamVoice(self._http)

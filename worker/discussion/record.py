@@ -31,6 +31,24 @@ class Record:
         row = self._db.execute("SELECT link FROM clubs WHERE id = ?", (self._club,)).fetchone()
         return row["link"] if row else None
 
+    def is_evening(self):
+        """Whether this is the talk of an open evening, in which the app plays three (`played.py`)."""
+        row = self._db.execute("SELECT kind FROM clubs WHERE id = ?", (self._club,)).fetchone()
+        return row is not None and row["kind"] == "evening"
+
+    def played(self):
+        """{1, 2 or 3 of `book.evening.PLAYED`: the number under which that one says something here}."""
+        rows = self._db.execute("SELECT played, id FROM people WHERE club = ? AND played > 0", (self._club,))
+        return {row["played"]: row["id"] for row in rows}
+
+    def turns_over(self):
+        """How many of the turns of the three are over."""
+        return self._db.execute("SELECT turn FROM clubs WHERE id = ?", (self._club,)).fetchone()["turn"]
+
+    def turn_is_over(self, number):
+        """For good: no worker says it again."""
+        self._db.execute("UPDATE clubs SET turn = max(turn, ?) WHERE id = ?", (number, self._club))
+
     def is_open(self):
         row = self._db.execute("SELECT ended_at FROM discussions WHERE id = ?", (self._id,)).fetchone()
         return row is not None and row["ended_at"] is None
