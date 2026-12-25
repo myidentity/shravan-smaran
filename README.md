@@ -170,8 +170,8 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
   language, and else you get its first sentence, or the book's own line. In the last tries something untrue, or not told yet, was found in 1 of 18 English
   answers and in 1 of 16 Kannada ones, by a machine's reading of the Kannada. An answer about a word, a custom or a place that names nobody of the story is not checked, for no line tells it.
 - It says "we haven't come to that yet" to some questions that it could answer, and does not understand Kannada that is typed in Latin letters.
-- Aloud, Svaram is told only the lines up to yours, but it is not without fault. Of the malaria that clings to Shyam's mother it says again and again that
-  she clings to it. Of 80 typed questions, half of them about what comes after the line
+- Aloud, Svaram is told only the lines up to yours, but it is not without fault. The book's "malaria had been clinging to her"
+  came back turned round in four of five answers, as "she had been clinging to her" or "to it". Of 80 typed questions, half of them about what comes after the line
   where the book stood, it left 13 of the 40 about lines already read unanswered, and answered 4 of the 40 about later: two of those said only that
   the book has not told it, one kept to the lines read, and one told of a yes that the boy had not yet given.
 - The translations and the Kannada words on the buttons are made by a machine. **No reader of these languages has checked them, and there
