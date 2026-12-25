@@ -62,6 +62,21 @@ def test_a_memory_is_written_down_and_not_even_checked(run):
     assert scene.sarvam.names() == []
 
 
+THIS_WAY, THIS_WAY_KN = "The book has it this way:", "ಪುಸ್ತಕದಲ್ಲಿ ಅದು ಹೀಗಿದೆ:"
+
+
+@pytest.mark.parametrize(
+    "person, heard, spoken", [(ANNA, HID, f"{THIS_WAY} “{LINES['en'][5]}”"), (BINA, "ಅವನು ಬಚ್ಚಿಟ್ಟ.", f"{THIS_WAY_KN} “{LINES['kn'][5]}”")]
+)
+def test_the_books_line_alone_is_spoken_and_kept_as_a_quotation_and_shown_without_the_marks(run, person, heard, spoken):
+    scene = run(one_remark(heard, person), sarvam=Sarvam(so=0.1, english={heard: HID}))
+    assert scene.said[-1] == (None, "fact", f"{THIS_WAY} “{LINES['en'][5]}”")
+    assert [text for text, _ in scene.synthesis.asked] == [spoken]
+    english, kannada = scene.of("says")
+    assert (english.text, english.sentences, english.quote) == (THIS_WAY, [THIS_WAY], LINES["en"][5])
+    assert (kannada.text, kannada.sentences, kannada.quote) == (THIS_WAY_KN, [THIS_WAY_KN], LINES["kn"][5])
+
+
 def test_a_remark_in_kannada_is_written_down_in_english_and_put_right_in_kannada(run):
     scene = run(one_remark("ಅವನು ಅದನ್ನು ಬಾವಿಯಲ್ಲಿ ಬಚ್ಚಿಟ್ಟ.", BINA), sarvam=Sarvam(english={"ಅವನು ಅದನ್ನು ಬಾವಿಯಲ್ಲಿ ಬಚ್ಚಿಟ್ಟ.": HID}))
     assert scene.said[0] == (BINA, "remark", HID) and scene.loudspeaker.text == THE_FACT_KN
@@ -450,7 +465,7 @@ def test_sixty_quiet_seconds_close_the_ear(run):
         await asyncio.sleep(31)
         assert [scene.ears[person][0].open for person in (ANNA, BINA)] == [False, True]
 
-    scene = run(walk, sarvam=Sarvam(claim=0.0))
+    scene = run(walk, sarvam=Sarvam(**HARMLESS))
     assert [(message.at, message.to) for message in scene.of("quiet")] == [(60.0, [ANNA])]
     assert scene.of("hears")[-1].people == [BINA]
 

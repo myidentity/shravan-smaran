@@ -7,6 +7,7 @@ from worker.told import sentences
 FACT = "fact"
 ENDS = (".", "!", "?", "।", "…")
 THIS_WAY = "this_way"  # the words before the book's own line, in page/words
+QUOTATION = "“{}”"  # around that line where nothing else shows that the book speaks: "I" in it is Shyam, never Svaram
 
 
 @dataclass(frozen=True)
@@ -23,7 +24,9 @@ class Words:
         return {language: " ".join(said) for language, said in self.said.items()}
 
     def spoken(self, language):
-        return " ".join((*self.said[language], self.quotes[language])) if self.reads_the_line else self.texts[language]
+        if not self.reads_the_line:
+            return self.texts[language]
+        return " ".join((*self.said[language], QUOTATION.format(self.quotes[language])))
 
     @property
     def english(self):

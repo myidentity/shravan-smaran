@@ -9,6 +9,7 @@ from dataclasses import dataclass, replace
 from worker.asking import OutOfMoney
 from worker.discussion import words
 from worker.discussion.echo import is_in_other_letters
+from worker.discussion.first_person import says_i
 from worker.discussion.memory import is_a_memory
 from worker.discussion.names import everyday_words, put_names_right, story_names
 from worker.discussion.requests import all_of
@@ -164,7 +165,7 @@ class Facts:
         if len(whole) == len(SENTENCES):
             return whole
         ours = _ours(said)
-        return whole | await self._once_more(here.once_more(asked, written, ours) if ours else asked, openings)
+        return whole | await self._once_more(here.fact_once_more(asked, written, ours) if ours else asked, openings)
 
     async def _once_more(self, asked, openings):
         try:
@@ -215,6 +216,6 @@ def _is_empty(rows, openings):
 
 
 def _ours(said):
-    """The words that make somebody's mother Svaram's own or the listeners', or None."""
-    found = (calls_her_ours(text, code) for rows in said.values() for code, text in rows.items())
+    """The words that make somebody's mother Svaram's own or the listeners', or in which Svaram itself says "I" or "our"; or None."""
+    found = (look(text, code) for look in (calls_her_ours, says_i) for rows in said.values() for code, text in rows.items())
     return next((words for words in found if words), None)

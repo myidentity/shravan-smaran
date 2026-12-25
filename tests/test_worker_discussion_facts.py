@@ -302,6 +302,7 @@ def test_what_the_fact_is_written_from(facts):
     assert "each in these languages: en (English), kn (Kannada)." in asked
     assert 'begins in English with "The book has it as", in Kannada with "ಪುಸ್ತಕದಲ್ಲಿ", and gives' in asked
     assert f'What was said: "{HID}"\nThe line of the book that settles it: 005\tHe hid it under the mat.\n' in asked
+    assert 'Where that line says "I", sentence 1 says "Shyam"' in asked
 
 
 @pytest.mark.parametrize("scores", [{"so": 0.49}])
@@ -309,8 +310,8 @@ def test_what_the_fact_is_written_from(facts):
 def test_a_sentence_that_does_not_hold_leaves_the_books_line_alone(facts, scores, more):
     said = words(facts, Sarvam(**scores, **more))
     assert said.texts == {"en": THIS_WAY, "kn": "ಪುಸ್ತಕದಲ್ಲಿ ಅದು ಹೀಗಿದೆ:"} and said.quotes["en"] == LINES["en"][5]
-    assert said.spoken("en") == said.english == f"{THIS_WAY} He hid it under the mat."
-    assert said.spoken("kn") == f"ಪುಸ್ತಕದಲ್ಲಿ ಅದು ಹೀಗಿದೆ: {LINES['kn'][5]}"
+    assert said.spoken("en") == said.english == f"{THIS_WAY} “He hid it under the mat.”", "the book speaks here, not Svaram"
+    assert said.spoken("kn") == f"ಪುಸ್ತಕದಲ್ಲಿ ಅದು ಹೀಗಿದೆ: “{LINES['kn'][5]}”"
 
 
 def test_a_second_sentence_about_something_else_is_left_out(facts):
@@ -348,6 +349,10 @@ def test_a_first_sentence_that_begins_otherwise_is_proved_as_it_is(facts):
         (FACT.replace("ಅದು ಚಾಪೆಯ ಕೆಳಗೆ", "ಅದು mat ಕೆಳಗೆ"), THIS_WAY),
         (FACT.replace(f"{KN_1}\n", ""), THIS_WAY),
         (FACT.replace("under the mat", "under my mother's mat"), THIS_WAY),
+        (FACT.replace("under the mat", "I hid it under the mat"), THIS_WAY),
+        (FACT.replace("ಅದು ಚಾಪೆಯ ಕೆಳಗೆ", "ನಾನು ಅದನ್ನು ಚಾಪೆಯ ಕೆಳಗೆ"), THIS_WAY),
+        (FACT.replace("found a brass key", "found our brass key"), FIRST),
+        (FACT.replace("ಶ್ಯಾಮನಿಗೆ ಹಿತ್ತಾಳೆಯ", "ನನಗೆ ಹಿತ್ತಾಳೆಯ"), FIRST),
         (FACT.replace("The book has it as under the mat.", "The book has it as"), THIS_WAY),
         (FACT.replace("ಪುಸ್ತಕದಲ್ಲಿ ಅದು ಚಾಪೆಯ ಕೆಳಗೆ ಇತ್ತು.", "ಪುಸ್ತಕದಲ್ಲಿ"), THIS_WAY),
         (FACT.replace("ಅದು ಚಾಪೆಯ ಕೆಳಗೆ ಇತ್ತು", "ಅಂಡರ್ ದ ಮ್ಯಾಟ್ ಆಫ್ ಶ್ಯಾಮ್ಸ್").replace("under the mat", "under the mat of Shyam's"), THIS_WAY),
@@ -363,6 +368,22 @@ def test_a_faulty_row_is_asked_for_once_more_and_then_costs_only_its_own_sentenc
 
 
 THE_WHOLE = f"{FIRST} Shyam found a brass key."
+
+
+@pytest.mark.parametrize(
+    "faulty, named",
+    [
+        (FACT.replace("under the mat", "I hid it under the mat"), "I"),
+        (FACT.replace("ಶ್ಯಾಮನಿಗೆ ಹಿತ್ತಾಳೆಯ", "ನನಗೆ ಹಿತ್ತಾಳೆಯ"), "ನನಗೆ"),
+        (FACT.replace("under the mat", "under my old mother's mat"), "my old mother"),
+    ],
+)
+def test_the_model_is_told_which_word_was_the_fault(facts, faulty, named):
+    sarvam = Sarvam(facts=[faulty, FACT])
+    words(facts, sarvam)
+    first, again = (request["messages"] for request in sarvam.asked("fact"))
+    assert again[:2] == [*first, {"role": "assistant", "content": faulty}]
+    assert f'You wrote "{named}".' in again[2]["content"] and "it is Shyam" in again[2]["content"] and "Shyam's mother" in again[2]["content"]
 
 
 @pytest.mark.parametrize("second", [refused(429), refused(500), ValueError("x"), FACT.splitlines()[2]])

@@ -117,8 +117,12 @@ class Here:
     @staticmethod
     def once_more(asked, written, said):
         """The messages that ask for a text again. `said`: the words in it that make somebody's mother ours."""
-        fault = ONCE_MORE.format(said=said, language="the same languages and the same rows")
-        return [*asked, {"role": "assistant", "content": written}, {"role": "user", "content": fault}]
+        return _again(asked, written, ONCE_MORE.format(said=said, language="the same languages and the same rows"))
+
+    @staticmethod
+    def fact_once_more(asked, written, said):
+        """The same for a fact. `said`: those words, or the "I" or "our" in which Svaram spoke of itself."""
+        return _again(asked, written, texts.PUT_RIGHT_ONCE_MORE.format(said=said))
 
     def _state(self, lines):
         return STATE.format(who=self.who, lines=lines)
@@ -159,6 +163,10 @@ def _names():
 
 def _named(languages):
     return ", ".join(f"{code} ({LANGUAGES[code].name})" for code in languages)
+
+
+def _again(asked, written, fault):
+    return [*asked, {"role": "assistant", "content": written}, {"role": "user", "content": fault}]
 
 
 def _ask(text):
