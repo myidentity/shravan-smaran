@@ -5,7 +5,6 @@ The table of what people ask in private is not named here: it is the worker's al
 
 import hashlib
 import secrets
-import sqlite3
 from contextlib import contextmanager
 
 from book.evening import PLAYED
@@ -214,14 +213,12 @@ class Store:
         return {row[0] for row in self.db.execute("SELECT person FROM browsers JOIN people ON people.id = person WHERE club = ?", (club,))}
 
     def drop_name(self, person, now):
-        """The row that waited, when whoever takes its name has brought their own. If they had been in the club before, what was said then keeps its person: the row
-        stands apart from now on, in a club of one that no browser opens."""
-        for table in ("seen", "my_cards", "invitations"):
-            self.db.execute(f"DELETE FROM {table} WHERE person = ?", (person,))
-        try:
-            self.db.execute("DELETE FROM people WHERE id = ?", (person,))
-        except sqlite3.IntegrityError:
+        """The row that waited, when whoever takes its name has brought their own. Nobody has ever come in under it: it goes. If somebody has, and the name was freed
+        (`free_name`), it has a history: their place, their cards and what was said in a talk. Then the row stands apart from now on, in a club of one that no browser opens."""
+        if self.person(person).been:
             self.db.execute("UPDATE people SET club = ?, inviter = 1, named = 0 WHERE id = ?", (self._add_club_of_one(now), person))
+        else:
+            self.db.execute("DELETE FROM people WHERE id = ?", (person,))
 
     def add_address_club(self, day, mark):
         self._add_to_address(day, mark, "clubs", 1)
@@ -242,12 +239,13 @@ class Store:
 
     def free_name(self, person):
         """No browser has it any more, and it waits at the door. Their place, how far they have come, their figure and the night's cards stay. Inside a change, and
-        after what they asked has been deleted (`worker/notebook.py`), for that hangs on the presses."""
+        after what they asked has been deleted (`worker/notebook.py`), for that hangs on the presses. `been`: the row is never taken for a name
+        that nobody has had."""
         self.db.execute("DELETE FROM asks WHERE person = ?", (person,))
         self.db.execute("DELETE FROM browsers WHERE person = ?", (person,))
         self.db.execute("UPDATE seen SET heard_at = NULL, mark = NULL WHERE person = ?", (person,))
         self.db.execute(
-            "UPDATE people SET named = 1, page = NULL, place = 'door', stop = stop + 1, in_book = 0, own_road = 0 WHERE id = ?", (person,)
+            "UPDATE people SET named = 1, been = 1, page = NULL, place = 'door', stop = stop + 1, in_book = 0, own_road = 0 WHERE id = ?", (person,)
         )
 
     # Addresses, by the mark that is made of each for one day

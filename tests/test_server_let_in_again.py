@@ -144,3 +144,38 @@ async def test_all_of_it_or_nothing(tmp_path, made_night):
         assert (await her.press("let_in_again", person=meera.id))["t"] == "sorry"
         assert cards_of(club, meera.id) == (3, 2) and rows_of(club, "questions", meera.id) == 2
         assert (await meera.press("come_in"))["t"] == "ok"
+
+
+@pytest.mark.parametrize("long_away", [False, True])
+async def test_who_has_read_alone_takes_a_name_that_was_freed_and_nobody_loses_a_place_or_a_card(tmp_path, made_night, long_away):
+    """She brings a row of her own. The one that was freed has been in the club and has a history: it stands apart from then on, with all that was left to it."""
+    async with at_the_door(tmp_path, made_night) as club:
+        her, meera = await meera_has_read(club)
+        if long_away:
+            club.store.set_been(meera.id, False)  # her place was somebody else's for a while
+        meera_was = club.store.person(meera.id)
+        reader = await club.server.reader()
+        club.store.set_numbers(reader.number, LAST - 1, LAST)
+        club.live.cards.look(reader.number)
+        asked(club.store.db, reader.number, "Is it her own?", club.live.clock() - 86400)
+        club.live.cards.look(reader.number)
+        assert cards_of(club, reader.number) == (3, 1)
+        await freed(club, her, meera.id)
+
+        door = await club.server.browser()
+        await door.hello()
+        assert [(one["id"], one["taken"]) for one in door.state["door"]["names"]] == [(meera.id, False)]
+        assert (await door.press("be", code="en", who=meera.id, own=reader.secret))["t"] == "ok"
+
+        row = club.store.person(reader.number)
+        assert (door.id, row.name, row.colour, row.line, row.furthest) == (reader.number, "Meera", meera_was.colour, LAST - 1, LAST)
+        assert cards_of(club, reader.number) == (3, 1) and rows_of(club, "questions", reader.number) == 1
+        assert [one.name for one in club.store.people(row.club)].count("Meera") == 1
+        apart = club.store.person(meera.id)
+        assert apart is not None and (apart.line, apart.furthest) == (meera_was.line, LAST) and cards_of(club, meera.id) == (3, 0)
+        assert club.store.club(apart.club).alone and club.store.held(apart.club) == set(), "no browser opens it"
+
+        await door.press("cards")
+        shown = next(message for message in reversed(door.told) if message["t"] == "cards")
+        assert shown["finished"] and shown["cards"] and SECRET_WORDS not in str(door.told)
+        assert rows_of(club, "questions", meera.id) == 0 and SECRET_WORDS not in "\n".join(club.store.db.iterdump())

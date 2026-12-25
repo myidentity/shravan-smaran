@@ -268,6 +268,7 @@ def test_a_name_that_was_let_go_and_has_talked_here_can_be_taken_over_too(made):
     """What was said keeps its person; they are in no club any more."""
     club, *_ = made.starts()
     waits = made.named(club, "Meera")
+    made.store.set_been(waits.id)
     talk = made.store.db.execute("INSERT INTO discussions (number, club, asked_by, line, opened_at, ended_at) VALUES (1, ?, ?, 5, 1, 2)", (club.id, waits.id)).lastrowid
     made.store.db.execute("INSERT INTO attendances (discussion, person, came_at, left_at) VALUES (?, ?, 1, 2)", (talk, waits.id))
     her, _ = made.be(club, who=waits.id, own=made.secret)
