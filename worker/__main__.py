@@ -1,4 +1,4 @@
-"""Svaram, and the making of cards:  python -m worker --limit RUPEES [--db PATH]
+"""Svaram:  python -m worker --limit RUPEES [--db PATH] [--make-cards]
 
 Waits until LiveKit calls it into a room by its name (AGENT_NAME). Hearing, answering and speaking cost money; the limit
 is over everything the ledger holds; what a day may use up has options of its own (`--help`). Ends on SIGTERM or Ctrl-C.
@@ -29,9 +29,10 @@ KITS_OWN_MODELS = "LIVEKIT_AGENTS_PRELOAD_LOCAL_INFERENCE"  # some 450 MB of mem
 
 
 def _arguments(argv):
-    parser = argparse.ArgumentParser(prog="python -m worker", description="Svaram, and the making of cards.")
+    parser = argparse.ArgumentParser(prog="python -m worker", description="Svaram, who hears and answers.")
     parser.add_argument("--limit", help="rupees: nothing is sent once the ledger's sum would pass them")
     parser.add_argument("--db", default=str(DB), help="the store's file, the same as the server's")
+    parser.add_argument("--make-cards", action="store_true", help="make cards of what was read and said; no page shows them yet, and they cost money")
     add_limits(parser)
     return parser.parse_args(argv)
 
@@ -95,7 +96,8 @@ def main(argv=None, env=None, run=run_until_told, maker=make_cards):
         logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
         for logger in ("worker", "livekit.agents"):
             logging.getLogger(logger).setLevel(KIT_SPEAKS_UP)
-        asyncio.run(_with(maker(args.db, limit, limits_of(args)), run(_server(name, room_service))))
+        running = run(_server(name, room_service))
+        asyncio.run(_with(maker(args.db, limit, limits_of(args)), running) if args.make_cards else running)
 
     return run_plainly(start)
 

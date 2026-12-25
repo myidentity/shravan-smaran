@@ -87,7 +87,7 @@ class Sums:
             self._open[request], self._just_sent[request] = (rupees, sums), time.monotonic()
 
     def of(self, day=None, **one):
-        """Rupees of everything; or of a day's questions; or of those of `whose` or `mark` among them. A request that is not
+        """Rupees of everything; or of a day's questions; or of those of `whose`, `mark` or `club` among them. A request that is not
         settled counts at the most it can cost."""
         return self._sums.get(_name(day, **one), 0.0)
 
@@ -106,7 +106,7 @@ def _sums_of(row):
     day = row.get("day")
     names = [_name(None)]
     if day:
-        names += [_name(day), *(_name(day, **{kind: row[kind]}) for kind in ("whose", "mark") if row.get(kind))]
+        names += [_name(day), *(_name(day, **{kind: row[kind]}) for kind in ("whose", "mark", "club") if row.get(kind))]
     return names
 
 

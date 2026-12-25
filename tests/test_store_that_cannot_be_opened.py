@@ -50,6 +50,19 @@ def test_a_store_of_another_version_is_refused_and_not_touched(earlier):
         open_db(earlier)
 
 
+ONE_PERSON = "CREATE TABLE people (id INTEGER PRIMARY KEY, name TEXT, way TEXT); CREATE TABLE addresses (day TEXT, mark TEXT);"
+A_TALK = "CREATE TABLE people (id INTEGER PRIMARY KEY, name TEXT, in_book INTEGER); CREATE TABLE discussions (id INTEGER PRIMARY KEY);"
+
+
+@pytest.mark.parametrize("tables", [ONE_PERSON, A_TALK])
+def test_a_store_of_version_3_is_refused_whichever_of_the_two_it_is(tmp_path, tables):
+    """Two shapes of the store were called 3: one knew whoever reads alone, the other knew the talk of a club."""
+    with sqlite3.connect(tmp_path / "club.db") as db:
+        db.executescript(f"{tables} PRAGMA user_version = 3;")
+    with pytest.raises(Plain, match="another version"):
+        open_db(tmp_path / "club.db")
+
+
 COMMANDS = {
     "server": ["-m", "server", "--port", "0", "--limit", "1"],
     "worker": ["-m", "worker", "--limit", "1"],

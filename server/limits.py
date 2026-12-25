@@ -1,6 +1,6 @@
 """How much may be used up: every number, and the option that changes it. The server and the worker take the same ones, and
 `run.py` hands them on, so that both count by the same. One more thing that both must know stands here too: in which languages
-an answer in writing is only the book's own line.
+an answer in writing is only the book's own line, and in which Svaram speaks in a talk only when it is asked.
 """
 
 from dataclasses import dataclass, fields
@@ -19,6 +19,7 @@ class Limits:
     calls_at_once: int = 8
     rupees_a_person: float = 8.0
     rupees_an_address: float = 20.0
+    rupees_a_club: float = 15.0
     rupees_a_day: float = 40.0
     rupees_for_typing: float = 10.0
     typed_a_person: int = 1
@@ -28,10 +29,19 @@ class Limits:
     people_a_minute: int = 10
     people_a_day: int = 200
     only_the_book_in: str = ""
+    only_when_asked_in: str = ""
 
     def only_the_book(self):
         """The codes of these languages."""
-        return tuple(code for code in self.only_the_book_in.split(",") if code)
+        return _codes(self.only_the_book_in)
+
+    def only_when_asked(self):
+        """The same: in these Svaram puts nobody right by itself."""
+        return _codes(self.only_when_asked_in)
+
+
+def _codes(text):
+    return tuple(code for code in text.split(",") if code)
 
 
 WHAT = {
@@ -44,6 +54,7 @@ WHAT = {
     "calls_at_once": "the same for everybody who reads alone",
     "rupees_a_person": "rupees at Sarvam that the asking of one person who reads alone may cost in a day",
     "rupees_an_address": "the same for one address",
+    "rupees_a_club": "the same for all that one club asks and says together",
     "rupees_a_day": "rupees at Sarvam that all asking together may cost in a day, what clubs ask and talk about and the cards too",
     "rupees_for_typing": "how many of these, the last ones, are kept for asking in writing",
     "typed_a_person": "how often one person may ask in writing before the first answer is there",
@@ -53,6 +64,7 @@ WHAT = {
     "people_a_minute": "people who may begin to read alone from one address in a minute",
     "people_a_day": "the same in a day",
     "only_the_book_in": "languages, like kn or kn,mr, in which an answer in writing is the book's own line and nothing that a model wrote",
+    "only_when_asked_in": "languages in which Svaram puts nobody right by itself in a talk: what is said in them is written down and not checked",
 }
 
 

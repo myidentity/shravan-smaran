@@ -25,5 +25,9 @@ def test_the_languages_in_which_only_the_book_answers():
     assert Limits().only_the_book() == () and parsed(["--only-the-book-in", "kn,mr"]).only_the_book() == ("kn", "mr")
 
 
+def test_the_languages_in_which_svaram_puts_nobody_right_by_itself():
+    assert parsed(["--only-when-asked-in", "kn"]).only_when_asked() == ("kn",) and parsed(["--only-when-asked-in", ""]).only_when_asked() == ()
+
+
 def test_every_number_says_what_it_is():
     assert set(WHAT) == {field.name for field in fields(Limits)}

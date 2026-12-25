@@ -11,6 +11,7 @@ import pytest
 from book.day import day_of
 from book.ledger import Ledger
 from server.limits import Limits
+from server.settings import club_room
 from tests.worker_stand_ins import ANNA, BINA, LINK, Sarvam, club_in, notebook_of, press, purse_in
 from worker.asking import OutOfMoney
 from worker.checks import check
@@ -88,6 +89,16 @@ def test_whoever_is_in_a_club_has_no_number_of_their_own(till):
     one.spend(HERS, 25, typed=False, alone=False)
     assert one.refused(HERS, 0.1, typed=False)
     assert not one.refused(HERS, 0.1, typed=False, alone=False)
+
+
+def test_a_club_has_fifteen_and_the_others_go_on(till):
+    one = till()
+    alone_with, here = {"typed": False, "alone": False}, Whose("entry-x-own-1", "mark-1", "entry-x-club")
+    one.spend(here, 9, **alone_with)
+    one.spend(Whose("entry-x-club", None, "entry-x-club"), 5.5, **alone_with)
+    assert one.refused(Whose("entry-x-own-2", None, "entry-x-club"), 0.6, **alone_with) and not one.refused(here, 0.5, **alone_with)
+    assert not one.refused(Whose("entry-y-own-1", "mark-1", "entry-y-club"), 0.6, **alone_with), "another club"
+    assert not one.refused(THERE, 0.6), "and whoever reads alone, from the same address"
 
 
 def test_the_whole_limit_holds_for_every_day_and_for_the_making_of_the_book(till):
@@ -175,12 +186,15 @@ def test_whose_it_is_comes_from_the_store(tmp_path):
     room = notebook.whose().room
     assert room.startswith("entry-") and room.endswith("-own-1") and LINK not in room and notebook.whose().mark is None
     db.execute("INSERT INTO seen (person, at, mark) VALUES (?, 0, 'mark-7')", (ANNA,))
-    assert notebook.whose() == Whose(room, "mark-7") and notebook_of(db, BINA).whose().mark is None
+    assert notebook.whose() == Whose(room, "mark-7", club_room(LINK)) and notebook_of(db, BINA).whose().mark is None
+    db.execute("UPDATE clubs SET alone = 1")
+    assert notebook.whose() == Whose(room, "mark-7"), "whoever reads alone is in no club"
 
 
 ONE_PROGRAM = """
 import sys
 from server.limits import Limits
+from server.settings import club_room
 from worker.asking import OutOfMoney, Purse
 from worker.spending import Spending, Whose
 

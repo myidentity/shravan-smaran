@@ -48,7 +48,8 @@ class _Visit:
     def __init__(self, context, record, db, spending):
         self._context, self._record, self._db = context, record, db
         self._night = Night()
-        theirs = Whose(club_room(record.link()), None)
+        room = club_room(record.link())
+        theirs = Whose(room, None, room)
         self._purse = spending.purse(lambda: theirs, typed=False, alone=False)
         self._http = aiohttp.ClientSession()
         self._synthesis = SarvamVoice(self._http)

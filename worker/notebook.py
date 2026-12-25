@@ -4,7 +4,7 @@ import time
 from dataclasses import dataclass
 
 from server.db import new_number
-from server.settings import own_room
+from server.settings import club_room, own_room
 from worker.spending import Whose
 
 
@@ -46,9 +46,6 @@ def answer_at(db, word):
 HEARD_EVERY = 3.0  # seconds: the moment at which words were heard is written no oftener
 
 
-HEARD_EVERY = 3.0  # seconds: the moment at which words were heard is written no oftener
-
-
 class Notebook:
     """What the store holds of ONE person. Whatever belongs to somebody else is as if it were not there."""
 
@@ -65,7 +62,8 @@ class Notebook:
     def whose(self):
         """For whom their questions are paid, as it is at this moment: the address is the one their newest page came from."""
         row = self._db.execute("SELECT mark FROM seen WHERE person = ?", (self._person,)).fetchone()
-        return Whose(own_room(self.link(), self._person), row["mark"] if row else None)
+        link = self.link()
+        return Whose(own_room(link, self._person), row["mark"] if row else None, None if self.reads_alone() else club_room(link))
 
     def reads_alone(self):
         sql = "SELECT alone FROM clubs JOIN people ON people.club = clubs.id WHERE people.id = ?"

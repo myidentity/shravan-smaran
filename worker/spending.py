@@ -1,5 +1,5 @@
-"""What asking may cost in a day. Before each request four sums are looked at: hers, her address's, everybody's, and that of the
-whole ledger. The last rupees of everybody's day are kept for typed questions, so that talking ends first.
+"""What asking may cost in a day. Before each request four sums are looked at: hers and her address's, or her club's; everybody's; and that
+of the whole ledger. The last rupees of everybody's day are kept for typed questions, so that talking ends first.
 """
 
 from dataclasses import dataclass
@@ -15,10 +15,11 @@ BESIDE_THE_LINES = 4000  # bytes, of the instruction, the question and who is wh
 
 @dataclass(frozen=True)
 class Whose:
-    """For whom a request to Sarvam is paid. Every row of the ledger that a question makes holds both."""
+    """For whom a request to Sarvam is paid. Every row of the ledger that a question makes holds all of it."""
 
     room: str  # the name of their own room (`server.settings.own_room`): every store has a person 1
     mark: str | None  # of the address they came from, or None where it is not known
+    club: str | None = None  # the name of the club's room, if it is asked or said in a club
 
 
 def most_of_a_question(night):
@@ -40,7 +41,7 @@ class Spending:
 
     def purse(self, whose, *, typed, alone):
         """What the requests of one person's questions are paid from. `whose()` gives the Whose of this moment. `alone`: they read
-        alone, so that they and their address have sums of their own; a club has none."""
+        alone, so that they and their address have sums of their own; else their club has one."""
         return _TheirPurse(self, whose, typed, alone)
 
     def over(self, whose):
@@ -56,7 +57,7 @@ class Spending:
         def look(most):
             self.must_be_left(most, whose, typed, alone)
 
-        about = {"day": self._today(), "whose": whose.room, "mark": whose.mark}
+        about = {"day": self._today(), "whose": whose.room, "mark": whose.mark, "club": whose.club}
         return self._purse.hold(COMMAND, product, most, about=about, also=look)
 
     def must_be_left(self, cost, whose, typed, alone):
@@ -73,6 +74,8 @@ class Spending:
             left.append(limits.rupees_a_person - spent(today, whose=whose.room))
         if alone and whose.mark is not None:
             left.append(limits.rupees_an_address - spent(today, mark=whose.mark))
+        if not alone and whose.club is not None:
+            left.append(limits.rupees_a_club - spent(today, club=whose.club))
         return min(left)
 
     def _today(self):
