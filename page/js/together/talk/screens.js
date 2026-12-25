@@ -4,7 +4,7 @@ import { draw } from "../../alone/parts.js";
 import { along, andThen, back, button, crown, foot, frame, lean, pair, seeking } from "../../alone/screens/frame.js";
 import { html } from "../../html.js";
 import { figure } from "../figures.js";
-import { dots, inTheBook, inWords, nameOf } from "../people.js";
+import { dots, inTheBook, inWords, isAhead, nameOf } from "../people.js";
 import { asReader } from "../reader.js";
 import { bench } from "./bench.js";
 import { field, hanging } from "./board.js";
@@ -19,7 +19,8 @@ export function invitation(club, say) {
   if (!discussion || club.left(discussion.invited_ms) <= 0) return null;
   const who = club.whoIs(`p-${discussion.by}`);
   const others = inTheBook(club);
-  const areAhead = discussion.line > Math.max(club.line ?? 0, club.you.line);
+  const mine = Math.max(club.line ?? 0, club.you.line);
+  const areAhead = discussion.line > mine && others.every((one) => isAhead(one, mine)); // as the dots on the bar under it say
   return html`<div class="asks-you" role="dialog" aria-labelledby="wants" data-key="invitation">${lean(figure(who.colour, "waves"), "")}
     <h1 id="wants">${say("wants_to_talk", { name: nameOf(who, say) })}</h1><p class="about" role="status">${
     say(club.trouble ? "did_not_work" : areAhead ? "ahead_of_you" : "book_waits")}</p>

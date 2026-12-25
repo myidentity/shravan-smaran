@@ -32,7 +32,7 @@ def _inside(page, calls):
 
 @pytest.mark.parametrize("code", ["en", "kn"])
 def test_an_evening_of_talks_without_loading_the_page_again(club, opens, code):  # noqa: F811
-    club.be(code, "paused", "Asha").people = a_club(3, away=2)
+    club.be(code, "paused", "Asha").people = [{**one, "line": FIRST + 9} for one in a_club(3, away=2)]
     club.may_discuss = True
     page = opens(code)
     tap(page, "go_on")
