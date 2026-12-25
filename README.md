@@ -108,8 +108,8 @@ words stand on the screen alone.
 .venv/bin/python -m worker.open_evening --sounds --limit 50 --yes
 ```
 
-To read with people you know, start a club: "Club" at the foot, then "Start a club of your own". You choose how you read ("Together", or "Apart, then we talk": each reads when it suits,
-and you meet to talk), give the club a name, your own first name and the first names of who comes along, and a day and an hour. "Send the invitation" hands one sentence and the club's
+To read with people you know, start a club: "Club" at the foot, then "Start a club of your own". You choose how you read ("Together"; "Apart, then we talk": each reads when it suits,
+and you meet to talk; or "Apart, and we write": no need to meet, see [Letters](#letters)), give the club a name, your own first name and the first names of who comes along, and, unless you write, a day and an hour. "Send the invitation" hands one sentence and the club's
 address to the phone's own sheet for sharing; where there is none, the sentence stands there to be copied. Whoever opens the address taps their name and comes in. A club holds twelve people,
 one person can start three a day and one address ten.
 
@@ -149,6 +149,17 @@ An evening is yours alone: no two visitors ever meet, and it is deleted after th
 One whole visit was tried with the real LiveKit and Sarvam, in English, on a browser driven by a script, not yet with a real phone: Svaram began to put the wrong fact right 1.2 seconds
 after its last word, with the book's own sentence on the screen, nothing was said to the other three turns, a question asked aloud was answered 1.1 seconds after its end, and the visit took under two minutes and cost Rs 0.55.
 
+### Letters
+
+A club that never finds one hour together reads apart and writes: after a night each can write a few lines to the others, and each reads them in the language they read the book in.
+**A letter is closed for whoever has not finished that night,** so that nobody spoils it for them: they are told who has written, and nothing else. Whoever wrote one can take it back; nobody can change one.
+
+A letter in another language is put into the reader's by `sarvam-105b-conversations`, with a task of its own ([worker/letter.py](worker/letter.py)); it is given the letter, the story's names that stand in it and the
+first names of the club that stand in it, and nothing else. **The writer's own words always stand open under it,** because the road is not safe: sixty short letters, as people of a club might write them
+in English and Kannada, were put into the other language once. **Five of the sixty came with their meaning changed** (whose mother was meant, a word with two meanings, an unkind word softened into a kind one);
+in none of them did "I" become "he". The Kannada among them was written and read by the AI that builds this app, and by no reader of Kannada. Nothing checks a letter but code, which looks at its letters, its length and its names;
+what does not come right is tried again later, three times a day at most, and until then the letter stands in its writer's own words. A letter is never held back and never lost for a language's sake.
+
 ### The cards
 
 The three cards of the night are part of the book, the same for everybody, in [one file](book/shyamchi_aai/night-01.part-2.cards.json) that is here in git. `python -m worker.smaran.night`
@@ -174,6 +185,7 @@ reads, by ear and by eye. Each number is an option of `run.py start`:
 | Rupees at Sarvam | 8 `--rupees-a-person` | 20 `--rupees-an-address` | 40 `--rupees-a-day`, the last 10 for asking in writing `--rupees-for-typing`; a club 15 `--rupees-a-club`; one visit 3 `--rupees-a-visit`, all of them 15 `--rupees-for-visits` |
 | Questions in writing under way | 1 `--typed-a-person` | 3 `--typed-an-address` | 5 requests at Sarvam `--requests-at-once`, 20 people in line `--typed-in-turn` |
 | New people | | 10 a minute `--people-a-minute`, 200 a day `--people-a-day` | |
+| Letters | 20 sent a day `--letters-a-person`; Re 1 for other languages `--rupees-for-letters-a-person` | | a club Rs 3 for other languages `--rupees-for-letters-a-club`; used up, a letter is still sent, and read in its writer's own words |
 
 The address somebody comes from is never stored or logged. What is kept is a mark made from it with a random key, and the key is thrown away when the day turns.
 LiveKit's free plan has 5,000 minutes a month, and counts everybody in a call.
@@ -216,6 +228,7 @@ They send nothing to Sarvam or LiveKit and cost nothing. Some drive a real brows
 | `worker/smaran/` | `sarvam-105b-conversations`, `sarvam-prism`, `sarvam-105b`, `bulbul:v4-flash` | writes the cards of the night, checks each point, puts them into Kannada, reads that back, and says them. `own.py` there asks again, in writing, what you had asked aloud |
 | `worker/discussion/facts.py` | `sarvam-prism`, `sarvam-105b-conversations` | in a talk: is this a fact of the story, does the book have it otherwise, and by which line? The other puts what was said into English for it |
 | `worker/discussion/answers.py` | the same two | answers what is asked in a talk, in the language of each who is there |
+| `worker/letters.py`, `worker/letter.py` | `sarvam-105b-conversations` | puts a letter of somebody in a club into another reader's language; no model checks it |
 | `worker/open_evening/` | `sarvam-105b-conversations`, `sarvam-prism`, `sarvam-105b`, `bulbul:v4-flash` | what the three say at the open evening, once: into Kannada, back again, through the check of a talk, and said aloud |
 
 They go through Sarvam's own `sarvamai` kit and, for the live ear and voice, LiveKit's Sarvam plugin. The prices are in
@@ -227,7 +240,10 @@ What you ask aloud goes from your browser through LiveKit to Svaram's worker, fr
 server to Sarvam and back; the server hands it on and writes it into no log. Both end in the `questions` table of the app's own file, which only Svaram's code
 reads. In a club the others see your name, the language you read in and how far you have come, also when you read on at your own book; of a question only that your book is paused, and of your cards nothing. Whoever opens a club's
 address and is nobody there yet sees who invites them, the first names that were given, and which of them are taken. She who started a club can let somebody come in again under their name, from a new phone: their place and the night's cards stay, and what they
-had asked is deleted then, so that nobody who takes the name reads it. A question of yours comes back to your own page, as a card, and to nobody else's. **What is said in a talk is heard by everybody in it.** While your microphone is open there,
+had asked is deleted then, so that nobody who takes the name reads it. **A letter you write in a club goes to everybody of that club who has finished the night,
+also to who comes into the club later;** through the app's server it goes to Sarvam and back for each other language that is read there, with the names in it and nothing else of the club. It is kept in the app's own file as you
+wrote it and in each of those languages; taken back, its words are deleted there in every language, and only that you wrote one that day is kept. If you leave the club, what you wrote stays with it, under your name, and nobody can take it back.
+A question of yours comes back to your own page, as a card, and to nobody else's. **What is said in a talk is heard by everybody in it.** While your microphone is open there,
 it goes to Sarvam too, and what you said is kept in the same file, in English, with your number beside it, so that Svaram knows what the talk is about. What
 is said before the book begins, or between two talks, goes only to the others: Svaram is not there. An open evening, with what you said in it, is deleted after its day. No sound is kept. Who runs the app can open the file, no other user of that machine can. How each message
 travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page loads its letters from Google Fonts, so Google sees that a browser opened it.
