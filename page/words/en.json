@@ -33,6 +33,7 @@
  "did_not_work": "That did not work. Press again.",
  "no_club": "No club has this address",
  "full": "This club is full",
+ "enough": "The club has talked enough for today. The book still reads.",
  "label": {
   "languages": "Language",
   "change_language": "Language: English. Change it",

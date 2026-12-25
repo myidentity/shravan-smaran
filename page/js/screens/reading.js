@@ -4,7 +4,7 @@ import { html } from "../html.js";
 import { sign } from "../signs.js";
 import { band } from "./band.js";
 import { minutes } from "./door.js";
-import { button, foot } from "./parts.js";
+import { button, enough, foot } from "./parts.js";
 import { ruler } from "./ruler.js";
 
 /** The frame that reading, pausing and asking share. */
@@ -17,7 +17,7 @@ export const book = (club, say, middle, buttons, kind = "") => html`<main class=
 
 export const pair = (left, right) => html`<div class="pair" data-key="pair">${left ?? html`<span></span>`}${right}</div>`;
 
-export const askButton = (club, say) => button(club, { press: "ask", icon: "mic", word: say("ask"), kind: "plain wordy" });
+export const askButton = (club, say) => club.state.enough ? enough(say) : button(club, { press: "ask", icon: "mic", word: say("ask"), kind: "plain wordy" });
 
 export function reading(club, say) {
   const paused = club.place !== "reading";

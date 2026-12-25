@@ -142,6 +142,16 @@ async def test_somebody_is_put_out_of_the_clubs_call_and_their_passes_for_it_end
     await calls.put_out(LINK, 2)  # gone already: nothing to do
 
 
+async def test_the_people_in_ones_own_rooms_are_counted_and_svaram_with_them(calls, livekit):
+    livekit.rooms = {
+        club_room(LINK): [somebody("p-1"), somebody("p-2", False)], ROOM: [somebody("p-2"), somebody("agent-1", False, agent=True)],
+        own_room(LINK, 3): [], "another-apps-room": [somebody("p-1")], own_room("another", 2): [somebody("p-2")],
+    }  # fmt: skip
+    asked = {club_room(LINK), ROOM, own_room(LINK, 3), own_room(LINK, 4)}
+    assert await calls.crowd(asked) == {club_room(LINK): 2, ROOM: 2}
+    assert {one.request.room for one in livekit.asked if one.method == "ListParticipants"} <= asked, "nobody else's is looked into"
+
+
 async def test_the_clubs_room_is_closed_and_no_other(calls, livekit):
     livekit.rooms = {club_room(LINK): [somebody("p-1")], ROOM: [], club_room("another"): []}
     await calls.close_club_room(LINK)

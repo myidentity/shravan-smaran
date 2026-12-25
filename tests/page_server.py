@@ -72,6 +72,7 @@ class StandInServer:
         self.asked = []  # whether the line is alive
         self.deaf = False  # the line looks open, and nothing passes
         self.stirred = None  # the word of the last press in the room
+        self.enough = False  # the calls have had their most of the day
         self.silent, self.refused = set(), set()
         self.before_sorry = None  # a message that goes with every refusal
         self.open = True
@@ -211,6 +212,7 @@ class StandInServer:
             "people": [] if place == "door" else self.people,
             "count": self.count if place == "room" else None,
             "stirred": self.stirred if place == "room" else None,
+            "enough": self.enough,
         }
 
     async def _take(self, message):

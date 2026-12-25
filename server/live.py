@@ -12,6 +12,7 @@ import sqlite3
 from dataclasses import dataclass
 
 from server.messages import MOVES, is_word, understood
+from server.minutes import Minutes
 from server.moves import READING_PLACES, Full, Refused
 from server.rest import Rest
 from server.state import state_for, without_time
@@ -30,7 +31,7 @@ class Times:
     left_out: float = 120.0  # without an open page, while the book is theirs
     heartbeat: float = 10.0  # how often an open connection is tried, and the longest that the server says nothing
     rest: float = 360.0  # without a press, until a call that nobody uses is closed; a page lets it go after 300
-    look_again: float = 60.0  # while somebody's open microphone holds it
+    look_again: float = 60.0  # while somebody's open microphone holds it; and how often the minutes of all calls are counted
     longest_talk: float = 3600.0  # without a press, in the club's room, whoever speaks
     longest_question: float = 1800.0  # the same in somebody's own room
 
@@ -51,7 +52,7 @@ class Page:
 
 
 class Live:
-    def __init__(self, store, moves, calls, clock, times):
+    def __init__(self, store, moves, calls, clock, times, most):
         self.store, self.moves, self.calls, self.clock, self.times = store, moves, calls, clock, times
         self.languages = {"ready": moves.ready, "not_yet": moves.not_yet}
         self.pages = set()
@@ -61,6 +62,7 @@ class Live:
         self.counts = {}  # club: the timer of its count
         self.errands = set()  # what is being asked of LiveKit
         self.rest = Rest(calls, lambda club: store.club(club).link, times)
+        self.minutes = Minutes(store, calls, clock, times.look_again, most, self.rest.may_be_open)
         self.stirs = {}  # club: a word that changes when somebody in its room stirs
         self.stopped = False
 
@@ -74,6 +76,7 @@ class Live:
                     self._watch_absence(person.id)
                     self.rest.stirred(person)
             self._keep_time(club)
+        self.counting = asyncio.get_running_loop().create_task(self.minutes.watch(self._tell_everybody))
 
     def stop(self):
         """Closes every page and every timer. Nothing changes in the store: a stopped server is nobody's leaving."""
@@ -83,6 +86,7 @@ class Live:
         for errand in self.errands:
             errand.cancel()
         self.rest.stop()
+        self.counting.cancel()
         for page in self.pages:
             page.out.put_nowait(None)
 
@@ -219,12 +223,15 @@ class Live:
         if person.place == "room":
             self.stirs[person.club] = secrets.token_hex(4)
 
+    def _may_call(self, person):
+        return self.rest.is_awake(person) and not self.minutes.are_over(person.club)
+
     def _pass(self, page, message):
         """A pass for the call: for the one who asks, and for the one room of their place."""
         person = None if page.person is None else self.store.person(page.person)
         place = person.place if person else "door"
         room = "club" if place == "room" else "own" if place in READING_PLACES else None
-        if room is None or message.get("room") != room or not self.rest.is_awake(person):
+        if room is None or message.get("room") != room or not self._may_call(person):
             return page.tell("sorry", n=message["n"])
         link = self.store.club(page.club).link
         name, token = self.calls.make_pass(link, person.id, own=room == "own")
@@ -236,15 +243,20 @@ class Live:
         """Every page of the club on which something has changed, and in any case the one that pressed. The others
         get nothing when nothing shows: even an empty word would be a sign that somebody has done something."""
         club, people, now = self.store.club(club), self.store.people(club), self.clock()
+        enough = self.minutes.are_over(club.id)
         self._keep_time(club)
         for page in [page for page in self.pages if page.club == club.id]:
             ask = self.store.newest_ask(page.person) if page.person else None
             stirred = self.stirs.get(club.id)
-            state = state_for(club, people, page.person, self.left_out, self.languages, ask and ask.number, stirred, now)
+            state = state_for(club, people, page.person, self.left_out, self.languages, ask and ask.number, stirred, enough, now)
             shows = without_time(state)
             if page is pressed or shows != page.shows:
                 page.shows = shows
                 page.tell(**state)
+
+    def _tell_everybody(self):
+        for club in {page.club for page in self.pages if page.club is not None}:
+            self._tell_club(club)
 
     # The count
 
@@ -305,6 +317,8 @@ class Live:
                 self._later(TRY_AGAIN, do, about)
 
     def _ask_livekit(self, what, club, person):
+        if what == self.calls.send_worker and self.minutes.are_over(club):
+            return  # Svaram would open a room in which nobody may be
         errand = asyncio.get_running_loop().create_task(self._errand(what, club, person))
         self.errands.add(errand)
         errand.add_done_callback(self.errands.discard)

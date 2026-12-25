@@ -9,6 +9,7 @@ from aiohttp import ClientSession, web
 
 from server.app import create_app
 from server.live import Times
+from server.minutes import Most
 from server.store import Store
 from tests.server_club import CLUB, INVITER
 
@@ -38,6 +39,9 @@ class StandInCalls:
 
     async def close_club_room(self, link):
         self.done.append(("close club",))
+
+    async def crowd(self, rooms):
+        return {}
 
     async def put_out(self, link, person):
         self.done.append(("put out", person))
@@ -146,7 +150,7 @@ class Running:
 
 
 @asynccontextmanager
-async def running(tmp_path, night, times=CALM, calls=None, club=None, hour=None):
+async def running(tmp_path, night, times=CALM, calls=None, club=None, hour=None, most=Most()):
     """A server on `tmp_path`'s file. `club`: (link, key) of a club that is there already."""
     path = tmp_path / "club.db"
     if club is None:
@@ -158,7 +162,7 @@ async def running(tmp_path, night, times=CALM, calls=None, club=None, hour=None)
     (page / "index.html").write_text(INDEX, encoding="utf-8")
     (page / "app.js").write_text("let a", encoding="utf-8")
     calls = calls or StandInCalls()
-    app = create_app(night=night, db_path=path, calls=calls, times=times, page=page)
+    app = create_app(night=night, db_path=path, calls=calls, times=times, page=page, most=most)
     runner = web.AppRunner(app, access_log=None, shutdown_timeout=0.2)
     await runner.setup()
     site = web.TCPSite(runner, "127.0.0.1", 0)

@@ -113,6 +113,10 @@
   color: var(--soft);
 }
 
+.room .enough {
+  font-size: 1.1875rem;
+}
+
 /* The count */
 .middle {
   display: flex;

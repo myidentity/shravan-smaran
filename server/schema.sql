@@ -26,6 +26,14 @@ CREATE TABLE IF NOT EXISTS people (
   page     TEXT                               -- the one page that is theirs now (the newest)
 );
 
+-- How many minutes of calls each club has used up in a day, those of everybody in them added up. A day begins at five in India.
+CREATE TABLE IF NOT EXISTS minutes (
+  day  TEXT NOT NULL,                         -- like 2026-12-25
+  club INTEGER NOT NULL REFERENCES clubs (id),
+  used REAL NOT NULL,
+  PRIMARY KEY (day, club)
+);
+
 -- One row for each browser that has proved to be a person.
 CREATE TABLE IF NOT EXISTS browsers (
   secret_hash TEXT PRIMARY KEY,

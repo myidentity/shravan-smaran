@@ -12,6 +12,7 @@ from book.sarvam import Plain, run_plainly, tell
 from server.app import create_app
 from server.calls import Calls
 from server.live import Times
+from server.minutes import Most, add_most
 from server.settings import DB, PORT, agent_name, keep_files_private, livekit
 
 HOST = "127.0.0.1"
@@ -22,6 +23,7 @@ def _arguments(argv):
     parser = argparse.ArgumentParser(prog="python -m server", description="Run the server of the book club.")
     parser.add_argument("--port", type=int, default=PORT)
     parser.add_argument("--db", default=DB, help="the app's SQLite file")
+    add_most(parser)
     return parser.parse_args(argv)
 
 
@@ -29,7 +31,7 @@ def _serve(args, env, night, times):
     calls = Calls(livekit(env), agent_name(env))
     if not night.ready():
         tell("No language has its sound on this machine yet, so nobody can choose one.")
-    app = create_app(night=night, db_path=args.db, calls=calls, times=times)
+    app = create_app(night=night, db_path=args.db, calls=calls, times=times, most=Most(args.minutes_a_club, args.minutes_a_day))
     try:
         web.run_app(
             app,

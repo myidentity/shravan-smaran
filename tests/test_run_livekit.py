@@ -116,3 +116,22 @@ def test_a_file_that_is_no_store_ends_in_a_sentence(folder, tmp_path, capsys):
     (tmp_path / "no.db").write_text("this is a letter to my mother, and it is long enough to be taken for something else" * 20)
     assert run.main(["stop", "--db", str(tmp_path / "no.db")], keys(NOWHERE)) == 1
     assert "no.db" in capsys.readouterr().err.splitlines()[-1]
+
+
+def test_a_store_that_was_moved_is_missed_and_not_forgotten(folder, store, capsys):
+    db, call = store
+    run.start(programs(QUIET, QUIET), folder, settle=0.2, db=db)
+    db.rename(db.with_name("moved.db"))
+    assert run.main(["stop"], keys(NOWHERE)) == 1
+    said = capsys.readouterr().err.splitlines()
+    assert said[0] == "Ended: server, worker." and len(said) == 2 and str(db) in said[1] and "no call was closed" in said[1]
+    db.with_name("moved.db").rename(db)
+    with livekit_that_runs() as made:
+        made.rooms = {call: []}
+        assert run.main(["stop"], keys(made.url)) == 0 and made.rooms == {}
+
+
+def test_stop_without_any_store_is_no_fault(folder, monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(run, "DB", tmp_path / "never.db")
+    assert run.main(["stop"], keys(NOWHERE)) == 0
+    assert capsys.readouterr().err.splitlines() == ["Nothing was running."]

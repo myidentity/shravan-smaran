@@ -15,6 +15,7 @@ import sys
 from livekit.agents import AgentServer
 
 from book.sarvam import Plain, client_from_environment, run_plainly
+from server.db import open_db
 from server.settings import DB, agent_name, keep_files_private, livekit
 from worker import visit
 
@@ -83,6 +84,7 @@ def main(argv=None, env=None, run=run_until_told):
         limit = _rupees(args.limit)
         name, room_service = agent_name(env), livekit(env)
         client_from_environment(env)  # refuses in a plain sentence when there is no key
+        open_db(args.db).close()  # so does this, and not the first job, whose log nobody reads
         os.environ.pop(FORCED_NAME, None)
         os.environ[KITS_OWN_MODELS] = "0"
         os.environ[visit.LIMIT], os.environ[visit.DB_FILE] = str(limit), args.db

@@ -9,6 +9,7 @@ from aiohttp import WSCloseCode, WSMsgType, web
 
 from server.live import Live, Times
 from server.messages import LONGEST, is_word
+from server.minutes import Most
 from server.moves import Moves
 from server.store import Store
 
@@ -20,11 +21,12 @@ STORE = web.AppKey("store", Store)
 LIVE = web.AppKey("live", Live)
 
 
-def create_app(*, night, db_path, calls, times=Times(), page=PAGE, clock=time.time):
-    """The whole server for one night's part. `calls`: LiveKit, or a stand-in. `page`: the folder of the page's files."""
+def create_app(*, night, db_path, calls, times=Times(), page=PAGE, clock=time.time, most=Most()):
+    """The whole server for one night's part. `calls`: LiveKit, or a stand-in. `page`: the folder of the page's files. `most`:
+    the minutes of calls that a day may use up."""
     app = web.Application()
     store = app[STORE] = Store(db_path)
-    live = app[LIVE] = Live(store, Moves(store, night, clock, times.count), calls, clock, times)
+    live = app[LIVE] = Live(store, Moves(store, night, clock, times.count), calls, clock, times, most)
     files = _Files(night, store, Path(page))
     app.router.add_get("/c/{link}", files.club)
     app.router.add_get("/night/{language}.json", files.night)

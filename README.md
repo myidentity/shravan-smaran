@@ -69,6 +69,10 @@ The fourth prints two addresses: the club's link, for everybody, and the inviter
 evening only and can be left out. A club holds twelve people. The server listens on this computer only, and a browser gives its microphone only to such an address
 or to one with https: for real phones an https address must stand in front of it.
 
+LiveKit counts the minutes of everybody in a call, and its free plan has 5,000 a month. A call that nobody uses is closed after some minutes, and there is a
+most for each day: 300 minutes for all clubs together and 150 for one. Then nobody can talk or ask until five the next morning in India, and the book still
+reads. Change both where you start it: `run.py start --limit 50 --minutes-a-day 600 --minutes-a-club 200`.
+
 A question to Svaram costs 30 to 70 paise, most of it for the voice.
 
 ### The book
@@ -118,7 +122,7 @@ the app can open the file, no other user of that machine can. How each message t
 - A club is made by a command, not on the page. Only the second part of Night One can be read, in English and Kannada.
 - **No real phone and no real voice has been tried**, only browsers with a made-up microphone.
 - Svaram keeps to your line, but its check is too careful. Of 80 typed questions, half of them about what comes after the line where the book
-  stood, it held back or left unanswered 38 of the 40 about later, as it should; but also 18 of the 40 about lines that had been read already.
+  stood, it held back or left unanswered 37 of the 40 about later, as it should; but also 18 of the 40 about lines that had been read already.
 - The translations and the Kannada words on the buttons are made by a machine. **No reader of these languages has checked them, and there
   are mistakes in them.** Nobody has listened to the recordings from beginning to end.
 

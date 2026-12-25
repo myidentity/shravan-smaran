@@ -96,6 +96,13 @@ class Calls:
         sent = self._sent.get(room)
         return sent is not None and time.monotonic() - sent < self._on_its_way
 
+    async def crowd(self, rooms):
+        """How many are in each of these rooms, Svaram too, for LiveKit counts its minutes as well. Empty ones are left out, and
+        nobody looks into a room of another app."""
+        there = [room.name for room in (await self._api().room.list_rooms(api.ListRoomsRequest())).rooms if room.name in rooms]
+        people = {name: len(await self._people_in(name)) for name in there}
+        return {name: count for name, count in people.items() if count}
+
     async def _has_worker(self, room):
         return any(there.kind == AGENT for there in await self._people_in(room))
 

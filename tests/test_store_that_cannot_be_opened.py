@@ -1,0 +1,76 @@
+"""A store of another version, or one that may not be opened, ends every command in one plain sentence."""
+
+import os
+import sqlite3
+import subprocess
+import sys
+
+import pytest
+
+from book.sarvam import Plain
+from server.db import VERSION, open_db
+from tests.server_commands_env import ENV
+
+
+@pytest.fixture
+def earlier(tmp_path):
+    """As the app made it before a person had a number of their own for each press."""
+    path = tmp_path / "club.db"
+    with sqlite3.connect(path) as db:
+        db.execute("CREATE TABLE people (id INTEGER PRIMARY KEY, name TEXT)")
+        db.execute("INSERT INTO people (name) VALUES ('Sunanda')")
+    return path
+
+
+@pytest.fixture
+def closed(tmp_path):
+    """A store in a folder that this user may not look into."""
+    folder = tmp_path / "theirs"
+    open_db(folder / "club.db").close()
+    folder.chmod(0o000)
+    yield folder / "club.db"
+    folder.chmod(0o700)
+
+
+def test_a_new_store_holds_its_version_and_opens_again(tmp_path):
+    for _ in range(2):
+        db = open_db(tmp_path / "club.db")
+        assert db.execute("PRAGMA user_version").fetchone()[0] == VERSION
+        db.close()
+
+
+def test_a_store_of_another_version_is_refused_and_not_touched(earlier):
+    with pytest.raises(Plain, match="another version"):
+        open_db(earlier)
+    with sqlite3.connect(earlier) as db:
+        assert [row[0] for row in db.execute("SELECT name FROM sqlite_master")] == ["people"]
+        assert db.execute("SELECT name FROM people").fetchall() == [("Sunanda",)]
+        db.execute(f"PRAGMA user_version = {VERSION + 1}")
+    with pytest.raises(Plain, match="another version"):
+        open_db(earlier)
+
+
+COMMANDS = {
+    "server": ["-m", "server", "--port", "0"],
+    "worker": ["-m", "worker", "--limit", "1"],
+    "club": ["-m", "server.club", "--inviter", "Asha", "--club", "Readers"],
+    "stop": ["run.py", "stop"],
+}
+
+
+def said_by(command, path):
+    env = {**ENV, "SARVAM_API_KEY": "a-key", "PATH": os.environ["PATH"], "PYTHONDONTWRITEBYTECODE": "1"}
+    done = subprocess.run([sys.executable, *COMMANDS[command], "--db", str(path)], env=env, capture_output=True, text=True, timeout=30)
+    return done.returncode, done.stderr.strip().splitlines()
+
+
+@pytest.mark.parametrize("command", COMMANDS)
+@pytest.mark.parametrize("kind", ["earlier", "closed"])
+def test_each_command_ends_in_a_sentence_and_not_in_a_trace(request, command, kind):
+    if kind == "closed" and os.geteuid() == 0:
+        pytest.skip("nothing is closed to root")
+    path = request.getfixturevalue(kind)
+    code, said = said_by(command, path)
+    assert code == 1 and "Traceback" not in "".join(said)
+    beside = ("Nothing was running.", "No language has its sound")  # said before the store is looked at
+    assert str(path) in said[-1] and len([line for line in said if not line.startswith(beside)]) == 1

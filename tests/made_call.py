@@ -57,6 +57,9 @@ class MadeCall:
         speak = [who for (at, _), (who, _) in self.tracks.items() if at == room]
         return len(self.rooms.get(room, {})) > 1 and bool(speak)
 
+    async def crowd(self, rooms):
+        return {room: len(self.rooms[room]) for room in rooms if self.rooms.get(room)}
+
     async def put_out(self, link, person):
         self.put_out_of_the_call.append(person)
         socket = self.rooms.get(club_room(link), {}).get(identity(person))
