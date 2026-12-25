@@ -53,8 +53,8 @@ def club(tmp_path):
     server.stop()
 
 
-def opener(browser, club, opened):  # noqa: F811
-    """opener(...)(...) opens the club's page on a new phone; `opened` keeps what has to be closed again."""
+def opener(browser, club, opened, path=f"/c/{LINK}"):  # noqa: F811
+    """opener(...)(...) opens the club's page on a new phone, or another one of the same server; `opened` keeps what has to be closed again."""
 
     def open_page(size=PHONE, look="light", locale="en-IN", secret="", clock=False, wait="button, .awaited"):
         context = browser.new_context(
@@ -71,7 +71,7 @@ def opener(browser, club, opened):  # noqa: F811
         if clock:
             page.clock.install()
         page.set_default_timeout(5000)
-        page.goto(f"{club.address}/c/{LINK}{'#' + secret if secret else ''}")
+        page.goto(f"{club.address}{path}{'#' + secret if secret else ''}")
         page.wait_for_selector(wait, state="attached")
         return page
 

@@ -91,7 +91,7 @@ class StandInServer(HasCards):
         self.enough = False  # the calls have had their most of the day
         self.all_here, self.speaks_up, self.svaram_spent = False, True, False
         self.silent, self.refused = set(), set()
-        self.becomes = None  # said before the state: this browser is somebody now
+        self.becomes = []  # said before the state: this browser is somebody now
         self.whys = {}  # a press that is refused, and the reason that is given for it
         self.knows_own = True  # the secret of her own book, which a guest may bring
         self.before_sorry = None  # a message that goes with every refusal
@@ -275,9 +275,8 @@ class StandInServer(HasCards):
         if kind in self.silent:
             return
         works = kind not in self.refused and kind not in self.whys and getattr(self, f"_on_{kind}")(message)
-        if self.becomes:
-            becomes, self.becomes = self.becomes, None
-            await self._send(becomes)
+        while self.becomes:
+            await self._send(self.becomes.pop(0))
         if (works is not False and kind != "pass") or self.whys.get(kind) == "taken":
             await self._push_all()  # that a name is taken shows on every door
         if kind == "pass" and works is not False:
@@ -317,7 +316,7 @@ class StandInServer(HasCards):
         self.be(message["code"], name=named["name"] if named else message.get("name", ""))
         self.you |= {"id": named["id"], "colour": named["colour"]} if named else {"colour": message["colour"]}
         if not (message.get("own") and self.knows_own):
-            self.becomes = {"t": "who", "secret": "s3cret"}
+            self.becomes = [{"t": "who", "secret": "s3cret"}]
 
     def _on_come_in(self, message):
         first = {"line": FIRST} if self.you and self.you["place"] == "ended" else {}
