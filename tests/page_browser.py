@@ -90,12 +90,19 @@ def phone(browser, club):
 
 
 def _font(route):
-    """Each font is fetched once for all tests; without a network the page is drawn in the phone's own letters."""
+    """Each font is fetched once for all tests, and asked for again when it does not come in time: in the phone's own letters, which are wider, a full screen on a small phone does not
+    fit. Without a network the page is drawn in those."""
     address = route.request.url
     try:
-        if address not in _fonts:
-            answer = route.fetch(timeout=4000)
-            _fonts[address] = {"status": answer.status, "headers": answer.headers, "body": answer.body()}
+        for last in (False, False, True):
+            if address in _fonts:
+                break
+            try:
+                answer = route.fetch(timeout=4000)
+                _fonts[address] = {"status": answer.status, "headers": answer.headers, "body": answer.body()}
+            except TimeoutError:
+                if last:
+                    raise
         route.fulfill(**_fonts[address])
     except Error:
         with contextlib.suppress(Error):  # the page may be gone already

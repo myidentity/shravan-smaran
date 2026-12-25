@@ -12,7 +12,11 @@ pytestmark = pytest.mark.browser
 
 AT = {FIRST + after: name for after, name in ROWS}
 STANDS = "document.querySelector('.moment .pic.in')?.dataset.key.slice(-7, -5) ?? null"
-EVER = "() => { window.ever = new Set(); setInterval(() => { const pic = document.querySelector('.moment .pic.in'); if (pic) ever.add(pic.dataset.key.slice(-7, -5)); }, 15); }"
+EVER = """() => {
+  window.ever = new Set();
+  window.look = () => { const pic = document.querySelector('.moment .pic.in'); if (pic) ever.add(pic.dataset.key.slice(-7, -5)); return [...ever]; };
+  setInterval(look, 15);
+}"""
 
 
 def moment_of(line):
@@ -61,7 +65,7 @@ def test_the_next_day_in_mid_night_the_book_opens_with_hers_and_with_no_other(al
     page.evaluate(EVER)
     tap(page, "go_on")
     shows(page, FIRST + 6)
-    assert page.evaluate("[...ever]") == ["02"], "neither the first one nor that of the furthest line has stood there"
+    assert page.evaluate("look()") == ["02"], "neither the first one nor that of the furthest line has stood there"
 
 
 def test_begun_anew_after_the_last_moment_it_is_the_first_again(alone, opens):
@@ -74,7 +78,7 @@ def test_begun_anew_after_the_last_moment_it_is_the_first_again(alone, opens):
     page.evaluate(EVER)
     tap(page, "restart")
     until(page, "ever.has('01')")
-    assert page.evaluate("[...ever]") == ["04", "01"] and alone.you["furthest"] == FIRST + 8
+    assert page.evaluate("look()") == ["04", "01"] and alone.you["furthest"] == FIRST + 8
 
 
 def test_under_every_step_of_a_question_stands_that_of_her_line(alone, book):
@@ -101,7 +105,7 @@ def test_under_every_step_of_a_question_stands_that_of_her_line(alone, book):
     page.locator("textarea").fill("Who?")
     tap(page, "send")
     page.wait_for_selector(".rests")
-    assert page.evaluate("[...ever]") == ["02"], "one picture from the first step to the last"
+    assert page.evaluate("look()") == ["02"], "one picture from the first step to the last"
     tap(page, "go_on")
     shows(page, FIRST + 2)
 

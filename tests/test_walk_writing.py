@@ -1,4 +1,4 @@
-"""A club that writes, from the third way on the page where it is started to a letter that stands in the store: the real pages and the real server, nothing loaded anew, in both languages. The
+"""A club that writes, from the third way on the page where it is started to a letter that stands in the store: the real pages and the real server, by the presses alone, in both languages. The
 road into another language is not there: a letter is sent without it."""
 
 import sqlite3
@@ -7,9 +7,9 @@ import pytest
 
 from server.live import Times
 from tests.made_call import running
-from tests.made_night import LAST
-from tests.page_writing_browser import FIELD, to_the_field
+from tests.page_writing_browser import FIELD
 from tests.starting_walk import Phone, takes_a_name
+from tests.test_walk_letters import finishes_the_night, waits_for_the_page, went
 from tests.walk import browser  # noqa: F401
 from tests.worker_stand_ins import Sarvam
 
@@ -25,11 +25,13 @@ def test_the_third_way_the_invitation_and_a_letter_to_who_has_come(tmp_path, mad
         try:
             invitation = _she_starts_it(app, host)
             takes_a_name(guest, invitation, GUEST, HOST)
-            _all_have_finished(tmp_path)
+            waits_for_the_page(guest)
+            finishes_the_night(guest, "write")
             _she_writes(guest, hers)
             _letter_is_kept(tmp_path, theirs)
-            assert host.loaded == ["/club", "/c/" + invitation.rsplit("/", 1)[1]], "nothing was loaded anew"
-            assert len(guest.loaded) == 1 and guest.errors == []
+            club = "/c/" + invitation.rsplit("/", 1)[1]
+            assert (went(host), went(guest)) == (["/club", club], [club, "/", club]), "nothing was loaded anew"
+            assert guest.errors == []
         finally:
             host.close()
             guest.close()
@@ -63,22 +65,17 @@ def _she_starts_it(app, host):
     return address
 
 
-def _all_have_finished(folder):
-    with sqlite3.connect(folder / "club.db", timeout=5) as store:
-        store.execute("UPDATE people SET line = ?, furthest = ?", (LAST, LAST))
-    store.close()
-
-
 def _she_writes(guest, hers):
     letters = guest.words["letters"]
-    to_the_field(guest.page)
+    guest.page.locator(FIELD).wait_for()
     language = letters["in_language"][hers]
     guest.page.locator(".read-by", has_text=letters["read_by"]["all_in_one"].format(names=HOST, language=language)).wait_for()
+    guest.page.locator(FIELD).click()
     guest.page.keyboard.insert_text(WORDS[guest.language])
     guest.clean()
     guest.press("write_back")
     guest.page.locator(FIELD).wait_for(state="detached")
-    to_the_field(guest.page)
+    guest.press("write")
     assert guest.page.input_value(FIELD) == WORDS[guest.language]
     guest.press("letter_send")
     guest.page.locator("[data-key=letters]").wait_for()

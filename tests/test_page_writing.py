@@ -2,7 +2,7 @@
 
 import pytest
 
-from tests.page_writing_browser import FIELD, YOU, browser, club, keyboard, live, phone, press, reader, settle, to_the_field, until, wait_for, words, writes  # noqa: F401
+from tests.page_writing_browser import FIELD, YOU, browser, club, keyboard, live, phone, press, reader, settle, to_the_field, until, wait_for, words, writes, wrote  # noqa: F401
 
 pytestmark = pytest.mark.browser
 HERS = "My grandmother walked round the tree too."
@@ -127,6 +127,10 @@ def test_back_leads_to_where_she_came_from(club, phone):  # noqa: F811
     press(page, "write_back")
     page.wait_for_selector(".our-club")
     wait_for(page, lambda: club.said("letters_shut"))
+    club.letters = [wrote("Meera", HERS, 9000)]
+    club.page = {**club.page, "nights": [{"night": 1, "open": True, "new": True, "you": False, "wrote": [{"name": "Meera", "colour": 1}]}]}
+    club.tell_state()
+    page.wait_for_selector("[data-press=letters]")
     to_the_field(page, "letters")
     to_the_field(page)
     live(page)
