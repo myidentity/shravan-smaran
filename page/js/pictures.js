@@ -59,10 +59,9 @@ class Pictures {
     return html`<div class="moment" data-key="moment">${this.before && one(this.before, "out")}${one(this.now, "in")}</div>`;
   }
 
-  /** By eye a picture stands once in the text, like a plate in a book. Its room is there before its image has come; if the image cannot be
-   * had the plate closes (null). Whoever draws the text asks for it in time with `want`. */
+  /** By eye a picture stands once in the text, like a plate in a book. Its room is there before its image has come. Whoever draws the text asks for
+   * it in time with `want`, and closes the plate of one that cannot be had (alone/plates.js). */
   plate(address) {
-    if (this.failed(address)) return null;
     return html`<figure class="plate" data-key="plate ${address}">${this.has(address) && html`<img alt="" src="${this.url(address)}">`}</figure>`;
   }
 }
