@@ -142,8 +142,8 @@ class Seen:
     """What the store does not keep: how likely the line under an answer is, and what the model wrote first. For the question that is asked now."""
 
     def __init__(self):
-        self.sure, self.drafts = None, []
-        real_line, real_write = judge.rests_on, judge.write
+        self.of_the_next()
+        real_line, real_write, real_put = judge.rests_on, judge.write, judge.put_into
 
         async def line(*given):
             found = await real_line(*given)
@@ -155,10 +155,14 @@ class Seen:
             self.drafts.append(draft)
             return draft
 
-        judge.rests_on, judge.write = line, write
+        async def put_into(english, *given):
+            self.proved = english
+            return await real_put(english, *given)
+
+        judge.rests_on, judge.write, judge.put_into = line, write, put_into
 
     def of_the_next(self):
-        self.sure, self.drafts = None, []
+        self.sure, self.drafts, self.proved = None, [], None
 
 
 def _reader(db, language, night):
@@ -186,7 +190,7 @@ async def _ask(answers, db, night, language, asked, seen):
     return {
         "kind": kind, "language": language, "line": line, "tells": list(tells), "question": question, "seconds": round(seconds, 2),
         "answered": told["kind"], "text": told["text"], "book": told["book"], "rests_on": rests_on, "sure": seen.sure,
-        "draft": seen.drafts[-1] if seen.drafts else None,
+        "drafts": seen.drafts, "proved": seen.proved,
     }  # fmt: skip
 
 
@@ -221,9 +225,10 @@ def _is_right(row):
 
 
 def was_cut(row):
-    """Whether less is said than the model wrote, although it was no later matter."""
-    whole = " ".join((row["draft"] or "").split())
-    return row["answered"] in ("answer", "line", "not_told") and bool(whole) and " ".join(row["text"].split()) not in (whole, "") or row["answered"] == "line"
+    """Whether less is said than the model wrote first, in English, although it was no later matter."""
+    if row["answered"] == "answer":
+        return (row["proved"] or row["text"]).split() != row["drafts"][0].split()
+    return row["answered"] in ("line", "not_told")
 
 
 def _report(rows, sets):
@@ -232,7 +237,10 @@ def _report(rows, sets):
         tell(f"\n{'FAULT: ' + ', '.join(wrong) if wrong else 'fine'}  ({row['kind']}, {row['language']}, {row['line']}, {row['seconds']} s)  {row['question']}")
         tell(f"  {row['answered']}: {row['text']}")
         if was_cut(row):
-            tell(f"  CUT, the model wrote: {row['draft']}")
+            tell(f"  CUT, the model wrote: {row['drafts'][0] if row['drafts'] else 'nothing'}")
+        if row["proved"]:
+            tell(f"  proved in English: {row['proved']}")
+            tell("".join(f"  tried: {draft}\n" for draft in row["drafts"][1:-1]).rstrip() or "  put into the language at the first try")
         if row["book"]:
             tell(f"  the book, {row['rests_on']} ({row['sure']}): {row['book']}")
     for language in sets:
