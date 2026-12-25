@@ -1,0 +1,51 @@
+"""The presses of somebody who reads alone on every screen of the book, in the order in which they stand: the one place that says which there are.
+Each keeps its name and its word. A test goes through them all (`test_page_alone_walk_through.py`)."""
+
+BOOK = "leave listen_on read"
+PAPER = {
+    # the book is read to her, or stands still
+    "listening": f"{BOOK} again ask pause",
+    "listening_to_a_long_line": f"{BOOK} again ask pause",
+    "no_connection": f"{BOOK} again ask pause",
+    "no_more_questions_while_listening": f"{BOOK} again ask pause",
+    "held_back": f"{BOOK} listen",
+    "stopped": f"{BOOK} ask enough go_on",
+    "stopped_at_a_long_line": f"{BOOK} ask enough go_on",
+    "the_end": "leave read restart ask",
+    # she reads herself; under the text "From the beginning"
+    "reading_myself": f"{BOOK} restart ask",
+    "listened_up_to_here": f"{BOOK} restart ask",
+    "reading_without_a_connection": f"{BOOK} restart ask",
+    "reading_ahead": f"{BOOK} restart read_far ask",
+    "the_end_of_the_text": f"{BOOK} restart ask",
+    # a question aloud
+    "phone_asks": "back type done",
+    "asking_aloud_before_a_word": "back type done",
+    "not_heard": "back type done",
+    "asking_aloud": "back type done",
+    "a_long_question_aloud": "back type done",
+    "thinking": "back mic_off go_on",
+    "a_long_question_that_is_thought_about": "back mic_off go_on",
+    "no_answer_yet": "back mic_off retry go_on",
+    "answered_aloud": "back mic_off speak go_on",
+    "a_long_answer_aloud": "back mic_off speak go_on",
+    "not_yet": "back mic_off speak go_on",
+    # and in writing
+    "typing": "back speak send",
+    "typing_at_length": "back speak send",
+    "typing_that_did_not_work": "back speak send",
+    "typing_ahead": "back speak read_far send",
+    "typed_while_listening": "back hear_it type go_on",
+    "a_long_answer_while_listening": "back hear_it type go_on",
+    "asked_on_the_page": "back restart hear_it type go_on",
+    "a_long_answer_on_the_page": "back restart hear_it type go_on",
+    "asked_on_the_page_not_yet": "back restart type go_on",
+    "the_books_line_alone": "back restart type go_on",
+    "asked_ahead": "back restart hear_it read_far type go_on",
+    # it cannot be asked
+    "no_microphone": "back go_on type",
+    "talking_is_over": "back go_on type",
+    "talking_does_not_work": "back go_on type",
+    "no_more_questions": "back go_on",
+}
+WITH_CARDS = f"{BOOK} restart cards"  # the last line stands before her eyes, and the night's cards have come: one press more, in the place of "Ask the book"

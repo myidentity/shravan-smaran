@@ -1,13 +1,17 @@
 """Every screen of somebody who reads alone, and how a page is brought to it. The tests go through all of them; so do the pictures.
 
     PICTURES=1 python -m tests.page_alone_screens <folder> [a part of a name, or =name ...]
+
+Where the book is read, a photograph shows the book itself, its lines and its pictures; the tests read a made-up one whose pictures are of one colour.
 """
 
 import sys
 import tempfile
 from pathlib import Path
 
+from tests.page_alone_book import the_book
 from tests.page_alone_browser import scroll_to
+from tests.page_alone_presses import PAPER
 from tests.page_alone_server import AloneServer
 from tests.page_browser import settle
 from tests.page_server import FIRST, a_night
@@ -70,8 +74,13 @@ def listening(server, code):
     return lambda page: _tap(page, "go_on")
 
 
+def _the_longest_here(server):
+    """The longest line of the book stands at her line, whichever book it is."""
+    server.read({code: {**part, "lines": {**part["lines"], str(LINE): LONG_LINE[code]}} for code, part in server.night.items()})
+
+
 def listening_to_a_long_line(server, code):
-    server.read(a_book(long=True))
+    _the_longest_here(server)
     return listening(server, code)
 
 
@@ -92,7 +101,7 @@ def stopped(server, code):
 
 
 def stopped_at_a_long_line(server, code):
-    server.read(a_book(long=True))
+    _the_longest_here(server)
     return stopped(server, code)
 
 
@@ -157,13 +166,29 @@ def no_microphone(server, code):
         page.evaluate("window.phone.answer = 'no'")
         _tap(page, "go_on")
         _tap(page, "ask")
-        page.wait_for_selector(".badge")
+        page.wait_for_selector(".of-no")
 
     return go
 
 
 def thinking(server, code):
     return _aloud(server, code, {"t": "thinking", "q": 7, "text": ALOUD[code]})
+
+
+def _later(page, seconds):
+    """So much later by the page's own clock."""
+    page.evaluate("more => { const now = Date.now; Date.now = () => now() + more; }", seconds * 1000)
+
+
+def no_answer_yet(server, code):
+    go = thinking(server, code)
+
+    def waits(page):
+        go(page)
+        _later(page, 11)
+        page.wait_for_selector('button[data-press="retry"]')
+
+    return waits
 
 
 def answered_aloud(server, code):
@@ -202,21 +227,70 @@ def reading_ahead(server, code):
     return go
 
 
+def listened_up_to_here(server, code):
+    """From listening she goes over to the text."""
+    server.be(code, line=LINE)
+    return lambda page: (_tap(page, "go_on"), _tap(page, "read"), page.wait_for_selector(".kept"))
+
+
+def reading_without_a_connection(server, code):
+    server.be(code, line=LINE, way="eye")
+
+    def go(page):
+        _tap(page, "go_on")
+        server.drop(stay_away=True)
+        page.wait_for_timeout(300)  # what was on its way has come
+        _later(page, 26)
+        page.wait_for_selector(".seeking")
+
+    return go
+
+
 def the_end_of_the_text(server, code):
-    server.be(code, line=FIRST + 59, way="eye")
+    server.be(code, line=server.last, way="eye")
     return lambda page: _tap(page, "go_on")
 
 
-def typing(server, code):
+def _types(server, code, then=lambda page: None):
     server.be(code, line=LINE, way="eye")
 
     def go(page):
         _tap(page, "go_on")
         _tap(page, "ask")
         page.locator("textarea").fill(TYPED[code])
+        then(page)
         page.evaluate("document.documentElement.style.setProperty('--seen', innerHeight - (innerHeight > 740 ? 300 : 270) + 'px')")
 
     return go
+
+
+def typing(server, code):
+    return _types(server, code)
+
+
+def typing_that_did_not_work(server, code):
+    server.why = {"typed": "busy"}
+    return _types(server, code, lambda page: (_tap(page, "send"), page.wait_for_selector(".notice:not(:empty)")))
+
+
+def typing_at_length(server, code):
+    go = _typed_at_length(_types(server, code), code)
+    return lambda page: (go(page), page.evaluate("document.querySelector('textarea').blur()"))
+
+
+def _ahead(server, code, then):
+    """She has flung the text far ahead of what she has read, and asks from there."""
+    go = reading_ahead(server, code)
+    return lambda page: (go(page), _tap(page, "ask"), page.locator("textarea").fill(TYPED[code]), then(page))
+
+
+def typing_ahead(server, code):
+    return _ahead(server, code, lambda page: None)
+
+
+def asked_ahead(server, code):
+    server.answer = {"kind": "answer", "text": TYPED_ANSWER[code], "book": TEXTS[code][1], "sound": "Vq0w"}
+    return _ahead(server, code, lambda page: (_tap(page, "send"), page.wait_for_selector(".quoted")))
 
 
 def _written(server, code, way, then=".quoted", **answer):
@@ -292,14 +366,8 @@ def a_long_question_that_is_thought_about(server, code):
 
 
 def the_end(server, code):
-    server.read(a_night(lines=8))
-    server.be(code, line=FIRST + 7)
-
-    def go(page):
-        _tap(page, "go_on")
-        page.wait_for_selector(".phone.rosy")
-
-    return go
+    server.be(code, line=server.last)
+    return lambda page: (_tap(page, "go_on"), page.wait_for_selector(".phone.the-end"))
 
 
 def talking_is_over(server, code):
@@ -311,11 +379,11 @@ def talking_is_over(server, code):
 def talking_does_not_work(server, code):
     server.be(code, line=LINE)
     server.why = {"ask": "calls"}
-    return lambda page: (_tap(page, "go_on"), _tap(page, "ask"), page.wait_for_selector(".phone.rosy"))
+    return lambda page: (_tap(page, "go_on"), _tap(page, "ask"), page.wait_for_selector(".headline"))
 
 
 def no_more_questions(server, code):
-    return _written(server, code, "eye", ".phone.rosy", kind="over", text="", book=None, sound=None)
+    return _written(server, code, "eye", ".headline", kind="over", text="", book=None, sound=None)
 
 
 def no_more_questions_while_listening(server, code):
@@ -337,9 +405,9 @@ SCREENS = {
 }
 
 
-def bring(name, server, code, opens, screens=SCREENS, **phone):
-    """The page of a phone that shows this screen."""
-    server.read(a_book())
+def bring(name, server, code, opens, screens=SCREENS, itself=False, **phone):
+    """The page of a phone that shows this screen. `itself`: of the book itself."""
+    the_book(server) if itself else server.read(a_book())
     then = screens[name](server, code)
     page = opens(locale=f"{code}-IN", **phone)
     settle(page)
@@ -369,7 +437,8 @@ def _picture(kit, browser, folder, name, code, look, high, screens):
         server = AloneServer(Path(made))
         phones = kit.Phones(browser, server)
         try:
-            page = bring(name, server, code, phones.open, screens, size=(390, high), look=look)
+            itself = screens is SCREENS and name in PAPER
+            page = bring(name, server, code, phones.open, screens, itself, size=(390, high), look=look)
             page.screenshot(path=folder / f"{name}--{code}--{look}--{high}.png")
             print(name, code, look, high, *phones.problems())
         except Exception as problem:

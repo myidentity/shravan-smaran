@@ -1,8 +1,9 @@
 // The whole text, to be read by herself, and an answer that stands under it.
 
 import { html } from "../../html.js";
-import { along, back, button, crown, foot, frame, isDark, minutesLeft, notice, seeking, ways } from "./frame.js";
+import { along, back, button, foot, isDark, minutesLeft, notice, seeking, ways } from "./frame.js";
 import { told, under } from "./question.js";
+import { paper } from "./sheet.js";
 
 /** Each line of the book is a paragraph with its number: what stands on the screen is measured by them (eyes.js). */
 function page(reader, say) {
@@ -25,9 +26,9 @@ export const readFar = (reader, say, kind = "plain") => reader.ahead && button({
 /** The last line stands before her eyes, and cards have come. */
 const over = (say) => html`<h1 data-key="over">${say("the_end")[0]}</h1>${foot(button({ press: "cards", sign: "cards", word: say.cards("see"), kind: "main" }))}`;
 
-export const text = (reader, say) => frame({
+export const text = (reader, say) => paper({
   kind: "paged",
-  crown: crown({ row: html`${back(say, "leave")}${ways(reader, say)}` }),
+  row: html`${back(say, "leave")}${ways(reader, say)}`,
   field: page(reader, say),
   wall: reader.isAtTheEnd && reader.cards.any.today ? over(say) : html`<div class="progress" data-key="progress">${along(reader)}${isDark(reader) ? seeking(say) : html`<span data-key="left">${minutesLeft(reader, say)}</span>`}</div>
     ${notice(reader, say, { dark: false })}
@@ -35,9 +36,9 @@ export const text = (reader, say) => frame({
 });
 
 /** By eye the answer stands under the text, and the text stays where it was. */
-export const asked = (reader, say) => frame({
+export const asked = (reader, say) => paper({
   kind: "paged",
-  crown: crown({ row: back(say, "back") }),
+  row: back(say, "back"),
   field: page(reader, say),
-  wall: html`${told(reader, say, reader.question.question)}${notice(reader, say)}${foot(readFar(reader, say, "quiet"), ...under(reader, say))}`,
+  wall: html`${told(reader, say)}${notice(reader, say)}${foot(readFar(reader, say, "quiet"), ...under(say))}`,
 });

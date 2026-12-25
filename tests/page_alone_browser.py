@@ -11,7 +11,7 @@ STILL = 1150  # milliseconds after which a text that has not moved counts as rea
 KEPT = "club:/"  # where this browser keeps who she is
 
 LINES_SEEN = """() => {
-  const page = document.querySelector(".page"), edge = document.querySelector(".edge").getBoundingClientRect().bottom;
+  const page = document.querySelector(".page"), edge = document.querySelector(".crown").getBoundingClientRect().bottom;
   const low = page.getBoundingClientRect().bottom - 26;
   return [...page.querySelectorAll("[data-line]")].filter((p) => {
     const { top, bottom } = p.getBoundingClientRect();
@@ -94,7 +94,7 @@ def scroll_to(page, line, down=0):
     """She scrolls until this line stands at the top."""
     page.evaluate(
         """([line, down]) => {
-          const page = document.querySelector(".page"), edge = document.querySelector(".edge").getBoundingClientRect().bottom;
+          const page = document.querySelector(".page"), edge = document.querySelector(".crown").getBoundingClientRect().bottom;
           page.scrollTop += page.querySelector(`[data-line="${line}"]`).getBoundingClientRect().top - edge - 4 + down;
         }""",
         [line, down],

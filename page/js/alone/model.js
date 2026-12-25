@@ -40,7 +40,7 @@ export class Reader {
     this.nights = new Nights(() => this.follow());
     this.book = new Book({ moved: () => this.moved(), ended: () => this.ended(), heldBack: (yes) => this.change({ held: yes }) });
     this.book.audio.addEventListener("pause", () => this.silenced());
-    this.said = new Said(() => this.complain());
+    this.said = new Said(() => this.complain(), () => this.draw());
     this.talk = new Talk(this);
     this.server = new Line({ address, hello: () => this.hello(page), hear: (message) => this.take(message) });
     this.cards = new Cards({

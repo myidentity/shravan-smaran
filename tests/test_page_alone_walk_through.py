@@ -7,8 +7,10 @@ from pathlib import Path
 import pytest
 
 from tests.page_alone_browser import alone, browser, everything, opens  # noqa: F401
+from tests.page_alone_paper import ON_PAPER, sign_of, signs
+from tests.page_alone_presses import PAPER
 from tests.page_alone_screens import SCREENS, TYPED, bring
-from tests.page_browser import LOW, PHONE
+from tests.page_browser import LOW, PHONE, SMALL
 
 pytestmark = pytest.mark.browser
 
@@ -19,19 +21,17 @@ NOT_FOR_HER_KN = "ಸಾಲು|ಕ್ಲಬ್|ಕಾಯ|ಲಿಂಕ್|ಗಂ�
 FITS = """() => {
   const faults = [], wide = innerWidth, high = innerHeight;
   if (document.documentElement.scrollWidth > wide) faults.push("wider than the phone");
-  for (const press of document.querySelectorAll("button, textarea")) {
-    if (press.closest(".page")) continue;
-    const { left, right, top, bottom, width, height } = press.getBoundingClientRect(), name = press.dataset.press ?? "field";
+  for (const press of document.querySelectorAll("button")) {
+    const { left, right, top, bottom, width, height } = press.getBoundingClientRect(), name = press.dataset.press;
     if (width < 48 || height < 48) faults.push(`${name} is small: ${width} x ${height}`);
     if (left < 6 || right > wide - 6 || top < 0 || bottom > high) faults.push(`${name} is cut off`);
     if (press.scrollWidth > press.clientWidth + 1) faults.push(`${name} is too narrow for its word`);
   }
   const wall = document.querySelector(".wall").getBoundingClientRect();
   if (wall.bottom > high + 1) faults.push("the wall hangs out");
-  const main = [...document.querySelectorAll(".main, .at-main")], tabs = document.querySelector(".tabs");
+  const main = [...document.querySelectorAll(".main")], tabs = document.querySelector(".tabs");
   const stands = (tabs?.getBoundingClientRect().top ?? high) - main.at(-1)?.getBoundingClientRect().bottom, room = tabs ? (high > 740 ? 14 : 12) : high > 740 ? 20 : 16;
-  const typed = document.querySelector(".typed"), awaited = document.querySelector(".awaited");
-  if (!typed && !awaited && (main.length !== 1 || Math.abs(stands - room) > 1)) faults.push(`${main.length} main presses, ${stands}`);
+  if (main.length !== 1 || Math.abs(stands - room) > 1) faults.push(`${main.length} main presses, ${stands}`);
   const edge = document.querySelector(".crown .edge").getBoundingClientRect().bottom;
   const box = (node) => node.getBoundingClientRect(), shows = (node) => node && box(node).height > 0;
   const lamps = [...document.querySelectorAll(".crown .voice .lamp")].map((lamp) => box(lamp).bottom), roots = Math.max(edge - 8, ...lamps);
@@ -41,18 +41,16 @@ FITS = """() => {
   for (const p of texts) {
     if (box(p).top < roots - 2) faults.push(`behind the roots: ${p.innerText}`);
     if (box(p).bottom > low + 2) faults.push(`behind the one who listens, or the wall: ${p.innerText}`);
-    const leaf = p.closest(".leaf");
-    if (leaf && (box(p).top < box(leaf).top || box(p).bottom > box(leaf).bottom)) faults.push(`off the leaf: ${p.innerText}`);
     if (texts.some((other) => other !== p && box(other).top < box(p).bottom - 2 && box(p).top < box(other).bottom - 2)) faults.push(`over each other: ${p.innerText}`);
   }
-  for (const drawn of document.querySelectorAll(".wall .lean, .wall .stands, .wall .heard"))
+  for (const drawn of document.querySelectorAll(".wall .lean, .wall .stands"))
     if (shows(drawn) && box(drawn).top < edge - 8) faults.push("somebody stands behind the tree");
-  for (const words of document.querySelectorAll(".wall p, .wall h1")) {
-    if (words.closest(".told")) continue; // it scrolls
+  for (const words of document.querySelectorAll(".wall p, .wall h1"))
     if (box(words).height > 0 && (box(words).top < wall.top || box(words).bottom > high)) faults.push(`out of the wall: ${words.innerText}`);
-  }
   return faults;
 }"""
+KEYBOARD = "() => { const open = document.documentElement.style; if (open.getPropertyValue('--seen')) open.setProperty('--seen', innerHeight - 270 + 'px'); }"
+PRESSES = "[...document.querySelectorAll('button[data-press]')].map((one) => one.dataset.press).join(' ')"
 
 
 CODES = pytest.mark.parametrize("code", ["en", "kn"])
@@ -65,11 +63,21 @@ def look(name, code, alone, opens):
     assert not re.search(rf"\b({NOT_FOR_HER})\b", said, re.IGNORECASE), said
     assert not re.search(NOT_FOR_HER_KN, said), said
     assert page.evaluate("document.documentElement.lang") == code
-    assert page.evaluate(FITS) == []
-    if name != "typing":  # there the keyboard is open
-        page.set_viewport_size({"width": LOW[0], "height": LOW[1]})
+    measure(page, name)
+    for wide, high in (LOW, SMALL) if name in PAPER else (LOW,):
+        page.set_viewport_size({"width": wide, "height": high})
+        page.evaluate(KEYBOARD)
         page.wait_for_timeout(150)
+        measure(page, name)
+
+
+def measure(page, name):
+    if name not in PAPER:
         assert page.evaluate(FITS) == []
+        return
+    assert page.evaluate(PRESSES) == PAPER[name], "the list of presses"
+    assert page.evaluate(ON_PAPER) == []
+    assert signs(page) == sign_of(name), "how it is with the voice"
 
 
 @CODES
@@ -97,19 +105,21 @@ def test_a_question_aloud(name, code, alone, opens):
 
 
 @CODES
-@pytest.mark.parametrize("name", ["thinking", "answered_aloud", "not_yet"])
+@pytest.mark.parametrize("name", ["thinking", "no_answer_yet", "answered_aloud", "not_yet"])
 def test_an_answer_aloud(name, code, alone, opens):
     look(name, code, alone, opens)
 
 
 @CODES
-@pytest.mark.parametrize("name", ["reading_myself", "reading_ahead", "the_end_of_the_text"])
+@pytest.mark.parametrize("name", ["reading_myself", "listened_up_to_here", "reading_without_a_connection", "reading_ahead", "the_end_of_the_text"])
 def test_the_text(name, code, alone, opens):
     look(name, code, alone, opens)
 
 
 @CODES
-@pytest.mark.parametrize("name", ["typing", "asked_on_the_page", "asked_on_the_page_not_yet", "the_books_line_alone", "typed_while_listening"])
+@pytest.mark.parametrize("name", [  # fmt: skip
+    "typing", "typing_that_did_not_work", "typing_ahead", "asked_on_the_page", "asked_ahead", "asked_on_the_page_not_yet", "the_books_line_alone", "typed_while_listening",
+])
 def test_a_question_in_writing(name, code, alone, opens):
     look(name, code, alone, opens)
 
@@ -127,7 +137,7 @@ def test_a_long_answer(name, code, alone, opens):
 
 
 @CODES
-@pytest.mark.parametrize("name", ["a_long_question_aloud", "a_long_question_that_is_thought_about"])
+@pytest.mark.parametrize("name", ["a_long_question_aloud", "a_long_question_that_is_thought_about", "typing_at_length"])
 def test_a_long_question(name, code, alone, opens):
     look(name, code, alone, opens)
 

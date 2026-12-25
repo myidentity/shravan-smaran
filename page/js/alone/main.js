@@ -14,6 +14,7 @@ import { Eyes } from "./eyes.js";
 import { clear, fit, forget } from "./fits.js";
 import { Reader } from "./model.js";
 import { PRESSES } from "./presses.js";
+import { runsOn } from "./screens/question.js";
 import { screen } from "./view.js";
 
 const LOOK = 250; // milliseconds between two looks at the clock
@@ -50,6 +51,7 @@ function draw() {
   const focused = document.activeElement;
   fit(() => put(app, screen(reader, say, words("app")), (button) => appeared(button, running || first)));
   clear(app);
+  runsOn(app);
   colourBar(app);
   pictures.ready(reader.night, reader.line);
   const spoken = app.querySelector(".follows");
@@ -72,14 +74,15 @@ function openText() {
 
 let field = null;
 
-/** A field that has just come shows what stands in it already, and the keyboard opens; one that stands there is hers alone. */
+/** A field that has just come shows what stands in it already, and the keyboard opens; one that stands there is hers alone. A drawing takes its height
+ * away: it is measured again. */
 function fillField() {
   const now = app.querySelector("textarea");
   if (now && now !== field) {
     now.value = reader.question.text;
     now.focus({ preventScroll: true });
-    grow(now);
   }
+  if (now) grow(now);
   field = now;
 }
 
