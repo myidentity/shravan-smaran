@@ -58,6 +58,11 @@ club's link is the last part of its address. They have one look and share all th
 
 - `css/starting.css`: how it is read, who comes along, when they meet, the invitation as a letter; and the door of a friend.
 - `js/starting/model.js`: what has been chosen so far, in memory only, and the one press that makes the club; `days.js`: the days and half hours in India's time, `chooser.js`: how they
-  stand there to be chosen, here and on the club's page; `screens.js`: one function for each screen; `presses.js`: what each press and each field does; `drawings.js`: the place that is still free, and the two ways to read.
+  stand there to be chosen, here and on the club's page; `screens.js`: one function for each screen; `presses.js`: what each press and each field does; `drawings.js`: the place that is still free, and the three ways to read.
 - `js/starting/invitation.js`: the sentence and the address that are sent, by the phone's own way or copied; `letter.js`: the letter that stands there where the phone has none.
   Both also for the club's page.
+
+**Writing to the others of a club**
+
+- `js/letters/write/screens.js`: the field, who will read it (`readers.js`: the sentence of it), "Send"; `presses.js`: what each press does; `field.js`: the field ends at 500 as the server counts, and what
+  she writes stays in view.

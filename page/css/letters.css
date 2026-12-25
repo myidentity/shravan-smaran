@@ -123,3 +123,10 @@
 .letters { overflow-anchor: none; scroll-padding: 46px 0 calc(var(--round-wall) + 26px); } /* js/letters/read/still.js keeps the place, on every phone */
 .none-left .crown h2 { font: var(--head-weight) 27px / var(--head-line) var(--head); }
 .none-left .field { margin-bottom: 0; isolation: isolate; }
+
+/* ================ writing one, with the keyboard open ================ */
+/* A keyboard that lies over the page leaves the window as high as it was, so no @media hears of it: js/keyboard.js says it by --seen on the root. The same as for a low window. */
+:root[style*="--seen"] .writing-one :is(.letter > .person, .from) { display: none; }
+:root[style*="--seen"] .writing-one .field { padding: 40px var(--side) 14px; }
+:root[style*="--seen"] .writing-one .wall { padding-top: 12px; padding-bottom: 14px; }
+.read-by { min-height: 1.3em; } /* before it is known who will read it */

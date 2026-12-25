@@ -1,11 +1,27 @@
 // What the people of a club wrote to each other, as this page knows it: the server's last word of it (`letters` in server/MESSAGES.md), and the letter she
 // is writing. The screens are in `read/` and `write/`.
 
-const MOST = 500; // letters of one letter, counted as the server counts them: code points
+export const MOST = 500; // letters of one letter, counted as the server counts them: code points
+const NEARLY = 430; // from so many on she sees how much still fits
 const newNumber = () => crypto.getRandomValues(new Uint32Array(2)).reduce((whole, part) => whole * 2 ** 21 + (part & 0x1fffff), 0);
 
 /** How long a letter is, as the server counts: an emoji is one or more, never two for one sign of its own. */
 export const lengthOf = (text) => [...text].length;
+
+const signs = globalThis.Intl?.Segmenter && new Intl.Segmenter();
+
+/** What stands in the field after she has typed or pasted: when it is too much, what has just come in before the caret is cut, never what stood there already, and no
+ * emoji of several code points is cut in two. `before`: what stood there. */
+export function fitted(before, text, caret) {
+  const over = lengthOf(text) - MOST;
+  if (over <= 0) return { text, caret };
+  const typed = text.slice(0, caret);
+  let end = [...typed].slice(0, -over).join("").length;
+  let old = 0;
+  while (old < end && before[old] === typed[old]) old++;
+  end = Math.max(old, signs?.segment(typed).containing(end)?.index ?? end);
+  return { text: text.slice(0, end) + text.slice(caret), caret: end };
+}
 
 export class Letters {
   constructor(club) {
@@ -23,6 +39,7 @@ export class Letters {
   take(message) {
     if (this.night !== message.night) return; // she has shut them meanwhile
     this.told = message;
+    if (this.why === "day" && message.today.left > 0) this.why = null; // another day has begun
     if (this.asked !== null && !message.letters.some(({ number, you }) => you && number === this.asked)) this.asked = null;
     this.club.draw();
   }
@@ -30,6 +47,15 @@ export class Letters {
   /** Whether one more letter fits today, as far as the server has said. */
   get mayWrite() {
     return (this.told?.today.left ?? 1) > 0;
+  }
+
+  /** Whether there is something in the field that could be sent now. */
+  get canSend() {
+    return !this.sending && this.mayWrite && this.why !== "day" && this.draft.trim() !== "";
+  }
+
+  get isNearlyFull() {
+    return lengthOf(this.draft) >= NEARLY;
   }
 
   /** How much of a letter's room the field has used, from 0 to 1. */
@@ -51,16 +77,24 @@ export class Letters {
     Object.assign(this, { night: null, told: null, asked: null });
   }
 
-  /** What she types. The field stops at the most, counted as the server counts. */
+  /** What she types; while a letter is being sent the field takes nothing. The page is drawn anew only when something beside the field is another thing now. */
   write(text) {
+    if (this.sending) return;
+    const before = this.beside;
     const draft = [...text].slice(0, MOST).join("");
-    if (draft !== this.draft && !this.sending) this.typed = null; // other words are another letter: the number of one whose answer was lost stays with those words
-    Object.assign(this, { draft, why: null });
+    if (draft !== this.draft) this.typed = null; // other words are another letter: the number of one whose answer was lost stays with those words
+    Object.assign(this, { draft, why: this.why === "day" ? "day" : null }); // the day stays over
+    if (this.beside !== before) this.club.draw();
+  }
+
+  /** What the screen shows of the draft beside its words. */
+  get beside() {
+    return `${this.canSend} ${this.why} ${this.isNearlyFull && this.full}`;
   }
 
   /** "Send". True: it is sent, and the field is empty. Else her words stay, and `why` says why; after no answer the next press carries the same number. */
   async send(night) {
-    if (this.sending || !this.draft.trim()) return false;
+    if (!this.canSend) return false;
     this.typed ??= newNumber();
     Object.assign(this, { sending: true, why: null });
     this.club.draw();

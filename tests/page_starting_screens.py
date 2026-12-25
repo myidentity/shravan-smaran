@@ -196,6 +196,31 @@ def start_apart(club, code):
     return lambda page: (_start(page), _tap(page, "way", "apart"), _tap(page, "next"), page.fill("#her-name", "Asha"), page.evaluate("document.activeElement.blur()"))
 
 
+def _to_write(page, many):
+    _start(page)
+    _tap(page, "way", "letters")
+    page.evaluate("document.querySelector('[data-press=next]').click()")
+    _tap(page, "add_name")
+    for name in FRIENDS[:many]:
+        page.fill("#friend-name", name)
+        page.keyboard.press("Enter")
+    _tap(page, "step_back")
+    page.fill("#her-name", "Asha")
+    page.evaluate("document.activeElement.blur()")
+
+
+def start_how_and_we_write(club, code):
+    return lambda page: (_start(page), _tap(page, "way", "letters"))
+
+
+def start_to_write_two(club, code):
+    return lambda page: _to_write(page, 2)
+
+
+def start_to_write_seven(club, code):
+    return lambda page: _to_write(page, 7)
+
+
 def start_without_her_name(club, code):
     return lambda page: (_to_the_people(page, 3, her=""), _tap(page, "invite"), page.wait_for_selector(".notice:not(:empty)"))
 

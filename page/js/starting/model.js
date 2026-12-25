@@ -151,7 +151,7 @@ export class Starting {
       name: this.clubName,
       her: { name: this.her.name.trim(), colour: this.her.colour },
       friends: this.friends,
-      hour: this.meets,
+      hour: this.kind === "letters" ? null : this.meets, // who write to each other never meet
     };
   }
 

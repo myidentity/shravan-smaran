@@ -48,13 +48,40 @@ def wanted(club):
 # Choosing
 
 
-def test_two_ways_and_the_first_is_chosen_until_the_other_is_pressed(club, starts):
+def test_three_ways_and_the_first_is_chosen_until_another_is_pressed(club, starts):
     page = starts()
-    assert page.locator("[data-press=way]").count() == 2 and "Apart, then we talk" in words(page)
+    assert page.locator("[data-press=way]").count() == 3 and "Apart, then we talk" in words(page)
     assert page.locator("[data-value=together]").get_attribute("aria-pressed") == "true"
     page.locator("[data-value=apart]").click()
     press(page, "next")
     assert "First talk" in words(page) and "First evening" not in words(page)
+
+
+@pytest.mark.parametrize("friends", [["Meera", "Nikhil"], ["Meera", "Nikhil", "Anu", "Appa"]], ids=["two", "four"])
+def test_who_write_to_each_other_are_asked_for_no_day_and_no_hour(club, starts, friends):
+    page = starts()
+    page.locator("[data-value=letters]").click()
+    assert "Apart, and we write\nNo need to meet." in page.locator("[data-value=letters]").inner_text()
+    ready(page, *friends)
+    said = words(page)
+    assert page.locator("[data-press=when]").count() == 0 and not any(one in said for one in ("Sunday,", " pm", "First")), said
+    press(page, "invite")
+    page.wait_for_selector(".to-copy")
+    assert wanted(club) == {
+        "code": "en", "kind": "letters", "name": "Sunday readers", "her": {"name": "Asha", "colour": 0},
+        "friends": [{"name": name, "colour": k + 1} for k, name in enumerate(friends)], "hour": None,
+    }  # fmt: skip
+
+
+def test_who_tries_that_way_and_takes_another_has_her_hour_again(club, starts):
+    page = starts()
+    page.locator("[data-value=letters]").click()
+    page.locator("[data-value=apart]").click()
+    ready(page)
+    assert "Sunday, 8 pm" in words(page)
+    press(page, "invite")
+    page.wait_for_selector(".to-copy")
+    assert (wanted(club)["kind"], wanted(club)["hour"]) == ("apart", {"days": 2, "half_hour": 40})
 
 
 def test_nothing_is_sent_before_the_last_press(club, starts):
