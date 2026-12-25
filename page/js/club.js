@@ -31,6 +31,7 @@ export class Club {
     this.ending = false; // the server is being told that the last line is over
     this.line = null; // the line marked on this screen
     this.rest = new Rest(); // whether her call is let go, because nobody uses it
+    this.seen = new Map(); // identity in a call: who that is, of everybody this page has been told of
     this.untold = false; // she has pressed something, and the server has not heard of it
     this.nights = new Nights(() => this.follow());
     this.book = new Book({
@@ -77,6 +78,20 @@ export class Club {
     return Boolean(this.you?.inviter || this.you?.name || this.kept.get("been"));
   }
 
+  /** The others who are in the room, and whoever is in its call all the same: nobody listens unseen. */
+  get here() {
+    const { people } = this.state;
+    const here = people.filter((person) => person.place === "room");
+    const shown = new Set(here.map((person) => `p-${person.id}`));
+    const inside = this.call.inside === "club" ? [...this.call.people.keys()] : [];
+    return [...here, ...inside.filter((identity) => !shown.has(identity)).map((identity) => this.whoIs(identity))];
+  }
+
+  whoIs(identity) {
+    const id = Number(identity.replace("p-", "")) || 1;
+    return this.seen.get(identity) ?? { id, name: "", colour: id, inviter: false, place: "door" };
+  }
+
   get night() {
     return this.nights.get(this.you?.language);
   }
@@ -110,6 +125,7 @@ export class Club {
     const before = this.state;
     Object.assign(this, { state, came: Date.now(), replaced: false, noClub: false });
     if (state.you?.name && !this.name) this.name = state.you.name;
+    for (const person of state.people) this.seen.set(`p-${person.id}`, person);
     if (this.isCalled(before)) this.stir();
     this.follow();
     if (first) setTimeout(() => this.catchUp()); // after this hello is over

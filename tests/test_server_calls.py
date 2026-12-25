@@ -132,6 +132,16 @@ async def test_a_call_that_is_not_there_is_not_used_and_needs_no_closing(calls, 
     await calls.close_club_room(LINK)
 
 
+async def test_somebody_is_put_out_of_the_clubs_call_and_their_passes_for_it_end(calls, livekit):
+    livekit.rooms = {club_room(LINK): [somebody("p-1"), somebody("p-2", False)], ROOM: [somebody("p-2")]}
+    _, before = calls.make_pass(LINK, 2, own=False)
+    await calls.put_out(LINK, 2)
+    asked = livekit.asked[-1].request
+    assert [one.identity for one in livekit.rooms[club_room(LINK)]] == ["p-1"] and len(livekit.rooms[ROOM]) == 1
+    assert jwt.decode(before, SECRET, algorithms=["HS256"])["nbf"] <= asked.revoke_token_ts <= time.time()
+    await calls.put_out(LINK, 2)  # gone already: nothing to do
+
+
 async def test_the_clubs_room_is_closed_and_no_other(calls, livekit):
     livekit.rooms = {club_room(LINK): [somebody("p-1")], ROOM: [], club_room("another"): []}
     await calls.close_club_room(LINK)

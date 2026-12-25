@@ -206,3 +206,42 @@ def test_a_call_that_breaks_closes_the_microphone_and_comes_back(room):
     assert ended(room)
     room.wait_for_selector("button[data-press=talk]")
     until(room, "call.rooms.length === 2")
+
+
+def labels(page):
+    return page.locator(".person").evaluate_all("(all) => all.map((one) => one.getAttribute('aria-label'))")
+
+
+def test_somebody_who_is_in_the_call_is_shown_although_the_state_does_not_name_them(room, club):
+    until(room, "window.call?.room")
+    nikhil = somebody(3, "Nikhil", 2)
+    club.tell_state(people=[RAJESH, nikhil])
+    room.evaluate("call.join('p-3', true)")
+    club.tell_state(people=[RAJESH])
+    assert labels(room) == ["Rajesh, microphone off", "Nikhil, microphone on", "Your microphone is off"]
+    room.evaluate("call.speak('p-3')")
+    assert labels(room)[1] == "Nikhil is speaking"
+    club.tell_state(people=[RAJESH, {**nikhil, "place": "reading"}])
+    assert labels(room)[1] == "Nikhil is speaking"
+
+
+def test_somebody_in_the_call_whom_this_page_has_never_seen_is_a_guest(club, phone):
+    club.be("en", "room", "Rajesh", inviter=True)
+    page = phone()
+    until(page, "window.call?.room")
+    assert labels(page) == ["An empty place", "Your microphone is off"]
+    page.evaluate("call.join('p-9')")
+    assert labels(page) == ["Guest, microphone off", "Your microphone is off"]
+    talk(page)
+    assert labels(page)[1] == "Guest hears you"
+
+
+def test_svaram_is_nobody_of_the_room(club, phone):
+    """She comes back to the room, and the way out of her own call takes long."""
+    club.be("en", "paused", "Amma")
+    page = phone()
+    until(page, "window.call?.room")
+    page.evaluate("() => { call.join('agent-svaram', true); call.room.disconnect = () => new Promise(() => {}) }")
+    club.move("room")
+    page.wait_for_selector(".room")
+    assert labels(page) == ["Rajesh has not come yet", "Your microphone is off"]

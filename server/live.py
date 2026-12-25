@@ -198,6 +198,8 @@ class Live:
             self._stirred(after)
         if t in ("ask", "go_on"):  # Svaram may have gone home in a long pause
             self._ask_livekit(self.calls.send_worker, page.club, page.person)
+        if before.place == "room" and after.place != "room":
+            self._ask_livekit(self.calls.put_out, page.club, page.person)
         if before.place in READING_PLACES and after.place not in READING_PLACES:
             self._ask_livekit(self.calls.close_own_room, page.club, page.person)
         self._tell_club(page.club, page)
@@ -254,6 +256,7 @@ class Live:
         taken = self.moves.end_count(club)
         for person in taken:
             self.rest.stirred(self.store.person(person))
+            self._ask_livekit(self.calls.put_out, club, person)
             self._ask_livekit(self.calls.send_worker, club, person)
         if taken:
             log.info("club %s: the count has ended with %s people", club, len(taken))
@@ -274,8 +277,11 @@ class Live:
             timer.cancel()
 
     def _go_away(self, person):
+        before = self.store.person(person)
         self.moves.go_away(person)
-        self._tell_club(self.store.person(person).club)
+        if before.place == "room":
+            self._ask_livekit(self.calls.put_out, before.club, person)
+        self._tell_club(before.club)
 
     def _leave_out(self, person):
         self.left_out.add(person)

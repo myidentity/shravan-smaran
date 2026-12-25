@@ -39,6 +39,9 @@ class StandInCalls:
     async def close_club_room(self, link):
         self.done.append(("close club",))
 
+    async def put_out(self, link, person):
+        self.done.append(("put out", person))
+
     async def is_used(self, link, person):
         return False
 

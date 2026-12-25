@@ -36,6 +36,7 @@ class MadeCall:
         self.tracks = {}  # (room, sid): (identity, name)
         self.svarams = {}  # room: Svaram in it
         self.sent = []  # (room, identity, text) of everything that was handed to a page
+        self.put_out_of_the_call = []
         self.worker_is_away = False
 
     # What the server asks for
@@ -55,6 +56,12 @@ class MadeCall:
         room = own_room(link, person) if person else club_room(link)
         speak = [who for (at, _), (who, _) in self.tracks.items() if at == room]
         return len(self.rooms.get(room, {})) > 1 and bool(speak)
+
+    async def put_out(self, link, person):
+        self.put_out_of_the_call.append(person)
+        socket = self.rooms.get(club_room(link), {}).get(identity(person))
+        if socket is not None:
+            await socket.close()
 
     async def close_club_room(self, link):
         await self._close_room(club_room(link))

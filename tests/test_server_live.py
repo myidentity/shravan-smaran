@@ -253,3 +253,30 @@ def test_a_page_notices_a_dead_line_before_its_person_is_taken_to_the_door():
     silence = int(re.search(r"const SILENCE = (\d+);", page)[1]) / 1000
     assert silence > 2 * Times().heartbeat, "one word that is late is no dead line"
     assert Times().heartbeat / 2 + Times().leaves_room >= silence + 10
+
+
+@pytest.mark.parametrize("way", ["leave", "start", "line lost"])
+async def test_whoever_leaves_the_room_is_put_out_of_its_call(tmp_path, made_night, way):
+    async with running(tmp_path, made_night, times=QUICK if way == "line lost" else CALM) as server:
+        one, two = await server.guest(), await server.guest()
+        if way == "line lost":
+            await one.socket.close()
+        else:
+            await one.press(way)
+        await server.called("put out", one.id)
+        await asyncio.sleep(0.05)
+        assert (("put out", two.id) in server.calls.done) == (way == "start")
+
+
+async def test_nobody_is_put_out_who_was_not_in_the_room(tmp_path, made_night):
+    async with running(tmp_path, made_night) as server:
+        one = await server.guest()
+        await one.press("wait")
+        await one.press("start")
+        await one.until_place("reading")
+        await server.called("put out", one.id)
+        server.calls.done.clear()
+        for t in ("pause", "ask", "go_on", "leave"):
+            await one.press(t)
+        await server.called("close", one.id)
+        assert ("put out", one.id) not in server.calls.done

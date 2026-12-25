@@ -14,6 +14,7 @@ REQUESTS = {
     "ListParticipants": api.ListParticipantsRequest,
     "DeleteRoom": api.DeleteRoomRequest,
     "ListRooms": api.ListRoomsRequest,
+    "RemoveParticipant": api.RoomParticipantIdentity,
     "CreateDispatch": api.CreateAgentDispatchRequest,
 }
 
@@ -49,6 +50,14 @@ class MadeLiveKit:
         if self.rooms.pop(asked.room, None) is None:
             return _not_found()
         return _protobuf(api.DeleteRoomResponse())
+
+    def RemoveParticipant(self, asked):
+        there = self.rooms.get(asked.room, [])
+        left = [one for one in there if one.identity != asked.identity]
+        if len(left) == len(there):
+            return _not_found()
+        self.rooms[asked.room] = left
+        return _protobuf(api.RemoveParticipantResponse())
 
     def CreateDispatch(self, asked):
         people = self.rooms.setdefault(asked.room, [])

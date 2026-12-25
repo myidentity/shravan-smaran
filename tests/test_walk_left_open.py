@@ -1,4 +1,4 @@
-"""Pages that are left open: LiveKit's minutes are not used up by them, and the next press works as if nothing had been."""
+"""Pages that are left open, or that do not leave: LiveKit's minutes are not used up by them, and the next press works as if nothing had been."""
 
 import pytest
 
@@ -72,3 +72,14 @@ def test_the_clubs_room_is_emptied_and_one_who_talks_is_heard_by_the_other(walk)
     guest.wait_until(lambda: guest.ask_js("() => window.madeCall.heard.map((one) => one.text)") == ["are you there?"], why="she hears him")
     raj.page.wait_for_timeout(4500)
     assert call.people_in(room) == ["p-1", "p-2"], "his open microphone holds the call"
+
+
+def test_a_page_that_leaves_the_room_but_not_its_call_is_put_out(walk):  # noqa: F811
+    raj, guest = in_the_room(walk)
+    room, call = club_room(link_of(walk)), walk.app.call
+    raj.wait_until(lambda: call.people_in(room) == ["p-1", "p-2"], why="both are in the call")
+    guest.ask_js("() => window.madeCall.rooms.forEach((room) => { room.disconnect = async () => {}; })")
+    guest.tap("leave")
+    guest.wait_until(lambda: guest.place() == "door", why="at the door")
+    raj.wait_until(lambda: call.people_in(room) == ["p-1"], why="nobody listens who is not in the room")
+    raj.wait_until(lambda: not raj.page.get_by_label(raj.words["label"]["mic_off"].format(name=raj.words["guest"])).count(), why="nor is shown")

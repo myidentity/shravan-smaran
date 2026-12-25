@@ -14,14 +14,13 @@ const head = (club, say, sentence) => html`<header class="head"><div class="bar"
 
 export function room(club, say) {
   const { state, you, hour } = club;
-  const here = state.people.filter((person) => person.place === "room");
   const alone = state.people.length === 0;
   const comeLater = alone && !you.inviter && hour;
   const open = club.mic.state === "open";
   return html`<main class="screen room">
     ${head(club, say, state.club.name)}
     <div class="inside">
-      ${tiles(club, say, here)}
+      ${tiles(club, say, club.here)}
       <div class="beside">${cover(say("book"), say("label.book"), "low")}
         ${comeLater ? html`<p class="when" data-key="when">${say("come_tonight", { hour })}</p>` : start(club, say, hour)}</div>
     </div>
@@ -67,7 +66,7 @@ function herself(club, say) {
   const { you, call } = club;
   const on = club.mic.state === "open";
   const heard = on && call.speech.published && call.people.size > 0;
-  const hears = call.people.size === 1 && club.state.people.find((one) => call.people.has(`p-${one.id}`));
+  const hears = call.people.size === 1 && club.whoIs([...call.people.keys()][0]);
   const label = !on ? say("label.your_mic_off")
     : heard && hears ? say("label.your_mic_on", { name: nameOf(hears, say) })
     : say("label.your_mic_on_alone");
@@ -95,7 +94,7 @@ export function count(club, say) {
   const left = Math.min(5, Math.max(1, Math.ceil(club.left(state.count.left_ms) / 1000)));
   const starter = state.people.find((one) => one.id === by);
   const sentence = by === you.id ? say("starting_you") : say("starting", { name: starter ? nameOf(starter, say) : say("guest") });
-  const here = state.people.filter((one) => one.place === "room").sort((a, b) => b.inviter - a.inviter || a.id - b.id);
+  const here = club.here.sort((a, b) => b.inviter - a.inviter || a.id - b.id);
   return html`<main class="screen count">
     ${head(club, say, sentence)}
     <div class="middle">

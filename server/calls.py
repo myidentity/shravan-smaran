@@ -52,6 +52,14 @@ class Calls:
             )
             self._sent[room] = time.monotonic()
 
+    async def put_out(self, link, person):
+        """Takes somebody out of the club's call who has left its room, and ends the passes they had for it."""
+        there = {"room": club_room(link), "identity": identity(person)}
+        try:
+            await self._api().room.remove_participant(api.RoomParticipantIdentity(**there, revoke_token_ts=int(time.time())))
+        except api.ServerError as problem:
+            _unless_missing(problem)
+
     async def close_own_room(self, link, person):
         await self._close_room(own_room(link, person))
 
@@ -100,6 +108,7 @@ class Calls:
 
 
 def _unless_missing(problem):
-    """A room that is not there has nobody in it and needs no closing. Any other answer is an error."""
+    """A room that is not there has nobody in it and needs no closing, and nobody can be put out who is not there. Any other
+    answer is an error."""
     if problem.code != "not_found":
         raise problem

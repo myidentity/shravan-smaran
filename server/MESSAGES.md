@@ -83,7 +83,7 @@ not understood, or holds a number that makes no sense, changes nothing and close
 | `no_club` | | no club has this link |
 | `here` | | whenever nothing else has been sent for 10 seconds |
 
-`state` is always whole; a page draws what it says and remembers nothing older:
+`state` is always whole; a page draws what it says and remembers nothing older, but who the people were whom it has seen (see "The club's room"):
 
 ```json
 {"t": "state",
@@ -121,7 +121,9 @@ its pings after 15 seconds at most, and leaves the person in the room for anothe
   stores never meet in one room. A person is `p-<person>` in both. A person is in one room at a time.
 - A pass is made for the person who asks, for the one room of their place, good for two minutes to come in with. It gives the right
   to hear and to publish a microphone, and nothing else in the club's room; in the own room also data messages.
-- **The club's room:** who has a microphone open and who is speaking is read from the call itself.
+- **The club's room:** who has a microphone open and who is speaking is read from the call itself. Whoever leaves the room, in whatever way,
+  is taken out of its call by the server too, and the passes they had for it end; it does not rely on their page. A page shows everybody who is in
+  the call, also somebody whom `people` does not name there: under the name it has seen before, else as "Guest".
 - **The own room:** the server sends the worker there by its name when the reading starts, with the metadata `{"person": 2}`,
   and closes the room when she leaves the reading.
 - Every press on "Ask a question" publishes a NEW microphone track named `ask-<number>`, with LiveKit's pre-connect buffer where the
