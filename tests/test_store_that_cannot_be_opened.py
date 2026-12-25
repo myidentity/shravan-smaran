@@ -74,3 +74,14 @@ def test_each_command_ends_in_a_sentence_and_not_in_a_trace(request, command, ki
     assert code == 1 and "Traceback" not in "".join(said)
     beside = ("Nothing was running.", "No language has its sound")  # said before the store is looked at
     assert str(path) in said[-1] and len([line for line in said if not line.startswith(beside)]) == 1
+
+
+def test_programs_that_open_a_new_store_at_the_same_moment_all_get_it(tmp_path):
+    """`run.py start` starts the server and the worker at once, and the first of them makes the store."""
+    code = "import sys; from server.db import open_db; [open_db(f'{sys.argv[1]}/{n}.db').close() for n in range(40)]"
+    env = {"PATH": os.environ["PATH"], "PYTHONDONTWRITEBYTECODE": "1"}
+    started = [
+        subprocess.Popen([sys.executable, "-c", code, str(tmp_path)], env=env, stderr=subprocess.PIPE, text=True) for _ in range(4)
+    ]
+    said = [one.communicate(timeout=60)[1].strip().splitlines()[-1:] for one in started]
+    assert said == [[]] * 4

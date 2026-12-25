@@ -2,6 +2,7 @@
 
 import secrets
 import sqlite3
+import time
 from pathlib import Path
 
 from book.sarvam import Plain
@@ -30,20 +31,56 @@ def _open(path):
     Path(path).chmod(OWNER_ONLY)  # one that was there already; SQLite gives its two files beside it the same mode
     db = sqlite3.connect(path, timeout=WAIT_FOR_THE_OTHER, isolation_level=None)
     db.row_factory = sqlite3.Row
-    _must_be_of_this_version(db, path)
-    db.execute("PRAGMA journal_mode = WAL")
+    _write_ahead(db)
+    if _version(db) != VERSION:
+        _make_tables(db, path)
     db.execute("PRAGMA foreign_keys = ON")
-    db.executescript(SCHEMA.read_text(encoding="utf-8"))
-    db.execute(f"PRAGMA user_version = {VERSION}")
     return db
 
 
-def _must_be_of_this_version(db, path):
-    """An empty file has no version yet. A store of another one would open, and fail at the first person who comes in."""
-    is_new = db.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone() is None
-    if not is_new and db.execute("PRAGMA user_version").fetchone()[0] != VERSION:
-        db.close()
-        raise Plain(f"The store {path} was made by another version of this app. Move it away, or give another one with --db.")
+def _write_ahead(db):
+    """One writes while others read. The change to it is refused at once while another has the file open, without the wait
+    that everything else has; so it waits here."""
+    end = time.monotonic() + WAIT_FOR_THE_OTHER
+    while db.execute("PRAGMA journal_mode").fetchone()[0] != "wal":
+        try:
+            db.execute("PRAGMA journal_mode = WAL")
+        except sqlite3.OperationalError:
+            if time.monotonic() > end:
+                raise
+            time.sleep(0.02)
+
+
+def _version(db):
+    return db.execute("PRAGMA user_version").fetchone()[0]
+
+
+def _make_tables(db, path):
+    """All of them or none. Whoever comes second waits, and finds them there. A store of another version would open, and fail at
+    the first person who comes in, so it is refused."""
+    db.execute("BEGIN IMMEDIATE")
+    try:
+        if _version(db) != VERSION:
+            if db.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone():
+                raise Plain(f"The store {path} was made by another version of this app. Move it away, or give another one with --db.")
+            for statement in _statements(SCHEMA.read_text(encoding="utf-8")):
+                db.execute(statement)
+            db.execute(f"PRAGMA user_version = {VERSION}")
+        db.execute("COMMIT")
+    except BaseException:
+        if db.in_transaction:
+            db.execute("ROLLBACK")
+        raise
+
+
+def _statements(script):
+    """`executescript` would end the transaction, so its statements are given one by one."""
+    statement = ""
+    for line in script.splitlines(keepends=True):
+        statement += line
+        if sqlite3.complete_statement(statement):
+            yield statement
+            statement = ""
 
 
 def new_number():
