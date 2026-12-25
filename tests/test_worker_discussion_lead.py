@@ -51,8 +51,15 @@ def test_it_stands_in_the_store_before_anybody_is_told(run):
 
 
 def test_a_harmless_remark_is_written_down_and_nothing_is_said(run):
-    scene = run(one_remark(LIKED), sarvam=Sarvam(of=FRIENDLY))
-    assert scene.said == [(ANNA, "remark", LIKED)] and scene.kinds == ["hears", "heard"]
+    best = "The well behind the house is best of all."
+    scene = run(one_remark(best), sarvam=Sarvam(of={"best of all": HARMLESS}))
+    assert scene.said == [(ANNA, "remark", best)] and scene.kinds == ["hears", "heard"] and scene.sarvam.asked("read")
+
+
+def test_a_memory_is_written_down_and_not_even_checked(run):
+    scene = run(one_remark("I hid a key in our well once."), sarvam=Sarvam())
+    assert scene.said == [(ANNA, "remark", "I hid a key in our well once.")] and scene.kinds == ["hears", "heard"]
+    assert scene.sarvam.names() == []
 
 
 def test_a_remark_in_kannada_is_written_down_in_english_and_put_right_in_kannada(run):
@@ -170,9 +177,9 @@ def test_two_remarks_are_never_decided_at_the_same_moment(run):
         scene.opens(ANNA), scene.opens(CHITRA)
         await asyncio.gather(scene.says(ANNA, HID), scene.says(CHITRA, "The key was gold."))
         await asyncio.sleep(2.4)  # both are complete; the first is being decided
-        assert len(scene.sarvam.asked("claim")) == 1
+        assert len(scene.sarvam.asked("read")) == 1
         await asyncio.sleep(25)
-        assert len(scene.sarvam.asked("claim")) == 2
+        assert len(scene.sarvam.asked("read")) == 2
 
     run(walk, sarvam=Sarvam(goes_wrong={"read": 2.0}), people=(ANNA, CHITRA))
 
@@ -263,7 +270,7 @@ def test_a_question_is_answered_to_everybody_and_not_checked_as_a_remark(run):
     assert (english.to, english.kind, english.text) == ([ANNA], "answer", THE_ANSWER)
     assert (kannada.to, kannada.kind, kannada.text) == ([BINA], "answer", THE_ANSWER_KN)
     assert not hasattr(english, "line") and scene.loudspeaker.text == THE_ANSWER
-    assert not scene.sarvam.asked("claim")
+    assert not scene.sarvam.asked("read")
     assert scene.said == [(ANNA, "question", "Where is the key?"), (None, "answer", THE_ANSWER)]
     assert scene.kinds == ["hears", "asked", "heard", "thinking", "asked", "says", "says", "spoken"]
     assert [message.person for message in scene.of("asked")] == [ANNA, None]

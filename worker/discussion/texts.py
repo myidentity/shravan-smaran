@@ -30,6 +30,16 @@ CLAIM_NO = (
     "an opinion, a feeling, a guess at somebody's reasons, a question, a joke, a wish, or something from the "
     "friend's own life."
 )
+KIND = (
+    'A friend in a book club says: "{remark}" What is this remark?'
+)
+KINDS = {
+    "fact": CLAIM_YES,
+    "opinion": "an opinion or a feeling, or a guess at somebody's reasons.",
+    "own life": "a memory, or something else from the friend's own life.",
+    "question": 'a question.',
+    "joke": 'a joke or a wish.',
+}
 WRONG = (
     'A friend says of this story: "{remark}" Does the friend have a fact of the story wrong?'
 )

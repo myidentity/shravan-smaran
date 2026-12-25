@@ -9,10 +9,11 @@ from dataclasses import dataclass, replace
 from worker.asking import OutOfMoney
 from worker.discussion import words
 from worker.discussion.echo import is_in_other_letters
+from worker.discussion.memory import is_a_memory
 from worker.discussion.names import everyday_words, put_names_right, story_names
 from worker.discussion.requests import all_of
 from worker.discussion.rows import sentences_in, without_opening
-from worker.discussion.told import BEFORE, LINE, NO_LINE
+from worker.discussion.told import A_FACT, BEFORE, CHOICE, CLAIM, KIND, LINE, NO_LINE, YES_OR_NO
 from worker.told import sentences
 from worker.whose_mother import calls_her_ours
 from worker.writer import can_be_spoken
@@ -20,6 +21,8 @@ from worker.writer import can_be_spoken
 log = logging.getLogger(__name__)
 
 CLAIMS, WRONG, WRONG_IN_ALL, RIGHT_AT_MOST, SAME_AGAIN = 0.5, 0.9, 0.9, 0.3, 0.5  # measured
+# How it is asked whether a remark tells a fact of the story, by the language in which it was SAID: with a bar, or the likeliest of the kinds.
+CLAIM_ASKED = {"en": YES_OR_NO, "kn": YES_OR_NO}  # each as the measure has it (`tests/facts.py`)
 ENGLISH_SILENT = 5.0  # seconds: everything that is said after it waits for it
 HOLDS = 0.5  # what each sentence of a fact needs
 SENTENCES = (1, 2, 3)
@@ -31,7 +34,8 @@ POINTS_BACK = re.compile(r"(?:It|This|That|These|Those)\b")  # alone, nobody kno
 class Looks:
     """What the checks make of one remark."""
 
-    claim: float  # it tells a fact of the story
+    claim: float | None  # it tells a fact of the story; None: that was not asked with yes or no
+    kinds: dict | None  # {what kind of remark it is: how likely}; None: that was not asked
     wrong: float  # by the lines that have been read
     wrong_in_all: float  # by the whole night's
     right: float  # by the whole night's
@@ -46,20 +50,30 @@ class Looks:
         number, sure, none = max(self.lines, key=lambda one: one[1])
         return number if sure > none else None
 
+    @property
+    def kind(self):
+        """The likeliest."""
+        return max(self.kinds, key=self.kinds.get)
 
-def puts_right(looks, up_to):
-    """The line with which Svaram puts the remark right, or None: all of this must hold. `up_to`: the discussion's line."""
-    holds = (
-        looks.claim >= CLAIMS,
-        looks.wrong >= WRONG,
-        looks.wrong_in_all >= WRONG_IN_ALL,
-        looks.right <= RIGHT_AT_MOST,
-        looks.line is not None and looks.line <= up_to,
-        all(again < SAME_AGAIN for again in looks.before),
-        looks.wrong_as_said is None or looks.wrong_as_said >= WRONG_IN_ALL,
-        looks.right_as_said is None or looks.right_as_said <= RIGHT_AT_MOST,
-    )
-    return looks.line if all(holds) else None
+
+def what_stops(looks, up_to, way):
+    """The checks that keep Svaram silent, by their names. `up_to`: the discussion's line. `way`: how it was asked for a fact of the story."""
+    holds = {
+        "claim": looks.kind == A_FACT if way == CHOICE else looks.claim >= CLAIMS,
+        "wrong": looks.wrong >= WRONG,
+        "wrong in all": looks.wrong_in_all >= WRONG_IN_ALL,
+        "right": looks.right <= RIGHT_AT_MOST,
+        "line": looks.line is not None and looks.line <= up_to,
+        "before": all(again < SAME_AGAIN for again in looks.before),
+        "wrong as said": looks.wrong_as_said is None or looks.wrong_as_said >= WRONG_IN_ALL,
+        "right as said": looks.right_as_said is None or looks.right_as_said <= RIGHT_AT_MOST,
+    }
+    return [name for name, it_holds in holds.items() if not it_holds]
+
+
+def puts_right(looks, up_to, way):
+    """The line with which Svaram puts the remark right, or None: nothing may stop it."""
+    return None if what_stops(looks, up_to, way) else looks.line
 
 
 class Facts:
@@ -86,29 +100,36 @@ class Facts:
         """The line of the book with which this remark may be put right, or None. `heard`: the same as it was said, in `language`.
         Raises OutOfMoney, and nothing else."""
         try:
-            return puts_right(await self.looks(here, remark, heard, language), here.line)
+            way = CLAIM_ASKED[language]
+            looks = await self.looks(here, remark, heard, language, (way,))
+            return looks and puts_right(looks, here.line, way)
         except OutOfMoney:
             raise
         except Exception as problem:  # whatever went wrong: what was not checked is not put right
             log.warning("a remark was not checked: %s", type(problem).__name__)
             return None
 
-    async def looks(self, here, remark, heard, language):
-        """The three checks of a remark, and the one more that what was not said in English needs before it is put right."""
-        looks = await self._three_looks(here, remark)
-        if language == "en" or puts_right(looks, here.line) is None:
+    async def looks(self, here, remark, heard, language, ways):
+        """The three checks of a remark, and the one more that what was not said in English needs before it is put right. None for a memory:
+        that is never put right, and nothing is asked. `ways`: how to ask for a fact of the story; the measure asks in both."""
+        if is_a_memory(remark, self._names):
+            return None
+        looks = await self._first_looks(here, remark, ways)
+        if language == "en" or not any(puts_right(looks, here.line, way) for way in ways):
             return looks
         said = await self.requests.check(*here.as_it_was_said(heard))
         return replace(looks, wrong_as_said=said["wrong"].noul, right_as_said=said["right"].noul)
 
-    async def _three_looks(self, here, remark):
+    async def _first_looks(self, here, remark, ways):
         """Asked at the same moment."""
         ask = self.requests.check
-        claim, read, whole = await all_of(
-            ask(*here.claim(remark)), ask(*here.lines_read(remark)), ask(*here.whole_night(remark))
+        *told, read, whole = await all_of(
+            *(ask(*here.claim(remark, way)) for way in ways), ask(*here.lines_read(remark)), ask(*here.whole_night(remark))
         )
+        told = {name: answer for one in told for name, answer in one.items()}
         return Looks(
-            claim=claim["claim"].noul,
+            claim=told[CLAIM].noul if CLAIM in told else None,
+            kinds=dict(told[KIND].probabilities) if KIND in told else None,
             wrong=read["wrong"].noul,
             wrong_in_all=whole["wrong"].noul,
             right=whole["right"].noul,

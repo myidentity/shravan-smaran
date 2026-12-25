@@ -116,7 +116,7 @@ async def test_a_remark_is_checked_but_not_in_a_language_in_which_svaram_speaks_
     ears[0].hearer.speech_ended(quiet_for=5.0)
     await until(lambda: rows_of(called.db, called.discussion))
     await asyncio.sleep(0.05)
-    assert [one.english for one in rows_of(called.db, called.discussion)] == [HID] and bool(called.sarvam.asked("claim")) is checked
+    assert [one.english for one in rows_of(called.db, called.discussion)] == [HID] and bool(called.sarvam.asked("read")) is checked
     assert {message["discussion"] for message in called.room.told} == {called.number}
     await end(called)
 

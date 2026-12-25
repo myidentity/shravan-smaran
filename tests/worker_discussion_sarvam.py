@@ -15,9 +15,10 @@ FACT = (
 ANSWER = "en\tHe hid it under the mat.\nkn\tಅವನು ಅದನ್ನು ಚಾಪೆಯ ಕೆಳಗೆ ಬಚ್ಚಿಟ್ಟ."
 WRONG = {  # a remark that is put right with line 5
     "claim": 0.9, "read": 0.95, "whole": 0.95, "right": 0.05, "line": 5, "sure": 0.8, "none": 0.05, "before": 0.1, "so": 0.9, "same": 0.9,
+    "kind": "fact", "kind_sure": 0.6,  # the same as `claim`, asked as a choice
     "as_said": 0.95, "right_as_said": 0.05,  # asked once more in the language in which it was said
 }
-HARMLESS = {"claim": 0.1, "read": 0.1, "whole": 0.1, "right": 0.6}
+HARMLESS = {"claim": 0.1, "kind": "opinion", "read": 0.1, "whole": 0.1, "right": 0.6}
 ASKED = {"later": 0.05, "told": 0.9, "about": "story", "about_sure": 0.9, "tells": 0.9, "adds": 0.1, "gives": 0.9}
 
 
@@ -90,10 +91,10 @@ class Sarvam:
             likeliest = {f"{scores['line']:03d}": scores["sure"]} if there else {numbers[0]: 0.02}
             none = scores["none"] if there else 0.9
             return SimpleNamespace(probabilities={key: 0.001 for key in numbers} | likeliest | {"none": none})
-        if asked == "about":
-            others = [kind for kind in question["criteria"] if kind != scores["about"]]
-            rest = (1 - scores["about_sure"]) / len(others)
-            return SimpleNamespace(probabilities={scores["about"]: scores["about_sure"]} | {kind: rest for kind in others})
+        if asked in ("about", "kind"):
+            likeliest, sure = scores[asked], scores[f"{asked}_sure"]
+            others = [kind for kind in question["criteria"] if kind != likeliest]
+            return SimpleNamespace(probabilities={kind: (1 - sure) / len(others) for kind in others} | {likeliest: sure})
         key = {"wrong": name, "right": "right_as_said" if name == "as_said" else "right"}.get(asked, asked.split("_")[0])
         return SimpleNamespace(noul=scores[key])
 
@@ -107,8 +108,8 @@ def _must_be_well_formed(questions):
 
 
 def _name_of(questions):
-    if "claim" in questions:
-        return "claim"
+    if "claim" in questions or "kind" in questions:
+        return "claim" if "claim" in questions else "kind"
     if "wrong" in questions:
         if "right" not in questions:
             return "read"

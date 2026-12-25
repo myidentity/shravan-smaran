@@ -18,6 +18,8 @@ SVARAM, NO_NAME = "Svaram", "A guest"
 NOTHING_YET = "Nothing has been said yet."
 BEFORE, LINE = "before", "line"  # how the questions of these are called: before_0, before_1, ...
 NO_LINE = "none"
+YES_OR_NO, CHOICE = "yes or no", "choice"  # two ways to ask whether a remark tells a fact of the story
+CLAIM, KIND, A_FACT = "claim", "kind", "fact"  # the question of each way, and the kind that goes on
 NO_LINE_SETTLES = "no line settles it"
 MOST_LETTERS = 200  # of a line, where one is chosen out of many
 
@@ -39,8 +41,11 @@ class Here:
     def into_english(self, heard, language):
         return _ask(texts.INTO_ENGLISH.format(language=LANGUAGES[language].name, who=self.who, names=_names(), heard=heard))
 
-    def claim(self, remark):
-        questions = {"claim": yes_or_no(texts.CLAIM.format(remark=remark), texts.CLAIM_YES, texts.CLAIM_NO)}
+    def claim(self, remark, way):
+        """Whether it tells a fact of the story: asked with yes or no, or as what kind of remark it is."""
+        questions = {CLAIM: yes_or_no(texts.CLAIM.format(remark=remark), texts.CLAIM_YES, texts.CLAIM_NO)}
+        if way == CHOICE:
+            questions = {KIND: {"type": "choice", "instructions": texts.KIND.format(remark=remark), "criteria": texts.KINDS}}
         return f"Who is who: {self.who}\nNames in the story: {_names()}\n", questions
 
     def lines_read(self, remark):
