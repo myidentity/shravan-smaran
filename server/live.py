@@ -12,7 +12,7 @@ import sqlite3
 from dataclasses import dataclass
 
 from server.messages import MOVES, is_word, understood
-from server.moves import READING_PLACES, Refused
+from server.moves import READING_PLACES, Full, Refused
 from server.rest import Rest
 from server.state import state_for, without_time
 
@@ -115,6 +115,9 @@ class Live:
             else:
                 self._move(page, t, [message.get(name) for name in MOVES[t]])
             answer = "ok"
+        except Full:
+            page.tell("full")
+            answer = "sorry"
         except Refused:
             answer = "sorry"
         except sqlite3.Error as problem:

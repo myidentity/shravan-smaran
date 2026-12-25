@@ -11,7 +11,7 @@ const DOOR = { door, language: languages, name: herName };
 const PHASES = { listening: speaks, thinking: thinks, answer: answers };
 
 export function screen(club, say) {
-  if (club.noClub) return html`<main class="screen nothing"><h1>${say("no_club")}</h1></main>`;
+  if (club.noClub || club.full) return html`<main class="screen nothing"><h1>${say(club.full ? "full" : "no_club")}</h1></main>`;
   if (!club.state) return html`<main class="screen"></main>`;
   return pick(club)(club, say);
 }

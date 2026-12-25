@@ -66,7 +66,7 @@ set -a; . ./.env; set +a
 ```
 
 The fourth prints two addresses: the club's link, for everybody, and the inviter's own. Open them in two browsers. `--hour` is for this
-evening only and can be left out. The server listens on this computer only, and a browser gives its microphone only to such an address
+evening only and can be left out. A club holds twelve people. The server listens on this computer only, and a browser gives its microphone only to such an address
 or to one with https: for real phones an https address must stand in front of it.
 
 A question to Svaram costs 30 to 70 paise, most of it for the voice.

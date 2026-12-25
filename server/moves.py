@@ -7,10 +7,16 @@ person is raises `Refused` and changes nothing.
 from server.names import clean_name
 
 READING_PLACES = ("reading", "paused", "asking")  # these have the person's own call room
+MOST_PEOPLE = 12  # in one club, the inviter among them
+MOST_BROWSERS = 48  # that may choose a language with one link: one person may open it in two
 
 
 class Refused(Exception):
     """This move cannot be made from here, or not with this."""
+
+
+class Full(Refused):
+    """The club has all the people it can hold."""
 
 
 class Moves:
@@ -24,6 +30,9 @@ class Moves:
         """Somebody unknown has chosen a language: a new person, and the secret their browser keeps."""
         self._must_be_ready(code)
         with self.store.change():
+            self._must_have_a_place(club.id)
+            if len(self.store.people(club.id)) >= MOST_BROWSERS:
+                raise Full("too many have chosen a language")
             person = self.store.add_person(club.id, code, self.night.first, page)
             return person, self.store.add_browser(person)
 
@@ -48,10 +57,14 @@ class Moves:
         if name is not None and not isinstance(name, str):
             raise Refused("a name is text")
         with self.store.change():
-            if self._from(person, "door").language is None:
+            found = self._from(person, "door")
+            if found.language is None:
                 raise Refused("no language yet")
+            if not found.been and not found.inviter:
+                self._must_have_a_place(found.club)
             if name is not None:
                 self.store.set_name(person, clean_name(name))
+            self.store.set_been(person)
             self.store.set_place(person, "room")
 
     # In the club's room
@@ -136,6 +149,10 @@ class Moves:
         self.store.set_place(person.id, "door")
         if not self.store.in_room(person.club):
             self.store.set_count(person.club, None, None)
+
+    def _must_have_a_place(self, club):
+        if sum(1 for person in self.store.people(club) if person.been or person.inviter) >= MOST_PEOPLE:
+            raise Full("nobody new can come in")
 
     def _must_be_ready(self, code):
         if code not in self.ready:

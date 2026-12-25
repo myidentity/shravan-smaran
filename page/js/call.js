@@ -6,6 +6,7 @@ import { Speech } from "./speech.js";
 import { Voices } from "./voices.js";
 
 const TOPIC = "svaram";
+const FRONT = 2; // of a crowd so many of the others are seen
 const WAITS = [500, 1000, 2000, 5000];
 
 export class Call {
@@ -19,6 +20,7 @@ export class Call {
     this.inside = null; // "club" or "own", once connected
     this.room = null;
     this.people = new Map(); // identity: {mic, speaking}
+    this.front = []; // who has spoken, the last one first
     this.unsaid = [];
     this.fails = 0;
   }
@@ -90,7 +92,7 @@ export class Call {
   }
 
   forget() {
-    Object.assign(this, { room: null, inside: null, people: new Map() });
+    Object.assign(this, { room: null, inside: null, people: new Map(), front: [] });
     this.voices.dropAll();
     this.changed();
   }
@@ -128,7 +130,13 @@ export class Call {
       this.people.set(person.identity, { mic, speaking: mic && speaking.has(person.identity) });
     }
     this.speaking = speaking.has(this.room.localParticipant.identity);
+    for (const [identity, { speaking: speaks }] of this.people) if (speaks) this.bringToFront(identity);
     this.changed();
+  }
+
+  /** Whoever is seen there already keeps the place: two who talk with each other do not change it at every word. */
+  bringToFront(identity) {
+    if (!this.front.slice(0, FRONT).includes(identity)) this.front = [identity, ...this.front.filter((one) => one !== identity)];
   }
 
   take(bytes, topic) {

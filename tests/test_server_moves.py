@@ -4,7 +4,7 @@ import sqlite3
 
 import pytest
 
-from server.moves import Refused
+from server.moves import Full, Refused
 from tests.made_night import FIRST, LAST
 from tests.server_club import COUNT, INVITER, MadeClub
 
@@ -251,3 +251,38 @@ def test_the_server_never_names_the_private_table():
     code = {path.name: path.read_text(encoding="utf-8") for path in Path(server.store.__file__).parent.glob("*.py")}
     assert "store.py" in code
     assert [name for name, text in code.items() if private in text] == []
+
+
+def crowd(made, people):
+    """So many people in the club, the inviter among them."""
+    return [made.guest() for _ in range(people - 1)]
+
+
+def test_twelve_people_can_be_in_a_club_and_the_thirteenth_cannot(made):
+    crowd(made, 11)
+    waits, _ = made.moves.join(made.club, "en", "a-page")
+    last = made.guest()
+    with pytest.raises(Full):
+        made.moves.join(made.club, "en", "a-page")
+    with pytest.raises(Full):
+        made.moves.come_in(waits, "Late")
+    assert (made.person(waits).place, made.person(waits).name) == ("door", "")
+    assert len(made.store.people(made.club.id)) == 13
+    for one in (last, made.inviter.id):  # who has been in, and who invites, always comes in
+        if one == last:
+            made.moves.leave(one)
+        else:
+            made.moves.language(one, "en")
+        made.moves.come_in(one)
+        assert made.person(one).place == "room"
+
+
+def test_a_club_is_not_full_of_people_who_only_chose_a_language(made):
+    waits = [made.moves.join(made.club, "en", "a-page")[0] for _ in range(20)]
+    assert made.person(made.guest()).place == "room"
+    with pytest.raises(Full):
+        for _ in range(48):
+            made.moves.join(made.club, "en", "a-page")
+    assert len(made.store.people(made.club.id)) == 48
+    made.moves.come_in(waits[0])
+    assert made.person(waits[0]).place == "room"

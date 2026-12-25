@@ -69,12 +69,12 @@ function fillName() {
 function language() {
   const ready = club.state?.languages.ready ?? [];
   ready.forEach((code) => loadWords(code).catch(() => {}));
-  return club.you?.language ?? phoneLanguage(ready);
+  return club.you?.language ?? (club.full && club.chosen ? club.chosen : phoneLanguage(ready));
 }
 
 function fonts(code) {
   if (club.state && (!club.you || club.step === "language")) fontsForNames();
-  if (club.you) fontsFor(code);
+  if (club.you || club.full) fontsFor(code);
 }
 
 app.addEventListener("click", (event) => {

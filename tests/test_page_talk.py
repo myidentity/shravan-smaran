@@ -245,3 +245,45 @@ def test_svaram_is_nobody_of_the_room(club, phone):
     club.move("room")
     page.wait_for_selector(".room")
     assert labels(page) == ["Rajesh has not come yet", "Your microphone is off"]
+
+
+CROWD = [RAJESH, *(somebody(k, name, k - 1) for k, name in enumerate(("Nikhil", "Farida", "Meera", "Ravi"), 3))]
+
+
+def test_four_are_shown_as_they_are(room, club):
+    club.tell_state(people=CROWD[:3])
+    assert [one.split(",")[0] for one in labels(room)] == ["Rajesh", "Nikhil", "Farida", "Your microphone is off"]
+
+
+def test_of_more_than_four_the_last_tile_counts_the_others_and_names_them(room, club):
+    club.tell_state(people=CROWD[:4])
+    assert labels(room) == ["Rajesh, microphone off", "Nikhil, microphone off", "Your microphone is off", "Farida, Meera"]
+    assert room.locator(".person").last.inner_text().strip() == "+2"
+    club.tell_state(people=CROWD)
+    assert room.locator(".person").last.inner_text().strip() == "+3"
+    assert labels(room)[-1] == "Farida, Meera, Ravi"
+
+
+def test_whoever_speaks_comes_to_the_front_and_whoever_is_seen_stays(room, club):
+    club.tell_state(people=CROWD)
+    until(room, "window.call?.room")
+    for one in CROWD:
+        room.evaluate("(who) => call.join(who, true)", f"p-{one['id']}")
+
+    def seen():
+        return [one.split(",")[0].split(" is ")[0] for one in labels(room)[:2]]
+
+    for who, there in (("p-6", ["Ravi", "Rajesh"]), ("p-5", ["Meera", "Ravi"]), ("p-6", ["Meera", "Ravi"]), ("p-1", ["Rajesh", "Meera"])):
+        room.evaluate("(who) => call.speak(who)", who)
+        assert seen() == there
+    assert labels(room)[0] == "Rajesh is speaking" and labels(room)[-1] == "Nikhil, Farida, Ravi"
+
+
+def test_who_invites_is_not_missed_where_there_is_no_place_for_a_gap(room, club):
+    club.tell_state(people=CROWD[1:4])
+    assert [one.split(",")[0] for one in labels(room)] == ["Nikhil", "Farida", "Meera", "Your microphone is off"]
+
+
+def test_the_count_shows_that_more_are_coming_along(room, club):
+    club.tell_state(people=CROWD, count={"by": 1, "left_ms": 5000})
+    assert [one.split() for one in room.locator(".row li").all_inner_texts()] == [["R", "Rajesh"], ["N", "Nikhil"], ["A", "You"], ["+3"]]

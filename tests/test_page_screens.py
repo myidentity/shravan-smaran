@@ -9,11 +9,11 @@ from tests.page_screens import SCREENS, bring
 
 pytestmark = pytest.mark.browser
 
-TYPED = ("Rajesh", "Amma", "Nikhil", "Our family book club", "Allow")
+TYPED = ("Rajesh", "Amma", "Nikhil", "Meera", "Ravi", "Our family book club", "Allow")
 KANNADA, LATIN = re.compile("[\u0c80-\u0cff]"), re.compile("[A-Za-z]")
 ALL = [(name, code) for name in SCREENS for code in ("en", "kn")]
 
-MAIN = {"which_language": None, "phone_asks": None, "held_back": 698}
+MAIN = {"which_language": None, "club_is_full": None, "phone_asks": None, "held_back": 698}
 ON_THE_BOOK = ("reading", "paused", "asks", "nothing", "thinking", "no_answer", "answer", "asking")
 
 def main_button(name):
@@ -26,7 +26,7 @@ def test_one_language_and_the_main_button_on_its_pixel(name, code, club, phone):
     said = words(page)
     for typed in TYPED:
         said = said.replace(typed, "")
-    said = re.sub(r"\b[RAN]\b", "", said)  # the first letter of a typed name, in its circle
+    said = re.sub(r"\b[RANM]\b", "", said)  # the first letter of a typed name, in its circle
     if name == "which_language":
         said = said.replace("ಕನ್ನಡ", "").replace("English", "")
     foreign = {"en": KANNADA, "kn": LATIN}[code].search(said)

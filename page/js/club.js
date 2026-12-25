@@ -20,6 +20,8 @@ export class Club {
     this.step = "door"; // at the door: door, language or name
     this.name = "";
     this.noClub = false;
+    this.full = false; // twelve people have been in this club, and she is not one of them
+    this.chosen = null; // the language she has pressed for
     this.replaced = false; // a newer page is hers
     this.wish = null; // the place she has pressed for, until the server answers
     this.busy = null; // the press that waits for its answer
@@ -117,6 +119,7 @@ export class Club {
     if (message.t === "who") this.kept.set("secret", message.secret);
     else if (message.t === "state") this.takeState(message);
     else if (message.t === "no_club") this.change({ noClub: true });
+    else if (message.t === "full") this.change({ full: true });
     else if (message.t === "replaced") this.giveUp();
   }
 

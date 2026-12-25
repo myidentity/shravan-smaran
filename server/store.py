@@ -111,6 +111,9 @@ class Store:
     def set_name(self, person, name):
         self.db.execute("UPDATE people SET name = ? WHERE id = ?", (name, person))
 
+    def set_been(self, person):
+        self.db.execute("UPDATE people SET been = 1 WHERE id = ?", (person,))
+
     def set_page(self, person, page):
         self.db.execute("UPDATE people SET page = ? WHERE id = ?", (page, person))
 

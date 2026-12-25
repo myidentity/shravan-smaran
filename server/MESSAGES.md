@@ -69,6 +69,8 @@ not understood, or holds a number that makes no sense, changes nothing and close
   older one gets `replaced`. One without `fresh` from a page that is no longer hers gets `replaced` itself.
 - A `fresh` page of somebody who was `reading` or `asking` finds them `paused`: a new page has no sound that may play yet and no
   open microphone. A page that only lost its connection finds everything as it was, and sends `at` again.
+- **Twelve people** can be in one club, the inviter among them. Whoever has once come in is one of them for good. Who has only chosen a language is not,
+  for one person may open the link in two browsers; but no more than 48 can do that.
 - `line` with `pause` and `ask` is the line marked on her screen at the press; it is checked as in `at`, and what does not pass is ignored.
 
 ## Server to page
@@ -81,6 +83,7 @@ not understood, or holds a number that makes no sense, changes nothing and close
 | `pass` | `n`, `room`, `name`, `url`, `token` | the answer to `pass` |
 | `replaced` | | a newer page is hers. This one shows the door, closes its call, and never connects by itself again |
 | `no_club` | | no club has this link |
+| `full` | | before the `sorry` to `language` or `come_in`: twelve people have been in this club, and nobody new can come in |
 | `here` | | whenever nothing else has been sent for 10 seconds |
 
 `state` is always whole; a page draws what it says and remembers nothing older, but who the people were whom it has seen (see "The club's room"):

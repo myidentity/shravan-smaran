@@ -10,6 +10,7 @@ export const PRESSES = {
   async language(club, code) {
     club.wakeSound();
     club.step = "language"; // until the way in is clear
+    club.chosen = code;
     const inviter = club.you?.inviter || (!club.you && club.inviter);
     if (inviter) club.call.prepare();
     if (!(await club.send("language", { code }, { then: inviter ? {} : { step: "door" } }))) return;

@@ -73,6 +73,7 @@ class StandInServer:
         self.deaf = False  # the line looks open, and nothing passes
         self.stirred = None  # the word of the last press in the room
         self.silent, self.refused = set(), set()
+        self.before_sorry = None  # a message that goes with every refusal
         self.open = True
         self.library = threading.Event()  # set: the call's library may come
         self.library.set()
@@ -233,6 +234,8 @@ class StandInServer:
         if kind == "pass" and works is not False:
             await self._send({"t": "pass", "n": n, "room": message["room"], "name": message["room"], "url": "ws://x", "token": "t"})
         elif n is not None:
+            if works is False and self.before_sorry:
+                await self._send(self.before_sorry)
             await self._send({"t": "sorry" if works is False else "ok", "n": n})
 
     def _change(self, message, places, **changes):

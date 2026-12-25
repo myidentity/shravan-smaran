@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS people (
   name     TEXT NOT NULL DEFAULT '',          -- empty stays empty; each reader's page writes "Guest"
   language TEXT,                              -- null until chosen
   colour   INTEGER NOT NULL,                  -- 0 for the inviter, then 1, 2, ... in the order they came
+  been     INTEGER NOT NULL DEFAULT 0,        -- they have been inside: one of the twelve that a club holds
   place    TEXT NOT NULL DEFAULT 'door' CHECK (place IN ('door', 'room', 'reading', 'paused', 'asking')),
   line     INTEGER NOT NULL,                  -- the line being read to them; the next start begins here
   stop     INTEGER NOT NULL DEFAULT 0,        -- goes up by one each time their book stops

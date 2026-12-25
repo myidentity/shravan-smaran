@@ -106,6 +106,13 @@
   color: var(--soft);
 }
 
+/* The others of a crowd, counted */
+.more .face {
+  border: 2px solid var(--edge);
+  background: var(--surface);
+  color: var(--soft);
+}
+
 /* The count */
 .middle {
   display: flex;

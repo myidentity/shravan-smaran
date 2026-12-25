@@ -32,6 +32,7 @@
  "not_heard_you": "Svaram did not hear that. Say it again.",
  "did_not_work": "That did not work. Press again.",
  "no_club": "No club has this address",
+ "full": "This club is full",
  "label": {
   "languages": "Language",
   "change_language": "Language: English. Change it",

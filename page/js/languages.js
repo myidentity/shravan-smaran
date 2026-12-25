@@ -39,12 +39,13 @@ export function phoneLanguage(ready, phone = navigator.language) {
   return ready.includes(code) ? code : "en";
 }
 
-/** Only the letters of the languages' names: a few kilobytes for the scripts of all eight. What a person typed is no
+/** Only the letters of the languages' names: a few kilobytes for the scripts of all eight. With the same weights as the
+ * whole fonts, or a browser would go on taking these few letters, and the rest from the phone. What a person typed is no
  * part of an address, so the Latin letters come whole. */
 export function fontsForNames() {
   load("latin", `${FONTS}&family=Anek+Latin${WEIGHTS}`);
   const scripts = [...new Set(Object.values(ANEK))].filter((name) => name !== "Latin");
-  const families = scripts.map((name) => `family=Anek+${name}:wght@500;700`);
+  const families = scripts.map((name) => `family=Anek+${name}${WEIGHTS}`);
   const letters = encodeURIComponent(Object.values(NAMES).join(""));
   load("names", `${FONTS}&${families.join("&")}&text=${letters}`);
 }

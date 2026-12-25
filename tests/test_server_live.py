@@ -280,3 +280,16 @@ async def test_nobody_is_put_out_who_was_not_in_the_room(tmp_path, made_night):
             await one.press(t)
         await server.called("close", one.id)
         assert ("put out", one.id) not in server.calls.done
+
+
+async def test_the_thirteenth_is_told_that_the_club_is_full(tmp_path, made_night):
+    async with running(tmp_path, made_night) as server:
+        await server.inviter()
+        guests = [await server.guest() for _ in range(11)]
+        late = await server.browser()
+        assert (await late.hello())["t"] == "ok"
+        assert (await late.press("language", code="en"))["t"] == "sorry"
+        assert late.told[-2] == {"t": "full"} and late.secret is None
+        await guests[0].press("leave")
+        assert (await guests[0].press("come_in"))["t"] == "ok"
+        assert "full" not in [message["t"] for message in guests[0].told]

@@ -13,6 +13,7 @@ from tests.page_server import FIRST, StandInServer, a_night, somebody
 HOUR = {"text": "8:30", "left_ms": 3_000_000}
 SHE, LINE = "Amma", FIRST + 8
 HE, HE_READS = somebody(1, "Rajesh", 0, inviter=True), somebody(1, "Rajesh", 0, "reading", LINE + 4, True)
+MORE = somebody(5, "Meera", 4), somebody(6, "Ravi", 5)
 NIKHIL, FARIDA = somebody(3, "Nikhil", 2), somebody(4, "", 3)
 
 LINES = {
@@ -104,6 +105,22 @@ def room_of_the_inviter_alone(club, code):
 
 def room_of_four(club, code):
     _in_the_room(club, code, HE, NIKHIL, FARIDA)
+
+
+def room_of_six(club, code):
+    _in_the_room(club, code, HE, NIKHIL, FARIDA, *MORE)
+
+
+def starting_with_six(club, code):
+    room_of_six(club, code)
+    club.count = {"by": 1, "left_ms": 3900}
+
+
+def club_is_full(club, code):
+    club.you = None
+    club.refused.add("language")
+    club.before_sorry = {"t": "full"}
+    return lambda page: page.locator(f'button[data-value="{code}"]').click()
 
 
 def he_hears_her(club, code):
@@ -244,9 +261,9 @@ SCREENS = {
     one.__name__: one
     for one in (
         which_language, door, door_nobody_here, door_of_the_inviter, her_name, room, room_nobody_here,
-        room_alone_without_an_hour, room_of_the_inviter_alone, room_of_four, he_hears_her, phone_asks, phone_said_no,
-        starting, starting_herself, reading, reading_a_long_line, held_back, paused, she_asks, nothing_heard, thinking,
-        no_answer_yet, answer, answer_microphone_off, asking_a_long_line,
+        room_alone_without_an_hour, room_of_the_inviter_alone, room_of_four, room_of_six, club_is_full, he_hears_her,
+        phone_asks, phone_said_no, starting, starting_with_six, starting_herself, reading, reading_a_long_line, held_back,
+        paused, she_asks, nothing_heard, thinking, no_answer_yet, answer, answer_microphone_off, asking_a_long_line,
     )
 }  # fmt: skip
 

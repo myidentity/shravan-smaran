@@ -1,5 +1,7 @@
 """The way in: the language, the door, the name, the inviter's own address."""
 
+import re
+
 import pytest
 
 from tests.page_browser import browser, club, live, phone, press, settle, until, wait_for  # noqa: F401
@@ -134,3 +136,34 @@ def test_typing_is_never_disturbed_by_what_the_server_says(club, phone):
     page.locator("#name").press_sequentially("ma")
     assert page.input_value("#name") == "Amma"
     assert page.evaluate("document.activeElement.id") == "name"
+
+
+@pytest.mark.parametrize(("code", "sentence"), [("en", "This club is full"), ("kn", "ಈ ಕ್ಲಬ್ ತುಂಬಿದೆ")])
+def test_the_thirteenth_reads_one_plain_sentence_in_the_language_of_her_choice(club, phone, code, sentence):
+    club.refused.add("language")
+    club.before_sorry = {"t": "full"}
+    page = phone()
+    page.locator(f'button[data-value="{code}"]').click()
+    page.wait_for_selector(f"text={sentence}")
+    assert page.evaluate("document.getElementById('app').innerText.trim()") == sentence
+    assert page.evaluate("document.documentElement.lang") == code
+    fonts = page.evaluate("[...document.querySelectorAll('link[href*=fonts]')].map((link) => link.href)")
+    script = {"en": "Anek+Latin", "kn": "Anek+Kannada"}[code]
+    assert any(script in font and "text=" not in font for font in fonts), "whole, or its joined letters fall apart"
+    club.tell_state(name="Another name")
+    page.wait_for_timeout(100)
+    assert page.evaluate("document.getElementById('app').innerText.trim()") == sentence
+
+
+def test_after_the_languages_the_whole_font_of_the_chosen_one_is_used(club, phone):
+    """Of two fonts of one name the browser takes the one whose weight fits better, and the first held seven letters only."""
+    page = phone()
+    settle(page)
+    page.locator('button[data-value="kn"]').click()
+    page.wait_for_selector(".door")
+    sheets = page.evaluate("[...document.querySelectorAll('link[href*=\"Anek+Kannada\"]')].map((link) => link.href)")
+    weights = {re.search(r"Anek\+Kannada:(wght@[\d.;]+)", sheet)[1] for sheet in sheets}
+    assert len(sheets) == 2 and len(weights) == 1
+    if page.evaluate("document.fonts.size"):  # with a network
+        until(page, "[...document.fonts].some((font) => font.family.includes('Anek Kannada') && font.unicodeRange.includes('U+C80-CF3')"
+                    " && font.status === 'loaded')")  # fmt: skip
