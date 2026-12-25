@@ -10,6 +10,7 @@ from book.languages import LANGUAGES
 from book.ledger import DATA
 from book.names import load_names, names_in, spelling_pattern
 from book.night import NIGHT, times_file
+from book.pictures import load_pictures, picture_file, pictures_file
 
 SOUNDS = DATA / "sound" / NIGHT
 WORDS = Path(__file__).parent.parent / "page" / "words"  # the app's own words, one file a language
@@ -78,6 +79,19 @@ class Night:
             return None
         path = sound_file(self.sounds, language, number, side)
         return path if path.exists() else None
+
+    @cached_property
+    def _pictures(self):
+        return load_pictures(pictures_file(self.part, self.folder), self.first, self.last)
+
+    def pictures(self):
+        """At which line each picture comes, the same in every language (`book/pictures.py`). No model is told of them."""
+        return self._pictures
+
+    def picture(self, folder, name):
+        """The file of one picture, or None where there is none."""
+        path = picture_file(self.folder, folder, name)
+        return path if path is not None and path.is_file() else None
 
     @cached_property
     def _numbers(self):

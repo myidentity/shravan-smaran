@@ -1,4 +1,5 @@
-"""A made-up night for the tests: three lines nobody hears, then ten lines, each a plain tone of one second.
+"""A made-up night for the tests: three lines nobody hears, then ten lines, each a second of a plain tone, but for the first
+in Kannada, which takes longer.
 
 `night_in(folder)` writes its files just as `book.text` and `book.record` leave the real ones.
 """
@@ -8,9 +9,11 @@ import subprocess
 from book.night import NIGHT, times_file, write_json, write_lines
 from book.reading import Night
 from tests.made_cards import cards_in
+from tests.made_pictures import pictures_in
 
 FIRST, LAST, PART = 4, 13, 2
 SECONDS_A_LINE = 1.0
+LATER = {"kn": 1.5}  # lines: the Kannada takes so much longer over its first, so each after it begins later than the English one that follows
 UNHEARD = {"en": 2, "mr": 3}  # line 2 has no Kannada, line 3 neither Kannada nor English
 
 LINES = {
@@ -49,6 +52,12 @@ WITH_SOUND = ("en", "kn", "hi")
 WHO = "Shyam is a boy. Mother is his mother."
 
 
+def starts_in(language, lines, seconds_a_line):
+    """The second at which each of so many lines starts in this language's sound, and with them where the sound ends."""
+    later = LATER.get(language, 0)
+    return [0.0, *(round((k + later) * seconds_a_line, 2) for k in range(1, lines + 1))]
+
+
 def night_in(folder):
     """The made-up night, written into `folder` and opened."""
     texts, sounds = folder / "texts", folder / "sounds"
@@ -57,13 +66,13 @@ def night_in(folder):
         write_lines(texts / f"{NIGHT}.{language}.tsv", lines)
     (texts / f"{NIGHT}.who.txt").write_text(WHO + "\n", encoding="utf-8")
     (texts / f"{NIGHT}.people.txt").write_text("Shyam\n", encoding="utf-8")
-    count = LAST - FIRST + 1
     for place, language in enumerate(WITH_SOUND):
-        starts = {str(FIRST + k): round(k * SECONDS_A_LINE, 2) for k in range(count)}
-        seconds = count * SECONDS_A_LINE
+        *begins, seconds = starts_in(language, LAST - FIRST + 1, SECONDS_A_LINE)
+        starts = {str(FIRST + k): second for k, second in enumerate(begins)}
         write_json(times_file(language, PART, texts), {"language": language, "part": PART, "seconds": seconds, "starts": starts})
         _tone(sounds / language / f"part-{PART}.m4a", seconds, 300 + 100 * place)
     cards_in(texts, sounds, PART)
+    pictures_in(texts, PART, FIRST, LAST)
     return Night(folder=texts, sounds=sounds, part=PART)
 
 

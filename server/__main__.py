@@ -61,6 +61,7 @@ async def _in_the_loop(make_written, args, limits, about):
 def _serve(args, env, night, times, written_answers, clock):
     calls, limit, limits = Calls(livekit(env), agent_name(env)), _rupees(args.limit), limits_of(args)
     _must_have_sarvams_key(env)
+    night.pictures()  # a table that is wrong is said here, and not to the first reader
     open_db(args.db).close()  # one that cannot be used is said before anything has begun
     make_written = partial(written_answers, env, db_path=args.db, night=night, limit=limit, limits=limits, clock=clock)
     if not night.ready():

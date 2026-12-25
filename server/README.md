@@ -33,7 +33,7 @@ link, for everybody, and the inviter's own.
 | `limits.py`, `allowance.py` | every number that may be used up, with its option; what is left of minutes, calls and new people |
 | `addresses.py` | where a page comes from, as a mark that nobody can turn back into an address |
 | `smaran/` | somebody's cards: which come today and what a press does (`cards.py`), when a card comes back (`days.py`), what a page is told of them (`telling.py`), the address of a night's card's voice (`sound.py`). What somebody asked comes from `worker/smaran/own.py` |
-| `app.py` | the addresses |
+| `app.py` | the addresses. It also hands out the book's pictures, which lie beside the texts in `book/shyamchi_aai/pictures/` and not under `page/` |
 | `names.py`, `hour.py` | a name as it may be shown; the hour of this evening |
 | `settings.py` | what is read from the environment, and the names that the worker must know too |
 

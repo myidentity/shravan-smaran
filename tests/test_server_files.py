@@ -59,9 +59,9 @@ async def test_the_night_is_the_part_that_is_read_and_nothing_else(server):
     async with server.http.get(server.address + "/night/kn.json") as answer:
         night = await answer.json()
     numbers = [str(number) for number in range(FIRST, LAST + 1)]
-    assert (night["language"], night["first"], night["last"], night["seconds"]) == ("kn", FIRST, LAST, 10.0)
+    assert (night["language"], night["first"], night["last"], night["seconds"]) == ("kn", FIRST, LAST, 11.5)
     assert list(night["lines"]) == list(night["starts"]) == numbers
-    assert night["lines"]["5"] == LINES["kn"][5] and night["starts"]["5"] == 1.0
+    assert night["lines"]["5"] == LINES["kn"][5] and night["starts"]["5"] == 2.5
     assert (await fetched(server, night["sound"]))[0].status == 200
 
 
