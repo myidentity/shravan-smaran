@@ -162,3 +162,14 @@ async def until_all_but_typed(server):
     async with asyncio.timeout(10):
         while server.stored("SELECT count(*) FROM questions WHERE again = 'answer'") != [(5,)]:
             await asyncio.sleep(0.02)
+
+
+async def test_a_second_person_who_finishes_costs_no_request_and_no_row_in_the_ledger(app):
+    async with app.start() as server:
+        for _ in range(2):
+            page = await rested(await to_the_end(server, "by ear"), "by ear")
+            assert len((await her_cards(page))["cards"]) == 3
+        await asyncio.sleep(0.3)
+        assert (app.sarvam.asked_to_check, app.sarvam.asked_to_write, app.voice.asked) == ([], [], [])
+        ledger = app.folder / "ledger.jsonl"
+        assert not ledger.exists() or ledger.read_text() == "", "the cards of the night are the book's: nobody pays for getting them"
