@@ -1,4 +1,4 @@
-"""LiveKit: passes for a call, sending the worker to a private room, and closing that room."""
+"""LiveKit: passes for a call, sending the worker to a private room or to a discussion, and closing a room."""
 
 import asyncio
 import json
@@ -15,20 +15,22 @@ TO_COME_IN = timedelta(minutes=2)
 AGENT = api.ParticipantInfo.Kind.AGENT
 MOST_WAITING = aiohttp.ClientTimeout(total=5)  # for one answer of LiveKit's
 ON_ITS_WAY = 10.0  # seconds a worker that was sent for is given until it is seen in the room
+TO_LEAVE = 3.0  # and one whose discussion has ended, until it has left; it takes a second
+LOOK_AGAIN = 0.25
 
 
 class Calls:
     """`agent`: the name the worker answers to."""
 
-    def __init__(self, livekit, agent, on_its_way=ON_ITS_WAY):
+    def __init__(self, livekit, agent, on_its_way=ON_ITS_WAY, to_leave=TO_LEAVE):
         self.url = livekit.url
-        self._livekit, self._agent, self._on_its_way = livekit, agent, on_its_way
+        self._livekit, self._agent, self._on_its_way, self._to_leave = livekit, agent, on_its_way, to_leave
         self._opened = None
         self._one_at_a_time = defaultdict(asyncio.Lock)  # for each room
-        self._sent = {}  # room: when a worker was sent to it
+        self._sent = {}  # room: for what a worker was last sent to it, and when
 
     def make_pass(self, link, person, own):
-        """The room's name and a token for this person: hear, and speak by a microphone. Data in the own room only."""
+        """The room's name and a token for this person: hear, speak by a microphone, and send Svaram data."""
         room = own_room(link, person) if own else club_room(link)
         rights = api.VideoGrants(
             room_join=True,
@@ -36,21 +38,37 @@ class Calls:
             can_subscribe=True,
             can_publish=True,
             can_publish_sources=["microphone"],
-            can_publish_data=own,
+            can_publish_data=True,
         )
         token = api.AccessToken(self._livekit.key, self._livekit.secret)
         return room, token.with_identity(identity(person)).with_ttl(TO_COME_IN).with_grants(rights).to_jwt()
 
     async def send_worker(self, link, person):
         """Sends the worker to the person's own room, unless one is there or on its way."""
-        room = own_room(link, person)
+        await self._send(own_room(link, person), json.dumps({"person": person}))
+
+    async def send_to_discussion(self, link, number):
+        """Sends the worker to the club's room for this discussion, unless it is there or on its way."""
+        await self._send(club_room(link), json.dumps({"discussion": number}))
+
+    async def _send(self, room, errand):
         async with self._one_at_a_time[room]:
-            if self._is_on_its_way(room) or await self._has_worker(room):
+            last, sent = self._sent.get(room, (errand, None))
+            if last != errand:
+                await self._until_the_last_has_left(room)
+            elif self._is_on_its_way(sent) or await self._has_worker(room):
                 return
             await self._api().agent_dispatch.create_dispatch(
-                api.CreateAgentDispatchRequest(agent_name=self._agent, room=room, metadata=json.dumps({"person": person}))
+                api.CreateAgentDispatchRequest(agent_name=self._agent, room=room, metadata=errand)
             )
-            self._sent[room] = time.monotonic()
+            self._sent[room] = errand, time.monotonic()
+
+    async def _until_the_last_has_left(self, room):
+        """Waits until the worker of the last discussion has left. One that does not hears nobody in this one, so it is not
+        waited for any longer."""
+        until = time.monotonic() + self._to_leave
+        while time.monotonic() < until and await self._has_worker(room):
+            await asyncio.sleep(LOOK_AGAIN)
 
     async def put_out(self, link, person):
         """Takes somebody out of the club's call who has left its room, and ends the passes they had for it."""
@@ -76,10 +94,11 @@ class Calls:
 
     async def is_used(self, link, person=None):
         """Whether somebody's microphone is open in this person's own room, or in the club's, and somebody else is there to
-        hear it. Svaram's own track does not count: it stays as long as Svaram does."""
+        hear it. Svaram's own track does not count: it stays as long as Svaram does. In the club's room Svaram is nobody."""
         there = await self._people_in(club_room(link) if person is None else own_room(link, person))
-        speak = [one for one in there if one.kind != AGENT and any(not track.muted for track in one.tracks)]
-        return len(there) > 1 and bool(speak)
+        people = [one for one in there if one.kind != AGENT]
+        speak = any(not track.muted for one in people for track in one.tracks)
+        return speak and len(people if person is None else there) > 1
 
     async def close(self):
         if self._opened is not None:
@@ -92,8 +111,7 @@ class Calls:
             self._opened = api.LiveKitAPI(keys.url, keys.key, keys.secret, timeout=MOST_WAITING)
         return self._opened
 
-    def _is_on_its_way(self, room):
-        sent = self._sent.get(room)
+    def _is_on_its_way(self, sent):
         return sent is not None and time.monotonic() - sent < self._on_its_way
 
     async def _has_worker(self, room):

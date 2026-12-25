@@ -21,10 +21,10 @@ def _room(person):
 
 
 class Rest:
-    """`link_of` gives a club's link. Must be used inside a running loop."""
+    """`link_of` gives a club's link; `talks` knows of its discussion. Must be used inside a running loop."""
 
-    def __init__(self, calls, link_of, times):
-        self._calls, self._link_of, self._times = calls, link_of, times
+    def __init__(self, calls, link_of, talks, times):
+        self._calls, self._link_of, self._talks, self._times = calls, link_of, talks, times
         self._watches = {}  # room: the task that counts since somebody last stirred there
         self._asleep = set()
 
@@ -46,21 +46,33 @@ class Rest:
             watch.cancel()
 
     async def _watch(self, club, person):
-        """Waits until the room has been quiet for long enough, then closes it. If LiveKit does not answer, once more."""
+        """Waits until the room has been quiet for long enough, then closes it. If LiveKit does not answer, once more. A
+        discussion ends before its room is closed; the words that Svaram hears in it hold it as an open microphone does."""
         clock, link, times = asyncio.get_running_loop().time, self._link_of(club), self._times
         longest = clock() + (times.longest_talk if person is None else times.longest_question)
         wait = times.rest
         while True:
             await asyncio.sleep(wait)
+            left = longest - clock()
             wait = times.look_again
             try:
-                if clock() < longest and await self._calls.is_used(link, person):
+                if left > 0 and (held := await self._held(link, club, person)):
+                    wait = min(held, left)
                     continue
+                if person is None:
+                    self._talks.come_to_rest(club, "quiet" if left > 0 else "too_long")
                 self._asleep.add((club, person))
                 await self._close(link, person)
                 return log.info("club %s: the call of %s rests", club, person or "the room")
             except Exception as problem:  # whatever it is, only its kind may stand in a log
                 log.warning("the call of %s in club %s is not closed yet: %s", person or "the room", club, type(problem).__name__)
+
+    async def _held(self, link, club, person):
+        """For how many seconds the room is not to be closed, because it is used; 0: it is not used."""
+        words = self._talks.held(club) if person is None else 0
+        if words > 0:
+            return words
+        return self._times.look_again if await self._calls.is_used(link, person) else 0
 
     def _close(self, link, person):
         return self._calls.close_club_room(link) if person is None else self._calls.close_own_room(link, person)

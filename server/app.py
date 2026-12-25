@@ -28,7 +28,7 @@ def create_app(*, night, db_path, calls, times=Times(), page=PAGE, clock=time.ti
     app = web.Application()
     store = app[STORE] = Store(db_path)
     cards = app[CARDS] = Cards(store, night, clock)
-    live = app[LIVE] = Live(store, ClubMoves(store, night, clock, times.count), cards, calls, clock, times)
+    live = app[LIVE] = Live(store, ClubMoves(store, night, clock, times.count, times.invitation), cards, calls, clock, times)
     files = _Files(night, store, Path(page))
     app.router.add_get("/c/{link}", files.club)
     app.router.add_get("/night/{language}.json", files.night)

@@ -3,10 +3,10 @@
 from server.hour import hour_text
 
 
-def state_for(club, people, person, left_out, languages, ask, stirred, cards, now):
+def state_for(club, people, person, left_out, languages, ask, stirred, talk, cards, now):
     """`person`: the number of who reads it, or None. `left_out`: those who have had no page open for long.
     `ask`: the number of the reader's own newest question press. `stirred`: the word of the last press in the room.
-    `cards`: whether they hold any, and how it stands with those of their night."""
+    `talk`: what they are told of a discussion. `cards`: whether they hold any, and how it stands with those of their night."""
     you = next((somebody for somebody in people if somebody.id == person and somebody.language), None)
     others = [somebody for somebody in people if somebody.id != person]
     in_room = you is not None and you.place == "room"
@@ -20,29 +20,35 @@ def state_for(club, people, person, left_out, languages, ask, stirred, cards, no
         "people": [] if at_door else [_other(o) for o in others if o.place != "door" and o.id not in left_out],
         "count": _count(club, now) if in_room else None,
         "stirred": stirred if in_room else None,
+        **talk,
         "cards": cards,
     }
 
 
 def without_time(state):
     """The state without what only the clock changes. Two that are the same here show the same on a page."""
-    count = state["count"]
-    return {**state, "club": {**state["club"], "hour": None}, "count": count and count["by"]}
+    count, talk = state["count"], state["discussion"]
+    return {
+        **state,
+        "club": {**state["club"], "hour": None},
+        "count": count and count["by"],
+        "discussion": talk and talk["number"],  # its line never moves
+    }
 
 
 def _hour(hour, now):
     if hour is None or hour <= now:
         return None
-    return {"text": hour_text(hour), "left_ms": _milliseconds(hour - now)}
+    return {"text": hour_text(hour), "left_ms": milliseconds(hour - now)}
 
 
 def _count(club, now):
     if club.count_ends is None:
         return None
-    return {"by": club.count_by, "left_ms": _milliseconds(club.count_ends - now)}
+    return {"by": club.count_by, "left_ms": milliseconds(club.count_ends - now)}
 
 
-def _milliseconds(seconds):
+def milliseconds(seconds):
     return max(0, round(seconds * 1000))
 
 
