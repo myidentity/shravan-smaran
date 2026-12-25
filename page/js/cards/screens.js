@@ -12,6 +12,7 @@ const FEW_DAYS = 7;
 /** Letters from which a card of what she asked is set smaller, and smaller still, on its two sides. A Kannada letter is often two or three of them. */
 const LONG = { en: { front: [70, 150], back: [260, 450] }, kn: { front: [60, 130], back: [230, 400] } };
 const SIZES = ["", "long", "long corner", "longest corner"]; // in the end the picture gives way too, into the corner
+const OF_THE_NIGHT = ["", "tight"]; // there the words are never so many (`book/cards.py`, LONGEST)
 
 /** `who` draws whoever's page it is. */
 export const screen = (cards, say, app, who) => pick(cards)(cards, say, app, who);
@@ -53,13 +54,15 @@ function when({ days, weekday }, say) {
   return weeks === 1 ? say.cards("asked.last_week") : say.cards("asked.weeks_ago", { n: weeks });
 }
 
-/** So much smaller are the letters, by how many there are and by what has had room on this phone (`../alone/fits.js`). */
+/** So much smaller are the letters, by what has had room on this phone (`../alone/fits.js`), and on a card of hers by how many there are. */
 function size(card, side, language) {
-  const words = side === "front" ? card.question : card.question + card.answer + (card.quote ?? "");
+  const words = side === "front" ? card.question : `${card.title} ${card.points?.join(" ")} ${card.answer} ${card.quote}`;
+  const key = `card ${side} ${language} ${innerWidth} ${innerHeight} ${words}`;
+  const level = levelOf(key);
+  if (card.from !== "own") return { key, size: OF_THE_NIGHT[Math.min(1, level)] };
   const [long, longest] = LONG[language]?.[side] ?? LONG.en[side];
-  const key = `card ${card.number} ${side} ${language} ${innerWidth} ${innerHeight}`;
-  const by = words.length > longest ? 3 : Number(words.length > long);
-  return { key, size: SIZES[Math.min(3, Math.max(by, levelOf(key)))] };
+  const many = side === "front" ? words.length : card.question.length + card.answer.length + (card.quote ?? "").length;
+  return { key, size: SIZES[Math.min(3, Math.max(many > longest ? 3 : Number(many > long), level))] };
 }
 
 /** One card in the tree. What she asked may be of any length: then the words scroll in it, and it stays where it is. */
@@ -67,10 +70,10 @@ function hung(cards, side, inside) {
   const { card, quiet } = cards;
   const lit = side === "back";
   const own = card.from === "own";
-  const fits = own && size(card, side, document.documentElement.lang);
+  const fits = size(card, side, document.documentElement.lang);
   const words = html`${scene(own ? "bird" : card.drawing, lit)}<div class="text" data-key="text">${inside}</div>`;
-  return html`<section class="field" data-key="field" ${own && html`data-fits="${fits.key}"`}><article class="keep ${behind(cards)} ${lit && "turned"} ${quiet && "quiet-now"} ${
-    own && fits.size}" data-key="${card.number} ${side}">${own ? html`<div class="runs" tabindex="0" data-key="runs">${words}</div>` : words}</article></section>`;
+  return html`<section class="field" data-key="field" data-fits="${fits.key}"><article class="keep ${behind(cards)} ${lit && "turned"} ${quiet && "quiet-now"} ${
+    fits.size}" data-key="${card.number} ${side}">${own ? html`<div class="runs" tabindex="0" data-key="runs">${words}</div>` : words}</article></section>`;
 }
 
 const question = (cards, say) => hung(cards, "front", html`${

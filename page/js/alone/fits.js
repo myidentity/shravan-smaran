@@ -37,7 +37,7 @@ export function clear(app) {
 
 /** The words stand below the roots, wherever these swing, and above the one who listens; those of a card stand in it whole. */
 function overflows(field) {
-  const card = field.querySelector(".runs");
+  const card = field.querySelector(".runs, .turned .text");
   if (card) return card.scrollHeight > card.clientHeight + 1;
   const boxes = [...field.children].map((each) => each.getBoundingClientRect());
   if (!boxes.length) return false;

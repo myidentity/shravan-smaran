@@ -31,14 +31,14 @@ def letters(code, many, start=0):
         kept = f"{kept} {word}".strip()
 
 
-def the_longest():
-    """A card of the night about as long as `book.cards.LONGEST` lets through."""
+def the_longest(*points):
+    """A card of the night about as long as `book.cards.LONGEST` lets through; `points`: the letters of each of its points."""
     both = ("en", "kn")
     return {
         **NIGHT[0],
         "question": {code: letters(code, LONGEST["question"]) for code in both},
         "title": {code: letters(code, LONGEST["title"], 9) for code in both},
-        "points": [{code: letters(code, LONGEST["point"], start) for code in both} for start in (0, 12, 24)],
+        "points": [{code: letters(code, most, start) for code in both} for start, most in zip((0, 12, 24), points, strict=False)],
         "quote": {code: letters(code, LONGEST["line"], 5) for code in both},
     }
 
@@ -112,11 +112,15 @@ def tonight_without_a_sound(server, code):
 
 
 def the_longest_of_the_night(server, code):
-    return tonight(server, code, [the_longest(), *NIGHT[1:]])
+    return tonight(server, code, [the_longest(60, 60, 60), *NIGHT[1:]])
 
 
 def the_longest_of_the_night_turned(server, code):
     return _after(the_longest_of_the_night(server, code), "show")
+
+
+def two_long_points_of_the_night(server, code):
+    return _after(tonight(server, code, [the_longest(90, 90), *NIGHT[1:]]), "show")
 
 
 def the_end_by_eye(server, code):

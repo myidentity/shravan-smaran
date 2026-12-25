@@ -9,6 +9,7 @@ from pathlib import Path
 
 from tests.page_alone_screens import AHEAD, ALOUD, ALOUD_ANSWER, HELD, LINE, a_book
 from tests.page_browser import settle
+from tests.page_cards_server import NIGHT
 from tests.page_server import FIRST, a_night
 from tests.page_together_browser import TogetherServer, friend, friends
 
@@ -396,6 +397,22 @@ def the_end_with_friends(club, code):
 def the_end_talked_enough(club, code):
     the_end_with_friends(club, code)
     club.enough = True
+
+
+def the_end_alone_and_cards(club, code):
+    the_end_alone(club.hold(*NIGHT, new=True), code)
+
+
+def the_end_with_friends_and_cards(club, code):
+    the_end_with_friends(club.hold(*NIGHT, new=True), code)
+
+
+def the_end_talked_enough_and_cards(club, code):
+    the_end_talked_enough(club.hold(*NIGHT, new=True), code)
+
+
+def door_and_cards(club, code):
+    door_of_somebody_known(club.hold(*NIGHT), code)
 
 
 SCREENS = {

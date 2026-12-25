@@ -1,19 +1,19 @@
-"""How long a card may be. The back of a night's card stands whole on the lowest phone, with both presses in view, at the longest that `book.cards.LONGEST` lets
-through; a card of what somebody asked may be of any length: smaller letters first, then the words scroll, and the presses never move."""
+"""How long a card of the night may be. Its back stands whole on the lowest phone, with both presses in view, at the longest that `book.cards.LONGEST` and
+`TOGETHER` let through, in both languages, with the book's own words."""
 
 import pytest
 
-from book.cards import LONGEST
+from book.cards import LONGEST, TOGETHER
 from book.night import PARTS, lines_in
-from tests.page_alone_browser import alone, browser, opens, tap  # noqa: F401
+from tests.page_alone_browser import alone, browser, opens  # noqa: F401
 from tests.page_alone_screens import bring
-from tests.page_browser import LOW, PHONE
-from tests.page_cards_screens import SCREENS, long_question, the_longest
-from tests.page_cards_server import NIGHT
+from tests.page_browser import LOW
+from tests.page_cards_screens import SCREENS, the_longest
 
 pytestmark = pytest.mark.browser
 CODES = pytest.mark.parametrize("code", ["en", "kn"])
 SAMPLES = 50
+SHAPES = [(90, 90), (60, 60, 60), (90, 60, 30), (90, 45, 45), (75, 75, 30)]  # the points of a card, as long as they may be together
 
 WHOLE = """() => {
   const faults = [], box = (node) => node.getBoundingClientRect(), all = (what) => [...document.querySelectorAll(what)];
@@ -50,31 +50,37 @@ def cut(words, start, most):
     return kept
 
 
-def as_long_as_it_goes(code, k):
+def as_long_as_it_goes(code, k, shape):
     """One of many cards at their longest: the book's own words, and one of its own lines."""
     lines = words_of_the_book(code)
     words = " ".join(lines).split()
     longest = sorted((line for line in lines if len(line) <= LONGEST["line"]), key=len, reverse=True)
     start = k * (len(words) // SAMPLES)
-    card = the_longest()
-    return {**card, "title": {code: cut(words, start, LONGEST["title"])}, "quote": {code: longest[k % 25]},
-            "points": [{code: cut(words, start + far, LONGEST["point"])} for far in (10, 25, 40)], "question": {code: cut(words, start, LONGEST["question"])}}  # fmt: skip
+    return {**the_longest(), "title": {code: cut(words, start, LONGEST["title"])}, "quote": {code: longest[k % 25]},
+            "points": [{code: cut(words, start + far, most)} for far, most in zip((10, 30, 50), shape, strict=False)], "question": {code: cut(words, start, LONGEST["question"])}}  # fmt: skip
 
 
 def test_these_are_the_numbers():
-    assert LONGEST == {"question": 64, "title": 32, "point": 60, "line": 90}
+    assert LONGEST == {"question": 90, "title": 32, "point": 90, "line": 90} and TOGETHER == 180
+    assert all(sum(shape) == TOGETHER and max(shape) <= LONGEST["point"] for shape in SHAPES)
 
 
-@CODES
-def test_the_longest_card_of_the_night_stands_whole_at_664(code, alone, opens):
-    page = bring("the_longest_of_the_night_turned", alone, code, opens, SCREENS, size=LOW)
-    assert LOW == (390, 664)
+def faults_of(page, server, code, shape, step=1):
+    """What does not fit, of all these cards one after the other: {which: what}."""
     faults = {}
-    for k in range(SAMPLES):
-        alone.held[0]["card"] = as_long_as_it_goes(code, k)
-        alone.tell_state()
-        page.wait_for_function("title => document.querySelector('.keep h1').textContent === title", arg=alone.held[0]["card"]["title"][code])
+    for k in range(0, SAMPLES, step):
+        card = server.held[0]["card"] = as_long_as_it_goes(code, k, shape)
+        server.tell_state()
+        page.wait_for_function("title => document.querySelector('.keep h1').textContent === title", arg=card["title"][code])
         found = page.evaluate(WHOLE)
         if found:
             faults[k] = found
-    assert faults == {}, f"{len(faults)} of {SAMPLES}"
+    return faults
+
+
+@CODES
+@pytest.mark.parametrize("shape", SHAPES)
+def test_the_longest_card_of_the_night_stands_whole_at_664(shape, code, alone, opens):
+    page = bring("the_longest_of_the_night_turned", alone, code, opens, SCREENS, size=LOW)
+    assert LOW == (390, 664)
+    assert faults_of(page, alone, code, shape) == {}
