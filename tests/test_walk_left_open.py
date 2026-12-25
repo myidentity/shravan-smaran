@@ -21,8 +21,7 @@ def turn_the_clock(phone, minutes):
 
 
 def asks_and_is_answered(walk, guest):  # noqa: F811
-    guest.tap("ask")
-    guest.page.get_by_label(guest.words["label"]["svaram_hears"]).first.wait_for()
+    guest.tap("ask_for_me")
     check, writing = answered("It is under the mat.")
     sarvam = walk.sarvams[GUEST]
     sarvam.checks.append(check)
@@ -35,7 +34,7 @@ def asks_and_is_answered(walk, guest):  # noqa: F811
 def test_a_paused_page_leaves_its_call_after_five_minutes_and_a_question_enters_again(walk):  # noqa: F811
     _, guest = reading(walk)
     room, call = own_room(link_of(walk), GUEST), walk.app.call
-    guest.tap("pause")
+    guest.tap("label.stop_for_me")
     guest.wait_until(lambda: guest.place() == "paused", why="paused")
     assert "p-2" in call.people_in(room)
     guest.page.clock.install()
@@ -48,7 +47,7 @@ def test_a_paused_page_leaves_its_call_after_five_minutes_and_a_question_enters_
 def test_the_server_empties_the_room_of_a_paused_page_that_does_not_leave(walk):  # noqa: F811
     _, guest = reading(walk)
     room, call = own_room(link_of(walk), GUEST), walk.app.call
-    guest.tap("pause")
+    guest.tap("label.stop_for_me")
     guest.wait_until(lambda: guest.place() == "paused", why="paused")
     assert len(call.people_in(room)) == 2
     guest.wait_until(lambda: call.people_in(room) == [], why="the room is empty at LiveKit")
@@ -67,7 +66,7 @@ def test_the_clubs_room_is_emptied_and_one_who_talks_is_heard_by_the_other(walk)
     assert call.people_in(room) == []
     raj.tap("talk")
     raj.wait_until(lambda: call.people_in(room) == ["p-1", "p-2"], why="his press brings both back")
-    raj.wait_until(lambda: guest.page.get_by_label(guest.words["label"]["mic_on"].format(name="Rajesh")).count(), why="she sees his microphone")
+    raj.wait_until(lambda: guest.page.get_by_label(guest.word("label.mic_on", name="Rajesh")).count(), why="the other sees the microphone")
     raj.ask_js("() => window.madeCall.say('are you there?')")
     guest.wait_until(lambda: guest.ask_js("() => window.madeCall.heard.map((one) => one.text)") == ["are you there?"], why="she hears him")
     raj.page.wait_for_timeout(4500)
@@ -79,7 +78,7 @@ def test_a_page_that_leaves_the_room_but_not_its_call_is_put_out(walk):  # noqa:
     room, call = club_room(link_of(walk)), walk.app.call
     raj.wait_until(lambda: call.people_in(room) == ["p-1", "p-2"], why="both are in the call")
     guest.ask_js("() => window.madeCall.rooms.forEach((room) => { room.disconnect = async () => {}; })")
-    guest.tap("leave")
+    guest.tap("label.back")
     guest.wait_until(lambda: guest.place() == "door", why="at the door")
     raj.wait_until(lambda: call.people_in(room) == ["p-1"], why="nobody listens who is not in the room")
-    raj.wait_until(lambda: not raj.page.get_by_label(raj.words["label"]["mic_off"].format(name=raj.words["guest"])).count(), why="nor is shown")
+    raj.wait_until(lambda: not raj.page.get_by_label(raj.word("label.mic_off", name=raj.word("guest"))).count(), why="nor is shown")

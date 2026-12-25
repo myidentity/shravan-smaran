@@ -1,4 +1,4 @@
-"""What the walks share: the app on this machine, two pretend phones, and looking at the letters on a screen."""
+"""What the walks of a club share: the app on this machine, and two pretend phones."""
 
 import logging
 import re
@@ -8,23 +8,14 @@ from playwright.sync_api import sync_playwright
 
 from server.club import main as make_club
 from server.live import Times
+from tests.club_phone import KANNADA, LATIN, ClubPhone  # noqa: F401
 from tests.made_call import LIBRARY, running
-from tests.phone import Phone
 from tests.stand_in import written
 from tests.worker_stand_ins import Sarvam, looks
 
 INVITER, GUEST, CLUB = "Rajesh", "Amma", "Our family book club"
-TYPED = (INVITER, GUEST, CLUB, "Allow")
-KANNADA = re.compile(r"[\u0c80-\u0cff]")
-LATIN = re.compile(r"[A-Za-z]")
+TYPED = (INVITER, GUEST, CLUB)
 FONTS = re.compile(r"https://fonts\.(googleapis|gstatic)\.com/")
-
-ON_THE_SCREEN = """() => {
-  const seen = [document.title, document.body.innerText];
-  for (const node of document.querySelectorAll("body *"))
-    for (const name of ["aria-label", "placeholder", "alt", "title"]) seen.push(node.getAttribute(name));
-  return [document.documentElement.lang, seen.filter(Boolean).join("\\n")];
-}"""
 
 
 @pytest.fixture(scope="module")
@@ -54,7 +45,7 @@ class Walk:
         self.phones = []
 
     def phone(self, language, library_held=False):
-        phone = Phone(self.browser, language)
+        phone = ClubPhone(self.browser, language)
         phone.context.route("**/page/js/livekit.js", lambda route: route.fulfill(content_type="text/javascript", body=LIBRARY.read_text()))
         phone.context.route(FONTS, lambda route: route.abort())
         if library_held:
@@ -85,39 +76,25 @@ def walk(request, tmp_path, made_night, browser, capsys):
     assert problems == []
 
 
-def only_her_language(phone):
-    """No letter of the other language stands on this screen or is read out from it, but names that somebody typed."""
-    language, seen = phone.ask_js(ON_THE_SCREEN)
-    assert language == phone.language
-    for name in TYPED:
-        seen = seen.replace(name, "")
-    seen = re.sub(r"\b[A-Z]\b", "", seen)  # the first letter of a typed name, in its circle
-    foreign = (LATIN if phone.language == "kn" else KANNADA).findall(seen)
-    assert not foreign, f"{''.join(foreign)!r} in {seen!r}"
-
-
 def in_the_room(walk, own="kn", link="en"):
-    """The inviter in one language and a guest without a name in the other, both in the club's room."""
+    """The inviter in one language and a guest without a name in the other, both with the others, before the book."""
     raj, guest = walk.phone(own), walk.phone(link)
     raj.open(walk.own)
-    raj.tap("language")
+    raj.tap("come_in")
     raj.wait_until(lambda: raj.place() == "room", why="in the room")
     guest.open(walk.link)
-    guest.tap("language")
-    guest.tap("come_in")
-    guest.page.get_by_label(guest.words["your_name"]).wait_for()
     guest.tap("come_in")
     guest.wait_until(lambda: guest.place() == "room", why="in the room without a name")
-    raj.sees(raj.words["guest"])
-    only_her_language(raj)
+    raj.sees_word("guest")
+    raj.is_clean(*TYPED)
     return raj, guest
 
 
 def reading(walk, own="kn", link="en"):
     """The same two, both with the book."""
     raj, guest = in_the_room(walk, own, link)
-    guest.tap("start_story")
-    raj.sees(raj.words["starting"].format(name=raj.words["guest"]))
+    guest.tap("start_book")
+    raj.sees_word("starts", name=raj.word("guest"))
     for phone in (raj, guest):
         phone.wait_until(lambda phone=phone: phone.place() == "reading" and phone.book()["playing"], why="the book is heard")
     return raj, guest

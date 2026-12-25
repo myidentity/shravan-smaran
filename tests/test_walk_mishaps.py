@@ -3,7 +3,7 @@
 import pytest
 
 from tests.made_night import FIRST, LINES
-from tests.walk import INVITER, answered, only_her_language, reading
+from tests.walk import INVITER, TYPED, answered, reading
 from tests.walk import browser, walk  # noqa: F401
 
 pytestmark = pytest.mark.browser
@@ -15,7 +15,7 @@ def marked(phone):
 
 def test_a_server_that_is_stopped_in_the_middle_of_the_reading_finds_everybody_at_their_line(walk):  # noqa: F811
     raj, guest = reading(walk)
-    guest.tap("pause")
+    guest.tap("label.stop_for_me")
     guest.wait_until(lambda: guest.place() == "paused", why="paused")
     stood_at = guest.state()["you"]["line"]
     walk.app.stop()
@@ -35,8 +35,8 @@ def test_the_newer_of_two_pages_wins_and_the_older_shows_the_door_for_good(walk)
     older = raj.page
     newer = raj.context.new_page()
     newer.goto(walk.link)
-    newer.get_by_role("button", name=raj.words["and_then"], exact=True).wait_for()  # paused: a new page has no sound yet
-    older.get_by_role("button", name=raj.words["come_in"], exact=True).wait_for()
+    newer.get_by_role("button", name=raj.word("and_then"), exact=True).wait_for()  # paused: a new page has no sound yet
+    older.get_by_role("button", name=raj.word("come_in"), exact=True).wait_for()
     told = len(raj.told)
     older.wait_for_timeout(2500)
     assert not raj.book()["playing"] and raj.open_microphones() == 0
@@ -46,19 +46,18 @@ def test_the_newer_of_two_pages_wins_and_the_older_shows_the_door_for_good(walk)
 def test_when_the_phone_says_no_to_a_question_listening_is_enough(walk):  # noqa: F811
     _, guest = reading(walk)
     guest.ask_js("() => Object.assign(window.__phone, {refuse: true})")
-    guest.tap("ask")
-    guest.sees(guest.words["mic_is_off"])
-    only_her_language(guest)
+    guest.tap("ask_for_me")
+    guest.sees_word("mic_is_off")
+    guest.is_clean(*TYPED)
     line = guest.state()["you"]["line"]
-    guest.tap("listening_enough")
+    guest.tap("and_then")
     guest.wait_until(lambda: guest.place() == "reading" and guest.book()["playing"], why="the reading goes on")
     assert guest.book()["at"] >= line - FIRST - 0.1
 
 
 def test_a_microphone_closed_after_the_question_still_gets_the_answer(walk):  # noqa: F811
     raj, guest = reading(walk)
-    raj.tap("ask")
-    raj.page.get_by_label(raj.words["label"]["svaram_hears"]).first.wait_for()
+    raj.tap("ask_for_me")
     raj.wait_until(lambda: raj.ask_js("() => window.madeCall.rooms.size") == 1, why="in his own room")
     check, writing = answered("ಚಾಪೆಯ ಕೆಳಗೆ ಇದೆ.")
     walk.sarvams[1].checks.append((1.5, check))
@@ -69,7 +68,7 @@ def test_a_microphone_closed_after_the_question_still_gets_the_answer(walk):  # 
     raj.tap("label.turn_mic_off")
     raj.wait_until(lambda: raj.open_microphones() == 0, why="closed")
     raj.sees("ಚಾಪೆಯ ಕೆಳಗೆ ಇದೆ.", timeout=6000)
-    only_her_language(raj)
+    raj.is_clean(*TYPED, "ಕೀಲಿ ಎಲ್ಲಿದೆ?")
     svaram = next(iter(room for room in walk.app.call.svarams.values() if room.person == 1))
     raj.wait_until(lambda: "ಇದೆ." in svaram.voice._loudspeaker.text, why="Svaram says it to the end")
     assert INVITER in "".join(guest.told) and not any("ಚಾಪೆ" in text for text in guest.told)

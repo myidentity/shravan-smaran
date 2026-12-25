@@ -16,7 +16,7 @@ def test_she_is_taken_along_although_her_line_died_before_he_started(walk):  # n
         raj.wait_until(lambda: guest.state()["people"], why="each sees the other")
         guest.wait_until(lambda: guest.ask_js("() => window.madeCall.rooms.size") == 1, why="in the call")
         wire.cut()  # neither the server nor the call can tell her: only the silence does
-        raj.tap("start_story")
+        raj.tap("start_book")
         raj.wait_until(lambda: raj.place() == "reading", why="his story starts")
         assert guest.place() == "room", "her page knows nothing of it"
         guest.wait_until(lambda: guest.place() == "reading" and (guest.book() or {}).get("playing"), 40, "her story has started too")
