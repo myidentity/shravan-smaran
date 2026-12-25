@@ -14,6 +14,8 @@ from pathlib import Path
 
 from aiohttp import web
 
+from tests.made_night import starts_in
+from tests.made_pictures import files_in, table_for
 from tests.page_call import STAND_IN
 from tests.page_cards_server import HasCards
 
@@ -25,19 +27,24 @@ MAY_TALK = ("room", "reading", "paused")  # where a discussion shows
 
 
 def a_night(lines=30, seconds_a_line=1.0, texts=None, seconds=None):
-    """The part of a night in two languages: every line takes the same time."""
+    """The part of a night in two languages: every line takes the same time, but for the first in Kannada. `seconds`: how long the English is."""
     texts = texts or {}
     last = FIRST + lines - 1
+    begins = {code: starts_in(code, lines, seconds_a_line) for code in ("en", "kn")}
+    more = (seconds or begins["en"][-1]) - begins["en"][-1]
+    table = table_for(FIRST, last)
+    pictures = {way: {str(line): f"/picture/{table['folder']}/{name}.webp" for line, name in table[way]} for way in ("by_ear", "plates")}
     plain = {"en": "Shyam looked for the key.", "kn": "ಶ್ಯಾಮ ಕೀಲಿಯನ್ನು ಹುಡುಕಿದ."}
     return {
         code: {
             "language": code,
             "first": FIRST,
             "last": last,
-            "seconds": seconds or lines * seconds_a_line,
+            "seconds": round(begins[code][-1] + more, 2),
             "sound": f"/sound/{code}.m4a",
             "lines": {str(n): texts.get(code, {}).get(n, plain[code]) for n in range(FIRST, last + 1)},
-            "starts": {str(FIRST + k): round(k * seconds_a_line, 2) for k in range(lines)},
+            "starts": {str(FIRST + k): second for k, second in enumerate(begins[code][:-1])},
+            "pictures": pictures,
         }
         for code in ("en", "kn")
     }
@@ -62,7 +69,8 @@ class StandInServer(HasCards):
     def __init__(self, folder, night=None):
         self._begin_cards()
         self.card_sound_bytes = a_sound(0.4)
-        self.sound = folder / "sound.wav"
+        self.folder = folder  # of what is served besides the page: a sound for each language, and the pictures
+        files_in(folder / "pictures")
         self.read(night or a_night())
         self.inviter = {"id": 1, "name": "Rajesh", "colour": 0}
         self.name = "Our family book club"
@@ -94,9 +102,10 @@ class StandInServer(HasCards):
     # Steering
 
     def read(self, night):
-        """The night that is read, and a sound as long as its lines."""
+        """The night that is read, and for each language a sound as long as its lines."""
         self.night = night
-        self.sound.write_bytes(a_sound(max(part["starts"][str(part["last"])] + 1 for part in night.values())))
+        for code, part in night.items():
+            (self.folder / f"{code}.wav").write_bytes(a_sound(part["starts"][str(part["last"])] + 1))
 
     def tell_state(self, **changes):
         """Changes something and says so to the page."""
@@ -152,6 +161,7 @@ class StandInServer(HasCards):
         app.router.add_get("/c/{link}", self._page)
         app.router.add_get("/night/{language}.json", self._night)
         app.router.add_get("/sound/{language}.m4a", self._sound)
+        app.router.add_get("/picture/{folder}/{name}.webp", self._picture)
         app.router.add_get("/page/js/livekit.js", self._where_the_library_is)
         app.router.add_get("/stand-in/livekit.js", self._library)
         app.router.add_static("/page", PAGE)
@@ -167,8 +177,15 @@ class StandInServer(HasCards):
     async def _page(self, _):
         return web.FileResponse(PAGE / "together.html")
 
-    async def _sound(self, _):
-        return web.FileResponse(self.sound)
+    async def _sound(self, request):
+        return web.FileResponse(self.folder / f"{request.match_info['language']}.wav")
+
+    async def _picture(self, request):
+        """A test takes one away by deleting its file."""
+        file = self.folder / "pictures" / request.match_info["folder"] / f"{request.match_info['name']}.webp"
+        if not file.exists():
+            raise web.HTTPNotFound
+        return web.FileResponse(file, headers={"Content-Type": "image/webp", "Cache-Control": "no-cache"})
 
     async def _night(self, request):
         return web.json_response(self.night[request.match_info["language"]])
