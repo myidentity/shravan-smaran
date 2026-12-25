@@ -20,6 +20,7 @@ link, for everybody, and the inviter's own.
 | `discussions.py` | a discussion as the store holds it: who is in it, who was invited, how it ends |
 | `discussion_moves.py` | what a person can do about a discussion, and the ends that no press brings |
 | `discussion_live.py` | the discussions as they happen: Svaram is sent for, the clock ends them, each page is told |
+| `club_page.py` | the club's page: who belongs to the club, who is here, how far each has come; the next day, and letting somebody in again, for who started the club; and the talk of those who read apart, which opens by itself |
 | `state.py` | what one page is told: of its club, or of somebody who reads alone |
 | `messages.py` | reading what a page sends, believing nothing of it |
 | `live.py`, `pages.py` | the open pages, the count, and people who have gone; it writes first and tells afterwards |
