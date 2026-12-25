@@ -32,6 +32,9 @@ class Limits:
     requests_at_once: int = 5
     people_a_minute: int = 10
     people_a_day: int = 200
+    letters_a_person: int = 20
+    rupees_for_letters_a_person: float = 1.0
+    rupees_for_letters_a_club: float = 3.0
     only_the_book_in: str = ""
     only_when_asked_in: str = ""  # a language in which one harmless remark is corrected in the measure (`tests/facts.py`) belongs here
 
@@ -71,6 +74,9 @@ WHAT = {
     "requests_at_once": "requests to Sarvam that all asking in writing may have under way (it refuses the sixth)",
     "people_a_minute": "people who may begin to read alone from one address in a minute",
     "people_a_day": "the same in a day",
+    "letters_a_person": "letters that one person of a club may send in a day, those taken back counted",
+    "rupees_for_letters_a_person": "rupees at Sarvam for putting letters into other languages, for one person in a day; used up, a letter is read in its writer's own words",
+    "rupees_for_letters_a_club": "the same for one club",
     "only_the_book_in": "languages, like kn or kn,mr, in which an answer in writing is the book's own line and nothing that a model wrote",
     "only_when_asked_in": "languages in which Svaram puts nobody right by itself in a talk: what is said in them is written down and not checked",
 }

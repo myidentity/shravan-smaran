@@ -32,3 +32,8 @@ def test_the_languages_in_which_svaram_puts_nobody_right_by_itself():
 
 def test_every_number_says_what_it_is():
     assert set(WHAT) == {field.name for field in fields(Limits)}
+
+
+def test_the_numbers_of_letters():
+    usual = Limits()
+    assert (usual.letters_a_person, usual.rupees_for_letters_a_person, usual.rupees_for_letters_a_club) == (20, 1.0, 3.0)
