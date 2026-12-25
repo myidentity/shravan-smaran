@@ -168,6 +168,19 @@ def test_svarams_words_that_come_back_through_two_microphones_are_nobodys_remark
     assert len(scene.of("heard")) == 1
 
 
+def test_they_are_nobodys_also_when_the_other_ear_writes_them_in_its_own_letters(run):
+    async def walk(scene):
+        scene.opens(ANNA), scene.opens(BINA)
+        await scene.says(ANNA, HID)
+        while not scene.of("says"):
+            await asyncio.sleep(0.05)
+        await scene.says(BINA, "ದಿ ಬುಕ್ ಹ್ಯಾಸ್ ಇಟ್ ಆಸ್ ಅಂಡರ್ ದ ಮ್ಯಾಟ್")
+        await asyncio.sleep(10)
+
+    scene = run(walk)
+    assert [kind for _, kind, _ in scene.said] == ["remark", "fact"] and scene.loudspeaker.text == THE_FACT
+
+
 # A question.
 
 
@@ -272,6 +285,21 @@ def test_a_question_that_waits_comes_before_the_fact_that_waits(run):
 
     scene = run(walk, people=(ANNA, CHITRA))
     assert [kind for _, kind, _ in scene.said] == ["remark", "question", "answer", "fact"]
+
+
+def test_a_fact_that_is_dropped_does_not_end_the_thinking_about_a_question(run):
+    async def walk(scene):
+        scene.opens(ANNA), scene.opens(CHITRA)
+        await scene.says(ANNA, HID)
+        await asyncio.sleep(16)
+        scene.presses(CHITRA, "ask")
+        await scene.says(CHITRA, "Where is it?", seconds=2.0)
+        await asyncio.sleep(15)
+
+    talked = Sarvam(goes_wrong={"answer": 6.0, "fact": 15.0})
+    scene = run(walk, sarvam=talked, people=(ANNA, CHITRA))
+    assert [kind for _, kind, _ in scene.said] == ["remark", "question", "answer"]
+    assert [message.q is None for message in scene.of("spoken")] == [False]
 
 
 @pytest.mark.parametrize("scores, kind, english", [

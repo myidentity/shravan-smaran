@@ -6,7 +6,7 @@ No LiveKit and no Sarvam in here. The ear tells what it hears, the page which bu
 import asyncio
 
 from worker.alarm import Alarm, now
-from worker.echo_guard import what_is_hers
+from worker.discussion.echo import what_is_theirs
 from worker.talk import AT_LEAST, DONE_WAITS, QUIET_CLOSES_THE_EAR, QUIET_ENDS_THE_QUESTION
 
 
@@ -62,7 +62,7 @@ class Member:
             return
         if self._stretch is None:  # the ear has not said that they speak again
             self._stretch = self.quiet_since = now()
-        theirs = what_is_hers(text, self._was_saying(self._stretch))
+        theirs = what_is_theirs(text, self._was_saying(self._stretch))
         if not theirs:
             return
         self._stretch_had_words, self._long_noise = True, False

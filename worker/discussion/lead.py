@@ -216,7 +216,7 @@ class Lead:
         except OutOfMoney:
             raise
         except Exception:
-            self._tell("spoken", q=None)  # it thinks no more
+            self._thinks_no_more()
             self._tell("failed", [heard.person])
             raise
         finally:
@@ -235,8 +235,8 @@ class Lead:
         speech = await self._speech(words, heard.language)
         if await self._nobody_speaks(until):
             await self._say(words, heard, speech)
-        else:
-            self._tell("spoken", q=None)  # it thinks no more
+        elif not self._unanswered:
+            self._thinks_no_more()
 
     def _here(self, but=None):
         """What the models may be given; `but`: without this question, which they are asked."""
@@ -318,6 +318,10 @@ class Lead:
         for language, readers in of_language.items():
             fact = {"line": words.line, "quote": words.quotes[language]} if words.line is not None else {}
             self._tell("says", readers, q=number, kind=words.kind, text=words.texts[language], **fact)
+
+    def _thinks_no_more(self):
+        """Nothing came of it: the pages must not go on showing that Svaram thinks."""
+        self._tell("spoken", q=None)
 
     def _asked_no_more(self, person):
         if person in self._asking:
