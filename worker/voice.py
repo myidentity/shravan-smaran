@@ -6,6 +6,7 @@ import asyncio
 import logging
 from dataclasses import dataclass
 
+import aiohttp
 from livekit.agents.types import APIConnectOptions
 from livekit.plugins import sarvam
 
@@ -32,18 +33,23 @@ class VoiceFailed(Exception):
 class SarvamVoice:
     """Sarvam's text to speech, one kit object for each language."""
 
-    def __init__(self, http):
-        self._http = http
+    def __init__(self, http=None, key=None):
+        """`http`: the web session it uses; without one it opens its own. `key`: Sarvam's; without it the kit looks for it in the
+        environment."""
+        self._http, self._own_http, self._key = http, None, key
         self._voices = {}
 
     async def __call__(self, text, language):
         """The sound of the text, frame by frame, as it is made."""
+        if self._http is None:
+            self._http = self._own_http = aiohttp.ClientSession()
         if language not in self._voices:
             self._voices[language] = sarvam.TTS(
                 model=MODEL,
                 speaker=SPEAKER,
                 target_language_code=LANGUAGES[language].sarvam_code,
                 speech_sample_rate=RATE,
+                api_key=self._key,
                 http_session=self._http,
             )
         stream = self._voices[language].stream(conn_options=APIConnectOptions(max_retry=0, timeout=FIRST_SOUND))
@@ -58,6 +64,8 @@ class SarvamVoice:
     async def close(self):
         for voice in self._voices.values():
             await voice.aclose()
+        if self._own_http:
+            await self._own_http.close()
 
 
 class Speech:
@@ -106,6 +114,32 @@ class Speech:
         raise self.failure if isinstance(self.failure, OutOfMoney) else VoiceFailed()
 
 
+async def make(speech, sound, purse):
+    """Fill the speech with this sound, frame by frame, paid by its characters. Gives back what went wrong, or None; whoever called it
+    then ends the speech."""
+    try:
+        cost = speech_cost(len(speech.text))
+        with purse.take(MODEL, cost) as entry:
+            await _fill(speech, sound)
+            entry.settle(f"{len(speech.text)} characters", cost)
+    except Exception as problem:  # its text may hold the answer, so only its kind is logged
+        log.warning("no voice: %s", type(problem).__name__)
+        return problem
+
+
+async def _fill(speech, sound):
+    try:
+        while True:
+            try:
+                speech.add(await asyncio.wait_for(anext(sound), NEXT_SOUND if speech.frames else FIRST_SOUND))
+            except StopAsyncIteration:
+                break
+    finally:
+        await sound.aclose()
+    if not speech.frames:
+        raise VoiceFailed
+
+
 @dataclass
 class Said:
     text: str
@@ -135,31 +169,10 @@ class Voice:
 
     async def _make(self, speech, language):
         """Let the voice make the whole text, also when it is stopped half way: it may be asked for again."""
-        failure = None
-        try:
-            cost = speech_cost(len(speech.text))
-            with self._purse.take(MODEL, cost) as entry:
-                await self._fill(speech, language)
-                entry.settle(f"{len(speech.text)} characters", cost)
-        except Exception as problem:  # its text may hold the answer, so only its kind is logged
-            log.warning("no voice: %s", type(problem).__name__)
-            failure = problem
+        failure = await make(speech, self._synthesize(speech.text, language), self._purse)
         if failure:
             self._kept.pop((language, speech.text), None)
         speech.end(failure)
-
-    async def _fill(self, speech, language):
-        sound = aiter(self._synthesize(speech.text, language))
-        try:
-            while True:
-                try:
-                    speech.add(await asyncio.wait_for(anext(sound), NEXT_SOUND if speech.frames else FIRST_SOUND))
-                except StopAsyncIteration:
-                    break
-        finally:
-            await sound.aclose()
-        if not speech.frames:
-            raise VoiceFailed
 
     async def play(self, speech):
         """Say it to the end. `stop` ends it early; then this returns as well."""

@@ -32,12 +32,12 @@ def whose(person=ANNA, mark="a-mark"):
 class Desk:
     """The answers in writing of one store, and what the page was told of each."""
 
-    def __init__(self, folder, night, sarvam=None, purse=None, limits=Limits(), db=None):
+    def __init__(self, folder, night, sarvam=None, purse=None, limits=Limits(), db=None, **more):
         self.folder, self.sarvam, self.db = folder, sarvam or Sarvam(), db or club_in(folder)
         self.db.execute("UPDATE clubs SET alone = 1")
         self.answers = WrittenAnswers(
             db_path=folder / "club.db", night=night, client=self.sarvam, purse=purse or purse_in(folder), limits=limits,
-            clock=lambda: NOW,
+            clock=lambda: NOW, **more,
         )
         self.told = []  # (when, message)
 
@@ -176,6 +176,30 @@ def test_a_press_of_somebody_else_brings_nothing(run):
     assert run(walk).stored() == []
 
 
+def test_the_question_of_somebody_else_that_is_under_way_is_told_to_nobody_but_her(run):
+    async def walk(desk):
+        ask = desk.press()
+        desk.take(ask)
+        with pytest.raises(LookupError):
+            desk.take(ask, person=BINA)
+
+    assert len(run(walk).told) == 1
+
+
+def test_what_one_person_types_is_in_nothing_that_a_model_is_given_for_another(run):
+    async def walk(desk):
+        desk.take(desk.press(), f"What is the {SECRET}?")
+        await asyncio.sleep(10)
+        before = len(desk.sarvam.asked_to_check), len(desk.sarvam.asked_to_write)
+        desk.take(desk.press(person=CHITRA), "And then?", person=CHITRA)
+        await asyncio.sleep(10)
+        given = desk.sarvam.asked_to_check[before[0] :], desk.sarvam.asked_to_write[before[1] :]
+        assert len(given[0]) == 3 and len(given[1]) == 1 and SECRET not in repr(given)
+        desk.take(desk.press(typed=2), "And then?")
+
+    assert SECRET in repr(run(walk).sarvam.asked_to_write[-1])
+
+
 def test_when_the_money_ends_on_the_way_it_says_over_and_the_question_can_be_asked_again(tmp_path, run):
     async def walk(desk):
         ask = desk.press()
@@ -281,9 +305,9 @@ def test_what_she_typed_is_in_no_log_and_not_in_the_ledger(run, caplog, tmp_path
     assert SECRET not in (tmp_path / "ledger.jsonl").read_text() and json.loads((tmp_path / "ledger.jsonl").read_text().splitlines()[0])
 
 
-def spent_by(folder, person, rupees):
+def spent_by(folder, person, rupees, mark="a-mark"):
     """So much has gone for this person's talk today."""
-    about = {"day": day_of(NOW), "whose": whose(person).room, "mark": "a-mark"}
+    about = {"day": day_of(NOW), "whose": whose(person).room, "mark": mark}
     with purse_in(folder).hold("worker", "something", rupees, about=about) as entry:
         entry.settle("something", rupees)
 

@@ -14,10 +14,12 @@ from server.db import open_db
 from worker.asking import OutOfMoney, Purse, limit_of
 from worker.in_writing import answer_in_writing, as_told, without_an_answer
 from worker.judge import Judge
-from worker.notebook import Notebook
+from worker.notebook import Notebook, answer_at
 from worker.quiet_log import keep_words_out
+from worker.said import Sounds
 from worker.spending import Spending, Whose, most_of_a_question
 from worker.turns import Turns
+from worker.voice import SarvamVoice
 
 log = logging.getLogger(__name__)
 
@@ -35,11 +37,14 @@ class _Question:
 
 
 class WrittenAnswers:
-    """`client` is Sarvam's kit, `limits` a `server.limits.Limits`. Everything is used inside one running loop."""
+    """`client` is Sarvam's kit, `limits` a `server.limits.Limits`, `synthesize` Svaram's voice, Sarvam's if none is given. Everything is used
+    inside one running loop."""
 
-    def __init__(self, *, db_path, night, client, purse, limits, clock):
+    def __init__(self, *, db_path, night, client, purse, limits, clock, synthesize=None):
         self._db, self._night, self._client, self._limits = open_db(db_path), night, client, limits
         self._spending = Spending(purse, limits, clock, most_of_a_question(night))
+        self._synthesis = synthesize or SarvamVoice()
+        self._sounds = Sounds(self._synthesis)
         self._turns = Turns(limits.requests_at_once)
         self._under_way = {}  # {the number of its press: _Question}
         self._judges, self._tasks = set(), set()
@@ -60,8 +65,9 @@ class WrittenAnswers:
         written. `tell(message)` is called once, later, with the `written` of `MESSAGES.md` but for `q`, which the server adds from its own row,
         never before this has returned.
         The same `ask` again asks and pays for nothing new: its answer is told, or will be. Raises nothing for what goes wrong at Sarvam."""
-        if ask in self._under_way:
-            self._under_way[ask].tell.append(tell)
+        under_way = self._under_way.get(ask)
+        if under_way and under_way.person == person:
+            under_way.tell.append(tell)
             return
         notebook = Notebook(self._db, person)
         press = notebook.ask(ask)
@@ -105,14 +111,21 @@ class WrittenAnswers:
     async def sound(self, word):
         """The sound at `/said/<word>` as (content type, an async iterator of bytes that begins as soon as there is sound), or None for a word
         that stands under no answer. Raises `worker.voice.VoiceFailed`, or `worker.asking.OutOfMoney`."""
-        raise NotImplementedError
+        found = answer_at(self._db, word)
+        if found is None:
+            return None
+        person, text, language = found
+        theirs = Notebook(self._db, person)
+        purse = self._spending.purse(theirs.whose, typed=False, alone=theirs.reads_alone())
+        return await self._sounds.sound(word, text, language, purse)
 
     async def close(self):
         """End what is under way: whoever asked is told nothing more, and asks again."""
         tasks = list(self._tasks)
         for task in tasks:
             task.cancel()
-        await asyncio.gather(*tasks, *(judge.close() for judge in self._judges), return_exceptions=True)
+        voice = [self._synthesis.close()] if isinstance(self._synthesis, SarvamVoice) else []
+        await asyncio.gather(*tasks, *(judge.close() for judge in self._judges), self._sounds.close(), *voice, return_exceptions=True)
         self._db.close()
 
 
@@ -129,5 +142,8 @@ def written_answers(env, *, db_path, night, limit, limits, clock):
     limit = limit_of(limit)
     client_from_environment(env)  # refuses in a plain sentence when there is no key
     keep_words_out()
-    client = AsyncSarvamAI(api_subscription_key=env[KEY_NAME].strip())
-    return WrittenAnswers(db_path=db_path, night=night, client=client, purse=Purse(LEDGER, limit=limit), limits=limits, clock=clock)
+    key = env[KEY_NAME].strip()
+    return WrittenAnswers(
+        db_path=db_path, night=night, client=AsyncSarvamAI(api_subscription_key=key), purse=Purse(LEDGER, limit=limit), limits=limits,
+        clock=clock, synthesize=SarvamVoice(key=key),
+    )

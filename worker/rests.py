@@ -33,7 +33,7 @@ async def rests_on(told, answer, ask, begin):
         log.info("no line under an answer: %s", type(problem).__name__)
         return None
     best = max(filter(None, found), key=lambda one: one.likelihood, default=None)
-    if best is None or best.line > ask.line or best.line not in told.lines:
+    if best is None or best.line > ask.line:  # there was no later one to choose; this looks once more
         return None
     return best if best.likelihood >= SHOWN_FROM.get(ask.language, 0.0) else None
 

@@ -36,6 +36,13 @@ class Answered:
     sound: str | None = None
 
 
+def answer_at(db, word):
+    """(whose it is, the answer, its language) of the answer whose sound has the address `/said/<word>`, or None."""
+    sql = """SELECT questions.person, answer, language FROM questions JOIN asks ON asks.id = questions.ask WHERE sound = ?"""
+    row = db.execute(sql, (word,)).fetchone()
+    return tuple(row) if row else None
+
+
 HEARD_EVERY = 3.0  # seconds: the moment at which words were heard is written no oftener
 
 
