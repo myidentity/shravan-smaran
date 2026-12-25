@@ -15,6 +15,13 @@ class Ask:
     stop: int
     line: int  # as it was at the press; everything about this question goes by it
     language: str
+    way: str = "ear"
+    typed: int | None = None  # the page's own number of a question in writing
+
+    @property
+    def in_writing(self):
+        """Whether the answer is read, and said aloud on a press only."""
+        return self.way == "eye" or self.typed is not None
 
 
 HEARD_EVERY = 3.0  # seconds: the moment at which words were heard is written no oftener
@@ -33,8 +40,13 @@ class Notebook:
         row = self._db.execute(sql, (self._person,)).fetchone()
         return row["link"] if row else None
 
+    def reads_alone(self):
+        sql = "SELECT alone FROM clubs JOIN people ON people.club = clubs.id WHERE people.id = ?"
+        row = self._db.execute(sql, (self._person,)).fetchone()
+        return bool(row and row["alone"])
+
     def ask(self, number):
-        sql = "SELECT number, person, stop, line, language FROM asks WHERE number = ? AND person = ?"
+        sql = "SELECT number, person, stop, line, language, way, typed FROM asks WHERE number = ? AND person = ?"
         row = self._db.execute(sql, (number, self._person)).fetchone()
         return Ask(*row) if row else None
 

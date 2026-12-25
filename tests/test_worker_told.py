@@ -78,3 +78,48 @@ def test_the_proof_of_an_answer_names_the_question_and_the_answer(db, made_night
     assert set(proof) == {"tells", "adds", "gives"}
     for question in proof.values():
         assert '"Where was the key?"' in question["instructions"] and '"Under the mat."' in question["instructions"]
+
+
+# Somebody who reads alone, and an answer that is read.
+
+
+def reads_alone(db):
+    db.execute("UPDATE clubs SET alone = 1")
+
+
+def test_whoever_reads_alone_is_never_told_of_others(db, made_night):
+    assert "I don’t hear what the others say or do" in told(db, made_night, ANNA, "Who?").to_write[0]["content"]
+    reads_alone(db)
+    system = told(db, made_night, ANNA, "Who?").to_write[0]["content"]
+    assert "Here it is only you and the book." in system and "the others say or do" not in system
+
+
+@pytest.mark.parametrize("written", [{"way": "eye"}, {"typed": 77}])
+def test_an_answer_in_writing_is_asked_for_in_three_other_places_and_the_rest_is_the_measured_instruction(db, made_night, written):
+    aloud = told(db, made_night, ANNA, "Who?").to_write[0]["content"]
+    system = told(db, made_night, ANNA, "Who?", **written).to_write[0]["content"]
+    paragraphs, before = system.split("\n\n"), aloud.split("\n\n")
+    assert len(paragraphs) == len(before)
+    other = [place for place, (one, two) in enumerate(zip(paragraphs, before)) if one != two]
+    assert other == [0, len(before) - 2, len(before) - 1]
+    assert paragraphs[0].startswith("You are Svaram, a warm and plain voice that knows this book. One reader is reading it")
+    assert "letters the question is in" in paragraphs[0] and "Answer in English" in paragraphs[0]
+    assert "You talk with this one reader only. If you are asked what other readers say, ask or do, your whole answer is" in system
+    assert "\nThe lines the reader has read, the last one being as far as the reader has come:\n" in system
+    assert "listener" not in system and "{" not in system
+
+
+def test_the_checks_are_the_measured_ones_also_in_writing(db, made_night):
+    aloud, written = told(db, made_night, ANNA, "Who?"), told(db, made_night, ANNA, "Who?", way="eye")
+    assert (written.state, written.questions, written.proof_of("She.")) == (aloud.state, aloud.questions, aloud.proof_of("She."))
+
+
+def test_the_line_an_answer_rests_on_is_chosen_among_hers_and_no_later_one(db, made_night, monkeypatch):
+    monkeypatch.setattr("worker.told.LINES_AT_ONCE", 4)
+    given = told(db, made_night, BINA, "ಯಾರು?", line=6, way="eye")
+    asked = list(given.rests_on("ಅವಳು."))
+    assert [list(questions["line"]["criteria"]) for _, questions in asked] == [["001", "002", "003", "004", "none"], ["005", "006", "none"]]
+    (first, questions), (second, _) = asked
+    assert first.startswith(f"Who is who: {WHO}") and f"001\t{LINES['en'][1]}" in first and f"006\t{LINES['en'][6]}" in second
+    assert questions["line"]["instructions"] == 'A reader asked: "ಯಾರು?" and is told: "ಅವಳು." Which one line tells this most plainly?'
+    assert LINES["en"][7] not in repr(asked)

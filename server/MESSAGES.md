@@ -4,22 +4,29 @@ Three programs: the **page** (a browser), the **server** (`python -m server`), t
 Svaram in a private room). This file is the agreement between them. Code that sends something else is wrong; if
 something else is needed, this file changes first.
 
-Two roads, and they never cross:
+Three roads:
 
 | Road | Between | Carries | Never carries |
 |---|---|---|---|
-| the web socket `/ws` | page and server | who is where, at which line; presses; passes for a call | a word of a question or of an answer |
+| the web socket `/ws` | page and server | who is where, at which line; presses; passes for a call | a word of a question or of an answer, but for the third road |
 | data messages in a private LiveKit room | page and worker | what was heard, what Svaram answers | anything about the other people of the club |
+| **a question in writing:** `typed` and `written` on that same web socket | the page of somebody who reads alone, and `worker/written.py`, which runs in the server's process | what she typed, what Svaram answers | anything to another page, or about anybody else |
 
-The worker writes a question and its answer to the store itself (table `questions`), before it tells the page. No code of
-the server's reads that table. So a private word goes: her microphone, LiveKit, the worker, Sarvam's ear, the worker, the
-store and her own page. The server and the other pages never hold it.
+A question that is asked aloud goes: her microphone, LiveKit, the worker, Sarvam's ear, the worker, the store and her own page. The server and
+the other pages never hold it.
+
+A question in writing passes through the server's process. The server's own code only hands it on: the text goes from the socket into
+`worker/written.py` and the answer from there to the one page that asked. It is written into no log, into no `state` and no `reader`, and into no table by
+the server. `worker/written.py` writes both into `questions`, as the worker does, before the page is told. **No code outside `worker/` names that
+table.** Who could read it on its way: whoever runs the server, and Sarvam.
 
 ## Addresses
 
 | Address | What |
 |---|---|
-| `/c/<link>` | the page of a club. The inviter's own address is the same with `#<secret>`; a browser never sends what stands after `#` |
+| `/` | the page of somebody who reads alone: see "Somebody who reads alone" |
+| `/said/<word>` | the sound of one written answer. `word` is long and random, and stands in the `written` or `answer` it belongs to. Made at the first request, kept in memory for an hour at most; after that made again |
+| `/c/<link>` | the page of a club. Who reads alone has a club of one in the store, and its link opens nothing: 404, like a link that was never made. The inviter's own address is the same with `#<secret>`; a browser never sends what stands after `#` |
 | `/page/<file>` | the page's files |
 | `/night/<language>.json` | `{language, first, last, seconds, sound, lines: {"252": "..."}, starts: {"252": 0.0}}`: the part being read; `sound` is the address below |
 | `/sound/<language>.m4a` | the part's sound, in byte ranges (an iPhone plays nothing without them) |
@@ -122,6 +129,104 @@ After a change of network or a sleep a socket may look open for minutes while no
 every 10 seconds, and a page that has heard nothing for 25 connects anew. When the browser says that the network is back, or that the page is
 seen again, the page asks with `here`, and connects anew if no answer comes within 3 seconds. The server lets go of a line that does not answer
 its pings after 15 seconds at most, and leaves the person in the room for another 30, so that a page has noticed before she is taken to the door.
+
+## Somebody who reads alone
+
+Whoever opens `/` has the book for herself. Opening it makes nothing in the store; her first press on a way in makes her a person. In the tables she is the
+inviter of a club of one (`clubs.alone`), so that a call, a question and a minute mean the same as for everybody. Nobody can come into that club, she is
+asked no name, and **no message to her page speaks of a club, an hour, a line of somebody else or other people.**
+
+### Two numbers
+
+- `line`, her **place**: where the book goes on. It can go back.
+- `furthest`, her **furthest line**: it never goes back, and it alone decides what a question may be told. It is read ONCE, by the server, at the press, into
+  `asks.line`. Who has not begun stands at the part's first line, with `furthest` one before it. The lines of the first part count as the story so far.
+
+By ear both go with the line that is being read. **By eye** the page tells `view`: the first and the last line that stand wholly on a screen that has not
+moved for one second, or at the moment of a press. For a view of `last - first + 1` lines the server does this, and nobody else decides it:
+
+- fewer than so many lines, or just so many, lie between `furthest` and `first`: `line` becomes `first`, and `furthest` becomes `last` if that is further;
+- more lie there: she is **looking ahead**, and neither moves. The page knows the same from its own two numbers and shows "I have read this far", which
+  sends `read_far` and moves both;
+- a view of more than 60 lines, or one whose lines are not the part's, changes nothing.
+
+### Where she can be
+
+| Place | What she sees | `way` |
+|---|---|---|
+| `door` | the first screen; every new page of hers begins here | the one she used last |
+| `reading` | the book is read to her | `ear` |
+| `paused` | the book stands still; also while she types, and under an answer | `ear` |
+| `text` | she reads the text herself; also while she types, and under an answer | `eye` |
+| `asking` | she asks aloud. The only place with a call | either |
+| `ended` | after the last line, by ear. By eye the end is simply under the text | `ear` |
+
+### Page to server
+
+As in "Page to server": `n`, `ok`, `sorry`, `here`, `stir`, `replaced`. `sorry` may say `why` (below).
+
+| `t` | With it | From | What the server does |
+|---|---|---|---|
+| `hello` | `n`, `alone`: true, `page`, `fresh`, `secret`? | first message of every connection | no `link`. Finds the person of `secret` who reads alone; a `fresh` one is taken to the `door` |
+| `begin` | `n`, `code`, `way` | nobody yet | makes the person, tells `who`; to `reading` or `text`, at the part's first line |
+| `language` | `n`, `code` | `door` | keeps it; the two numbers stay |
+| `go_on` | `n`, `way`, `line`? | anywhere | the book goes on, by ear (`reading`) or by eye (`text`): "And then?", and changing over. Keeps `way`; ends the pause. `line`: the one marked on her screen, only from `reading` |
+| `restart` | `n`, `way` | anywhere | "From the beginning": `line` becomes the part's first, then as `go_on`. `furthest` stays |
+| `at` | `line` | `reading` | both numbers go along; not to a line before her place |
+| `view` | `first`, `last` | `text` | the rule above. No answer. At most once a second, but at once before a press and when the page is hidden or closed |
+| `read_far` | `n`, `first`, `last` | `text` | `line` becomes `first`, `furthest` `last` if that is further |
+| `pause` | `n`, `line`? | `reading`, `asking` | to `paused`; from an `asking` by eye to `text` |
+| `ended` | `n` | `reading`, at the last line | to `ended` |
+| `ask` | `n`, `line`? | anywhere but `door` | a new row in `asks`, with `furthest` as its line; to `asking`; sends the worker. `way` stays |
+| `pass` | `n`, `room`: `"own"` | `asking` only | as in a club |
+| `typed` | `n`, `q`, `text` | `paused`, `text`, `ended`, `asking` | see "A question in writing". From `asking` she goes to `paused` or `text` |
+| `leave` | `n` | anywhere but `door` | to `door` |
+
+`why`: `"talk"`: talking is over for today; `"calls"`: talking does not work right now; `"all"`: no more questions today; `"busy"`: too many questions in writing at
+this moment; `"people"`: too many new people from there in this minute; `"people_today"`: in this day. Without `why`: it cannot be done from here.
+
+### Server to page
+
+```json
+{"t": "reader", "languages": ["en", "kn"],
+ "you": {"language": "kn", "way": "ear", "place": "paused", "line": 260, "furthest": 262, "ask": null},
+ "over": null}
+```
+
+- In the place of `state`, whole, after `hello` and after every change that shows. `you` is null until she is a person; `ask` as in `state`.
+- `over`: null; `"talk"`: today she can only type; `"all"`: today she can ask nothing more. It never says who used it up. The book goes on in any case.
+- "Where were we?" is the page's own work: the book's lines `line - 1` and `line` out of `/night/<language>.json`, and nothing for whoever has `furthest` before the first line.
+
+### Her call
+
+It is open only while she asks aloud. The worker is sent, and a pass given, at `ask`, never at `begin` or `go_on`. The server closes the room when she goes from `asking` to
+anywhere but `paused`, and at the latest a minute after her microphone closed. By eye one press is one question: the page closes the microphone at
+`thinking`, sends `pause` when the answer is there, and the server closes the room.
+
+In `answer`, for a question by eye, stand two things more, `book` and `sound`, as in `written`; it is not said aloud.
+
+### A question in writing
+
+- `text`: 300 letters at most, in any language or script. It stays in her field until `ok` comes.
+- `q` is a random number of the page's. The same `q` again (a line that died) is the same question: it is asked and paid once, and brings the answer that is there or on
+  its way. It is kept in `asks.typed`, and is hers alone: another person's same number is another question.
+- `ok` comes at once: the row in `asks` stands, and `worker/written.py` has the question. The answer is a message of its own, to the page that is hers at that moment:
+
+```json
+{"t": "written", "q": 482913, "kind": "answer", "text": "...", "book": "My mother was ill with malaria.", "sound": "Vq0...w"}
+```
+
+- `kind` as in `answer`: `answer`, `not_told`, `not_heard`, `held`, `no_check`, or `over` with an empty text, when the money has come to its end on the way.
+- `book`: the line of the book it rests on, in her language, copied from the book by code, never one after `asks.line`; or null.
+- `sound`: the word for `/said/<word>`, or null: only a real answer has one.
+- **A pause** (`people.stop`) holds the questions and answers that a model is given with the next one. By ear it is, as in a club, one stop of the book. By eye it ends with
+  `go_on` and `restart`: `stop` goes up by one there too.
+
+### What can be used up
+
+`server/limits.py` holds every number and its option, for the server and for the worker. Minutes are counted by the server (`minutes`, `addresses`), rupees by the one ledger:
+each row of it says for whose own room it was and from which mark. An **address** is never stored or logged: `addresses.mark` and `seen.mark` are made from it with a random key
+(`day_key`) that is thrown away when the day turns, at five in India.
 
 ## The calls (LiveKit)
 

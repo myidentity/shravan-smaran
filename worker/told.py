@@ -33,6 +33,18 @@ The lines the listener has heard, the last one being where the book stopped:
 {lines}
 """
 
+# In writing: for whoever reads the text herself, and for every typed question. Three places are other ones than above.
+
+IN_WRITING = """\
+You are Svaram, a warm and plain voice that knows this book. One reader is reading it and has stopped to ask you
+something. Your answer stands on a screen and may also be read aloud, so write plain sentences only: no list, no
+heading, no brackets, no number of a line. Answer in {language}, every word in its own script, whatever language or
+letters the question is in. Three short sentences at most, forty words in all. Do not praise the question and do not
+ask one back.
+"""
+WITH_ONE_READER = "You talk with this one reader only. If you are asked what other readers say, ask or do,"
+LINES_READ = "The lines the reader has read, the last one being as far as the reader has come:"
+
 STATE = """\
 Who is who: {who}
 
@@ -74,6 +86,24 @@ PROOF = {
 }
 
 
+# Which line of the book stands under an answer in writing. For sarvam-prism, one request for each 250 lines, one after the
+# other. One such request, as it is sent for the lines 1 to 250 (`state`, then `questions`):
+#
+#   Who is who: "I" in the lines is Shyam, ...
+#
+#   The lines:
+#   001<tab>Savitri-vow
+#   ...
+#   250<tab>Hundreds of such feelings enter women's lives through this banyan worship, whether they know it or not.
+#
+#   {"line": {"type": "choice", "instructions": 'A reader asked: "What is his mother ill with?" and is told: "She has malaria." Which
+#    one line tells this most plainly?', "criteria": {"001": "Savitri-vow", ..., "none": "no single line tells it, or ..."}}}
+
+RESTS_ON = 'A reader asked: "{question}" and is told: "{answer}" Which one line tells this most plainly?'
+NO_LINE, NO_LINE_TELLS = "none", "no single line tells it, or it needs none: what a word means, a custom, a place."
+LINES_AT_ONCE = 250  # a choice holds 255 at most
+
+
 ONCE_MORE = (
     'You wrote "{said}". Nobody in the book is your own mother, nor the listener\'s: she is Shyam\'s mother. Write the same '
     "answer once more, in {language}, and call her Shyam's mother. Write only the answer."
@@ -89,6 +119,8 @@ class Told:
     state: str  # for the model that checks: who is who, and the same lines in English
     questions: dict  # what the checking model is asked before anything may be said
     language: str  # the name of the answer's language, for the model
+    who: str
+    lines: dict  # {number: line in English} of everything that may be told
 
     def once_more(self, answer, said):
         """The messages that ask for the answer again. `said`: the words in it that make somebody's mother ours."""
@@ -100,11 +132,22 @@ class Told:
         asked = TO_BE_TOLD.format(question=self.question, answer=answer)
         return {name: yes_or_no(asked + question) for name, question in PROOF.items()}
 
+    def rests_on(self, answer):
+        """[(state, questions)]: which line of the book stands under this answer, one request for each stretch of the lines that may be
+        told. There is no other line in them, so none that comes later can be chosen."""
+        asked = RESTS_ON.format(question=self.question, answer=answer)
+        numbers = list(self.lines)
+        for start in range(0, len(numbers), LINES_AT_ONCE):
+            stretch = {f"{number:03}": self.lines[number] for number in numbers[start : start + LINES_AT_ONCE]}
+            state = STATE.format(who=self.who, lines="\n".join(f"{number}\t{words}" for number, words in stretch.items()))
+            choice = {"type": "choice", "instructions": asked, "criteria": stretch | {NO_LINE: NO_LINE_TELLS}}
+            yield state, {"line": choice}
+
 
 def told_to(ask, question, night, notebook):
     """The one function that takes a person: `ask` is their press, `notebook` holds what is theirs and nothing else."""
-    words = sentences(night, ask.language)
-    instruction = INSTRUCTION.format(
+    words = sentences(night, ask.language, notebook.reads_alone())
+    instruction = (_in_writing() if ask.in_writing else INSTRUCTION).format(
         language=words["language"],
         who=night.who,
         not_told=words["not_told"],
@@ -116,12 +159,27 @@ def told_to(ask, question, night, notebook):
         messages += [{"role": "user", "content": earlier}, {"role": "assistant", "content": answer}]
     messages.append({"role": "user", "content": question})
     state = STATE.format(who=night.who, lines=_lines(night, ask.line, "en"))
-    return Told(question, messages, state, _questions(question), words["language"])
+    return Told(question, messages, state, _questions(question), words["language"], night.who, night.up_to(ask.line, "en"))
 
 
-def sentences(night, language):
-    """Svaram's fixed sentences in this language."""
-    return json.loads((night.words / f"{language}.json").read_text(encoding="utf-8"))["svaram"]
+def _in_writing():
+    """The instruction for an answer that is read: the measured one, but for its first paragraph and two sentences."""
+    _, _, rest = INSTRUCTION.partition("\n\n")
+    rest = _instead(rest, "You hear only this one listener. If you are asked what the others in the club say, ask or do,", WITH_ONE_READER)
+    rest = _instead(rest, "The lines the listener has heard, the last one being where the book stopped:", LINES_READ)
+    return f"{IN_WRITING}\n{rest}"
+
+
+def _instead(text, old, new):
+    if text.count(old) != 1:
+        raise LookupError("the instruction does not hold the sentence that is another one in writing")
+    return text.replace(old, new)
+
+
+def sentences(night, language, alone=False):
+    """Svaram's fixed sentences in this language. `alone`: for somebody who reads alone, and never hears of a club."""
+    words = json.loads((night.words / f"{language}.json").read_text(encoding="utf-8"))["svaram"]
+    return words | {"not_heard": words["only_you"]} if alone else words
 
 
 def _lines(night, line, language):

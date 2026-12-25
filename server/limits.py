@@ -1,0 +1,69 @@
+"""How much may be used up: every number, and the option that changes it. The server and the worker take the same ones, and
+`run.py` hands them on, so that both count by the same.
+"""
+
+from dataclasses import dataclass, fields
+
+
+@dataclass(frozen=True)
+class Limits:
+    """Of a day unless it says otherwise; a day begins at five in the morning in India. An address: whoever comes from there."""
+
+    minutes_a_person: float = 20.0
+    minutes_an_address: float = 60.0
+    minutes_a_club: float = 150.0
+    minutes_a_day: float = 300.0
+    calls_a_person: int = 1
+    calls_an_address: int = 3
+    calls_at_once: int = 8
+    rupees_a_person: float = 8.0
+    rupees_an_address: float = 20.0
+    rupees_a_day: float = 40.0
+    rupees_for_typing: float = 10.0
+    typed_a_person: int = 1
+    typed_an_address: int = 3
+    typed_in_turn: int = 20
+    requests_at_once: int = 5
+    people_a_minute: int = 10
+    people_a_day: int = 200
+
+
+WHAT = {
+    "minutes_a_person": "minutes in calls that one person who reads alone may use up in a day, Svaram counted",
+    "minutes_an_address": "the same for everybody who reads alone and comes from one address",
+    "minutes_a_club": "the same for one club",
+    "minutes_a_day": "minutes of calls that everybody together may use up in a day, clubs too, everybody in a call and Svaram counted",
+    "calls_a_person": "calls that one person who reads alone may have open at one moment",
+    "calls_an_address": "the same for one address",
+    "calls_at_once": "the same for everybody who reads alone",
+    "rupees_a_person": "rupees at Sarvam that the asking of one person who reads alone may cost in a day",
+    "rupees_an_address": "the same for one address",
+    "rupees_a_day": "rupees at Sarvam that all asking together may cost in a day, that of clubs too",
+    "rupees_for_typing": "how many of these, the last ones, are kept for asking in writing",
+    "typed_a_person": "how often one person may ask in writing before the first answer is there",
+    "typed_an_address": "the same for one address",
+    "typed_in_turn": "how many who ask in writing may stand in line for their turn",
+    "requests_at_once": "requests to Sarvam that all asking in writing may have under way (it refuses the sixth)",
+    "people_a_minute": "people who may begin to read alone from one address in a minute",
+    "people_a_day": "the same in a day",
+}
+
+
+def add_limits(parser):
+    """One option for each number."""
+    for field in fields(Limits):
+        kind = type(field.default)
+        parser.add_argument(_option(field.name), type=kind, default=field.default, help=f"{WHAT[field.name]} ({field.default:g})")
+
+
+def limits_of(args):
+    return Limits(**{field.name: getattr(args, field.name) for field in fields(Limits)})
+
+
+def as_options(limits):
+    """The same numbers as the options of another program of the app."""
+    return [text for field in fields(Limits) for text in (_option(field.name), str(getattr(limits, field.name)))]
+
+
+def _option(name):
+    return "--" + name.replace("_", "-")

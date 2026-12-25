@@ -57,18 +57,18 @@ def club_in(folder):
     db.execute("INSERT INTO clubs (id, link, name, inviter_key_hash, made_at) VALUES (?, ?, 'Club', 'hash', 0)", (CLUB, LINK))
     for person, language in ((ANNA, "en"), (BINA, "kn"), (CHITRA, "en")):
         db.execute(
-            "INSERT INTO people (id, club, language, colour, line, stop, place) VALUES (?, ?, ?, ?, 7, 1, 'asking')",
+            "INSERT INTO people (id, club, language, colour, line, furthest, stop, place) VALUES (?, ?, ?, ?, 7, 7, 1, 'asking')",
             (person, CLUB, language, person),
         )
     return db
 
 
-def press(db, person, line=7, stop=1, language=None):
+def press(db, person, line=7, stop=1, language=None, way="ear", typed=None):
     """One press on "Ask a question", as the server writes it; gives back its number."""
     language = language or db.execute("SELECT language FROM people WHERE id = ?", (person,)).fetchone()[0]
     number = new_number()
-    row = "INSERT INTO asks (number, person, stop, line, language, pressed_at) VALUES (?, ?, ?, ?, ?, 0)"
-    db.execute(row, (number, person, stop, line, language))
+    row = "INSERT INTO asks (number, person, stop, line, language, pressed_at, way, typed) VALUES (?, ?, ?, ?, ?, 0, ?, ?)"
+    db.execute(row, (number, person, stop, line, language, way, typed))
     return number
 
 

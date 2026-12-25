@@ -54,7 +54,7 @@ class Judge:
 
     async def answer(self, ask, question):
         """The one thing that may be said to this question. Raises OutOfMoney, and nothing else."""
-        words = sentences(self._night, ask.language)
+        words = sentences(self._night, ask.language, self._notebook.reads_alone())
         told = told_to(ask, question, self._night, self._notebook)
         writing = self._begin_to_write(told.to_write)
         checking = self._begin(self._check(told.state, told.questions), CHECK_SILENT)

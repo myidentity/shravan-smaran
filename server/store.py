@@ -50,7 +50,8 @@ class Store:
                 (link, name, hour, _hash(key), now),
             ).lastrowid
             self.db.execute(
-                "INSERT INTO people (club, inviter, name, colour, line) VALUES (?, 1, ?, 0, ?)", (club, inviter, first_line)
+                "INSERT INTO people (club, inviter, name, colour, line, furthest) VALUES (?, 1, ?, 0, ?, ?)",
+                (club, inviter, first_line, first_line - 1),
             )
         return link, key
 
@@ -108,9 +109,9 @@ class Store:
 
     def add_person(self, club, language, line, page):
         return self.db.execute(
-            "INSERT INTO people (club, language, line, page, colour)"
-            " SELECT ?, ?, ?, ?, max(colour) + 1 FROM people WHERE club = ?",
-            (club, language, line, page, club),
+            "INSERT INTO people (club, language, line, furthest, page, colour)"
+            " SELECT ?, ?, ?, ?, ?, max(colour) + 1 FROM people WHERE club = ?",
+            (club, language, line, line - 1, page, club),
         ).lastrowid
 
     def add_browser(self, person):
