@@ -37,7 +37,9 @@ These three are the heart of the app. **The first one works, for somebody who re
   on the next day from the same sentence.
   Then a club that reads together: who is here, a book that begins for all, each one's place on the bar, a question that only you hear answered, and a
   talk. In the talk Svaram is silent but where it finds a fact of the story told wrong; then it reads the book's own sentence, to each in their language. It finds
-  [fewer than half](#what-does-not-work-yet). Or somebody asks it.
+  [fewer than half](#what-does-not-work-yet). Or somebody asks it. One whole evening was tried with the real LiveKit and Sarvam, on two browsers driven by a
+  script: "Shyam's mother was in bed because she had broken her leg", said in Kannada by a made voice, was put right on both screens, in English and in
+  Kannada, 3.0 seconds later.
 
 ## Run it
 
@@ -146,7 +148,7 @@ They go through Sarvam's own `sarvamai` kit and, for the live ear and voice, Liv
 
 What you ask aloud goes from your browser through LiveKit to Svaram's worker, from there to Sarvam and back. What you ask in writing goes through the app's
 server to Sarvam and back; the server hands it on and writes it into no log. Both end in the `questions` table of the app's own file, which only Svaram's code
-reads. In a club the others only see that your book is paused. **What is said in a talk is heard by everybody in it.** While your microphone is open there,
+reads. In a club the others see your name, the language you read in and how far you have come; of a question only that your book is paused. **What is said in a talk is heard by everybody in it.** While your microphone is open there,
 it goes to Sarvam too, and what you said is kept in the same file, in English, with your number beside it, so that Svaram knows what the talk is about. What
 is said before the book begins, or between two talks, goes only to the others: Svaram is not there. No sound is kept. Who runs the app can open the file, no other user of that machine can. How each message
 travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page loads its letters from Google Fonts, so Google sees that a browser opened it.
@@ -168,7 +170,8 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
   language, and else you get its first sentence, or the book's own line. In the last tries something untrue, or not told yet, was found in 1 of 18 English
   answers and in 1 of 16 Kannada ones, by a machine's reading of the Kannada. An answer about a word, a custom or a place that names nobody of the story is not checked, for no line tells it.
 - It says "we haven't come to that yet" to some questions that it could answer, and does not understand Kannada that is typed in Latin letters.
-- Aloud, Svaram is told only the lines up to yours, but it is not without fault. Of 80 typed questions, half of them about what comes after the line
+- Aloud, Svaram is told only the lines up to yours, but it is not without fault. Of the malaria that clings to Shyam's mother it says again and again that
+  she clings to it. Of 80 typed questions, half of them about what comes after the line
   where the book stood, it left 13 of the 40 about lines already read unanswered, and answered 4 of the 40 about later: two of those said only that
   the book has not told it, one kept to the lines read, and one told of a yes that the boy had not yet given.
 - The translations and the Kannada words on the buttons are made by a machine. **No reader of these languages has checked them, and there
