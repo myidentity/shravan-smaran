@@ -4,6 +4,7 @@ import json
 from functools import cached_property
 from pathlib import Path
 
+from book.cards import GIVEN, SIDES, cards_file, load_cards, sound_file
 from book.cut import FOLDER, read_rows
 from book.languages import LANGUAGES
 from book.ledger import DATA
@@ -57,6 +58,26 @@ class Night:
 
     def not_yet(self):
         return [code for code in LANGUAGES if code not in self.ready()]
+
+    @cached_property
+    def _cards(self):
+        there = [card for card in load_cards(cards_file(self.part, self.folder)) if not card.dropped]
+        return [card for card in there if all(card.stands_in(code) for code in self.ready())][:GIVEN]
+
+    def cards(self):
+        """The cards that everybody is given who has finished the part, in the book's order (`book/cards.py`)."""
+        return self._cards
+
+    def card(self, number):
+        """One of these by its number, or None."""
+        return next((card for card in self._cards if card.number == number), None)
+
+    def card_sound(self, language, number, side):
+        """The file in which one side of such a card is said, or None where there is none."""
+        if language not in self.ready() or side not in SIDES or self.card(number) is None:
+            return None
+        path = sound_file(self.sounds, language, number, side)
+        return path if path.exists() else None
 
     @cached_property
     def _numbers(self):
