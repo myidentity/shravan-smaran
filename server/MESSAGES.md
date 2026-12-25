@@ -203,11 +203,11 @@ its place stays `door`; in `state` it stands where the visitor stands.
 
 | `t` | With it | From | What the server does |
 |---|---|---|---|
-| `hello` | `n`, `evening`: true, `page`, `fresh`, `secret`? | first message of every connection of `/club` | answers with `visit`, or with `state` if her evening of today is open and she is in it |
+| `hello` | `n`, `evening`: true, `page`, `fresh`, `secret`? | first message of every connection of `/club` | answers with `visit`, or with `state` if her evening of today is open and she is in it. A page that has only lost its line finds the night's end again too |
 | `join_now` | `n`, `code` | `visit` | hers that is open: leads back to where she was. Else a new one, and the count begins for her. Who is nobody yet becomes a person: `who`. `sorry` with `why` `"evening"`: none can be begun now, for whichever reason |
-| `at`, `pause`, `stir`, `pass`, `here`, `call_svaram` | as in a club | as in a club | the same. There is no `ask`, no `discuss`, no `start`, no `wait` |
+| `at`, `pause`, `stir`, `pass`, `here`, `call_svaram` | as in a club | as in a club | the same; a `pass` only while the talk is open. There is no `ask`, no `discuss`, no `start`, no `wait` |
 | `go_on` | `n` | `paused` | back to the book |
-| `ended` | `n` | `reading`, at the last line | to `room`, and the talk is open, in one change. Her microphone is closed |
+| `ended` | `n` | `reading`, at the last line | to `room`, and the talk is open, in one change. Her microphone is closed. If a top was reached meanwhile: to the night's end at once |
 | `enough` | `n` | `room`, while the talk is open | "And then?": the evening is over. To `ended` |
 | `leave` | `n` | anywhere | from the talk as `enough`, and then to the first screen; from before it to the first screen, and the evening stays open |
 
@@ -239,7 +239,7 @@ The worker leads them (`worker/discussion/played.py`), with these messages besid
 | page to worker | `turn_over` | `number` | it is over |
 
 - A turn is over when the page says so, or its length and 3 seconds after it was told, whichever comes first. Then it is written into `clubs.turn`, and is never said again, not after a
-  new loading nor by a new worker. "Ask Svaram" stops one: it is not over, and is said anew after the answer.
+  new loading nor by a new worker. "Ask Svaram" stops one: it is not over, and is said anew after the answer. So is one in whose middle she dropped out of the call.
 - **From there it is a remark like a person's:** `Lead.take_turn` puts it among what was said, with that person's number, and gives back when it is decided (`Heard.decided`): Svaram has put it right, or will
   not. It is always checked, also where `--only-when-asked-in` holds for what the visitor says. The next one waits until then and until Svaram is silent, 12 seconds at most.
 - No turn begins while her open microphone hears her, nor for two seconds after, nor while she asks.
@@ -248,7 +248,7 @@ The worker leads them (`worker/discussion/played.py`), with these messages besid
 ### What a visit may use up
 
 Four numbers in `server/limits.py`, for the server and the worker: one visit Rs 3 (`--rupees-a-visit`) and 10 minutes in calls, Svaram's counted (`--minutes-a-visit`); all visits of a day Rs 15
-(`--rupees-for-visits`) and 100 minutes (`--minutes-for-visits`). They stand in the place of a club's own; the day's sums of everybody count a visit too. In the ledger a visit's row says `visits` beside `club`.
+(`--rupees-for-visits`) and 100 minutes (`--minutes-for-visits`). They stand in the place of a club's own; the day's sums of everybody count a visit too. When its rupees are used up, what Svaram has begun to say is still heard, for 10 seconds at most. In the ledger a visit's row says `visits` beside `club`.
 
 ## Somebody who reads alone
 
@@ -455,7 +455,7 @@ Every message of the worker's carries `discussion`, the number of the talk it be
 | `heard` | everybody | `person` | words of theirs were heard (which, is told to nobody) |
 | `asked` | everybody | `person` or null | this person is asking Svaram now; null: nobody is |
 | `thinking` | everybody | | the question is complete, or a fact is about to be put right |
-| `says` | each in their own language | `q`, `kind`, `text`, `sentences`, `line`?, `quote`? | Svaram begins to say it. `kind`: `answer`, `fact`, `not_told`, `private`, `held`, `no_check`. `sentences`: the same as `text`, one by one. With `fact` the text is always the same few words, that the book has it this way, and beside them stand the number of the book's line and the line itself, in the reader's language: Svaram says no sentence of its own there |
+| `says` | each in their own language | `q`, `kind`, `text`, `sentences`, `line`?, `quote`?, `person`? | Svaram begins to say it. `kind`: `answer`, `fact`, `not_told`, `private`, `held`, `no_check`. `sentences`: the same as `text`, one by one. With `fact` the text is always the same few words, that the book has it this way, and beside them stand the number of the book's line and the line itself, in the reader's language, and `person`, whose words that puts right: Svaram says no sentence of its own there |
 | `spoken` | everybody | `q` | Svaram has finished, or was stopped |
 | `nothing` | who asked | | the question ended and not a word was heard |
 | `quiet` | one person | | 60 quiet seconds: her ear is closed, and her page closes the microphone |

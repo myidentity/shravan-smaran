@@ -377,6 +377,10 @@ h1 + .answer, h1 + .own-words { margin-top: 6px; }
 /* ================ the evening with friends, and their talk ================ */
 :root {
   --cord: light-dark(#45184f, #a884bd);
+  /* the wood and the strings of the three whom the app plays at the open evening */
+  --wood: light-dark(#eec38c, #dcae78);
+  --wood-low: light-dark(#9c6434, #8a5a30);
+  --string: light-dark(#45184f, #cdb0db);
   /* a figure goes with the order in which people came into the club, and so do its cloth and its dot on the bar */
   --figure-0: var(--you);
   --figure-1: var(--friend-1);

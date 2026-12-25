@@ -1,0 +1,92 @@
+// The beginning, for whoever opens `/club`: who they are, and the drawing of the page.
+
+import { clear, fit, forget } from "../alone/fits.js";
+import { colourBar } from "../bar.js";
+import { appeared, pressed, tooEarly } from "../guard.js";
+import { put } from "../html.js";
+import { keepFor } from "../keep.js";
+import { pictures } from "../pictures.js";
+import { hasWords, loadWords, speaker } from "../words.js";
+import { Evening } from "./model.js";
+import { PRESSES } from "./presses.js";
+import { CLUBS_CAN_BE_STARTED } from "./starts.js";
+import { screen } from "./view.js";
+
+const LOOK = 250; // milliseconds between two looks at the clock
+const app = document.getElementById("app");
+
+/** A long random word: which page this is among the pages of one person. */
+const newPage = () => [...crypto.getRandomValues(new Uint8Array(16))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+
+const evening = new Evening({
+  address: `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`,
+  page: newPage(),
+  kept: keepFor("/"), // whoever becomes a person here is the one who reads alone there
+  startsClubs: CLUBS_CAN_BE_STARTED,
+  draw: () => draw(),
+});
+
+pictures.changed = () => draw();
+
+let running = false; // a press of hers is being carried out: what appears now is asked for
+let first = true; // she has just opened the page, and that is asked for too
+
+function draw() {
+  const code = evening.language;
+  if (!hasWords(code)) return void loadWords(code).then(draw, () => setTimeout(draw, 1100));
+  const words = speaker(code);
+  /** What is said here as in a club or to somebody alone stands there only. */
+  const own = (key) => key.split(".").reduce((part, name) => part?.[name], words("together")) !== undefined;
+  const say = (key, values) => words(`${own(key) ? "together" : "alone"}.${key}`, values);
+  say.cards = (key, values) => words(`cards.${key}`, values);
+  say.evening = (key, values) => words(`evening.${key}`, values);
+  evening.callThem(say.evening("title"), say.evening("names"));
+  document.documentElement.lang = code;
+  document.title = words("app");
+  const focused = document.activeElement;
+  fit(() => put(app, screen(evening, say, words("app")), (button) => appeared(button, running || first || evening.busy !== null)));
+  clear(app);
+  colourBar(app);
+  pictures.ready(evening.night, evening.state ? evening.line : evening.night?.last);
+  const waits = evening.busy && [...app.querySelectorAll("button[data-press]")].find(({ dataset }) => evening.pressedOn === dataset.press);
+  if (waits) waits.setAttribute("aria-busy", "true");
+  if (app.querySelector("button")) first = false;
+  if (focused?.matches?.("button") && !focused.isConnected) app.querySelector("button.main")?.focus({ preventScroll: true });
+}
+
+app.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-press]");
+  if (!button || tooEarly(button) || button.getAttribute("aria-busy") === "true" || button.getAttribute("aria-disabled") === "true") return;
+  const { press } = button.dataset;
+  pressed(button);
+  evening.pressedOn = press;
+  running = true;
+  if (evening.place !== "door") evening.pressed();
+  PRESSES[press](evening);
+  if (evening.place !== "door") evening.wake();
+  running = false;
+});
+
+// Some screens change with the clock alone.
+let shown = "";
+setInterval(() => {
+  evening.look();
+  evening.connection.look();
+  const now = `${evening.connection.isDark}`;
+  if (now !== shown || evening.state?.count) draw();
+  shown = now;
+}, LOOK);
+
+function resized() {
+  forget();
+  draw();
+}
+
+addEventListener("resize", resized);
+window.visualViewport?.addEventListener("resize", resized);
+document.fonts?.addEventListener("loadingdone", resized);
+document.addEventListener("visibilitychange", () => document.hidden || evening.connection.check());
+addEventListener("online", () => evening.connection.check());
+
+draw();
+evening.connection.open();

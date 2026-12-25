@@ -65,6 +65,7 @@ A club's talk, in `discussion/`:
 | `visit.py` | one job: from the dispatch until the talk has ended in the store |
 | `room.py` | LiveKit: a microphone for each person who has opened one in this talk |
 | `lead.py` | whom Svaram hears, what is written down, which remark is put right, and when it speaks |
+| `played.py` | the turns of the three whom the app plays at the open evening: which begins when, and when it is over; from there each goes the way of a person's remark |
 | `member.py` | what one person says, piece by piece, until it is a whole remark or question |
 | `facts.py` | a remark against the book: many conditions, and all must hold before anybody is put right |
 | `memory.py` | a remark about the speaker's own life, which is never put right |

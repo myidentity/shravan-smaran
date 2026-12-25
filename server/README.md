@@ -24,6 +24,8 @@ link, for everybody, and the inviter's own.
 | `state.py` | what one page is told: of its club, or of somebody who reads alone |
 | `messages.py` | reading what a page sends, believing nothing of it |
 | `live.py`, `pages.py` | the open pages, the count, and people who have gone; it writes first and tells afterwards |
+| `evenings.py`, `evening_moves.py` | the open evening in the store: when one can be begun, how it is made and deleted; what becomes of it until it is over |
+| `open_evening.py` | the page of the open evening: whose it is, from "Join now" to the night's end, and the clock that ends a talk in which nothing is said |
 | `alone.py` | what somebody who reads alone can do, and her two numbers |
 | `readers.py` | the pages of those who read alone; it hands what they type to `worker/written.py`, and the answer back |
 | `evenings.py`, `open_evening.py` | the open evening: when one can be begun, how it is made, over and deleted; and how it goes, from "Join now" to the night's end |

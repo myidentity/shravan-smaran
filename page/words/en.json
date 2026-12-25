@@ -260,7 +260,8 @@
   "that_was": "That was the evening. The book is still here, for you alone.",
   "label": {
    "puppet": "{name}, played by the app",
-   "speaking": "{name} is speaking, played by the app"
+   "speaking": "{name} is speaking, played by the app",
+   "to": "To {name}, played by the app"
   }
  }
 }

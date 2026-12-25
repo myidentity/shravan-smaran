@@ -59,7 +59,7 @@ function tells(club, say) {
     cannot && !state.enough && html`<p class="knows hears-whom" role="status" data-key="cannot">${draw("svaram")}<span>${say("svaram_not_today")}</span></p>`}`;
 }
 
-function presses(club, say) {
+export function presses(club, say) {
   const { asks, now } = club.discussion;
   const isOpen = club.mic.state === "open";
   if (asks && !asks.done) return foot(button({ press: "svaram_done", sign: "done", word: say("done"), kind: "main", off: !isOpen }));
