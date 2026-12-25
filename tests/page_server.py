@@ -139,6 +139,7 @@ class StandInServer:
 
     async def _start(self):
         app = web.Application()
+        self._more_addresses(app)
         app.router.add_get("/ws", self._socket)
         app.router.add_get("/c/{link}", self._page)
         app.router.add_get("/night/{language}.json", self._night)
@@ -151,6 +152,9 @@ class StandInServer:
         site = web.TCPSite(self.runner, "127.0.0.1", 0)
         await site.start()
         self.address = f"http://127.0.0.1:{site._server.sockets[0].getsockname()[1]}"
+
+    def _more_addresses(self, app):
+        """For a stand-in that has more to serve than a club."""
 
     async def _page(self, _):
         return web.FileResponse(PAGE / "index.html")

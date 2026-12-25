@@ -1,0 +1,76 @@
+/* What the page itself needs beside the drawings' own style (bench.css): longer texts than the drawings have, a real field to type
+   in, a phone's keyboard, sentences that come and go. */
+
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+#app { display: contents; }
+.phone { height: var(--seen, 100dvh); } /* --seen: what a phone's open keyboard leaves */
+button { user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.choice [aria-disabled="true"], .main[aria-disabled="true"] { cursor: default; }
+.main[aria-disabled="true"] { opacity: 0.6; }
+.right { display: flex; align-items: center; gap: 10px; }
+.right .mic { width: 48px; min-height: 48px; box-shadow: 0 0 0 3px var(--tree), 0 0 0 5px var(--open); }
+
+/* Anek's Kannada letters stand high in their line */
+:root[lang="kn"] .word-on { position: relative; top: 2px; }
+
+@media (prefers-color-scheme: dark) {
+  .along::after { border-color: var(--paper); }
+}
+
+/* ---- the sentence that is being said: a mark along the whole of it, for nobody knows which word it is ---- */
+.words .now { position: relative; }
+.now::before { content: ""; position: absolute; left: -14px; top: 0.16em; bottom: 0.16em; width: 7px; border-radius: 4px; background: var(--open); box-shadow: 0 0 0 1.5px var(--ink); }
+@media (prefers-color-scheme: dark) {
+  .now::before { box-shadow: none; }
+}
+
+/* ---- a long sentence: the letters give way, never the words (fits.js) ---- */
+.words.fits-3 .now { font-size: calc(var(--now-size) * 0.84); }
+.words.fits-4 .now { font-size: calc(var(--now-size) * 0.7); }
+.welcome .book { min-height: 0; }
+.welcome.fits-0 .book { min-height: 116px; }
+.welcome.fits-1 .leaf p { font-size: calc(var(--book-size) * 0.88); }
+.welcome:is(.fits-2, .fits-3, .fits-4) .cover { width: 56px; }
+.welcome:is(.fits-2, .fits-3, .fits-4) .leaf p { font-size: calc(var(--book-size) * 0.8); }
+.welcome:is(.fits-3, .fits-4) { padding-top: 34px; gap: 8px; }
+.welcome.fits-4 h1 br { display: none; }
+.welcome.fits-4 .leaf p { font-size: calc(var(--book-size) * 0.72); }
+
+/* ---- a sentence that comes and goes, above the presses ---- */
+.notice { font-size: 17px; font-weight: 600; margin-top: 10px; text-wrap: balance; }
+.notice:empty, .by:empty { display: none; }
+.typed .notice { margin: 0 0 12px; }
+
+/* ---- her own words and the book's, however many they are ---- */
+.spoken { min-height: calc(var(--head-size) * var(--head-line)); }
+h1.long { font-size: 21px; line-height: 1.35; max-height: 8.1em; overflow-y: auto; }
+.quoted { max-height: 4.05em; overflow-y: auto; overflow-wrap: anywhere; }
+.wall h1, .wall .answer { overflow-wrap: anywhere; }
+.wall .answer { max-height: 34dvh; overflow-y: auto; }
+.answer.long { font-size: 20px; }
+.rests .leaf { max-height: 24dvh; overflow-y: auto; }
+
+/* ---- the field ---- */
+textarea.ask { display: block; resize: none; height: 60px; min-height: 60px; max-height: 148px; padding: 17px 20px 15px; border-radius: 30px; overflow-y: auto; font-family: var(--text); }
+:root[lang="kn"] textarea.ask { padding: 19px 20px 11px; line-height: 1.4; }
+.typing { align-items: flex-end; }
+.typing .mic { margin-bottom: 4px; }
+
+/* ---- the text ---- */
+.page { overflow-anchor: none; } /* her line is held by the page itself (eyes.js) */
+.page .text p:last-child { margin-bottom: 0.55em; }
+/* so high that the last line of the book, too, can stand at the top */
+.end { min-height: calc(100% - 34px); padding: 34px 10px 0 0; text-align: center; }
+.end h2 { font: var(--head-weight) var(--head-size) / var(--head-line) var(--head); }
+.page .end .here { font: 500 19px/1.4 var(--text); margin: 4px 0 18px; }
+
+.awaited .meta { justify-content: center; min-height: 160px; }
+
+@media (max-height: 740px) {
+  .welcome { padding-bottom: 132px; }
+  .wall .answer { max-height: 30dvh; }
+  .typed .lean { --wide: 92px !important; }
+}
+@media (max-height: 460px) { /* the keyboard is open on a low phone */
+  .typed .lean { display: none; }
+}

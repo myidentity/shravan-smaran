@@ -1,0 +1,71 @@
+// What every screen is put together from: the tree's edge at the top, a field, the wall at the foot with the presses on it.
+
+import { html } from "../../html.js";
+import { draw } from "../parts.js";
+
+/** `field` is what stands between the tree and the wall; `kind` its colour. */
+export const frame = ({ kind = "", crown, field, wall }) =>
+  html`<main class="phone ${kind}">${crown}${field}<section class="wall" data-key="wall">${wall}</section></main>`;
+
+/** `voice`: how the roots hang ("wide", "side", "open", "thinking", or null), `still`: nobody speaks. */
+export const crown = ({ voice = null, still = false, row, more = null }) =>
+  html`<header class="crown" data-key="crown">${voice && draw("voice", voice, still)}${draw("edge")}<div class="row">${row}</div>${more}</header>`;
+
+export const field = (inside, kind = "") => html`<section class="field ${kind}" data-key="field">${inside}</section>`;
+
+/** `press` is what it does (presses.js); without a word it needs a `label`. `last`: the sign stands behind the word. */
+export function button({ press, value = null, sign = null, word = null, label = null, kind = "plain", lit = false, last = false, off = false }) {
+  const drawn = sign && (lit ? html`<span class="lit">${draw("sign", sign)}</span>` : draw("sign", sign));
+  const said = word && html`<span class="word-on">${word}</span>`;
+  return html`<button type="button" class="${kind}" data-press="${press}" ${value && html`data-value="${value}"`} ${
+    label && html`aria-label="${label}"`} ${off && html`aria-disabled="true"`}>${last ? [said, drawn] : [drawn, said]}</button>`;
+}
+
+/** The last words of a row stay together. */
+export const together = (text) => text.replace(/ (\S+) (\S+)$/, " $1\u00a0$2");
+
+export const foot = (...buttons) => html`<nav class="foot" data-key="foot">${buttons}</nav>`;
+export const pair = (...buttons) => html`<div class="pair" data-key="pair">${buttons}</div>`;
+export const back = (say, press) => button({ press, sign: "back", label: say("label.back"), kind: "round" });
+export const andThen = (say, kind = "main") => button({ press: "go_on", sign: "play", word: say("and_then"), kind, last: true });
+
+/** Only she sees it: a lock, and the words for whoever has the screen read out. */
+export const lock = (say) => html`<span class="lock" role="img" aria-label="${say("just_you")}">${draw("sign", "lock")}</span>`;
+
+/** The two ways into the book; the one she is in is pressed. */
+export function ways(reader, say) {
+  const way = (name, press, sign, word) =>
+    html`<button type="button" data-press="${press}" aria-pressed="${String(reader.way === name)}" ${reader.way === name && html`aria-disabled="true"`}>${
+      draw("sign", sign)}<span class="word-on">${word}</span></button>`;
+  return html`<div class="choice" data-key="ways">${way("ear", "listen_on", "ear", say("listen"))}${way("eye", "read", "book", say("read"))}</div>`;
+}
+
+export const lean = (how, style, kind = "") => html`<div class="lean ${kind}" style="${style}" data-key="lean">${how}</div>`;
+export const book = (say, app, style) => html`<div class="stands" style="${style}" role="img" aria-label="${say("label.cover")}" data-key="stands">${
+  draw("standing", ...say("book").split(" "), say("writer"))}</div>`;
+
+const at = ({ night, line }) => (night ? Math.round((100 * night.start(line ?? night.first)) / night.seconds) : 0);
+export const share = (reader) => at(reader) / 100;
+export const along = (reader) => html`<div class="along" style="--at:${at(reader)}%"></div>`;
+
+export function minutesLeft(reader, say) {
+  if (!reader.night) return "";
+  const n = reader.night.minutesFrom(reader.line ?? reader.night.first);
+  return n === 1 ? say("minute_left") : say("minutes_left", { n });
+}
+
+export const isDark = (reader) => reader.server.isDark;
+export const seeking = (say) => html`<span class="seeking" role="status" data-key="seeking">${draw("sign", "seeking")}<span>${say("searching")}</span></span>`;
+
+/** A sentence of one part or of two, as one. */
+export const whole = (say, key) => [say(key)].flat().join(" ");
+
+/** What is wrong now, in one sentence, on every screen at the same place: above the presses. */
+export function notice(reader, say, { dark = true, more = null } = {}) {
+  const key = reader.notice ?? more ?? (reader.trouble ? "did_not_work" : dark && isDark(reader) ? "searching" : null);
+  return html`<p class="notice" role="status" data-key="notice">${key && whole(say, key)}</p>`;
+}
+
+/** Where she is: how far along, the part's name, the minutes left, or that the connection is being looked for. */
+export const place = (reader, say) => html`<div class="progress" data-key="progress" role="img" aria-label="${say("label.so_far")}">${along(reader)}</div>
+  <p class="meta" data-key="meta"><b>${say("part")}</b>${isDark(reader) ? seeking(say) : html`<span data-key="left">${minutesLeft(reader, say)}</span>`}</p>`;

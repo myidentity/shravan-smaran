@@ -1,0 +1,33 @@
+// The two numbers of whoever reads alone, by the server's own rule (`server/MESSAGES.md`, "Two numbers"), and what brings the
+// server to where this page is.
+
+const MOST = 60; // more lines than this are no screen
+
+/** What a screen that stands still counts for: {line, furthest, ahead}. */
+export function look({ line, furthest }, first, last) {
+  const many = last - first + 1;
+  if (many < 1 || many > MOST) return { line, furthest, ahead: false };
+  if (first - furthest - 1 > many) return { line, furthest, ahead: true };
+  return { line: first, furthest: Math.max(furthest, last), ahead: false };
+}
+
+/** The next press that has to be told so that the server is where this page is, or null when it is there, or cannot be brought.
+ * `here`: {place, way, line, code} of this page; `there`: the server's `you`. */
+export function nextPress(here, there) {
+  const { place, way, line, code } = here;
+  if (place === "asking") return null; // a question that the server does not know of any more is over: see model.js
+  if (!there) return place === "door" ? null : ["begin", { code, way }];
+  if (there.place === place && (place === "door" || there.way === way)) return null;
+  return TO[place](there.place, line);
+}
+
+const TO = {
+  door: () => ["leave", {}],
+  reading: () => ["go_on", { way: "ear" }],
+  text(from, line) {
+    if (from === "asking") return ["pause", {}];
+    return ["go_on", from === "reading" ? { way: "eye", line } : { way: "eye" }];
+  },
+  paused: (from, line) => (["reading", "asking"].includes(from) ? ["pause", { line }] : ["go_on", { way: "ear" }]),
+  ended: (from) => (from === "reading" ? ["ended", {}] : ["go_on", { way: "ear" }]),
+};

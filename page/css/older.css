@@ -1,0 +1,75 @@
+/* For a browser that does not know light-dark(): the same colours as in bench.css, once for each look. */
+
+@supports not (color: light-dark(#000, #fff)) {
+  :root {
+    --tree: #45184f;
+    --tree-far: #6c2f7c;
+    --on-tree: #fff8ec;
+    --fig: #ff7f94;
+    --root: #6c2f7c;
+    --lamp-ring: #45184f;
+    --mark: #45184f;
+    --bark: #6c2f7c;
+    --grain: #45184f;
+    --ground: #17777c;
+    --lagoon: #8fd6d0;
+    --rose: #f9a8b8;
+    --sunny: #ffc94d;
+    --on-field: #2b1033;
+    --on-field-soft: #4d2c58;
+    --sun: #ffc94d;
+    --halo: #fff8ec;
+    --paper: #fff8ec;
+    --paper-low: #f4e6cb;
+    --ink: #2b1033;
+    --ink-soft: #644c6c;
+    --leaf: #ffffff;
+    --leaf-edge: #dcc59c;
+    --page: #fffdf8;
+    --page-ink: #2b1033;
+    --ribbon-edge: #b8820a;
+    --press: #45184f;
+    --on-press: #fff8ec;
+    --line: #45184f;
+    --track: #9a7d94;
+  }
+  .sunny { --sun: #fff8ec; }
+}
+
+@supports not (color: light-dark(#000, #fff)) {
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --tree: #1b0a23;
+      --tree-far: #3c1a48;
+      --on-tree: #fff1dc;
+      --fig: #e8697f;
+      --root: #a884bd;
+      --lamp-ring: #1b0a23;
+      --mark: #a884bd;
+      --bark: #4b2360;
+      --grain: #2f1b39;
+      --ground: #0d4f55;
+      --lagoon: #0c4248;
+      --rose: #6b2547;
+      --sunny: #2f2c74;
+      --on-field: #fff1dc;
+      --on-field-soft: #a9ccca;
+      --sun: #f0bd4c;
+      --halo: #17646a;
+      --paper: #2f1b39;
+      --paper-low: #41294d;
+      --ink: #fff1dc;
+      --ink-soft: #d6c2da;
+      --leaf: #f6e7cb;
+      --leaf-edge: #cdb285;
+      --page: #24142c;
+      --page-ink: #f3e4cd;
+      --ribbon-edge: #ffc94d;
+      --press: #ffc94d;
+      --on-press: #2b1033;
+      --line: #c9a9d2;
+      --track: #8a6d95;
+    }
+    .sunny { --sun: #fff1dc; }
+  }
+}

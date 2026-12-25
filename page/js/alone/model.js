@@ -1,0 +1,247 @@
+// The one model of the page of whoever reads alone: where she is, which line, her question. What she presses happens here at
+// once, with a line to the server or without one; the server is told, and brought along when it did not hear.
+
+import { Nights } from "../night.js";
+import { Book } from "../sound.js";
+import { Line } from "./line.js";
+import { look, nextPress } from "./numbers.js";
+import { NO, field, no, sending, taken, written } from "./question.js";
+import { Said } from "./said.js";
+import { Talk } from "./talk.js";
+
+const TROUBLE_STAYS = 8000;
+const AGAIN = 2000; // milliseconds until the server is told once more what it did not take
+const TRIES = 5;
+
+export class Reader {
+  constructor({ address, page, kept, language, draw }) {
+    Object.assign(this, { kept, draw, language });
+    this.languages = ["en", "kn"];
+    this.you = null; // what the server last said of her
+    this.over = null; // what is used up today
+    this.place = "door"; // where she is, as this page shows it
+    this.way = null; // "ear" or "eye"
+    this.line = null; // her place in the book
+    this.furthest = null;
+    this.ahead = null; // {first, last}: the screen she is only looking ahead at
+    this.opening = null; // the line at which the text is to open
+    this.listened = null; // the line where the listening stopped, for whoever then reads herself
+    this.question = null; // see question.js
+    this.notice = null; // a sentence that stands until her next press
+    this.trouble = false; // a press did not work
+    this.held = false; // the phone does not let the book be heard
+    this.replaced = false; // a newer page is hers
+    this.waiting = 0; // presses that have no answer yet
+    this.untold = []; // what she has seen while there was no line
+    this.nights = new Nights(() => this.follow());
+    this.book = new Book({ moved: () => this.moved(), ended: () => this.ended(), heldBack: (yes) => this.change({ held: yes }) });
+    this.book.audio.addEventListener("pause", () => this.silenced());
+    this.said = new Said(() => this.complain());
+    this.talk = new Talk(this);
+    this.server = new Line({ address, hello: () => this.hello(page), hear: (message) => this.take(message) });
+  }
+
+  hello(page) {
+    const secret = this.kept.get("secret");
+    return secret ? { alone: true, page, secret } : { alone: true, page };
+  }
+
+  // Reading the model
+
+  get night() {
+    return this.nights.get(this.language);
+  }
+
+  /** This browser has been here, and the server has not said yet where she was. */
+  get isAwaited() {
+    return !this.you && !this.replaced && this.place === "door" && Boolean(this.kept.get("secret")) && !this.server.greeted;
+  }
+
+  /** She has come to some line: there is something to go on from. */
+  get hasBegun() {
+    return Boolean(this.you && this.night && this.furthest >= this.night.first);
+  }
+
+  change(some) {
+    Object.assign(this, some);
+    this.draw();
+  }
+
+  /** A press did not work: the sentence stands for a while. */
+  complain() {
+    clearTimeout(this.calm);
+    this.calm = setTimeout(() => this.change({ trouble: false }), TROUBLE_STAYS);
+    this.change({ trouble: true });
+  }
+
+  // From the server
+
+  take(message) {
+    if (message.t === "who") this.kept.set("secret", message.secret);
+    else if (message.t === "reader") this.takeReader(message);
+    else if (message.t === "written") this.takeWritten(message);
+    else if (message.t === "replaced") this.giveUp();
+  }
+
+  takeReader({ languages, you, over }) {
+    const first = !this.server.greeted;
+    Object.assign(this, { languages, you, over });
+    if (first && this.server.fresh && you) this.adopt(you);
+    if (first) setTimeout(() => this.catchUp()); // after this hello is over
+    else if (this.waiting === 0 && !this.bringing) this.compare();
+    this.follow();
+  }
+
+  /** What the server keeps for her, on a page that has just been opened, or is hers again. */
+  adopt({ language, way, line, furthest }) {
+    Object.assign(this, { language, line, furthest, way: this.place === "door" ? way : this.way });
+    if (this.place === "reading") this.read(line);
+    if (this.place === "text") this.opening = line;
+  }
+
+  /** The server has said something by itself. */
+  compare() {
+    const { you, place } = this;
+    if (!you) return;
+    if (this.untold.length === 0 && place !== "reading") this.furthest = you.furthest;
+    if (place === "asking" && (you.place !== "asking" || this.over)) this.talk.ended(NO[this.over]);
+  }
+
+  /** What the server could not hear while there was no line. */
+  async catchUp() {
+    if (this.place === "asking" && this.you?.place !== "asking" && this.waiting === 0) this.talk.ended();
+    await this.bring();
+    if (["sending", "thinking"].includes(this.question?.phase) && this.question.how === "typed") this.send();
+  }
+
+  /** Brings the server to where this page is. */
+  async bring() {
+    if (this.bringing || this.waiting > 0) return;
+    this.bringing = true;
+    for (let tries = 0; tries < TRIES && this.server.greeted && !this.replaced; tries++) {
+      const next = nextPress({ place: this.place, way: this.way, line: this.line, code: this.language }, this.you);
+      if (!next) break;
+      if (next[0] === "ended") this.server.tell("at", { line: this.line });
+      const { why } = await this.server.ask(...next);
+      if (why) await new Promise((resolve) => setTimeout(resolve, AGAIN));
+    }
+    this.bringing = false;
+    if (this.place === "reading" && this.line !== null) this.server.tell("at", { line: this.line });
+    if (this.place === "text") this.untold = this.untold.filter((view) => !this.server.tell("view", view));
+  }
+
+  /** A newer page of hers has taken over: this one falls silent and does not come back by itself. */
+  giveUp() {
+    this.server.close();
+    this.quiet();
+    this.change({ replaced: true, place: "door", question: null });
+  }
+
+  /** Tells the server of a press. The page does not wait for it. Gives why it was refused, or null. */
+  async tell(t, more = {}) {
+    this.waiting++;
+    if (this.replaced) this.comeBack();
+    this.draw();
+    const { answer, why } = await this.server.ask(t, more);
+    this.waiting--;
+    if (!answer && (why === null || why === "here")) this.bring();
+    this.follow();
+    return why;
+  }
+
+  /** From a page that a newer one had replaced: this one is hers again. */
+  comeBack() {
+    this.replaced = false;
+    this.server.open({ fresh: true });
+  }
+
+  // Keeping in step
+
+  follow() {
+    this.book.use(this.night);
+    if (this.place === "reading" && !this.book.playing && !this.book.finished) this.read(this.line);
+    this.talk.follow();
+    this.draw();
+  }
+
+  /** The book is read from the beginning of a line, and on. In the tap itself where the phone asks for one. */
+  read(line) {
+    if (!this.night) return this.book.wake();
+    this.line = line ?? this.night.first;
+    this.furthest = Math.max(this.furthest ?? this.line, this.line);
+    Object.assign(this, { held: false, listened: null });
+    this.book.play(this.line);
+  }
+
+  /** Everything that sounds or hears, stops. */
+  quiet() {
+    this.book.stop();
+    this.said.stop();
+    this.talk.close();
+  }
+
+  moved() {
+    const { book, night } = this;
+    if (!book.playing) return;
+    const line = Math.max(night.lineAt(book.second), this.line);
+    if (line === this.line) return;
+    this.change({ line, furthest: Math.max(this.furthest, line) });
+    this.server.tell("at", { line });
+  }
+
+  /** After the last line. */
+  ended() {
+    const line = this.night.last;
+    this.change({ place: "ended", line, furthest: line });
+    this.server.tell("at", { line });
+    this.tell("ended");
+  }
+
+  /** The sound has stopped without a press of hers: a call came in, or the headphones went. */
+  silenced() {
+    const { audio, playing, moving } = this.book;
+    if (this.place === "reading" && playing && moving && audio.paused && !audio.ended) this.pause();
+  }
+
+  pause() {
+    this.book.stop();
+    this.place = "paused";
+    return this.tell("pause", { line: this.line });
+  }
+
+  // By eye
+
+  /** What stands on her screen, still for a second or at a press. */
+  sees(view) {
+    if (!view || this.place !== "text") return;
+    const { line, furthest, ahead } = look(this, view.first, view.last);
+    const told = `${view.first} ${view.last}`;
+    const news = line !== this.line || furthest !== this.furthest || ahead !== Boolean(this.ahead);
+    Object.assign(this, { line, furthest, ahead: ahead ? view : null });
+    if (told !== this.told && !this.server.tell("view", view) && !ahead) this.untold = [...this.untold, view];
+    this.told = told;
+    if (news) this.draw();
+  }
+
+  // A question in writing
+
+  /** Sends it, or sends it once more after a lost line: the same number is the same question. */
+  async send() {
+    const { q, text } = this.question;
+    const { answer, why } = await this.server.ask("typed", { q, text });
+    if (this.question?.q !== q) return;
+    if (answer) this.change({ question: taken(this.question, Date.now()) });
+    else if (why === "all") this.change({ question: no("over_all") });
+    else if (why) this.change({ question: field(text, NO[why] ?? "did_not_work") });
+  }
+
+  write(question) {
+    this.change({ question: sending(question, Date.now()) });
+    this.send();
+  }
+
+  takeWritten(message) {
+    if (this.question?.how !== "typed" || message.q !== this.question.q) return;
+    this.change({ question: message.kind === "over" ? no("over_all") : written(this.question, message) });
+  }
+}
