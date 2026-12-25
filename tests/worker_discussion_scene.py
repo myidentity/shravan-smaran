@@ -41,8 +41,11 @@ class Scene:
         self.db, self.night, self.sarvam = db or club_in(folder), night, sarvam or Sarvam()
         self.synthesis, self.loudspeaker, self.people = synthesis or Synthesis(), Loudspeaker(), people
         self.purse, self.silent_in = purse or purse_in(folder), silent_in
-        self.discussion, self.number = discussion_in(self.db, people=people)
+        self.discussion, self.number = self._discussion()
         self.told, self.ears, self.microphones = [], {}, {}
+
+    def _discussion(self):
+        return discussion_in(self.db, people=self.people)
 
     def start(self):
         self.began = now()

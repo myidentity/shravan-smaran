@@ -56,6 +56,8 @@ class Times:
     invitation: float = 30.0  # to a discussion
     nobody_came: float = 120.0  # from the ask, until a discussion ends to which nobody else has come
     says_why: float = 120.0  # how long the room is told why its discussion has ended
+    evening_quiet: float = 90.0  # in the talk of an open evening, without a word, a press or a turn of the three, until it is over
+    evening_last_words: float = 10.0  # its rupees are used up: so long what Svaram has begun to say is still heard
 
 
 class Live:
@@ -82,7 +84,7 @@ class Live:
             comes_by=self.comes_by,
         )
         evenings = Evenings(store, moves.night, clock, times.count, cards, allowance, written.a_visit_is_left)
-        self.open_evening = OpenEvening(self, evenings, addresses)
+        self.open_evening = OpenEvening(self, evenings, addresses, self._later, self._ask_livekit)
         self.starting, self.club_page = Starting(self, addresses), ClubPage(self)
         self.stirs = {}  # club: a word that changes when somebody in its room stirs
         self.stopped = False
@@ -113,6 +115,7 @@ class Live:
         self.rest.stop()
         self.her_calls.stop()
         self.talks.stop()
+        self.open_evening.stop()
         self.watch.cancel()
         self.counting.cancel()
         for page in self.pages:
@@ -417,7 +420,7 @@ class Live:
     def _calls_were_looked_at(self):
         """About once a minute. A club that has had its most of the day has no call left in which a discussion could go on."""
         for club in self.store.clubs():
-            if self.minutes.are_over(club.id):
+            if club.kind != "evening" and self.minutes.are_over(club.id):  # an evening is over as a whole: open_evening.py
                 self.moves.end_discussion(club.id, "too_long")
         self.moves.see(self.page_of)
         for person in self.page_of:  # a day may have turned
@@ -507,6 +510,8 @@ class Live:
         """`about`: the number of a person, or of a discussion."""
         if what in (self.calls.send_worker, self.calls.send_to_discussion) and self.minutes.are_over(club):
             return  # Svaram would open a room in which nobody may be
+        if what == self.calls.send_worker and self.store.club(club).kind == "evening":
+            return  # nobody asks alone there, and before its talk no call is open
         errand = asyncio.get_running_loop().create_task(self._errand(what, club, about))
         self.errands.add(errand)
         errand.add_done_callback(self.errands.discard)

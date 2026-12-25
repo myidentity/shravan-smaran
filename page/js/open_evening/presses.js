@@ -1,0 +1,37 @@
+// What the buttons of the open evening do, beside those of `../presses.js`. What must happen in the tap itself (the microphone, the first sound) stands before any await.
+
+import { goOn, PRESSES as OF_A_CLUB } from "../presses.js";
+import { PRESSES as OF_THE_TALK } from "../together/talk/presses.js";
+
+const toHerBook = () => location.assign("/");
+const { talk, stop_talking, mic_again, pause, listen, leave } = OF_A_CLUB;
+const { svaram_done, hear_them } = OF_THE_TALK;
+
+export const PRESSES = {
+  talk, stop_talking, mic_again, pause, listen, leave, svaram_done, hear_them,
+
+  // The first screen, and the end
+  back: toHerBook,
+  read_to_me: toHerBook,
+  cards: toHerBook, // they are hers there: this page's own row has none
+
+  /** The one tap that lets the book, the three and Svaram sound later. */
+  join_now(evening) {
+    evening.wake();
+    return evening.joinNow();
+  },
+
+  /** "Not yet": the count is hers alone. */
+  wait: leave,
+
+  /** "And then?": on with the book, or from the talk to the night's end. */
+  go_on: (evening) => (evening.place === "room" ? evening.end() : goOn(evening)),
+
+  ask_svaram: (evening) => evening.askSvaram(),
+
+  /** The phone said no to the microphone. */
+  listen_only(evening) {
+    evening.closeMic();
+    evening.draw();
+  },
+};

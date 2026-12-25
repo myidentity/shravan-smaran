@@ -1,0 +1,61 @@
+/* The open evening: the three string puppets, their words on paper, and what says on every screen that the app plays them. Loaded last, after sheet.css. The colours stand in bench.css */
+
+/* ================ the three of the open evening ================ */
+.strings { fill: none; stroke: var(--string); stroke-width: 1.8; }
+.bar { fill: var(--wood-low); }
+.carved { stroke: var(--wood-low); stroke-width: 1.8; }
+.joints { fill: var(--wood-low); }
+
+/* 4-01: they hang in the field, whole */
+.puppets { position: absolute; inset: 0 14px 0; display: flex; align-items: flex-end; justify-content: space-between; padding-bottom: 14px; }
+.puppets li { flex: 1 1 0; text-align: center; font-weight: 650; font-size: 18px; line-height: 1.3; }
+.puppet { display: block; width: min(116px, 100%); margin: 0 auto 4px; overflow: visible; }
+.puppet, .of-wood { transform-origin: 50% -200px; animation: hang 3.2s ease-in-out infinite alternate; }
+li:nth-child(2) > :is(.puppet, .of-wood) { animation-duration: 2.7s; animation-delay: -1.1s; }
+li:nth-child(3) > :is(.puppet, .of-wood) { animation-duration: 3.6s; animation-delay: -2s; }
+@keyframes hang { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+.of-wood { --tilt: 0deg; animation-name: hangs; }
+@keyframes hangs { from { transform: rotate(-0.7deg); } to { transform: rotate(0.7deg); } }
+.of-wood.rests { animation: none; }
+.of-wood.rests .head { transform: rotate(var(--sunk, 9deg)); }
+li:nth-child(odd) > .of-wood.rests { --sunk: -9deg; }
+.saying-first { font-size: calc(var(--promise-size) - 7px); }
+.played { margin-top: 10px; padding: 9px 14px; border: 2px dashed var(--track); border-radius: 18px; font-size: 17px; line-height: 1.3; }
+h1 + .about { margin-top: 5px; }
+
+/* on the wall: under their three names, the same dashed edge, and what they are. It goes wherever one of them is to be seen */
+.played-by { margin: 3px -8px 0 calc(25% - 3px); padding: 0 6px 5px; border: 2px dashed var(--track); border-top: 0; border-radius: 0 0 14px 14px; font-size: 15px; line-height: 1.25; text-align: center; color: var(--ink-soft); text-wrap: balance; }
+.played-by + .notice:not(:empty) { margin-top: 12px; }
+.played-by ~ .foot { margin-top: 14px; }
+/* on the book's own sheet it has the place of the row under the bar */
+.sheet .meta.of-played { justify-content: flex-start; }
+.face.of-one-played::before { background: var(--sunny); }
+.face .of-wood { animation: none; }
+.sheet .who.no-dots + .progress { margin-top: 17px; }
+
+/* ---- the words of one of them, on paper, with a corner that points at who says them. Svaram's words hang on two roots: these stand ---- */
+.evening-talk .field { display: flex; flex-direction: column; }
+.evening-talk .field > .hangs { order: -1; } /* also while nothing hangs there: the paper stands under it */
+.says-it { position: relative; z-index: 2; margin: auto var(--side) calc(var(--seat) * 1.28 + 10px); padding: 15px 20px 18px; color: var(--ink); background: var(--paper); border-radius: var(--round-card); font-size: 24px; line-height: 1.3; font-weight: 500; text-wrap: balance; overflow-wrap: anywhere; animation: noted 0.35s ease-out both; }
+:root[lang="kn"] .says-it { font-size: 21px; line-height: 1.5; }
+.says-it::after { content: ""; position: absolute; top: calc(100% - 1px); left: calc((100% + 16px) * (var(--seat-of) + 0.5) / 4 - 8px); width: 26px; height: 17px; margin-left: -13px; background: inherit; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.evening-talk .bench li:not(:first-child) b { gap: 0; }
+
+/* the count: the strings pass behind the sun, and the sun keeps clear of the bars, which stand side by side */
+.counting:has(.of-wood) { --seat: 114px; }
+@media (max-height: 740px) { .counting:has(.of-wood) { --seat: 108px; } }
+.counting:has(.of-wood) .counted { z-index: 2; top: calc(32px + max(0px, 100dvh - 664px) * 0.2); width: calc(112px + max(0px, 100dvh - 664px) * 0.4); font-size: calc(80px + max(0px, 100dvh - 664px) * 0.28); }
+
+/* whose words Svaram answers: a small round window at the board */
+.board .by .face { width: 38px; margin: -4px 0 -4px auto; }
+.board .by .face::before { box-shadow: 0 0 0 2px var(--ink); }
+
+/* "Now you.": nothing hangs in the tree, so it is said where a screen says its first thing */
+.evening-talk .promise-box p { font-size: 19px; }
+
+@media (max-height: 740px) {
+  .saying-first { font-size: calc(var(--promise-size) - 6px); }
+  .puppet { width: min(84px, 100%); }
+  .says-it { font-size: 21px; padding: 12px 18px 14px; }
+  :root[lang="kn"] .says-it { font-size: 19px; }
+}

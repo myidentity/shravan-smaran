@@ -18,7 +18,7 @@ function doing(club, say) {
   return asks || now.thinking ? say("svaram_thinks") : null;
 }
 
-const by = (words) => html`<p class="by" data-key="by">${draw("svaram")}<span>${words}</span></p>`;
+const by = (words, to) => html`<p class="by" data-key="by">${draw("svaram")}<span>${words}</span>${to}</p>`;
 
 /** The book's own sentence, on a leaf with its cover. */
 const fromTheBook = ({ quote }, say) => html`<blockquote class="book rests" aria-label="${say("label.from_the_book")}" data-key="rests">${
@@ -31,8 +31,9 @@ const says = (words) => html`<h1 data-key="first">${words.first}</h1>${words.mor
 export const field = (hung, steps) => html`<section class="field ${hung && "asked-field"}" ${hung && html`data-fits="${hung.key}"`} data-key="field">
   ${!hung && draw("view")}${steps}<div class="hangs" aria-live="polite" data-key="hangs">${hung?.board}</div></section>`;
 
-/** `{board, key, level}`, or null when nothing hangs there. `level`: how much gives way until it hangs above the faces (../../alone/fits.js). */
-export function hanging(club, say) {
+/** `{board, key, level}`, or null when nothing hangs there. `level`: how much gives way until it hangs above the faces (../../alone/fits.js). `to(words)`: a small
+ * window with whose words the book puts right. */
+export function hanging(club, say, to = () => null) {
   const { now, number } = club.discussion;
   const { words } = now;
   const does = doing(club, say);
@@ -42,6 +43,6 @@ export function hanging(club, say) {
   const quiet = !club.call.svaram.speaking && !now.thinking;
   const board = html`<div class="hung ${words?.quote ? "leads" : "whole"}" ${level === SCROLLS && html`tabindex="0"`} data-key="${words ? `says ${words.q}` : "asks"}">
     <div class="cords ${now.thinking && "thinking"} ${quiet && "still"}"><i></i>${voiceBetween()}<i></i></div>
-    <div class="board" data-key="board">${by(does ?? say("svaram"))}${words && says(words)}</div>${words?.quote && fromTheBook(words, say)}</div>`;
+    <div class="board" data-key="board">${by(does ?? say("svaram"), words?.quote && !does && to(words))}${words && says(words)}</div>${words?.quote && fromTheBook(words, say)}</div>`;
   return { board, key, level };
 }
