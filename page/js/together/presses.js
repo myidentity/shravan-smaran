@@ -1,6 +1,44 @@
 // What each button of the club's page does. What must happen in the tap itself (the microphone, the first sound) stands before any await.
 
-import { PRESSES as OF_A_CLUB } from "../presses.js";
+import { comeBack, goOn, PRESSES as OF_A_CLUB } from "../presses.js";
 import { PRESSES as OF_THE_TALK } from "./talk/presses.js";
 
-export const PRESSES = { ...OF_A_CLUB, ...OF_THE_TALK };
+const OF_THE_EVENING = {
+  // The way in
+  /** Only on this page: the server hears of it with "Come in". */
+  language: (club, code) => club.change({ chosen: code, trouble: false }),
+
+  async come_in(club) {
+    club.wake();
+    if (club.replaced) return comeBack(club);
+    const code = club.language;
+    if (club.you?.language !== code && !(await club.send("language", { code }))) return;
+    if (await club.send("come_in", club.isKnown ? {} : { name: club.name.trim() }, { then: { chosen: null } })) club.kept.set("been", true);
+  },
+
+  read_alone: () => location.assign("/"),
+
+  // The night's end
+  enough: (club) => OF_A_CLUB.leave(club),
+
+  // A question
+  /** Something else, under an answer. */
+  speak: (club) => OF_A_CLUB.ask(club),
+
+  /** Out of a question: the book stands still where it was. */
+  back(club) {
+    club.hush();
+    if (club.you.place === "asking") return club.stopAsking();
+    club.closeMic();
+    club.change({ asking: null });
+  },
+
+  /** The phone said no: without a microphone the book goes on, or the room is as it was. */
+  listen_only(club) {
+    if (club.mic.purpose === "ask") return goOn(club);
+    club.closeMic();
+    club.draw();
+  },
+};
+
+export const PRESSES = { ...OF_A_CLUB, ...OF_THE_EVENING, ...OF_THE_TALK };

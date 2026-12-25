@@ -3,7 +3,8 @@
 /* ---- the door of a club: a place on the wall is kept for the one who opens it ---- */
 /* the light of a day that is nearly over: no other screen has it */
 .door { --field: var(--dusk); --seat: calc(134px + (100dvh - 664px) * 0.2); }
-.door .place { margin-top: 8px; }
+.door .promise-box .place { margin-top: 8px; overflow-wrap: anywhere; }
+.promise.long-name { font-size: calc(var(--head-size) - 2px); overflow-wrap: anywhere; }
 
 /* the leaves keep clear of the words */
 .door .leaves { right: -34px; bottom: 26px; }
@@ -12,17 +13,14 @@
 .door .bench { margin: 0; gap: 8px; align-items: flex-start; }
 .door .bench li:first-child { flex-grow: 1.55; }
 .door .bench.even-seats li:first-child { flex-grow: 1; }
-.door .bench .for-the-book { flex-grow: 1.35; }
 .door .bench li { min-height: 52px; }
 .door .bench li b { overflow: hidden; text-overflow: ellipsis; }
-.beside .person { margin-left: calc(var(--seat) / -2 - 6px); }
-.door .awaited { fill: var(--kept); stroke: var(--kept-edge); transition: fill 0.3s; }
-[data-named] .door .awaited { fill: var(--you); }
+.door .person .awaited { fill: var(--kept); stroke: var(--kept-edge); stroke-width: 2.6; stroke-dasharray: 1 6.5; stroke-linecap: round; transition: fill 0.3s; }
+.door.named .person .awaited { fill: var(--you); }
 .your-name { display: block; width: 100%; height: 52px; padding: 0 10px; text-align: center; font: 600 18px/1.2 var(--text); color: var(--ink); background: var(--paper-low); border: 2px solid var(--line); border-radius: 26px; }
 .your-name::placeholder { color: var(--ink-soft); font-weight: 500; opacity: 1; }
 .your-name:focus { outline: 3px solid var(--open); outline-offset: 2px; }
-.door .bench .first { flex-grow: 2; align-self: center; min-height: 0; text-align: left; padding-left: 6px; font-size: 18px; font-weight: 500; }
-:root:not([data-named]) .if-named, :root[data-named] .if-guest { display: none; }
+.door .bench .first { flex-grow: 1; align-self: center; line-height: 1.25; text-wrap: balance; min-height: 0; text-align: left; padding-left: 6px; font-size: 18px; font-weight: 500; }
 
 /* his hand is on your place, and pats it now and then */
 .pats { transform-origin: 25px 113px; animation: pat 4s ease-in-out infinite; }
@@ -31,25 +29,27 @@
 /* ---- the book, lying flat in one row ---- */
 .this-book { display: flex; align-items: center; gap: 14px; margin-top: 14px; font-size: var(--small); color: var(--ink-soft); }
 .this-book .cover { width: 42px; height: 56px; border-radius: 5px; }
+.this-book span + span { margin-left: 12px; font-weight: 650; color: var(--ink); }
 .this-book b { font-weight: 650; font-size: 18px; color: var(--ink); margin-right: 6px; }
 
 /* ---- the hour, on a board in the tree ---- */
 .door .plank { left: auto; right: 40px; translate: none; top: calc(26px + var(--hang)); padding: 8px 24px 12px; }
 
+
 /* ---- everybody is there ---- */
 .crowd { position: absolute; left: 0; bottom: calc(100% - 9px); width: 100%; height: auto; overflow: visible; }
-[data-part="crowd"] ~ .about { margin-top: 6px; }
 .door .foot { margin-top: 14px; }
 
 @media (max-height: 740px) {
-  .door .plank { --hang: 14px; padding: 4px 20px 7px; }
+  .door .plank { --hang: 14px; right: 26px; padding: 4px 18px 7px; }
+  .door .plank b { font-size: 21px; }
   .this-book { margin-top: 10px; }
   .door .foot { margin-top: 10px; }
 }
 /* the keyboard is open: the tree and the faces stay, everything else gives way */
 .typed.door { --seat: calc(112px + (100dvh - 664px) * 0.32); }
 @media (max-height: 740px) {
-  .typed.door .voice, [data-door="full"] .voice { display: none; }
+  .typed.door .voice, .full.door .voice { display: none; }
 }
 
 /* ---- five, four, three: the count is the sun behind them ---- */
@@ -61,7 +61,8 @@
 
 @media (max-height: 740px) {
   .many .knows { margin-top: 6px; }
-  [data-state="twelve"] .gather .voice { display: none; }
+  .many.gather .voice { display: none; }
+  :root[lang="en"] .steep.gather .crown h1 { font-size: 25px; } /* one row: three steps need the room */
 }
 
 /* ---- where everybody is: my place is the lamp on the bar, the others stand on the bar as small dots in the colour of their figure.
@@ -79,7 +80,6 @@
 
 /* one sentence in the place of the row under the bar; it goes by itself */
 .note { margin-top: 12px; font-size: 17px; line-height: 1.32; text-wrap: balance; animation: noted 0.5s ease-out both; }
-.note b { font-weight: 650; }
 :root[lang="kn"] .note { line-height: 1.46; }
 @keyframes noted { from { transform: translateY(8px); } to { transform: none; } }
 
@@ -91,23 +91,36 @@
 .shoulders li:nth-child(even) .person { bottom: calc(100% + 11px + var(--seat) * 0.6); }
 
 /* stopped for me alone: the others listen on */
-.alone-field { display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 48px var(--side) 112px; }
 .on-with-it .bench li:first-child .person { width: calc(var(--seat) * 1.25); margin-left: calc(var(--seat) * -0.62); }
 
 /* ---- the night is over, and some are still here ---- */
 .still-here { position: absolute; left: 0; right: 0; bottom: 100%; margin-bottom: -9px; display: flex; justify-content: center; }
 .still-here i { flex: none; width: min(150px, 19dvh); align-self: flex-end; display: block; }
-.still-here i:nth-child(2) { width: min(214px, 27dvh); margin: 0 -44px; position: relative; z-index: 1; }
+.still-here .mine { width: min(214px, 27dvh); margin: 0 -44px; position: relative; z-index: 1; }
 
 @media (max-height: 740px) {
-  .alone-field { justify-content: flex-start; gap: 8px; padding: 60px var(--side) 0; }
-  [data-state="alone"] .evening .voice { --drawn: 16px; }
-  [data-state="twelve"] .evening .with-friends { padding-bottom: 104px; }
+  .crowd-listens .with-friends { padding-bottom: 104px; }
   .shoulders { --seat: 58px; }
-  [data-state] .evening .with-reader { justify-content: flex-start; gap: 10px; padding: 52px var(--side) 0; }
-  [data-state]:not([data-state="alone"]) .evening { --drawn: calc(64px + var(--short)); }
-  .alone-field .book { min-height: 0; }
-  .alone-field .cover { width: 66px; }
-  .alone-field .leaf { padding: 10px 40px 11px 16px; }
+  .evening .with-reader { justify-content: flex-start; gap: 10px; padding: 62px var(--side) 0; }
+  .evening:not(.on-with-it) { --drawn: calc(64px + var(--short)); }
   .seats .listening + .progress { margin-top: 30px; }
 }
+
+/* ---- a long sentence over many heads (fits.js): it keeps clear of them, and when it cannot, they go ---- */
+.evening .with-friends:is(.fits-2, .fits-3, .fits-4) { padding-bottom: 112px; }
+.evening .words.fits-4 ~ .wall .person, .evening .welcome:is(.fits-3, .fits-4) ~ .wall .person { display: none; }
+.evening .with-friends.fits-4 { padding-bottom: 14px; }
+:root .evening .with-friends.fits-4 p.now { font-size: calc(var(--now-size) * 0.8); }
+/* above whoever waves and wants to talk */
+.evening.invited .with-reader { padding-bottom: 180px; }
+@media (max-height: 740px) {
+  .evening .words:is(.fits-2, .fits-3, .fits-4) { padding-top: 62px; }
+  .evening .with-friends:is(.fits-2, .fits-3) { padding-bottom: 82px; }
+  .evening.invited .with-reader { padding-bottom: 0; }
+}
+
+/* ---- names as people write them: a long one ends in dots, that of the club takes two rows at most ---- */
+.where { min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.seats .bench li > span { display: block; }
+.steep .bench li > span, .promise-box p:empty { display: none; } /* three steps: the languages are only read out */
+.crowded .bench .person, .crowded .shoulders .person, .crowded .second-row, .crowded .risers { display: none; } /* fits.js */

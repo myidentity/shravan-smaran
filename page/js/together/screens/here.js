@@ -1,18 +1,103 @@
-// The club's room: who is here, before the book and after it; and the count before the book begins for all.
+// The club's room: who is here, before the book, in the middle of it and after it; and the count before the book begins for all.
 
 import { html } from "../../html.js";
-import { button, crown, field, foot, frame } from "../../alone/screens/frame.js";
+import { andThen, button, crown, field, foot, frame, notice, pair } from "../../alone/screens/frame.js";
+import { draw } from "../../alone/parts.js";
+import { figure } from "../figures.js";
+import { everybodyHere, seat, shoulders, tilt } from "../people.js";
+import { asReader } from "../reader.js";
 import { whyOver } from "../talk/screens.js";
+import { enough, meta, stands, top } from "./parts.js";
 
-export const here = (club, say) => frame({
-  crown: crown({ row: button({ press: "leave", sign: "back", label: say("label.back"), kind: "round" }) }),
-  field: field(""),
-  wall: html`<h1>${club.here.map((one) => one.name || say("guest")).join(", ")}</h1>${whyOver(club, say)}
-    ${foot(club.you.in_book ? button({ press: "go_on", word: say("and_then"), kind: "main" }) : button({ press: "start", word: say("start_book"), kind: "main" }))}`,
-});
+const BENCH = 4; // people who lean on one wall
+const MOST = 12;
 
-export const count = (club, say) => frame({
-  crown: crown({ row: "" }),
-  field: field(""),
-  wall: html`<h1>${Math.ceil(Math.max(0, club.left(club.state.count.left_ms)) / 1000)}</h1>${foot(button({ press: "wait", word: say("not_yet"), kind: "main" }))}`,
-});
+/** "All four of you are here." stands only where nobody is missing: the server knows it (`all_here`). Whoever is left in the middle of the book is not the first. */
+function headline(club, say, { length }) {
+  const { state, here, you } = club;
+  if (length === 1 && you.in_book) return say("stopped")[0];
+  const known = here.every((one) => state.people.some(({ id, place }) => id === one.id && place === "room"));
+  return say(state.all_here && known ? "all_here" : "some_here")[Math.min(length, MOST) - 1];
+}
+
+export function here(club, say) {
+  const all = everybodyHere(club, say);
+  const rows = inRows(all);
+  const kind = ["few", "", "many", "many steep"][all.length <= 2 ? 0 : rows.length];
+  const first = html`<div class="promise-box" data-key="head"><h1>${headline(club, say, all)}</h1><p>${small(club, say, all, rows)}</p></div>`;
+  return frame({
+    kind: `rosy gather seats ${kind}`,
+    crown: crown({ voice: "open", still: true, row: top(club, say), more: first }),
+    field: field(html`${draw("view")}${rows.length > 1 ? risers(rows.slice(1)) : all.length > 2 && behind(all)}`),
+    wall: html`${all.length === 1 && stands(say, "--wide:min(122px, 15dvh);right:40px")}
+      ${bench(rows[0], say, { behind: rows.length === 1 && all.length > 2 })}${knows(club, say)}${rows.length < 3 && meta(club, say, { whole: !club.you.in_book })}
+      ${notice(asReader(club), say, { dark: rows.length > 2, more: club.mic.phoneAsks ? "press_allow" : null })}${presses(club, say, all.length)}`,
+  });
+}
+
+function small({ you }, say, all, rows) {
+  if (you.in_book) return all.length === 1 && say("stopped")[1];
+  return rows.length < 3 && say("nothing_to_prepare");
+}
+
+/** As many on each step as on the next, and never more than have room there; the front one is the wall. */
+function inRows(all) {
+  const steps = Math.ceil(all.length / BENCH), rows = [];
+  for (let k = 0, from = 0; k < steps; k++) {
+    const many = Math.ceil((all.length - from) / (steps - k));
+    rows.push(all.slice(from, (from += many)));
+  }
+  return rows;
+}
+
+const bench = (people, say, how = {}) => html`<ul class="bench" aria-label="${say("label.who_is_here")}" data-key="bench">${
+  people.map((one, k) => seat(one, k, { ...how, behind: how.behind && isBehind(k) }))}</ul>`;
+
+/** Of three or four every second one stands in a row behind the wall, between the shoulders of the others. */
+const isBehind = (k) => k % 2 === 1;
+const behind = (all) => html`<div class="second-row" aria-hidden="true" data-key="second">${all.map((one, k) =>
+  html`<span class="${one.speaking && "speaking"}" style="${tilt(k)}">${isBehind(k) && figure(one.colour, "back", one.speaking && "speaks")}</span>`)}</div>`;
+
+const risers = (rows) => html`<div class="risers" data-key="risers">${rows.reverse().map((row, step) =>
+  html`<div class="riser" data-key="${step}"><ul class="bench">${row.map((one, k) => seat(one, k + step + 1))}</ul></div>`)}</div>`;
+
+/** What Svaram does here, as it is for this reader's own language; or why the talk is over in which they were. */
+const knows = (club, say) => whyOver(club, say) || html`<p class="knows" data-key="knows">${draw("svaram")}<span>${
+  say(club.state.speaks_up ? "speaks_up" : "speaks_when_asked")}</span></p>`;
+
+function presses(club, say, many) {
+  const { state, you } = club;
+  const talks = state.enough ? enough(say) : null;
+  if (you.in_book) return html`${talks}${foot(!talks && inTheMiddle(club, say, many), andThen(say))}`;
+  const start = button({ press: "start", sign: "play", word: say("start_book"), kind: "main" });
+  const mic = !talks && (many > 1 || club.mic.state !== "off") && microphone(club, say);
+  return html`${talks}<nav class="${mic ? "talking" : "foot"}" data-key="foot">${mic}${start}</nav>`;
+}
+
+const microphone = (club, say) => (club.mic.state === "open"
+  ? button({ press: "stop_talking", sign: "micoff", word: say("mute"), kind: "plain mute" })
+  : button({ press: "talk", sign: "mic", word: say("talk"), kind: "plain mute" }));
+
+/** Whoever has begun the book goes on with it; before that they can talk about it, with Svaram there. */
+function inTheMiddle(club, say, many) {
+  const talk = club.state.may_discuss && button({ press: "discuss", word: say("stop_and_talk") });
+  const mic = (many > 1 || club.mic.state !== "off") && (club.mic.state !== "off" || !talk) && microphone(club, say);
+  return mic && talk ? pair(mic, talk) : mic || talk;
+}
+
+export function count(club, say) {
+  const { state, you } = club;
+  const all = everybodyHere(club, say);
+  const starter = all.find(({ id }) => id === state.count.by);
+  const left = Math.min(5, Math.max(1, Math.ceil(club.left(state.count.left_ms) / 1000)));
+  return frame({
+    kind: `rosy gather seats counting ${all.length <= 2 ? "few" : ""}`,
+    crown: crown({
+      row: top(club, say),
+      more: html`<div class="promise-box" data-key="head"><h1 role="status">${starter?.id === you.id ? say("you_start") : say("starts", { name: starter?.name ?? say("guest") })}</h1></div>`,
+    }),
+    field: field(html`${draw("view", "bare")}<p class="counted" role="timer" aria-live="assertive" data-key="counted"><span data-key="${left}">${left}</span></p>`),
+    wall: html`${all.length > BENCH ? shoulders(all) : bench(all, say, { how: ["phones"], quiet: true })}
+      ${notice(asReader(club), say)}${foot(button({ press: "wait", sign: "stop", word: say("not_yet"), kind: "main big" }))}`,
+  });
+}

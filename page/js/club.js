@@ -3,6 +3,7 @@
 
 import { hear, newQuestion } from "./asking.js";
 import { Call } from "./call.js";
+import { phoneLanguage } from "./languages.js";
 import { Microphone } from "./mic.js";
 import { Nights } from "./night.js";
 import { Rest } from "./rest.js";
@@ -12,6 +13,7 @@ import { Discussion } from "./together/talk/model.js";
 
 const IN_THE_BOOK = ["reading", "paused", "asking"];
 const TROUBLE_STAYS = 8000;
+const READY = ["en", "kn"]; // until the server has said which
 
 export class Club {
   constructor({ address, link, page, inviter, kept, draw }) {
@@ -28,6 +30,7 @@ export class Club {
     this.busy = null; // the press that waits for its answer
     this.waiting = 0;
     this.trouble = false;
+    this.typing = false; // the phone's keyboard is open over the way in
     this.wasLong = false; // her microphone was closed because it had been open for the longest time
     this.asking = null; // see asking.js
     this.still = false; // she has stopped the book, whatever the server knows of it
@@ -97,8 +100,23 @@ export class Club {
     return this.seen.get(identity) ?? { id, name: "", colour: id, inviter: false, place: "door" };
   }
 
+  /** The inviter's own address, or the inviter themselves. */
+  get isInviter() {
+    return Boolean(this.you ? this.you.inviter : this.inviter);
+  }
+
+  get languages() {
+    return this.state?.languages.ready ?? READY;
+  }
+
+  /** The language this page is shown in: on the way in the one pressed for, or the phone's. */
+  get language() {
+    const pressed = this.place === "door" ? this.chosen : null;
+    return pressed ?? this.you?.language ?? phoneLanguage(this.languages);
+  }
+
   get night() {
-    return this.nights.get(this.you?.language);
+    return this.nights.get(this.language);
   }
 
   /** What is left of a time the server gave with its last word, in milliseconds. */
@@ -213,6 +231,12 @@ export class Club {
     this.asking = null;
   }
 
+  /** Svaram is silent, if there. What was still to be told belongs to a question that is over. */
+  hush() {
+    this.call.unsaid = [];
+    if (this.asking && this.call.people.size > 0) this.call.tell({ t: "hush" });
+  }
+
   closeMic() {
     this.mic.close();
     this.call.speech.close();
@@ -222,7 +246,7 @@ export class Club {
 
   /** Brings sound, microphone and call to where the server says she is. While a press waits, that press leads. */
   follow() {
-    this.book.use(this.night);
+    if (this.you) this.book.use(this.nights.get(this.you.language));
     if (this.waiting === 0 && this.you && !this.replaced) {
       const { place } = this.you;
       const purpose = place === "room" ? "talk" : place === "asking" ? "ask" : null;

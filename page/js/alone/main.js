@@ -4,6 +4,7 @@ import { stillNoAnswer } from "../asking.js";
 import { appeared, pressed, tooEarly } from "../guard.js";
 import { put } from "../html.js";
 import { keepFor } from "../keep.js";
+import { room } from "../keyboard.js";
 import { phoneLanguage } from "../languages.js";
 import { hasWords, loadWords, speaker } from "../words.js";
 import { Controls } from "./controls.js";
@@ -14,7 +15,6 @@ import { PRESSES } from "./presses.js";
 import { screen } from "./view.js";
 
 const LOOK = 250; // milliseconds between two looks at the clock
-const KEYBOARD = 120; // pixels: so much lower at once is a phone's keyboard
 const app = document.getElementById("app");
 
 /** A long random word: which page this is among the pages of one person. */
@@ -123,15 +123,6 @@ setInterval(() => {
   if (now !== shown) draw();
   shown = now;
 }, LOOK);
-
-/** With the keyboard open there is less to see than the browser's window is high. */
-function room() {
-  const { height = innerHeight } = window.visualViewport ?? {};
-  const style = document.documentElement.style;
-  if (innerHeight - height <= KEYBOARD) return style.removeProperty("--seen");
-  style.setProperty("--seen", `${height}px`);
-  scrollTo(0, 0); // a phone may have pushed the whole page up to show the field
-}
 
 function resized() {
   room();

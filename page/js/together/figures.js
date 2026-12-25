@@ -72,5 +72,21 @@ export function figure(colour, ...how) {
   return html([how.includes('holds') ? over(drawn(...how, 'nohands'), held()) : drawn(...how)]);
 }
 
+/** The place that is kept on the wall for whoever opens the club's address: nobody's face yet. */
+export const keptPlace = () => html([svg('0 0 120 138', '<path class="awaited" d="M14 130.5C13 105 30 95 49 90V80C38 74 34 62 34 48 34 24 46 12 60 12s26 12 26 36c0 14-4 26-15 32v10c19 5 36 15 35 40.5"/>', 'person')]);
+
+/** Who made the club keeps that place: an arm lies along the wall, and the hand pats it now and then. */
+export const keeper = () => html([over(reader('nohands'), `<g class="pats"><path d="M27 113C16 122 8 126-3 129" fill="none" stroke="var(--you-low)" stroke-width="19" stroke-linecap="round"/>
+  <path d="M-6 130h-12" stroke="var(--skin)" stroke-width="12" stroke-linecap="round"/><path d="M-20 126.500h-10M-20 131h-12M-19 135.500h-10" stroke="var(--skin)" stroke-width="5" stroke-linecap="round"/></g>${hand(72)}`)]);
+
+// all twelve on one wall, in three rows: [figure, x, row, tilt]
+const CROWD = [[8, 40, 2, 3], [9, 134, 2, -3], [10, 228, 2, 4], [11, 320, 2, -4], [4, 86, 1, -4], [5, 180, 1, 4], [6, 270, 1, -4], [3, 352, 1, 4],
+  [7, 38, 0, 5], [1, 140, 0, -4], [2, 242, 0, 3], [0, 340, 0, -4]];
+const WIDE = 124;
+/** A club that is full. */
+export const crowd = () => html([svg('0 0 390 268', CROWD.map(([who, x, row, turn]) => FIGURES[who](...(row ? ['back'] : []))
+  .replace(/^<svg class="person"/, `<svg x="${x - WIDE / 2}" y="${268 - WIDE * 1.15 - row * 52}" width="${WIDE}" height="${(WIDE * (row ? 160 : 138)) / 120}" overflow="visible"`)
+  .replace('<g class="head"', `<g style="--tilt:${turn}deg" class="head"`)).join(''), 'crowd')]);
+
 /** The voice between the two roots of a board. */
 export const voiceBetween = () => html([between()]);

@@ -21,6 +21,8 @@ const SIGNS = {
   pen: '<path d="M5 19l1-4L16.500 4.500l3 3L9 18zM14 7l3 3"/>',
   done: '<path d="M5 12.500 10 17.500 19.500 7"/>',
   send: '<path d="M12 20V5m-6 6 6-6 6 6"/>',
+  hold: '<path d="M9 6.500v11M15 6.500v11" stroke-width="3.200"/>',
+  people: '<path class="full" d="M4 18c0-4 2.200-6 5-6s5 2 5 6z"/><circle class="full" cx="9" cy="8" r="3"/><path d="M15.500 12.200c2.600 0 4.500 2 4.500 5.800M15 5.200a3 3 0 0 1 0 5.600"/>',
   seeking: '<path d="M4 10a12 12 0 0 1 16 0M7.500 13.700a7 7 0 0 1 9 0"/><circle class="full" cx="12" cy="17.500" r="1.200"/>',
 };
 const sign = (name) => svg('0 0 24 24', SIGNS[name], 'sign');

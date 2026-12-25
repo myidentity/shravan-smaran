@@ -14,19 +14,28 @@ class TogetherServer(StandInServer):
 
     speaks_up = True
     all_here = False
+    secret = ""  # what stands after the # of the address that is opened
+    say_first = None  # said to whoever connects, in the place of a state
 
     async def _page(self, _):
         return web.FileResponse(PAGE / "together.html")
+
+    async def _push(self):
+        await (self._send(self.say_first) if self.say_first else super()._push())
 
     def state(self):
         in_the_room = bool(self.you and self.you["place"] == "room")
         return {**super().state(), "speaks_up": self.speaks_up, "all_here": self.all_here and in_the_room}
 
 
-def friends(many, place="room", line=FIRST, first="Rajesh"):
-    """So many others, in the order in which they came; who made the club is among them, and "you" are the second."""
-    names = [first, *NAMES[2:]]
-    return [somebody(1 if k == 0 else k + 2, names[k], 0 if k == 0 else k + 1, place, line, inviter=k == 0) for k in range(many)]
+def friend(k, place="room", line=FIRST, name=None):
+    """The one who came as number k: 0 made the club, and 1 are "you"."""
+    return {**somebody(k + 1, NAMES[k] if name is None else name, k, place, line, inviter=k == 0), "language": "kn" if k % 2 else "en"}
+
+
+def friends(many, place="room", line=FIRST):
+    """So many others, in the order in which they came."""
+    return [friend(k, place, line) for k in (0, *range(2, 12))[:many]]
 
 
 @pytest.fixture

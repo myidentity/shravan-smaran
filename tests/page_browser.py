@@ -53,10 +53,8 @@ def club(tmp_path):
     server.stop()
 
 
-@pytest.fixture
-def phone(browser, club):
-    """phone(...) opens the club's page on a new phone."""
-    opened = []
+def opener(browser, club, opened):  # noqa: F811
+    """opener(...)(...) opens the club's page on a new phone; `opened` keeps what has to be closed again."""
 
     def open_page(size=PHONE, look="light", locale="en-IN", secret="", clock=False, wait="button, .nothing, .finger"):
         context = browser.new_context(
@@ -77,7 +75,14 @@ def phone(browser, club):
         page.wait_for_selector(wait, state="attached")
         return page
 
-    yield open_page
+    return open_page
+
+
+@pytest.fixture
+def phone(browser, club):
+    """phone(...) opens the club's page on a new phone."""
+    opened = []
+    yield opener(browser, club, opened)
     problems = [problem for context in opened for page in context.pages for problem in page.problems]
     for context in opened:
         context.close()
