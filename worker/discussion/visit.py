@@ -16,6 +16,7 @@ from server.settings import club_room
 from worker.discussion.answers import Answers
 from worker.discussion.facts import Facts
 from worker.discussion.lead import Lead
+from worker.discussion.played import Played
 from worker.discussion.record import Record
 from worker.discussion.requests import Requests
 from worker.discussion.room import ClubRoom
@@ -58,8 +59,10 @@ class _Visit:
         self._requests = Requests(AsyncSarvamAI(api_subscription_key=os.environ[KEY_NAME]), self._purse)
         facts, answers = Facts(self._requests, self._night), Answers(self._requests, self._night)
         self._before = SoundFromBefore(context.room)
-        self._lead = Lead(record, facts, answers, self._voice, self._open_ear, self._tell, silent_in)
-        self._room = ClubRoom(context.room, self._lead, record.number, live_sound, self._before)
+        self._played = Played(record, self._night.evening(), self._tell) if record.is_evening() else None
+        was_played = {"was_played": self._played.was_saying} if self._played else {}
+        self._lead = Lead(record, facts, answers, self._voice, self._open_ear, self._tell, silent_in, **was_played)
+        self._room = ClubRoom(context.room, self._played or self._lead, record.number, live_sound, self._before)
         self._watching = None
 
     async def begin(self):
@@ -69,6 +72,8 @@ class _Visit:
             log.info("discussion %s: another worker is there already", self._record.number)
             self._context.shutdown("another worker is there")
             return
+        if self._played:
+            self._played.begin(self._lead)
         self._room.look_around()
         self._watching = asyncio.create_task(self._watch())
         log.info("discussion %s: in the room", self._record.number)
@@ -96,7 +101,7 @@ class _Visit:
         if self._watching:
             self._watching.cancel()
         parts = (self._lead, self._room, self._requests, self._voice, self._synthesis, self._before, self._loudspeaker)
-        for part in (*parts, self._http):
+        for part in filter(None, (self._played, *parts, self._http)):
             try:
                 await asyncio.wait_for(part.close(), 2)
             except Exception as problem:  # the others must be let go all the same
