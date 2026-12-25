@@ -64,6 +64,10 @@ them in the text, like plates in a book.
   Then a club that you start on the page: its name, the first names of who comes along, a figure for each, a day and an hour, and an invitation you send yourself. A friend opens it and
   taps their name. The club has a page of its own: when you meet, who is in, how far each has come. It reads together, or each alone and then you talk. Whoever read alone before stays the
   same person, with their place, their questions and their cards. A script walked it on three pretend phones to the next day, both ways, in English and Kannada.
+- **26 December:** a club that never meets. Each reads when it suits, and after a night they write a few lines to each other, which each reads in their own language with the writer's own words
+  under them ([letters](#letters)). A letter stays closed until you have finished that night. And whoever is in a club can leave it, with their place and their cards. Two letters went between
+  two browsers driven by a script with the real Sarvam, one from English into Kannada and one back: the second stood on the other's page, in her language, 0.3 seconds after it was sent, and
+  each cost less than half a paisa.
 
 ## Run it
 
