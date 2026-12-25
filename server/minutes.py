@@ -11,15 +11,11 @@ import asyncio
 import logging
 import random
 from dataclasses import dataclass
-from datetime import datetime, timedelta
 
-from server.hour import INDIA
+from book.day import day_of
 from server.settings import club_room, identity, own_room
 
 log = logging.getLogger("server")
-
-DAY_BEGINS = timedelta(hours=5)
-
 
 @dataclass(frozen=True)
 class Most:
@@ -34,11 +30,6 @@ def add_most(parser):
     everybody = "minutes of calls that all clubs together may use up in a day, everybody in a call and Svaram counted"
     parser.add_argument("--minutes-a-day", type=float, default=Most.everybody, help=everybody)
     parser.add_argument("--minutes-a-club", type=float, default=Most.club, help="the same for each club")
-
-
-def day_of(moment):
-    """The day that a moment belongs to: in India, and from five in the morning on."""
-    return str((datetime.fromtimestamp(moment, INDIA) - DAY_BEGINS).date())
 
 
 def rooms_of(store):

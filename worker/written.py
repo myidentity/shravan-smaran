@@ -42,3 +42,9 @@ class WrittenAnswers:
 
     async def close(self):
         raise NotImplementedError
+
+
+def written_answers(env, *, db_path, night, limit, limits, clock):
+    """A `WrittenAnswers` for the server's program: Sarvam's kit with the key of `env`, and the one ledger with `limit` rupees over
+    everything it holds. Raises `Plain`, one sentence, without a key or without a limit."""
+    raise NotImplementedError

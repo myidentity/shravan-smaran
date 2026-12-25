@@ -1,11 +1,11 @@
 """The hour at which a club meets: this evening in India, or none."""
 
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 
+from book.day import INDIA
 from book.sarvam import Plain
 
-INDIA = timezone(timedelta(hours=5, minutes=30))
 EVENING_BEGINS = 19
 
 REFUSED = "The hour must be still to come today, from 19:00 to 23:59 in India's time, written like 20:30."
