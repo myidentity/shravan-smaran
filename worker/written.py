@@ -16,6 +16,7 @@ from server.db import open_db
 from worker.asking import OutOfMoney, Purse, limit_of
 from worker.in_writing import answer_in_writing, as_told, without_an_answer
 from worker.judge import Judge
+from worker.letters import LetterRoad
 from worker.notebook import Notebook, answer_at
 from worker.quiet_log import keep_words_out
 from worker.said import Sounds
@@ -49,6 +50,8 @@ class WrittenAnswers:
         self._synthesis = synthesize or SarvamVoice()
         self._sounds = Sounds(self._synthesis)
         self._turns = Turns(limits.requests_at_once)
+        # The road of letters into other languages. It stands here because it shares this line of requests, and there is one of it: it counts its own seconds.
+        self.letters = LetterRoad(client, self._turns, self._spending, night)
         self._under_way = {}  # {the number of its press: _Question}
         self._judges, self._tasks = set(), set()
         self._nobody_types = asyncio.Event()  # no question in writing is under way

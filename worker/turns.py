@@ -26,9 +26,9 @@ class Turns:
         """How many wait for their turn."""
         return len(self._line)
 
-    def next(self):
-        """The turn of one more question, which stands in line from now on, or has its places at once."""
-        return Turn(self, min(AT_THE_START, self._most))
+    def next(self, places=AT_THE_START):
+        """The turn of one more question, which stands in line from now on, or has its places at once. `places`: how many requests it begins with."""
+        return Turn(self, min(places, self._most))
 
     def ask_for(self, places, first=False):
         given = asyncio.get_running_loop().create_future()

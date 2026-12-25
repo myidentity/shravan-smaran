@@ -15,6 +15,10 @@ SHORTENED = re.compile(r"(?:^|[\s(“\"])(?:Mr|Mrs|Ms|Dr|Prof|St|Sri|Shri|Smt|[A
 MOST_TOKENS_OUT = 400  # forty words, in a script that takes several tokens a word
 
 
+class NotWhole(Plain):
+    """The model came to the end of its tokens before the end of its answer, or gave none."""
+
+
 async def write(client, purse, messages, most_out=MOST_TOKENS_OUT, shape=None):
     """The model's answer to these messages, as it came. With `shape`, a JSON Schema, it is JSON of just that shape."""
     most = conversations_cost(size(*(message["content"] for message in messages)), most_out)
@@ -34,7 +38,7 @@ async def write(client, purse, messages, most_out=MOST_TOKENS_OUT, shape=None):
         tokens_in, tokens_out = answer.usage.prompt_tokens, answer.usage.completion_tokens
         entry.settle(f"{tokens_in} + {tokens_out} tokens", conversations_cost(tokens_in, tokens_out))
     if not answer.choices or answer.choices[0].finish_reason == "length":
-        raise Plain("The answer did not come whole.")
+        raise NotWhole("The answer did not come whole.")
     return (answer.choices[0].message.content or "").strip()
 
 
