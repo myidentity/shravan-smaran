@@ -1,12 +1,12 @@
-# The worker: Svaram in a private room, and in writing
+# The worker: Svaram in a private room, in a club's talk, and in writing
 
 ```bash
 AGENT_NAME=entry-dev LIVEKIT_URL=... LIVEKIT_API_KEY=... LIVEKIT_API_SECRET=... SARVAM_API_KEY=... \
   python -m worker --limit 20
 ```
 
-It waits until LiveKit calls it into a room by its name, hears the questions of the one person it was sent for, and
-answers from the book up to that person's line. `--limit` is in rupees, over everything the ledger holds; without it, or
+It waits until LiveKit calls it into a room by its name. In a private room it hears the questions of the one person it was sent for, and
+answers from the book up to that person's line. In a club's room it comes for one talk, up to the line that the talk goes to, and goes when the talk ends. `--limit` is in rupees, over everything the ledger holds; without it, or
 without a name that begins with `entry-`, it refuses to start. It ends on SIGTERM or Ctrl-C within a few seconds. What it
 says to the page and to the store: [server/MESSAGES.md](../server/MESSAGES.md).
 
@@ -42,4 +42,21 @@ says to the page and to the store: [server/MESSAGES.md](../server/MESSAGES.md).
 | `handover.py` | what was said in a discussion: written there, read by the making of cards |
 | `smaran/` | the making of cards, beside the jobs: `maker.py` looks for what is wanted, `given.py` builds what the model gets (one function for a night, one for a discussion), `written.py` reads its cards, `proved.py` checks them, `shelf.py` puts them into the store, `voices.py` makes "Read it to me" |
 
-`talk.py`, `desk.py`, `judge.py` and `echo_guard.py` know nothing of LiveKit. The tests run them by a made-up clock.
+A club's talk, in `discussion/`:
+
+| File | What for |
+|---|---|
+| `visit.py` | one job: from the dispatch until the talk has ended in the store |
+| `room.py` | LiveKit: a microphone for each person who has opened one in this talk |
+| `lead.py` | whom Svaram hears, what is written down, which remark is put right, and when it speaks |
+| `member.py` | what one person says, piece by piece, until it is a whole remark or question |
+| `facts.py` | a remark against the book: many conditions, and all must hold before anybody is put right; then the words for it |
+| `answers.py` | an answer to "Ask Svaram": written, checked and decided as in private |
+| `told.py`, `texts.py` | what the models are given of ONE talk, and the texts they are given; nothing in them knows of a private question |
+| `rows.py`, `words.py` | the same thing in several languages as the model writes it; what is said to each in theirs |
+| `names.py`, `echo.py` | names of the story that were misheard; Svaram's own voice in somebody's microphone |
+| `record.py`, `requests.py` | the talk in the store; one request to Sarvam, with its time |
+
+What is said in the languages of `--only-when-asked-in` is written down and not checked. `python -m tests.facts --help` measures the checks.
+
+`talk.py`, `desk.py`, `judge.py` and `echo_guard.py`, and in `discussion/` all but `visit.py` and `room.py`, know nothing of LiveKit. The tests run them by a made-up clock.
