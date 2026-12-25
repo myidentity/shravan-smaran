@@ -182,6 +182,16 @@ class Store:
         self.db.execute("DELETE FROM people WHERE club = ?", (club,))
         self.db.execute("DELETE FROM clubs WHERE id = ?", (club,))
 
+    # The club's page (club_page.py)
+
+    def set_hour(self, club, hour):
+        self.db.execute("UPDATE clubs SET hour = ? WHERE id = ?", (hour, club))
+
+    def with_a_browser(self, club):
+        """The numbers of those of the club whose name a browser has."""
+        sql = "SELECT DISTINCT person FROM browsers JOIN people ON people.id = browsers.person WHERE club = ?"
+        return {row[0] for row in self.db.execute(sql, (club,))}
+
     # Addresses, by the mark that is made of each for one day
 
     def day_key(self, day):
