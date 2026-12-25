@@ -44,8 +44,8 @@ Nobody who knows a house in the Konkan of 1900 has looked at them. No line of th
 
 - the wet cloth on the mother's brow, and the quilt of old saris
 - the slates the children carry
-- the shawls and caps in the ring at the ashram
+- the shawls, caps and moustaches in the ring at the ashram, and the stick of the old woman at the tree
 - the tall brass lamp of the last two
 - the pennant on Krishna's chariot
 
-The rooms, the clothes and the faces are guesses too, and the men, and the women, have much the same face each time.
+The rooms, the clothes and the faces are guesses too, and many of the faces are alike.

@@ -9,7 +9,7 @@ from PIL import Image, ImageChops
 from book.wash.make import HIGH, PAPER, PICTURES, SHARP, STROKE, WHERE, WIDE, a_browser, as_webp, file_of, made, painted
 
 # Of 255, in any patch of 20 by 20 pixels. Made twice on one machine: 0. The drawing against its own compressed file: 2.
-# One colour of the largest wash of 01 a little greener: 9. Another picture in its place: 154.
+# One colour of the largest wash of 01 a little greener: 8. Another picture in its place: 154.
 AS_GOOD_AS_THE_SAME = 3
 PATCHES = (WIDE * SHARP // 20, HIGH * SHARP // 20)
 LARGEST_WASH, A_LITTLE_GREENER = "#8a7aa0", "#8a8aa0"  # the ground they sit on

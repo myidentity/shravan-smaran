@@ -31,6 +31,8 @@ def walker(sari, border, blouse, old=False, holds="plate", skin=SKIN):
     elif holds == "pot":
         arms = [("thing", closed("14,-66 18,-72 26,-72 30,-66 28,-58 22,-56 16,-58"), "#c98a2a"),
             ("skin", limb("2,-76 8,-62 21,-60", 5, 3.4), skin), ("cloth", closed("-2,-79 5,-80 9,-70 4,-66 -1,-70"), blouse)]
+    elif holds == "stick":
+        arms = [("skin", limb("2,-76 7,-63 14,-60", 5, 3.4), skin), ("cloth", closed("-2,-79 5,-80 9,-70 4,-66 -1,-70"), blouse)]
     else:
         arms = [("skin", limb("2,-76 10,-65 16,-76", 5, 3.2), skin),
             ("cloth", closed("-2,-79 5,-80 9,-70 4,-66 -1,-70"), blouse)]
@@ -39,10 +41,11 @@ def walker(sari, border, blouse, old=False, holds="plate", skin=SKIN):
         crown += [("cloth",
                 "M8 -102C2 -108 -8 -104 -8 -95C-8 -88 -9 -84 -13 -76L-4 -78C-2 -84 -3 -92 0 -97C2 -99 6 -100 8 -102Z", sari),
             ("edge", "M8 -102C2 -99 -1 -95 -2 -88", border, 1.7)]
-    lean = 10 if old else 0
-    joint = [("cloth", closed("-9,-63 4,-65 14,-58 14,-44 3,-40 -12,-43 -12,-54"), sari),
-        ("fold", open_line("-6,-58 -4,-50 2,-42"), dark, .8)] if old else []
-    return legs + joint + [("at", (lean * .9, 0, 1, 1, lean), top + arms + crown)]
+    if not old:
+        return legs + [("at", (0, 0, 1, 1, 0), top + arms + crown)]
+    # bent forward from the hip, a stick in her hand
+    stick = [("fold", open_line("20,-58 21,-28 24,-1"), "#7a4a35", 2.2)]
+    return legs + [("at", (-13, -1, 1, 1, 19), top)] + stick + [("at", (-13, -1, 1, 1, 19), arms + crown)]
 
 
 def women(args, x, y, s, flip=1, seed=1):
