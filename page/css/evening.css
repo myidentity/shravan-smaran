@@ -143,7 +143,7 @@
   .on-with-it .pair .sign { display: none; }
   .seats .talking .mute { padding: 0 8px; font-size: 15px; gap: 4px; }
   .seats .talking .main { padding: 0 6px; gap: 4px; font-size: 16px; }
-  .on-with-it .welcome.fits-4 .cover { display: none; }
+  .on-with-it .welcome.fits-4 .cover, .evening.invited .words.fits-4 ~ .wall .person { display: none; }
   .on-with-it .welcome.fits-4 .leaf { border-radius: 14px; }
   .on-with-it .welcome.fits-4 .leaf p { font-size: 14.5px; }
   .door .plank { right: 10px; padding: 3px 12px 5px; }

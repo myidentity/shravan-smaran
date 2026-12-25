@@ -6,11 +6,17 @@ import pytest
 from aiohttp import web
 
 from tests.made_night import FIRST, LINES
-from tests.walk import CLUB, GUEST, INVITER, KANNADA, LATIN, ON_THE_SCREEN, answered
+from tests.walk import CLUB, GUEST, INVITER, KANNADA, LATIN, answered
 from tests.walk import browser, walk  # noqa: F401
 
 pytestmark = pytest.mark.browser
 SECRET = "zibbledorf"
+ON_THE_SCREEN = """() => {
+  const seen = [document.title, document.body.innerText];
+  for (const node of document.querySelectorAll("body *"))
+    for (const name of ["aria-label", "placeholder", "alt", "title"]) seen.push(node.getAttribute(name));
+  return [document.documentElement.lang, seen.filter(Boolean).join("\\n")];
+}"""
 
 
 @pytest.fixture

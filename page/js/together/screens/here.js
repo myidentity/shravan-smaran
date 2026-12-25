@@ -68,8 +68,8 @@ const knows = (club, say) => whyOver(club, say) || html`<p class="knows" data-ke
 function presses(club, say, many) {
   const { state, you } = club;
   const talks = state.enough ? enough(say) : null;
+  if (you.in_book) return html`${talks}${foot(!talks && inTheMiddle(club, say, many), andThen(say))}`;
   const start = button({ press: "start", sign: "play", word: say("start_book"), kind: "main" });
-  if (you.in_book || state.over) return html`${talks}${foot(!talks && inTheMiddle(club, say, many), you.in_book ? andThen(say) : start)}`;
   const mic = !talks && (many > 1 || club.mic.state !== "off") && microphone(club, say);
   return html`${talks}<nav class="${mic ? "talking" : "foot"}" data-key="foot">${mic}${start}</nav>`;
 }
@@ -78,7 +78,7 @@ const microphone = (club, say) => (club.mic.state === "open"
   ? button({ press: "stop_talking", sign: "micoff", word: say("mute"), kind: "plain mute" })
   : button({ press: "talk", sign: "mic", word: say("talk"), kind: "plain mute" }));
 
-/** In the middle of the book, or after a talk: a talk with Svaram in it can begin; an open microphone can be closed. */
+/** Whoever has begun the book can have a talk about it, with Svaram there; an open microphone can be closed. */
 function inTheMiddle(club, say, many) {
   const talk = club.state.may_discuss && button({ press: "discuss", word: say("stop_and_talk") });
   const mic = (many > 1 || club.mic.state !== "off") && (club.mic.state !== "off" || !talk) && microphone(club, say);
