@@ -5,7 +5,6 @@ import asyncio
 import json
 import logging
 import sqlite3
-import time
 from dataclasses import asdict
 from types import SimpleNamespace
 
@@ -22,9 +21,7 @@ from tests.worker_discussion_scene import EarStandIn
 from tests.worker_made_up_sarvam import SECRET, made_up, until  # noqa: F401 (made_up is a fixture)
 from tests.worker_stand_ins import ANNA, BINA, LINK, club_in
 from worker import visit
-from worker.asking import Purse
 from worker.discussion import visit as discussion_visit
-from worker.spending import Spending
 
 
 def microphone_of(person, number, sid, went=None):
@@ -104,14 +101,14 @@ async def test_one_discussion_from_the_dispatch_to_the_end_in_the_store(called, 
 
 
 @pytest.mark.parametrize("silent_in, checked", [((), True), (("en",), True), (("kn",), False)])
-async def test_a_remark_is_checked_but_not_in_a_language_in_which_svaram_speaks_only_when_asked(called, tmp_path, monkeypatch, silent_in, checked):
+async def test_a_remark_is_checked_but_not_in_a_language_in_which_svaram_speaks_only_when_asked(called, monkeypatch, silent_in, checked):
     ears = []
     monkeypatch.setattr(discussion_visit, "Ear", lambda listening, purse, hearer, terms: ears.append(EarStandIn("kn", hearer)) or ears[-1])
     called.sarvam.english = {"ಅದು ಬಾವಿಯಲ್ಲಿದೆ.": HID}
     microphone, bina = microphone_of(BINA, called.number, "TR_1")
     called.room.remote_participants = {bina.identity: bina}
-    spending = Spending(Purse(tmp_path / "ledger.jsonl", limit=10), Limits(), time.time)
-    await discussion_visit.visit(called.context, called.number, str(tmp_path / "club.db"), spending, silent_in)
+    monkeypatch.setenv("WORKER_LIMITS", json.dumps(asdict(Limits(only_when_asked_in=",".join(silent_in)))))
+    await visit.visit(called.context)
     called.room.emit("track_subscribed", SimpleNamespace(sid="TR_1"), microphone, bina)
     await until(lambda: ears)
     ears[0].hearer.speech_began()

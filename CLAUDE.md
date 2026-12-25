@@ -28,6 +28,7 @@ set -a; . ./.env; set +a                         # the keys, see .env.example
 .venv/bin/python -m server.club --help           # makes a club, prints its two addresses
 .venv/bin/python -m tests.evening --help         # a whole evening of a club, live and paid
 .venv/bin/python -m tests.alone_day --help       # a day of one person alone, live and paid
+.venv/bin/python -m tests.facts --help           # whom Svaram puts right in a talk, of 60 remarks, and whom it must not, paid
 .venv/bin/python -m tests.gate --help            # what the check makes of 26 questions, paid
 .venv/bin/python -m tests.gate_wide --help       # which of 80 more are answered, paid
 .venv/bin/python -m tests.answers --help         # what Svaram answers to 96 questions, most about Shyam's mother, paid

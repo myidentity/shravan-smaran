@@ -84,7 +84,7 @@ async def visit(context):
     no_recording(context)
     discussion = discussion_of(context.job.metadata)
     if discussion is not None:
-        await join_discussion(context, discussion, os.environ[DB_FILE], _spending())
+        await join_discussion(context, discussion, os.environ[DB_FILE], _spending(), limits().only_when_asked())
         return
     person = person_of(context.job.metadata)
     if person is None:
