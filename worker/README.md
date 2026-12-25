@@ -73,7 +73,10 @@ A club's talk, in `discussion/`:
 | `words.py` | what is said to each in their language; with a fact the book's own sentence, and no word of a model |
 | `rows.py` | an answer in several languages, as the model writes it |
 | `names.py`, `echo.py` | names of the story that were misheard; Svaram's own voice in somebody's microphone |
+| `played.py` | at an open evening: leads the turns of the three whom the app plays, and hands each to `lead.py` like what a person has said |
 | `record.py`, `requests.py` | the talk in the store; one request to Sarvam, with its time |
+
+What the three say was made once, by `open_evening/`: `python -m worker.open_evening`. Nothing in there runs at a visit.
 
 How it is asked whether a remark tells a fact of the story stands for each language in `CLAIM_ASKED` in `facts.py`. What is said in the languages of
 `--only-when-asked-in` is written down and not checked. `python -m tests.facts --help` measures the checks.

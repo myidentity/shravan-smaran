@@ -31,6 +31,9 @@ These three are the heart of the app. **All three work: the first for somebody w
 3. **Smaran.** Small cards, so that the book stays. Whoever has finished the night gets three of it. A card asks, you try to remember and turn it over: "I forgot"
    brings it back tomorrow, "I remembered" after 3 days, then after 7, 16 and 35. From the next day on what you asked the book comes back too.
 
+**Nobody to read with?** Under "Club" there is an evening that is always open. The book reads the end of the night to you and to Leela, Arun and Dev, and then you talk. **The app plays all
+three; they are not real people,** and every screen that shows one of them says so. [What they are](#the-open-evening).
+
 Wherever the book is read, the story leads: one sheet of pale paper, the sentence that is being read as the largest thing on it, and under it the
 picture of its moment. Ten watercolours stand for the part that can be read, and change at sixteen places of it; whoever reads the words herself finds
 them in the text, like plates in a book.
@@ -57,6 +60,7 @@ them in the text, like plates in a book.
   and the one that was left came back the next day, the remembered one did not, and three questions of the day before came as cards.
   Then a picture for each moment: ten watercolours of this part, painted by code ([how](book/wash/README.md)), and the book's screens drawn anew
   around them, on paper.
+  Then the evening at the banyan tree, for whoever has nobody to read with, and a place "Club" at the foot of the first screen.
 
 ## Run it
 
@@ -94,6 +98,13 @@ set -a; . ./.env; set +a
 Then open http://127.0.0.1:8810. The server listens on this computer only, and a browser gives its microphone only to such an address or to one with https:
 for real phones an https address must stand in front of it. If something does, start with `--behind-a-proxy`, or everybody counts as one visitor.
 
+"Club" at the foot of the first screen leads to the open evening. The voices of the three who are played there are not in git; this makes them, for about Rs 1.10. Without them their
+words stand on the screen alone.
+
+```bash
+.venv/bin/python -m worker.open_evening --sounds --limit 50 --yes
+```
+
 To listen with others, make a club. This prints two addresses: the club's link, for everybody, and the inviter's own. `--hour` is for this evening only and can
 be left out. A club holds twelve people.
 
@@ -114,7 +125,19 @@ with one sentence on when to set it. Three things must not go wrong:
 - **Start the server with `--behind-a-proxy`** when something stands in front of it. Without it everybody counts as one visitor, and the first one's rupees of
   the day silence all the others.
 - **Let the proxy keep no log of addresses.** A club's link is the key to the club.
-- **A new version of the tables needs a new store.** The programs refuse an older one: move the file away, and everybody begins anew.
+- **When the tables have changed, start the server before the worker.** It brings a store of the version before over in place, and lays a whole copy beside it first. An older one is refused.
+
+### The open evening
+
+Leela, Arun and Dev are string puppets on the screen. What they say was made once, four short turns in English and Kannada, each with a voice of its own, and lies in
+[one file](book/shyamchi_aai/night-01.part-2.evening.json) beside the book. Nothing of it is made at a visit. They do not hear you, and the screen says so; Svaram does.
+
+**One of the three tells a fact of the story wrong, on purpose, and nothing tells Svaram which.** Their turns go to it like the words of any person, through the same checks. That sentence was chosen because
+Svaram catches it every time: ten times out of ten in English, and ten out of ten in Kannada, before a voice was made for it. **Of forty other wrong facts it caught [sixteen](#what-does-not-work-yet).** So the evening shows
+what happens when a fact slips and Svaram notices. It does not show how often it notices.
+
+An evening is yours alone: no two visitors ever meet, and it is deleted after the day on which it was held. At its end you have the night's three cards, though your own book has not moved.
+`python -m worker.open_evening` made the turns: it puts the English into Kannada, back into English by a machine, and holds each against the check of a talk. No reader has read the Kannada.
 
 ### The cards
 
@@ -163,6 +186,7 @@ They send nothing to Sarvam or LiveKit and cost nothing. Some drive a real brows
 ```
 
 `python -m tests.evening --help` does an evening of a club with the real LiveKit and Sarvam, and measures it. It costs about two rupees.
+`python -m tests.open_evening --help` does one visit to the open evening in the same way, for about a rupee and a half.
 `python -m tests.alone_day --help` does two days of one person alone in the same way, the second with the server's clock a day ahead, also for about two rupees.
 
 ## Which file uses which Sarvam product
@@ -182,6 +206,7 @@ They send nothing to Sarvam or LiveKit and cost nothing. Some drive a real brows
 | `worker/smaran/` | `sarvam-105b-conversations`, `sarvam-prism`, `sarvam-105b`, `bulbul:v4-flash` | writes the cards of the night, checks each point, puts them into Kannada, reads that back, and says them. `own.py` there asks again, in writing, what you had asked aloud |
 | `worker/discussion/facts.py` | `sarvam-prism`, `sarvam-105b-conversations` | in a talk: is this a fact of the story, does the book have it otherwise, and by which line? The other puts what was said into English for it |
 | `worker/discussion/answers.py` | the same two | answers what is asked in a talk, in the language of each who is there |
+| `worker/open_evening/` | `sarvam-105b-conversations`, `sarvam-prism`, `sarvam-105b`, `bulbul:v4-flash` | what the three say at the open evening, once: into Kannada, back again, through the check of a talk, and said aloud |
 
 They go through Sarvam's own `sarvamai` kit and, for the live ear and voice, LiveKit's Sarvam plugin. The prices are in
 `book/prices.py`, and every rupee is counted by `book/ledger.py` before it is spent.
@@ -192,7 +217,7 @@ What you ask aloud goes from your browser through LiveKit to Svaram's worker, fr
 server to Sarvam and back; the server hands it on and writes it into no log. Both end in the `questions` table of the app's own file, which only Svaram's code
 reads. In a club the others see your name, the language you read in and how far you have come; of a question only that your book is paused, and of your cards nothing. A question of yours comes back to your own page, as a card, and to nobody else's. **What is said in a talk is heard by everybody in it.** While your microphone is open there,
 it goes to Sarvam too, and what you said is kept in the same file, in English, with your number beside it, so that Svaram knows what the talk is about. What
-is said before the book begins, or between two talks, goes only to the others: Svaram is not there. No sound is kept. Who runs the app can open the file, no other user of that machine can. How each message
+is said before the book begins, or between two talks, goes only to the others: Svaram is not there. An open evening, with what you said in it, is deleted after its day. No sound is kept. Who runs the app can open the file, no other user of that machine can. How each message
 travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page loads its letters from Google Fonts, so Google sees that a browser opened it.
 
 ## What does not work yet

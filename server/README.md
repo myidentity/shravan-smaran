@@ -15,6 +15,7 @@ link, for everybody, and the inviter's own.
 | File | What it does |
 |---|---|
 | `schema.sql`, `db.py` | the tables, and opening the file; the worker opens the same one |
+| `bring_over.py` | a store of the version before becomes one of this version, with a whole copy beside it |
 | `store.py` | everything the server reads and writes |
 | `moves.py` | what a person can do from where: each move is one change of the store, whole or not at all |
 | `discussions.py` | a discussion as the store holds it: who is in it, who was invited, how it ends |
@@ -25,6 +26,7 @@ link, for everybody, and the inviter's own.
 | `live.py`, `pages.py` | the open pages, the count, and people who have gone; it writes first and tells afterwards |
 | `alone.py` | what somebody who reads alone can do, and her two numbers |
 | `readers.py` | the pages of those who read alone; it hands what they type to `worker/written.py`, and the answer back |
+| `evenings.py`, `open_evening.py` | the open evening: when one can be begun, how it is made, over and deleted; and how it goes, from "Join now" to the night's end |
 | `her_call.py` | the call of somebody who reads alone: open only while she asks aloud |
 | `said.py` | the sound of an answer in writing, at its address |
 | `calls.py` | LiveKit: passes, sending the worker, closing a room |

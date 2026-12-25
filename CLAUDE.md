@@ -2,7 +2,8 @@
 
 A book that is read to you, or that you read yourself, and that you can ask. Alone, or in a club of people you know that works like a call: they
 hear it together and talk about it. In the talk Svaram is silent but where it finds a fact of the story told wrong, which it does fewer than half of the
-times. Small cards of what they read, and of what they asked, come back on their days. Wherever the book is read, a watercolour of the moment stands
+times. Whoever has nobody to read with finds an open evening, with three whom the app plays and who are said to be played on every screen.
+Small cards of what they read, and of what they asked, come back on their days. Wherever the book is read, a watercolour of the moment stands
 under the sentence. The README says what does not exist yet.
 
 ## The folders
@@ -35,6 +36,8 @@ set -a; . ./.env; set +a                         # the keys, see .env.example
 .venv/bin/python -m server.club --help           # makes a club, prints its two addresses
 .venv/bin/python -m worker.smaran.night          # the cards of the night, once: says what it costs; read them before --sounds
 .venv/bin/python -m tests.evening --help         # a whole evening of a club, live and paid
+.venv/bin/python -m worker.open_evening          # what the three say at the open evening, once: says what it costs; --sounds makes their voices
+.venv/bin/python -m tests.open_evening --help    # one visit to the open evening, live and paid
 .venv/bin/python -m tests.alone_day --help       # two days of one person alone, live and paid
 .venv/bin/python -m tests.facts --help           # whom Svaram puts right in a talk, of 60 remarks, and whom it must not, paid
 .venv/bin/python -m tests.gate --help            # what the check makes of 26 questions, paid
