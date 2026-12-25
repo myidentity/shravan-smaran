@@ -132,10 +132,10 @@ def test_the_name_that_was_typed_stays_when_the_language_changes_and_when_a_pres
 
 
 def test_the_hour_goes_by_itself(club, phone):
-    club.hour = {"text": "8:30", "left_ms": 2500}
+    club.hour = {"meeting": False, "days": 0, "weekday": 4, "of_day": 20, "minute": 30, "left_ms": 2500}
     page = phone()
     settle(page)
-    assert page.locator(".plank").inner_text() == "8:30 tonight"
+    assert page.locator(".plank").inner_text() == "Tonight at 8:30 pm"
     where = page.locator("button[data-press=come_in]").bounding_box()
     page.wait_for_selector(".plank", state="detached")
     assert page.locator("button[data-press=come_in]").bounding_box() == where

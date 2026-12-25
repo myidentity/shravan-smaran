@@ -100,16 +100,18 @@ async def test_no_club_hears_of_another(tmp_path, made_night):
         assert there.state["you"] is None
 
 
-async def test_the_hour_is_told_until_it_has_passed(tmp_path, made_night):
-    async with running(tmp_path, made_night, hour=time.time() + 0.4) as server:
+async def test_as_the_hour_comes_they_meet_and_after_three_hours_no_day_is_set(tmp_path, made_night):
+    now = [time.time()]
+    async with running(tmp_path, made_night, hour=now[0] + 60, clock=lambda: now[0]) as server:
         one = await server.guest()
         hour = one.state["club"]["hour"]
-        assert 0 < hour["left_ms"] <= 400 and ":" in hour["text"]
-        two = await server.guest()
-        while time.time() < server.stored("SELECT hour FROM clubs")[0][0]:
-            await one.press("pass", room="club")
-        await two.press("leave")
-        assert two.state["club"]["hour"] is None
+        assert hour["left_ms"] == 60_000 and hour["meeting"] is False and one.state["club"]["kind"] == "together"
+        now[0] += 60
+        await one.press("leave")
+        assert one.state["club"]["hour"]["meeting"] is True and one.state["club"]["hour"]["left_ms"] == 3 * 60 * 60 * 1000
+        now[0] += 3 * 60 * 60
+        await one.press("come_in")
+        assert one.state["club"]["hour"] is None
 
 
 async def test_a_guest_without_a_name_is_told_without_one(tmp_path, made_night):

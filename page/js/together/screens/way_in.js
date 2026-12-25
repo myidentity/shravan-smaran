@@ -7,6 +7,7 @@ import { places } from "../../cards/foot.js";
 import { button, crown, field, foot, frame, isDark, notice, seeking } from "../../alone/screens/frame.js";
 import { NAMES } from "../../languages.js";
 import { crowd, figure, keeper, keptPlace } from "../figures.js";
+import { when } from "../hour.js";
 import { nameOf, tilt } from "../people.js";
 import { wrong } from "../reader.js";
 import { stands, wholeMinutes } from "./parts.js";
@@ -46,7 +47,7 @@ export function wayIn(club, say, app) {
   return frame({
     kind: ["door", named && "named", club.typing && "typed"].filter(Boolean).join(" "),
     crown: crown({ voice: "open", still: true, row: row(club, say, app), more: !club.typing && headline(club, say) }),
-    field: field(html`${draw("view")}${hour && hangs && html`<p class="plank" data-key="hour"><b>${say("hour", { hour })}</b></p>`}`, hour && hangs ? "timed" : ""),
+    field: field(html`${draw("view")}${hour && hangs && html`<p class="plank" data-key="hour"><b>${when(say, hour)}</b></p>`}`, hour && hangs ? "timed" : ""),
     wall: html`${!state.inside && !club.typing && stands(say, "--wide:min(116px, 14.5dvh);right:26px")}
       <ul class="bench ${!asksName && "even-seats"}" data-key="bench">${asksName ? kept(say) : mine(you ?? { colour: 0 }, say)}${beside(club, say)}</ul>
       ${!club.typing && theBook(club, say, !hangs && hour)}${notice(asLine(club), say)}${foot(button({ press: "come_in", word: say("come_in"), kind: "main" }))}`,
@@ -67,7 +68,7 @@ function beside({ state, isInviter }, say) {
 }
 
 const theBook = (club, say, hour = null) => html`<div class="this-book" data-key="book">${draw("cover")}<p><b>${say("book")}</b><span>${say("writer")}</span><br><span data-key="minutes">${
-  wholeMinutes(club.night, say)}</span>${hour && html`<span data-key="hour">${say("hour", { hour })}</span>`}</p></div>`;
+  wholeMinutes(club.night, say)}</span>${hour && html`<span data-key="hour">${when(say, hour)}</span>`}</p></div>`;
 
 /** The server has not said yet which club this is. */
 export const awaited = (club, say, app) => frame({

@@ -111,7 +111,29 @@
  "together": {
   "invited": "{name} ನಿಮ್ಮನ್ನು ಕರೆದಿದ್ದಾರೆ",
   "your_club": "ನಿಮ್ಮ ಕ್ಲಬ್",
-  "hour": "ರಾತ್ರಿ {hour}",
+  "hour": {
+   "now": "ಈಗ ಸೇರುತ್ತಿದ್ದೇವೆ.",
+   "tonight": "ಇಂದು {clock}ಕ್ಕೆ",
+   "today": "ಇಂದು {clock}ಕ್ಕೆ",
+   "tomorrow": "ನಾಳೆ {clock}ಕ್ಕೆ",
+   "on": [
+    "ಸೋಮವಾರ {clock}ಕ್ಕೆ",
+    "ಮಂಗಳವಾರ {clock}ಕ್ಕೆ",
+    "ಬುಧವಾರ {clock}ಕ್ಕೆ",
+    "ಗುರುವಾರ {clock}ಕ್ಕೆ",
+    "ಶುಕ್ರವಾರ {clock}ಕ್ಕೆ",
+    "ಶನಿವಾರ {clock}ಕ್ಕೆ",
+    "ಭಾನುವಾರ {clock}ಕ್ಕೆ"
+   ],
+   "before_noon": "{part} {number}",
+   "after_noon": "{part} {number}",
+   "parts": {
+    "night": "ರಾತ್ರಿ",
+    "morning": "ಬೆಳಗ್ಗೆ",
+    "afternoon": "ಮಧ್ಯಾಹ್ನ",
+    "evening": "ಸಂಜೆ"
+   }
+  },
   "your_name": "ನಿಮ್ಮ ಹೆಸರೇನು?",
   "guest": "ಅತಿಥಿ",
   "come_in": "ಒಳಗೆ ಬನ್ನಿ",

@@ -126,7 +126,7 @@ export class Club {
 
   get hour() {
     const hour = this.state?.club.hour;
-    return hour && this.left(hour.left_ms) > 0 ? hour.text : null;
+    return hour && this.left(hour.left_ms) > 0 ? hour : null;
   }
 
   change(some) {

@@ -5,7 +5,7 @@ from datetime import datetime
 import pytest
 
 from book.sarvam import Plain
-from server.hour import INDIA, hour_from, hour_text
+from server.hour import INDIA, hour_from
 from server.names import clean_name
 
 
@@ -35,10 +35,9 @@ def test_a_name_that_nobody_can_see_is_no_name(typed):
 NOW = datetime(2027, 3, 14, 20, 0, tzinfo=INDIA).timestamp()
 
 
-@pytest.mark.parametrize(("typed", "text"), [("20:30", "8:30"), ("20:01", "8:01"), ("23:59", "11:59")])
-def test_an_hour_of_this_evening_is_taken(typed, text):
+@pytest.mark.parametrize("typed", ["20:30", "20:01", "23:59"])
+def test_an_hour_of_this_evening_is_taken(typed):
     hour = hour_from(typed, NOW)
-    assert hour_text(hour) == text
     assert hour - NOW == (datetime.fromisoformat(f"2027-03-14 {typed}+05:30").timestamp() - NOW)
 
 
@@ -50,6 +49,6 @@ def test_an_hour_that_is_not_this_evening_or_not_to_come_is_refused(typed):
 
 def test_the_evening_begins_at_seven():
     noon = datetime(2027, 3, 14, 12, 0, tzinfo=INDIA).timestamp()
-    assert hour_text(hour_from("19:00", noon)) == "7:00"
+    assert hour_from("19:00", noon) == noon + 7 * 60 * 60
     with pytest.raises(Plain):
         hour_from("18:59", noon)

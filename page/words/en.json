@@ -103,7 +103,29 @@
  "together": {
   "invited": "{name} has invited you",
   "your_club": "Your club",
-  "hour": "{hour} tonight",
+  "hour": {
+   "now": "We are meeting now.",
+   "tonight": "Tonight at {clock}",
+   "today": "Today at {clock}",
+   "tomorrow": "Tomorrow at {clock}",
+   "on": [
+    "Monday at {clock}",
+    "Tuesday at {clock}",
+    "Wednesday at {clock}",
+    "Thursday at {clock}",
+    "Friday at {clock}",
+    "Saturday at {clock}",
+    "Sunday at {clock}"
+   ],
+   "before_noon": "{number} am",
+   "after_noon": "{number} pm",
+   "parts": {
+    "night": "night",
+    "morning": "morning",
+    "afternoon": "afternoon",
+    "evening": "evening"
+   }
+  },
   "your_name": "What is your name?",
   "guest": "Guest",
   "come_in": "Come in",

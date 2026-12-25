@@ -1,6 +1,6 @@
 """What one page is told: the whole `state` of its club, or the whole `reader` of somebody who reads alone, as in `MESSAGES.md`."""
 
-from server.hour import hour_text
+from server.hour import hour_told
 
 
 def state_for(club, people, person, left_out, languages, ask, stirred, talk, enough, cards, silent_in, spent, now):
@@ -16,7 +16,7 @@ def state_for(club, people, person, left_out, languages, ask, stirred, talk, eno
     return {
         "t": "state",
         "languages": languages,
-        "club": {"name": club.name, "hour": _hour(club.hour, now), "inviter": _inviter(people)},
+        "club": {"name": club.name, "kind": club.kind, "hour": hour_told(club.hour, now), "inviter": _inviter(people)},
         "you": you and _you(you, ask),
         "inside": any(somebody.place == "room" for somebody in others),
         "people": [] if at_door else [_other(o) for o in others if o.place != "door" and not o.own_road and o.id not in left_out],
@@ -48,19 +48,13 @@ def reader_for(person, finished, ask, languages, over, cards):
 
 def without_time(state):
     """The state without what only the clock changes. Two that are the same here show the same on a page."""
-    count, talk = state["count"], state["discussion"]
+    count, talk, hour = state["count"], state["discussion"], state["club"]["hour"]
     return {
         **state,
-        "club": {**state["club"], "hour": None},
+        "club": {**state["club"], "hour": hour and {**hour, "left_ms": None}},
         "count": count and count["by"],
         "discussion": talk and (talk["number"], talk["line"]),
     }
-
-
-def _hour(hour, now):
-    if hour is None or hour <= now:
-        return None
-    return {"text": hour_text(hour), "left_ms": milliseconds(hour - now)}
 
 
 def _count(club, now):

@@ -41,7 +41,7 @@ def door(club, code):
 
 def door_nobody_here(club, code):
     club.you = None
-    club.hour = {"text": "8:30", "left_ms": 5_400_000}
+    club.hour = {"meeting": False, "days": 0, "weekday": 4, "of_day": 20, "minute": 30, "left_ms": 5_400_000}
 
 
 def door_with_a_name(club, code):
@@ -74,7 +74,7 @@ def door_long_names(club, code):
     club.you, club.name = None, LONGEST_CLUB[code]
     club.inviter = {**club.inviter, "name": LONG_NAME}
     club.people = [friend(0, name=LONG_NAME)]
-    club.hour = {"text": "8:30", "left_ms": 5_400_000}
+    club.hour = {"meeting": False, "days": 0, "weekday": 4, "of_day": 20, "minute": 30, "left_ms": 5_400_000}
     return lambda page: page.fill("#name", LONG_NAME)
 
 
