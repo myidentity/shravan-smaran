@@ -39,7 +39,7 @@ def test_the_library_is_one_fixed_version_with_its_hash():
     assert re.search(r'"sha384-[A-Za-z0-9+/=]{64}"', module)
 
 
-COLOURS = "look.css", "bench.css", "older.css"  # of the older page; of the bench; and once more for older browsers
+COLOURS = "bench.css", "older.css"  # the second once more, for older browsers
 DRAWINGS = ("alone/parts.js", "together/figures.js", "together/faces.js")
 
 

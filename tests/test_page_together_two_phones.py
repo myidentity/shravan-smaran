@@ -3,7 +3,6 @@
 import re
 
 import pytest
-from aiohttp import web
 
 from tests.made_night import FIRST, LINES
 from tests.walk import CLUB, GUEST, INVITER, KANNADA, LATIN, answered
@@ -20,18 +19,7 @@ ON_THE_SCREEN = """() => {
 
 
 @pytest.fixture
-def new_page(monkeypatch):
-    """The server gives out the new page at a club's address."""
-    real = web.FileResponse
-
-    def instead(path, **more):
-        return real(path.with_name("together.html") if path.name == "index.html" else path, **more)
-
-    monkeypatch.setattr(web, "FileResponse", instead)
-
-
-@pytest.fixture
-def two(new_page, walk):  # noqa: F811
+def two(walk):  # noqa: F811
     """Rajesh, who made the club, and a guest."""
     phones = walk.phone("en"), walk.phone("kn")
     phones[0].open(walk.own)
@@ -74,7 +62,8 @@ def test_an_evening_of_two_with_the_real_server(walk, two):  # noqa: F811
     tap(amma, "come_in")
     is_at(amma, "room")
     raj.sees("Both of you are here.")
-    assert raj.page.locator(".bench li").nth(1).get_attribute("aria-label").startswith(f"{GUEST}, microphone off")
+    assert raj.page.locator(".bench li").nth(1).get_attribute("aria-label") == f"{GUEST}, microphone off, Kannada"
+    assert amma.page.locator(".bench li").nth(1).inner_text().split() == [INVITER, "ಇಂಗ್ಲಿಷ್"], "his language, in the words of hers"
     for phone in two:
         one_language(phone)
     tap(amma, "talk")

@@ -53,8 +53,8 @@ def a_sound(seconds):
     return held.getvalue()
 
 
-def somebody(id, name, colour, place="room", line=FIRST, inviter=False):
-    return {"id": id, "name": name, "colour": colour, "inviter": inviter, "place": place, "line": line}
+def somebody(id, name, colour, place="room", line=FIRST, inviter=False, language="en"):
+    return {"id": id, "name": name, "language": language, "colour": colour, "inviter": inviter, "place": place, "line": line}
 
 
 class StandInServer:
@@ -76,6 +76,7 @@ class StandInServer:
         self.discussion, self.may_discuss, self.over = None, False, None
         self.cards = {"has": False, "night": None}
         self.enough = False  # the calls have had their most of the day
+        self.all_here, self.speaks_up = False, True
         self.silent, self.refused = set(), set()
         self.before_sorry = None  # a message that goes with every refusal
         self.open = True
@@ -161,7 +162,7 @@ class StandInServer:
         """For a stand-in that has more to serve than a club."""
 
     async def _page(self, _):
-        return web.FileResponse(PAGE / "index.html")
+        return web.FileResponse(PAGE / "together.html")
 
     async def _sound(self, _):
         return web.FileResponse(self.sound)
@@ -225,6 +226,8 @@ class StandInServer:
             "over": self.over if place == "room" else None,
             "cards": self.cards,
             "enough": self.enough,
+            "all_here": self.all_here and place == "room",
+            "speaks_up": self.speaks_up,
         }
 
     async def _take(self, message):

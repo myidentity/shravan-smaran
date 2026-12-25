@@ -2,20 +2,33 @@
 
 What the browser gets: plain HTML, CSS and JavaScript modules, without a framework and without a build step.
 
-- `index.html`: one small file, the same for every club. The club's link is the last part of the address.
-- `words/`: the app's own words, one file a language.
-- `css/look.css`: the colours of the light and the dark look, by name.
-- `js/main.js`: the beginning; `js/club.js`: what the page knows, and how sound, microphone and call keep in step with it;
-  `js/presses.js`: what each button does; `js/view.js` and `js/screens/`: one function for each screen.
-- `js/rest.js`: when a call that nobody uses is let go.
-- `js/socket.js`: the line to the server; `js/call.js`: the call; what they say to each other: `server/MESSAGES.md`.
+Two pages: `alone.html` for whoever opens the bare address and reads alone, and `together.html`, the same for every club. The club's link is the last part
+of its address. They have one look and share all they can.
 
-Two pages share these parts: `index.html` for a club, and `alone.html` for whoever opens the bare address and reads alone.
+**Both**
 
-- `css/bench.css`: the look of the second, its colours by name; `css/older.css`: the same colours for a browser without `light-dark()`;
-  `css/alone.css`: what longer texts, a real field and a phone's keyboard need beside it.
+- `words/`: the app's own words, one file a language. The block `together` is a club's, `alone` whoever reads alone; a club's page looks into the second for
+  what it does not find in the first.
+- `css/bench.css`: the look, its colours by name, and what several screens share; `css/older.css`: the same colours for a browser without `light-dark()`.
+- `js/socket.js`: the line to the server; `js/call.js`: the call; `js/mic.js`, `js/sound.js`: the microphone and the book's sound; `js/rest.js`: when a call that
+  nobody uses is let go. What they say to each other: `server/MESSAGES.md`.
+- `js/html.js`, `js/guard.js`: how a screen is drawn, and that a button which has just come takes no press at first.
+
+**Alone**
+
+- `css/alone.css`: what longer texts, a real field and a phone's keyboard need.
 - `js/alone/main.js`: the beginning; `model.js`: where she is and what brings the server there; `numbers.js`: her place and her furthest line, by the
   server's own rule; `presses.js`: what each button does; `view.js` and `screens/`: one function for each screen.
 - `js/alone/eyes.js`: which lines stand on the screen, when it has stood still, and that she stays at her line; `fits.js`: a long sentence on a low phone.
 - `js/alone/talk.js`: a question aloud; `question.js`: the steps of a question, aloud or in writing; `said.js`: an answer that is said on a press.
 - `js/alone/controls.js`: the phone's own controls; `line.js`: the line to the server; `parts.js`: the drawings.
+
+**A club**
+
+- `css/evening.css`: the way in, who is here, the book for all, the end; `css/talk.css`: the talk and the invitation to it.
+- `js/club.js`: what the page knows, and how sound, microphone and call keep in step with it.
+- `js/together/main.js`: the beginning; `presses.js`: what each button does; `view.js` and `screens/`: one function for each screen; `people.js`: who is
+  here, under which name and how far along.
+- `js/together/figures.js`, `faces.js`: the twelve figures. A figure goes with the order in which people came, never with a name.
+- `js/together/reader.js`: lets a club's page use the screens of a question that `alone/screens/` draws.
+- `js/together/talk/`: `model.js` and `told.js`: what Svaram has told the pages; `screens.js`, `board.js`, `bench.js`, `people.js`: how it looks; `presses.js`: its buttons.

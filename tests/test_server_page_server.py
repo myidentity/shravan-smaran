@@ -6,7 +6,8 @@ import json
 import pytest
 from aiohttp import ClientSession
 
-from tests.page_server import FIRST, StandInServer
+from tests.page_server import FIRST, StandInServer, somebody
+from tests.server_web import running
 
 
 @pytest.fixture
@@ -56,3 +57,13 @@ async def test_an_invitation_is_put_away_or_followed(page):
     page.server.discussion, page.server.over = None, "one_left"
     assert await page.press("wait") == "ok" and page.state["over"] == "one_left"
     assert await page.press("leave") == "ok" and page.state["over"] is None
+
+
+async def test_it_says_what_the_real_one_says_and_no_more(page, tmp_path, made_night):
+    async with running(tmp_path, made_night) as server:
+        await server.inviter()
+        guest = await server.guest(name="Asha")
+        page.server.be("en", "room").people = [somebody(1, "Rajesh", 0)]
+        assert await page.press("wait") == "ok"
+        assert set(guest.state) == set(page.state) and set(guest.state["you"]) == set(page.state["you"])
+        assert set(guest.state["people"][0]) == set(page.state["people"][0])

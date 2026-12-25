@@ -22,8 +22,7 @@ export class Night {
     return low;
   }
 
-  /** Whole minutes from the beginning of a line to the end of the part, rounded up. */
-  minutesFrom = (line) => Math.max(1, Math.ceil((this.seconds - this.start(line)) / 60));
+  /** Of the whole part. */
   minutes = () => Math.max(1, Math.round(this.seconds / 60));
 }
 

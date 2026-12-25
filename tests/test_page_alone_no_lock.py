@@ -15,5 +15,4 @@ def test_no_screen_of_a_question_has_a_padlock(name, code, alone, opens):
     page = bring(name, alone, code, opens)
     words = words_in(code)["alone"]
     assert page.locator(".lock").count() == 0
-    said = everything(page)
-    assert words["just_you"] not in said and words["label"]["only_you"] not in said
+    assert words["just_you"] not in everything(page)

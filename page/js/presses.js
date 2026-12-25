@@ -4,39 +4,11 @@ import { done, onceMore } from "./asking.js";
 
 /** The name of the button: what it does. `value` is what the button carries. */
 export const PRESSES = {
-  // The door
-  open_languages: (club) => club.change({ step: "language" }),
-
-  async language(club, code) {
-    club.wakeSound();
-    club.step = "language"; // until the way in is clear
-    club.chosen = code;
-    const inviter = club.you?.inviter || (!club.you && club.inviter);
-    if (inviter) club.call.prepare();
-    if (!(await club.send("language", { code }, { then: inviter ? {} : { step: "door" } }))) return;
-    if (club.you?.inviter) await club.send("come_in", {}, { then: { step: "door" } });
-  },
-
-  async come_in(club) {
-    club.wake();
-    if (club.replaced) return comeBack(club);
-    if (!club.isKnown) return club.change({ step: "name", trouble: false });
-    await club.send("come_in");
-  },
-
-  back: (club) => club.change({ step: "door", trouble: false }),
-
-  async give_name(club) {
-    club.wake();
-    if (await club.send("come_in", { name: club.name.trim() }, { then: { step: "door" } })) club.kept.set("been", true);
-  },
-
   leave(club) {
     club.hush();
     club.silence();
     club.still = true; // if the server does not hear of it, the book must not begin again by itself
     club.call.want(null);
-    club.step = "door";
     return club.send("leave", {}, { wish: "door" });
   },
 
@@ -60,12 +32,6 @@ export const PRESSES = {
     club.draw();
   },
 
-  listen_only(club) {
-    if (club.mic.purpose === "ask") return goOn(club);
-    club.closeMic();
-    club.draw();
-  },
-
   // The book
   pause(club) {
     club.book.stop();
@@ -74,17 +40,6 @@ export const PRESSES = {
   },
 
   go_on: (club) => goOn(club),
-
-  say_line(club) {
-    if (club.place === "reading") return club.read(club.line);
-    club.book.say(club.line);
-  },
-
-  /** While she asks: the microphone closes first, then the line is said once more. */
-  say_line_closing(club) {
-    club.stopAsking();
-    club.book.say(club.line);
-  },
 
   listen(club) {
     club.book.start();
@@ -111,11 +66,6 @@ export const PRESSES = {
     club.change({ asking: onceMore(club.asking, Date.now()) });
   },
 
-  say_answer(club) {
-    club.call.tell({ t: "again", q: club.asking.q });
-    club.change({ asking: onceMore(club.asking, Date.now()) });
-  },
-
   mic_off(club) {
     if (club.asking.phase === "listening") return club.stopAsking();
     return club.shutMic();
@@ -130,10 +80,4 @@ export function goOn(club) {
   club.read(club.line);
   if (club.you.place === "reading") return club.draw();
   return club.send("go_on", {}, { wish: "reading" });
-}
-
-/** From the page that a newer one had replaced: this one is hers again. */
-async function comeBack(club) {
-  const there = await club.comeBack();
-  if (there && club.you?.place === "door" && club.isKnown) await club.send("come_in");
 }

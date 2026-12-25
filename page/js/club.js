@@ -20,7 +20,6 @@ export class Club {
     Object.assign(this, { kept, inviter, draw });
     this.state = null;
     this.came = 0; // when the last state came: its "left" times count from here
-    this.step = "door"; // at the door: door, language or name
     this.name = "";
     this.noClub = false;
     this.full = false; // twelve people have been in this club, and she is not one of them
@@ -173,7 +172,7 @@ export class Club {
     this.connection.close();
     this.call.want(null);
     this.silence();
-    this.change({ replaced: true, step: "door", wish: null });
+    this.change({ replaced: true, wish: null });
   }
 
   /** Connects again, on her press. True once the server has said where she is. */

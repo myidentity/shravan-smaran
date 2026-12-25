@@ -1,8 +1,6 @@
 """A stand-in for the server of a club whose people talk: the page of a club that reads together, and the talk as `server/MESSAGES.md` has it."""
 
-from aiohttp import web
-
-from tests.page_server import FIRST, PAGE, StandInServer, a_night, somebody
+from tests.page_server import FIRST, StandInServer, a_night, somebody
 
 NUMBER = 8812734551
 ME = 2
@@ -21,7 +19,6 @@ class TalkServer(StandInServer):
 
     def __init__(self, folder, night=None):
         super().__init__(folder, night or a_night(seconds_a_line=6.3))
-        self.all_here, self.speaks_up = False, True
         self.new_words = {"en": {}, "kn": {}}
 
     # Steering
@@ -33,11 +30,3 @@ class TalkServer(StandInServer):
 
     def ends(self, why):
         self.tell_state(discussion=None, over=why)
-
-    # Serving
-
-    async def _page(self, _):
-        return web.FileResponse(PAGE / "together.html")
-
-    def state(self):
-        return {**super().state(), "all_here": self.all_here, "speaks_up": self.speaks_up}

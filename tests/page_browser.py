@@ -56,7 +56,7 @@ def club(tmp_path):
 def opener(browser, club, opened):  # noqa: F811
     """opener(...)(...) opens the club's page on a new phone; `opened` keeps what has to be closed again."""
 
-    def open_page(size=PHONE, look="light", locale="en-IN", secret="", clock=False, wait="button, .nothing, .finger"):
+    def open_page(size=PHONE, look="light", locale="en-IN", secret="", clock=False, wait="button, .awaited"):
         context = browser.new_context(
             viewport={"width": size[0], "height": size[1]}, color_scheme=look, locale=locale, has_touch=True,
             is_mobile=True, permissions=["microphone"], reduced_motion="reduce",

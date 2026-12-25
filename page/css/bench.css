@@ -305,8 +305,7 @@ button:focus-visible { outline: 3px solid var(--fig); outline-offset: 3px; }
 @keyframes ring { from { transform: scale(1); opacity: 1; } to { transform: scale(1.42); opacity: 0.1; } }
 .heard .person { position: relative; }
 
-/* ---- a state of a screen: ?held=1, ?ahead=1 ---- */
-:root:not([data-held]) .if-held, :root[data-held] .not-held, :root:not([data-ahead]) .if-ahead, :root[data-ahead] .not-ahead { display: none; }
+/* ---- the one press that everything waits for ---- */
 .big { min-height: 84px; font-size: 24px; }
 
 /* ---- the lock: only you ---- */
@@ -396,7 +395,6 @@ h1 + .answer, h1 + .own-words { margin-top: 6px; }
 .second-row { position: absolute; left: 8px; right: 8px; bottom: 0; display: flex; }
 .second-row span { position: relative; flex: 1 1 0; }
 .second-row .person { bottom: 0; margin-bottom: -10px; }
-.second-row .waving .person { margin-left: calc(var(--seat) / -2 - 12px); }
 :root[lang="kn"] .bench li { line-height: 1.45; }
 
 /* 2-01, who is here */
@@ -493,7 +491,6 @@ mark { background: var(--open); color: var(--on-open); border-radius: 6px; paddi
 .seats .knows { text-wrap: balance; }
 .wall .talking { align-items: stretch; }
 .talking .mute { min-width: 122px; }
-.alone-main { margin-top: 14px; }
 
 /* ---- before the book: two people have the bench to themselves, one has the book beside them ---- */
 .few { --seat: calc(134px + (100dvh - 664px) * 0.2); }
