@@ -80,28 +80,62 @@ class Store:
     # Who reads alone: the one person of a club that nobody can come into
 
     def add_reader(self, language, way, place, line, page, now):
-        nobody_knows = _hash(secrets.token_urlsafe(32))
-        club = self.db.execute(
-            "INSERT INTO clubs (link, name, inviter_key_hash, made_at, alone) VALUES (?, '', ?, ?, 1)",
-            (secrets.token_urlsafe(32), nobody_knows, now),
-        ).lastrowid
+        club = self._add_club_of_one(now)
         return self.db.execute(
             "INSERT INTO people (club, inviter, language, colour, place, line, furthest, way, page, in_book) VALUES (?, 1, ?, 0, ?, ?, ?, ?, ?, ?)",
             (club, language, place, line, line - 1, way, page, place != "door"),
         ).lastrowid
 
     def reader_of(self, secret):
-        """Who reads alone, by the secret of their browser."""
+        """Whose own book this is, by the secret of their browser: somebody who reads alone, or somebody of a club who has opened `/`. Nobody has one in an
+        open evening."""
         return self.one(
             "SELECT people.* FROM people JOIN browsers ON browsers.person = people.id JOIN clubs ON clubs.id = people.club"
-            " WHERE secret_hash = ? AND alone = 1",
+            " WHERE secret_hash = ? AND kind <> 'evening'",
             _hash(secret),
         )
 
+    def home_of(self, person):
+        """The club of one that stands for somebody's own book at `/`, by which their own room there is named and what they use up is counted: the one
+        they are in, or, once they are in a club, the one that stayed behind. None for somebody of a club who has never opened `/`."""
+        her = self.person(person)
+        club = self.club(her.club)
+        return club if club.alone else self.club(her.home) if her.home else None
+
+    def whose_book(self, club):
+        """Whoever has this club of one for their own book, wherever their row is now."""
+        return self.one("SELECT * FROM people WHERE club = ? OR home = ?", club, club)
+
+    def make_home(self, person, now):
+        """For somebody who came into a club first and opens `/` now."""
+        self.db.execute("UPDATE people SET home = ? WHERE id = ?", (self._add_club_of_one(now), person))
+
+    def set_own_road(self, person, own):
+        """Their newest page came to `/`, or to the club's address. On the other road than before they stand at the door; what was asked until now is another
+        pause's, and being in the middle of the book is of one road."""
+        self.db.execute(
+            "UPDATE people SET own_road = ?, place = 'door', stop = stop + 1, in_book = 0 WHERE id = ? AND own_road <> ?", (own, person, own)
+        )
+
+    def move_to_club(self, person, club, name, figure, inviter=False):
+        """Somebody who has read alone comes into a club: the ROW goes there, and with it their place, their furthest line, what they asked, their cards and the
+        secret of their browser. The club of one stays behind, without anybody in it."""
+        self.db.execute(
+            "UPDATE people SET home = club, club = ?, name = ?, colour = ?, inviter = ?, been = 1, own_road = 0, place = 'door', stop = stop + 1,"
+            " in_book = 0 WHERE id = ?",
+            (club, name, figure, inviter, person),
+        )
+
+    def _add_club_of_one(self, now):
+        return self.db.execute(
+            "INSERT INTO clubs (link, name, inviter_key_hash, made_at, alone) VALUES (?, '', ?, ?, 1)",
+            (secrets.token_urlsafe(32), _hash(secrets.token_urlsafe(32)), now),
+        ).lastrowid
+
     def asked_aloud_since(self, moment):
-        """Those who read alone and have asked aloud since then, or ask now: only they can have a call open."""
+        """Those who have a book of their own and have asked aloud since then, or ask now: only they can have a call of their own open."""
         sql = (
-            "SELECT people.id FROM people JOIN clubs ON clubs.id = people.club WHERE alone = 1 AND (place = 'asking'"
+            "SELECT people.id FROM people JOIN clubs ON clubs.id = people.club WHERE (alone = 1 OR home IS NOT NULL) AND (place = 'asking'"
             " OR people.id IN (SELECT person FROM asks WHERE typed IS NULL AND pressed_at >= ?))"
         )
         return [row[0] for row in self.db.execute(sql, (moment,))]
@@ -210,6 +244,11 @@ class Store:
         sql = "SELECT total(used) FROM minutes WHERE day = ?" + ("" if club is None else " AND club = ?")
         return self.db.execute(sql, (day,) if club is None else (day, club)).fetchone()[0]
 
+    def minutes_of_members(self, day, club):
+        """What those of this club have used up this day over their own books."""
+        sql = "SELECT total(used) FROM minutes WHERE day = ? AND club IN (SELECT home FROM people WHERE club = ?)"
+        return self.db.execute(sql, (day, club)).fetchone()[0]
+
     def minutes_of_evenings(self, day):
         sql = "SELECT total(used) FROM minutes JOIN clubs ON clubs.id = minutes.club WHERE day = ? AND kind = 'evening'"
         return self.db.execute(sql, (day,)).fetchone()[0]
@@ -289,6 +328,10 @@ class Store:
         """Their place, and how far they have come: that never goes back, whatever is given here."""
         self.db.execute("UPDATE people SET line = ?, furthest = max(furthest, ?) WHERE id = ?", (line, furthest, person))
 
+    def set_place_in_book(self, person, line):
+        """Where the book goes on for them; how far they have come stays."""
+        self.db.execute("UPDATE people SET line = ? WHERE id = ?", (line, person))
+
     def set_way(self, person, way):
         self.db.execute("UPDATE people SET way = ? WHERE id = ?", (way, person))
 
@@ -316,11 +359,11 @@ class Store:
     # Presses on "Ask a question": that there was one, and at which line. Never what was said.
 
     def add_ask(self, person, now, typed=None):
-        """A press, with the line, the language and the stop as they stand in the store at this moment. Who reads alone is told
+        """A press, with the line, the language and the stop as they stand in the store at this moment. Who has their own book open is told
         what stands up to their furthest line. `typed`: the page's own number for a press that asks in writing."""
         self.db.execute(
             "INSERT INTO asks (number, person, stop, line, language, pressed_at, way, typed)"
-            " SELECT ?, people.id, stop, CASE WHEN alone THEN furthest ELSE line END, language, ?, coalesce(way, 'ear'), ?"
+            " SELECT ?, people.id, stop, CASE WHEN alone OR own_road THEN furthest ELSE line END, language, ?, coalesce(way, 'ear'), ?"
             " FROM people JOIN clubs ON clubs.id = people.club WHERE people.id = ?",
             (new_number(), now, typed, person),
         )

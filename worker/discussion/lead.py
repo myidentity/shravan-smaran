@@ -15,6 +15,7 @@ from worker.alarm import Alarm, now
 from worker.asking import OutOfMoney
 from worker.discussion.told import told_here
 from worker.discussion.member import Member
+from worker.discussion.words import FIXED_WORDS, HELD, not_that_far
 from worker.discussion.words import fact as put_right_with
 from worker.ear import HELD as HEARING_HELD
 from worker.handover import ANSWER, FACT, FIXED, QUESTION, REMARK
@@ -59,7 +60,7 @@ class Lead:
         self._asking = []  # who has pressed "Ask Svaram" and not finished, the newest last
         self._comes_soon = {}  # {person: the alarm that waits for the microphone of who asks}
         self._told = {"hears": {"people": []}, "asked": {"person": None}}  # what everybody was told last
-        self._last_words = None
+        self._last_words, self._last_line = None, 0  # and how far they may tell of the story
         self._unanswered = 0  # questions that are complete
         self._floor = asyncio.Lock()  # whoever holds it lets Svaram speak
         self._speaking = None
@@ -75,7 +76,7 @@ class Lead:
         self._in_call.add(person)
         for kind, what in self._told.items():
             self._tell(kind, [person], **what)
-        if self._last_words:
+        if self._last_words and self._last_line <= self._record.furthest(person):
             self._tell_words(*self._last_words, [person])
             if not self._speaking:
                 self._tell("spoken", [person], q=self._last_words[1])
@@ -243,12 +244,16 @@ class Lead:
 
     async def _answer(self, heard):
         try:
-            words = await self._answers.answer(self._here(but=heard), heard.text, self._languages(heard))
+            here = self._here(but=heard)
+            words = self._as_far_as_all(await self._answers.answer(here, heard.text, self._languages(heard)))
             if await heard.row is None:
                 raise LookupError("the question does not stand in the store")
             speech = await self._speech(words, heard.language)
             await self._let_them_finish()
-            await self._say(words, heard, speech)
+            if self._record.line() < here.line and words.kind not in FIXED_WORDS:  # somebody less far has come in meanwhile
+                words = not_that_far(self._facts.night, self._languages(heard))
+                speech = await self._speech(words, heard.language)
+            await self._say(words, heard, speech, here.line)
         except OutOfMoney:
             raise
         except Exception:
@@ -270,10 +275,16 @@ class Lead:
         self._tell("thinking")
         words = put_right_with(self._facts.night, line, self._languages(heard))
         speech = await self._speech(words, heard.language)
-        if await self._nobody_speaks(until):
-            await self._say(words, heard, speech)
+        if await self._nobody_speaks(until) and line <= self._record.line():  # as it is now: somebody less far may have come in
+            await self._say(words, heard, speech, line)
         elif not self._unanswered:
             self._thinks_no_more()
+
+    def _as_far_as_all(self, words):
+        """Where Svaram may not tell it yet although others here are further, it says why, and names nobody."""
+        if words.kind == HELD and self._record.others_are_further():
+            return not_that_far(self._facts.night, tuple(words.said))
+        return words
 
     def _here(self, but=None):
         """What the models may be given; `but`: without this question, which they are asked."""
@@ -317,12 +328,12 @@ class Lead:
         busy = self._asking or self._unanswered or self._floor.locked() or any(member.speaks for member in members)
         return not busy and now() - last >= quiet_for
 
-    async def _say(self, words, to, speech):
-        """Into the store, onto the pages, and once aloud."""
+    async def _say(self, words, to, speech, up_to):
+        """Into the store, onto the pages, and once aloud. `up_to`: how far of the story they may tell."""
         async with self._floor:
             kind = words.kind if words.kind in (ANSWER, FACT) else FIXED
             self._record.write(None, kind, words.english, line=words.line, about=to.row.result())
-            self._last_words = words, new_number()
+            self._last_words, self._last_line = (words, new_number()), 0 if words.kind in FIXED_WORDS else up_to
             self._tell_words(*self._last_words, sorted(self._in_call))
             self._count_anew()
             if speech:

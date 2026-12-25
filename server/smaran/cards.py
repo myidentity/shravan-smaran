@@ -190,8 +190,11 @@ class Cards:
 
     def _whose(self, person):
         """For whom the reading aloud of their own cards is paid."""
-        club = self.store.club(self.store.person(person).club)
-        return Whose(own_room(club.link, person), self.store.mark_of(person), None if club.alone else club_room(club.link))
+        her = self.store.person(person)
+        club = self.store.club(her.club)
+        own = bool(club.alone or her.own_road)
+        link = self.store.home_of(person).link if own else club.link
+        return Whose(own_room(link, person), self.store.mark_of(person), None if club.alone else club_room(club.link), own=own)
 
     def _must_be_free(self, person):
         if self.store.person(person).place not in PLACES:

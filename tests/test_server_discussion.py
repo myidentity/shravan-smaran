@@ -54,17 +54,27 @@ def talking(made, **lines):
     return one, other
 
 
-def test_a_discussion_goes_as_far_as_the_one_who_asked_has_come_and_never_moves(made):
+def test_a_discussion_goes_as_far_as_whoever_of_those_in_it_is_least_far(made):
     one, further = pair(made, 8, 11)
     behind = made.reader(line=5)
     made.discuss(one, 9)
     assert the_last(made) == (one, 9, True, None)
     assert (made.person(one).place, made.person(one).line) == ("room", 9)
-    for other in (behind, further):
-        made.moves.join(other)
-        assert the_last(made)[1] == 9
-    made.moves.leave(one)
+    made.moves.join(further)
     assert the_last(made)[1] == 9
+    made.moves.join(behind)
+    assert the_last(made)[1] == 5, "nobody there is told what they have not reached"
+    made.moves.leave(behind)
+    assert the_last(made)[1] == 9
+    made.moves.leave(one)
+    assert the_last(made)[2:] == (False, "one_left")
+
+
+def test_who_has_not_begun_and_comes_in_holds_it_before_the_first_line(made):
+    one, _ = pair(made, 8, 11)
+    made.discuss(one)
+    made.guest()
+    assert the_last(made)[1] == FIRST - 1
 
 
 def test_after_a_night_that_was_heard_a_discussion_goes_to_its_end(made):
@@ -205,7 +215,7 @@ def test_it_ends_when_one_is_left(made, way):
     assert the_last(made)[2:] == (True, None), "two are left"
     made.clock.now += 40
     getattr(made.moves, "leave")(third)
-    assert the_last(made) == (one, 8, False, "one_left")
+    assert the_last(made)[2:] == (False, "one_left")
     assert in_it(made) == [(one, 0, 60), (other, 0, 100), (third, 0, 100)]
     assert made.person(other).place == "room"
 

@@ -10,8 +10,8 @@ import sqlite3
 from server.alone import NotNow
 from server.messages import CARD_MOVES, MOVES_ALONE, WITHOUT_ANSWER, is_word
 from server.moves import Refused
-from server.pages import make_theirs
-from server.settings import own_room
+from server.pages import OWN, make_theirs
+from server.settings import club_room, own_room
 from server.smaran import telling
 from server.smaran.cards import NONE
 from server.state import reader_for
@@ -24,11 +24,13 @@ ASKS = ("asking", "paused")  # her call may be open in these; in the second for 
 
 
 class Readers:
-    """`ask_livekit(what, club, person)` begins something that takes its time. `written`: a `worker.written.WrittenAnswers`."""
+    """`ask_livekit(what, club, person)` begins something that takes its time. `written`: a `worker.written.WrittenAnswers`. `comes_by(road, person)`: they
+    have opened a page of this road, so one of the other road is theirs no more."""
 
-    def __init__(self, *, store, moves, cards, calls, her_calls, rooms, allowance, addresses, written, ask_livekit):
+    def __init__(self, *, store, moves, cards, calls, her_calls, rooms, allowance, addresses, written, ask_livekit, comes_by):
         self.store, self.moves, self.cards, self.calls, self.her_calls, self.rooms = store, moves, cards, calls, her_calls, rooms
         self.allowance, self.addresses, self.written, self.ask_livekit = allowance, addresses, written, ask_livekit
+        self.comes_by = comes_by
         self.page_of = {}  # person: their one page
 
     def start(self):
@@ -99,6 +101,7 @@ class Readers:
         if not fresh and her.page not in (None, word):
             page.tell("replaced")
             raise Refused("a newer page is theirs")
+        self.comes_by(OWN, her.id)
         self.moves.arrive(her.id, word, fresh, self.addresses.mark(page.address))
         make_theirs(self.page_of, page, her.id, word)
         self.cards.look(her.id)
@@ -140,7 +143,7 @@ class Readers:
         if t == "ask":
             self.her_calls.open(page.person)
             self.rooms.may_open(page.person)
-            self.ask_livekit(self.calls.send_worker, before.club, page.person)
+            self.ask_livekit(self.calls.send_worker, self.store.home_of(page.person).id, page.person)
         self._after(before, page, pressed=t not in WITHOUT_ANSWER)
 
     def _after(self, before, page, pressed=True):
@@ -184,7 +187,7 @@ class Readers:
         if over := self._over(her, page):
             raise NotNow(over)
         self.rooms.may_open(her.id)
-        name, token = self.calls.make_pass(self.store.club(her.club).link, her.id, own=True)
+        name, token = self.calls.make_pass(self.store.home_of(her.id).link, her.id, own=True)
         return {"t": "pass", "room": room, "name": name, "url": self.calls.url, "token": token}
 
     # Asking in writing. No word of it goes anywhere but to `written`, and none of its errors into a log
@@ -218,12 +221,15 @@ class Readers:
     # What is left, and telling
 
     def _whose(self, her, page):
-        return Whose(own_room(self.store.club(her.club).link, her.id), self.addresses.mark(page.address))
+        club = self.store.club(her.club)
+        return Whose(
+            own_room(self.store.home_of(her.id).link, her.id), self.addresses.mark(page.address), None if club.alone else club_room(club.link), own=True
+        )
 
     def _over(self, her, page):
         """What is used up for today. The minutes of the calls end only talking."""
         rupees = self.written.over(self._whose(her, page))
-        return rupees or ("talk" if self.allowance.minutes_are_over(her.club) else None)
+        return rupees or ("talk" if self.allowance.minutes_are_over(self.store.home_of(her.id).id) else None)
 
     def _tell(self, page, pressed=False):
         """All that shows on her page, if she has pressed or if something else shows now."""

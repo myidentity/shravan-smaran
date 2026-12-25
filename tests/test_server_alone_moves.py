@@ -41,9 +41,9 @@ def test_her_link_opens_nothing_and_her_secret_opens_her_book_only(made, made_ni
     link = made.store.club(made.her.club).link
     assert made.store.club_of(link) is None
     assert made.store.reader_of(made.secret).id == made.id and made.store.reader_of("another") is None
-    club = MadeClub(tmp_path / "club.db", made_night)
-    _, secret = club.moves.new_person(club.club, "en", "a-page")
-    assert made.store.reader_of(secret) is None, "somebody of a club does not read alone"
+    club = made.store.club_of(made.store.make_club("Sunanda", "The well readers", None, FIRST, 0.0)[0])
+    guest = made.store.add_person(club.id, "en", FIRST, "a-page")
+    assert made.store.reader_of(made.store.add_browser(guest)).id == guest, "somebody of a club has a book of their own too: `test_two_roads.py`"
 
 
 def test_by_ear_both_numbers_go_with_the_line(made):

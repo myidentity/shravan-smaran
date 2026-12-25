@@ -72,11 +72,12 @@ class Live:
         self.rest = Rest(calls, lambda club: store.club(club).link, self.talks, self._since_words, times)
         allowance, rooms = Allowance(store, clock, limits), Rooms(store, clock)
         self.minutes = Minutes(store, calls, clock, times.look_again, allowance, rooms, self._may_be_open)
-        self.her_calls = HerCalls(calls, lambda person: store.club(store.person(person).club).link, self._since_words, times)
+        self.her_calls = HerCalls(calls, lambda person: store.home_of(person).link, self._since_words, times)
         addresses = Addresses(store, clock)
         self.alone = Readers(
             store=store, moves=AloneMoves(store, moves.night, clock), cards=cards, calls=calls, her_calls=self.her_calls, rooms=rooms,
             allowance=allowance, addresses=addresses, written=written, ask_livekit=self._ask_livekit,
+            comes_by=self.comes_by,
         )
         evenings = Evenings(store, moves.night, clock, times.count, cards, allowance, written.a_visit_is_left)
         self.open_evening = OpenEvening(self, evenings, addresses)
@@ -89,7 +90,7 @@ class Live:
         """Reads back what the store holds: counts and discussions go on or end, and nobody has a page open yet."""
         for club in self.store.clubs():
             for person in self.store.people(club.id):
-                if person.place != "door":
+                if person.place != "door" and not person.own_road:
                     self._watch_absence(person.id)
                     self.rest.stirred(person)
             self._keep_time(club)
@@ -186,6 +187,7 @@ class Live:
         if not fresh and person.page not in (None, word):
             page.tell("replaced")
             raise Refused("a newer page is theirs")
+        self.comes_by(CLUB, person.id)
         secret = self.moves.arrive(person.id, word, fresh, new_browser)
         self.cards.look(person.id)
         self.cards.ask_again(person.id, lambda: self._cards_came(person.id))
@@ -201,6 +203,31 @@ class Live:
         if inviter is None:
             return known, False
         return inviter, known is None or known.id != inviter.id
+
+    def comes_by(self, road, person):
+        """They have opened a page by this road. They are one person with one page: one of the other road is theirs no more. Its call ends, and who comes
+        from the club to their own book is gone from there."""
+        before = self.store.person(person)
+        older = (self.page_of if road == OWN else self.alone.page_of).pop(person, None)
+        if older is not None:
+            older.tell("replaced")
+            older.free()
+        if road == CLUB:
+            return self.her_calls.close(person)
+        self._end_absence(person)
+        if self.store.club(before.club).alone or before.own_road:
+            return
+        self._later(0.0, self.gone_home, (person, before.club, before.place))
+
+    def gone_home(self, who):
+        """After the change that took them there: the others are told, and no call of the club's is open for them."""
+        person, club, place = who
+        if place == "room":
+            self._ask_livekit(self.calls.put_out, club, person)
+        if place in READING_PLACES:
+            self._ask_livekit(self.calls.close_own_room, club, person)
+        self.moves.has_gone_home(club)
+        self.tell_club(club)
 
     def make_theirs(self, page, club, person, word, secret):
         make_theirs(self.page_of, page, person, word)

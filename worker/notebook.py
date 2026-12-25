@@ -80,21 +80,23 @@ class Notebook:
         self._heard_at = None
 
     def link(self):
-        """The link of the person's club, after which their room is named."""
-        sql = "SELECT link FROM clubs JOIN people ON people.club = clubs.id WHERE people.id = ?"
+        """The link after which their own room is named: of their club, or of the club of one that stands for their own book, where they have that open."""
+        sql = "SELECT link FROM clubs JOIN people ON clubs.id = CASE WHEN own_road THEN home ELSE club END WHERE people.id = ?"
         row = self._db.execute(sql, (self._person,)).fetchone()
         return row["link"] if row else None
 
     def whose(self):
         """For whom their questions are paid, as it is at this moment: the address is the one their newest page came from."""
         row = self._db.execute("SELECT mark FROM seen WHERE person = ?", (self._person,)).fetchone()
-        link = self.link()
-        return Whose(own_room(link, self._person), row["mark"] if row else None, None if self.reads_alone() else club_room(link))
+        club = self._db.execute("SELECT link, alone FROM clubs JOIN people ON people.club = clubs.id WHERE people.id = ?", (self._person,)).fetchone()
+        theirs = None if club["alone"] else club_room(club["link"])
+        return Whose(own_room(self.link(), self._person), row["mark"] if row else None, theirs, own=self.reads_alone())
 
     def reads_alone(self):
-        sql = "SELECT alone FROM clubs JOIN people ON people.club = clubs.id WHERE people.id = ?"
+        """Whether they have their own book open, at `/`: somebody who is in no club, or somebody of a club on that road."""
+        sql = "SELECT alone OR own_road AS own FROM clubs JOIN people ON people.club = clubs.id WHERE people.id = ?"
         row = self._db.execute(sql, (self._person,)).fetchone()
-        return bool(row and row["alone"])
+        return bool(row and row["own"])
 
     def ask(self, number):
         sql = "SELECT number, person, stop, line, language, way, typed FROM asks WHERE number = ? AND person = ?"

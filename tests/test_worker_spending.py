@@ -197,7 +197,7 @@ def test_whose_it_is_comes_from_the_store(tmp_path):
     db.execute("INSERT INTO seen (person, at, mark) VALUES (?, 0, 'mark-7')", (ANNA,))
     assert notebook.whose() == Whose(room, "mark-7", club_room(LINK)) and notebook_of(db, BINA).whose().mark is None
     db.execute("UPDATE clubs SET alone = 1")
-    assert notebook.whose() == Whose(room, "mark-7"), "whoever reads alone is in no club"
+    assert notebook.whose() == Whose(room, "mark-7", own=True), "whoever reads alone is in no club"
 
 
 ONE_PROGRAM = """

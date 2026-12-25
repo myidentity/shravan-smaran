@@ -4,7 +4,9 @@ from dataclasses import dataclass, field
 
 from worker.told import sentences
 
-FACT = "fact"
+FACT, HELD = "fact", "held"
+HELD_FOR_ONE = "not_that_far"  # "Not everybody here has come that far yet.", in page/words
+FIXED_WORDS = (HELD, "not_told", "private", "no_check")  # kinds in which nothing of the story is told
 THIS_WAY = "this_way"  # the words before the book's own line, in page/words
 QUOTATION = "“{}”"  # around that line where nothing else shows that the book speaks: "I" in it is Shyam, never Svaram
 
@@ -34,6 +36,11 @@ class Words:
 def fixed(kind, night, languages):
     """One of the app's own sentences."""
     return Words(kind, {code: (sentences(night, code)[kind],) for code in languages})
+
+
+def not_that_far(night, languages):
+    """In the place of an answer that somebody here has not come to yet."""
+    return Words(HELD, {code: (sentences(night, code)[HELD_FOR_ONE],) for code in languages})
 
 
 def fact(night, line, languages):

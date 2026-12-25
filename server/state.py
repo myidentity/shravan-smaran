@@ -19,7 +19,7 @@ def state_for(club, people, person, left_out, languages, ask, stirred, talk, eno
         "club": {"name": club.name, "hour": _hour(club.hour, now), "inviter": _inviter(people)},
         "you": you and _you(you, ask),
         "inside": any(somebody.place == "room" for somebody in others),
-        "people": [] if at_door else [_other(o) for o in others if o.place != "door" and o.id not in left_out],
+        "people": [] if at_door else [_other(o) for o in others if o.place != "door" and not o.own_road and o.id not in left_out],
         "count": _count(club, now) if in_room else None,
         "stirred": stirred if in_room else None,
         **talk,
@@ -53,7 +53,7 @@ def without_time(state):
         **state,
         "club": {**state["club"], "hour": None},
         "count": count and count["by"],
-        "discussion": talk and talk["number"],  # its line never moves
+        "discussion": talk and (talk["number"], talk["line"]),
     }
 
 

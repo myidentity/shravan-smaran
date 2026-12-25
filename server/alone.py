@@ -41,8 +41,12 @@ class AloneMoves:
             return person, self.store.add_browser(person)
 
     def arrive(self, person, page, fresh, mark):
-        """A page of hers has connected. Every new one begins at the first screen."""
+        """A page of hers has connected. Every new one begins at the first screen, and so does whoever comes from her club."""
         with self.store.change():
+            if self.store.home_of(person) is None:
+                self.store.make_home(person, self.clock())
+            if not self.store.club(self.store.person(person).club).alone:
+                self.store.set_own_road(person, True)
             self.store.set_seen(person, self.clock())
             self.store.set_mark(person, mark)
             self.store.set_page(person, page)

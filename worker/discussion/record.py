@@ -68,6 +68,22 @@ class Record:
         sql = "SELECT DISTINCT language FROM people WHERE club = ? AND been = 1 AND language IS NOT NULL ORDER BY language"
         return ("en", *(row["language"] for row in self._db.execute(sql, (self._club,)) if row["language"] != "en"))
 
+    def furthest(self, person):
+        """How far they have come themselves; before the first line for somebody who is not of this club."""
+        row = self._db.execute("SELECT furthest FROM people WHERE id = ? AND club = ?", (person, self._club)).fetchone()
+        return row["furthest"] if row else 0
+
+    def line(self):
+        """How far this discussion goes now: as far as whoever of those who are in it is least far."""
+        return self._db.execute("SELECT line FROM discussions WHERE id = ?", (self._id,)).fetchone()["line"]
+
+    def others_are_further(self):
+        """Whether somebody who is in it now has come further than it goes."""
+        sql = """SELECT max(furthest) AS most FROM people JOIN attendances ON attendances.person = people.id
+                 WHERE discussion = ? AND left_at IS NULL"""
+        most = self._db.execute(sql, (self._id,)).fetchone()["most"]
+        return most is not None and most > self.line()
+
     def talk(self):
         return read_talk(self._db, self._id)
 

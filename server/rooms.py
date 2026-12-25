@@ -21,7 +21,7 @@ def rooms_of_clubs(store):
 
 def rooms_of_readers(store, people):
     """The same for the own rooms of these, who read alone."""
-    clubs = {person: store.club(store.person(person).club) for person in people}
+    clubs = {person: store.home_of(person) for person in people}
     return {own_room(club.link, person): (club, person) for person, club in clubs.items()}
 
 

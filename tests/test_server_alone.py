@@ -84,7 +84,7 @@ async def test_nobody_comes_into_her_book(tmp_path, made_night):
         guest = await server.guest()
         nobody = await server.alone()
         await nobody.hello(secret=guest.secret)
-        assert nobody.state["you"] is None, "who is in a club is nobody at the bare address"
+        assert nobody.state["you"]["line"] == FIRST, "who is in a club has a book of their own at the bare address, and not hers"
         assert link not in json.dumps(one.told)
 
 

@@ -42,7 +42,8 @@ class Allowance:
             self._store.add_address_minutes(self.day(), mark, minutes)
 
     def minutes_are_over(self, club):
-        """For whoever is in this club, or has it alone."""
+        """For whoever is in this club. One that stands for somebody's own book ends with their own most and their address's, and with that of the club they
+        are in, for which it counts too."""
         club, day, limits = self._store.club(club), self.day(), self._limits
         if self._store.minutes(day) >= limits.minutes_a_day:
             return True
@@ -50,9 +51,12 @@ class Allowance:
         if club.kind == "evening":
             return used >= limits.minutes_a_visit or self._store.minutes_of_evenings(day) >= limits.minutes_for_visits
         if not club.alone:
-            return used >= limits.minutes_a_club
-        mark = self._store.mark_of(self._store.people(club.id)[0].id)
-        return used >= limits.minutes_a_person or self._store.from_address(day, mark)[0] >= limits.minutes_an_address
+            return used + self._store.minutes_of_members(day, club.id) >= limits.minutes_a_club
+        reader = self._store.whose_book(club.id)
+        from_there = self._store.from_address(day, self._store.mark_of(reader.id))[0]
+        if used >= limits.minutes_a_person or from_there >= limits.minutes_an_address:
+            return True
+        return reader.club != club.id and self.minutes_are_over(reader.club)
 
     def a_visit_is_left(self, open_ones):
         """Whether one more visit to the open evening can have its minutes today. `open_ones`: the evenings that are not over: what each has not used

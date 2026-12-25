@@ -45,6 +45,7 @@ class Moves:
         that may play yet. Gives the secret for a browser that has none, else None. Whoever comes back after a day to a club
         that has filled up meanwhile has no place in it, but still their line."""
         with self.store.change():
+            self.store.set_own_road(person, False)
             found = self.store.person(person)
             if found.been and not found.inviter and person in self._long_away(found.club) and self._is_full(found.club):
                 self.store.set_been(person, False)
@@ -102,13 +103,15 @@ class Moves:
             self.store.set_count(self._from(person, "room").club, None, None)
 
     def end_count(self, club):
-        """The count is over: whoever is in the room now begins to read. Gives them; nobody if it is not over."""
+        """The count is over: the book begins for everybody in the room, at ONE line. Gives them; nobody if it is not over."""
         with self.store.change():
             ends = self.store.club(club).count_ends
             if ends is None or self.clock() < ends:
                 return []
             taken = self.store.in_room(club)
+            line = self._line_for_all([self.store.person(person) for person in taken])
             for person in taken:
+                self.store.set_place_in_book(person, line)
                 self._read_on(person)
             self.store.set_count(club, None, None)
             return taken
@@ -156,6 +159,11 @@ class Moves:
             self._leave_the_end(found)
             self._to_door(found)
 
+    def has_gone_home(self, club):
+        """Somebody of the club has opened their own book instead: the room may have lost them."""
+        with self.store.change():
+            self._the_room_has_lost_somebody(club)
+
     def go_away(self, person):
         """No page of theirs has been open for a while. The room is for those who are there; a book waits."""
         with self.store.change():
@@ -180,6 +188,12 @@ class Moves:
         if not self.store.in_room(club):
             self.store.set_count(club, None, None)
         self.discussions.follow(club)
+
+    def _line_for_all(self, people):
+        """Where the book begins for all of them: with whoever is least far of those who are in the middle of the night. Who has finished it hears a part once more, and
+        who has not begun comes in there. With nobody in the middle it begins at the beginning."""
+        in_the_middle = [one.line for one in people if one.in_book or self.night.first <= one.furthest < self.night.last]
+        return min(in_the_middle, default=self.night.first)
 
     def _read_on(self, person):
         self.store.set_place(person, "reading")

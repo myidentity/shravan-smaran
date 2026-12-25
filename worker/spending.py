@@ -24,6 +24,7 @@ class Whose:
     mark: str | None  # of the address they came from, or None where it is not known
     club: str | None = None  # the name of the club's room, if it is asked or said in a club
     visits: str | None = None  # VISITS in an open evening
+    own: bool = False  # over their own book at `/`, also of somebody who is in a club: then their own sum and their address's hold beside the club's
 
 
 def of_a_talk(room, evening=False):
@@ -49,13 +50,13 @@ class Spending:
         self._purse, self._limits, self._clock, self._a_question = purse, limits, clock, a_question
 
     def purse(self, whose, *, typed, alone):
-        """What the requests of one person's questions are paid from. `whose()` gives the Whose of this moment. `alone`: they read
-        alone, so that they and their address have sums of their own; else their club has one."""
+        """What the requests of one person's questions are paid from. `whose()` gives the Whose of this moment. `alone`: they have their own book
+        open, so that they and their address have sums of their own; their club, if they are in one, has its own in any case."""
         return _TheirPurse(self, whose, typed, alone)
 
     def over(self, whose):
         """What is used up today for somebody, alone or in a club: None, "talk" or "all". What is under way just now does not count."""
-        sums, alone = self._purse.sums().settled, whose.club is None
+        sums, alone = self._purse.sums().settled, whose.club is None or whose.own
         if self._left(sums, whose, typed=True, alone=alone) < self._a_question:
             return "all"
         return "talk" if self._left(sums, whose, typed=False, alone=alone) < self._a_question else None
@@ -99,7 +100,7 @@ class Spending:
             left.append(limits.rupees_an_address - spent(today, mark=whose.mark))
         if whose.visits:
             left += [limits.rupees_a_visit - spent(today, club=whose.club), limits.rupees_for_visits - spent(today, visits=whose.visits)]
-        elif not alone and whose.club is not None:
+        elif whose.club is not None:
             left.append(limits.rupees_a_club - spent(today, club=whose.club))
         return min(left)
 

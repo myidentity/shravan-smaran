@@ -33,7 +33,7 @@ class Discussions:
     # Inside a change
 
     def begin(self, asker):
-        """Goes as far as this person has come, once and for all. Whoever has the book open is invited."""
+        """Goes as far as this person has come, until somebody else is there (`follow`). Whoever has the book open is invited."""
         now = self.clock()
         discussion = self.store.write(
             "INSERT INTO discussions (number, club, asked_by, line, opened_at) VALUES (?, ?, ?, ?, ?)",
@@ -41,7 +41,7 @@ class Discussions:
         ).lastrowid
         self.store.write(
             "INSERT INTO invitations (discussion, person, until)"
-            " SELECT ?, id, ? FROM people WHERE club = ? AND place IN ('reading', 'paused')",
+            " SELECT ?, id, ? FROM people WHERE club = ? AND own_road = 0 AND place IN ('reading', 'paused')",
             discussion, now + self.invitation, asker.club,
         )
 
@@ -49,8 +49,8 @@ class Discussions:
         self.store.write("DELETE FROM invitations WHERE discussion = ? AND person = ?", discussion, person)
 
     def follow(self, club):
-        """Somebody may have come into the club's room or left it: the open discussion has the people of the room, and ends
-        when one is left who was not alone from the beginning."""
+        """Somebody may have come into the club's room or left it: the open discussion has the people of the room, goes as far as the one of them who is least
+        far, so that nobody there is told what they have not reached, and ends when one is left who was not alone from the beginning."""
         found = self.open_of(club)
         if found is None:
             return
@@ -62,6 +62,11 @@ class Discussions:
             self.put_away(found.id, person)
         for person in in_it - room:
             self.store.write(LEFT + " AND person = ?", self.clock(), found.id, person)
+        if room:
+            self.store.write(
+                "UPDATE discussions SET line = (SELECT min(furthest) FROM people JOIN attendances ON attendances.person = people.id"
+                " WHERE discussion = discussions.id AND left_at IS NULL) WHERE id = ?", found.id,
+            )  # fmt: skip
         if len(room) < 2 and self.came(found.id) > 1:
             self.end(found, "one_left")
         elif not room:
