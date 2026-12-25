@@ -333,7 +333,7 @@ class Lead:
         async with self._floor:
             kind = words.kind if words.kind in (ANSWER, FACT) else FIXED
             self._record.write(None, kind, words.english, line=words.line, about=to.row.result())
-            self._last_words, self._last_line = (words, new_number()), 0 if words.kind in FIXED_WORDS else up_to
+            self._last_words, self._last_line = (words, new_number(), to.person), 0 if words.kind in FIXED_WORDS else up_to
             self._tell_words(*self._last_words, sorted(self._in_call))
             self._count_anew()
             if speech:
@@ -356,15 +356,15 @@ class Lead:
 
     # Telling.
 
-    def _tell_words(self, words, number, people):
-        """To each in their own language, and the book's line in it as the book has it."""
+    def _tell_words(self, words, number, whose, people):
+        """To each in their own language, and the book's line in it as the book has it, with whose words that puts right."""
         of_language = {}
         for person in people:
             friend = self._record.friend(person)
             if friend and friend.language in words.said:
                 of_language.setdefault(friend.language, []).append(person)
         for language, readers in of_language.items():
-            fact = {"line": words.line, "quote": words.quotes[language]} if words.line is not None else {}
+            fact = {"line": words.line, "quote": words.quotes[language], "about": whose} if words.line is not None else {}
             self._tell("says", readers, q=number, kind=words.kind, text=words.texts[language], sentences=list(words.said[language]), **fact)
 
     def _thinks_no_more(self):

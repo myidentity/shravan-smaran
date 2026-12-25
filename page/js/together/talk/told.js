@@ -28,10 +28,10 @@ const STEPS = {
   cannot: () => ({ ...QUIET, cannot: true, note: null }),
 };
 
-/** The first sentence, the others, and under a fact that was put right the book's own. */
-function wordsOf({ q, kind, text, sentences, quote }) {
+/** The first sentence, the others, and under a fact that was put right the book's own; `whose` words that puts right, by their number. */
+function wordsOf({ q, kind, text, sentences, quote, about }) {
   const all = Array.isArray(sentences) && sentences.length ? sentences : [text];
   if (!all.every((one) => typeof one === "string") || !all[0].trim()) return null;
   const [first, ...more] = all;
-  return { q, kind, first, more: more.join(" "), quote: kind === "fact" && typeof quote === "string" ? quote : null };
+  return { q, kind, first, more: more.join(" "), quote: kind === "fact" && typeof quote === "string" ? quote : null, whose: about ?? null };
 }

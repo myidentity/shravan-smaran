@@ -1,0 +1,5 @@
+/* The club's page, where somebody of a club stands before the book and after it, and the talk of those who read apart. Loaded last, after sheet.css */
+
+/* whose words Svaram answers: a small round window at the board */
+.board .by .face { width: 38px; margin: -4px 0 -4px auto; }
+.board .by .face::before { box-shadow: 0 0 0 2px var(--ink); }

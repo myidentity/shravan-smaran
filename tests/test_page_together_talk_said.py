@@ -32,6 +32,21 @@ def test_an_answer_has_no_sentence_of_the_book_under_it(page):
     assert page.locator(".rests").count() == 0
 
 
+def test_a_fact_shows_whose_words_it_answers_and_no_other_word_of_svarams_does(page, club):  # noqa: F811
+    says(page, "fact", [THIS_WAY["en"]], line=253, quote=QUOTE["en"], about=MEERA)
+    window = page.locator(".board .by .face")
+    assert window.get_attribute("aria-label") == "To Meera" and window.locator("svg").count() == 1
+    svaram(page, "thinking")
+    page.wait_for_selector("text=Svaram is thinking")
+    assert window.count() == 0, "what it thinks about is not hers"
+    says(page, "fact", [THIS_WAY["en"]], q=8, line=253, quote=QUOTE["en"], about=ME)
+    assert window.get_attribute("aria-label") == "To you"
+    says(page, "answer", ["It is a tree."], q=9, about=MEERA)
+    assert window.count() == 0
+    says(page, "fact", [THIS_WAY["en"]], q=10, line=253, quote=QUOTE["en"])
+    assert window.count() == 0 and page.locator(".rests").count() == 1, "from a worker that does not say whose"
+
+
 def test_the_words_stay_until_the_next_come(page):
     a_fact(page, "en", q=7)
     svaram(page, "spoken", q=7)

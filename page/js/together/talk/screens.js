@@ -38,8 +38,15 @@ export function whyOver(club, say) {
     ${may && !club.you.in_book && button({ press: "discuss", word: say("stop_and_talk") })}`;
 }
 
+/** Whose words the book puts right: a small window at the board with their figure, read out with their name. */
+function toWhom(club, whose, say) {
+  const { colour, name } = whose === club.you.id ? club.you : club.whoIs(`p-${whose}`);
+  const label = whose === club.you.id ? say("label.to_you") : say("label.to", { name: nameOf({ name }, say) });
+  return html`<i class="face" role="img" aria-label="${label}" data-key="to">${figure(colour)}</i>`;
+}
+
 export function talk(club, say) {
-  const hung = hanging(club, say);
+  const hung = hanging(club, say, ({ whose }) => whose && toWhom(club, whose, say));
   const { kind, steps, wall } = bench(seats(club, say), club, say, hung !== null);
   return frame({
     kind: `rosy talk seats ${kind} ${hung ? `gives-${hung.level}` : ""}`,
