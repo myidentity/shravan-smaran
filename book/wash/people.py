@@ -90,10 +90,13 @@ def head_from_the_front(who, eyes, mouth, skin):
                 HAIR))
     if eyes == "down":
         p.append(("ink", "M-6 -.6q2 1.7 4 0M2 -.6q2 1.7 4 0", 1.1))
+    elif eyes == "aside":  # to the left, where something is going on
+        p.append(("ink", "M-5.4 -.4l0 .3M2.6 -.4l0 .3", 2.4))
     else:
         p.append(("ink", "M-4 -.5l0 .3M4 -.5l0 .3", 2))
-    p.append(("ink", "M-6.5 -4q2.5 -1.5 4.5 -.4M2 -4.4q2 -1.1 4.5 .4M0 0q1.2 3 -.6 3.6", .7))
-    p.append(("ink", "M-2.5 7q2.5 1.5 5 0" if mouth != "open" else "M-3 6.5q3 4 6 0z", .9))
+    p.append(("ink", "M-6.5 -4q2.5 -1.5 4.5 -.4M2 -4.4q2 -1.1 4.5 .4M0 0q1.2 3 -.6 3.6" if eyes != "aside"
+            else "M-7.4 -2.8q2.4 -2 5 -2.1M1.6 -4.9q2.8 -.1 5 2.1M0 0q-1.4 3 .4 3.6", .9))
+    p.append(("ink", {"open": "M-3 6.5q3 4 6 0z", "sad": "M-2.4 7.7q2.4 -.9 4.6 .2"}.get(mouth, "M-2.5 7q2.5 1.5 5 0"), .9))
     return p
 
 

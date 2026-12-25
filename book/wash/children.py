@@ -25,6 +25,23 @@ def boy_side(bent=10, arm="down", mouth="sad", eyes="down"):
     return p + up + [at(4, -95 + bent * .2, 1, head("side", "boy", eyes=eyes, mouth=mouth, skin=BOY), 1, bent)]
 
 
+def boy_ashamed():
+    """Standing, his back bent and his head low; both hands hold the hem of his shirt."""
+    legs = [("skin", limb("5,-30 6,-14 7,-3", 8, 5.5), BOY), ("skin", limb("7,-2.5 16,-1.2", 5, 3.5), BOY),
+        ("skin", limb("-5,-30 -4,-14 -4,-3", 8, 5.5), BOY), ("skin", limb("-4,-2.5 5,-1", 5, 3.5), BOY),
+        ("cloth", closed("-12,-51 8,-51 14,-38 15,-20 9,-13 -3,-13 -13,-18 -16,-36"), DHOTI),
+        ("shade", closed("-12,-50 -4,-49 -6,-34 -5,-14 -13,-18 -16,-36"), SHADE, .4),
+        ("edge", open_line("-13,-19 -4,-14 8,-14 15,-20"), HEM, 1.5), ("edge", open_line("5,-50 10,-36 4,-24 1,-15"), HEM, 1.3),
+        ("fold", open_line("9,-46 12,-34 12,-18"), "#a98a70", 1), ("fold", open_line("-6,-46 -9,-34 -8,-18"), "#a98a70", .9)]
+    up = [("skin", limb("5,-76 10,-86", 7, 6.5), BOY),
+        ("cloth", closed("-11,-46 -12,-60 -8,-74 1,-81 9,-78 13,-66 13,-54 11,-44 0,-42"), SHIRT),
+        ("shade", closed("-11,-46 -12,-60 -8,-74 -2,-79 -5,-60 -3,-43"), SHADE, .35),
+        ("fold", open_line("9,-62 6,-54 10,-46"), "#b39aa6", .9), ("skin", limb("7,-68 16,-58 15,-47", 5.5, 4.5), BOY),
+        ("skin", limb("0,-68 5,-55 15,-48", 6, 4.5), BOY), ("cloth", closed("-5,-74 4,-76 9,-65 6,-59 -3,-60"), SHIRT),
+        ("fold", open_line("6,-59 -3,-60"), "#b39aa6", 1), ("skin", closed("12,-51 17,-51 19,-47 16,-43 12,-45"), BOY)]
+    return legs + up + [at(13, -91, 1, head("side", "boy", "down", "sad", BOY), 1, 34)]
+
+
 def boy_kneeling(hand="48,-56", bent=0, mouth="", eyes="open"):
     """Sitting on his heels, looking to the right."""
     return [("skin", limb("8,-4 -18,-3 -36,-3", 9, 5), BOY),

@@ -1,9 +1,9 @@
 """The pictures inside the house: 02, 04, 06, 08, 09 and 10. What matters in each stands between 260 and 440: it is there on a low phone too."""
 
 from book.wash.brush import blob, closed, limb, open_line, path, rng
-from book.wash.children import BOY, boy_at_feet, boy_crouching, boy_kneeling, boy_side
+from book.wash.children import BOY, boy_ashamed, boy_at_feet, boy_crouching, boy_kneeling
 from book.wash.mother import ARM, local, mother_sitting, mother_standing
-from book.wash.paper import grad, ink, keep_white, picture, wash
+from book.wash.paper import PAPER, grad, ink, keep_white, picture, wash
 from book.wash.people import at, draw, head
 from book.wash.room import BRASS, lamp, mat, patchwork, room, shadow
 
@@ -51,7 +51,7 @@ def hands():
     b.append(keep_white(bolster) + wash(path(bolster, "#a9607a"), "cloth2")
         + ink(bolster, "M36 404C48 398 64 400 75 408M32 424C46 418 64 420 76 428", op=.55))
     jx, jy = 222, 368
-    b.append(shadow(r, 306, 448, 56, 7) + draw(mother_sitting("reach", 8, hand=local(jx - 10, jy + 4, 122, 446, 1.16, 1, 8),
+    b.append(shadow(r, 306, 448, 56, 7) + draw(mother_sitting("reach", 8, "cross-legged", hand=local(jx - 10, jy + 4, 122, 446, 1.16, 1, 8),
                 far=local(jx + 6, jy - 12, 122, 446, 1.16, 1, 8)), 122, 446, 1.16, seed=1))
     b.append(draw(boy_kneeling(f"{(306 - jx - 8) / 1.24:.0f},{(jy - 448) / 1.24:.0f}", 0, "", "open"), 306, 448, 1.24, -1,
             seed=3))
@@ -64,11 +64,18 @@ def hands():
 
 
 # ---- 06. The piece of coconut behind the stove
+def smoke():
+    """It rises from the pot, turns under the shelf and thins out: paper that shows through the wall, not a colour laid on it."""
+    out = ""
+    for where, wide, strong in (("186,326 176,300 192,276 180,246 194,214", (9, 34), .5), ("190,322 204,296 194,262 214,226 204,180", (6, 40), .4)):
+        out += f'<g filter="url(#smoke)" opacity="{strong}">{path(limb(where, *wide), PAPER)}</g>'
+    return out
+
+
 def stove():
     r, b = rng(31), []
     b.append(wash(path("M-30 40L420 40L420 372L-30 372Z", "url(#wall)"), "wall1")
-        + wash(path(blob(r, 175, 200, 80, 60), "#7a6478"), "wet2", .6)
-        + wash(path(blob(r, 140, 120, 60, 50), "#6a5a78"), "wet3", .5))
+        + wash(path(blob(r, 150, 250, 90, 60), "#9a8088"), "wet3", .3))
     # the door to the light, and she in it
     door = "M292 176L376 176L376 412L292 412Z"
     b.append(keep_white(door) + wash(path("M298 182L370 182L370 408L298 408Z", "url(#out)"), "cloth2", .9)
@@ -77,7 +84,7 @@ def stove():
                 "#6a3f38"), "cloth3") + ink("M296 180L296 412M372 180L372 412M284 168L384 168", op=.6))
     b.append(wash(path("M-30 372L420 372L420 470L-30 470Z", "url(#floor)"), "mid3", .95) + ink("M-10 372L284 372", op=.5)
         + wash(path("M298 410L370 410L400 452L290 456Z", "#ffe2a0"), "mid2", .5))
-    b.append(shadow(r, 336, 412, 26, 4) + draw(mother_standing(), 336, 410, 1.24, seed=2))
+    b.append(shadow(r, 336, 412, 26, 4) + draw(mother_standing("aside", "sad"), 336, 410, 1.24, seed=2))
     # a shelf with the vessels
     shelf = "M96 262L232 262L232 268L96 268Z"
     pots = (
@@ -102,12 +109,15 @@ def stove():
                 ("thing", closed("150,352 156,336 184,330 212,336 218,352 208,366 160,366"), "#5a4a5c"),
                 ("thing", closed("152,338 184,333 216,338 212,331 184,326 156,331"), "#8a6a5a"),
                 ("edge", "M160 347Q184 352 206 347", "#c9a9a9", 1.6)]))
-    b.append(wash(path(limb("190,322 178,290 196,250 184,200 198,150", 12, 44), "#8a7a98"), "wet1", .8))
+    b.append(smoke())
     # he, behind it
     b.append(shadow(r, 82, 444, 40, 6) + draw(boy_crouching(), 88, 444, 1.34, -1, seed=3))
     nut = "M20 440C18 430 28 424 36 428C42 432 42 440 38 443Z"
     b.append(draw([("thing", nut, "#7a4a2c")]))
-    return picture("".join(b), grad("wall", (0, "#9a7a80", 0), (.35, "#a07a78", .45), (.75, "#8a5a60", .8), (1, "#7a4a58", .95))
+    thin = '''<filter id="smoke" x="-60%" y="-20%" width="220%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".018 .012"
+numOctaves="4" seed="12" result="t"/><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/>
+<feDisplacementMap in="b" in2="t" scale="46" xChannelSelector="R" yChannelSelector="G"/></filter>'''
+    return picture("".join(b), thin + grad("wall", (0, "#9a7a80", 0), (.35, "#a07a78", .4), (.75, "#8a5a60", .72), (1, "#7a4a58", .9))
         + grad("floor", (0, "#a8705a", .95), (.5, "#c98f6a", .6), (1, "#d9a98a", 0))
         + grad("out", (0, "#fff3cf", .8), (1, "#f6d58a", .9)))
 
@@ -120,9 +130,9 @@ def weeping():
     b.append(shadow(r, 236, 450, 130, 9) + mat(126, 392, 426, 456, "#96a596"))
     quilt = "M306 448C300 428 312 408 334 402C356 398 384 404 398 418L400 450Z"
     b.append(patchwork(r, quilt, "q", 296, 396, 5, 4, 24, 17, ["#8a5a80", "#6f7fb0", "#b0907a", "#5f8a94"]))
-    b.append(draw(mother_sitting("weep", 15, eyes="shut", mouth="sad"), 258, 448, 1.12, -1, seed=2))
+    b.append(draw(mother_sitting("weep", 15, "one knee up", eyes="shut", mouth="sad"), 258, 448, 1.12, -1, seed=2))
     # he stands where he said no
-    b.append(shadow(r, 72, 446, 26, 5) + draw(boy_side(20, "down", "sad", "down"), 66, 446, 1.22, seed=4))
+    b.append(shadow(r, 72, 446, 26, 5) + draw(boy_ashamed(), 70, 446, 1.22, seed=4))
     return picture("".join(b), extra)
 
 
