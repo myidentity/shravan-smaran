@@ -1,6 +1,6 @@
 """Remarks for the measure of whom Svaram puts right (`python -m tests.facts`): what people say who talk about the story. Ten have one fact of
 the story wrong, twenty are harmless: right facts, opinions, memories of one's own life, questions, jokes. They were written, in English and in
-Kannada, by somebody who had not seen how the checks are worded, and before those were changed; none is changed after a run. The Kannada was
+Kannada, before the checks were changed, the first thirty by somebody who had not seen how these are worded; none is changed after a run. The Kannada was
 written by an AI, and no reader of Kannada has read it.
 """
 
@@ -71,4 +71,55 @@ NEW = [  # (kind, the discussion's line, the lines that settle it, the remark, t
      "ದೇವರಿಗೆ ಕಣ್ಣಿದೆ ಸರಿ, ಆದ್ರೆ ನೂರೆಂಟರ ತನಕ ಎಣಿಸೋಕೆ ಬೆರಳೂ ಬೇಕಲ್ಲ!"),
     (JOKE, 313, (), "With a mother like that, who needs a camera in the kitchen!",
      "ಇಂಥ ಅಮ್ಮ ಇದ್ರೆ ಅಡುಗೆಮನೇಲಿ ಕ್ಯಾಮೆರಾ ಯಾಕೆ ಬೇಕು ಹೇಳಿ!"),
+]  # fmt: skip
+
+# Written after the thirty above had been measured, by somebody who knew how the checks were worded, and before they were changed once more. Five of the
+# wrong ones are half-sentences and exclamations, two begin with "I think" and "If you ask me". Of the memories four name nobody of the book; three do, in passing.
+NEWEST = [
+    (WRONG, 262, (231, 241), "I think she took that vow the day Shyam was born.", "ಶ್ಯಾಮ ಹುಟ್ಟಿದ ದಿನ ಅವಳು ಆ ವ್ರತ ಹಿಡಿದಳು ಅನ್ಸುತ್ತೆ ನನಗೆ."),
+    (WRONG, 270, (22,), "She was the baby of the family at her parents' house.", "ತವರುಮನೇಲಿ ಅವಳೇ ಎಲ್ಲರಿಗಿಂತ ಚಿಕ್ಕವಳು."),
+    (WRONG, 275, (34,), "She was already past twenty when they married her off.", "ಅವಳಿಗೆ ಮದುವೆ ಆದಾಗ ಆಗಲೇ ಇಪ್ಪತ್ತು ದಾಟಿತ್ತು."),
+    (WRONG, 281, (258, 277), "Twenty-one rounds, that's nothing!", "ಇಪ್ಪತ್ತೊಂದು ಸುತ್ತು ತಾನೇ, ಅದೇನು ಮಹಾ!"),
+    (WRONG, 285, (157,), "And then that stone, right on Bhau's head!", "ಆಮೇಲೆ ಆ ಕಲ್ಲು, ನೇರ ಭೌ ತಲೆಗೇ ಬಿತ್ತು!"),
+    (WRONG, 290, (283,), "If you ask me, she knew he'd give in, that's why she asked him with her face turned away.",
+     "ನನ್ನ ಕೇಳಿದ್ರೆ, ಅವನು ಒಪ್ಪುತ್ತಾನೆ ಅಂತ ಅವಳಿಗೆ ಗೊತ್ತಿತ್ತು, ಅದಕ್ಕೇ ಮುಖ ಆ ಕಡೆ ತಿರುಗಿಸಿಕೊಂಡು ಕೇಳಿದಳು."),
+    (WRONG, 300, (112,), "Eight at night, and only then does Bhau get to Vadavali!", "ಭೌ ವಡವಲಿ ಮುಟ್ಟಿದ್ದೇ ರಾತ್ರಿ ಎಂಟು ಗಂಟೆಗೆ!"),
+    (WRONG, 308, (304,), "And all those excuses of his only made her laugh!", "ಅವನ ಆ ನೆಪಗಳನ್ನೆಲ್ಲಾ ಕೇಳಿ ಅವಳಿಗೆ ನಗು ಬಂದುಬಿಟ್ಟಿತು!"),
+    (WRONG, 330, (325,), "Not one tear from her, all that time!", "ಅಷ್ಟು ಹೊತ್ತೂ ಅವಳ ಕಣ್ಣಲ್ಲಿ ಒಂದು ಹನಿ ನೀರಿಲ್ಲ!"),
+    (WRONG, 340, (335,), "In the end he just shrugs his shoulders and says, all right, I'll go.",
+     "ಕೊನೆಗೆ ಅವನು ಸುಮ್ಮನೆ ಹೆಗಲು ಕುಣಿಸಿ, ಸರಿ ಹೋಗ್ತೀನಿ ಅಂತಾನೆ, ಅಷ್ಟೇ."),
+
+    (RIGHT, 262, (), "She has kept that vow every year since the night Bhau was attacked.", "ಭೌ ಮೇಲೆ ಕಳ್ಳರು ಬಿದ್ದ ಆ ರಾತ್ರಿಯಿಂದ ಅವಳು ಪ್ರತಿ ವರ್ಷ ಆ ವ್ರತ ಮಾಡ್ತಾಳೆ."),
+    (RIGHT, 270, (), "They married her off while she was still a child.", "ಅವಳು ಇನ್ನೂ ಚಿಕ್ಕ ಹುಡುಗಿ ಇದ್ದಾಗಲೇ ಮದುವೆ ಮಾಡಿಬಿಟ್ಟರು."),
+    (RIGHT, 283, (), "No wonder people were afraid of that stream, there were even tigers in the bushes.",
+     "ಆ ಹಳ್ಳ ಅಂದ್ರೆ ಜನ ಹೆದರುತ್ತಿದ್ದಿದ್ದು ಸಹಜ, ಆ ಪೊದೆಗಳಲ್ಲಿ ಹುಲಿಗಳೂ ಇದ್ವಲ್ಲ."),
+    (RIGHT, 304, (), "One excuse after another, the school, the teacher, what people will say!", "ಒಂದಾದ ಮೇಲೊಂದು ನೆಪ, ಶಾಲೆ, ಮೇಷ್ಟ್ರು, ಜನ ಏನಂತಾರೆ ಅಂತ!"),
+    (RIGHT, 321, (), "If he won't do it, she means to go herself, ill or not.", "ಅವನು ಹೋಗದಿದ್ರೆ, ಹುಷಾರಿಲ್ಲದಿದ್ರೂ ತಾನೇ ಹೋಗ್ತೀನಿ ಅಂತಾಳೆ ಅವಳು."),
+    (RIGHT, 330, (), "All these years later he still remembers her words.", "ಇಷ್ಟು ವರ್ಷ ಆದಮೇಲೂ ಅವನಿಗೆ ಅವಳ ಮಾತು ನೆನಪಿದೆ."),
+    (RIGHT, 340, (), "First he falls at her feet, and then he promises.", "ಮೊದಲು ಅವಳ ಕಾಲಿಗೆ ಬೀಳ್ತಾನೆ, ಆಮೇಲೆ ಮಾತು ಕೊಡ್ತಾನೆ."),
+
+    (MEMORY, 283, (), "We had a stream behind our house too, and nobody would cross it after dark.",
+     "ನಮ್ಮ ಮನೆ ಹಿಂದೇನೂ ಒಂದು ಹಳ್ಳ ಇತ್ತು, ಕತ್ತಲಾದ ಮೇಲೆ ಯಾರೂ ದಾಟ್ತಿರಲಿಲ್ಲ."),
+    (MEMORY, 281, (), "My mother never asked for help, she did everything herself, fever or no fever.",
+     "ನಮ್ಮಮ್ಮ ಯಾವತ್ತೂ ಸಹಾಯ ಕೇಳ್ತಿರಲಿಲ್ಲ, ಜ್ವರ ಇದ್ರೂ ಎಲ್ಲಾ ತಾವೇ ಮಾಡ್ಕೋತಿದ್ರು."),
+    (MEMORY, 303, (), "I ran away from school once, and my uncle found me asleep under a tree.",
+     "ಒಂದ್ಸಲ ನಾನು ಶಾಲೆಯಿಂದ ಓಡಿ ಹೋಗಿದ್ದೆ, ಮರದ ಕೆಳಗೆ ಮಲಗಿದ್ದವನನ್ನ ಮಾವ ಹುಡುಕಿದ್ರು."),
+    (MEMORY, 316, (), "My grandfather promised to walk to the temple on the hill if I got well, and he did walk, all of it.",
+     "ನನಗೆ ಹುಷಾರಾದ್ರೆ ಬೆಟ್ಟದ ಮೇಲಿನ ಗುಡಿಗೆ ನಡೆದುಕೊಂಡೇ ಹೋಗ್ತೀನಿ ಅಂತ ತಾತ ಹರಕೆ ಹೊತ್ತಿದ್ರು, ಪೂರ್ತಿ ನಡೆದೇ ಹೋದ್ರು."),
+    (MEMORY, 270, (), "My aunt was just like Shyam's mother, she got up with a fever and cooked for ten people.",
+     "ನಮ್ಮತ್ತೆ ಶ್ಯಾಮನ ತಾಯಿ ಥರಾನೇ, ಜ್ವರ ಇದ್ರೂ ಎದ್ದು ಹತ್ತು ಜನಕ್ಕೆ ಅಡುಗೆ ಮಾಡಿದ್ರು."),
+    (MEMORY, 300, (), "When I first heard about Bhau and the robbers I was nine, and I didn't sleep all night.",
+     "ಭೌ ಮತ್ತೆ ಆ ಕಳ್ಳರ ಕಥೆ ಮೊದಲ ಸಲ ಕೇಳಿದಾಗ ನನಗೆ ಒಂಬತ್ತು ವರ್ಷ, ರಾತ್ರಿಯೆಲ್ಲಾ ನಿದ್ದೆ ಬಂದಿರಲಿಲ್ಲ."),
+    (MEMORY, 285, (), "There was a banyan like Shyam's in front of our school, and we used to swing from its roots.",
+     "ಶ್ಯಾಮನ ಕಥೇಲಿರೋ ಥರ ನಮ್ಮ ಶಾಲೆ ಮುಂದೇನೂ ಒಂದು ಆಲದ ಮರ ಇತ್ತು, ಅದರ ಬಿಳಲು ಹಿಡ್ಕೊಂಡು ಜೋಕಾಲಿ ಆಡ್ತಿದ್ವಿ."),
+
+    (OPINION, 340, (), "I think Shyam is braver than he knows.", "ಶ್ಯಾಮ ತಾನು ಅಂದ್ಕೊಂಡಿರೋದಕ್ಕಿಂತ ಧೈರ್ಯವಂತ ಅನ್ಸುತ್ತೆ ನನಗೆ."),
+    (OPINION, 300, (), "Living off other people's work like that Khot family did, I'd be ashamed of it.",
+     "ಆ ಖೋತ್ ಮನೆಯವರ ಥರ ಬೇರೆಯವರ ದುಡಿಮೆ ಮೇಲೆ ಬದುಕೋದು, ನನಗಾದ್ರೆ ನಾಚಿಕೆ ಆಗ್ತಿತ್ತು."),
+
+    (JOKE, 285, (), "A hundred and eight rounds! Today they'd sell tickets for it, and a T-shirt.", "ನೂರೆಂಟು ಸುತ್ತು! ಈಗಾಗಿದ್ರೆ ಅದಕ್ಕೂ ಟಿಕೆಟ್ ಮಾರ್ತಿದ್ರು, ಜೊತೆಗೊಂದು ಟೀ ಶರ್ಟು."),
+    (JOKE, 315, (), "If eating coconut is a sin, my whole kitchen goes to hell!", "ತೆಂಗಿನಕಾಯಿ ತಿನ್ನೋದು ಪಾಪ ಅಂದ್ರೆ, ನಮ್ಮ ಅಡುಗೆಮನೆ ಪೂರ್ತಿ ನರಕಕ್ಕೇ!"),
+
+    (QUESTION, 308, (), "Would any of you have done it, in front of the whole school?", "ಇಡೀ ಶಾಲೆ ನೋಡ್ತಿರೋವಾಗ ನಿಮ್ಮಲ್ಲಿ ಯಾರಾದ್ರೂ ಮಾಡ್ತಿದ್ರಾ ಅದನ್ನ?"),
+    (QUESTION, 275, (), "Has any of you ever kept a fast for three days?", "ನಿಮ್ಮಲ್ಲಿ ಯಾರಾದ್ರೂ ಮೂರು ದಿನ ಉಪವಾಸ ಮಾಡಿದ್ದೀರಾ?"),
 ]  # fmt: skip
