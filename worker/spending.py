@@ -45,11 +45,11 @@ class Spending:
         return _TheirPurse(self, whose, typed, alone)
 
     def over(self, whose):
-        """What is used up today for somebody who reads alone: None, "talk" or "all". What is under way just now does not count."""
-        sums = self._purse.sums().settled
-        if self._left(sums, whose, typed=True, alone=True) < self._a_question:
+        """What is used up today for somebody, alone or in a club: None, "talk" or "all". What is under way just now does not count."""
+        sums, alone = self._purse.sums().settled, whose.club is None
+        if self._left(sums, whose, typed=True, alone=alone) < self._a_question:
             return "all"
-        return "talk" if self._left(sums, whose, typed=False, alone=True) < self._a_question else None
+        return "talk" if self._left(sums, whose, typed=False, alone=alone) < self._a_question else None
 
     def hold(self, product, most, whose, typed, alone):
         """Around one request, as in `book.ledger`. Raises OutOfMoney, and then nothing is sent."""

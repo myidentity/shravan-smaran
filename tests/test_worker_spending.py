@@ -150,6 +150,15 @@ def test_what_is_used_up_is_said_before_she_asks_in_vain(till, spent, asked, ove
     assert one.spending.over(asked) == over
 
 
+def test_in_a_club_it_is_the_clubs_sum_that_is_used_up_and_not_that_of_one_of_them(till):
+    one, club = till(), "entry-y-club"
+    hers, theirs = Whose("entry-y-own-1", None, club), Whose("entry-y-own-2", None, club)
+    one.spend(hers, 9, alone=False)
+    assert one.spending.over(hers) is None, "more than somebody who reads alone may use up"
+    one.spend(theirs, 5.6, alone=False)
+    assert one.spending.over(hers) == "all" and one.spending.over(Whose("entry-z-own-3", None, "entry-z-club")) is None
+
+
 def test_when_the_whole_is_spent_everything_is_over(till):
     one = till(limit=3.0)
     one.spend(HERS, 2.6)
