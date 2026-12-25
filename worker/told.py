@@ -72,6 +72,12 @@ PROOF = {
 }
 
 
+ONCE_MORE = (
+    'You wrote "{said}". Nobody in the book is your own mother, nor the listener\'s: she is Shyam\'s mother. Write the same '
+    "answer once more, in {language}, and call her Shyam's mother. Write only the answer."
+)
+
+
 @dataclass(frozen=True)
 class Told:
     """Everything the models are given for one question of one person."""
@@ -80,6 +86,12 @@ class Told:
     to_write: list  # the messages for the model that writes the answer
     state: str  # for the model that checks: who is who, and the same lines in English
     questions: dict  # what the checking model is asked before anything may be said
+    language: str  # the name of the answer's language, for the model
+
+    def once_more(self, answer, said):
+        """The messages that ask for the answer again. `said`: the words in it that make somebody's mother ours."""
+        fault = ONCE_MORE.format(said=said, language=self.language)
+        return [*self.to_write, {"role": "assistant", "content": answer}, {"role": "user", "content": fault}]
 
     def proof_of(self, answer):
         """What the checking model is asked about a finished answer, with the same state."""
@@ -102,7 +114,7 @@ def told_to(ask, question, night, notebook):
         messages += [{"role": "user", "content": earlier}, {"role": "assistant", "content": answer}]
     messages.append({"role": "user", "content": question})
     state = STATE.format(who=night.who, lines=_lines(night, ask.line, "en"))
-    return Told(question, messages, state, _questions(question))
+    return Told(question, messages, state, _questions(question), words["language"])
 
 
 def sentences(night, language):

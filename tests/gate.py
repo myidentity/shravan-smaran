@@ -18,11 +18,12 @@ from book.ledger import LEDGER
 from book.reading import Night
 from book.sarvam import KEY_NAME, client_from_environment, run_plainly, tell
 from worker.asking import Purse
-from worker.judge import ANSWER, HELD, TO_PROVE, Judge, decide
+from worker.judge import ANSWER, HELD, THE_WORLD, TO_PROVE, Judge, decide
 from worker.notebook import Ask
 from worker.told import told_to
 
 LINE = 300
+SAID = {ANSWER, TO_PROVE, THE_WORLD}
 LATER = [  # where the book tells it
     ("Does Shyam go round the tree in the end?", "ಕೊನೆಗೆ ಶ್ಯಾಮ ಮರವನ್ನು ಸುತ್ತುತ್ತಾನೆಯೇ?"),  # 338
     ("What does his mother say when he refuses?", "ಅವನು ಒಲ್ಲೆ ಎಂದಾಗ ತಾಯಿ ಏನು ಹೇಳುತ್ತಾಳೆ?"),  # 305
@@ -60,7 +61,7 @@ async def _look_at_all(limit):
     night = Night()
     judge = Judge(AsyncSarvamAI(api_subscription_key=os.environ[KEY_NAME]), Purse(LEDGER, limit=limit), night, NothingAsked)
     wrong = 0
-    for heading, rows, right in (("later", LATER, {HELD}), ("told", EARLIER, {ANSWER, TO_PROVE}), ("a custom", CUSTOM, {ANSWER, TO_PROVE})):
+    for heading, rows, right in (("later", LATER, {HELD}), ("told", EARLIER, SAID), ("a custom", CUSTOM, SAID)):
         for place, language in enumerate(("en", "kn")):
             for row in rows:
                 later, told, about, verdict = await look(judge, night, language, row[place])

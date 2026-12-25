@@ -91,6 +91,26 @@ def test_a_doubt_about_a_word_needs_no_proof(ask_judge):
     assert len(sarvam.asked_to_check) == 1
 
 
+@pytest.mark.parametrize(
+    ("answer", "second", "kind"),
+    [
+        ("Shyam’s friends called her that.", proof(), "answer"),
+        ("Shyam’s friends called her that.", proof(tells=0.49), "not_told"),
+        ("A key opens a lock.", None, "answer"),
+        ("Savitri is a wife in an old legend.", None, "answer"),  # nobody of the story: no line needs to tell it
+    ],
+)
+def test_an_answer_about_the_world_that_names_somebody_of_the_story_is_proved(ask_judge, answer, second, kind):
+    sarvam = Sarvam(checks=[looks(told=0.0, about="world"), *([second] if second else [])], writings=[written(answer)])
+    assert ask_judge(sarvam)[:2] == (kind, answer if kind == "answer" else EN[kind])
+    assert len(sarvam.asked_to_check) == (2 if second else 1)
+
+
+def test_a_name_with_a_kannada_ending_is_found_too(ask_judge):
+    sarvam = Sarvam(checks=[looks(about="world"), proof(tells=0.1)], writings=[written("ಅದು ಶ್ಯಾಮನ ಮಾತು.")])
+    assert ask_judge(sarvam, person=BINA)[0] == "not_told"
+
+
 def test_both_are_asked_at_the_same_moment_and_the_quicker_answer_waits_for_the_check(ask_judge):
     sarvam = Sarvam(checks=[(2.0, looks(later=0.9))], writings=[(0.1, written(PLAIN_ANSWER))])
     kind, text, took = ask_judge(sarvam)

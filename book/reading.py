@@ -7,7 +7,7 @@ from pathlib import Path
 from book.cut import FOLDER, read_rows
 from book.languages import LANGUAGES
 from book.ledger import DATA
-from book.names import load_names, names_in
+from book.names import load_names, names_in, spelling_pattern
 from book.night import NIGHT, times_file
 
 SOUNDS = DATA / "sound" / NIGHT
@@ -77,6 +77,16 @@ class Night:
     def who(self):
         """Who is who in the lines, for the models."""
         return (self.folder / f"{NIGHT}.who.txt").read_text(encoding="utf-8").strip()
+
+    @cached_property
+    def _people(self):
+        """Who lives in the story, by their names in the names file; nobody of the old legends that are told in it."""
+        there = (self.folder / f"{NIGHT}.people.txt").read_text(encoding="utf-8").split()
+        return [name for name in load_names() if name.spelled["en"] in there]
+
+    def names_somebody(self, text, language):
+        """Whether a text in this language names somebody of the story."""
+        return any(spelling_pattern(name, language).search(text) for name in self._people)
 
     def key_terms(self, language):
         """The names that stand in the part, spelled in this language: what the ear must listen for."""

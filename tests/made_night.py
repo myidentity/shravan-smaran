@@ -55,6 +55,7 @@ def night_in(folder):
     for language, lines in LINES.items():
         write_lines(texts / f"{NIGHT}.{language}.tsv", lines)
     (texts / f"{NIGHT}.who.txt").write_text(WHO + "\n", encoding="utf-8")
+    (texts / f"{NIGHT}.people.txt").write_text("Shyam\n", encoding="utf-8")
     count = LAST - FIRST + 1
     for place, language in enumerate(WITH_SOUND):
         starts = {str(FIRST + k): round(k * SECONDS_A_LINE, 2) for k in range(count)}

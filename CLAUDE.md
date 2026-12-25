@@ -29,6 +29,8 @@ set -a; . ./.env; set +a                         # the keys, see .env.example
 .venv/bin/python -m server.club --help           # makes a club, prints its two addresses
 .venv/bin/python -m tests.evening --help         # a whole evening, live and paid
 .venv/bin/python -m tests.gate --help            # what the check makes of 26 questions, paid
+.venv/bin/python -m tests.gate_wide --help       # and of 80 more, under three rules, paid
+.venv/bin/python -m tests.answers --help         # what Svaram answers to 96 questions, most about Shyam's mother, paid
 ```
 
 Python 3.11 and later: use nothing newer than 3.11 offers. What the app needs is in `requirements.txt`, what only

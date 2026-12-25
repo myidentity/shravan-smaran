@@ -117,8 +117,8 @@ the app can open the file, no other user of that machine can. How each message t
 - No discussion with Svaram in the club's room, and no cards. No home, no settings, no choosing of a text size or a speed.
 - A club is made by a command, not on the page. Only the second part of Night One can be read, in English and Kannada.
 - **No real phone and no real voice has been tried**, only browsers with a made-up microphone.
-- Svaram keeps to your line, but the check is not perfect: of 26 typed questions it held back two that it should have answered, and
-  let one through that asks about later (it is then answered from the lines before yours, never from later ones).
+- Svaram keeps to your line, but its check is too careful. Of 80 typed questions, half of them about what comes after the line where the book
+  stood, it held back or left unanswered 38 of the 40 about later, as it should; but also 18 of the 40 about lines that had been read already.
 - The translations and the Kannada words on the buttons are made by a machine. **No reader of these languages has checked them, and there
   are mistakes in them.** Nobody has listened to the recordings from beginning to end.
 
