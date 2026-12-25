@@ -1,0 +1,119 @@
+# On a machine
+
+One machine, one name with https. [Caddy](https://caddyserver.com) stands in front, the server listens behind it on the machine itself, and the worker calls out to
+LiveKit; browsers talk to LiveKit directly. You need: a Linux with systemd, Python 3.11 or later, Caddy 2, a name that leads to the machine with the ports
+80 and 443 open, and the keys of [.env.example](../.env.example).
+
+The files here hold made-up places: `example.org`, the user `app`, `/home/app`. **Nobody has followed these steps word for word on an empty machine yet.**
+
+## The steps
+
+1. A user of its own for the app, whose files no other user can open, and as this user the code and its packages:
+
+   ```bash
+   sudo useradd --create-home --shell /bin/bash app && sudo chmod 700 /home/app
+   sudo -iu app
+   git clone https://github.com/myidentity/shravan-smaran && cd shravan-smaran
+   python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+   ```
+
+2. The keys. Fill in the file; what stands in it is read by both units:
+
+   ```bash
+   install -m 600 deploy/env.example /home/app/shravan-smaran.env
+   nano /home/app/shravan-smaran.env
+   ```
+
+3. The sound, which is not in git. Make it on any computer with [FFmpeg](https://ffmpeg.org) and the same code, one language after the other, and copy
+   `data/sound/night-01/<language>/part-2.m4a` to the same place here. The machine itself needs no FFmpeg. A language without its sound cannot be chosen.
+
+   ```bash
+   .venv/bin/python -m book.record --lang en --part 2 --yes
+   ```
+
+4. The two units, as somebody who may use `sudo`. Look at the numbers in them first (below):
+
+   ```bash
+   cd /etc/systemd/system
+   sudo cp /home/app/shravan-smaran/deploy/server.service.example shravan-smaran-server.service
+   sudo cp /home/app/shravan-smaran/deploy/worker.service.example shravan-smaran-worker.service
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now shravan-smaran-server shravan-smaran-worker
+   ```
+
+5. The proxy. Put [Caddyfile.example](Caddyfile.example), with your name in it, into `/etc/caddy/Caddyfile`; what is in braces at its top must be the first thing in
+   that file.
+
+   ```bash
+   sudo systemctl reload caddy
+   ```
+
+6. Look: both units run, and the first screen opens at your address, in a browser.
+
+   ```bash
+   systemctl status shravan-smaran-server shravan-smaran-worker
+   ```
+
+A club, as the user `app` in `/home/app/shravan-smaran`. It prints the club's link and the inviter's own:
+
+```bash
+.venv/bin/python -m server.club --inviter Asha --club "Our book club" --address https://example.org --db data/entry.db
+```
+
+## A newer version
+
+```bash
+sudo -iu app
+cd shravan-smaran && git pull && .venv/bin/pip install -r requirements.txt
+exit
+sudo systemctl restart shravan-smaran-server shravan-smaran-worker
+```
+
+If the tables have changed, both programs say "The store ... was made by another version of this app" and do not start (`journalctl -u shravan-smaran-server`). Then stop
+both units, move `data/entry.db`, `data/entry.db-wal` and `data/entry.db-shm` away, and start them again: clubs have to be made anew, and everybody begins at the beginning.
+
+A restart leaves the calls that are open to themselves. To close them too, stop both units and run this as `app`:
+
+```bash
+set -a; . /home/app/shravan-smaran.env; set +a
+.venv/bin/python run.py stop --db data/entry.db
+```
+
+## The options
+
+The two programs take the same numbers, and must be given the same, for each counts by its own. Without an option its number is the one in brackets. `python -m server --help`
+says the same.
+
+| Option | When to set it |
+|---|---|
+| `--limit` | Always. The rupees that `data/ledger.jsonl` may reach in all, not in a day; past it nothing is asked of Sarvam |
+| `--db` | Always the same for both: where the store lies |
+| `--port` | The server only (8810): when another program has that port. Then change the Caddyfile too |
+| `--behind-a-proxy` | The server only, and always when a proxy of yours stands in front; never without one, for then anybody can write where they come from |
+| `--rupees-a-day` | (40) What a day may cost you, everybody together |
+| `--rupees-a-person` | (8) When one person who reads alone should be able to ask more, or less |
+| `--rupees-an-address` | (20) The same for one address: higher where many read behind one, in a school say |
+| `--rupees-a-club` | (15) The same for all that one club asks and says |
+| `--rupees-for-typing` | (10) How much of the day is kept for questions in writing when talking has used up the rest |
+| `--minutes-a-day` | (300) When your plan at LiveKit has more minutes, or fewer; everybody in a call counts, Svaram too |
+| `--minutes-a-person` | (20) The same for one person who reads alone |
+| `--minutes-an-address` | (60) The same for one address |
+| `--minutes-a-club` | (150) The same for one club: more, if a full club is to talk for long |
+| `--calls-at-once` | (8) Fewer on a small machine: each call is a process of the worker's |
+| `--calls-a-person` | (1) Hardly ever: one person has one microphone |
+| `--calls-an-address` | (3) Higher where many read behind one address |
+| `--typed-a-person` | (1) When somebody should be able to send a second question before the first answer |
+| `--typed-an-address` | (3) Higher where many read behind one address |
+| `--typed-in-turn` | (20) How many may stand in line; whoever comes after them is asked to press again in a minute |
+| `--requests-at-once` | (5) Only when Sarvam allows your account more: it refused the sixth |
+| `--people-a-minute` | (10) How many may begin to read alone from one address in a minute: higher for a class that begins together |
+| `--people-a-day` | (200) The same in a day |
+| `--only-the-book-in` | (none) A language, `kn` say, in which an answer in writing should be the book's own sentence and nothing that a model wrote |
+| `--only-when-asked-in` | (none) A language in which Svaram should put nobody right by itself in a talk, and answer only when asked |
+
+## What stays on the machine
+
+`data/entry.db` holds who is in a club, how far each has come, and what was asked and said; `data/ledger.jsonl` what each request cost. Both can be opened by the app's user
+only, and by whoever is root. The programs log numbers and times, never a name, a link or a word of anybody's. Caddy keeps no log of the site, but it does write
+the whole address of a request that failed into the journal, a club's link and the visitor's own address with it, unless it is told not to: that is what the braces at the top of
+the Caddyfile are for.

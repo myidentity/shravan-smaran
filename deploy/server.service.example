@@ -1,0 +1,16 @@
+# The page's server, which also answers what is asked in writing. Copy to /etc/systemd/system/shravan-smaran-server.service
+[Unit]
+Description=Shravan Smaran, the server
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=app
+WorkingDirectory=/home/app/shravan-smaran
+EnvironmentFile=/home/app/shravan-smaran.env
+UMask=0077
+ExecStart=/home/app/shravan-smaran/.venv/bin/python -m server --port 8810 --db /home/app/shravan-smaran/data/entry.db --limit 200 --behind-a-proxy
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
