@@ -1,14 +1,17 @@
-"""One whole evening on two pretend phones, with the real LiveKit and the real Sarvam. It costs about a rupee and two minutes.
+"""One evening of a club on two pretend phones, with the real LiveKit and the real Sarvam. It costs about two rupees and two minutes.
 
     python -m tests.evening --voices FOLDER --limit RUPEES --yes
 
-It starts the app itself (AGENT_NAME, the LiveKit and the Sarvam keys come from the environment), makes a club, lets Rajesh listen in
-English and Amma in Kannada, and measures. Without `--yes` it says what it would do. `FOLDER` holds what the two say, made with `book.say`:
-room-en, room-kn, banyan-en, better-en, bayo-kn (.wav).
+It starts the app itself (AGENT_NAME, the LiveKit and the Sarvam keys come from the environment), makes a club, lets Rajesh listen in English and
+Amma in Kannada until both have heard what the mother is ill with, and measures. He asks in private; then they stop and talk: he says an opinion,
+and Svaram must be silent; she says a fact that is wrong, in Kannada (`--wrong-in en`: he says it, in English), and Svaram puts it right on both
+screens, or its silence is written down and he says it once more; he asks Svaram; and "And then?" ends the talk. Without `--yes` it says what it
+would do. `FOLDER` holds what the two say, made with `book.say`: ill-en, liked-en, wrong-kn, wrong-en, rounds-en (.wav).
 """
 
 import argparse
 import re
+import signal
 import sqlite3
 import subprocess
 import sys
@@ -18,12 +21,16 @@ from playwright.sync_api import sync_playwright
 
 from book.reading import Night
 from book.sarvam import run_plainly, tell
-from tests.phone import Phone
+from tests.club_phone import ClubPhone
 from tests.rig import HOME, Noted, the_app
 
 PORT = 8811
-BANYAN = 258  # "one must make 108 rounds of the banyan tree"
-VOICES = {"en": ("room-en", "banyan-en", "better-en"), "kn": ("room-kn", "bayo-kn")}
+ILL = 257  # "Malaria had been clinging to her constantly"
+RIGHT_LINES = 256, 257, 259  # with any of these the wrong fact is put right
+VOICES = {"en": ("ill-en", "liked-en", "wrong-en", "rounds-en"), "kn": ("wrong-kn",)}
+MOST = 300  # seconds: a run ends itself
+FACT, ANSWER, SILENT = 4000, 3000, 10.0  # milliseconds: the goals; seconds: how long nothing may come after an opinion
+PUT_RIGHT_WITHIN = 14.0
 
 
 def club(db, hour=None):
@@ -35,180 +42,199 @@ def club(db, hour=None):
     return next(a for a in addresses if "#" not in a), next(a for a in addresses if "#" in a)
 
 
-def moments(db):
-    """When the newest question was complete and when its answer was decided, in milliseconds since 1970."""
-    with sqlite3.connect(db) as store:
-        return [1000 * moment for moment in store.execute("SELECT heard_at, answered_at FROM questions ORDER BY id DESC LIMIT 1").fetchone()]
-
-
 class Evening:
-    def __init__(self, browser, voices, night, db):
-        self.night, self.db, self.found = night, db, Noted()
-        self.raj = Phone(browser, "en", voices={name: voices / f"{name}.wav" for name in VOICES["en"]})
-        self.amma = Phone(browser, "kn", voices={name: voices / f"{name}.wav" for name in VOICES["kn"]})
+    def __init__(self, browser, voices, night, db, wrong_in):
+        self.night, self.db, self.found, self.wrong_in = night, db, Noted(), wrong_in
+        self.raj = ClubPhone(browser, "en", voices={name: voices / f"{name}.wav" for name in VOICES["en"]})
+        self.amma = ClubPhone(browser, "kn", voices={name: voices / f"{name}.wav" for name in VOICES["kn"]})
+        self.both = self.raj, self.amma
 
     def go(self, link, own):
-        for step in (lambda: self.come_in(link, own), self.talk, self.start, self.pause, self.two_questions, self.her_question, self.leave):
+        for step in (
+            lambda: self.come_in(link, own), self.start, self.asks_in_private, self.stop_and_talk, self.an_opinion, self.a_wrong_fact,
+            self.ask_svaram, self.and_then, self.leave,
+        ):  # fmt: skip
             step()
 
     def come_in(self, link, own):
-        raj, amma = self.raj, self.amma
+        raj, amma = self.both
         raj.open(own)
-        raj.tap("language")
-        raj.wait_until(lambda: raj.place() == "room", why="the inviter is in the room")
+        raj.tap("come_in")
+        raj.wait_until(lambda: raj.place() == "room", why="the inviter is there")
         amma.open(link)
-        amma.tap("language")
-        amma.sees(amma.words["invited"].format(name="Rajesh"))
+        amma.sees_word("invited", name="Rajesh")
+        amma.page.get_by_label(amma.word("your_name")).fill("Amma")
         amma.tap("come_in")
-        amma.page.get_by_label(amma.words["your_name"]).fill("Amma")
-        amma.tap("come_in")
-        amma.wait_until(lambda: amma.place() == "room", why="the guest is in the room")
-
-    def talk(self):
-        """Each presses "Talk", speaks, and the other's page shows who speaks and plays the voice."""
-        for one, other, name, voice in ((self.raj, self.amma, "Rajesh", "room-en"), (self.amma, self.raj, "Amma", "room-kn")):
-            one.tap("talk")
-            one.button("stop").wait_for()
-            other.wait_until(lambda: other.page.get_by_label(other.words["label"]["mic_on"].format(name=name)).count(), 15, f"{name}'s microphone is seen")
-            said = one.say(voice)
-            shown = other.words["label"]["speaking"].format(name=name)
-            other.wait_until(lambda: other.page.get_by_label(shown).count(), 5, shown)
-            other.wait_until(lambda: other.ask_js("since => window.__phone.heard(since).length", said["from"]) > 10, 5, f"{name} is heard")
-            first = other.ask_js("since => window.__phone.heard(since)[0]", said["from"])
-            self.found.note(f"{name} speaks, the other hears it after (ms)", round(first - said["from"]))
-        assert self.amma.open_microphones() == 1, "her microphone is still open when the story starts"
+        for phone in self.both:
+            phone.wait_until(lambda phone=phone: phone.place() == "room", why="both are there")
+            phone.sees(phone.word("all_here")[1])
 
     def start(self):
-        raj, amma = self.raj, self.amma
-        raj.tap("start_story")
-        raj.sees(raj.words["starting_you"])
-        amma.sees(amma.words["starting"].format(name="Rajesh"))
-        for phone in (raj, amma):
-            phone.wait_until(lambda: (phone.book() or {}).get("playing"), 10, "the book is heard")
-            assert phone.book()["src"] == f"/sound/{phone.language}.m4a"
-            assert phone.open_microphones() == 0, "the move closed the microphone"
-        for _ in range(4):
-            for phone in (raj, amma):
-                self.marked_line_is_the_one_heard(phone)
-            raj.page.wait_for_timeout(900)
-        before = self.line_of(amma, "Rajesh")
-        amma.wait_until(lambda: self.line_of(amma, "Rajesh") > before, 12, "his place moves on her page")
+        raj, amma = self.both
+        raj.tap("start_book")
+        amma.sees_word("starts", name="Rajesh")
+        for phone in self.both:
+            phone.wait_until(lambda phone=phone: (phone.book() or {}).get("playing"), 10, "the book is heard")
+            assert phone.book()["src"] == f"/sound/{phone.language}.m4a" and phone.open_microphones() == 0
+        for phone in self.both:
+            phone.wait_until(lambda phone=phone: phone.state()["you"]["line"] > ILL, 60, "both have heard what she is ill with")
 
-    def marked_line_is_the_one_heard(self, phone):
-        starts, lines = self.night.starts(phone.language), self.night.lines(phone.language)
-        at, shown = phone.ask_js("() => [window.__phone.book().at, document.querySelector('[aria-current=\"true\"]').innerText]")
-        near = {max(n for n, start in starts.items() if start <= max(at + shift, 0)) for shift in (-0.3, 0, 0.3)}
-        assert any(shown.strip() and shown.strip() in lines[n] for n in near), f"{shown!r} is marked at {at:.1f} s"
+    def asks_in_private(self):
+        raj = self.raj
+        raj.tap("ask_for_me")
+        raj.wait_until(lambda: raj.open_microphones() == 1, 6, "his microphone is open")
+        self.first_word("in private", raj, raj.say("ill-en")["to"], ANSWER)
+        self.until_quiet(raj)
+        private = raj.page.locator(".answer").first.inner_text().strip()
+        self.found.note("in private, the answer", private)
+        assert not any(private in message for message in self.amma.told), "nobody else is told"
+        raj.tap("and_then")
+        raj.wait_until(lambda: raj.place() == "reading" and raj.book()["playing"], why="the book goes on")
 
-    @staticmethod
-    def line_of(phone, name):
-        return next((person["line"] for person in phone.state()["people"] if person["name"] == name), 0)
+    def stop_and_talk(self):
+        raj, amma = self.both
+        raj.tap("stop_and_talk")
+        amma.sees_word("wants_to_talk", name="Rajesh")
+        assert amma.book()["playing"], "the book plays on under the invitation"
+        amma.tap("join")
+        for phone in self.both:
+            phone.wait_until(lambda phone=phone: phone.place() == "room" and phone.state()["discussion"], why="both are in the talk")
+            assert phone.open_microphones() == 0, "whoever comes in is muted"
 
-    def pause(self):
-        amma = self.amma
-        amma.tap("pause")
-        amma.wait_until(lambda: amma.place() == "paused", why="she is paused")
-        self.found.note("a tap on Pause to silence (ms)", self.tap_to_silence(amma))
-        at = amma.book()["at"]
-        amma.tap("and_then")
-        amma.wait_until(lambda: amma.place() == "reading" and amma.book()["playing"], why="the book goes on")
-        assert amma.book()["at"] <= at + 1, "from the beginning of the line it stopped in"
+    def opens(self, phone):
+        phone.tap("talk")
+        phone.button("mute").wait_for(timeout=6000)
 
-    @staticmethod
-    def tap_to_silence(phone):
-        phone.page.wait_for_timeout(200)  # the browser tells of it a moment later
-        return phone.ask_js("() => { const p = window.__phone; return Math.round(10 * (p.silenced.filter(s => s.book).at(-1).at - p.taps.at(-1).at)) / 10 }")
+    def an_opinion(self):
+        raj = self.raj
+        self.opens(raj)
+        raj.page.wait_for_timeout(1500)  # until the ear is open
+        end = raj.say("liked-en")["to"]
+        self.stays_silent(raj, end)
+        raj.tap("mute")
+        assert self.written()[-1][:2] == ("remark", None), "it was heard and written down, and nothing was said to it"
+        self.found.note("the opinion, as it was written down", self.written()[-1][2])
 
-    def ask(self, phone):
-        phone.tap("ask")
-        phone.page.get_by_label(phone.words["label"]["svaram_hears"]).first.wait_for(timeout=5000)
-        self.found.note(f"{phone.language}: a tap on Ask to silence (ms)", self.tap_to_silence(phone))
-        opened = phone.ask_js("() => window.__phone.asked.at(-1).at - window.__phone.taps.at(-1).at")
-        self.found.note(f"{phone.language}: a tap to asking for the microphone (ms)", round(opened, 1))
+    def stays_silent(self, phone, since):
+        phone.page.wait_for_timeout(1000 * SILENT)
+        assert not phone.ask_js("since => window.__phone.heard(since).length", since), "Svaram spoke after an opinion"
 
-    def answered(self, phone, voice, done):
-        """Say it, wait for Svaram's first word; the words on the screen."""
-        said = phone.say(voice)
-        end = said["to"]
-        if done:
-            phone.button("done").click()
-        phone.wait_until(lambda: phone.ask_js("since => window.__phone.heard(since).length", end) > 5, 15, f"Svaram answers {voice}")
-        first = phone.ask_js("since => window.__phone.heard(since)[0]", end)
-        self.found.note(f"{voice}: end of the question to Svaram's first word (ms, {'Done' if done else 'by itself'})", round(first - end))
-        complete, decided = moments(self.db)
-        self.found.note(f"{voice}: until the question was complete, decided, heard (ms)", [round(complete - end), round(decided - complete), round(first - decided)])
-        phone.page.get_by_label(phone.words["label"]["only_you"]).first.wait_for(timeout=3000)
-        words = phone.page.locator("[aria-live=polite]").last.inner_text().strip()
-        self.found.note(f"{voice}: the answer", words)
+    def a_wrong_fact(self):
+        first = (self.amma, "wrong-kn") if self.wrong_in == "kn" else (self.raj, "wrong-en")
+        if not self.is_put_right(*first) and self.wrong_in == "kn":
+            assert self.is_put_right(self.raj, "wrong-en"), "in English it must be put right"
+
+    def is_put_right(self, phone, voice):
+        self.opens(phone)
+        phone.page.wait_for_timeout(1500)
+        end = phone.say(voice)["to"]
+        try:
+            phone.wait_until(lambda: self.facts(), PUT_RIGHT_WITHIN, "a fact is put right")
+        except AssertionError:
+            self.found.note(f"{voice}: SILENT; as it was written down", self.written()[-1])
+            phone.tap("mute")
+            return False
+        self.first_word(voice, phone, end, FACT)
+        ((_, line, english),) = self.facts()
+        self.found.note(f"{voice}: put right with line {line}", english)
+        assert line in RIGHT_LINES
+        for one in self.both:
+            quote = self.night.lines(one.language)[line]
+            one.page.locator(".leaf", has_text=quote).first.wait_for(timeout=4000)
+            self.found.note(f"{voice}: on the screen in {one.language}", one.page.locator(".board").first.inner_text().strip())
+            one.page.screenshot(path=HOME / f"put-right-{one.language}.png")
+            one.is_clean("Rajesh", "Amma", "Our family book club")
         self.until_quiet(phone)
-        return words
+        phone.tap("mute")
+        return True
+
+    def ask_svaram(self):
+        raj = self.raj
+        raj.tap("ask_svaram")
+        raj.button("done").wait_for(timeout=6000)
+        self.amma.sees_word("asks_svaram", name="Rajesh")
+        raj.page.wait_for_timeout(1500)
+        end = raj.say("rounds-en")["to"]
+        raj.button("done").click()
+        self.first_word("Ask Svaram", raj, end, ANSWER)
+        self.until_quiet(raj)
+        self.found.note("Ask Svaram, the answer", [row for row in self.written() if row[0] == "answer"][-1][2])
+
+    def and_then(self):
+        raj, amma = self.both
+        raj.tap("and_then")
+        raj.wait_until(lambda: raj.place() == "reading" and raj.book()["playing"], why="his book goes on")
+        amma.sees_word("over.one_left")
+        assert amma.open_microphones() == 0
+        amma.tap("and_then")
+        amma.wait_until(lambda: amma.place() == "reading" and amma.book()["playing"], why="and so does hers")
+
+    def leave(self):
+        for phone in self.both:
+            phone.tap("label.back")
+            phone.wait_until(lambda phone=phone: phone.place() == "door", why="out")
+            assert not phone.errors, phone.errors
+        with sqlite3.connect(self.db) as store:
+            counted = store.execute("SELECT COALESCE(SUM(used), 0) FROM minutes").fetchone()[0]
+        seconds = [end - began for phone in self.both for began, end in phone.calls if end]
+        self.found.note("their calls (seconds)", [round(one) for one in seconds])
+        self.found.note("minutes in calls, Svaram's too, as the server counted them", round(counted, 2))
+
+    # What is seen of it
+
+    def written(self):
+        """What Svaram has written down of the talk: (kind, the line that settles it, in English)."""
+        with sqlite3.connect(self.db) as store:
+            return store.execute("SELECT kind, line, english FROM said ORDER BY id").fetchall()
+
+    def facts(self):
+        return [row for row in self.written() if row[0] == "fact"]
+
+    def first_word(self, what, phone, end, goal):
+        """From the end of what was said to Svaram's first word, on the phone of whoever said it: nobody else is speaking."""
+        phone.wait_until(lambda: phone.ask_js("since => window.__phone.heard(since).length", end) > 5, 20, f"Svaram's voice, {what}")
+        took = phone.ask_js("since => window.__phone.heard(since)[0]", end) - end
+        self.found.note(f"{what}: from its end to Svaram's first word (ms, goal {goal})", f"{took:.0f}{'' if took <= goal else ' OVER'}")
 
     @staticmethod
     def until_quiet(phone):
-        phone.wait_until(lambda: phone.ask_js("() => performance.timeOrigin + performance.now() - (window.__phone.heard(0).at(-1) ?? 0)") > 1200, 25, "Svaram has finished")
-
-    def two_questions(self):
-        raj = self.raj
-        raj.wait_until(lambda: raj.state()["you"]["line"] > BANYAN, 60, "the line with the banyan has been read to him")
-        self.ask(raj)
-        assert next(p["place"] for p in self.amma.state()["people"]) == "paused", "the other sees only that he paused"
-        first = self.answered(raj, "banyan-en", done=False)
-        assert raj.open_microphones() == 1, "the microphone stays open for a further question"
-        second = self.answered(raj, "better-en", done=False)
-        assert raj.words["svaram"]["held"] in second, "what comes later is held"
-        assert raj.words["svaram"]["not_told"] not in first
-        self.goes_on(raj)
-        self.not_told_to(self.amma, first, second, "banyan")
-
-    def her_question(self):
-        self.ask(self.amma)
-        words = self.answered(self.amma, "bayo-kn", done=True)
-        self.goes_on(self.amma)
-        self.not_told_to(self.raj, words)
-
-    def goes_on(self, phone):
-        line = phone.state()["you"]["line"]
-        phone.tap("and_then")
-        phone.wait_until(lambda: phone.place() == "reading" and phone.book()["playing"], why="the book goes on")
-        start = self.night.starts(phone.language)[line]
-        assert start - 0.2 <= phone.book()["at"] <= start + 2, "from the beginning of the line it stopped in"
-        assert phone.open_microphones() == 0
-
-    @staticmethod
-    def not_told_to(other, *words):
-        assert not any(piece in message for message in other.told for piece in words)
-
-    def leave(self):
-        for phone in (self.raj, self.amma):
-            phone.tap("leave")
-            phone.wait_until(lambda: phone.place() == "door", why="at the door")
-        assert not self.raj.errors + self.amma.errors, self.raj.errors + self.amma.errors
+        quiet = "() => performance.timeOrigin + performance.now() - (window.__phone.heard(0).at(-1) ?? 0)"
+        phone.wait_until(lambda: phone.ask_js(quiet) > 1500, 30, "Svaram has finished")
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m tests.evening", description=__doc__.splitlines()[0])
     parser.add_argument("--voices", type=Path, required=True)
     parser.add_argument("--limit", type=float, required=True, help="the rupees the ledger may reach")
+    parser.add_argument("--wrong-in", choices=("kn", "en"), default="kn", help="in which language the wrong fact is said")
     parser.add_argument("--yes", action="store_true", help="really do it: it uses LiveKit's minutes and Sarvam's rupees")
     args = parser.parse_args(argv)
     if not args.yes:
-        tell("Two pretend phones, about two minutes: some five LiveKit minutes and about one rupee at Sarvam. Nothing was sent: add --yes.")
+        tell("Two pretend phones, about two minutes: some ten LiveKit minutes and about two rupees at Sarvam. Nothing was sent: add --yes.")
         return 0
     return run_plainly(lambda: _evening(args))
 
 
+def _too_long(*_):
+    raise TimeoutError(f"the run was not over after {MOST} seconds")
+
+
 def _evening(args):
+    signal.signal(signal.SIGALRM, _too_long)
+    signal.alarm(MOST)
     with the_app("evening", PORT, args.limit) as db, sync_playwright() as playwright:
         browser = playwright.chromium.launch(args=["--autoplay-policy=document-user-activation-required"])
-        evening = Evening(browser, args.voices, Night(), db)
+        evening = Evening(browser, args.voices, Night(), db, args.wrong_in)
         try:
             evening.go(*club(db))
         except Exception:
-            for phone in (evening.raj, evening.amma):
+            for phone in evening.both:
                 phone.page.screenshot(path=HOME / f"stopped-{phone.language}.png")
                 tell(f"{phone.language}: place {phone.place()}, errors {phone.errors}")
+            tell(f"written down: {evening.written()}")
             raise
         finally:
+            signal.alarm(0)
             browser.close()
     evening.found.keep("evening")
     tell("The whole evening went through.")

@@ -1,0 +1,53 @@
+"""A pretend phone on a club's page: its buttons are found by the words that stand on them, first among those of a club, then among those that
+the page for one person says in the same way."""
+
+import re
+
+from tests.phone import Phone
+
+KANNADA = re.compile(r"[\u0c80-\u0cff]")
+LATIN = re.compile(r"[A-Za-z]")
+NEVER = {  # what no screen of a club may say, or have read out
+    "en": "line lines room link pass price rupees consent stranger strangers".split(),
+    "kn": "ಸಾಲು ಕೋಣೆ ಲಿಂಕ್ ಪಾಸ್ ಬೆಲೆ ರೂಪಾಯಿ ಅಪರಿಚಿತ".split(),
+}
+ON_THE_SCREEN = """() => {
+  const seen = [document.title, document.body.innerText];
+  for (const node of document.querySelectorAll("body *"))
+    for (const name of ["aria-label", "placeholder", "alt", "title"]) seen.push(node.getAttribute(name));
+  return [document.documentElement.lang, seen.filter(Boolean).join("\\n")];
+}"""
+
+
+class ClubPhone(Phone):
+    def word(self, key, **values):
+        """The word itself; a list of them as it is."""
+        for block in ("together", "alone"):
+            found = self.words[block]
+            for part in key.split("."):
+                found = found.get(part) if isinstance(found, dict) else None
+            if found is not None:
+                return found.format(**values) if isinstance(found, str) else found
+        raise KeyError(key)
+
+    def button(self, key):
+        return self.page.get_by_role("button", name=self.word(key), exact=True)
+
+    def sees_word(self, key, timeout=5000, **values):
+        self.sees(self.word(key, **values), timeout)
+
+    @property
+    def shown(self):
+        """(the page's language, everything that stands on the screen or is read out from it)"""
+        return self.ask_js(ON_THE_SCREEN)
+
+    def is_clean(self, *typed):
+        """One language, and none of the words that are not for people. `typed`: names and what somebody has said themselves."""
+        language, seen = self.shown
+        assert language == self.language
+        for piece in (*typed, "Allow", "English", "ಕನ್ನಡ"):
+            seen = seen.replace(piece, "")
+        found = [word for word in NEVER[language] if word in re.findall(r"[\w\u0c80-\u0cff]+", seen.casefold())]
+        assert not found, f"{found} in {seen!r}"
+        foreign = (LATIN if language == "kn" else KANNADA).findall(seen)
+        assert not foreign, f"{''.join(foreign)!r} in {seen!r}"
