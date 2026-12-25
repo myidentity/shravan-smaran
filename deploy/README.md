@@ -104,11 +104,15 @@ says the same.
 | `--rupees-a-person` | (8) When one person who reads alone should be able to ask more, or less |
 | `--rupees-an-address` | (20) The same for one address: higher where many read behind one, in a school say |
 | `--rupees-a-club` | (15) The same for all that one club asks and says |
+| `--rupees-a-visit` | (3) What one visit to the open evening may cost. A visit is expected to take 1.50, and so much is set aside when it begins |
+| `--rupees-for-visits` | (15) The same for all visits of a day: with it you say how many visitors a day may have, about ten here |
 | `--rupees-for-typing` | (10) How much of the day is kept for questions in writing when talking has used up the rest |
 | `--minutes-a-day` | (300) When your plan at LiveKit has more minutes, or fewer; everybody in a call counts, Svaram too |
 | `--minutes-a-person` | (20) The same for one person who reads alone |
 | `--minutes-an-address` | (60) The same for one address |
 | `--minutes-a-club` | (150) The same for one club: more, if a full club is to talk for long |
+| `--minutes-a-visit` | (10) Minutes in calls of one visit to the open evening, Svaram counted; 6 are set aside for each |
+| `--minutes-for-visits` | (100) The same for all visits of a day |
 | `--calls-at-once` | (8) Fewer on a small machine: each call is a process of the worker's |
 | `--calls-a-person` | (1) Hardly ever: one person has one microphone |
 | `--calls-an-address` | (3) Higher where many read behind one address |

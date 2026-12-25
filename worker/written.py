@@ -66,6 +66,10 @@ class WrittenAnswers:
         busy = len(theirs) >= limits.typed_a_person or len(from_there) >= limits.typed_an_address
         return "busy" if busy or self._turns.waiting >= limits.typed_in_turn else None
 
+    def a_visit_is_left(self, open_ones):
+        """Whether the rupees of one more visit to the open evening are left: `worker/spending.py`."""
+        return self._spending.a_visit_is_left(open_ones)
+
     def take(self, person, ask, text, whose, tell):
         """Take a question and return at once, when it stands in `questions`. `ask`: the number of its row in `asks`, which the server has
         written. `tell(message)` is called once, later, with the `written` of `MESSAGES.md` but for `q`, which the server adds from its own row,

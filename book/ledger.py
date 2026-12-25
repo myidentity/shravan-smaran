@@ -4,7 +4,8 @@ A request is written down BEFORE it is sent, at the most it can cost, and settle
 fails on its way stays at its most, because Sarvam may have done the work. When the sum would pass a command's
 `--limit`, the request is not sent. A lock on the ledger makes that hold for several commands at once.
 
-A row that a person's question made also says `day` (`book/day.py`), `whose` it was and from which `mark`; no other row has a day.
+A row that a person's question made also says `day` (`book/day.py`), `whose` it was and from which `mark`; no other row has a day. One that was asked or
+said in a club says which `club`, and in an open evening `visits` too.
 """
 
 import fcntl
@@ -87,7 +88,7 @@ class Sums:
             self._open[request], self._just_sent[request] = (rupees, sums), time.monotonic()
 
     def of(self, day=None, **one):
-        """Rupees of everything; or of a day's questions; or of those of `whose`, `mark` or `club` among them. A request that is not
+        """Rupees of everything; or of a day's questions; or of those of `whose`, `mark`, `club` or `visits` among them. A request that is not
         settled counts at the most it can cost."""
         return self._sums.get(_name(day, **one), 0.0)
 
@@ -106,7 +107,7 @@ def _sums_of(row):
     day = row.get("day")
     names = [_name(None)]
     if day:
-        names += [_name(day), *(_name(day, **{kind: row[kind]}) for kind in ("whose", "mark", "club") if row.get(kind))]
+        names += [_name(day), *(_name(day, **{kind: row[kind]}) for kind in ("whose", "mark", "club", "visits") if row.get(kind))]
     return names
 
 

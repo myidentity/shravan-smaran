@@ -8,6 +8,7 @@ from book.day import day_of
 from server.alone import NotNow
 
 A_MINUTE = 60.0
+A_VISIT_TAKES = 6.0  # minutes in calls: what a whole visit to the open evening is expected to use up. So much is set aside for each when it begins
 
 
 class Allowance:
@@ -46,10 +47,20 @@ class Allowance:
         if self._store.minutes(day) >= limits.minutes_a_day:
             return True
         used = self._store.minutes(day, club.id)
+        if club.kind == "evening":
+            return used >= limits.minutes_a_visit or self._store.minutes_of_evenings(day) >= limits.minutes_for_visits
         if not club.alone:
             return used >= limits.minutes_a_club
         mark = self._store.mark_of(self._store.people(club.id)[0].id)
         return used >= limits.minutes_a_person or self._store.from_address(day, mark)[0] >= limits.minutes_an_address
+
+    def a_visit_is_left(self, open_ones):
+        """Whether one more visit to the open evening can have its minutes today. `open_ones`: the evenings that are not over: what each has not used
+        yet is set aside for it."""
+        day, limits = self.day(), self._limits
+        aside = sum(max(0.0, A_VISIT_TAKES - self._store.minutes(day, club.id)) for club in open_ones)
+        left = min(limits.minutes_for_visits - self._store.minutes_of_evenings(day), limits.minutes_a_day - self._store.minutes(day))
+        return left - aside >= A_VISIT_TAKES
 
     # Calls
 

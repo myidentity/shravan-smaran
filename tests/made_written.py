@@ -19,6 +19,8 @@ class MadeWritten:
         self._told = {}
         self._under_way = set()
         self.closed = False
+        self.a_visit = True  # what `a_visit_is_left` says
+        self.open_evenings = []  # the rooms it was told of
         self.again = []  # (person, the numbers of their questions) that were to be asked once more
 
     def refuses(self, person, whose):
@@ -38,6 +40,10 @@ class MadeWritten:
     def ask_again(self, person, questions, told):
         self.again.append((person, questions))
         self.told = told
+
+    def a_visit_is_left(self, open_ones):
+        self.open_evenings = list(open_ones)
+        return self.a_visit
 
     def over(self, whose):
         return self.used_up

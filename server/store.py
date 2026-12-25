@@ -7,6 +7,7 @@ import hashlib
 import secrets
 from contextlib import contextmanager
 
+from book.evening import PLAYED
 from server.db import new_number, open_db
 
 
@@ -63,14 +64,14 @@ class Store:
         return link, key
 
     def club_of(self, link):
-        """The club of this link, or None. The book of somebody who reads alone has a link too, and it opens nothing."""
-        return self.one("SELECT * FROM clubs WHERE link = ? AND alone = 0", link)
+        """The club of this link, or None. The book of somebody who reads alone has a link too, and so has an open evening: both open nothing."""
+        return self.one("SELECT * FROM clubs WHERE link = ? AND alone = 0 AND kind <> 'evening'", link)
 
     def club(self, club):
         return self.one("SELECT * FROM clubs WHERE id = ?", club)
 
     def clubs(self):
-        """Those that were made for several people, none of somebody who reads alone."""
+        """Those in whose rooms several can be, the open evenings among them; none of somebody who reads alone."""
         return self.all("SELECT * FROM clubs WHERE alone = 0")
 
     def set_count(self, club, by, ends):
@@ -105,6 +106,48 @@ class Store:
         )
         return [row[0] for row in self.db.execute(sql, (moment,))]
 
+    # The open evenings (evenings.py). Each is written inside a change that somebody else has begun
+
+    def evenings(self):
+        return self.all("SELECT * FROM clubs WHERE kind = 'evening' ORDER BY id")
+
+    def add_evening(self, her, language, first, furthest, page, count_ends, now):
+        """An evening for her, whose own row is `her`: a row of hers for this visit, in the room, and the three whom the app plays. Gives (the evening,
+        the visit's row). The book begins at `first`; the talk may go as far as `furthest`."""
+        nobody_knows = _hash(secrets.token_urlsafe(32))
+        club = self.db.execute(
+            "INSERT INTO clubs (link, name, inviter_key_hash, made_at, kind, made_by) VALUES (?, '', ?, ?, 'evening', ?)",
+            (secrets.token_urlsafe(32), nobody_knows, now, her),
+        ).lastrowid
+        visitor = self.db.execute(
+            "INSERT INTO people (club, inviter, language, colour, been, place, line, furthest, in_book, way, page)"
+            " VALUES (?, 1, ?, 0, 1, 'room', ?, ?, 1, 'ear', ?)",
+            (club, language, first, furthest, page),
+        ).lastrowid
+        for played, name in enumerate(PLAYED, 1):
+            self.db.execute(
+                "INSERT INTO people (club, name, language, colour, line, furthest, played) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (club, name, language, played, first, furthest, played),
+            )
+        self.set_count(club, visitor, count_ends)
+        return club, visitor
+
+    def end_evening(self, club, now):
+        """Over for good; says whether it was not over before."""
+        return self.db.execute("UPDATE clubs SET over_at = ? WHERE id = ? AND over_at IS NULL", (now, club)).rowcount == 1
+
+    def forget_evening(self, club):
+        """All of it but what was said there, which is the worker's to delete, before this (`worker/handover.py`)."""
+        self.set_count(club, None, None)
+        talks = "SELECT id FROM discussions WHERE club = ?"
+        for table in ("invitations", "attendances"):
+            self.db.execute(f"DELETE FROM {table} WHERE discussion IN ({talks})", (club,))
+        self.db.execute("DELETE FROM discussions WHERE club = ?", (club,))
+        self.db.execute("DELETE FROM seen WHERE person IN (SELECT id FROM people WHERE club = ?)", (club,))
+        self.db.execute("DELETE FROM minutes WHERE club = ?", (club,))
+        self.db.execute("DELETE FROM people WHERE club = ?", (club,))
+        self.db.execute("DELETE FROM clubs WHERE id = ?", (club,))
+
     # Addresses, by the mark that is made of each for one day
 
     def day_key(self, day):
@@ -133,6 +176,9 @@ class Store:
     def add_address_minutes(self, day, mark, minutes):
         self._add_to_address(day, mark, "minutes", minutes)
 
+    def add_address_evening(self, day, mark):
+        self._add_to_address(day, mark, "evenings", 1)
+
     def _add_to_address(self, day, mark, column, more):
         self.db.execute(
             f"INSERT INTO addresses (day, mark, {column}) VALUES (?, ?, ?)"
@@ -144,6 +190,11 @@ class Store:
         """(minutes, new people) that came from there this day."""
         row = self.one("SELECT minutes, people FROM addresses WHERE day = ? AND mark = ?", day, mark)
         return (row.minutes, row.people) if row else (0.0, 0)
+
+    def evenings_from(self, day, mark):
+        """How many open evenings were begun from there this day."""
+        row = self.one("SELECT evenings FROM addresses WHERE day = ? AND mark = ?", day, mark)
+        return row.evenings if row else 0
 
     # The minutes of the calls
 
@@ -158,6 +209,10 @@ class Store:
         """Of one club, or of all of them together."""
         sql = "SELECT total(used) FROM minutes WHERE day = ?" + ("" if club is None else " AND club = ?")
         return self.db.execute(sql, (day,) if club is None else (day, club)).fetchone()[0]
+
+    def minutes_of_evenings(self, day):
+        sql = "SELECT total(used) FROM minutes JOIN clubs ON clubs.id = minutes.club WHERE day = ? AND kind = 'evening'"
+        return self.db.execute(sql, (day,)).fetchone()[0]
 
     # People
 

@@ -1,5 +1,6 @@
 """What asking may cost in a day. Before each request four sums are looked at: hers and her address's, or her club's; everybody's; and that
-of the whole ledger. The last rupees of everybody's day are kept for typed questions, so that talking ends first.
+of the whole ledger. The last rupees of everybody's day are kept for typed questions, so that talking ends first. In an open evening the sum of the visit
+and that of all visits of the day stand in the place of the club's.
 """
 
 from dataclasses import dataclass
@@ -11,6 +12,8 @@ from worker.writer import MOST_TOKENS_OUT
 
 NEARLY_NOTHING = 1e-9  # so much a sum of many small ones may be off
 BESIDE_THE_LINES = 4000  # bytes, of the instruction, the question and who is who
+VISITS = "evening"  # how the ledger calls what was spent in open evenings
+A_VISIT_TAKES = 1.5  # rupees: what a whole visit is expected to cost. So much is set aside for each when it begins
 
 
 @dataclass(frozen=True)
@@ -20,11 +23,12 @@ class Whose:
     room: str  # the name of their own room (`server.settings.own_room`): every store has a person 1
     mark: str | None  # of the address they came from, or None where it is not known
     club: str | None = None  # the name of the club's room, if it is asked or said in a club
+    visits: str | None = None  # VISITS in an open evening
 
 
-def of_a_talk(room):
+def of_a_talk(room, evening=False):
     """For whom Svaram's requests in a club's talk are paid: the club, and no person. `room`: the name of the club's room."""
-    return Whose(room, None, room)
+    return Whose(room, None, room, VISITS if evening else None)
 
 
 def most_of_a_question(night):
@@ -56,6 +60,18 @@ class Spending:
             return "all"
         return "talk" if self._left(sums, whose, typed=False, alone=alone) < self._a_question else None
 
+    def a_visit_is_left(self, open_ones):
+        """Whether one more visit to the open evening can be paid today as it is expected to cost. `open_ones`: the names of the rooms of those that are
+        not over: what each has not used yet is set aside for it."""
+        limits, today, spent = self._limits, self._today(), self._purse.sums().of
+        aside = sum(max(0.0, A_VISIT_TAKES - spent(today, club=room)) for room in open_ones)
+        left = [
+            limits.rupees_for_visits - spent(today, visits=VISITS),
+            limits.rupees_a_day - limits.rupees_for_typing - spent(today),
+            self._purse.limit - spent(),
+        ]
+        return min(left) - aside >= A_VISIT_TAKES - NEARLY_NOTHING
+
     def hold(self, product, most, whose, typed, alone):
         """Around one request, as in `book.ledger`. Raises OutOfMoney, and then nothing is sent."""
 
@@ -63,6 +79,8 @@ class Spending:
             self.must_be_left(most, whose, typed, alone)
 
         about = {"day": self._today(), "whose": whose.room, "mark": whose.mark, "club": whose.club}
+        if whose.visits:
+            about["visits"] = whose.visits
         return self._purse.hold(COMMAND, product, most, about=about, also=look)
 
     def must_be_left(self, cost, whose, typed, alone):
@@ -79,7 +97,9 @@ class Spending:
             left.append(limits.rupees_a_person - spent(today, whose=whose.room))
         if alone and whose.mark is not None:
             left.append(limits.rupees_an_address - spent(today, mark=whose.mark))
-        if not alone and whose.club is not None:
+        if whose.visits:
+            left += [limits.rupees_a_visit - spent(today, club=whose.club), limits.rupees_for_visits - spent(today, visits=whose.visits)]
+        elif not alone and whose.club is not None:
             left.append(limits.rupees_a_club - spent(today, club=whose.club))
         return min(left)
 

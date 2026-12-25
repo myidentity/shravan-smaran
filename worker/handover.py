@@ -59,3 +59,10 @@ def read_talk(db, discussion):
     people = db.execute("SELECT DISTINCT person FROM attendances WHERE discussion = ? ORDER BY person", (discussion,))
     said = db.execute("SELECT id, person, kind, english, line, about FROM said WHERE discussion = ? ORDER BY id", (discussion,))
     return Talk(discussion, row["line"], tuple(one["person"] for one in people), tuple(Said(*one) for one in said))
+
+
+def forget_said(db, club):
+    """What was said in the talks of an open evening that is a day old is deleted with it. Called by the server's program, inside a change of its own; no
+    word of it is read."""
+    db.execute("UPDATE said SET about = NULL WHERE discussion IN (SELECT id FROM discussions WHERE club = ?)", (club,))
+    db.execute("DELETE FROM said WHERE discussion IN (SELECT id FROM discussions WHERE club = ?)", (club,))

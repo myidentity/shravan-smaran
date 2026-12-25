@@ -14,6 +14,8 @@ class Limits:
     minutes_an_address: float = 60.0
     minutes_a_club: float = 150.0
     minutes_a_day: float = 300.0
+    minutes_a_visit: float = 10.0
+    minutes_for_visits: float = 100.0
     calls_a_person: int = 1
     calls_an_address: int = 3
     calls_at_once: int = 8
@@ -21,6 +23,8 @@ class Limits:
     rupees_an_address: float = 20.0
     rupees_a_club: float = 15.0
     rupees_a_day: float = 40.0
+    rupees_a_visit: float = 3.0
+    rupees_for_visits: float = 15.0
     rupees_for_typing: float = 10.0
     typed_a_person: int = 1
     typed_an_address: int = 3
@@ -49,6 +53,8 @@ WHAT = {
     "minutes_an_address": "the same for everybody who reads alone and comes from one address",
     "minutes_a_club": "the same for one club",
     "minutes_a_day": "minutes of calls that everybody together may use up in a day, clubs too, everybody in a call and Svaram counted",
+    "minutes_a_visit": "minutes in calls that one visit to the open evening may use up, Svaram counted",
+    "minutes_for_visits": "the same for all visits of a day together",
     "calls_a_person": "calls that one person who reads alone may have open at one moment",
     "calls_an_address": "the same for one address",
     "calls_at_once": "the same for everybody who reads alone",
@@ -56,6 +62,8 @@ WHAT = {
     "rupees_an_address": "the same for one address",
     "rupees_a_club": "the same for all that one club asks and says together",
     "rupees_a_day": "rupees at Sarvam that all asking together may cost in a day, what clubs ask and talk about too, and what is asked again for a card",
+    "rupees_a_visit": "rupees at Sarvam that one visit to the open evening may cost",
+    "rupees_for_visits": "the same for all visits of a day together",
     "rupees_for_typing": "how many of these, the last ones, are kept for asking in writing",
     "typed_a_person": "how often one person may ask in writing before the first answer is there",
     "typed_an_address": "the same for one address",

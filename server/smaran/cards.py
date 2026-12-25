@@ -47,14 +47,23 @@ class Cards:
             return
         day = today(self.clock())
         with self.store.change():
-            if self._finished_on(person) is None:
-                for card in self.night.cards():
-                    self._give(person, day, day, card=card.number)
+            self._give_the_nights(person, day)
             self.own.name(person)
             theirs = {row.question for row in self._rows(person)}
             for card in self.own.cards(person, day):
                 if theirs.isdisjoint(card.numbers):
                     self._give(person, day, self._comes(person, card.first), question=card.numbers[-1])
+
+    def evening_is_over(self, person):
+        """The open evening has read them the end of the night: they get the night's cards, though their own book has not come so far. Inside a change that
+        somebody else has begun. No other way leads to a card before the last line."""
+        self._give_the_nights(person, today(self.clock()))
+
+    def _give_the_nights(self, person, day):
+        """Once."""
+        if self._finished_on(person) is None:
+            for card in self.night.cards():
+                self._give(person, day, day, card=card.number)
 
     def reached(self, before, person):
         """After a move: they may have come to the last line for the first time."""
@@ -64,7 +73,7 @@ class Cards:
     def ask_again(self, person, told):
         """Has what they were answered aloud asked once more, so much a day. `told()` is called whenever one is done. A row in `my_cards` is
         written for each before: so the store knows how many it were today."""
-        if self._finished_on(person) is None:
+        if not self._has_finished(self.store.person(person)):
             return
         day = today(self.clock())
         aloud, waiting = self.own.aloud(person)
@@ -172,7 +181,7 @@ class Cards:
         return her.furthest >= self.night.last and bool(self.night.cards())
 
     def _finished_on(self, person):
-        """The day on which they were given the night's cards, or None."""
+        """The day on which they were given the night's cards, or None: they finished it then, or came from an open evening."""
         row = self.store.one("SELECT min(given) AS day FROM my_cards WHERE person = ? AND card IS NOT NULL", person)
         return row.day
 
