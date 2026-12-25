@@ -3,6 +3,7 @@
 import re
 import sqlite3
 import threading
+import time
 from pathlib import Path
 
 import pytest
@@ -128,3 +129,19 @@ def test_a_store_of_another_time_is_refused_in_a_sentence(tmp_path):
         early.execute("CREATE TABLE people (id INTEGER PRIMARY KEY, name TEXT)")
     with pytest.raises(Plain, match="another version"):
         open_db(tmp_path / "early.db")
+
+
+def test_a_store_of_the_version_before_keeps_everything_and_nobody_in_it_has_been_away(tmp_path):
+    path = tmp_path / "club.db"
+    db = open_db(path)
+    db.execute("DROP TABLE seen")
+    db.execute("INSERT INTO clubs VALUES (1, 'a-link', 'The well readers', NULL, 'a-hash', NULL, NULL, 3.0)")
+    db.execute("INSERT INTO people (id, club, colour, line, furthest, in_book, place) VALUES (1, 1, 0, 9, 12, 1, 'ended')")
+    db.execute("PRAGMA user_version = 2")
+    db.close()
+    began = time.time()
+    db = open_db(path)
+    assert tuple(db.execute("SELECT line, furthest, in_book, place FROM people").fetchone()) == (9, 12, 1, "ended")
+    ((person, at, heard_at),) = db.execute("SELECT person, at, heard_at FROM seen").fetchall()
+    assert person == 1 and at >= began and heard_at is None
+    assert db.execute("PRAGMA user_version").fetchone()[0] == VERSION

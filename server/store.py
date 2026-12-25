@@ -133,8 +133,24 @@ class Store:
     def set_name(self, person, name):
         self.db.execute("UPDATE people SET name = ? WHERE id = ?", (name, person))
 
-    def set_been(self, person):
-        self.db.execute("UPDATE people SET been = 1 WHERE id = ?", (person,))
+    def set_been(self, person, been=True):
+        self.db.execute("UPDATE people SET been = ? WHERE id = ?", (been, person))
+
+    def set_seen(self, person, now):
+        """They have a page open."""
+        self.db.execute(
+            "INSERT INTO seen (person, at) VALUES (?, ?) ON CONFLICT (person) DO UPDATE SET at = excluded.at", (person, now)
+        )
+
+    def heard_at(self, person):
+        """When Svaram last heard words of theirs in private, or None. The worker writes it, and the server never learns which."""
+        row = self.one("SELECT heard_at FROM seen WHERE person = ?", person)
+        return row and row.heard_at
+
+    def not_seen_since(self, club, moment):
+        """The numbers of those of the club who have had no page open since then."""
+        sql = "SELECT person FROM seen JOIN people ON people.id = seen.person WHERE club = ? AND at < ?"
+        return {row[0] for row in self.db.execute(sql, (club, moment))}
 
     def set_page(self, person, page):
         self.db.execute("UPDATE people SET page = ? WHERE id = ?", (page, person))

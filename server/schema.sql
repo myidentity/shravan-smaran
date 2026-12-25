@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS people (
   name     TEXT NOT NULL DEFAULT '',          -- empty stays empty; each reader's page writes "Guest"
   language TEXT,                              -- null until chosen
   colour   INTEGER NOT NULL,                  -- 0 for the inviter, then 1, 2, ... in the order they came
-  been     INTEGER NOT NULL DEFAULT 0,        -- they have been inside: one of the twelve that a club holds
+  been     INTEGER NOT NULL DEFAULT 0,        -- they have been inside: one of the twelve that a club holds, until they are away for a day
   place    TEXT NOT NULL DEFAULT 'door' CHECK (place IN ('door', 'room', 'reading', 'paused', 'asking', 'ended')),
   line     INTEGER NOT NULL,                  -- the line being read to them; the next start begins here
   furthest INTEGER NOT NULL,                  -- the furthest line they have come to; it never goes back. Who has not
@@ -29,6 +29,13 @@ CREATE TABLE IF NOT EXISTS people (
   in_book  INTEGER NOT NULL DEFAULT 0,        -- they have begun and not finished: "And then?" leads back to their line
   stop     INTEGER NOT NULL DEFAULT 0,        -- goes up by one each time their book stops
   page     TEXT                               -- the one page that is theirs now (the newest)
+);
+
+-- When somebody was last there: one row for each person who ever was.
+CREATE TABLE IF NOT EXISTS seen (
+  person   INTEGER PRIMARY KEY REFERENCES people (id),
+  at       REAL NOT NULL,                     -- when they last had a page open
+  heard_at REAL                               -- when Svaram last heard words of theirs in private. The worker writes it, never which words
 );
 
 -- How many minutes of calls each club has used up in a day, those of everybody in them added up. A day begins at five in India.

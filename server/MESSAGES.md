@@ -85,8 +85,10 @@ not understood, or holds a number that makes no sense, changes nothing and close
   older one gets `replaced`. One without `fresh` from a page that is no longer hers gets `replaced` itself.
 - A `fresh` page of somebody who was `reading` or `asking` finds them `paused`: a new page has no sound that may play yet and no
   open microphone. A page that only lost its connection finds everything as it was, and sends `at` again.
-- **Twelve people** can be in one club, the inviter among them. Whoever has once come in is one of them for good. Who has only chosen a language is not,
-  for one person may open the link in two browsers; but no more than 48 can do that.
+- **Twelve people** can be in one club, the inviter among them. Whoever has once come in is one of them until they have had no page open for a day; then
+  somebody new may have the place. Their line, their name and their secret stay, and when they come back they have a place again if one is free, else
+  they stand at the door and `come_in` brings `full`. Who has only chosen a language has no place, for one person may open the link in two browsers; but no
+  more than 48 can do that in a day.
 - `line` with `pause`, `ask`, `discuss` and `join` is the line marked on her screen at the press; it is checked as in `at`, and what does not pass is ignored.
 
 ## Server to page
@@ -173,7 +175,8 @@ its pings after 15 seconds at most, and leaves the person in the room for anothe
 - A pass is made for the person who asks, for the one room of their place, good for two minutes to come in with. It gives the right
   to hear, to publish a microphone, and to send data messages.
 - **The club's room:** who has a microphone open and who is speaking is read from the call itself. Whoever leaves the room, in whatever way,
-  is taken out of its call by the server too, and the passes they had for it end; it does not rely on their page. A page shows everybody who is in
+  is taken out of its call by the server too, and the passes they had for it end; it does not rely on their page. Whoever is in that call later without being in the
+  room (LiveKit was silent then, or a pass had not been used yet) is taken out when the server looks again, about once a minute. A page shows everybody who is in
   the call, also somebody whom `people` does not name there: under the name it has seen before, else as "Guest".
 - **The club's room in a discussion:** the server sends the worker there when a discussion opens, with the metadata `{"discussion": <its number>}`, and again if
   it is missing at `call_svaram`. The worker leaves by itself within a second of the end that stands in the store. A microphone that is opened in a discussion is
@@ -202,6 +205,9 @@ LiveKit counts the minutes of everybody who is in a room, whether they speak or 
 
 In a discussion a sign of life is also a word that Svaram has heard: the worker writes the moment into `discussions.heard_at`, never the words, and tells
 the pages with `heard`. Like an open microphone it holds the call, but not longer than 60 minutes after the last press.
+
+In private a word that Svaram has heard counts like a press, for the page (`heard`) and for the server (`seen.heard_at`, again the moment only), so nobody is
+cut off who is talking with Svaram. When the longest time does close a microphone, her page says so until her next press.
 
 ## Data messages in a private room
 
@@ -267,8 +273,9 @@ nobody else can put words into Svaram's mouth. The worker takes each from the pe
 |---|---|---|
 | `asks` | server | worker |
 | `questions`, `said` | worker | worker only |
-| `discussions`: `heard_at`, `spoken` | worker | server |
+| `discussions`: `heard_at`, `spoken`; `seen`: `heard_at` | worker | server |
 | `discussions`, the rest; `attendances` | server | worker |
+| `seen`: `at` | server | server |
 | `card_sets` | server (that cards are wanted), worker (what became of it) | both |
 | `cards`, `card_texts`, `held_cards` | worker makes them; the server writes only `days` and `due_at` | both |
 | `card_sounds` | server (that one is wanted), worker (that it is made) | both |

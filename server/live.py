@@ -7,6 +7,7 @@ page is to be sent. A page that is slow to read, or a LiveKit that does not answ
 import asyncio
 import json
 import logging
+import math
 import secrets
 import sqlite3
 from dataclasses import dataclass
@@ -72,7 +73,7 @@ class Live:
         self.counts = {}  # club: the timer of its count
         self.errands = set()  # what is being asked of LiveKit
         self.talks = Talks(moves, clock, times, self._later, self._tell_club, self._send_svaram)
-        self.rest = Rest(calls, lambda club: store.club(club).link, self.talks, times)
+        self.rest = Rest(calls, lambda club: store.club(club).link, self.talks, self._since_words, times)
         self.minutes = Minutes(store, calls, clock, times.look_again, most, self.rest.may_be_open)
         self.stirs = {}  # club: a word that changes when somebody in its room stirs
         self.stopped = False
@@ -89,7 +90,7 @@ class Live:
             self._keep_time(club)
             self.talks.start(club.id)
         self.watch = asyncio.get_running_loop().create_task(self._watch_store())
-        self.counting = asyncio.get_running_loop().create_task(self.minutes.watch(self._minutes_are_counted))
+        self.counting = asyncio.get_running_loop().create_task(self.minutes.watch(self._calls_were_looked_at))
 
     def stop(self):
         """Closes every page and every timer. Nothing changes in the store: a stopped server is nobody's leaving."""
@@ -263,6 +264,10 @@ class Live:
         if person.place == "room":
             self.stirs[person.club] = secrets.token_hex(4)
 
+    def _since_words(self, person):
+        """How many seconds ago Svaram heard words of theirs in private."""
+        return self.clock() - (self.store.heard_at(person) or -math.inf)
+
     def _may_call(self, person):
         return self.rest.is_awake(person) and not self.minutes.are_over(person.club)
 
@@ -313,11 +318,12 @@ class Live:
             except sqlite3.Error as problem:
                 log.error("the store could not be looked at: %s", type(problem).__name__)
 
-    def _minutes_are_counted(self):
-        """A club that has had its most of the day has no call left in which a discussion could go on."""
+    def _calls_were_looked_at(self):
+        """About once a minute. A club that has had its most of the day has no call left in which a discussion could go on."""
         for club in self.store.clubs():
             if self.minutes.are_over(club.id):
                 self.moves.end_discussion(club.id, "too_long")
+        self.moves.see(self.page_of)
         self._tell_everybody()
 
     def _tell_everybody(self):
