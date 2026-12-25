@@ -47,7 +47,8 @@ def at(x, y, s, parts, flip=1, turn=0):
 
 # ---- heads. The chin is near 0, 12; the neck goes down from 0, 8; a head is about 22 wide
 def head(view="side", who="mother", eyes="down", mouth="", skin=SKIN):
-    """`view`: side (looking to the right), front, back. `who`: mother, woman, old, boy, man, cap, krishna."""
+    """`view`: side (looking to the right), front, back. `who`: mother, woman, old, boy, man, cap, krishna; from the front also
+    elder and moustache."""
     if view == "back":
         return head_from_behind(who, skin)
     return head_from_the_front(who, eyes, mouth, skin) if view == "front" else head_from_the_side(who, eyes, mouth, skin)
@@ -75,7 +76,7 @@ def head_from_behind(who, skin):
 
 
 def head_from_the_front(who, eyes, mouth, skin):
-    grey = OLD if who == "old" else HAIR
+    grey = OLD if who in ("old", "elder") else HAIR
     p = []
     if who in ("mother", "woman", "old"):
         p.append(("hair", closed("-11.5,1 -10,-9 0,-14 10,-9 11.5,1 9,8 -9,8"), grey))
@@ -87,7 +88,7 @@ def head_from_the_front(who, eyes, mouth, skin):
         p += [("cloth", closed("-10.5,-4 -9,-13 0,-15 9,-13 10.5,-4 0,-6"), "#fbf3e2")]
     else:
         p.append(("hair", "M-9.8 -2C-12 -13 -4 -15.5 1 -15C9 -14.5 11.5 -9 9.8 -1C8.5 -6 6 -8.5 2 -9C-3 -9 -8 -8 -9.8 -2Z",
-                HAIR))
+                grey))
     if eyes == "down":
         p.append(("ink", "M-6 -.6q2 1.7 4 0M2 -.6q2 1.7 4 0", 1.1))
     elif eyes == "aside":  # to the left, where something is going on
@@ -97,6 +98,8 @@ def head_from_the_front(who, eyes, mouth, skin):
     p.append(("ink", "M-6.5 -4q2.5 -1.5 4.5 -.4M2 -4.4q2 -1.1 4.5 .4M0 0q1.2 3 -.6 3.6" if eyes != "aside"
             else "M-7.4 -2.8q2.4 -2 5 -2.1M1.6 -4.9q2.8 -.1 5 2.1M0 0q-1.4 3 .4 3.6", .9))
     p.append(("ink", {"open": "M-3 6.5q3 4 6 0z", "sad": "M-2.4 7.7q2.4 -.9 4.6 .2"}.get(mouth, "M-2.5 7q2.5 1.5 5 0"), .9))
+    if who in ("elder", "moustache"):
+        p.append(("edge", "M-4.6 6Q-2.4 3.8 0 5Q2.4 3.8 4.6 6", grey, 1.9))
     return p
 
 

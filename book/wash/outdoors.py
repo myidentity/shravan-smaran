@@ -32,8 +32,8 @@ def ashram():
         + wash(path(blob(r, 195, 396, 80, 22), "#ffb84d"), "wet3", .7))
     # those across from us; Shyam in the middle, speaking
     white = "#fdf6e8"
-    far = [(68, 384, .74, white, "#6f8fb0", "cap"), (122, 372, .74, white, None, "man"),
-        (195, 368, .86, "#fbe9c8", "#d98a3a", "man"), (268, 372, .74, white, "#8aa06a", "man"),
+    far = [(68, 384, .74, white, "#6f8fb0", "cap"), (122, 372, .74, white, None, "elder"),
+        (195, 368, .86, "#fbe9c8", "#d98a3a", "man"), (268, 372, .74, white, "#8aa06a", "moustache"),
         (322, 384, .74, white, None, "cap")]
     skins = ["#9a6038", "#8f5634", "#a5673d", "#b9774a", "#8f5634"]
     for i, (x, y, s, c, sh, who) in enumerate(far):
@@ -114,7 +114,7 @@ def tree():
     # and round the front: young, stout, old, and one with folded hands
     ring = [(dict(sari="#4f8f92", border="#e2a63a", blouse="#8a2f4a", holds="folded"), 44, 752, .86, 1),
         (dict(sari="#c23a55", border="#efc06a", blouse="#2f6f5f", build=1.22), 118, 786, 1.08, 1),
-        (dict(sari="#8f86a8", border="#7a3a5a", blouse="#c9a06a", old=True), 206, 794, 1.06, 1),
+        (dict(sari="#8f86a8", border="#7a3a5a", blouse="#c9a06a", old=True, holds="stick"), 206, 794, 1.06, 1),
         (dict(sari="#5f9a4c", border="#c23a55", blouse="#e8a24a", build=.92, holds="pot"), 284, 780, 1.04, 1),
         (dict(sari="#e0a23a", border="#a8324a", blouse="#6a3a78", holds="folded"), 350, 754, .88, 1)]
     for i, (a, x, y, s, f) in enumerate(ring):
