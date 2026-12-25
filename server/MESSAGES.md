@@ -34,8 +34,9 @@ worker's program reads that table (`worker/handover.py`). Nobody gets a card of 
 | `/said/<word>` | the sound of one written answer. `word` is long and random, and stands in the `written` or `answer` it belongs to. Made at the first request, kept in memory for an hour at most; after that made again. 404 for a word that stands under no answer, 503 when no voice comes |
 | `/c/<link>` | the page of a club. Who reads alone has a club of one in the store, and its link opens nothing: 404, like a link that was never made, with the same page, which says in the reader's language that no club has this address. The inviter's own address is the same with `#<secret>`; a browser never sends what stands after `#` |
 | `/page/<file>` | the page's files |
-| `/night/<language>.json` | `{language, first, last, seconds, sound, lines: {"252": "..."}, starts: {"252": 0.0}}`: the part being read; `sound` is the address below |
+| `/night/<language>.json` | `{language, first, last, seconds, sound, lines: {"252": "..."}, starts: {"252": 0.0}, pictures: {by_ear: {"252": "/picture/night-01/01.webp"}, plates: {"252": "..."}}}`: the part being read; `sound` is the address below, and `pictures` says at which line each picture comes: see "The pictures" |
 | `/sound/<language>.m4a` | the part's sound, in byte ranges (an iPhone plays nothing without them) |
+| `/picture/<folder>/<name>.webp` | one picture of the book, the same for everybody: `folder` is small letters, digits and `-`, `name` two digits; anything else is 404, and so is one that is not there. The browser may keep it, and asks each time whether it has changed |
 | `/said/<word>/front`, `/said/<word>/back` | the same for a card of what she asked: her question; the answer and the book's sentence under it. `word` stands in `cards` |
 | `/card-sound/<language>/<number>/front.m4a`, `.../back.m4a` | one side of a card of the night, said aloud: the question; or the headline, the points and the book's sentence. The same file for everybody, made with the card and lying beside the part's sound (`data/sound/`); 404 where nobody has made it. In byte ranges |
 | `/ws` | the web socket. No secret, name or number of a person ever stands in an address |
@@ -285,6 +286,21 @@ each row of it that a question made says for whose own room it was, from which m
 one club has its own most (`--rupees-a-club`). Past it, or when the day's rupees but the last are gone, people talk on without Svaram (`cannot`). None of it is ever
 paid from the last rupees, which are kept for asking in writing. An **address** is never stored or logged: `addresses.mark` and `seen.mark` are made from it with a random key
 (`day_key`) that is thrown away when the day turns, at five in India.
+
+## The pictures
+
+`/night/<language>.json` says at which line each picture of the book comes. The table is the book's (`book/pictures.py`) and the same in every language: it goes by lines, never by
+seconds, for the same line begins at another second in each language's sound.
+
+```json
+{"by_ear": {"252": "/picture/night-01/01.webp", "256": "/picture/night-01/02.webp", "260": "/picture/night-01/02.webp"},
+ "plates": {"252": "/picture/night-01/01.webp", "256": "/picture/night-01/02.webp"}}
+```
+
+- `by_ear`, for whoever is read to: a picture stands from its line until the next row's. One may come back, at the same address.
+- `plates`, for whoever reads by eye: each stands once in the text, right after its line. Every plate is a row of `by_ear` too; not every row is a plate.
+- Both are empty where the part has no pictures. That is no fault, and the book is read as it is.
+- The page goes by the line that is hers. The server tells nobody which picture somebody sees, the page does not say it, and no model is told that there are any.
 
 ## The calls (LiveKit)
 

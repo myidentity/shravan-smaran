@@ -24,10 +24,11 @@ reader of the language has checked it, and there are mistakes in it. The voice i
 The night has two parts. Part one is lines 1 to 251; part two begins at line 252, "I am going to tell a memory about
 that", and is a story by itself.
 
-Part two has pictures, in `pictures/night-01/`, and one table for all languages says where they come: `by_ear` holds sixteen rows of a line and a
-picture, and each picture stands from its line until the next row's; `plates` holds the nine that stand in the text for whoever reads by eye, each
-once, right after its line. `book/pictures.py` reads the table and refuses one that is wrong, the server hands it to the page with the lines, and no
-model is told of it. Part one has no table, and so no pictures.
+Part two has pictures, in `pictures/night-01/`, and one table for all languages says where they come. `by_ear` holds
+sixteen rows of a line and a picture: each picture stands from its line until the next row's. `plates` holds the nine
+that stand in the text for whoever reads by eye, each once, right after its line. `book/pictures.py` reads the table and
+refuses one that is wrong, the server hands it to the page with the lines, and no model is told of it. Part one has no
+table, and so no pictures.
 
 The book speaks the caste words of its time aloud, some of them insults that it condemns. They are translated as the
 book has them.

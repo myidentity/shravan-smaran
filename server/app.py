@@ -1,4 +1,4 @@
-"""The addresses of the server: the page, the sound of the book and of an answer, and the web socket."""
+"""The addresses of the server: the page, the sound and the pictures of the book, the sound of an answer, and the web socket."""
 
 import asyncio
 import json
@@ -41,6 +41,7 @@ def create_app(*, night, db_path, calls, written, times=Times(), page=PAGE, cloc
     app.router.add_get("/c/{link}", files.club)
     app.router.add_get("/night/{language}.json", files.night)
     app.router.add_get("/sound/{language}.m4a", files.sound)
+    app.router.add_get("/picture/{folder}/{name}.webp", files.picture)
     for address in ("/said/{word}", "/said/{word}/{side}"):
         app.router.add_get(address, Said(written).answer, allow_head=False)
     app.router.add_get(ADDRESS, CardSound(night).answer)
@@ -91,12 +92,26 @@ class _Files:
                 "sound": f"/sound/{language}.m4a",
                 "lines": {number: lines[number] for number in starts if number in lines},
                 "starts": starts,
+                "pictures": self._pictures(),
             }
         )
 
     async def sound(self, request):
         """In byte ranges, which `FileResponse` does by itself. An iPhone plays it under this type only."""
         return web.FileResponse(self._night.sound(self._ready(request)), headers={"Content-Type": "audio/mp4"})
+
+    def _pictures(self):
+        """The night's table, with the address of each picture."""
+        table = self._night.pictures()
+        rows = {"by_ear": table.by_ear, "plates": table.plates}
+        return {way: {line: f"/picture/{table.folder}/{name}.webp" for line, name in there.items()} for way, there in rows.items()}
+
+    async def picture(self, request):
+        """`FileResponse` answers a browser that has it already with "not changed". Python before 3.13 does not know the type."""
+        path = self._night.picture(request.match_info["folder"], request.match_info["name"])
+        if path is None:
+            raise web.HTTPNotFound
+        return web.FileResponse(path, headers={"Content-Type": "image/webp"})
 
     def _ready(self, request):
         language = request.match_info["language"]
