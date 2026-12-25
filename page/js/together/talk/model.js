@@ -5,7 +5,7 @@ import { hear, NOTHING, QUIET } from "./told.js";
 
 const ANSWERS_WITHIN = 12000; // milliseconds after "Ask Svaram": Svaram knows of it by then, or it did not work
 const LAST_WORDS = 5000; // after "Done": Svaram has written the last words down by then, and the microphone need not wait any longer
-const THINKS_AT_MOST = 30000; // it never thinks for so long: a word of its own was lost on the way
+const THINKS_AT_MOST = 12000; // it never thinks for so long: a word of its own was lost on the way
 
 export class Discussion {
   /** `club` is the page's one model. */
@@ -68,6 +68,13 @@ export class Discussion {
     if (this.ends(message)) this.finish();
     if (message.t === "quiet") this.closeQuiet();
     club.draw();
+  }
+
+  /** After every change of the call. When Svaram leaves, what it was about to say goes with it for good, and so does a question that waits for it only. */
+  look() {
+    if (this.club.call.svaram.here) return;
+    this.said = { ...this.said, ...QUIET };
+    if (this.asks?.done) this.finish();
   }
 
   /** Whether her own question is over. Before Svaram knew of it, "nobody asks" was said of somebody else. */

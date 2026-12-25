@@ -49,7 +49,7 @@ export class Club {
     this.mic = new Microphone(() => this.micChanged());
     this.call = new Call({
       pass: (room) => this.connection.press("pass", { room }),
-      changed: () => this.draw(),
+      changed: () => (this.discussion.look(), this.draw()),
       told: (message) => (this.call.inside === "club" ? this.discussion.told(message) : this.told(message)),
       lost: () => this.callLost(),
       unheard: () => this.unheard(),

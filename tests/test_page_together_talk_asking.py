@@ -103,6 +103,35 @@ def test_a_voice_that_has_ended_does_not_end_the_next_thought(page):
     assert text(page, ".board .by") == "Svaram is thinking"
 
 
+def test_a_thought_ends_with_svaram_and_does_not_come_back_with_the_next_one(page):
+    svaram(page, "thinking")
+    page.wait_for_selector("text=Svaram is thinking")
+    page.evaluate("call.part('svaram')")
+    page.wait_for_selector(".board", state="detached")
+    page.evaluate("call.join('svaram')")
+    svaram(page, "hears", people=[])
+    page.wait_for_timeout(150)
+    assert page.locator(".board").count() == 0
+
+
+def test_a_question_that_svaram_leaves_after_done_is_over_at_once(page):
+    asks(page)
+    tap(page, "svaram_done")
+    page.wait_for_selector("text=Svaram is thinking")
+    page.evaluate("call.part('svaram')")
+    page.wait_for_selector(".board", state="detached", timeout=1000)
+    assert not is_open(page) and has(page, "ask_svaram")
+
+
+def test_it_never_thinks_for_more_than_twelve_seconds(club, opens):  # noqa: F811
+    page = into_the_talk(club, opens, clock=True)
+    svaram(page, "thinking")
+    page.clock.run_for(11_000)
+    assert text(page, ".board .by") == "Svaram is thinking"
+    page.clock.run_for(1_500)
+    assert page.locator(".board").count() == 0
+
+
 def test_when_the_phone_says_no_svaram_is_not_asked(page):
     page.evaluate("phone.answer = 'no'")
     tap(page, "ask_svaram")
