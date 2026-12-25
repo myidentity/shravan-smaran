@@ -175,13 +175,14 @@ async def test_a_page_that_has_left_is_told_no_more_until_it_asks_again(tmp_path
     async with running(tmp_path, made_night, times=LOOKING, clock=clock) as server:
         page = await rested(await to_the_end(server, kind), kind)
         await her_cards(page)
+        await page.press("not_today")
         await page.press("leave")
         count = len(told(page))
         clock.now += 24 * 3600
         await asyncio.sleep(0.25)
         await page.press("here")
-        assert len(told(page)) == count
-        assert (await her_cards(page))["cards"]
+        assert page.state["cards"] == THERE and len(told(page)) == count, "they have come back, and only the dot says so"
+        assert len((await her_cards(page))["cards"]) == 3
 
 
 # Nobody else

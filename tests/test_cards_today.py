@@ -171,6 +171,15 @@ def test_nobody_touches_the_card_of_another(finished, press):
     assert finished.rows() == before
 
 
+def test_a_number_is_looked_for_among_her_own_cards_only(finished):
+    """The wall itself: that a card must come today is looked at after it, and hides here what this alone must hold."""
+    other = finished.finish(finished.somebody())
+    number = finished.numbers()[0]
+    assert finished.cards._held(finished.her, number).number == number
+    with pytest.raises(Refused):
+        finished.cards._held(other, number)
+
+
 @pytest.mark.parametrize("place", ["room", "reading", "paused", "asking"])
 def test_cards_are_not_pressed_where_the_book_or_a_call_is_open(finished, place):
     number = finished.numbers()[0]
