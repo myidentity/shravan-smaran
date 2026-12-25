@@ -41,8 +41,8 @@ async def test_they_are_told_whole_the_oldest_first_and_the_answer_comes_before(
             "t": "letters", "night": 1, "today": {"left": 19},
             "readers": [{"name": ASHA, "colour": 0, "language": "en"}, {"name": NIKHIL, "colour": 3, "language": "kn"}],
             "letters": [
-                {"number": first.number, "name": ASHA, "colour": 0, "you": False, "words": "One.\nTwo ❤️", "own": None, "comes": False},
-                {"number": second.number, "name": MEERA, "colour": 1, "you": True, "words": "Three.", "own": None, "comes": False},
+                {"number": first.number, "name": ASHA, "colour": 0, "you": False, "words": "One.\nTwo ❤️", "written": "en", "own": None, "comes": False},
+                {"number": second.number, "name": MEERA, "colour": 1, "you": True, "words": "Three.", "written": "en", "own": None, "comes": False},
             ],
         }  # fmt: skip
 

@@ -128,6 +128,7 @@ class Letters:
             "colour": letter["figure"],
             "you": is_hers,
             "words": put or letter["words"],
+            "written": letter["language"],  # with it a page knows its writer's own words from a letter in the reader's language
             "own": {"language": letter["language"], "words": letter["words"]} if put else None,
             "comes": waits and not put and letter["may_come"] and self._can_be_paid(letter["id"], her.language),
         }

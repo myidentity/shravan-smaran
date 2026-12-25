@@ -287,13 +287,14 @@ text round, goes; the ends are trimmed. It is counted in code points, as Python 
 {"t": "letters", "night": 1, "today": {"left": 19},
  "readers": [{"name": "Meera", "colour": 1, "language": "kn"}],
  "letters": [
-  {"number": 5510238847, "name": "Meera", "colour": 1, "you": false, "words": "My mother was just like this too.",
+  {"number": 5510238847, "name": "Meera", "colour": 1, "you": false, "words": "My mother was just like this too.", "written": "kn",
    "own": {"language": "kn", "words": "ನನ್ನ ಅಮ್ಮನೂ ಹೀಗೆಯೇ ಇದ್ದರು."}, "comes": false},
-  {"number": 7120045518, "name": "Asha", "colour": 0, "you": true, "words": "I would have been too shy as well.", "own": null, "comes": false}]}
+  {"number": 7120045518, "name": "Asha", "colour": 0, "you": true, "words": "I would have been too shy as well.", "written": "en", "own": null, "comes": false}]}
 ```
 
 - The newest 60 letters of the night that were not taken back, the oldest of them first. `you`: she wrote it and is in the club: only then `take_back` is hers.
-- `words`: the letter in HER language if it is there, else as its writer wrote it. `own`: what the writer wrote and in which language, when `words` is another language's; null when `words` are the
+- `words`: the letter in HER language if it is there, else as its writer wrote it. `written`: the language its writer wrote it in: where that is not hers and `own` is null, `words` are the
+  writer's own, for now or for good. `own`: what the writer wrote and in which language, when `words` is another language's; null when `words` are the
   writer's own. `comes`: `words` are the writer's own for now, and her language may still come (a try is under way or left for today); false when it will not come today (three tries, or the money
   for it has ended). **A letter is never empty, never held back and never an error.**
 - `readers`: everybody else of the club with a browser, as they are now, each with the language they read in: for "Meera and Nikhil will read it in Kannada." `today.left`: how many she can still send today.
