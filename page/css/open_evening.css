@@ -35,6 +35,7 @@ h1 + .about { margin-top: 5px; }
 
 /* ---- the words of one of them, on paper, with a corner that points at who says them. Svaram's words hang on two roots: these stand ---- */
 .evening-talk .field { display: flex; flex-direction: column; }
+.evening-talk .field > .hangs { order: -1; } /* also while nothing hangs there: the paper stands under it */
 .says-it { position: relative; z-index: 2; margin: auto var(--side) calc(var(--seat) * 1.28 + 10px); padding: 15px 20px 18px; color: var(--ink); background: var(--paper); border-radius: var(--round-card); font-size: 24px; line-height: 1.3; font-weight: 500; text-wrap: balance; overflow-wrap: anywhere; animation: noted 0.35s ease-out both; }
 :root[lang="kn"] .says-it { font-size: 21px; line-height: 1.5; }
 .says-it::after { content: ""; position: absolute; top: calc(100% - 1px); left: calc((100% + 16px) * (var(--seat-of) + 0.5) / 4 - 8px); width: 26px; height: 17px; margin-left: -13px; background: inherit; clip-path: polygon(0 0, 100% 0, 50% 100%); }

@@ -16,7 +16,7 @@ export class Turns {
     this.files = new Map(); // language: what `/evening/<language>.json` holds
     this.asked = new Set();
     this.sounds = new Map(); // address: the same sound, held on this page
-    this.all = [];
+    this.language = null;
     this.none = false; // the worker has said that none is left
     this.now = null; // the one that is being said
     this.last = null; // the one whose words stand there: that one, or the one before the next
@@ -30,22 +30,31 @@ export class Turns {
     this.woken = true;
   }
 
-  /** The words now, and the sounds as soon as they are wanted: before the last line is over. */
+  /** All of them, in the language of the evening; none until the file is there. */
+  get all() {
+    return this.files.get(this.language)?.turns ?? [];
+  }
+
+  /** The words now, and the sounds as soon as she is in the evening: they are there before the last line is over. */
   async load(language, withSounds) {
-    this.all = this.files.get(language)?.turns ?? [];
-    if (this.all.length && withSounds) this.all.forEach(({ sound }) => sound && this.hold(sound));
-    if (this.all.length || this.asked.has(language)) return;
+    Object.assign(this, { language, withSounds });
+    if (!this.files.has(language) && !this.asked.has(language)) await this.fetch(language);
+    if (this.withSounds) this.all.forEach(({ sound }) => sound && this.hold(sound));
+  }
+
+  async fetch(language) {
     this.asked.add(language);
-    const file = await fetch(`/evening/${language}.json`).then((answer) => (answer.ok ? answer.json() : null), () => null);
+    const file = await fetch(`/evening/${language}.json`).then((answer) => (answer.ok ? answer.json() : null)).catch(() => null);
     if (file) this.files.set(language, file);
-    else setTimeout(() => this.asked.delete(language), AGAIN); // the next word of the server's asks for it again
+    if (file && this.waits) this.told(this.waits);
+    else setTimeout(() => (this.asked.delete(language), this.load(this.language, this.withSounds)), AGAIN);
     this.changed();
   }
 
   async hold(address) {
     if (this.sounds.has(address)) return;
     this.sounds.set(address, address);
-    const sound = await fetch(address).then((answer) => (answer.ok ? answer.blob() : null), () => null);
+    const sound = await fetch(address).then((answer) => (answer.ok ? answer.blob() : null)).catch(() => null);
     if (sound) this.sounds.set(address, URL.createObjectURL(sound));
   }
 
@@ -59,6 +68,7 @@ export class Turns {
     if (this.now?.number === number) return this.now.began && this.tell("turn_began", number);
     const turn = this.all.find((one) => one.number === number);
     if (turn) this.begin(turn);
+    else this.waits = number; // for its words
   }
 
   begin(turn) {
@@ -114,6 +124,6 @@ export class Turns {
   /** And no word of theirs stands there any more. */
   reset() {
     this.hush();
-    Object.assign(this, { last: null, none: false });
+    Object.assign(this, { last: null, none: false, waits: null });
   }
 }
