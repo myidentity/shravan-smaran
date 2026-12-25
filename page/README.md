@@ -15,6 +15,7 @@ club's link is the last part of its address. They have one look and share all th
   from one to the next; `js/bar.js` gives the browser's own bar the colour of the screen.
 - `js/socket.js`: the line to the server; `js/call.js`: the call; `js/mic.js`, `js/sound.js`: the microphone and the book's sound; `js/rest.js`: when a call that
   nobody uses is let go. What they say to each other: `server/MESSAGES.md`.
+- `js/made.js`: a page that was made by other files than the server has now loads itself anew, once, at a quiet moment. On all three pages.
 - `js/html.js`, `js/guard.js`: how a screen is drawn, and that a button which has just come takes no press at first.
 
 - `css/cards.css` and `js/cards/`: the cards, the same on both pages. `model.js`: which come today, which side is shown, what is read aloud, and the presses
@@ -44,6 +45,7 @@ club's link is the last part of its address. They have one look and share all th
 - `css/club_page.css`, `js/together/screens/club_page.js`: the club's page, where somebody of the club stands before the book and after it. Behind its presses, for who started the club:
   `screens/aside.js` (somebody who cannot get in, the next day and hour, the invitation to be copied); `page_presses.js`: what these buttons do; `hour.js`: the hour in people's words.
   `screens/apart.js`: the room and the talk of a club that reads apart.
+- `js/leaving/`: the one question before somebody leaves a club, and its press.
 - `js/together/talk/`: `model.js` and `told.js`: what Svaram has told the pages; `screens.js`, `board.js`, `bench.js`, `people.js`: how it looks; `presses.js`: its buttons.
 
 **The open evening** (`/club`)

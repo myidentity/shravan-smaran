@@ -9,6 +9,7 @@ import { colourBar } from "../bar.js";
 import { put } from "../html.js";
 import { forgetClub, isNobody, keepFor, useClub } from "../keep.js";
 import { room } from "../keyboard.js";
+import { loadsAnew } from "../made.js";
 import { pictures } from "../pictures.js";
 import { hasWords, loadWords, speaker } from "../words.js";
 import { Door } from "./door.js";
@@ -150,4 +151,5 @@ document.addEventListener("visibilitychange", () => document.hidden || club.conn
 addEventListener("online", () => club.connection.check());
 
 draw();
+loadsAnew(club.connection, club);
 club.connection.open();
