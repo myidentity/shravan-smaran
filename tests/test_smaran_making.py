@@ -1,0 +1,202 @@
+"""From the part's lines to the cards that stand: six are asked for, each goes its whole way, and what stands is put into the book's order."""
+
+import inspect
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from book.cards import GIVEN, LONGEST
+from book.ledger import Ledger
+from book.sarvam import NotBilled
+from tests.made_night import LINES
+from tests.smaran_stand_ins import CardModels, a_card, cards, english
+from tests.stand_in import refused
+from tests.worker_stand_ins import AT_ONCE, purse_in, spend_everything
+from worker.asking import OutOfMoney
+from worker.smaran import at_once, given, languages, making, proved, read_back, record, written
+from worker.smaran.making import Making
+from worker.smaran.record import Record
+
+REPO = Path(__file__).parent.parent
+
+
+@pytest.fixture
+def make(tmp_path, made_night):
+    """Makes the cards of the made-up night with these answers."""
+
+    async def _make(*writings, purse=None, **answers):
+        _make.models, _make.record = CardModels(writings, **answers), Record()
+        one = Making(made_night, _make.record.client(_make.models), purse or purse_in(tmp_path), _make.record)
+        return await one.cards()
+
+    return _make
+
+
+def notes_on(make, line):
+    return [note for card in make.record.cards if card["line"] == line for note in card["notes"]]
+
+
+async def test_six_are_asked_for_once_and_every_one_that_stands_is_kept(make):
+    made = await make()
+    assert len(made) == 6 and len(make.models.asked_to_write) == 1
+    assert "Make 6 small cards" in make.models.asked_to_write[0]["messages"][0]["content"]
+    assert [card["number"] for card in make.record.cards] == [1, 2, 3, 4, 5, 6] and not any(card["notes"] for card in make.record.cards)
+
+
+async def test_they_stand_in_the_books_order_with_numbers_from_1_and_wait_for_whoever_reads_them(make):
+    made = await make(cards(*(english(place) for place in (3, 0, 5, 2, 4, 1))))
+    assert [(card.number, card.line) for card in made] == [(1, 5), (2, 6), (3, 7), (4, 8), (5, 9), (6, 10)]
+    assert made[3].question == {"en": "What did Shyam do at four?", "kn": "ಶ್ಯಾಮ ಏನು ಮಾಡಿದ ಈ?"}
+    assert {(card.drawing, card.dropped) for card in made} == {("book", False)}
+    assert all(card.stands_in(code) for card in made for code in ("en", "kn"))
+
+
+async def test_no_two_stand_on_one_line_and_the_models_first_one_stays(make):
+    made = await make(cards(english(0), english(1), english(2, line=6), *(english(place) for place in (3, 4, 5))))
+    assert [card.question["en"] for card in made if card.line == 6] == ["What did Shyam do at two?"]
+    assert [card.line for card in made] == [5, 6, 8, 9, 10]
+    assert make.record.cards[2]["notes"] == ["another card stands on line 6"]
+
+
+async def test_the_second_on_a_line_stands_when_the_first_falls(make):
+    made = await make(cards(english(0), english(1), english(2, line=6), *(english(n) for n in (3, 4, 5))), doubts={'"Shyam at two"': 0.1})
+    assert [card.question["en"] for card in made if card.line == 6] == ["What did Shyam do at three?"]
+
+
+# How long: each number is said here once, and one letter more takes the card along, in English and in Kannada.
+
+ROOM = {"question": 64, "title": 32, "point": 60, "line": 90}
+
+
+def as_long(text, letters):
+    """The text, made this long with letters of its own language."""
+    more = "ಅ" if "ಶ" in text else "a"
+    return f"{text[:-1]}{more * (letters - len(text))}{text[-1]}"
+
+
+@pytest.mark.parametrize("language", ["en", "kn"])
+@pytest.mark.parametrize("part, letters", [("question", 64), ("title", 32), ("point", 60)])
+async def test_what_has_room_stays_and_one_letter_more_takes_its_card_along(make, part, letters, language):
+    assert LONGEST == ROOM
+    usual = a_card(0)
+    texts = {"question": usual["question"], "title": usual["title"], "point": usual["points"][0]}[part]
+    for more, stays in ((0, True), (1, False)):
+        long = {**texts, language: as_long(texts[language], letters + more)}
+        assert len(long[language]) == letters + more
+        first = english(points=[{"en": long["en"]}, {"en": usual["points"][1]["en"]}]) if part == "point" else english(**{part: {"en": long["en"]}})
+        made = await make(cards(first, *(english(n) for n in range(1, 6))), puts={long["en"]: long["kn"]})
+        assert (5 in [card.line for card in made]) == stays, (part, language, more)
+        assert notes_on(make, 5) == ([] if stays else [f"too long for its place: {part} in {language}, {letters + 1} letters"])
+
+
+@pytest.mark.parametrize("language", ["en", "kn"])
+async def test_a_card_whose_sentence_of_the_book_is_longer_than_90_letters_goes(make, made_night, monkeypatch, language):
+    letter = {"en": "a", "kn": "ಅ"}[language]
+    monkeypatch.setitem(made_night.lines(language), 5, letter * 90)
+    assert 5 in [card.line for card in await make()]
+    monkeypatch.setitem(made_night.lines(language), 5, letter * 91)
+    assert 5 not in [card.line for card in await make()]
+    assert notes_on(make, 5) == [f"too long for its place: line in {language}, 91 letters"]
+
+
+def falls(*places):
+    """Doubts at the titles of these cards."""
+    words = ("one", "two", "three", "four", "five", "six")
+    return {f'says: "Shyam at {words[place]}"': 0.1 for place in places}
+
+
+SECOND = [english(place) for place in range(6, 12)]  # lines 11, 12, 13, 4, 5, 6
+
+
+async def test_when_three_stand_no_more_are_asked_for(make):
+    assert len(await make(doubts=falls(0, 1, 2))) == GIVEN == 3
+    assert len(make.models.asked_to_write) == 1
+
+
+async def test_when_fewer_than_three_stand_six_more_are_asked_for_once_and_joined(make):
+    made = await make(cards(*(english(n) for n in range(6))), cards(*SECOND), doubts=falls(0, 1, 2, 3))
+    assert [card.line for card in made] == [4, 5, 6, 9, 10, 11, 12, 13] and [card.number for card in made] == [1, 2, 3, 4, 5, 6, 7, 8]
+    first, second = make.models.asked_to_write
+    assert first == second
+
+
+async def test_what_comes_the_second_time_on_a_line_that_has_its_card_is_not_even_looked_at(make):
+    first = cards(*(english(n) for n in range(6)))
+    made = await make(first, cards(english(6, line=9), *SECOND[1:]), doubts=falls(0, 1, 2, 3))
+    assert [card.question["en"] for card in made if card.line == 9] == ["What did Shyam do at five?"]
+    assert notes_on(make, 9) == ["another card stands on line 9"] and "Shyam at seven" not in repr(make.models.asked_to_check)
+
+
+@pytest.mark.parametrize("stand, doubts", [(2, falls(0, 1, 2, 3)), (0, {"Do the lines tell this": 0.1})])
+async def test_there_is_no_third_time_whatever_stands(make, stand, doubts):
+    assert len(await make(doubts=doubts)) == stand
+    assert len(make.models.asked_to_write) == 2
+
+
+async def test_never_more_than_four_requests_are_under_way(make):
+    await make()
+    assert (make.models.most_at_once, make.models.too_many) == (at_once.MOST, 0) and at_once.MOST == 4 < AT_ONCE
+
+
+async def test_a_card_about_which_nothing_is_heard_twice_falls_alone(make):
+    silent = [refused(500), refused(500)]
+    made = await make(checks=silent)  # of six first looks, the first two break off, and are asked again
+    assert len(made) == 6
+    made = await make(puts={"What did Shyam do at one?": silent})
+    assert [card.line for card in made] == [6, 7, 8, 9, 10] and "Sarvam gave no answer, twice" in notes_on(make, 5)
+
+
+async def test_a_refusal_and_the_end_of_the_money_end_the_making(make, tmp_path):
+    with pytest.raises(NotBilled):
+        await make(refused(401))
+    with pytest.raises(NotBilled):
+        await make(puts={"Shyam at one": refused(401)})
+    with pytest.raises(OutOfMoney):
+        await make(purse=spend_everything(tmp_path))
+    assert make.models.requests == 0
+
+
+async def test_each_request_stands_in_the_ledger_before_it_is_sent(make, tmp_path):
+    await make()
+    rows = [json.loads(row) for row in (tmp_path / "ledger.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert len(rows) == 2 * make.models.requests, "each at its most first, and then at what it cost"
+    first = [row for row in rows if row["amount"] == "on its way"]
+    assert len(first) == make.models.requests and all(row["rupees"] > 0 and row["command"] == "worker" for row in first)
+
+
+async def test_a_card_that_calls_her_ours_is_noted_too(make):
+    ours = english(title={"en": "Your mother"})
+    made = await make(*2 * [cards(ours, *(english(n) for n in range(1, 6)))])
+    assert [card.line for card in made] == [6, 7, 8, 9, 10] and notes_on(make, 5) == ['it says "Your mother"']
+
+
+# Nobody is in it
+
+MAKING = (at_once, given, languages, making, proved, read_back, record, written)
+
+
+def test_no_function_of_the_making_takes_a_person_a_notebook_or_a_store():
+    taken = set()
+    for module in MAKING:
+        for _, one in inspect.getmembers(module, lambda one: inspect.isfunction(one) or inspect.isclass(one)):
+            if one.__module__ == module.__name__:
+                functions = [one] if inspect.isfunction(one) else [each for _, each in inspect.getmembers(one, inspect.isfunction)]
+                taken |= {name for each in functions for name in inspect.signature(each).parameters}
+    assert {"night", "client", "purse"} <= taken
+    assert not [name for name in taken if re.search("person|people|notebook|db|store|club|asked_by|whose", name)]
+
+
+def test_the_making_opens_no_store_and_nothing_that_runs_for_somebody_makes_a_card():
+    ours = {path for path in (REPO / "worker" / "smaran").glob("*.py") if path.name != "own.py"}
+    for path in ours:
+        assert not re.search(r"^\s*(?:from|import) (?:server|worker\.notebook|sqlite3)", path.read_text(encoding="utf-8"), re.MULTILINE), path.name
+    for path in {*(REPO / "server").rglob("*.py"), *(REPO / "worker").rglob("*.py")} - ours:
+        assert not re.search(r"worker\.smaran(?:\.| import )(?:night|making|written|proved)\b", path.read_text(encoding="utf-8")), path.name
+
+
+async def test_what_is_asked_of_the_models_holds_the_book_and_nothing_else(make, made_night):
+    await make()
+    text = make.models.asked_to_write[0]["messages"][0]["content"]
+    assert LINES["en"][13] in text and LINES["en"][1] not in make.models.everything_asked
