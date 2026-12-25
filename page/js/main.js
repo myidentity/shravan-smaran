@@ -98,11 +98,13 @@ app.addEventListener("keydown", (event) => {
 
 // Some screens change with the clock alone.
 let hour = null;
+let dark = false;
 setInterval(() => {
   club.look();
   club.connection.look();
-  const passed = hour !== club.hour;
+  const passed = hour !== club.hour || dark !== club.connection.isDark;
   hour = club.hour;
+  dark = club.connection.isDark;
   const thinking = club.asking?.phase === "thinking" && stillNoAnswer(club.asking, Date.now());
   if (passed || thinking || club.state?.count) draw();
 }, LOOK);

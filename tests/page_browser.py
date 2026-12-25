@@ -58,7 +58,7 @@ def phone(browser, club):
     """phone(...) opens the club's page on a new phone."""
     opened = []
 
-    def open_page(size=PHONE, look="light", locale="en-IN", secret="", clock=False):
+    def open_page(size=PHONE, look="light", locale="en-IN", secret="", clock=False, wait="button, .nothing, .finger"):
         context = browser.new_context(
             viewport={"width": size[0], "height": size[1]}, color_scheme=look, locale=locale, has_touch=True,
             is_mobile=True, permissions=["microphone"], reduced_motion="reduce",
@@ -74,7 +74,7 @@ def phone(browser, club):
             page.clock.install()
         page.set_default_timeout(5000)
         page.goto(f"{club.address}/c/{LINK}{'#' + secret if secret else ''}")
-        page.wait_for_selector("button, .nothing, .finger")
+        page.wait_for_selector(wait, state="attached")
         return page
 
     yield open_page
