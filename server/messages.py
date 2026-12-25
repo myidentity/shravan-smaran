@@ -46,8 +46,13 @@ MOVES_ALONE = {
     "ask": ("line",),
     "leave": (),
 }
+# What only the page of `/club` sends: the open evening.
+EVENING_MOVES = {
+    "join_now": ("code",),
+    "enough": (),
+}
 WITHOUT_ANSWER = ("at", "view", "stir")
-KNOWN = {"hello", "here", "pass", "stir", "begin", "typed", *MOVES, *DISCUSSION_MOVES, *CARD_MOVES, *MOVES_ALONE}
+KNOWN = {"hello", "here", "pass", "stir", "begin", "typed", *MOVES, *DISCUSSION_MOVES, *CARD_MOVES, *MOVES_ALONE, *EVENING_MOVES}
 
 
 def understood(text):

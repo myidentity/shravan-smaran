@@ -55,7 +55,7 @@ class Talks:
         """One timer a club: until nobody has come, or until an end has been explained for long enough."""
         if club in self._timers:
             self._timers.pop(club).cancel()
-        if found and self._discussions.came(found.id) < 2:
+        if found and self._discussions.came(found.id) < 2 and self._store.club(club).kind != "evening":  # there nobody else can come
             ends = [found.opened_at + self._times.nobody_came]
         if ends:
             self._timers[club] = self._later(min(ends) - self._clock(), self._time_is_over, club)

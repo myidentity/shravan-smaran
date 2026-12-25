@@ -39,6 +39,9 @@ def create_app(*, night, db_path, calls, written, times=Times(), page=PAGE, cloc
     files = _Files(night, store, Path(page))
     app.router.add_get("/", files.alone)
     app.router.add_get("/c/{link}", files.club)
+    app.router.add_get("/club", files.no_club_yet)
+    app.router.add_get("/evening/{language}.json", files.evening)
+    app.router.add_get("/evening-sound/{language}/{number}.m4a", files.turn)
     app.router.add_get("/night/{language}.json", files.night)
     app.router.add_get("/sound/{language}.m4a", files.sound)
     app.router.add_get("/picture/{folder}/{name}.webp", files.picture)
@@ -79,6 +82,33 @@ class _Files:
         link = request.match_info["link"]
         known = is_word(link) and self._store.club_of(link) is not None
         return web.FileResponse(self._page / "together.html", status=200 if known else 404)
+
+    async def no_club_yet(self, request):
+        return web.FileResponse(self._page / "club.html")
+
+    async def evening(self, request):
+        """From where the open evening reads, and what the three say in it."""
+        language, evening = self._ready(request), self._night.evening()
+        if evening is None:
+            raise web.HTTPNotFound
+        turns = [
+            {
+                "number": turn.number,
+                "who": turn.who,
+                "text": turn.said[language],
+                "sound": self._night.turn_sound(language, turn.number) and f"/evening-sound/{language}/{turn.number}.m4a",
+                "seconds": turn.seconds(language),
+            }
+            for turn in evening.turns
+        ]
+        return web.json_response({"from": evening.first, "turns": turns})
+
+    async def turn(self, request):
+        number = request.match_info["number"]
+        path = self._night.turn_sound(self._ready(request), int(number)) if number.isascii() and number.isdigit() and len(number) < 4 else None
+        if path is None:
+            raise web.HTTPNotFound
+        return web.FileResponse(path, headers={"Content-Type": "audio/mp4"})
 
     async def night(self, request):
         language, night = self._ready(request), self._night

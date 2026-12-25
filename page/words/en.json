@@ -230,9 +230,36 @@
   "try_again": "Try again",
   "tab_book": "Book",
   "tab_cards": "Cards",
+  "tab_club": "Club",
   "label": {
-   "tabs": "Book and cards",
+   "tabs": "Book, cards and club",
    "cards_are_here": "Cards are here"
+  }
+ },
+ "evening": {
+  "nobody": "Nobody to read with?",
+  "title": "The evening at the banyan tree",
+  "about": "Always open. The book reads, then you talk.",
+  "not_real": [
+   "The app plays all three.",
+   "They are not real people."
+  ],
+  "played": "The app plays Leela, Arun and Dev.",
+  "names": [
+   "Leela",
+   "Arun",
+   "Dev"
+  ],
+  "join": "Join now",
+  "start_own": "Start a club of your own",
+  "near_the_end": "You come in near the end. The whole night is yours to hear alone.",
+  "now_you": "Now you. Talk, or ask Svaram.",
+  "cannot_hear": "They are played, and cannot hear you. Svaram can.",
+  "over_today": "The evening is over for today. The book is here, and reads to you alone.",
+  "that_was": "That was the evening. The book is still here, for you alone.",
+  "label": {
+   "puppet": "{name}, played by the app",
+   "speaking": "{name} is speaking, played by the app"
   }
  }
 }

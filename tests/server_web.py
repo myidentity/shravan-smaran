@@ -19,6 +19,7 @@ CALM = Times(count=0.15, leaves_room=60, left_out=60)
 PATIENCE = 3.0  # seconds before a test gives up; nothing should come near it
 INDEX = "<!doctype html><title>a page</title>"  # of a club
 ALONE = "<!doctype html><title>the page for one</title>"
+NO_CLUB_YET = "<!doctype html><title>the page of the open evening</title>"
 
 
 class StandInCalls:
@@ -225,6 +226,7 @@ async def running(tmp_path, night, times=CALM, calls=None, club=None, hour=None,
     page.mkdir(exist_ok=True)
     (page / "together.html").write_text(INDEX, encoding="utf-8")
     (page / "alone.html").write_text(ALONE, encoding="utf-8")
+    (page / "club.html").write_text(NO_CLUB_YET, encoding="utf-8")
     (page / "app.js").write_text("let a", encoding="utf-8")
     calls, written = calls or StandInCalls(), written or MadeWritten()
     about = {name: limits.pop(name) for name in ("clock", "behind_a_proxy") if name in limits}

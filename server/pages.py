@@ -4,13 +4,16 @@ import asyncio
 import json
 
 
+CLUB, OWN, EVENING = "club", "own", "evening"  # the roads: `/c/<link>`, `/` and `/club`
+
+
 class Page:
     """What waits to be sent to it stands in `out`; None there closes it. `address`: where it comes from, held in memory only."""
 
     def __init__(self, address=None):
         self.out = asyncio.Queue()
         self.address = address
-        self.alone = False  # whether its hello came from somebody who reads alone
+        self.road = CLUB  # which address its hello came from
         self.free()
 
     def free(self):
