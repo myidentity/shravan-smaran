@@ -42,7 +42,7 @@ class Moves:
 
     def arrive(self, person, page, fresh, new_browser=False):
         """A page of theirs has connected. A fresh one becomes theirs, and finds the book standing: it has no sound
-        that may play yet. Gives the secret for a browser that has none, else None. Whoever comes back after a day to a club
+        that may play yet; after the night's end it finds the club's page. Gives the secret for a browser that has none, else None. Whoever comes back after a day to a club
         that has filled up meanwhile has no place in it, but still their line."""
         with self.store.change():
             self.store.set_own_road(person, False)
@@ -52,8 +52,12 @@ class Moves:
                 self.store.set_place(person, "door")
             self.store.set_seen(person, self.clock())
             self.store.set_page(person, page)
-            if fresh and self.store.person(person).place in ("reading", "asking"):
+            now = self.store.person(person)
+            if fresh and now.place in ("reading", "asking"):
                 self.store.set_place(person, "paused")
+            elif fresh and now.place == "ended":
+                self._leave_the_end(now)
+                self.store.set_place(person, "door")
             return self.store.add_browser(person) if new_browser else None
 
     def see(self, people):
