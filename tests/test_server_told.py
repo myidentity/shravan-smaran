@@ -4,6 +4,7 @@ import time
 
 import pytest
 
+from server.settings import club_room
 from tests.made_night import FIRST
 from tests.server_club import CLUB, INVITER
 from tests.made_written import MadeWritten
@@ -189,7 +190,7 @@ async def test_a_page_is_told_when_svarams_rupees_for_the_club_or_the_day_are_us
         guest = await server.guest(name="Asha")
         assert guest.state["svaram_spent"] is False
         room = asked[-1].room
-        assert asked[-1] == Whose(room, None, room) and room.endswith("-club"), "the sum of the club's talk, as the worker counts it there"
+        assert asked[-1] == Whose(room, None, room) and room == club_room(server.link), "the sum of the club's talk, as the worker counts it there"
         server.written.used_up = over
         await guest.press("leave")
         assert guest.state["svaram_spent"] is True

@@ -20,7 +20,7 @@ club's link is the last part of its address. They have one look and share all th
 
 - `css/cards.css` and `js/cards/`: the cards, the same on both pages. `model.js`: which come today, which side is shown, what is read aloud, and the presses
   that the server has not heard of yet; `screens.js`: a card's two sides, by the night's end and on a later day; `resting.js`: what stands there when no card
-  does; `foot.js`: the two places at the foot, Book and Cards; `presses.js`: its buttons; `sound.js`: one audio element for every side; `drawings.js`: the
+  does; `foot.js`: the three places at the foot, Book, Cards and Club, and the light at them; `presses.js`: its buttons; `sound.js`: one audio element for every side; `drawings.js`: the
   seven pictures.
 - `js/alone/line.js`: the line to the server with the reason of a refusal, for both pages.
 

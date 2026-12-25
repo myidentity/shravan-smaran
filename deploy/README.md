@@ -127,7 +127,7 @@ says the same.
 | `--rupees-a-club` | (15) The same for all that one club asks and says |
 | `--rupees-a-visit` | (3) What one visit to the open evening may cost. A visit is expected to take 1.50, and so much is set aside when it begins |
 | `--rupees-for-visits` | (15) The same for all visits of a day: with it you say how many visitors a day may have, about ten here |
-| `--rupees-for-typing` | (10) How much of the day is kept for questions in writing when talking has used up the rest |
+| `--rupees-for-typing` | (10) How much of the day is kept for questions in writing when talks and letters have used up the rest |
 | `--minutes-a-day` | (300) When your plan at LiveKit has more minutes, or fewer; everybody in a call counts, Svaram too |
 | `--minutes-a-person` | (20) The same for one person who reads alone |
 | `--minutes-an-address` | (60) The same for one address |
@@ -151,7 +151,7 @@ says the same.
 
 ## What stays on the machine
 
-`data/entry.db` holds who is in a club, how far each has come, and what was asked and said; `data/ledger.jsonl` what each request cost. Both can be opened by the app's user
+`data/entry.db` holds who is in a club, how far each has come, what was asked and said, and the letters of clubs that write; `data/ledger.jsonl` what each request cost. Both can be opened by the app's user
 only, and by whoever is root. The programs log numbers and times, never a name, a link or a word of anybody's. Caddy keeps no log of the site, but it does write
 the whole address of a request that failed into the journal, a club's link and the visitor's own address with it, unless it is told not to: that is what the braces at the top of
 the Caddyfile are for.

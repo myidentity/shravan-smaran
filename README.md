@@ -243,7 +243,7 @@ reads. In a club the others see your name, the language you read in and how far 
 address and is nobody there yet sees who invites them, the first names that were given, and which of them are taken. She who started a club can let somebody come in again under their name, from a new phone: their place and the night's cards stay, and what they
 had asked is deleted then, so that nobody who takes the name reads it. **A letter you write in a club goes to everybody of that club who has finished the night,
 also to who comes into the club later;** through the app's server it goes to Sarvam and back for each other language that is read there, with the names in it and nothing else of the club. It is kept in the app's own file as you
-wrote it and in each of those languages; taken back, its words are deleted there in every language, and only that you wrote one that day is kept. If you leave the club, what you wrote stays with it, under your name, and nobody can take it back.
+wrote it and in each of those languages; taken back, its words are deleted there in every language, and only that you wrote one that day is kept. If you leave the club, your place, your questions and your cards stay with you, and what you wrote stays with the club, under your name, and nobody can take it back.
 A question of yours comes back to your own page, as a card, and to nobody else's. **What is said in a talk is heard by everybody in it.** While your microphone is open there,
 it goes to Sarvam too, and what you said is kept in the same file, in English, with your number beside it, so that Svaram knows what the talk is about. What
 is said before the book begins, or between two talks, goes only to the others: Svaram is not there. An open evening, with what you said in it, is deleted after its day. No sound is kept. Who runs the app can open the file, no other user of that machine can. How each message
@@ -260,10 +260,13 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
   question later, the card shows the typed answer and the spoken one is never asked again.
 - `--only-the-book-in` does not reach the cards.
 - No settings, no choosing of a text size or a speed.
-- In a club that reads together nobody reads by eye or asks in writing yet. A phone is in one club at a time, and nobody can leave one. She who started a club on the page has no
-  address of her own: on another phone she cannot be the one who started it again. Starting a club, its invitation and its door were tried with browsers driven by a script and a made-up
+- In a club that reads together nobody reads by eye or asks in writing yet. A phone is in one club at a time; whoever wants another leaves it first. She who started a club on the page has no
+  address of her own: on another phone she cannot be the one who started it again. Starting a club, its invitation, its door and its letters were tried with browsers driven by a script and a made-up
   sheet for sharing, not with a real phone or a messenger's own browser. The club's page takes the day from the phone's clock: a phone whose clock is wrong offers wrong days, and the
   server refuses only an hour that is over.
+- **A letter can come with another meaning,** about one in twelve in our one measure ([above](#letters)); that is why the writer's own words stand under it. Nobody can answer one letter by itself or write to one
+  person, a letter cannot be heard, and nothing tells you outside the app that somebody has written: a small light at "Club" does, when you open it. Svaram does not read letters and says nothing to them, also where
+  the story is told wrong in one.
 - **Svaram catches fewer than half of the wrong facts.** Sixty remarks a language were given to it in two rounds (`python -m tests.facts`), the second after its checks
   had been changed. Of twenty wrong facts it spoke at 9 in English, two of them with a sentence of the book that is beside the point, and at 7 in Kannada, each with the right one. Of forty harmless
   remarks a language it corrected one, in English, in the first round, before the change.

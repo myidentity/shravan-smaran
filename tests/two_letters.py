@@ -74,6 +74,7 @@ class Two:
         phone.press("read_on")
         phone.press("begin", "eye")
         phone.wait_until(lambda: seen(page), 8, "the text is there")
+        page.wait_for_timeout(1300)  # each screen stands still for its second, the first one too: else she is looking ahead, and nothing counts as read
         while seen(page)[-1] < last:
             scroll_to(page, seen(page)[-1])
             page.wait_for_timeout(1300)
