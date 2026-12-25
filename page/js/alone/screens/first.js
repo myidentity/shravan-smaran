@@ -39,7 +39,7 @@ export function first(reader, say, app) {
     crown: crown({ voice: "open", row: top(reader, say, app), more: promise }),
     field: field(draw("view")),
     wall: html`${lean(draw("reader", "chin", "closed", "phones"), "left:30px;--wide:min(164px, 20dvh);--tilt:9deg")}
-      ${book(say, app, "--wide:122px;right:40px")}
+      ${book(say, app, "--wide:min(122px, 16.5dvh);right:40px")}
       ${!reader.notice && html`<p class="about" data-key="about">${say("about")}</p>`}
       <p class="meta" data-key="meta"><b>${say("night")}</b><span>${say("part")}</span><span>${minutes(reader, say)}</span></p>
       ${notice(reader, say)}

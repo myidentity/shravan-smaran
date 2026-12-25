@@ -5,6 +5,7 @@ import pytest
 from tests import page_alone_screens, page_cards_screens
 from tests.page_alone_browser import alone, browser, has, opens, tap  # noqa: F401
 from tests.page_alone_screens import bring
+from tests.page_browser import LOW
 
 pytestmark = pytest.mark.browser
 
@@ -32,6 +33,12 @@ def test_there_it_stands_and_shows_where_she_is(name, alone, opens):
     assert [one.inner_text() for one in places.all()] == ["Book", "Cards", "Club"] and page.locator(".tabs").get_attribute("aria-label") == "Book, cards and club"
     assert page.locator(".tabs [aria-current=page]").get_attribute("data-press") == WITH_IT[name]
     assert page.locator(".tabs").evaluate("one => one.getBoundingClientRect().bottom") == page.viewport_size["height"]
+
+
+@pytest.mark.parametrize("code", ["en", "kn"])
+def test_on_a_low_phone_the_newcomers_screen_keeps_its_reader_and_its_book_above_the_foot(code, alone, opens):
+    page = bring("first_screen", alone, code, opens, size=LOW)
+    assert page.locator(".wall .lean").is_visible() and page.locator(".wall .stands").is_visible(), "the foot has taken their room"
 
 
 @pytest.mark.parametrize("name", WITHOUT)
