@@ -56,6 +56,10 @@ STAND_IN = """
     call.room.emit("ParticipantConnected", person);
     if (mic) call.room.emit("TrackSubscribed", { kind: "audio", attach: () => call.attached++, detach: () => call.attached-- });
   };
+  call.part = (identity) => {
+    call.room.remoteParticipants.delete(identity);
+    call.room.emit("ParticipantDisconnected");
+  };
   call.speak = (...identities) => {
     call.room.activeSpeakers = identities.map((identity) => ({ identity }));
     call.room.emit("ActiveSpeakersChanged", call.room.activeSpeakers);

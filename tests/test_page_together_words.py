@@ -9,7 +9,7 @@ from tests.page_together_browser import browser, club, friends, live, phone, pre
 from tests.phone import words_in
 
 pytestmark = pytest.mark.browser
-ENOUGH = {"en": "That is all the talking for today.", "kn": "ಇವತ್ತಿಗೆ ಇಷ್ಟು ಮಾತು ಸಾಕು."}
+ENOUGH = {"en": "That is all the talking for today.", "kn": "ಇವತ್ತಿನ ಮಾತಿನ ಸಮಯ ಮುಗಿಯಿತು."}
 
 
 def test_every_word_the_pages_ask_for_is_there_in_both_languages():

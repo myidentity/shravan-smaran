@@ -63,8 +63,10 @@ def test_a_microphone_that_is_open_when_a_talk_opens_is_closed(club, opens, answ
 
 def test_talk_opens_it_in_the_tap_under_the_talks_own_name_and_mute_closes_it(club, opens):  # noqa: F811
     page = into_the_talk(club, opens)
+    assert page.locator(".lit").count() == 0, "a microphone that is off never wears the light of one that is on"
     tap(page, "talk")
     until(page, "call.published.length")
+    assert page.locator(".lit").count() == 1
     assert [one["tap"] for one in page.evaluate("phone.asked")] == [True]
     assert tracks(page) == [f"talk-{NUMBER}"]
     assert text(page, 'button[data-press="stop_talking"]') == "Mute"

@@ -28,10 +28,16 @@ export function invitation(club, say) {
     <nav class="talking">${button({ press: "not_now", word: say("not_now") })}${button({ press: "join", word: say("join"), kind: "main" })}</nav></div>`;
 }
 
-/** In the club's room: why the talk ended that this reader was in. Whoever has begun the book finds "Stop and talk" among the presses there;
- * whoever has not may begin a new talk from here. */
-export const whyOver = (club, say) => club.state.over && html`<p class="note" role="status" data-key="over">${say(`over.${club.state.over}`)}</p>
-  ${club.state.may_discuss && !club.you.in_book && button({ press: "discuss", word: say("stop_and_talk") })}`;
+const LEFT_ALONE = ["one_left", "nobody_came"];
+
+/** In the club's room: why the talk ended that this reader was in; that nobody is here only for as long as it is so. Whoever has begun the book finds
+ * "Stop and talk" among the presses there; whoever has not may begin a new talk from here. */
+export function whyOver(club, say) {
+  const { over, may_discuss: may } = club.state;
+  if (!over || (LEFT_ALONE.includes(over) && club.here.length > 0)) return null;
+  return html`<p class="note" role="status" data-key="over">${say(`over.${over}`)}</p>
+    ${may && !club.you.in_book && button({ press: "discuss", word: say("stop_and_talk") })}`;
+}
 
 export function talk(club, say) {
   const hung = hanging(club, say);
@@ -60,7 +66,7 @@ function presses(club, say) {
   if (asks && !asks.done) return foot(button({ press: "svaram_done", sign: "done", word: say("done"), kind: "main", off: !isOpen }));
   const speak = !club.state.enough && (isOpen
     ? button({ press: "stop_talking", sign: "micoff", word: say("mute"), kind: "plain mute" })
-    : button({ press: "talk", sign: "mic", word: say("talk"), kind: "plain mute", lit: true, off: club.mic.state === "asking" }));
+    : button({ press: "talk", sign: "mic", word: say("talk"), kind: "plain mute", off: club.mic.state === "asking" }));
   const ask = !now.cannot && !club.state.enough && html`<button type="button" class="plain" data-press="ask_svaram" ${asks && html`aria-disabled="true"`}>${
     draw("svaram")}<span class="word-on">${say("ask_svaram")}</span></button>`;
   const on = club.call.voices.woken ? club.you.in_book && andThen(say) : button({ press: "hear_them", sign: "play", word: say("tap_to_listen"), kind: "main" });

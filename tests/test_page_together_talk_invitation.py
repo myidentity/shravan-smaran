@@ -92,6 +92,20 @@ def test_somebody_without_a_name_is_a_guest(club, opens):  # noqa: F811
     page.wait_for_selector("text=Guest wants to talk")
 
 
+ALONE = ("one_left", "nobody_came")
+
+
+@pytest.mark.parametrize("why", ALONE)
+def test_nobody_is_said_to_have_gone_while_somebody_is_here(club, opens, why):  # noqa: F811
+    page = into_the_talk(club, opens, many=3)
+    club.ends(why)
+    page.wait_for_selector(".gather")
+    assert page.locator(".note").count() == 0 and page.locator(".knows").count() == 1
+    club.tell_state(people=[])
+    page.evaluate("['p-1', 'p-3'].forEach((id) => call.part(id))")
+    page.wait_for_selector(".note")
+
+
 @pytest.mark.parametrize(
     ("why", "says"),
     [("one_left", "The others have gone. The talk is over."), ("nobody_came", "Nobody came this time."),
@@ -101,6 +115,9 @@ def test_one_sentence_says_why_it_is_over_and_a_new_one_can_begin(club, opens, w
     club.may_discuss = True
     page = into_the_talk(club, opens, many=3)
     club.you["in_book"] = False  # they came before the book had begun for them
+    if why in ALONE:
+        club.people = [{**one, "place": "reading"} for one in club.people]
+        page.evaluate("['p-1', 'p-3'].forEach((id) => call.part(id))")
     club.ends(why)
     page.wait_for_selector(f"text={says}")
     assert page.locator(".talk").count() == 0

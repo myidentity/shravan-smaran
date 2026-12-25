@@ -239,6 +239,9 @@ def _over(why):
     def over(server, opens, code):
         server.may_discuss = True
         page = into_the_talk(server, opens, code, many=3)
+        if why in ("one_left", "nobody_came"):
+            server.people = [{**one, "place": "reading"} for one in server.people]
+            page.evaluate("['p-1', 'p-3'].forEach((id) => call.part(id))")
         server.ends(why)
         page.wait_for_selector(".note")
         return page
