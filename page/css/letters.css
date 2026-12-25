@@ -111,3 +111,15 @@
 .wall > .pair:has(> .changes:only-child) .changes { justify-content: center; }
 .leaving .about { text-wrap: pretty; }
 .friend-door .meta { flex-wrap: wrap; column-gap: 14px; row-gap: 2px; }
+
+/* ================ reading: the club's page and what they wrote, as built ================ */
+.leaves-club, .takes-back { min-height: 48px; } /* a thumb's size, as every press */
+.leaves-club { margin: -2px 0; }
+.told-first .place { flex: 1; white-space: normal; text-wrap: balance; overflow-wrap: anywhere; } /* the whole name of the club stands nowhere else */
+.told-first .place.long-name, :root[lang="kn"] .told-first .place.long-name { font-size: 17px; line-height: 1.24; }
+:root[lang="kn"] .writes .promise.long-name { font-size: 20px; }
+@media (max-height: 740px) { :root[lang="kn"] .phone.writes .promise-box .promise.long-name { font-size: 18px; } }
+.reading-letters .notice:empty + .foot { margin-top: 0; }
+.letters { overflow-anchor: none; scroll-padding: 46px 0 calc(var(--round-wall) + 26px); } /* js/letters/read/still.js keeps the place, on every phone */
+.none-left .crown h2 { font: var(--head-weight) 27px / var(--head-line) var(--head); }
+.none-left .field { margin-bottom: 0; isolation: isolate; }

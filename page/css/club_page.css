@@ -11,8 +11,6 @@
 .told-first .leaves { right: -84px; bottom: 14px; }
 .told-first .promise { text-wrap: balance; overflow-wrap: anywhere; }
 .our-club .plank b { overflow-wrap: anywhere; }
-.led .plank { --hang: calc(8px + (100dvh - 664px) * 0.12); } /* her page has two rows more */
-.led.crowd-of-it .plank { --hang: 4px; padding: 9px 20px 12px; }
 .how-far li { padding: 0 3px; }
 .how-far .its-name { display: block; max-width: 100%; }
 .how-far li > span { display: block; font-size: 15px; line-height: 1.25; }
@@ -49,21 +47,19 @@
 
 @media (max-height: 740px) {
   .crown.told-first { padding-top: 12px; }
-  .told-first ~ .field .plank { --hang: 8px; padding: 9px 20px 12px; }
-  .told-first .voice { display: none; } /* the lamps would hang across the board */
-  .led { --seat: 88px; } /* the two rows more of her page: the figures give them, and the tree lets its board hang lower */
-  .led .told-first ~ .field .plank { --hang: 2px; padding: 7px 20px 9px; }
-  .led.crowd-of-it .plank { display: none; }
+  .told-first .voice { display: none; } /* the lamps would hang over their heads */
+  .led { --seat: 88px; } /* the two rows more of her page: the figures give them */
   :root[lang="kn"] .led { --seat: 80px; }
-  :root[lang="kn"] .led .told-first ~ .field .plank { --hang: 9px; padding: 3px 18px 5px; }
-  :root[lang="kn"] .led .plank b { font-size: 22px; }
-  :root[lang="kn"] .led.crowd-of-it .told-first p { display: none; } /* its letters are higher */
+  .led.crowd-of-it .told-first .promise-box p { display: none; } /* no room for it: the page is hers */
+  .led.crowd-of-it .everybody { gap: 4px; }
+  .led.crowd-of-it .face { width: 38px; }
+  .led.crowd-of-it .everybody ~ .meta { margin-top: 8px; }
+  .led.crowd-of-it .changes { margin-top: 8px; }
 }
 @media (max-height: 650px) {
   .our-club { --seat: 92px; }
-  .our-club .told-first ~ .field .plank { --hang: 2px; padding: 7px 20px 9px; }
-  .our-club .told-first ~ .field .plank b { font-size: 22px; }
-  .led .told-first ~ .field .plank, .led.crowd-of-it .told-first p { display: none; } /* no room for them: the page is hers */
+  .phone.led.crowd-of-it .promise-box .promise { font-size: 22px; } /* the day and what for, on one row */
+  .led.crowd-of-it .promise br { display: none; }
 }
 @media (max-width: 374px) {
   .our-club .pair { gap: 6px; }

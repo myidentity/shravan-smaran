@@ -99,16 +99,24 @@ export class Reader {
     else if (message.t === "reader") this.takeReader(message);
     else if (message.t === "written") this.takeWritten(message);
     else if (message.t === "cards") this.cards.take(message);
+    else if (message.t === "club_light") this.lightClub(message.on);
     else if (message.t === "replaced") this.giveUp();
   }
 
-  takeReader({ languages, you, over, cards }) {
+  /** Somebody of her club has written, or she has had its page since. */
+  lightClub(on) {
+    this.cards.clubLight = Boolean(on);
+    this.draw();
+  }
+
+  takeReader({ languages, you, over, cards, club_light: isLit }) {
     const first = !this.server.greeted;
     Object.assign(this, { languages, you, over });
     if (first && this.server.fresh && you) this.adopt(you);
     if (first && !you && this.kept.get("secret")) this.kept.set("secret", undefined); // the server knows nobody by it any more
     if (first) setTimeout(() => this.catchUp()); // after this hello is over
     else if (this.waiting === 0 && !this.bringing) this.compare();
+    this.cards.clubLight = Boolean(isLit);
     this.cards.hear(cards);
     this.follow();
   }

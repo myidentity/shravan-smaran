@@ -404,7 +404,8 @@
    "one": "{a} has written.",
    "two": "{a} and {b} have written.",
    "three": "{a}, {b} and {c} have written.",
-   "more": "{a}, {b} and {n} others have written."
+   "more": "{a}, {b} and {n} others have written.",
+   "many": "{a}, {b} and many others have written."
   },
   "so_many": [
    "",

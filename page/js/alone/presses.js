@@ -3,12 +3,14 @@
 
 import { PRESSES as OF_THE_CARDS } from "../cards/presses.js";
 import { clubAddress } from "../keep.js";
+import { goToTheLetters } from "../letters/read/her_book.js";
 import { done, field, no, onceMore } from "./question.js";
 
 export const PRESSES = {
   ...OF_THE_CARDS,
 
   club: () => location.assign(clubAddress()),
+  to_letters: goToTheLetters,
 
   // The first screen
   language(reader, code) {

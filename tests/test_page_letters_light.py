@@ -1,0 +1,112 @@
+"""What somebody at "/" is told of a club that writes: the small light at Club, and at the night's end the way to the letters."""
+
+import pytest
+
+from tests import page_alone_screens
+from tests.page_alone_browser import alone, browser, everything, opens, tap  # noqa: F401
+from tests.page_alone_screens import bring
+from tests.page_browser import LOW, PHONE, until
+from tests.page_cards_server import NIGHT
+from tests.page_letters_end_screens import of_a_club
+from tests.page_server import FIRST
+from tests.test_page_alone_walk_through import FITS
+
+pytestmark = pytest.mark.browser
+IS_LIT = "document.querySelector('.tabs [data-press=club] .due') !== null"
+LABEL = "Club, somebody has written"
+
+
+def test_the_light_comes_and_goes_on_an_open_page_and_is_no_number(alone, opens):  # noqa: F811
+    alone.be(line=FIRST + 5)
+    page = opens()
+    page.wait_for_selector(".tabs")
+    assert not page.evaluate(IS_LIT) and LABEL not in everything(page)
+    alone.say({"t": "club_light", "on": True})
+    until(page, IS_LIT)
+    club = page.locator(".tabs [data-press=club]")
+    assert club.get_attribute("aria-label") == LABEL and club.inner_text() == "Club"
+    alone.say({"t": "club_light", "on": False})
+    until(page, f"!({IS_LIT})")
+    assert club.get_attribute("aria-label") is None
+
+
+def test_it_stands_there_from_the_first_word_and_under_the_cards_too(alone, opens):  # noqa: F811
+    alone.be(line=FIRST + 5).hold(*NIGHT)
+    alone.club_light = True
+    page = opens()
+    until(page, IS_LIT)
+    tap(page, "cards")
+    page.wait_for_selector(".tabs [data-press=cards][aria-current]")
+    assert page.evaluate(IS_LIT)
+
+
+def test_nobody_without_a_club_has_it(alone, opens):  # noqa: F811
+    page = opens()
+    page.wait_for_selector(".tabs")
+    assert not page.evaluate(IS_LIT)
+
+
+def by_ear(alone, opens, light=False, script=None, cards=True, size=PHONE):  # noqa: F811
+    """She comes back when she has finished."""
+    alone.be(line=alone.last)
+    if cards:
+        alone.hold(*NIGHT)
+    alone.club_light = light
+    page = opens(script=script, size=size)
+    page.wait_for_selector("[data-press=restart]")
+    return page
+
+
+@pytest.mark.parametrize(("light", "wrote", "word"), [
+    (True, False, "See what they wrote"), (False, True, "See what they wrote"), (True, True, "See what they wrote"), (False, False, "Write to them"),
+])  # fmt: skip
+def test_the_nights_end_leads_to_the_letters_beside_the_cards(alone, opens, light, wrote, word):  # noqa: F811
+    page = by_ear(alone, opens, light, of_a_club(wrote=wrote))
+    assert page.locator(".main").inner_text() == word and page.locator(".pair button").all_inner_texts() == ["See the cards", "From the beginning"]
+    gone_to = []
+    page.on("framenavigated", lambda frame: gone_to.append(frame.url.removeprefix(alone.address)))
+    with page.expect_navigation():
+        tap(page, "to_letters")
+    assert gone_to[0] == "/c/abc#letters"
+
+
+@pytest.mark.parametrize("script", [None, of_a_club("together", True), of_a_club("apart"), "localStorage.setItem('club:abc', JSON.stringify({ way: 'letters', wrote: true }))"])
+def test_who_is_in_no_club_that_writes_finds_the_end_as_it_was(alone, opens, script):  # noqa: F811
+    """The last of them: the phone was in it, and its name there was freed."""
+    page = by_ear(alone, opens, script=script)
+    assert page.locator(".main").inner_text() == "See the cards" and page.locator("[data-press=to_letters]").count() == 0
+
+
+def test_without_cards_the_letters_stand_there_all_the_same(alone, opens):  # noqa: F811
+    page = by_ear(alone, opens, script=of_a_club(), cards=False)
+    assert page.locator(".wall button").evaluate_all("all => all.map((one) => one.dataset.press)") == ["restart", "to_letters"]
+
+
+def test_right_after_the_last_line_that_was_read_to_her(alone, opens):  # noqa: F811
+    page = bring("the_end", alone, "en", lambda **more: opens(script=of_a_club(), **more))
+    assert page.locator(".wall button").evaluate_all("all => all.map((one) => one.dataset.press)") == ["read", "restart", "ask", "to_letters"]
+    assert page.locator(".main").inner_text() == "Write to them"
+
+
+@pytest.mark.parametrize("cards", [True, False])
+def test_by_eye_the_last_line_before_her_leads_there_too(alone, opens, cards):  # noqa: F811
+    alone.read(page_alone_screens.a_book())
+    alone.be(line=alone.last, way="eye", finished=False)
+    if cards:
+        alone.hold(*NIGHT, new=True)
+    page = opens(script=of_a_club(wrote=True))
+    tap(page, "go_on")
+    page.wait_for_selector(".wall [data-press=to_letters]")
+    assert page.locator(".wall h1").inner_text() == "Night One is over." and page.locator("h2").count() == 0
+    assert page.locator(".wall button").evaluate_all("all => all.map((one) => one.dataset.press)") == (["cards"] if cards else []) + ["to_letters"]
+
+
+@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("size", [PHONE, LOW])
+@pytest.mark.parametrize("wrote", [True, False])
+def test_the_end_with_letters_fits(alone, opens, code, size, wrote):  # noqa: F811
+    alone.be(code, line=alone.last).hold(*NIGHT)
+    page = opens(script=of_a_club(wrote=wrote), size=size, locale=f"{code}-IN")
+    page.wait_for_selector("[data-press=to_letters]")
+    page.wait_for_timeout(300)
+    assert page.evaluate(FITS) == []

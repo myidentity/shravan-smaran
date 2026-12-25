@@ -20,6 +20,7 @@ class AloneServer(StandInServer):
     def __init__(self, folder, night=None):
         self.why = {}  # {"ask": "talk"}: this press is refused, and why
         self.over = None
+        self.club_light = False  # somebody of her club has written, and she has not had its page since
         self.answer = ANSWER  # what is written under a question; None: nothing comes
         self.later = 0.05
         self.typed = {}  # q: how often it came
@@ -71,7 +72,7 @@ class AloneServer(StandInServer):
     # Talking
 
     def state(self):
-        return {"t": "reader", "languages": ["en", "kn"], "you": self.you, "over": self.over, "cards": self.summary()}
+        return {"t": "reader", "languages": ["en", "kn"], "you": self.you, "over": self.over, "cards": self.summary(), "club_light": self.club_light}
 
     async def _take(self, message):
         why = self.why.get(message["t"])

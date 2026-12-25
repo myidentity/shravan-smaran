@@ -429,7 +429,7 @@ def bring(name, club, code, phone, screens=SCREENS, **more):
     return page
 
 
-def pictures(folder, wanted, screens=SCREENS):
+def pictures(folder, wanted, screens=SCREENS, server=TogetherServer):
     from playwright.sync_api import sync_playwright
 
     folder.mkdir(parents=True, exist_ok=True)
@@ -438,15 +438,15 @@ def pictures(folder, wanted, screens=SCREENS):
         for name in [name for name in screens if not wanted or any(part == f"={name}" or part in name for part in wanted)]:
             for code in ("en", "kn"):
                 for look, high in (("light", 844), ("dark", 844), ("light", 664), ("dark", 664)):
-                    _picture(browser, folder, name, code, look, high, screens)
+                    _picture(browser, folder, name, code, look, high, screens, server)
         browser.close()
 
 
-def _picture(browser, folder, name, code, look, high, screens):
+def _picture(browser, folder, name, code, look, high, screens, server):
     from tests.page_browser import opener
 
     with tempfile.TemporaryDirectory() as made:
-        club, opened = TogetherServer(Path(made)), []
+        club, opened = server(Path(made)), []
         try:
             page = bring(name, club, code, opener(browser, club, opened), screens, size=(390, high), look=look)
             page.screenshot(path=folder / f"{name}--{code}--{look}--{high}.png")

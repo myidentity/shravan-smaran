@@ -1,6 +1,7 @@
 // The book is read to her, stands still, or has come to its end.
 
 import { html } from "../../html.js";
+import { toTheLetters } from "../../letters/read/her_book.js";
 import { pictures } from "../../pictures.js";
 import { levelOf } from "../fits.js";
 import { andThen, back, button, field, foot, notice, pair, place, ways } from "./frame.js";
@@ -46,13 +47,14 @@ export function kept(reader, say, below = "") {
 /** After the last line: its picture stays, and the words stand where the sentence stood. */
 export function ended(reader, say) {
   const [over, here] = say("the_end");
+  const letters = toTheLetters(reader.cards, say);
   return paper({
     kind: "the-end",
     row: html`${back(say, "leave")}${voiceOf("stands")}`,
     field: html`${field(html`<h1 class="headline" data-key="over">${over}</h1><p class="answer" data-key="here">${here}</p>`, "asks")}${moment(reader)}`,
     wall: html`${notice(reader, say)}${foot(
       pair(button({ press: "read", word: say("read_myself") }), button({ press: "restart", word: say("from_beginning"), kind: "quiet" })),
-      ask(say, { lit: false, kind: "main" }),
+      letters ? pair(ask(say, { lit: false }), letters) : ask(say, { lit: false, kind: "main" }),
     )}`,
   });
 }
