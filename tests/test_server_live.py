@@ -2,10 +2,14 @@
 
 import asyncio
 import json
+import re
+import time
+from pathlib import Path
 
 import pytest
 
 from server.app import STORE
+from server.live import Times
 from tests.made_night import FIRST, LAST
 from tests.server_web import CALM, PATIENCE, QUICK, StandInCalls, running
 
@@ -224,3 +228,28 @@ async def test_a_press_before_any_hello_is_refused(tmp_path, made_night):
         assert (await one.press("start"))["t"] == "sorry"
         assert (await one.press("language", code="en"))["t"] == "sorry"
         assert (await one.press("pass", room="club"))["t"] == "sorry"
+
+
+async def test_the_server_says_something_when_nothing_else_is_said(tmp_path, made_night):
+    async with running(tmp_path, made_night, times=Times(leaves_room=60, heartbeat=0.1)) as server:
+        one = await server.guest()
+        began = time.monotonic()
+        assert [(await one.next())["t"] for _ in range(3)] == ["here"] * 3
+        assert 0.25 < time.monotonic() - began < 1
+
+
+@pytest.mark.parametrize("known", [True, False])
+async def test_a_page_may_always_ask_whether_the_line_is_alive(tmp_path, made_night, known):
+    async with running(tmp_path, made_night) as server:
+        one = await (server.guest() if known else server.browser())
+        told = len(one.told)
+        assert (await one.press("here"))["t"] == "ok"
+        assert len(one.told) == told + 1
+
+
+def test_a_page_notices_a_dead_line_before_its_person_is_taken_to_the_door():
+    """The server lets a line go half a heartbeat after a ping that is not answered."""
+    page = (Path(__file__).parent.parent / "page" / "js" / "socket.js").read_text(encoding="utf-8")
+    silence = int(re.search(r"const SILENCE = (\d+);", page)[1]) / 1000
+    assert silence > 2 * Times().heartbeat, "one word that is late is no dead line"
+    assert Times().heartbeat / 2 + Times().leaves_room >= silence + 10

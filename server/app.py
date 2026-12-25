@@ -1,6 +1,7 @@
 """The addresses of the server: the page, the sound, and the web socket."""
 
 import asyncio
+import json
 import time
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from server.moves import Moves
 from server.store import Store
 
 PAGE = Path(__file__).parent.parent / "page"
+HERE = json.dumps({"t": "here"})
 CLOSING = 1.0  # seconds a page is given to answer that it is being closed
 
 STORE = web.AppKey("store", Store)
@@ -89,7 +91,7 @@ async def _socket(request):
     socket = web.WebSocketResponse(heartbeat=live.times.heartbeat, max_msg_size=LONGEST, timeout=CLOSING)
     await socket.prepare(request)
     page = live.opened()
-    writing = asyncio.create_task(_write(socket, page.out))
+    writing = asyncio.create_task(_write(socket, page.out, live.times.heartbeat))
     try:
         async for message in socket:
             if message.type is WSMsgType.TEXT:
@@ -100,11 +102,19 @@ async def _socket(request):
     return socket
 
 
-async def _write(socket, out):
-    """Sends a page what waits for it, in its order, as fast as that page can take it."""
+async def _write(socket, out, longest_silence):
+    """Sends a page what waits for it, in its order, as fast as that page can take it. When nothing does, a word now and then:
+    a page that hears nothing at all knows that its line is dead."""
     try:
-        while (text := await out.get()) is not None:
+        while (text := await _next(out, longest_silence)) is not None:
             await socket.send_str(text)
         await socket.close(code=WSCloseCode.GOING_AWAY)
     except ConnectionError:
         pass  # the page is gone; whoever reads from the socket finds that out
+
+
+async def _next(out, longest_silence):
+    try:
+        return await asyncio.wait_for(out.get(), longest_silence)
+    except TimeoutError:
+        return HERE

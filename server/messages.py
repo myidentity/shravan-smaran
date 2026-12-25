@@ -20,7 +20,7 @@ MOVES = {
     "leave": (),
 }
 WITHOUT_ANSWER = ("at", "stir")
-KNOWN = {"hello", "pass", "stir", *MOVES}
+KNOWN = {"hello", "here", "pass", "stir", *MOVES}
 
 
 def understood(text):

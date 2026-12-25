@@ -111,3 +111,63 @@ def test_a_message_that_makes_no_sense_changes_nothing(club, phone):
     club.say({"t": "ok", "n": 999})
     page.wait_for_timeout(100)
     assert page.locator(".room").count() == 1
+
+
+def dead(club, page):
+    """The line looks open, and nothing passes any more."""
+    club.deaf = True
+    page.wait_for_timeout(100)
+
+
+@pytest.fixture
+def in_the_room(club, phone):
+    club.be("en", "room", "Amma")
+    page = phone(clock=True)
+    page.wait_for_selector(".room")
+    return page
+
+
+def test_a_page_that_has_heard_nothing_for_long_connects_anew(in_the_room, club):
+    dead(club, in_the_room)
+    in_the_room.clock.fast_forward(24_000)
+    in_the_room.wait_for_timeout(400)
+    assert len(club.said("hello")) == 1
+    club.deaf = False
+    in_the_room.clock.fast_forward(2_000)
+    wait_for(in_the_room, lambda: len(club.said("hello")) == 2)
+    assert club.said("hello")[1]["fresh"] is False
+
+
+def test_a_word_from_the_server_now_and_then_is_enough(in_the_room, club):
+    for _ in range(4):
+        in_the_room.clock.fast_forward(20_000)
+        club.say({"t": "here"})
+        in_the_room.wait_for_timeout(100)
+    assert len(club.said("hello")) == 1
+
+
+@pytest.mark.parametrize("sign", ["online", "seen"])
+@pytest.mark.parametrize("alive", [True, False])
+def test_when_the_network_or_the_eye_is_back_the_line_is_asked_and_not_trusted(in_the_room, club, sign, alive):
+    if not alive:
+        dead(club, in_the_room)
+    in_the_room.evaluate(
+        "(sign) => sign === 'online' ? dispatchEvent(new Event('online')) : document.dispatchEvent(new Event('visibilitychange'))", sign
+    )
+    wait_for(in_the_room, lambda: len(club.asked) == 1)
+    club.deaf = False
+    in_the_room.wait_for_timeout(300)
+    in_the_room.clock.fast_forward(3_000)
+    if alive:
+        in_the_room.wait_for_timeout(500)
+        assert len(club.said("hello")) == 1
+    else:
+        wait_for(in_the_room, lambda: len(club.said("hello")) == 2)
+
+
+def test_a_line_that_is_only_being_made_when_the_network_comes_is_made_anew(in_the_room, club):
+    club.drop(stay_away=True)
+    in_the_room.wait_for_timeout(100)
+    club.open = True
+    in_the_room.evaluate("dispatchEvent(new Event('online'))")
+    wait_for(in_the_room, lambda: len(club.said("hello")) == 2, seconds=0.4)

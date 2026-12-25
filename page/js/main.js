@@ -102,6 +102,7 @@ app.addEventListener("keydown", (event) => {
 let hour = null;
 setInterval(() => {
   club.look();
+  club.connection.look();
   const passed = hour !== club.hour;
   hour = club.hour;
   const thinking = club.asking?.phase === "thinking" && stillNoAnswer(club.asking, Date.now());
@@ -110,8 +111,8 @@ setInterval(() => {
 
 addEventListener("resize", () => (forget(), draw()));
 document.fonts?.addEventListener("loadingdone", () => (forget(), draw()));
-document.addEventListener("visibilitychange", () => document.hidden || club.connection.hurry());
-addEventListener("online", () => club.connection.hurry());
+document.addEventListener("visibilitychange", () => document.hidden || club.connection.check());
+addEventListener("online", () => club.connection.check());
 
 draw();
 club.connection.open();

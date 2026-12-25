@@ -26,9 +26,9 @@ class Times:
     """All in seconds."""
 
     count: float = 5.0  # from the press on "Start the story" to the first line
-    leaves_room: float = 10.0  # without an open page
+    leaves_room: float = 30.0  # without an open page; a page whose line died needs up to 25 to notice it
     left_out: float = 120.0  # without an open page, while the book is theirs
-    heartbeat: float = 10.0  # how often an open connection is tried
+    heartbeat: float = 10.0  # how often an open connection is tried, and the longest that the server says nothing
     rest: float = 360.0  # without a press, until a call that nobody uses is closed; a page lets it go after 300
     look_again: float = 60.0  # while somebody's open microphone holds it
     longest_talk: float = 3600.0  # without a press, in the club's room, whoever speaks
@@ -108,6 +108,8 @@ class Live:
                 self._hello(page, message)
             elif t == "pass":
                 return self._pass(page, message)
+            elif t == "here":
+                pass  # the answer is all she wants to know
             elif t == "stir":
                 return self._stir(page)
             else:

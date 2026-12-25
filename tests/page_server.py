@@ -69,6 +69,8 @@ class StandInServer:
         self.count_ms = 5000
         self.heard = []  # every message of the page, in order, but its stirs
         self.stirs = 0
+        self.asked = []  # whether the line is alive
+        self.deaf = False  # the line looks open, and nothing passes
         self.stirred = None  # the word of the last press in the room
         self.silent, self.refused = set(), set()
         self.open = True
@@ -213,6 +215,13 @@ class StandInServer:
     async def _take(self, message):
         if message["t"] == "stir":
             self.stirs += 1
+            return
+        if message["t"] == "here":
+            self.asked.append(message)
+            if not self.deaf:
+                await self._send({"t": "ok", "n": message["n"]})
+            return
+        if self.deaf:
             return
         self.heard.append(message)
         kind, n = message["t"], message.get("n")

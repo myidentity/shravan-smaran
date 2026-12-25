@@ -2,6 +2,7 @@
 
 const WAITS = [500, 1000, 2000, 5000]; // milliseconds before each new try; the last one again and again
 const PATIENCE = 3000; // a press that has no answer by then did not work
+const SILENCE = 25000; // the server says something every 10 seconds: a line that says nothing for so long is dead
 
 export class Connection {
   /** `hello()` gives what the first message says, `hear(message)` takes what is not an answer. */
@@ -28,15 +29,22 @@ export class Connection {
     this.drop();
   }
 
-  /** At once, where a phone has woken up and a new try would still wait. */
-  hurry() {
-    if (this.wanted && !this.socket) this.connect();
+  /** The network has come back, or the page is seen again. The line may look open and be dead: it is asked, never trusted. */
+  check() {
+    if (this.greeted) this.press("here");
+    else if (this.wanted) this.connect();
+  }
+
+  /** Looks at the clock: a line that has said nothing for long is made anew. */
+  look() {
+    if (this.socket && Date.now() - this.heardAt > SILENCE) this.connect();
   }
 
   connect() {
     this.drop();
     const socket = new WebSocket(this.address);
     this.socket = socket;
+    this.heardAt = Date.now();
     socket.onopen = () => this.send({ t: "hello", n: ++this.count, fresh: this.fresh, ...this.hello() });
     socket.onmessage = (event) => this.socket === socket && this.take(event.data);
     socket.onclose = () => {
@@ -55,7 +63,7 @@ export class Connection {
   }
 
   take(text) {
-    this.heardAt = performance.now();
+    this.heardAt = Date.now();
     let message;
     try {
       message = JSON.parse(text);
@@ -94,7 +102,7 @@ export class Connection {
         this.pending.delete(n);
         resolve(answer);
       };
-      const asked = performance.now();
+      const asked = Date.now();
       const timer = setTimeout(() => {
         settle(null);
         if (this.greeted && !(this.heardAt > asked)) this.connect(); // the line only looks alive, as after a phone's sleep

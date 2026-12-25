@@ -33,7 +33,7 @@ def test_a_paused_book_keeps_its_call_for_five_minutes_and_a_question_enters_aga
     later(page, 4.5)
     assert in_the_call(page)
     later(page, 1)
-    assert not in_the_call(page)
+    until(page, "!call.room")
     assert page.locator(".reading").count() == 1
     passes = len(club.said("pass"))
     later(page, 3)
@@ -46,7 +46,7 @@ def test_a_paused_book_keeps_its_call_for_five_minutes_and_a_question_enters_aga
 def test_alone_in_the_room_the_call_is_let_go_and_talk_enters_again(club, phone):
     page = opened(club, phone, "room")
     later(page, 5.5)
-    assert not in_the_call(page)
+    until(page, "!call.room")
     press(page, "talk")
     until(page, "call.room && call.published.length")
     assert page.evaluate("call.published[0].name") == "talk"
@@ -56,7 +56,7 @@ def test_two_quiet_people_let_it_go_too(club, phone):
     page = opened(club, phone, "room", RAJESH)
     page.evaluate("call.join('p-1')")
     later(page, 5.5)
-    assert not in_the_call(page)
+    until(page, "!call.room")
 
 
 @pytest.mark.parametrize("whose", ["hers", "his"])
@@ -70,7 +70,7 @@ def test_an_open_microphone_that_is_heard_holds_the_call_but_not_for_ever(club, 
         later(page, 5)
         assert in_the_call(page)
     later(page, 6)
-    assert not in_the_call(page)
+    until(page, "!call.room")
     assert page.evaluate("phone.tracks.every((track) => track.readyState === 'ended')")
 
 
@@ -79,7 +79,7 @@ def test_a_microphone_that_nobody_hears_is_closed(club, phone):
     press(page, "talk")
     until(page, "call.published.length")
     later(page, 5.5)
-    assert not in_the_call(page)
+    until(page, "!call.room")
     assert page.evaluate("phone.tracks.every((track) => track.readyState === 'ended')")
     page.wait_for_selector("button[data-press=talk]")
 
@@ -93,7 +93,7 @@ def test_every_press_begins_the_five_minutes_anew_and_the_server_hears_of_it(clu
         wait_for(page, lambda before=stirs: club.stirs == before + 1)
     assert in_the_call(page)
     later(page, 5.5)
-    assert not in_the_call(page)
+    until(page, "!call.room")
 
 
 def test_the_book_that_is_read_holds_the_call(club, phone):
@@ -115,18 +115,18 @@ def test_a_sound_that_the_phone_holds_back_does_not(club, phone):
     page.wait_for_selector("button[data-press=listen]:not([aria-busy])")
     page.wait_for_timeout(200)
     later(page, 5.5)
-    assert not in_the_call(page)
+    until(page, "!call.room")
 
 
 def test_whoever_presses_in_the_room_brings_the_others_back_to_the_call(club, phone):
     page = opened(club, phone, "room", RAJESH)
     later(page, 5.5)
-    assert not in_the_call(page)
+    until(page, "!call.room")
     club.tell_state(stirred="another word")
     until(page, "call.room")
     club.tell_state(name="A new name")
     later(page, 5.5)
-    assert not in_the_call(page), "the same word a second time is no press"
+    until(page, "!call.room")  # the same word a second time is no press
 
 
 def test_a_start_by_another_takes_a_resting_page_along_into_its_own_call(club, phone):
@@ -144,7 +144,7 @@ def test_a_question_that_nobody_ever_hears_ends_as_a_paused_book(club, phone):
     later(page, 5.5)
     wait_for(page, lambda: club.you["place"] == "paused")
     page.wait_for_selector("button[data-press=go_on]")
-    assert not in_the_call(page)
+    until(page, "!call.room")
     assert page.evaluate("phone.tracks.every((track) => track.readyState === 'ended')")
 
 

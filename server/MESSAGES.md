@@ -60,6 +60,7 @@ not understood, or holds a number that makes no sense, changes nothing and close
 | `ended` | `n` | `reading`, at the last line | to `room`; the next start begins at the first line |
 | `leave` | `n` | anywhere but `door` | to `door` |
 | `stir` | | anywhere but `door` | nothing changes for her. She has pressed something, so the calls stay open or may be entered again: see "A call that nobody uses" |
+| `here` | `n` | anywhere, also before `hello` | answers with `ok`. The page asks whether the line is alive: see "A line that dies" |
 | `pass` | `n`, `room`: `"club"` or `"own"` | see "Where a person can be" | answers with `pass`; refuses a room that is not the one of her place, and one that is at rest |
 
 - `stir` is sent with every press on a button, before what the press itself sends. It has no answer.
@@ -80,6 +81,7 @@ not understood, or holds a number that makes no sense, changes nothing and close
 | `pass` | `n`, `room`, `name`, `url`, `token` | the answer to `pass` |
 | `replaced` | | a newer page is hers. This one shows the door, closes its call, and never connects by itself again |
 | `no_club` | | no club has this link |
+| `here` | | whenever nothing else has been sent for 10 seconds |
 
 `state` is always whole; a page draws what it says and remembers nothing older:
 
@@ -103,8 +105,15 @@ not understood, or holds a number that makes no sense, changes nothing and close
 - `stirred` is null unless she is in the room. It is a random word that becomes another one whenever somebody in the room presses something
   or comes in: a page that had let its call go comes back to it, and hears whoever has just pressed "Talk".
 - An empty name is sent empty. Each page writes "Guest" in its own reader's language.
-- Whoever has had no open page for 10 seconds is taken from the `room` to the `door`; whoever is reading or paused keeps their
+- Whoever has had no open page for 30 seconds is taken from the `room` to the `door`; whoever is reading or paused keeps their
   place, and is left out of `people` after 2 minutes.
+
+### A line that dies without a word
+
+After a change of network or a sleep a socket may look open for minutes while nothing passes any more. So the server says something at least
+every 10 seconds, and a page that has heard nothing for 25 connects anew. When the browser says that the network is back, or that the page is
+seen again, the page asks with `here`, and connects anew if no answer comes within 3 seconds. The server lets go of a line that does not answer
+its pings after 15 seconds at most, and leaves the person in the room for another 30, so that a page has noticed before she is taken to the door.
 
 ## The calls (LiveKit)
 
