@@ -101,7 +101,7 @@ class Judge:
             return asyncio.shield(self._begin(self._check(state, questions), CHECK_SILENT))
 
         try:
-            return await put_into(english, language, told.state, writes, checks)
+            return await put_into(english, language, self._sentences(language)["from_english"], told.state, writes, checks)
         except OutOfMoney:
             raise
         except Exception as problem:

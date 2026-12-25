@@ -43,9 +43,11 @@ def test_it_is_written_and_proved_in_english_and_then_put_into_her_language(ask)
     told = ask(model)
     assert (told.kind, told.text, told.book) == ("answer", KANNADA, LINES["kn"][5])
     first, second = (request["messages"][0]["content"] for request in model.asked_to_write)
+    given = model.asked_to_write[1]["messages"]
     assert "Answer in English" in first and LINES["en"][5] in first and LINES["kn"][5] not in first
     assert ENGLISH in repr(model.asked_to_check[1]), "the English is what is proved"
-    assert "Put it into Kannada" in second and "Shyam: ಶ್ಯಾಮ್" in second and second.endswith(f"The answer: {ENGLISH}\n")
+    assert "from English into Kannada" in second and "These are written so: Shyam = ಶ್ಯಾಮ್." in second
+    assert given[-1] == {"role": "user", "content": ENGLISH} and [one["role"] for one in given[1:3]] == ["user", "assistant"]
     assert ENGLISH in repr(model.asked_to_check[2]) and KANNADA in repr(model.asked_to_check[2])
     assert ENGLISH in repr(model.asked_to_check[3]), "and the English is what the line is looked for with"
 
@@ -65,6 +67,7 @@ def test_what_the_proof_takes_away_is_not_put_into_her_language(ask):
         ("ಶ್ಯಾಮ್ ಮತ್ತು ಯಶೋದಾ ಅದನ್ನು ಬಚ್ಚಿಟ್ಟರು.", 0.9),  # somebody has come in
         ("ಶ್ಯಾಮ್ ನನ್ನ ತಾಯಿಯ ಚಾಪೆಯ ಕೆಳಗೆ ಬಚ್ಚಿಟ್ಟ.", 0.9),  # my mother's
         ("Shyam ಅದನ್ನು ಬಚ್ಚಿಟ್ಟ.", 0.9),  # another script
+        (f"ಉತ್ತರ: {KANNADA}", 0.9),  # a heading that nobody asked for
     ],
 )
 def test_one_that_does_not_come_right_is_tried_once_more_and_then_the_books_line_stands_alone(ask, wrong, says_the_same):
@@ -73,6 +76,20 @@ def test_one_that_does_not_come_right_is_tried_once_more_and_then_the_books_line
     assert (told.kind, told.text) == ("answer", KANNADA)
     told = ask(sarvam(ENGLISH, wrong, wrong, checks=[*looked, *looked, stands_on({5: 0.9})]))
     assert (told.kind, told.text, told.book, told.sound) == ("line", "", LINES["kn"][5], None)
+
+
+def test_a_word_of_the_book_must_be_the_books_word(ask):
+    """A model has made a neem tree and a peepal of the banyan."""
+    english, neem, banyan = "Shyam walked round the banyan tree.", "ಶ್ಯಾಮ್ ಬೇವಿನ ಮರವನ್ನು ಸುತ್ತಿದ.", "ಶ್ಯಾಮ್ ಆಲದ ಮರವನ್ನು ಸುತ್ತಿದ."
+    model = sarvam(english, neem, banyan, checks=[same(), stands_on({5: 0.9})])
+    assert ask(model).text == banyan
+    assert "banyan = ಆಲದ ಮರ" in model.asked_to_write[1]["messages"][0]["content"]
+
+
+def test_a_name_beside_a_longer_one_that_begins_like_it_is_missed_when_it_is_gone(ask):
+    english, both_the_same = "They called him Bhau, and others Bhaurao.", "ಅವರು ಅವನನ್ನು ಭೌರಾವ್ ಎಂದರು, ಇತರರು ಭೌರಾವ್ ಎಂದರು."
+    right = "ಅವರು ಅವನನ್ನು ಭೌ ಎಂದರು, ಇತರರು ಭೌರಾವ್ ಎಂದರು."
+    assert ask(sarvam(english, both_the_same, right, checks=[same(), stands_on({5: 0.9})])).text == right
 
 
 def test_without_a_line_either_she_is_asked_to_ask_again_and_not_told_that_the_book_is_silent(ask):

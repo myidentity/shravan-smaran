@@ -3,6 +3,7 @@ the reader's language. Code looks at the names, and the model that checks looks 
 """
 
 import logging
+import re
 
 from book.languages import LANGUAGES
 from book.names import load_names, spelling_pattern
@@ -16,35 +17,37 @@ TRIES = 2
 SAME = 0.5
 
 PUT_INTO = """\
-Below stands, in English, the answer to a reader's question about a book. Put it into {language}, in plain words as people
-speak, every word in the {script} script, names too. The answer is right as it stands: add nothing and leave nothing out.
-Whoever does something in the English does the same in {language}, to the same person; "his", "her" and "their" stay with
-the same person. Write the {language} only.
-{names}
-The answer: {answer}
+You translate from English into {language}. You get an answer about a story; give the same in {language}, in plain words as
+people speak at home. Use {language} words, never an English word written in {script} letters. Translate the meaning of
+every sentence: who does what to whom stays the same. Give the translation and nothing else, no heading and no name before
+it.
 """
-NAMES = "\nThese names are spelled so: {spelled}\n"
+SPELLED = "These are written so: {spelled}.\n"
 SAYS_THE_SAME = (
     'In English: "{english}" In {language}: "{text}" Do both say the same: the same people, each doing the same, to the same '
     "people, with nothing more and nothing less?"
 )
 
 
-def asked_to_put(english, language):
-    """The messages for the model that writes. The names that stand in the answer are given as the book spells them."""
-    into, names = LANGUAGES[language], _names_in(english, "en")
-    spelled = ", ".join(f"{name.spelled['en']}: {name.spelled[language]}" for name in names)
-    told = NAMES.format(spelled=spelled) if names else ""
-    text = PUT_INTO.format(language=into.name, script=into.script_name, names=told, answer=english)
-    return [{"role": "user", "content": text}]
+def asked_to_put(english, language, given):
+    """The messages for the model that writes. `given`: what the words file of the language holds for this: some of the book's words,
+    and examples. The names that stand in the answer are given as the book spells them."""
+    into = LANGUAGES[language]
+    names = [f"{name.spelled['en']} = {name.spelled[language]}" for name in _names_in(english, "en")]
+    spelled = [*names, *(f"{word} = {theirs}" for word, theirs, _ in _words_in(english, given))]
+    task = PUT_INTO.format(language=into.name, script=into.script_name) + (SPELLED.format(spelled=", ".join(spelled)) if spelled else "")
+    messages = [{"role": "system", "content": task}]
+    for one, same in given["examples"]:
+        messages += [{"role": "user", "content": one}, {"role": "assistant", "content": same}]
+    return [*messages, {"role": "user", "content": english}]
 
 
-async def put_into(english, language, state, write, check):
-    """The answer in this language, or None if it did not come right in two tries. `write(messages)` gives the model's text;
-    `check(state, questions)` what the checking model says. `state`: who is who, and the lines."""
+async def put_into(english, language, given, state, write, check):
+    """The answer in this language, or None if it did not come right in two tries. `given`: see `asked_to_put`. `write(messages)` gives
+    the model's text; `check(state, questions)` what the checking model says. `state`: who is who, and the lines."""
     for _ in range(TRIES):
-        text = await write(asked_to_put(english, language))
-        if fault := _fault_of(text, english, language):
+        text = await write(asked_to_put(english, language, given))
+        if fault := _fault_of(text, english, language, given):
             log.info("an answer did not come right into %s: %s", language, fault)
             continue
         asked = SAYS_THE_SAME.format(english=english, language=LANGUAGES[language].name, text=text)
@@ -54,23 +57,32 @@ async def put_into(english, language, state, write, check):
     return None
 
 
-def _fault_of(text, english, language):
+def _fault_of(text, english, language, given):
     """What code sees wrong with it, without its words, or None."""
     if not can_be_spoken(text, language):
         return "letters"
+    if "\n" in text or (":" in text and ":" not in english):
+        return "a heading"
     if calls_her_ours(text, language):
         return "whose mother"
     if set(_names_in(text, language)) != set(_names_in(english, "en")):
         return "names"
+    if not all(re.search(as_it_stands, text) for _, _, as_it_stands in _words_in(english, given)):
+        return "a word of the book"
     return None
 
 
+def _words_in(english, given):
+    """The words of the book in it that a model puts into another one: a banyan became a neem tree."""
+    return [row for row in given["words"] if re.search(rf"\b{row[0]}", english, re.IGNORECASE)]
+
+
 def _names_in(text, language):
-    """The names of the book in it. One that is the beginning of another (Bhau, Bhaurao) counts only where it stands for itself."""
-    found = [name for name in load_names() if spelling_pattern(name, language).search(text)]
-    return [name for name in found if not any(_begins(name, other, language) for other in found)]
-
-
-def _begins(name, other, language):
-    one, two = name.spelled[language], other.spelled[language]
-    return name is not other and len(one) < len(two) and two.startswith(one)
+    """The names of the book in it. The longest is looked for first, so that Bhaurao is no Bhau, and Bhau beside him is one."""
+    found = []
+    for name in sorted(load_names(), key=lambda one: -len(one.spelled[language])):
+        pattern = spelling_pattern(name, language)
+        if pattern.search(text):
+            found.append(name)
+            text = pattern.sub(" ", text)
+    return found
