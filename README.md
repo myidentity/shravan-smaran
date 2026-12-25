@@ -25,7 +25,7 @@ These three are the heart of the app. **All three work: the first for somebody w
 
 1. **Stop and ask.** Stop the book and ask it, aloud or in writing, one question after another, in private. It answers from the story as far as you
    have come, and under an answer in writing stands the sentence of the book it rests on.
-2. **A club with no homework.** People you know. Nobody prepares anything. People bring a memory or an opinion. When someone has a
+2. **A club with no homework.** People you know, by an invitation you send yourself. Nobody prepares anything. People bring a memory or an opinion. When someone has a
    fact of the story wrong, Svaram is to put it right for everyone, with the book's own line, and otherwise stay quiet
    unless it is asked.
 3. **Smaran.** Small cards, so that the book stays. Whoever has finished the night gets three of it. A card asks, you try to remember and turn it over: "I forgot"
@@ -61,6 +61,9 @@ them in the text, like plates in a book.
   Then a picture for each moment: ten watercolours of this part, painted by code ([how](book/wash/README.md)), and the book's screens drawn anew
   around them, on paper.
   Then the evening at the banyan tree, for whoever has nobody to read with, and a place "Club" at the foot of the first screen.
+  Then a club that you start on the page: its name, the first names of who comes along, a figure for each, a day and an hour, and an invitation you send yourself. A friend opens it and
+  taps their name. The club has a page of its own: when you meet, who is in, how far each has come. It reads together, or each alone and then you talk. Whoever read alone before stays the
+  same person, with their place, their questions and their cards. A script walked it on three pretend phones to the next day, both ways, in English and Kannada.
 
 ## Run it
 
@@ -105,8 +108,12 @@ words stand on the screen alone.
 .venv/bin/python -m worker.open_evening --sounds --limit 50 --yes
 ```
 
-To listen with others, make a club. This prints two addresses: the club's link, for everybody, and the inviter's own. `--hour` is for this evening only and can
-be left out. A club holds twelve people.
+To read with people you know, start a club: "Club" at the foot, then "Start a club of your own". You choose how you read ("Together", or "Apart, then we talk": each reads when it suits,
+and you meet to talk), give the club a name, your own first name and the first names of who comes along, and a day and an hour. "Send the invitation" hands one sentence and the club's
+address to the phone's own sheet for sharing; where there is none, the sentence stands there to be copied. Whoever opens the address taps their name and comes in. A club holds twelve people,
+one person can start three a day and one address ten.
+
+A command makes a club too. It prints two addresses: the club's link, for everybody, and the inviter's own. `--hour` is for this evening only and can be left out.
 
 ```bash
 .venv/bin/python -m server.club --inviter Asha --club "Our family book club" --hour 20:30
@@ -218,15 +225,17 @@ They go through Sarvam's own `sarvamai` kit and, for the live ear and voice, Liv
 
 What you ask aloud goes from your browser through LiveKit to Svaram's worker, from there to Sarvam and back. What you ask in writing goes through the app's
 server to Sarvam and back; the server hands it on and writes it into no log. Both end in the `questions` table of the app's own file, which only Svaram's code
-reads. In a club the others see your name, the language you read in and how far you have come; of a question only that your book is paused, and of your cards nothing. A question of yours comes back to your own page, as a card, and to nobody else's. **What is said in a talk is heard by everybody in it.** While your microphone is open there,
+reads. In a club the others see your name, the language you read in and how far you have come, also when you read on at your own book; of a question only that your book is paused, and of your cards nothing. Whoever opens a club's
+address and is nobody there yet sees who invites them, the first names that were given, and which of them are taken. She who started a club can let somebody come in again under their name, from a new phone: their place and the night's cards stay, and what they
+had asked is deleted then, so that nobody who takes the name reads it. A question of yours comes back to your own page, as a card, and to nobody else's. **What is said in a talk is heard by everybody in it.** While your microphone is open there,
 it goes to Sarvam too, and what you said is kept in the same file, in English, with your number beside it, so that Svaram knows what the talk is about. What
 is said before the book begins, or between two talks, goes only to the others: Svaram is not there. An open evening, with what you said in it, is deleted after its day. No sound is kept. Who runs the app can open the file, no other user of that machine can. How each message
 travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page loads its letters from Google Fonts, so Google sees that a browser opened it.
 
 ## What does not work yet
 
-- No cards from what a club talked about. No list of all your cards, and no reminder: they wait in the app until you open it. Alone and in a club you are two people to the app, each
-  with cards of their own.
+- No cards from what a club talked about. No list of all your cards, and no reminder: they wait in the app until you open it. Whoever read alone and was in a club before clubs could be started on the page is still two
+  people to the app, each with cards of their own; who starts a club or comes into one now stays one person, with their place, their questions and their cards.
 - **A card can be wrong.** The three of the night were read against the lines in English, by the AI that builds this app and by no person; what the checks had let through held one untrue point ("women would laugh at
   his mother": they would laugh at him). A card of your own question is read by nobody. It shows only an answer that was checked against the lines, one given aloud is asked again in writing for
   it, but the same kind of mistake can stand on it. What a word or a custom means is checked by nothing, on a card too.
@@ -234,7 +243,10 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
   question later, the card shows the typed answer and the spoken one is never asked again.
 - `--only-the-book-in` does not reach the cards.
 - No settings, no choosing of a text size or a speed.
-- A club is made by a command, not on the page. In a club nobody reads by eye or asks in writing yet.
+- In a club that reads together nobody reads by eye or asks in writing yet. A phone is in one club at a time, and nobody can leave one. She who started a club on the page has no
+  address of her own: on another phone she cannot be the one who started it again. Starting a club, its invitation and its door were tried with browsers driven by a script and a made-up
+  sheet for sharing, not with a real phone or a messenger's own browser. The club's page takes the day from the phone's clock: a phone whose clock is wrong offers wrong days, and the
+  server refuses only an hour that is over.
 - **Svaram catches fewer than half of the wrong facts.** Sixty remarks a language were given to it in two rounds (`python -m tests.facts`), the second after its checks
   had been changed. Of twenty wrong facts it spoke at 9 in English, two of them with a sentence of the book that is beside the point, and at 7 in Kannada, each with the right one. Of forty harmless
   remarks a language it corrected one, in English, in the first round, before the change.
