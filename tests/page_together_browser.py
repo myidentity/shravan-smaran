@@ -3,7 +3,7 @@
 import pytest
 from aiohttp import web
 
-from tests.page_browser import browser, live, phone, press, settle, until, wait_for, words  # noqa: F401
+from tests.page_browser import box, browser, live, phone, press, settle, until, wait_for, words  # noqa: F401
 from tests.page_server import FIRST, PAGE, StandInServer, somebody
 
 NAMES = ("Rajesh", "Amma", "Nikhil", "Meera", "Farida", "Ravi", "Leela", "Kabir", "Sudha", "Arjun", "Tara", "Vikram")
