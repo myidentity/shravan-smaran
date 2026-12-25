@@ -7,7 +7,6 @@ import { appeared, pressed, tooEarly } from "./guard.js";
 import { put } from "./html.js";
 import { keepFor } from "./keep.js";
 import { fontsFor, fontsForNames, phoneLanguage } from "./languages.js";
-import { follow as followAnswer } from "./answer.js";
 import { PRESSES } from "./presses.js";
 import { band } from "./screens/band.js";
 import { screen } from "./view.js";
@@ -54,7 +53,6 @@ function draw() {
   });
   if (focused?.matches?.("button") && !focused.isConnected) app.querySelector("button.go")?.focus({ preventScroll: true });
   fillName();
-  followAnswer(club.asking);
 }
 
 let field = null;

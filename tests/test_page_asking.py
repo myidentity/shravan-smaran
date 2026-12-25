@@ -240,17 +240,24 @@ def test_a_no_of_the_phone_leads_on_with_the_book_or_to_another_try(reader, club
     wait_for(reader, lambda: club.you["place"] == "reading")
 
 
-def test_an_answer_longer_than_its_box_moves_on_by_itself(reader, club):
+def test_an_answer_longer_than_its_box_is_moved_by_her_and_by_nobody_else(reader, club):
+    """Nobody tells the page which word is being spoken, and a guessed speed takes away the line that she is reading."""
     ask(reader)
     long = "Shyam’s mother was called Bayo when she was small. " * 14
     svaram(reader, club, t="answer", q=7, text=long, kind="answer")
     before = box(reader, "go_on"), box(reader, "say_answer")
     assert before[0]["y"] == 750
     assert reader.evaluate("(() => { const box = document.querySelector('.words'); return box.scrollHeight > box.clientHeight + 50; })()")
-    reader.evaluate("(() => { const now = Date.now; Date.now = () => now() + 25000; })()")
-    until(reader, "document.querySelector('.words').scrollTop > 20")
+    reader.evaluate("(() => { const now = Date.now; Date.now = () => now() + 15000; })()")
+    reader.wait_for_timeout(700)
     svaram(reader, club, t="spoken", q=7)
-    until(reader, "(() => { const box = document.querySelector('.words'); return box.scrollTop + box.clientHeight >= box.scrollHeight - 1; })()")
+    reader.wait_for_timeout(300)
+    assert reader.evaluate("document.querySelector('.words').scrollTop") == 0
+    reader.locator(".words").hover()
+    reader.mouse.wheel(0, 90)
+    until(reader, "document.querySelector('.words').scrollTop > 20")
+    reader.wait_for_timeout(300)
+    assert reader.evaluate("document.querySelector('.words').scrollTop") < 100
     assert (box(reader, "go_on"), box(reader, "say_answer")) == before
 
 
