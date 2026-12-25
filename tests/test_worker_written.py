@@ -14,7 +14,7 @@ from server.limits import Limits
 from tests.made_night import LINES
 from tests.stand_in import refused, written
 from tests.worker_stand_ins import (
-    ANNA, BINA, CHITRA, Sarvam, club_in, looks, notebook_of, now, play, press, proof, purse_in, spend_everything, stands_on,
+    ANNA, BINA, CHITRA, Sarvam, club_in, looks, notebook_of, now, play, press, proof, purse_in, same, spend_everything, stands_on,
 )
 from worker import written as written_module
 from worker.written import Whose, WrittenAnswers, written_answers
@@ -76,7 +76,7 @@ def test_a_question_is_answered_with_its_line_of_the_book_in_her_language_and_a_
         desk.take(desk.press(person=BINA), "ಅದು ಎಲ್ಲಿದೆ?", person=BINA)
         assert desk.told == [] and desk.stored()[0]["heard"] == "ಅದು ಎಲ್ಲಿದೆ?", "it stands there at once, and nothing is told yet"
 
-    sarvam = Sarvam(checks=[looks(), proof(), stands_on({5: 0.9})], writings=[written("ಚಾಪೆಯ ಕೆಳಗೆ.")])
+    sarvam = Sarvam(checks=[looks(), proof(), same(), stands_on({5: 0.9})], writings=[written("Under the mat."), written("ಚಾಪೆಯ ಕೆಳಗೆ.")])
     desk = run(walk, sarvam=sarvam)
     (message,), (row,) = desk.messages, desk.stored()
     assert message == {"t": "written", "kind": "answer", "text": "ಚಾಪೆಯ ಕೆಳಗೆ.", "book": LINES["kn"][5], "sound": row["sound"]}
@@ -132,7 +132,7 @@ def test_a_line_that_has_no_words_in_her_language_is_not_shown_in_another(run):
     async def walk(desk):
         desk.take(desk.press(person=BINA), "?", person=BINA)
 
-    desk = run(walk, sarvam=Sarvam(checks=[looks(), proof(), stands_on({2: 0.9})], writings=[written("ಯಾರೂ ಇಲ್ಲ.")]))
+    desk = run(walk, sarvam=Sarvam(checks=[looks(), proof(), same(), stands_on({2: 0.9})], writings=[written("Nobody."), written("ಯಾರೂ ಇಲ್ಲ.")]))
     assert desk.messages[0]["kind"] == "answer" and desk.messages[0]["book"] is None and desk.stored()[0]["rests_on"] is None
 
 

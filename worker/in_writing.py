@@ -20,7 +20,7 @@ async def answer_in_writing(judge, night, notebook, ask, question, text):
     answer = await judge.answer(ask, text)
     line, sound = answer.rests_on, None
     if answer.kind == ANSWER:
-        line, sound = await judge.line_under(ask, text, answer.text), secrets.token_urlsafe(SOUND_BYTES)
+        line, sound = await judge.line_under(ask, text, answer.proved), secrets.token_urlsafe(SOUND_BYTES)
     _write(notebook, question, answer.kind, answer.text, line and line.line, sound)
     return as_told(night, ask, notebook.answered(question))
 

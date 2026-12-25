@@ -96,7 +96,7 @@ class _Visit:
         self._loudspeaker = Loudspeaker(context.room)
         self._voice = Voice(self._purse, self._synthesis, self._loudspeaker)
         client = AsyncSarvamAI(api_subscription_key=os.environ[KEY_NAME])
-        self._judge = Judge(client, self._purse, self._night, notebook)
+        self._judge = Judge(client, self._purse, self._night, notebook, limits().only_the_book())
         self._before = SoundFromBefore(context.room)
         self._desk = Desk(person, notebook, self._open_talk, lambda: context.shutdown("nobody is here"))
         self._room = PrivateRoom(context.room, self._desk, person, live_sound, self._before)

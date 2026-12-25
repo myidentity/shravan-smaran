@@ -17,8 +17,12 @@ def test_without_an_option_every_number_is_the_usual_one():
 
 
 def test_every_number_has_an_option_that_another_program_understands():
-    other = Limits(*(value + 1 for value in astuple(Limits())))
+    other = Limits(*("kn,mr" if isinstance(value, str) else value + 1 for value in astuple(Limits())))
     assert parsed(as_options(other)) == other and len(as_options(other)) == 2 * len(fields(Limits))
+
+
+def test_the_languages_in_which_only_the_book_answers():
+    assert Limits().only_the_book() == () and parsed(["--only-the-book-in", "kn,mr"]).only_the_book() == ("kn", "mr")
 
 
 def test_every_number_says_what_it_is():

@@ -119,6 +119,7 @@ class Told:
     state: str  # for the model that checks: who is who, and the same lines in English
     questions: dict  # what the checking model is asked before anything may be said
     language: str  # the name of the answer's language, for the model
+    code: str  # and its code
     who: str
     lines: dict  # {number: line in English} of everything that may be told
 
@@ -160,7 +161,7 @@ def told_to(ask, question, night, notebook):
         messages += [{"role": "user", "content": earlier}, {"role": "assistant", "content": answer}]
     messages.append({"role": "user", "content": question})
     state = STATE.format(who=night.who, lines=_lines(night, ask.line, "en"))
-    return Told(question, messages, state, _questions(question), words["language"], night.who, night.up_to(ask.line, "en"))
+    return Told(question, messages, state, _questions(question), words["language"], ask.language, night.who, night.up_to(ask.line, "en"))
 
 
 def _in_writing():

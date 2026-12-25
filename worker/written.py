@@ -85,7 +85,7 @@ class WrittenAnswers:
     async def _think(self, turn, notebook, press, number, text):
         whose = self._under_way[press.number].whose
         purse = self._spending.purse(lambda: whose, typed=True, alone=notebook.reads_alone())
-        judge = Judge(turn.client(self._client), purse, self._night, notebook)
+        judge = Judge(turn.client(self._client), purse, self._night, notebook, self._limits.only_the_book())
         self._judges.add(judge)
         told = await self._answer(turn, judge, notebook, press, number, text)
         turn.end()

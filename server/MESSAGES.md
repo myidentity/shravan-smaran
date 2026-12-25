@@ -218,8 +218,10 @@ In `answer`, for a question by eye, stand two things more, `book` and `sound`, a
 
 - `kind` as in `answer`: `answer`, `not_told`, `not_heard`, `held`, `no_check`; or `line`, with an empty text: the book's own line, in `book`, is the whole answer; or
   `over`, with an empty text, when the money has come to its end on the way.
-- **Every answer in writing is proved** against the lines, also one that was asked aloud by eye. If the proof fails, its first sentence is said alone when that passes the same proof;
+- **Every answer in writing is written and proved in English,** against the lines, also one that was asked aloud by eye. If the proof fails, its first sentence is said alone when that passes the same proof;
   else the book's line alone (`line`); else `not_told`. Only an answer about a word, a custom or a place that names nobody of the story needs no line, and gets no proof.
+  What is proved is then put into the reader's language: with the book's names, and only if a second look says that both say the same; else the book's line alone (`line`), or
+  `no_check`. With `--only-the-book-in kn` an answer in Kannada is the book's line alone, and nothing that a model wrote.
 - `book`: the line of the book it rests on, in her language, copied from the book by code, never one after `asks.line`; or null.
 - `sound`: the word for `/said/<word>`, or null: only a real answer has one.
 - **A pause** (`people.stop`) holds the questions and answers that a model is given with the next one. By ear it is, as in a club, one stop of the book. By eye it ends with

@@ -1,5 +1,6 @@
 """How much may be used up: every number, and the option that changes it. The server and the worker take the same ones, and
-`run.py` hands them on, so that both count by the same.
+`run.py` hands them on, so that both count by the same. One more thing that both must know stands here too: in which languages
+an answer in writing is only the book's own line.
 """
 
 from dataclasses import dataclass, fields
@@ -26,6 +27,11 @@ class Limits:
     requests_at_once: int = 5
     people_a_minute: int = 10
     people_a_day: int = 200
+    only_the_book_in: str = ""
+
+    def only_the_book(self):
+        """The codes of these languages."""
+        return tuple(code for code in self.only_the_book_in.split(",") if code)
 
 
 WHAT = {
@@ -46,6 +52,7 @@ WHAT = {
     "requests_at_once": "requests to Sarvam that all asking in writing may have under way (it refuses the sixth)",
     "people_a_minute": "people who may begin to read alone from one address in a minute",
     "people_a_day": "the same in a day",
+    "only_the_book_in": "languages, like kn or kn,mr, in which an answer in writing is the book's own line and nothing that a model wrote",
 }
 
 
@@ -53,7 +60,7 @@ def add_limits(parser):
     """One option for each number."""
     for field in fields(Limits):
         kind = type(field.default)
-        parser.add_argument(_option(field.name), type=kind, default=field.default, help=f"{WHAT[field.name]} ({field.default:g})")
+        parser.add_argument(_option(field.name), type=kind, default=field.default, help=f"{WHAT[field.name]} ({field.default or 'none'})")
 
 
 def limits_of(args):

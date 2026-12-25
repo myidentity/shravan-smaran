@@ -99,6 +99,11 @@ def proof(tells=0.9, adds=0.1, gives=0.9):
     return _decided(tells=SimpleNamespace(noul=tells), adds=SimpleNamespace(noul=adds), gives=SimpleNamespace(noul=gives))
 
 
+def same(noul=0.9):
+    """What comes back when it is asked whether an answer says the same in two languages."""
+    return _decided(same=SimpleNamespace(noul=noul))
+
+
 def stands_on(lines, none=0.1):
     """What comes back when it is asked which line an answer rests on. `lines`: {number, or a name as it is: likelihood}."""
     numbers = {name if isinstance(name, str) else f"{name:03}": sure for name, sure in lines.items()}
@@ -125,7 +130,7 @@ class Sarvam:
 
     async def _check(self, **request):
         self.asked_to_check.append(request)
-        usual = {"tells": proof(), "line": stands_on({5: 0.9})}
+        usual = {"tells": proof(), "same": same(), "line": stands_on({5: 0.9})}
         return await self._next(self.checks, next((usual[name] for name in request["questions"] if name in usual), looks()))
 
     async def _write(self, **request):

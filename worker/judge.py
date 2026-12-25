@@ -4,10 +4,11 @@ order, and nothing is given back before it has.
 
 import asyncio
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from worker.asking import OutOfMoney
 from worker.checks import check
+from worker.into_language import put_into
 from worker.rests import RestsOn, rests_on
 from worker.told import sentences, told_to
 from worker.whose_mother import calls_her_ours
@@ -20,6 +21,7 @@ WRITER_SILENT = 20.0
 
 ANSWER, NOT_TOLD, NOT_HEARD, HELD, NO_CHECK = "answer", "not_told", "not_heard", "held", "no_check"
 LINE = "line"  # in writing only: the book's own line is the whole answer
+ENGLISH = "en"  # in which every answer in writing is written and proved: there the proof was measured to hold
 TO_PROVE = "to prove"
 THE_WORLD = "the world"  # needs no line, unless the answer names somebody of the story
 
@@ -34,6 +36,7 @@ class Answer:
     kind: str
     text: str = ""
     rests_on: RestsOn | None = None  # of a LINE
+    proved: str = ""  # of an ANSWER in writing: the English that was proved
 
 
 def decide(later, told, about):
@@ -51,30 +54,67 @@ def decide(later, told, about):
 
 
 class Judge:
-    def __init__(self, client, purse, night, notebook):
+    """`only_the_book_in`: languages in which an answer in writing is the book's own line, and nothing that a model wrote."""
+
+    def __init__(self, client, purse, night, notebook, only_the_book_in=()):
         self._client, self._purse, self._night, self._notebook = client, purse, night, notebook
+        self._only_the_book_in = only_the_book_in
         self._under_way = set()
 
     async def answer(self, ask, question):
         """The one thing that may be said to this question. Raises OutOfMoney, and nothing else."""
-        words = sentences(self._night, ask.language, self._notebook.reads_alone())
-        told = told_to(ask, question, self._night, self._notebook)
+        told = self._told(ask, question)
         writing = self._begin_to_write(told.to_write)
         checking = self._begin(self._check(told.state, told.questions), CHECK_SILENT)
-        answer = await self._decided(told, ask, checking, writing, words)
-        return answer if answer.kind in (ANSWER, LINE) else Answer(answer.kind, words[answer.kind])
+        answer = await self._decided(told, ask, checking, writing)
+        if answer.kind == ANSWER and ask.in_writing:
+            answer = await self._for_the_reader(told, ask, answer.text)
+        return answer if answer.kind in (ANSWER, LINE) else Answer(answer.kind, self._sentences(ask.language)[answer.kind])
 
     async def line_under(self, ask, question, answer):
-        """The line of the book (a `worker.rests.RestsOn`) that stands under a real answer in writing, or None. Raises nothing."""
-        return await self._line(told_to(ask, question, self._night, self._notebook), ask, answer)
+        """The line of the book (a `worker.rests.RestsOn`) that stands under a real answer in writing, or None. `answer`: as it was
+        proved. Raises nothing."""
+        return await self._line(self._told(ask, question), ask, answer)
+
+    def _told(self, ask, question):
+        """In writing the models are given everything in English, whatever the reader's language."""
+        return told_to(replace(ask, language=ENGLISH) if ask.in_writing else ask, question, self._night, self._notebook)
+
+    def _sentences(self, language):
+        return sentences(self._night, language, self._notebook.reads_alone())
+
+    async def _for_the_reader(self, told, ask, english):
+        """What is shown of an answer that was proved: the English, the same in the reader's language, or only the book's line."""
+        only_the_book = ask.language in self._only_the_book_in
+        if not only_the_book:
+            text = english if ask.language == ENGLISH else await self._put_into(ask.language, english, told)
+            if text:
+                return Answer(ANSWER, text, proved=english)
+        line = await self._line(told, ask, english)
+        return Answer(LINE, rests_on=line) if line else Answer(NOT_TOLD if only_the_book else NO_CHECK)
+
+    async def _put_into(self, language, english, told):
+        def writes(messages):
+            return asyncio.shield(self._begin_to_write(messages))
+
+        def checks(state, questions):
+            return asyncio.shield(self._begin(self._check(state, questions), CHECK_SILENT))
+
+        try:
+            return await put_into(english, language, told.state, writes, checks)
+        except OutOfMoney:
+            raise
+        except Exception as problem:
+            log.warning("an answer was not put into %s: %s", language, type(problem).__name__)
+            return None
 
     async def _line(self, told, ask, answer):
         """Only one that the book has in her language: nobody is shown a line in another."""
         found = await rests_on(told, answer, ask, lambda state, asked: self._begin(self._check(state, asked), CHECK_SILENT))
         return found if found and found.line in self._night.lines(ask.language) else None
 
-    async def _decided(self, told, ask, checking, writing, words):
-        language = ask.language
+    async def _decided(self, told, ask, checking, writing):
+        language, words = told.code, self._sentences(told.code)
         try:
             looks = await asyncio.shield(checking)
             kind = decide(looks["later"].noul, looks["told"].noul, looks["about"].probabilities)
