@@ -1,6 +1,6 @@
 // What the buttons of the evening do, beside those of `../presses.js`. What must happen in the tap itself (the microphone, the first sound) stands before any await.
 
-import { PRESSES as OF_THE_CARDS } from "../cards/presses.js";
+import { leaveThem, PRESSES as OF_THE_CARDS } from "../cards/presses.js";
 import { goOn, PRESSES as OF_A_CLUB } from "../presses.js";
 import { PRESSES as OF_THE_TALK } from "./talk/presses.js";
 
@@ -11,6 +11,10 @@ const OF_THE_EVENING = {
     if (club.you.language !== code && !(await club.send("language", { code }))) return;
     OF_THE_CARDS.cards(club);
   },
+
+  // The other places at the foot: her own book is on another page
+  book: () => location.assign("/"),
+  club: leaveThem,
 
   // The way in
   /** Only on this page: the server hears of it with "Come in". */

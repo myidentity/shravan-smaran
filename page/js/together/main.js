@@ -7,7 +7,7 @@ import { Club } from "../club.js";
 import { appeared, pressed, tooEarly } from "../guard.js";
 import { colourBar } from "../bar.js";
 import { put } from "../html.js";
-import { keepFor } from "../keep.js";
+import { keepFor, useClub } from "../keep.js";
 import { room } from "../keyboard.js";
 import { pictures } from "../pictures.js";
 import { hasWords, loadWords, speaker } from "../words.js";
@@ -40,6 +40,7 @@ const club = new Club({
 pictures.changed = () => draw();
 
 let running = false; // a press of hers is being carried out: what appears now is asked for
+let used = false; // this phone knows that this club was the last one it used
 let first = true; // she has just opened the page, and that is asked for too
 
 function draw() {
@@ -51,6 +52,7 @@ function draw() {
   const own = (key) => key.split(".").reduce((part, name) => part?.[name], words("together")) !== undefined;
   const say = (key, values) => words(`${own(key) ? "together" : "alone"}.${key}`, values);
   say.cards = (key, values) => words(`cards.${key}`, values);
+  if (club.you && !used) used = (useClub(link), true);
   document.documentElement.lang = code;
   document.title = words("app");
   const focused = document.activeElement;

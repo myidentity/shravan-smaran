@@ -154,3 +154,9 @@
   .turned .three li, :root[lang="kn"] .turned .three li { font-size: 16px; line-height: 1.36; }
   :root[lang] .turned h1 { min-height: 70px; }
 }
+
+/* a newcomer's first screen on a low phone: the foot takes 64 px, and the promise gives them. It stands on two rows, so that she and the book keep theirs */
+@media (max-height: 740px) {
+  .phone:has(.tabs) .promise-box .promise { font-size: 27px; }
+  :root[lang="kn"] .phone:has(.tabs) .promise-box .promise { font-size: 23px; }
+}

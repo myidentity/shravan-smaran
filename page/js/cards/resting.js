@@ -24,7 +24,7 @@ function resting({ cards, say, app, head, under = null, small, person, at, wall 
     crown: crown({ more: html`<div class="promise-box" data-key="head"><h1>${head}</h1>${under && html`<p>${under}</p>`}</div>` }),
     field: field(html`${draw("view", "low", "bare")}${small}`),
     wall: html`${lean(person, `${at};--wide:min(176px, 22dvh)`)}${wall ?? html`${book(say, app, "--wide:min(118px, 15dvh);right:34px")}${
-      foot(button({ press: "book", sign: "book", word: say.cards("back_to_book"), kind: "main" }))}`}`,
+      foot(button({ press: "back_to_it", sign: "book", word: say.cards("back_to_book"), kind: "main" }))}`}`,
     tabs: places(cards, say, "cards"),
   });
 }

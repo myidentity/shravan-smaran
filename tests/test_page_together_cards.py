@@ -62,7 +62,7 @@ def test_the_last_card_leads_back_to_the_end_where_the_talk_still_waits(club, th
     tap(page, "cards")
     page.wait_for_selector(".keep")
     assert "Two small cards" in wall(page) and page.locator(".tabs").count() == 0
-    tap(page, "book")
+    tap(page, "back_to_it")
     page.wait_for_selector(".sheet .headline")
     tap(page, "cards")
     for turn in ("remembered", "forgot"):
@@ -75,7 +75,7 @@ def test_the_last_card_leads_back_to_the_end_where_the_talk_still_waits(club, th
     assert club.you["place"] == "ended" and page.evaluate("Boolean(window.call?.room)") is False
 
 
-def test_the_way_in_has_the_two_places_for_whoever_has_been_in(club, phone):
+def test_the_way_in_has_the_places_at_the_foot_for_whoever_has_been_in(club, phone):
     club.be("en", name="Amma").hold(OWN)
     page = phone()
     page.wait_for_selector(".tabs .due")
@@ -83,7 +83,7 @@ def test_the_way_in_has_the_two_places_for_whoever_has_been_in(club, phone):
     tap(page, "cards")
     page.wait_for_selector(".keep")
     assert question(page) == "What does Bayo mean?" and head(page) == "A card came back."
-    tap(page, "book")
+    tap(page, "club")
     page.wait_for_selector("main.door")
     assert "Good to see you again, Amma" in words(page) and club.you["place"] == "door"
 

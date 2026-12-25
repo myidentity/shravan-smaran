@@ -1,9 +1,10 @@
 // What the buttons of the cards do, on both pages. `cards` is the model (`model.js`) of whoever's page it is.
 
 export const PRESSES = {
-  // The two places at the foot, and "See the cards"
+  // The places at the foot, and "See the cards". The third leads to another page: see each page's own presses
   cards: ({ cards }) => (cards.close(), cards.open()),
   book: leaveThem,
+  back_to_it: leaveThem,
 
   show: ({ cards }) => cards.turn(true),
   front: ({ cards }) => cards.turn(false),
@@ -15,7 +16,7 @@ export const PRESSES = {
 };
 
 /** To the screen she came from. */
-function leaveThem(page) {
+export function leaveThem(page) {
   page.cards.close();
   page.draw();
 }

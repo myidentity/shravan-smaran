@@ -2,10 +2,13 @@
 // any await. `value` is what the button carries.
 
 import { PRESSES as OF_THE_CARDS } from "../cards/presses.js";
+import { clubAddress } from "../keep.js";
 import { done, field, no, onceMore } from "./question.js";
 
 export const PRESSES = {
   ...OF_THE_CARDS,
+
+  club: () => location.assign(clubAddress()),
 
   // The first screen
   language(reader, code) {

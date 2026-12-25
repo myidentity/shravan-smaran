@@ -119,7 +119,7 @@ def test_when_all_is_done_it_says_when_the_next_one_comes(alone, cards):
     wait_for(page, lambda: len(alone.counted) == 2)
     page.wait_for_selector("text=The next one comes tomorrow.")
     assert head(page) == "That’s all for today." and page.locator(".in-tree .scene").count() == 2
-    assert buttons(page) == ["book", "book"]
+    assert buttons(page) == ["back_to_it", "book", "club"]
 
 
 @pytest.mark.parametrize(("due", "says"), [(1, "The next one comes tomorrow."), (2, "The next one comes in 2 days."), (35, "The next one comes in 35 days.")])
@@ -156,7 +156,7 @@ def test_before_the_night_is_over_one_sentence_says_when_they_come(alone, opens)
     tap(page, "cards")
     page.wait_for_selector(IN)
     assert head(page) == "When Night One is over, three small cards will hang here." and page.locator(".to-come").count() == 3
-    assert page.locator(".in-tree .scene").count() == 0 and buttons(page) == ["book", "book"]
+    assert page.locator(".in-tree .scene").count() == 0 and buttons(page) == ["back_to_it", "book", "club"]
 
 
 def test_the_days_go_by_on_a_page_that_stays_open(alone, cards):

@@ -7,6 +7,7 @@ const FROM = ["door", "ended", "text"]; // where the server takes a press on a c
 const PATIENT = 1000; // milliseconds that the screen she comes from stands there while the cards are fetched
 const AGAIN = 2000; // milliseconds until the server is asked once more
 const QUIET = 4000; // milliseconds in which she tries to remember, when both sides are read to her
+const NOT_FINISHED = { finished: false, next: null, aloud: true, cards: [] }; // what the server says of whoever has not come to the last line
 const HANGING = 3; // pictures in the tree when all is done
 
 /** Whether the server still has the card of this press for today. "Not today" is of all of them. */
@@ -15,9 +16,9 @@ const isOfTheNight = (cards) => cards.length > 0 && cards.every((card) => card.n
 
 export class Cards {
   /** `line`: the line to the server; `ask(t, more)`: a press, answered with {answer, why}; `place()`: where this page is; `there()`: where the server has
-   * her; `comeBack()`: this page is hers again, if a newer one had replaced it. */
-  constructor({ line, ask, place, there, comeBack, draw }) {
-    Object.assign(this, { line, ask, place, there, comeBack, draw });
+   * her; `comeBack()`: this page is hers again, if a newer one had replaced it; `nobody()`: the server knows nobody here yet, so there is nothing to ask. */
+  constructor({ line, ask, place, there, comeBack, draw, nobody = () => false }) {
+    Object.assign(this, { line, ask, place, there, comeBack, draw, nobody });
     this.any = { has: false, today: false }; // what the server says without being asked
     this.untold = []; // {t, card, drawing}: presses, until the server has answered
     this.standing = null; // the one of them that found no line: its card stays on the screen until the server has it
@@ -31,6 +32,7 @@ export class Cards {
   open() {
     this.close();
     this.wish = "all";
+    if (this.nobody()) return void (Object.assign(this, { told: NOT_FINISHED, isOpen: true }), this.draw());
     this.comeBack();
     this.await(() => (this.isOpen = true));
   }

@@ -47,6 +47,23 @@ export function first(reader, say, app) {
         button({ press: "begin", value: "eye", sign: "book", word: say("read_myself") }),
         button({ press: "begin", value: "ear", sign: "play", word: say("read_to_me"), kind: "main" }),
       )}`,
+    tabs: places(reader.cards, say, "book"),
+  });
+}
+
+/** She has finished the night and not begun anew: nothing is left to go on with. */
+export function finished(reader, say, app) {
+  const again = { press: "restart", word: say("from_beginning") };
+  return frame({
+    kind: "sunny",
+    crown: crown({ voice: "open", still: true, row: top(reader, say, app) }),
+    field: field(draw("view")),
+    wall: html`${lean(draw("reader", "closed"), "left:26px;--wide:min(186px, 21dvh);--tilt:5deg")}
+      ${book(say, app, "--wide:min(136px, 16dvh);right:34px")}
+      <h1 data-key="finished">${say.cards("finished_night")}</h1>
+      ${notice(reader, say)}
+      ${reader.cards.any.has ? foot(button(again), button({ press: "cards", sign: "cards", word: say.cards("see"), kind: "main" })) : foot(button({ ...again, kind: "main" }))}`,
+    tabs: places(reader.cards, say, "book"),
   });
 }
 

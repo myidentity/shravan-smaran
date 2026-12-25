@@ -34,7 +34,7 @@ def test_after_the_last_line_the_first_card_stands_there_at_once(alone, near_the
     page.wait_for_selector(".keep")
     assert question(page) == ASKS[0] and page.evaluate("window.ends") == 0, "the end itself was not to be seen before it"
     assert wall(page) == "You finished Night One. Three small cards, so that it stays with you. Show it"
-    assert buttons(page) == ["book", "say", "show"] and not page.locator(".tabs").count()
+    assert buttons(page) == ["back_to_it", "say", "show"] and not page.locator(".tabs").count()
     assert heard_of(alone, "ended", "cards") == ["ended", "cards"]
     assert page.evaluate("document.activeElement.dataset.press") == "show"
 
@@ -52,7 +52,7 @@ def test_one_line_before_the_end_there_is_no_card_by_ear(alone, near_the_end):
 
 def test_one_line_before_the_end_there_is_no_card_by_eye(alone, opens):
     alone.read(a_night(lines=40))
-    alone.be("en", line=FIRST + 38, way="eye", furthest=FIRST + 39).hold(*NIGHT, new=True)
+    alone.be("en", line=FIRST + 38, way="eye", furthest=FIRST + 39, finished=False).hold(*NIGHT, new=True)
     page = opens()
     settle(page)
     tap(page, "go_on")
@@ -100,7 +100,7 @@ def test_the_arrow_leads_to_the_end_and_the_cards_are_not_lost(alone, near_the_e
     tap(page, "show")
     tap(page, "front")
     assert question(page) == ASKS[0], "from the other side the arrow turns it back"
-    tap(page, "book")
+    tap(page, "back_to_it")
     page.wait_for_selector(".phone.the-end")
     assert head(page) == "Night One is over." and alone.counted == []
     tap(page, "leave")
@@ -180,7 +180,7 @@ def test_by_eye_the_end_stays_under_the_text_and_leads_to_the_cards_and_back(alo
     tap(page, "cards")
     page.wait_for_selector(".keep")
     assert question(page) == ASKS[0] and "Three small cards" in wall(page)
-    tap(page, "book")
+    tap(page, "back_to_it")
     page.wait_for_selector(".page")
     assert abs(page.evaluate("document.querySelector('.page').scrollTop") - stood) < 3 and has(page, "cards")
     tap(page, "cards")

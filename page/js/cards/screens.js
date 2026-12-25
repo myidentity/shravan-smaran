@@ -87,7 +87,7 @@ function tonight(cards, say) {
     : html`<b>${say.cards(coming.length === 1 ? "the_last" : "the_next")}</b>`;
   return frame({
     kind: kind(cards),
-    crown: crown({ ...voice(cards), row: top(cards, say, "front", "book") }),
+    crown: crown({ ...voice(cards), row: top(cards, say, "front", "back_to_it") }),
     field: question(cards, say),
     wall: html`${trouble(cards, say) || html`<p class="about" data-key="about">${about}</p>`}${foot(button({ press: "show", word: say.cards("show_it"), kind: "main" }))}`,
   });
