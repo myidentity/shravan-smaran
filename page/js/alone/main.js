@@ -50,6 +50,7 @@ function draw() {
   const words = speaker(code);
   const say = (key, values) => words(`alone.${key}`, values);
   say.cards = (key, values) => words(`cards.${key}`, values);
+  say.letters = (key, values) => words(`letters.${key}`, values);
   document.documentElement.lang = code;
   document.title = words("app");
   const focused = document.activeElement;

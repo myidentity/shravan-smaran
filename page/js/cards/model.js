@@ -20,6 +20,7 @@ export class Cards {
   constructor({ line, ask, place, there, comeBack, draw, nobody = () => false }) {
     Object.assign(this, { line, ask, place, there, comeBack, draw, nobody });
     this.any = { has: false, today: false }; // what the server says without being asked
+    this.clubLight = false; // and at "/", that somebody of her club has written: the light stands beside that of the cards (foot.js)
     this.untold = []; // {t, card, drawing}: presses, until the server has answered
     this.standing = null; // the one of them that found no line: its card stays on the screen until the server has it
     this.sound = new CardSound({ heard: () => this.draw(), over: () => this.sideIsOver(), failed: () => this.unheard() });

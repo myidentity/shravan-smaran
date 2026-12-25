@@ -87,8 +87,8 @@ const STEP = 4.5; // per cent of the bar: a dot is so wide
 const HIGH = 3; // dots, one on the other
 const COLUMNS = Math.floor(100 / STEP);
 
-/** A dot for each, in the colour of their figure, over the place where they are. Of more than three at one place the others stand in the next free column. */
-export function dots({ night }, others) {
+/** Where the dot of each stands: over the place where they are. Of more than three at one place the others stand in the next free column. */
+function placed({ night }, others) {
   const taken = new Map();
   return others.map(({ colour, id, line }) => {
     const share = (100 * night.start(Math.min(Math.max(line, night.first), night.last))) / night.seconds;
@@ -96,8 +96,15 @@ export function dots({ night }, others) {
     const column = nearest(wanted).find((one) => (taken.get(one) ?? 0) < HIGH);
     const on = taken.get(column) ?? 0;
     taken.set(column, on + 1);
-    return html`<i class="place-of" data-key="${id}" style="--where:${(column * STEP).toFixed(1)}%;--of:var(--figure-${colour % 12});--on:${on}"></i>`;
+    return { id, colour, column, on };
   });
 }
+
+/** A dot for each, in the colour of their figure. */
+export const dots = (club, others) => placed(club, others).map(({ id, colour, column, on }) =>
+  html`<i class="place-of" data-key="${id}" style="--where:${(column * STEP).toFixed(1)}%;--of:var(--figure-${colour % 12});--on:${on}"></i>`);
+
+/** So many dots stand one on the other where most of them do, one at least. */
+export const highest = (club, others) => 1 + Math.max(0, ...placed(club, others).map(({ on }) => on));
 
 const nearest = (wanted) => Array.from({ length: COLUMNS + 1 }, (_, k) => k).sort((a, b) => Math.abs(a - wanted) - Math.abs(b - wanted) || a - b);

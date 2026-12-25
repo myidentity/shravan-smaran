@@ -3,36 +3,39 @@
 // `server/MESSAGES.md`, `state.page`.
 
 import { draw } from "../../alone/parts.js";
-import { along, button, field, foot, frame, minutesLeft, pair, together } from "../../alone/screens/frame.js";
+import { along, button, field, foot, frame, minutesLeft, pair, seeking, together } from "../../alone/screens/frame.js";
 import { places } from "../../cards/foot.js";
 import { html } from "../../html.js";
+import { writingClub } from "../../letters/read/club_page.js";
 import { figure } from "../figures.js";
 import { clock, meets, when } from "../hour.js";
-import { dots, nameOf, tilt } from "../people.js";
+import { dots, highest, nameOf, tilt } from "../people.js";
 import { choosing, letter, lockedOut } from "./aside.js";
 import { wrongNow } from "./parts.js";
 
 const BENCH = 4; // so many lean on the wall with words under their names; of more there are small faces, and dots on the bar
+const LONG = 24; // letters of a club's name that have one row beside the way out
 const LAST_WORDS = 2; // of an hour, "8 pm", stay on one row
 const POSES = { finished: ["closed"], ahead: ["phones"], behind: ["phones"], beside: ["phones"] };
 const ASIDE = { who: lockedOut, hour: choosing, letter };
 
 export function clubPage(club, say) {
-  return (club.aside && ASIDE[club.aside.what](club, say)) ?? itself(club, say);
+  const itself = club.state.club.kind === "letters" ? writingClub : ofWhoMeets;
+  return (club.aside && ASIDE[club.aside.what]?.(club, say)) ?? itself(club, say);
 }
 
 /** What is known of the others. A page that a newer one has replaced is told nothing any more, so it says nothing of them. */
-const known = (club) => (club.replaced ? null : club.state.page ?? club.page) ?? { people: [], mine: null };
+export const known = (club) => (club.replaced ? null : club.state.page ?? club.page) ?? { people: [], mine: null };
 
-function itself(club, say) {
-  const { state, you } = club;
+function ofWhoMeets(club, say) {
+  const { you } = club;
   const { people, mine } = known(club);
   const hour = meets(club);
   const crowd = people.length >= BENCH;
   return frame({
     kind: ["our-club", hour?.meeting && "rosy", you.inviter && "led", crowd && "crowd-of-it"].filter(Boolean).join(" "),
-    crown: crown(hour, headline(club, say, hour)),
-    field: field(html`${draw("view", "low", "bare")}<p class="plank" data-key="plank"><b>${state.club.name}</b></p>`),
+    crown: crown(club, say, hour),
+    field: field(draw("view", "low", "bare")),
     wall: html`${(crowd ? everybody : bench)(club, say, people, mine)}${you.inviter && next(club, say, hour)}${wrongNow(club, say)}${presses(club, say, mine)}`,
     tabs: places(club.cards, say, "club"),
   });
@@ -50,9 +53,16 @@ function headline(club, say, hour) {
   return club.you.inviter ? [[say("when_next")]] : [[say("no_day")], say("chooses", { name: nameOf(inviter, say) })];
 }
 
+/** The club's name, and small beside it, far from the thumb, the way out of the club. A page that a newer one has replaced cannot leave. */
+export const nameAndWayOut = (club, say) => html`<div class="row"><p class="place ${club.state.club.name.length > LONG && "long-name"}" data-key="place">${club.state.club.name}</p>${
+  !club.replaced && html`<button type="button" class="leaves-club" data-press="leave_club">${say.leaving("leave")}</button>`}</div>`;
+
 /** The lamps of the tree are down while they meet. */
-const crown = (hour, [[first, second], under]) => html`<header class="crown told-first" data-key="crown">${hour?.meeting && draw("voice", "wide", true)}${draw("edge")}${draw("leaves")}
-  <div class="promise-box" data-key="head"><h1 class="promise">${first}${second && html`<br>${second}`}</h1>${under && html`<p>${under}</p>`}</div></header>`;
+function crown(club, say, hour) {
+  const [[first, second], under] = headline(club, say, hour);
+  return html`<header class="crown told-first" data-key="crown">${hour?.meeting && draw("voice", "wide", true)}${draw("edge")}${draw("leaves")}${nameAndWayOut(club, say)}
+  <div class="promise-box" data-key="head"><h1 class="promise">${first}${second && html`<br>&#32;${second}`}</h1>${under && html`<p>${under}</p>`}</div></header>`;
+}
 
 /** The day and the hour, on her page only: a press leads to choosing it. */
 function next(club, say, hour) {
@@ -88,15 +98,17 @@ function bench(club, say, people, mine) {
   })}</ul>`;
 }
 
-/** Five and more: how far each of them is, is seen as a dot on the bar and read out in words. */
-function everybody(club, say, people, mine) {
+/** Five and more, and in a club that writes always: how far each of them is, is seen as a dot on the bar and read out in words. `seeks`: a connection that is looked for
+ * says so in the place of the minutes. */
+export function everybody(club, say, people, mine, { kind = "", part = say("part"), seeks = false } = {}) {
   const window = (one, dot) => html`<i class="face">${figure(one.colour)}${dot && html`<i class="of-figure" style="--of:var(--figure-${one.colour % 12})"></i>`}</i>`;
   const words = [say("label.places"), people.map((one) => say("label.place", { name: nameOf(one, say), where: how(one, say) })).join("; ")].join(": ");
   const line = mine === "finished" ? club.night?.last : club.you.line;
-  return html`<ul class="everybody" data-key="bench"><li data-key="${club.you.id}">${window(club.you)}<span class="its-name">${say("you")}</span></li>${people.map((one) =>
+  const minutes = seeks && club.connection.isDark ? seeking(say) : html`<span data-key="left">${left(club, say, mine)}</span>`;
+  return html`<ul class="everybody ${kind}" data-key="bench"><li data-key="${club.you.id}">${window(club.you)}<span class="its-name">${say("you")}</span></li>${people.map((one) =>
     html`<li data-key="${one.id}">${canBeFreed(club, one) ? press(one, say, "", window(one, true)) : window(one, true)}<span class="its-name">${nameOf(one, say)}</span></li>`)}</ul>
-    <div class="progress crowded-bar" role="img" aria-label="${words}" data-key="progress">${along({ night: club.night, line }, club.night && dots(club, people))}</div>
-    <p class="meta" data-key="meta"><b>${say("part")}</b><span data-key="left">${left(club, say, mine)}</span></p>`;
+    <div class="progress crowded-bar" style="--high:${club.night ? highest(club, people) : 1}" role="img" aria-label="${words}" data-key="progress">${along({ night: club.night, line }, club.night && dots(club, people))}</div>
+    <p class="meta" data-key="meta"><b>${part}</b>${minutes}</p>`;
 }
 
 // ---- one thing to do

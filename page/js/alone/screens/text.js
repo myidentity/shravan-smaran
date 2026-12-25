@@ -1,6 +1,7 @@
 // The whole text, to be read by herself, with the pictures in it like plates in a book; and an answer that stands under it.
 
 import { html } from "../../html.js";
+import { toTheLetters } from "../../letters/read/her_book.js";
 import { plateAt } from "../plates.js";
 import { along, back, button, foot, isDark, minutesLeft, notice, pair, seeking, ways } from "./frame.js";
 import { told, under } from "./question.js";
@@ -18,8 +19,8 @@ function page(reader, say) {
     <div class="text">${lines}</div>${night && end(reader, say)}</article>`;
 }
 
-/** The end is simply under the text. When cards have come, the wall says that the night is over. */
-const end = ({ cards }, say) => html`<footer class="end">${!cards.any.today && html`<h2>${say("the_end")[0]}</h2>`}<p class="here">${say("the_end")[1]}</p>${
+/** The end is simply under the text. When cards have come, or her club writes, the wall says that the night is over. */
+const end = ({ cards }, say) => html`<footer class="end">${!leadsOn(cards, say) && html`<h2>${say("the_end")[0]}</h2>`}<p class="here">${say("the_end")[1]}</p>${
   button({ press: "restart", word: say("from_beginning"), kind: "plain" })}</footer>`;
 
 export const readFar = (reader, say, kind = "plain") => reader.ahead && button({ press: "read_far", sign: "done", word: say("read_so_far"), kind });
@@ -28,14 +29,20 @@ export const readFar = (reader, say, kind = "plain") => reader.ahead && button({
  * pressed the first: a finger that lands twice does not ask or send (guard.js). */
 export const besideReadFar = (reader, say, main, kind) => (reader.ahead ? pair(readFar(reader, say, kind), main) : main);
 
-/** The last line stands before her eyes, and cards have come. */
-const over = (say) => html`<h1 data-key="over">${say("the_end")[0]}</h1>${foot(button({ press: "cards", sign: "cards", word: say.cards("see"), kind: "main" }))}`;
+const leadsOn = (cards, say) => cards.any.today || toTheLetters(cards, say) !== null;
+
+/** The last line stands before her eyes, and cards have come, or her club writes. */
+function over({ cards }, say) {
+  const letters = toTheLetters(cards, say);
+  const see = cards.any.today && button({ press: "cards", sign: "cards", word: say.cards("see"), kind: letters ? "plain" : "main" });
+  return html`<h1 data-key="over">${say("the_end")[0]}</h1>${foot(letters && see ? pair(see, letters) : letters || see)}`;
+}
 
 export const text = (reader, say) => paper({
   kind: "paged",
   row: html`${back(say, "leave")}${ways(reader, say)}`,
   field: page(reader, say),
-  wall: reader.isAtTheEnd && reader.cards.any.today ? over(say) : html`<div class="progress" data-key="progress">${along(reader)}${isDark(reader) ? seeking(say) : html`<span data-key="left">${minutesLeft(reader, say)}</span>`}</div>
+  wall: reader.isAtTheEnd && leadsOn(reader.cards, say) ? over(reader, say) : html`<div class="progress" data-key="progress">${along(reader)}${isDark(reader) ? seeking(say) : html`<span data-key="left">${minutesLeft(reader, say)}</span>`}</div>
     ${notice(reader, say, { dark: false })}
     ${foot(besideReadFar(reader, say, button({ press: "ask", sign: "mic", word: say("ask"), kind: "main" })))}`,
 });

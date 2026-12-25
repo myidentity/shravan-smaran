@@ -73,4 +73,14 @@ const OF_THE_EVENING = {
   },
 };
 
-export const PRESSES = { ...OF_A_CLUB, ...OF_THE_CARDS, ...OF_THE_EVENING, ...OF_ITS_PAGE, ...OF_THE_TALK, ...OF_READING_LETTERS, ...OF_WRITING_ONE, ...OF_LEAVING };
+/** Where people write to each other nobody comes in: from a page that a newer one had replaced, writing is the press that brings this one back. */
+const OF_THE_LETTERS = {
+  ...OF_READING_LETTERS,
+  ...OF_WRITING_ONE,
+  async write(club, night) {
+    if (club.replaced && !(await club.comeBack())) return;
+    await OF_WRITING_ONE.write(club, night);
+  },
+};
+
+export const PRESSES = { ...OF_A_CLUB, ...OF_THE_CARDS, ...OF_THE_EVENING, ...OF_ITS_PAGE, ...OF_THE_TALK, ...OF_THE_LETTERS, ...OF_LEAVING };

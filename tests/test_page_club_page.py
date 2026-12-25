@@ -38,7 +38,7 @@ def test_it_says_when_what_for_who_and_how_far_and_has_one_thing_to_do(club, pho
     stands(club, "en")
     page = phone(wait="main.our-club")
     page.wait_for_selector("text=3 minutes left")
-    assert headline(page) == "Sunday at 8 pm we read." and page.locator(".plank").inner_text() == "Sunday readers"
+    assert headline(page) == "Sunday at 8 pm we read." and page.locator(".place").inner_text() == "Sunday readers"
     assert on_the_wall(page) == {"You": "3 minutes left", "Rajesh": "finished", "Nikhil": "a little ahead of you", "Meera": "has not begun yet"}
     assert presses(page) == ["come_in"] and "Good to see you" not in words(page)
     press_and_come_in(page, club)
@@ -167,7 +167,7 @@ def test_a_sheet_that_she_closes_leaves_her_where_she_was_and_one_that_refuses_g
     page.evaluate(SHEET, "closed")
     tap(page, "invite")
     page.wait_for_timeout(200)
-    assert page.locator("main.our-club .plank").count() == 1
+    assert page.locator("main.our-club .place").count() == 1
     page.evaluate(SHEET, "refuses")
     tap(page, "invite")
     page.wait_for_selector(".to-copy")
@@ -177,7 +177,7 @@ def test_a_sheet_that_she_closes_leaves_her_where_she_was_and_one_that_refuses_g
     page.wait_for_selector("text=Copied. Now send it to them.")
     assert page.evaluate("copied") == [f"Rajesh would like to read a book with you, in “Sunday readers”.\n{club.address}/c/{LINK}"]
     tap(page, "our_page")
-    page.wait_for_selector(".plank")
+    page.wait_for_selector("main.our-club .place")
 
 
 def test_the_next_day_is_chosen_and_everybody_can_see_it(club, phone):

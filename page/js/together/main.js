@@ -9,6 +9,9 @@ import { colourBar } from "../bar.js";
 import { put } from "../html.js";
 import { forgetClub, isNobody, keepFor, useClub } from "../keep.js";
 import { room } from "../keyboard.js";
+import { comesForLetters, keepsForHerBook, opensThem } from "../letters/read/her_book.js";
+import { holdsStill } from "../letters/read/still.js";
+import { thatWaitLong } from "../letters/read/waits.js";
 import { pictures } from "../pictures.js";
 import { hasWords, loadWords, speaker } from "../words.js";
 import { Door } from "./door.js";
@@ -21,11 +24,13 @@ const LOOK = 250; // milliseconds between two looks at the clock
 const app = document.getElementById("app");
 const link = decodeURIComponent(location.pathname.split("/").filter(Boolean).at(-1) ?? "");
 
+const forLetters = comesForLetters();
+
 /** What stands after # in the inviter's own address. It is taken out of the address bar at once. */
 function takeInviter() {
   const secret = location.hash.slice(1);
   if (secret) history.replaceState(null, "", location.pathname + location.search);
-  return secret || null;
+  return forLetters ? null : secret || null;
 }
 
 /** A long random word: which page this is among the pages of one person. */
@@ -43,6 +48,7 @@ const club = new Club({
 club.door = new Door(club, link);
 club.leaving = () => (forgetClub(link), location.assign("/"));
 pictures.changed = () => draw();
+const opensLetters = opensThem(club, forLetters, PRESSES);
 
 /** This phone's club, from now on. Its name and her figure there are kept too: the door of another one says them. */
 function isUsed() {
@@ -74,7 +80,9 @@ function draw() {
   document.documentElement.lang = code;
   document.title = words("app");
   const focused = document.activeElement;
+  const still = holdsStill(app);
   fit(() => put(app, screen(club, say, words("app")), (button) => appeared(button, running || first || club.busy !== null)));
+  still(club);
   clear(app);
   runsOn(app);
   colourBar(app);
@@ -86,6 +94,8 @@ function draw() {
   if (app.querySelector("button")) first = false;
   if (focused?.matches?.("button") && !focused.isConnected) (app.querySelector("button.main") ?? app.querySelector("[data-head]"))?.focus({ preventScroll: true });
   fillName();
+  keepsForHerBook(club);
+  opensLetters();
   const hour = document.getElementById("hour"); // the phone's own list keeps what was chosen in it, whatever has been pressed beside it since
   if (hour) hour.value = String(club.aside.half_hour);
 }
@@ -132,7 +142,7 @@ setInterval(() => {
   club.connection.look();
   const { state, asking } = club;
   const invited = Math.ceil(Math.max(0, club.left(state?.discussion?.invited_ms ?? 0)) / 1000) > 0;
-  const now = `${state && meets(club)?.meeting} ${club.connection.isDark} ${invited}`;
+  const now = `${state && meets(club)?.meeting} ${club.connection.isDark} ${invited} ${thatWaitLong(club)}`;
   if (now !== shown || state?.count || (asking?.phase === "thinking" && stillNoAnswer(asking, Date.now()))) draw();
   shown = now;
 }, LOOK);
