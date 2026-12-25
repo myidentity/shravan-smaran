@@ -32,6 +32,18 @@ class TogetherServer(StandInServer):
         self.pictures_come.set()
         super().stop()
 
+    def _on_set_hour(self, message):
+        """The night's own hour as it was asked for, whatever day it is here."""
+        if message.get("days") is None:
+            self.hour = None
+            return
+        half = message["half_hour"]
+        self.hour = {"meeting": False, "days": message["days"], "weekday": 6, "of_day": half // 2, "minute": half % 2 * 30, "left_ms": 3_600_000}
+
+    def _on_let_in_again(self, message):
+        people = [{**one, "in": False, "here": False} if one["id"] == message["person"] else one for one in self.page["people"]]
+        self.page = {**self.page, "people": people}
+
     async def _push(self):
         await (self._send(self.say_first) if self.say_first else super()._push())
 

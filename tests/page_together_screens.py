@@ -57,17 +57,9 @@ def door_typing(club, code):
     ), page.fill("#name", YOU))  # fmt: skip
 
 
-def door_of_somebody_known(club, code):
-    club.be(code, name=YOU).people = friends(2)
-
-
 def door_of_the_inviter(club, code):
     club.you, club.secret = None, "only-his"
     club.people = [friend(2)]
-
-
-def door_of_the_inviter_again(club, code):
-    club.be(code, name="Rajesh", inviter=True)
 
 
 def door_long_names(club, code):
@@ -417,10 +409,6 @@ def the_end_talked_enough_and_cards(club, code):
     the_end_talked_enough(club.hold(*NIGHT, new=True), code)
 
 
-def door_and_cards(club, code):
-    door_of_somebody_known(club.hold(*NIGHT), code)
-
-
 SCREENS = {
     name: value
     for name, value in list(globals().items())
@@ -428,11 +416,11 @@ SCREENS = {
 }
 
 
-def bring(name, club, code, phone, **more):
+def bring(name, club, code, phone, screens=SCREENS, **more):
     """The page of a phone that shows this screen."""
     club.read(a_book())
     club.name = CLUB[code]
-    then = SCREENS[name](club, code)
+    then = screens[name](club, code)
     page = phone(locale=f"{code}-IN", wait="main", secret=club.secret, **more)
     page.wait_for_selector("main:not(.awaited)")
     settle(page)
@@ -442,26 +430,26 @@ def bring(name, club, code, phone, **more):
     return page
 
 
-def pictures(folder, wanted):
+def pictures(folder, wanted, screens=SCREENS):
     from playwright.sync_api import sync_playwright
 
     folder.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as play:
         browser = play.chromium.launch(args=["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"])
-        for name in [name for name in SCREENS if not wanted or any(part == f"={name}" or part in name for part in wanted)]:
+        for name in [name for name in screens if not wanted or any(part == f"={name}" or part in name for part in wanted)]:
             for code in ("en", "kn"):
                 for look, high in (("light", 844), ("dark", 844), ("light", 664), ("dark", 664)):
-                    _picture(browser, folder, name, code, look, high)
+                    _picture(browser, folder, name, code, look, high, screens)
         browser.close()
 
 
-def _picture(browser, folder, name, code, look, high):
+def _picture(browser, folder, name, code, look, high, screens):
     from tests.page_browser import opener
 
     with tempfile.TemporaryDirectory() as made:
         club, opened = TogetherServer(Path(made)), []
         try:
-            page = bring(name, club, code, opener(browser, club, opened), size=(390, high), look=look)
+            page = bring(name, club, code, opener(browser, club, opened), screens, size=(390, high), look=look)
             page.screenshot(path=folder / f"{name}--{code}--{look}--{high}.png")
             print(name, code, look, high, *page.problems)
         except Exception as problem:

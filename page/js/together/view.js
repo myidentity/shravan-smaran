@@ -2,8 +2,10 @@
 
 import { screen as ofACard } from "../cards/screens.js";
 import { figure } from "./figures.js";
+import { alone, talkOnly } from "./screens/apart.js";
 import { ask, noMicrophone } from "./screens/ask.js";
 import { listening, stopped } from "./screens/book.js";
+import { clubPage } from "./screens/club_page.js";
 import { ended } from "./screens/end.js";
 import { count, here } from "./screens/here.js";
 import { awaited, full, noSuchClub, wayIn } from "./screens/way_in.js";
@@ -19,10 +21,12 @@ function pick(club) {
   if (club.full) return full;
   if (!state) return awaited;
   if (club.you && club.cards.isOpen) return itsCards;
-  if (!club.you || place === "door") return wayIn;
+  if (!club.you || (place === "door" && !club.isKnown)) return wayIn; // who has only chosen a language has not been in, and may still write a name
+  if (place === "door") return clubPage;
   if (place === "ended") return ended;
   if (place === "room" && state.count) return count;
   if (mic.state === "refused") return noMicrophone;
+  if (place === "room" && state.club.kind === "apart") return state.discussion ? talkOnly : club.waitsAlone ? alone : here;
   if (place === "room") return state.discussion ? talk : here;
   if (asking) return ask;
   return place === "reading" ? listening : stopped;

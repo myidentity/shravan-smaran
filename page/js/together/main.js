@@ -7,10 +7,11 @@ import { Club } from "../club.js";
 import { appeared, pressed, tooEarly } from "../guard.js";
 import { colourBar } from "../bar.js";
 import { put } from "../html.js";
-import { keepFor, useClub } from "../keep.js";
+import { isNobody, keepFor, useClub } from "../keep.js";
 import { room } from "../keyboard.js";
 import { pictures } from "../pictures.js";
 import { hasWords, loadWords, speaker } from "../words.js";
+import { meets } from "./hour.js";
 import { PRESSES } from "./presses.js";
 import { screen } from "./view.js";
 
@@ -54,7 +55,8 @@ function draw() {
   const say = (key, values) => words(`${BLOCKS.find((block) => has(block, key)) ?? "alone"}.${key}`, values);
   say.cards = (key, values) => words(`cards.${key}`, values);
   say.starting = (key, values) => words(`starting.${key}`, values);
-  if (club.you && !used) used = (useClub(link), true);
+  if (club.you && !used && club.kept.get("secret")) used = (useClub(link), true);
+  if (club.state && !club.you && club.kept.get("been")) isNobody(club.kept), (used = false);
   document.documentElement.lang = code;
   document.title = words("app");
   const focused = document.activeElement;
@@ -70,6 +72,8 @@ function draw() {
   if (app.querySelector("button")) first = false;
   if (focused?.matches?.("button") && !focused.isConnected) (app.querySelector("button.main") ?? app.querySelector("[data-head]"))?.focus({ preventScroll: true });
   fillName();
+  const hour = document.getElementById("hour"); // the phone's own list keeps what was chosen in it, whatever has been pressed beside it since
+  if (hour) hour.value = String(club.aside.half);
 }
 
 let field = null;
@@ -98,6 +102,10 @@ app.addEventListener("input", (event) => {
   if (event.target.id === "name") club.change({ name: event.target.value });
 });
 
+app.addEventListener("change", (event) => {
+  if (event.target.id === "hour") PRESSES.at_hour(club, event.target.value);
+});
+
 app.addEventListener("keydown", (event) => {
   if (event.target.id === "name" && event.key === "Enter") app.querySelector("button.main").click();
 });
@@ -109,7 +117,7 @@ setInterval(() => {
   club.connection.look();
   const { state, asking } = club;
   const invited = Math.ceil(Math.max(0, club.left(state?.discussion?.invited_ms ?? 0)) / 1000) > 0;
-  const now = `${Boolean(club.hour)} ${club.connection.isDark} ${invited}`;
+  const now = `${Boolean(club.hour)} ${state && meets(club)?.meeting} ${club.connection.isDark} ${invited}`;
   if (now !== shown || state?.count || (asking?.phase === "thinking" && stillNoAnswer(asking, Date.now()))) draw();
   shown = now;
 }, LOOK);

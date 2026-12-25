@@ -77,7 +77,7 @@ def test_an_evening(club, phone, code):
     walk.step("come_in", "main.gather")
     assert club.you["line"] == FIRST and walk.closed()
     assert page.locator("button.main").get_attribute("data-press") == "start", "the page knows that the night is over"
-    walk.step("leave", "main.door")
+    walk.step("leave", "main.our-club")
     until(page, "!call.room")
     walk.step("come_in", "main.gather")
     assert [message["t"] for message in club.heard if "n" in message and message["t"] not in ("pass", "hello")] == [

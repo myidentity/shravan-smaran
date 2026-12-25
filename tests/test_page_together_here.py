@@ -181,7 +181,7 @@ def test_leaving_closes_it_and_the_call(room):
     press(room, "leave")
     assert ended(room)
     until(room, "!call.room")
-    room.wait_for_selector("main.door")
+    room.wait_for_selector("main.our-club")
 
 
 def slow(club, phone, **more):

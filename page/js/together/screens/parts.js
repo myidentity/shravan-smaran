@@ -2,7 +2,7 @@
 
 import { html } from "../../html.js";
 import { draw } from "../../alone/parts.js";
-import { back, button, isDark, minutesLeft, seeking } from "../../alone/screens/frame.js";
+import { back, button, isDark, minutesLeft, notice, seeking } from "../../alone/screens/frame.js";
 import { voiceOf } from "../../alone/screens/sheet.js";
 import { asReader } from "../reader.js";
 
@@ -20,6 +20,10 @@ export function meta(club, say, { whole = false } = {}) {
   const left = whole ? wholeMinutes(club.night, say) : minutesLeft(reader, say);
   return html`<p class="meta" data-key="meta"><b>${say("part")}</b>${isDark(reader) ? seeking(say) : html`<span data-key="left">${left}</span>`}</p>`;
 }
+
+/** What is wrong now, above the presses; that the connection is being looked for has its sign. */
+export const wrongNow = (club, say) => (!club.trouble && club.connection.isDark
+  ? html`<p class="notice" data-key="notice">${seeking(say)}</p>` : notice(asReader(club), say));
 
 /** The day's talking is used up. It takes the place of whatever would open a microphone. */
 export const enough = (say) => html`<p class="note" role="status" data-key="enough">${say("enough")}</p>`;

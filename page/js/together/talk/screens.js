@@ -35,7 +35,7 @@ export function whyOver(club, say) {
   const { over, may_discuss: may } = club.state;
   if (!over || (LEFT_ALONE.includes(over) && club.here.length > 0)) return null;
   return html`<p class="note" role="status" data-key="over">${say(`over.${over}`)}</p>
-    ${may && !club.you.in_book && button({ press: "discuss", word: say("stop_and_talk") })}`;
+    ${may && !club.you.in_book && club.state.club.kind !== "apart" && button({ press: "discuss", word: say("stop_and_talk") })}`;
 }
 
 /** Whose words the book puts right: a small window at the board with their figure, read out with their name. */
@@ -45,36 +45,48 @@ function toWhom(club, whose, say) {
   return html`<i class="face" role="img" aria-label="${label}" data-key="to">${figure(colour)}</i>`;
 }
 
-export function talk(club, say) {
+/** `more`: a word for the whole screen, `quietly`: what stands above the presses when nothing has to be said there, `below`: the presses. A club that reads apart has its own
+ * (../screens/apart.js). */
+export function talk(club, say, app, { more = "", quietly = () => null, below = presses } = {}) {
   const hung = hanging(club, say, ({ whose }) => whose && toWhom(club, whose, say));
   const { kind, steps, wall } = bench(seats(club, say), club, say, hung !== null);
   return frame({
-    kind: `rosy talk seats ${kind} ${hung ? `gives-${hung.level}` : ""}`,
+    kind: `rosy talk seats ${more} ${kind} ${hung ? `gives-${hung.level}` : ""}`,
     crown: crown({ voice: hung ? null : "open", still: !club.call.svaram.speaking, row: html`${back(say, "leave")}<p class="where">${club.state.club.name}</p>` }),
     field: field(hung, steps),
-    wall: html`${wall}${tells(club, say)}${presses(club, say)}`,
+    wall: html`${wall}${tells(club, say, quietly)}${below(club, say)}`,
   });
 }
 
 /** One sentence at most, above the presses: what is wrong now, what the phone waits for, what became of this reader's question. */
-function tells(club, say) {
+function tells(club, say, quietly) {
   const { mic, trouble, wasLong, state } = club;
   const { note, cannot } = club.discussion.now;
   if (!trouble && (club.connection.isDark || club.discussion.isCut)) return html`<p class="notice" data-key="notice">${seeking(say)}</p>`;
   const key = trouble ? "did_not_work" : mic.phoneAsks ? "press_allow" : state.enough ? "enough" : wasLong ? "was_long" : note;
-  return html`<p class="notice" role="status" data-key="notice">${key && say(key)}</p>${
+  return html`<p class="notice" role="status" data-key="notice">${key && say(key)}</p>${!key && !cannot && quietly(club, say)}${
     cannot && !state.enough && html`<p class="knows hears-whom" role="status" data-key="cannot">${draw("svaram")}<span>${say("svaram_not_today")}</span></p>`}`;
 }
 
-function presses(club, say) {
-  const { asks, now } = club.discussion;
-  const isOpen = club.mic.state === "open";
-  if (asks && !asks.done) return foot(button({ press: "svaram_done", sign: "done", word: say("done"), kind: "main", off: !isOpen }));
-  const speak = !club.state.enough && (isOpen
-    ? button({ press: "stop_talking", sign: "micoff", word: say("mute"), kind: "plain mute" })
-    : button({ press: "talk", sign: "mic", word: say("talk"), kind: "plain mute", off: club.mic.state === "asking" }));
-  const ask = !now.cannot && !club.state.enough && html`<button type="button" class="plain" data-press="ask_svaram" ${asks && html`aria-disabled="true"`}>${
-    draw("svaram")}<span class="word-on">${say("ask_svaram")}</span></button>`;
-  const on = club.call.voices.woken ? club.you.in_book && andThen(say) : button({ press: "hear_them", sign: "play", word: say("tap_to_listen"), kind: "main" });
+/** While this reader asks Svaram, only the end of it can be pressed; null when they do not ask. */
+export function doneAsking(club, say) {
+  const { asks } = club.discussion;
+  return asks && !asks.done ? button({ press: "svaram_done", sign: "done", word: say("done"), kind: "main", off: club.mic.state !== "open" }) : null;
+}
+
+export const microphone = ({ mic, state }, say, kind = "plain mute") => !state.enough && (mic.state === "open"
+  ? button({ press: "stop_talking", sign: "micoff", word: say("mute"), kind })
+  : button({ press: "talk", sign: "mic", word: say("talk"), kind, off: mic.state === "asking" }));
+
+export const askSvaram = ({ discussion: { asks, now }, state }, say, kind = "plain") => !now.cannot && !state.enough && html`<button type="button" class="${kind}" data-press="ask_svaram" ${
+  asks && html`aria-disabled="true"`}>${draw("svaram")}<span class="word-on">${say("ask_svaram")}</span></button>`;
+
+export const hearThem = (say) => button({ press: "hear_them", sign: "play", word: say("tap_to_listen"), kind: "main" });
+
+export function presses(club, say) {
+  const done = doneAsking(club, say);
+  if (done) return foot(done);
+  const speak = microphone(club, say), ask = askSvaram(club, say);
+  const on = club.call.voices.woken ? club.you.in_book && andThen(say) : hearThem(say);
   return foot(ask ? pair(speak, ask) : speak, on);
 }
