@@ -44,6 +44,7 @@ class Sarvam:
     async def _check(self, **request):
         questions = request["questions"]
         name = _name_of(questions)
+        _must_be_well_formed(questions)
         self.asked_to_check.append((name, request))
         await self._takes_its_time(name)
         scores = self.scores | next((more for piece, more in self.of.items() if piece in repr(questions)), {})
@@ -69,7 +70,7 @@ class Sarvam:
 
     @staticmethod
     def _look(name, asked, question, scores):
-        if name == "line":
+        if asked.startswith("line"):
             numbers = [key for key in question["criteria"] if key != "none"]
             there = f"{scores['line']:03d}" in numbers
             likeliest = {f"{scores['line']:03d}": scores["sure"]} if there else {numbers[0]: 0.02}
@@ -83,9 +84,15 @@ class Sarvam:
         return SimpleNamespace(noul=scores[key])
 
 
+def _must_be_well_formed(questions):
+    """What `sarvam-prism` answers with a 422: a criterion that is no text, and too many or too few to choose from."""
+    for question in questions.values():
+        criteria = question.get("criteria", {})
+        assert all(isinstance(text, str) and text for text in criteria.values()), "a criterion is empty"
+        assert question["type"] == "noul" or 2 <= len(criteria) <= 255, "a choice holds 2 to 255"
+
+
 def _name_of(questions):
-    if "line" in questions:
-        return "line"
     if "claim" in questions:
         return "claim"
     if "wrong" in questions:

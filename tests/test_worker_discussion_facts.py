@@ -65,21 +65,22 @@ def test_a_mistake_that_was_put_right_already_is_not_put_right_again(facts):
     assert settles(facts, Sarvam(before=0.49), said=EARLIER) == 5
 
 
-@pytest.mark.parametrize("name", ["claim", "read", "whole", "line"])
+@pytest.mark.parametrize("name", ["claim", "read", "whole"])
 @pytest.mark.parametrize("wrong", [refused(429), refused(500), ValueError("x"), 4.1])
 def test_a_check_that_is_refused_failed_or_silent_keeps_svaram_silent(facts, name, wrong):
     assert settles(facts, Sarvam(goes_wrong={name: wrong})) is None
 
 
-def test_the_checks_are_asked_at_the_same_moment(facts):
-    one = facts(Sarvam(goes_wrong={name: 1.0 for name in ("claim", "read", "whole", "line")}))
+def test_the_three_checks_are_asked_at_the_same_moment(facts):
+    sarvam = Sarvam(goes_wrong={name: 1.0 for name in ("claim", "read", "whole")})
+    one = facts(sarvam)
 
     async def walk():
         began = now()
         await one.what_settles(here_with(one.night), HID)
         return now() - began
 
-    assert play(walk()) == pytest.approx(1.0)
+    assert play(walk()) == pytest.approx(1.0) and len(sarvam.asked_to_check) == 3
 
 
 def test_only_the_checks_see_a_line_after_the_discussions(facts):
@@ -90,7 +91,7 @@ def test_only_the_checks_see_a_line_after_the_discussions(facts):
     play(one.into_english(here_with(one.night), "ಹೌದು, ಸರಿ.", "kn"))
     later = [LINES["en"][number] for number in range(10, 14)]
     for name, request in sarvam.asked_to_check + sarvam.asked_to_write:
-        assert any(line in repr(request) for line in later) == (name in ("whole", "line")), name
+        assert any(line in repr(request) for line in later) == (name == "whole"), name
     assert "009\tThe well filled to the brim." in sarvam.asked("read")[0]["state"]
 
 
@@ -104,7 +105,8 @@ def test_a_night_too_long_for_one_choice_is_asked_about_in_stretches(facts, made
     monkeypatch.setattr("worker.discussion.told.MOST_CHOICES", 8)
     sarvam = Sarvam(line=9)
     assert settles(facts, sarvam) == 9
-    numbers = [list(request["questions"]["line"]["criteria"]) for request in sarvam.asked("line")]
+    questions = sarvam.asked("whole")[0]["questions"]
+    numbers = [list(question["criteria"]) for name, question in questions.items() if name.startswith("line")]
     assert numbers == [[f"{n:03d}" for n in range(1, 8)] + ["none"], [f"{n:03d}" for n in range(8, 14)] + ["none"]]
 
 

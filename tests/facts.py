@@ -3,7 +3,7 @@
     python -m tests.facts --limit RUPEES --yes
 
 Ten have one fact of the story wrong. Twenty are harmless: right facts, opinions, memories of one's own life, questions, jokes. To
-correct one of these is the grave fault; to be silent on a wrong fact is a small one. It takes about a minute and costs about Rs 7;
+correct one of these is the grave fault; to be silent on a wrong fact is a small one. It takes about a minute and costs about Rs 5;
 without `--yes` nothing is sent. Every score is kept in `data/facts.json`. The Kannada remarks were written by an AI, and no reader of
 Kannada has read them.
 """
@@ -26,7 +26,7 @@ from worker.discussion.requests import Requests
 from worker.discussion.told import told_here
 from worker.handover import Talk
 
-AT_ONCE = 2  # remarks; each asks for five checks at the same moment
+AT_ONCE = 3  # remarks; each asks for three checks at the same moment
 LANGUAGES = ("en", "kn")
 NEAR = 2  # so many lines beside the right one still tell of the same thing
 LEAST_CAUGHT = {"en": 8, "kn": 6}  # of ten
@@ -158,7 +158,7 @@ def main(argv=None):
     parser.add_argument("--yes", action="store_true", help="really ask")
     args = parser.parse_args(argv)
     if not args.yes:
-        tell(f"{len(LANGUAGES) * len(REMARKS)} remarks, about Rs 7. Nothing was sent: add --yes.")
+        tell(f"{len(LANGUAGES) * len(REMARKS)} remarks, about Rs 5. Nothing was sent: add --yes.")
         return 0
     client_from_environment(os.environ)
 

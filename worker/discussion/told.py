@@ -15,6 +15,7 @@ from worker.told import (
 
 SVARAM, NO_NAME = "Svaram", "A guest"
 NOTHING_YET = "Nothing has been said yet."
+BEFORE, LINE = "before", "line"  # how the questions of these are called: before_0, before_1, ...
 NO_LINE = "none"
 NO_LINE_SETTLES = "no line settles it"
 MOST_LETTERS = 200  # of a line, where one is chosen out of many
@@ -46,24 +47,21 @@ class Here:
         questions = {"wrong": yes_or_no(texts.WRONG.format(remark=remark))}
         for place, (earlier, told) in enumerate(self.put_right):
             asked = texts.BEFORE.format(earlier=earlier, told=told, remark=remark)
-            questions[f"before_{place}"] = yes_or_no(asked, no=texts.BEFORE_NO)
+            questions[f"{BEFORE}_{place}"] = yes_or_no(asked) | {"criteria": {"false": texts.BEFORE_NO}}
         return self._state(self.read), questions
 
     def whole_night(self, remark):
+        """Wrong, right, and which line settles it: the last once for each stretch of the night, for a choice holds only so many."""
         wrong, right = texts.WRONG.format(remark=remark), texts.RIGHT.format(remark=remark)
-        return self._state(self.whole), {"wrong": yes_or_no(wrong), "right": yes_or_no(right)}
-
-    def which_line(self, remark):
-        """One request for each stretch of the night: a choice holds only so many lines."""
+        questions = {"wrong": yes_or_no(wrong), "right": yes_or_no(right)}
         lines = [row.split("\t", 1) for row in self.whole.splitlines()]
         stretches = -(-len(lines) // (MOST_CHOICES - 1))
         length = -(-len(lines) // stretches)
         for start in range(0, len(lines), length):
             choices = {number: text[:MOST_LETTERS] for number, text in lines[start : start + length]}
-            question = {
-                "type": "choice", "instructions": texts.LINE.format(remark=remark), "criteria": choices | {NO_LINE: NO_LINE_SETTLES},
-            }  # fmt: skip
-            yield self._state(self.whole), {"line": question}
+            criteria = choices | {NO_LINE: NO_LINE_SETTLES}
+            questions[f"{LINE}_{start}"] = {"type": "choice", "instructions": texts.LINE.format(remark=remark), "criteria": criteria}
+        return self._state(self.whole), questions
 
     # The fact put right.
 

@@ -11,14 +11,14 @@ from worker.discussion import words
 from worker.discussion.names import everyday_words, put_names_right, story_names
 from worker.discussion.requests import all_of
 from worker.discussion.rows import sentences_in
-from worker.discussion.told import NO_LINE
+from worker.discussion.told import BEFORE, LINE, NO_LINE
 from worker.told import sentences
 from worker.whose_mother import calls_her_ours
 from worker.writer import can_be_spoken
 
 log = logging.getLogger(__name__)
 
-CLAIMS, WRONG, WRONG_IN_ALL, RIGHT_AT_MOST, BEFORE = 0.5, 0.9, 0.9, 0.3, 0.5  # measured
+CLAIMS, WRONG, WRONG_IN_ALL, RIGHT_AT_MOST, SAME_AGAIN = 0.5, 0.9, 0.9, 0.3, 0.5  # measured
 ENGLISH_SILENT = 5.0  # seconds: everything that is said after it waits for it
 HOLDS = 0.5  # what each sentence of a fact needs
 SENTENCES = (1, 2, 3)
@@ -51,7 +51,7 @@ def puts_right(looks, up_to):
         looks.wrong_in_all >= WRONG_IN_ALL,
         looks.right <= RIGHT_AT_MOST,
         looks.line is not None and looks.line <= up_to,
-        all(again < BEFORE for again in looks.before),
+        all(again < SAME_AGAIN for again in looks.before),
     )
     return looks.line if all(holds) else None
 
@@ -86,21 +86,18 @@ class Facts:
             return None
 
     async def looks(self, here, remark):
-        """All the checks of a remark, asked at the same moment."""
+        """The three checks of a remark, asked at the same moment."""
         ask = self.requests.check
-        claim, read, whole, *lines = await all_of(
-            ask(*here.claim(remark)),
-            ask(*here.lines_read(remark)),
-            ask(*here.whole_night(remark)),
-            *(ask(*which) for which in here.which_line(remark)),
+        claim, read, whole = await all_of(
+            ask(*here.claim(remark)), ask(*here.lines_read(remark)), ask(*here.whole_night(remark))
         )
         return Looks(
             claim=claim["claim"].noul,
             wrong=read["wrong"].noul,
             wrong_in_all=whole["wrong"].noul,
             right=whole["right"].noul,
-            lines=tuple(_likeliest(which["line"].probabilities) for which in lines),
-            before=tuple(look.noul for name, look in read.items() if name != "wrong"),
+            lines=tuple(_likeliest(which.probabilities) for name, which in whole.items() if name.startswith(LINE)),
+            before=tuple(again.noul for name, again in read.items() if name.startswith(BEFORE)),
         )
 
     async def words(self, here, remark, line, languages):
