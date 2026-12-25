@@ -90,3 +90,17 @@ def on_paper(page, name, code, smallest=SMALLEST):
 def is_paper(page, name):
     """Every screen of the book is; a question is drawn where somebody alone asks one, and has the look that it has there."""
     return name in ON_THE_PANEL and (name not in OF_A_QUESTION or page.locator("main.sheet").count() == 1)
+
+
+BROKEN = """([ruler, what, press, how]) => {
+  const button = [...document.querySelectorAll("main button")].find((one) => one.dataset.press === press), kept = button.style.cssText;
+  button.style.cssText = how;
+  const faults = eval(ruler)(what);
+  button.style.cssText = kept;
+  return faults;
+}"""
+
+
+def with_a_press_changed(page, name, code, press, how):
+    """What the ruler says when one press has this style, in one breath, so that no drawing comes between."""
+    return page.evaluate(BROKEN, [PAPER, {"presses": presses_of(name, code), "sign": sign_of(name), "smallest": SMALLEST}, press, how])

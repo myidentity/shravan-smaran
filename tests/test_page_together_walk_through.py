@@ -11,8 +11,8 @@ from tests.page_browser import LOW, PHONE, SMALL
 from tests.page_texts import LONG_LINE
 from tests.page_together_browser import NAMES, browser, club, phone  # noqa: F401
 from tests.page_together_fits import FITS, everything, strange
-from tests.page_together_paper import SIZES, is_paper, on_paper
-from tests.page_together_presses import ON_THE_PANEL
+from tests.page_together_paper import SIZES, is_paper, on_paper, with_a_press_changed
+from tests.page_together_presses import OF_A_QUESTION, ON_THE_PANEL, presses_of, words_on
 from tests.page_together_screens import CLUB, LONG_NAME, LONGEST_CLUB, SCREENS, YOU, bring
 
 pytestmark = pytest.mark.browser
@@ -51,6 +51,9 @@ def look(name, code, club, phone):
 
 def on_every_phone(page, name, code):
     """A screen of the book, on its sheet."""
+    pieces = everything(page)
+    assert [one for one in words_on(name, code) if one not in pieces] == []
+    assert name.startswith(("asking", *OF_A_QUESTION)) or {CLUB[code], LONGEST_CLUB[code]} & set(pieces), "the club's name"
     for size in SIZES:
         page.set_viewport_size({"width": size[0], "height": size[1]})
         page.wait_for_timeout(120)
@@ -87,6 +90,20 @@ def test_every_screen_is_in_a_group():
 def test_every_screen_of_the_book_has_its_presses_on_the_list():
     of_the_book = ("book_", "stopped_", "asking", "thinking", "answered", "not_yet", "the_end")
     assert sorted(ON_THE_PANEL) == sorted(name for name in SCREENS if name.startswith(of_the_book))
+
+
+RULED = ("book_four", "book_nobody_to_talk_with", "book_held_back", "book_with_an_invitation", "stopped_with_friends", "asking_does_not_work",
+         "asking_no_microphone", "the_end_with_friends_and_cards")  # fmt: skip
+
+
+@group(*RULED)
+def test_the_ruler_sees_every_press_that_is_gone_and_every_one_of_43_px(name, club, phone):
+    page = bring(name, club, "en", phone)
+    assert on_paper(page, name, "en") == []
+    for press, _ in presses_of(name, "en"):
+        assert any("the presses are" in fault for fault in with_a_press_changed(page, name, "en", press, "display: none")), press
+        for how in ("height: 43px; min-height: 0", "width: 43px; min-width: 0; flex: none; padding: 0"):
+            assert any(fault.startswith(f"{press} is small") for fault in with_a_press_changed(page, name, "en", press, how)), (press, how)
 
 
 @CODES

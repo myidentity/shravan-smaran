@@ -1,5 +1,5 @@
-"""Every press on every screen of the book in a club, in the order in which they stand, with its words: the one list of them for the tests. And the sign that
-says of each of these screens what the voice of the book does."""
+"""Every press on every screen of the book in a club, in the order in which they stand, with its words: the one list of them for the tests. And what else each
+of these screens has to say: the sign of what the voice of the book does, and its words."""
 
 from tests.phone import words_in
 
@@ -58,20 +58,45 @@ ON_THE_PANEL = {
 OF_A_QUESTION = ("asking", "asking_not_heard", "asking_phone_asks", "thinking", "answered", "not_yet")  # as somebody alone sees them (js/alone/screens/question.js)
 
 
+def _say(key, code):
+    """A club's own words, and where it has none those of somebody alone."""
+    words = words_in(code)
+    for block in (words["together"], words["alone"], words):
+        found = block
+        for part in key.split("."):
+            found = found.get(part) if isinstance(found, dict) else None
+        if found is not None:
+            return found
+    raise KeyError(key)
+
+
 def presses_of(name, code):
     """[press, its words] for each press of a screen, in this language."""
-    words = words_in(code)
+    return [[press, _say(key[code] if isinstance(key, dict) else key, code)] for press, key in ON_THE_PANEL[name]]
 
-    def say(key):
-        for block in (words["together"], words["alone"], words):
-            found = block
-            for part in key.split("."):
-                found = found.get(part) if isinstance(found, dict) else None
-            if found is not None:
-                return found
-        raise KeyError(key)
 
-    return [[press, say(key[code] if isinstance(key, dict) else key)] for press, key in ON_THE_PANEL[name]]
+SAYS = {  # besides what stands on every screen of its kind
+    "asking_does_not_work": ["did_not_work"],
+    "asking_no_microphone": ["mic_is_off"],
+    "thinking": ["thinking"],
+    "answered": ["answers"],
+    "not_yet": ["answers"],
+}
+
+
+def words_on(name, code):
+    """The sentences that must be there, seen or read out, besides the presses and the name of the club."""
+    if name.startswith("asking") or name in OF_A_QUESTION:
+        return [_say(key, code) for key in ["just_you", *SAYS.get(name, [])]]
+    if name.startswith("the_end"):
+        return [*_say("the_end", code), *([_say("enough", code)] if "enough" in name else [])]
+    kept = _say("stopped", code) if name.startswith("stopped") else []
+    if "invitation" in name:
+        return [*kept, _say("wants_to_talk", code).format(name="Rajesh"), _say("book_waits", code)]
+    if "enough" in name:
+        return [*kept, _say("enough", code)]
+    left = "searching" if "no_connection" in name else "minutes_left"
+    return [*kept, _say("part", code), _say(left, code).format(n=5)]
 
 
 def sign_of(name):

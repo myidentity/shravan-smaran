@@ -6,6 +6,7 @@ import pytest
 from tests.made_pictures import IN, ROWS
 from tests.page_server import FIRST, a_night
 from tests.page_together_browser import browser, club, friend, friends, live, phone, press, until, wait_for  # noqa: F401
+from tests.page_together_paper import on_paper
 from tests.page_together_presses import presses_of
 
 pytestmark = pytest.mark.browser
@@ -15,7 +16,7 @@ TALK = {"number": 8812734551, "line": AHEAD, "by": 1, "open_ms": 0, "invited_ms"
 WATCH = """() => {
   window.seen = [];
   const name = (pic) => pic?.dataset.key.slice(-7, -5) ?? null;
-  const look = () => ({ line: Number(document.querySelector(".sheet p.now")?.dataset.key ?? 0), comes: name(document.querySelector(".moment .pic.in")) });
+  const look = () => ({ at: book().currentTime, line: Number(document.querySelector(".sheet p.now")?.dataset.key ?? 0), comes: name(document.querySelector(".moment .pic.in")) });
   window.look = look;
   setInterval(() => seen.push(look()), 40);
 }"""
@@ -49,7 +50,7 @@ def behind(club, phone):
 @pytest.mark.parametrize("code", ["en", "kn"])
 def test_whoever_is_behind_the_others_sees_the_picture_of_their_own_line(behind, club, code):
     page = behind(code)
-    assert page.evaluate("look()") == {"line": FIRST, "comes": "01"}
+    assert page.evaluate("[look().line, look().comes]") == [FIRST, "01"]
     press(page, "go_on")
     until(page, f"seen.some((one) => one.line === {FIRST + 3} && one.comes)")
     club.tell_state(people=[friend(0, "ended", FIRST + 29), friend(2, "reading", AHEAD + 4)])
@@ -58,6 +59,8 @@ def test_whoever_is_behind_the_others_sees_the_picture_of_their_own_line(behind,
     seen = {one["line"]: one["comes"] for one in page.evaluate("seen") if one["comes"]}
     assert seen == {FIRST: "01", FIRST + 1: "01", FIRST + 2: "02", FIRST + 3: "02", FIRST + 4: "03"}
     assert "04" not in club.pictures_asked
+    # the third line, with its picture, begins at 2.0 s in English and at 3.5 s in Kannada: each goes by the seconds of their own language
+    assert {one["comes"] for one in page.evaluate("seen") if 2.3 <= one["at"] <= 3.3} == {{"en": "02", "kn": "01"}[code]}
 
 
 def test_through_a_stop_an_invitation_and_a_question_it_stays_the_picture_of_their_own_line(behind, club):
@@ -176,6 +179,18 @@ def test_a_face_has_the_colour_of_its_dot_and_whoever_reads_alone_has_no_row_of_
     club.tell_state(people=friends(3))  # in the room: nobody else has the book
     page.wait_for_selector(".who", state="detached")
     assert page.locator(".progress").get_attribute("aria-label") == "How far you are"
+
+
+@pytest.mark.parametrize("others", [3, 11])
+def test_three_dots_one_on_the_other_stand_clear_of_the_faces(club, phone, others):
+    club.be("en", "paused", "Amma", line=FIRST + 2).people = friends(others, "reading", FIRST + 6)
+    club.may_discuss = True
+    page = phone()
+    page.wait_for_selector(".place-of >> nth=2")
+    assert on_paper(page, "stopped_with_friends", "en") == []
+    club.tell_state(discussion=TALK)
+    page.wait_for_selector(".asks-you")
+    assert on_paper(page, "stopped_with_an_invitation", "en") == []
 
 
 def test_whoever_has_stopped_wears_no_headphones(club, phone):
