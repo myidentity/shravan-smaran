@@ -172,3 +172,22 @@ async def test_a_pass_is_given_for_the_room_of_ones_place_only(tmp_path, made_ni
             assert list(given) == ["own"] and given["own"]["name"] == own_room(server.link, one.id)
         await one.press("leave")
         assert await allowed() == {}
+
+
+async def test_whoever_asks_in_the_name_of_another_gets_a_pass_of_their_own(tmp_path, made_night, livekit, calls):
+    """The person is whose page it is, never one that the message names."""
+    async with running(tmp_path, made_night, calls=calls) as server:
+        one, two = await server.guest(), await server.guest()
+
+        async def held(room):
+            names = ("id", "person", "you", "identity", "name", "secret", "link", "club", "page", "own", "for", "metadata", "sub")
+            for who in (two.id, f"p-{two.id}", own_room(server.link, two.id), {"id": two.id, "place": "reading"}):
+                answer = await one.press("pass", room=room, **dict.fromkeys(names, who))
+                yield answer, jwt.decode(answer["token"], SECRET, algorithms=["HS256"])
+
+        async for answer, token in held("club"):
+            assert token["sub"] == f"p-{one.id}" and token["video"]["room"] == club_room(server.link)
+        await one.press("start")
+        await one.until_place("reading")
+        async for answer, token in held("own"):
+            assert token["sub"] == f"p-{one.id}" and token["video"]["room"] == answer["name"] == own_room(server.link, one.id)
