@@ -79,7 +79,7 @@ def test_an_evening_of_two_with_the_real_server(walk, two):  # noqa: F811
     one_language(amma)
     tap(amma, "pause")
     is_at(amma, "paused")
-    assert amma.page.locator(".leaf p").inner_text() == LINES["kn"][amma.state()["you"]["line"]]
+    assert amma.page.locator("p.now").inner_text() == LINES["kn"][amma.state()["you"]["line"]]
     raj.wait_until(lambda: "a little behind" in label(raj), why="he sees that he is ahead of her, and his own book goes on")
     asks_in_private(walk, raj, amma)
     for phone in two:

@@ -20,7 +20,7 @@ def the_end(club, phone):
         club.read(a_night(lines=8))
         club.be("en", "ended", "Amma", line=LAST).people = list(others)
         page = phone(**more)
-        page.wait_for_selector(".phone.rosy")
+        page.wait_for_selector(".sheet .headline")
         return page
 
     return come
@@ -36,7 +36,7 @@ def test_the_end_stays_and_the_talk_stays_the_main_press(club, the_end):
     club.hold(*NIGHT, new=True)
     page = the_end(friend(0, "ended", LAST))
     page.wait_for_timeout(1300)
-    assert head(page) == "Night One is over."
+    assert page.locator("h1").inner_text() == "Night One is over."
     assert buttons(page) == ["leave", "cards", "enough", "come_in"]
     assert page.locator("button.main").inner_text() == "Talk with the others" and page.locator(".keep").count() == 0
     assert club.said("cards") == [], "nobody is taken to the cards"
@@ -63,12 +63,12 @@ def test_the_last_card_leads_back_to_the_end_where_the_talk_still_waits(club, th
     page.wait_for_selector(".keep")
     assert "Two small cards" in wall(page) and page.locator(".tabs").count() == 0
     tap(page, "book")
-    page.wait_for_selector(".phone.rosy")
+    page.wait_for_selector(".sheet .headline")
     tap(page, "cards")
     for turn in ("remembered", "forgot"):
         tap(page, "show")
         tap(page, turn)
-    page.wait_for_selector(".phone.rosy")
+    page.wait_for_selector(".sheet .headline")
     page.wait_for_timeout(200)
     assert buttons(page) == ["leave", "enough", "come_in"]
     assert club.counted == [("remembered", NIGHT[0]["number"]), ("forgot", NIGHT[1]["number"])]

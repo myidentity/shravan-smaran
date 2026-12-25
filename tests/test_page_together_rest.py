@@ -34,7 +34,7 @@ def test_a_paused_book_keeps_its_call_for_five_minutes_and_a_question_enters_aga
     assert in_the_call(page)
     later(page, 1)
     until(page, "!call.room")
-    assert page.locator("main.evening").count() == 1
+    assert page.locator("main.sheet").count() == 1
     passes = len(club.said("pass"))
     later(page, 3)
     assert len(club.said("pass")) == passes, "it does not come back by itself"

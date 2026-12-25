@@ -48,7 +48,26 @@ export const seat = (one, k, { how = [], quiet = false, behind = false } = {}) =
 export const shoulders = (all, how = () => ["phones"]) => html`<ul class="shoulders listening" aria-hidden="true" data-key="bench">${all.map((one, k) =>
   html`<li data-key="${one.id}" style="${tilt(k)}">${figure(one.colour, ...how(one, k))}</li>`)}</ul>`;
 
+// ---- who has the book, on its sheet
+
+const NAMED = 3; // so many others have room for their names beside their faces
+const LISTENS = { reading: ["phones"], ended: ["closed"] };
+
+/** This reader first, then the others: small faces on the panel, each with the colour of its dot on the bar, and up to four with their names. Without a
+ * `label` it is not read out: the bar under it says of each where they are. */
+export function who(club, others, say, { label = null } = {}) {
+  const { you, place } = club;
+  const isCrowd = others.length > NAMED;
+  const all = [{ ...you, place, called: say("you") }, ...others.map((one) => ({ ...one, called: nameOf(one, say), dot: true }))];
+  const face = ({ colour, place: at, dot }) => html`<i class="face">${figure(colour, ...(LISTENS[at] ?? []))}${
+    dot && html`<i class="of-figure" style="--of:var(--figure-${colour % 12})"></i>`}</i>`;
+  return html`<ul class="who of-${isCrowd ? "many" : all.length}" ${label ? html`aria-label="${label}"` : html`aria-hidden="true"`} data-key="who">${
+    all.map((one) => html`<li data-key="${one.id}" ${label && html`aria-label="${one.called}"`}>${face(one)}${!isCrowd && html`<span class="its-name">${one.called}</span>`}</li>`)}</ul>`;
+}
+
 // ---- how far everybody is
+
+export const CROWDED = 3; // so many others may have their dots one on the other, and the bar needs room over it
 
 const BESIDE = 1; // so many lines before or after are no distance
 

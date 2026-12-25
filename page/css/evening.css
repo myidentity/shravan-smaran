@@ -1,4 +1,5 @@
-/* The evening of a club on its screens: the way in, who is here, the book read to all, the end of the night. Loaded after bench.css, whose colours it uses */
+/* The evening of a club on its screens: the way in, who is here, the count; and how far everybody is, on the bar of the book. The book itself stands on its
+   own sheet (sheet.css). Loaded after bench.css, whose colours it uses */
 
 /* ---- the door of a club: a place on the wall is kept for the one who opens it ---- */
 /* the light of a day that is nearly over: no other screen has it */
@@ -69,56 +70,21 @@
    Two at one place stand one on the other, three at most, then the next column ---- */
 .place-of { position: absolute; left: var(--where); bottom: calc(100% + 4px + var(--on, 0) * 13px); width: 15px; height: 15px; margin-left: -7.5px; border-radius: 50%; background: var(--of); border: 2px solid var(--ink); box-shadow: 0 0 0 1.5px var(--paper); transition: left 1s linear; }
 .of-figure { flex: none; width: 13px; height: 13px; border-radius: 50%; background: var(--of); border: 2px solid var(--ink); }
-.seats .listening + .progress { margin-top: 34px; }
-.progress.crowded-bar { margin-top: 52px; }
-.evening .listening b { min-height: 22px; }
-.evening .main .sign { flex: none; }
-
-/* stop, only for me: a quiet sign beside the asking */
-.pair .hold { flex: 0 0 56px; padding: 0; }
-.pair .long { font-size: 16.5px; gap: 8px; }
 
 /* one sentence in the place of the row under the bar; it goes by itself */
 .note { margin-top: 12px; font-size: 17px; line-height: 1.32; text-wrap: balance; animation: noted 0.5s ease-out both; }
 :root[lang="kn"] .note { line-height: 1.46; }
 @keyframes noted { from { transform: translateY(8px); } to { transform: none; } }
 
-/* twelve who listen: six on the wall, six behind them, every face to be seen */
+/* a count for five or more: every second one behind the others, every face to be seen */
 .shoulders { --seat: calc(62px + (100dvh - 664px) * 0.07); display: flex; margin: 0 -6px 0 -8px; height: 0; }
 .shoulders li { position: relative; flex: 1 1 0; }
 .shoulders .person { position: absolute; left: 50%; bottom: calc(100% + 11px); width: var(--seat); margin-left: calc(var(--seat) / -2); }
 .shoulders li:nth-child(odd) { z-index: 1; }
 .shoulders li:nth-child(even) .person { bottom: calc(100% + 11px + var(--seat) * 0.6); }
 
-/* stopped for me alone: the others listen on */
-.on-with-it .bench li:first-child .person { width: calc(var(--seat) * 1.25); margin-left: calc(var(--seat) * -0.62); }
-
-/* ---- the night is over, and some are still here ---- */
-.still-here { position: absolute; left: 0; right: 0; bottom: 100%; margin-bottom: -9px; display: flex; justify-content: center; }
-.still-here i { flex: none; width: min(150px, 19dvh); align-self: flex-end; display: block; }
-.still-here .mine { width: min(214px, 27dvh); margin: 0 -44px; position: relative; z-index: 1; }
-
 @media (max-height: 740px) {
-  .crowd-listens .with-friends { padding-bottom: 104px; }
   .shoulders { --seat: 58px; }
-  .evening .with-reader { justify-content: flex-start; gap: 10px; padding: 62px var(--side) 0; }
-  .evening:not(.on-with-it) { --drawn: calc(64px + var(--short)); }
-  .seats .listening + .progress { margin-top: 30px; }
-}
-
-/* ---- a long sentence over many heads (fits.js): it keeps clear of them, and when it cannot, they go ---- */
-.evening .with-friends:is(.fits-2, .fits-3, .fits-4) { padding-bottom: 112px; }
-.evening:not(.invited) .words.fits-4 ~ .wall .person, .evening .welcome:is(.fits-3, .fits-4) ~ .wall .person { display: none; }
-.evening .with-friends.fits-4 { padding-bottom: 14px; }
-:root .evening .with-friends.fits-4 p.now { font-size: calc(var(--now-size) * 0.8); }
-/* above whoever waves and wants to talk */
-.evening.invited .with-reader { padding-bottom: 180px; }
-.evening.invited .words:is(.fits-2, .fits-3, .fits-4) { justify-content: flex-start; padding-top: 116px; padding-bottom: 0; }
-@media (max-height: 740px) {
-  .evening .words:is(.fits-2, .fits-3, .fits-4), .evening.invited .words:is(.fits-2, .fits-3, .fits-4) { padding-top: 62px; }
-  .evening .with-friends:is(.fits-2, .fits-3) { padding-bottom: 82px; }
-  .evening.invited .with-reader { padding-bottom: 0; }
-  .evening.invited .welcome:is(.fits-1, .fits-2) { justify-content: flex-start; padding-top: 66px; padding-bottom: 0; }
 }
 
 /* ---- names as people write them: a long one ends in dots, that of the club takes two rows at most ---- */
@@ -135,20 +101,21 @@
   .door { --seat: 108px; }
   .door .plank { --hang: 4px; }
   .timed ~ .wall .stands { display: none; } /* the book gives way to the hour */
-  .on-with-it .voice { --drawn: 16px; }
 }
 /* ---- and as narrow as the first small ones were ---- */
 @media (max-width: 345px) {
   .seats .pair { gap: 6px; }
   .seats .pair button { padding: 0 8px; font-size: 16px; }
-  .on-with-it .pair .sign { display: none; }
   .seats .talking .mute { padding: 0 8px; font-size: 15px; gap: 4px; }
   .seats .talking .main { padding: 0 6px; gap: 4px; font-size: 16px; }
-  .on-with-it .welcome.fits-4 .cover, .evening.invited .words.fits-4 ~ .wall .person { display: none; }
-  .on-with-it .welcome.fits-4 .leaf { border-radius: 14px; }
-  .on-with-it .welcome.fits-4 .leaf p { font-size: 14.5px; }
   .door .plank { right: 10px; padding: 3px 12px 5px; }
   .door .plank b { font-size: 18px; }
   .gather .crown h1, :root[lang="en"] .steep.gather .crown h1 { font-size: 22px; }
   .many { --seat: 56px; }
 }
+
+/* for sheet.css */
+/* with nothing to say over them the presses are the first thing on the panel */
+.sheet .wall > .notice:empty:first-child + .foot { margin-top: 0; }
+/* a club's name of two rows of Kannada has room beside Back on a low phone too */
+:root[lang="kn"] .sheet .crown .where { line-height: 1.34; }

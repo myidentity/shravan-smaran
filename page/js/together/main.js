@@ -8,6 +8,7 @@ import { colourBar } from "../bar.js";
 import { put } from "../html.js";
 import { keepFor } from "../keep.js";
 import { room } from "../keyboard.js";
+import { pictures } from "../pictures.js";
 import { hasWords, loadWords, speaker } from "../words.js";
 import { PRESSES } from "./presses.js";
 import { screen } from "./view.js";
@@ -35,6 +36,8 @@ const club = new Club({
   draw: () => draw(),
 });
 
+pictures.changed = () => draw();
+
 let running = false; // a press of hers is being carried out: what appears now is asked for
 let first = true; // she has just opened the page, and that is asked for too
 
@@ -53,6 +56,7 @@ function draw() {
   fit(() => put(app, screen(club, say, words("app")), (button) => appeared(button, running || first || club.busy !== null)));
   clear(app);
   colourBar(app);
+  pictures.ready(club.state && club.night, club.line);
   const waits = club.busy && [...app.querySelectorAll("button[data-press]")].find(({ dataset }) => club.pressedOn === `${dataset.press} ${dataset.value ?? null}`);
   if (waits) waits.setAttribute("aria-busy", "true");
   const spoken = app.querySelector(".follows");

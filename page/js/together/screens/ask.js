@@ -5,11 +5,13 @@ import { html } from "../../html.js";
 import { draw } from "../../alone/parts.js";
 import { answered, listens, thinks } from "../../alone/screens/question.js";
 import { andThen, back, button, crown, field, foot, frame, lean, lock, notice } from "../../alone/screens/frame.js";
+import { moment, paper, voiceOf } from "../../alone/screens/sheet.js";
 import { figure } from "../figures.js";
 import { asReader } from "../reader.js";
 import { top } from "./parts.js";
 
 const PHASES = { listening: listens, thinking: thinks, answer: answered };
+const LONG = 60; // letters of a question: more than this is set smaller
 
 export function ask(club, say, app) {
   const { asking } = club;
@@ -19,22 +21,31 @@ export function ask(club, say, app) {
 
 const again = (say, press) => button({ press, sign: "again", word: say("again"), kind: "plain" });
 
-/** Svaram cannot hear now: the microphone is closed, and one press asks anew. */
-const notNow = (club, say) => frame({
-  crown: crown({ voice: "wide", still: true, row: html`${back(say, "back")}${lock(asReader(club), say)}` }),
-  field: field(""),
-  wall: html`${lean(figure(club.you.colour), "--part:.5;--wide:min(224px, 26dvh)", "at")}<h1 data-key="spoken">${club.asking.heard}</h1>
-    ${notice({ ...asReader(club), notice: "did_not_work" }, say)}${foot(again(say, "ask"), andThen(say))}`,
+/** Nothing can be heard of a question now, and one press asks anew: on the book's sheet, `inside` over the picture of the reader's own line. */
+const cannotAsk = (reader, say, inside, press) => paper({
+  row: html`${back(say, "back")}${voiceOf("stands")}<span class="right" data-key="right">${lock(reader, say)}</span>`,
+  field: html`<section class="field asks" data-key="field">${inside}</section>${moment(reader)}`,
+  wall: html`${notice(reader, say)}${foot(again(say, press), andThen(say))}`,
 });
 
+/** Svaram cannot hear now: the microphone is closed, and their words stay. */
+function notNow(club, say) {
+  const { heard } = club.asking;
+  const words = html`<h1 class="spoken ${heard.length > LONG && "long"}" data-key="spoken">${heard}</h1>`;
+  return cannotAsk({ ...asReader(club), notice: "did_not_work" }, say, words, "ask");
+}
+
 export function noMicrophone(club, say) {
-  const asks = club.mic.purpose === "ask";
+  if (club.mic.purpose === "ask") {
+    const words = html`<span class="of-no" data-key="no">${draw("sign", "micoff")}</span><h1 class="headline" data-key="head">${say("mic_is_off")}</h1>`;
+    return cannotAsk(asReader(club), say, words, "mic_again");
+  }
   const picture = html`${figure(club.you.colour)}<span class="badge">${draw("sign", "micoff")}</span>`;
   return frame({
-    kind: asks ? "" : "rosy",
-    crown: crown({ voice: "wide", still: true, row: asks ? html`${back(say, "back")}${lock(asReader(club), say)}` : top(club, say, "listen_only") }),
+    kind: "rosy",
+    crown: crown({ voice: "wide", still: true, row: top(club, say, "listen_only") }),
     field: field(draw("view", "low", "bare")),
     wall: html`${lean(picture, "--part:.5;--wide:min(228px, 27dvh)", "at")}<h1 data-key="head">${say("mic_is_off")}</h1>${notice(asReader(club), say)}
-      ${asks ? foot(again(say, "mic_again"), andThen(say)) : foot(button({ press: "listen_only", word: say("not_now") }), button({ press: "mic_again", sign: "again", word: say("again"), kind: "main" }))}`,
+      ${foot(button({ press: "listen_only", word: say("not_now") }), button({ press: "mic_again", sign: "again", word: say("again"), kind: "main" }))}`,
   });
 }

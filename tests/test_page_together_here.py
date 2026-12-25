@@ -226,7 +226,7 @@ def test_an_answer_that_comes_too_late_opens_nothing(room, club):
     press(room, "talk")
     room.wait_for_selector("text=Press “Allow”")
     club.move("reading")
-    room.wait_for_selector("main.evening")
+    room.wait_for_selector("main.sheet")
     room.evaluate("phone.decide()")
     until(room, "phone.tracks.length")
     room.wait_for_timeout(50)
@@ -335,7 +335,7 @@ def test_in_the_middle_of_the_book_and_then_goes_on_for_this_reader_alone(club, 
     assert page.locator("button[data-press=start]").count() == 0 and page.locator("button[data-press=discuss]").count() == 1
     live(page)
     press(page, "go_on")
-    page.wait_for_selector("main.evening")
+    page.wait_for_selector("main.sheet")
     until(page, "!book().paused && book().currentTime >= 3")
     assert club.said("start") == []
 

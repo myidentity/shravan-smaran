@@ -1,79 +1,74 @@
-// The book is read to all, each in their own language; or it stands still for this reader alone. Whoever wants to talk has the wall under it.
+// The book is read to all, each in their own language; or it stands still for this reader alone. It stands on its own sheet: their sentence, the
+// picture of its moment, and on the panel under it who listens, how far each of them is, and the presses, or whoever wants to talk.
 
 import { html } from "../../html.js";
-import { leaf, words } from "../../alone/screens/book.js";
-import { along, andThen, button, crown, foot, frame, lean, notice, pair, share } from "../../alone/screens/frame.js";
-import { figure } from "../figures.js";
-import { dots, inTheBook, inWords, nameOf, shoulders, tilt } from "../people.js";
+import { levelOf } from "../../alone/fits.js";
+import { along, andThen, button, foot, notice, pair } from "../../alone/screens/frame.js";
+import { moment, paper, told } from "../../alone/screens/sheet.js";
+import { CROWDED, dots, inTheBook, inWords, who } from "../people.js";
 import { asReader } from "../reader.js";
 import { invitation } from "../talk/screens.js";
-import { enough, meta, top } from "./parts.js";
-
-const BENCH = 4; // so many names have room in one row
-const LISTENS = [["closed", "phones"], ["up", "phones"], ["phones"]]; // nobody listens like the others
-const listens = (one, k) => (one.place === "reading" ? LISTENS[k % LISTENS.length] : one.place === "ended" ? ["closed"] : []);
+import { enough, meta, onPaper } from "./parts.js";
 
 const ask = (say, word = say("ask_for_me"), more = {}) => button({ press: "ask", sign: "mic", word, lit: true, ...more });
 
 export function listening(club, say) {
   const { held, state } = club;
-  const asked = invitation(club, say);
   const others = inTheBook(club);
   const stop = state.may_discuss
     ? button({ press: "discuss", sign: "stop", word: say("stop_and_talk"), kind: "main" })
     : button({ press: "pause", sign: "stop", word: say("stop"), kind: "main" });
-  const mine = !state.enough && ask(say, say(others.length ? "ask_for_me" : "ask"), { kind: "plain long" });
+  const mine = !state.enough && ask(say, say(others.length ? "ask_for_me" : "ask"));
   const forMe = state.may_discuss && button({ press: "pause", sign: "hold", label: say("label.stop_for_me"), kind: "quiet hold" });
+  // no `pair` here: so "Ask" is another button than that of the stopped book, and the second tap of a double one on "And then?" does not press it (guard.js)
   const presses = held
     ? foot(button({ press: "listen", sign: "play", word: say("tap_to_listen"), kind: "main big" }))
-    : foot(mine && forMe ? pair(mine, forMe) : mine || forMe, stop);
-  return book(club, say, {
-    asked, others, still: held,
-    field: words(asReader(club), others.length && !asked ? "with-friends" : "with-reader", under(asked, others)),
-    wall: html`${people(club, say, others)}${bar(club, say, others)}${state.enough ? enough(say) : meta(club, say, { kind: others.length >= BENCH && "tall" })}
-      ${notice(asReader(club), say, { dark: state.enough })}${presses}`,
-  });
+    : html`<nav class="foot ${mine && forMe && "talks"}" data-key="foot">${mine}${forMe}${stop}</nav>`;
+  return book(club, say, { others, voice: held ? "stands" : "heard", words: told, presses });
 }
 
 export function stopped(club, say) {
   const { state, you } = club;
-  const asked = invitation(club, say);
   const others = inTheBook(club);
   const talk = state.may_discuss && button({ press: "discuss", word: say("stop_and_talk"), kind: "quiet" });
   // beside the other press the longer word has no room in Kannada
   const mine = !state.enough && ask(say, say(!others.length || (talk && you.language === "kn") ? "ask" : "ask_for_me"), { lit: false });
   return book(club, say, {
-    asked, others, still: true, kind: "on-with-it",
-    field: leaf(asReader(club), say, under(asked, others)),
-    wall: html`${people(club, say, others, [])}${bar(club, say, others)}${state.enough ? enough(say) : meta(club, say)}
-      ${notice(asReader(club), say, { dark: state.enough })}${foot(mine && talk ? pair(mine, talk) : mine || talk, andThen(say))}`,
+    others, voice: "stands", words: (reader, below) => kept(reader, say, below),
+    presses: foot(mine && talk ? pair(mine, talk) : mine || talk, andThen(say)),
   });
 }
 
-/** `asked`: the whole inside of the wall belongs to whoever wants to talk. */
-const book = (club, say, { asked, others, still, kind = "", field, wall }) => frame({
-  kind: `evening seats ${kind} ${asked ? "invited" : others.length >= BENCH ? "crowd-listens" : ""}`,
-  crown: crown({ voice: "wide", still, row: top(club, say) }),
-  field,
-  wall: asked || wall,
-});
+/** `words`: the sentence and its picture, for a reader and for what the room under them depends on (fits.js). Whoever wants to talk has the
+ * whole inside of the panel. */
+function book(club, say, { others, voice, words, presses }) {
+  const reader = asReader(club);
+  const asked = invitation(club, say);
+  const { enough: isEnough, may_discuss: may } = club.state;
+  const below = asked ? "asked" : [others.length, isEnough, may, club.held, reader.notice].join(" ");
+  return paper({
+    row: onPaper(club, say, voice),
+    field: words(reader, below),
+    wall: asked || html`${others.length > 0 && who(club, others, say)}${bar(club, say, others)}${isEnough ? enough(say) : meta(club, say)}
+      ${notice(reader, say, { dark: isEnough })}${presses}`,
+  });
+}
 
-/** What the room for the words depends on (fits.js). */
-const under = (asked, others) => (asked ? "asked" : Math.min(others.length, BENCH));
-
-/** This reader first, with the others who have the book now. */
-function people(club, say, others, mine = LISTENS[0]) {
-  const { you } = club;
-  if (!others.length) return lean(figure(you.colour, ...mine), `--part:${share(asReader(club))};--wide:min(122px, 16dvh)`, "at");
-  if (others.length >= BENCH) return shoulders([you, ...others], (one, k) => (one === you ? mine : listens(one, k)));
-  return html`<ul class="bench listening" aria-hidden="true" data-key="bench"><li data-key="${you.id}" style="${tilt(0)}">${figure(you.colour, ...mine)}<b><span class="its-name">${say("you")}</span></b></li>${
-    others.map((one, k) => html`<li data-key="${one.id}" style="${tilt(k + 1)}">${figure(one.colour, ...listens(one, k + 1))}<b><i class="of-figure" style="--of:var(--figure-${
-      one.colour % 12})"></i><span class="its-name">${nameOf(one, say)}</span></b></li>`)}</ul>`;
+/** The sentence at which this reader has stopped, as large as when it is read; that its place is kept stands where the one before it stood. */
+function kept(reader, say, below) {
+  const { night, line, language } = reader;
+  const scene = moment(reader);
+  const key = `kept ${language} ${line} ${innerWidth} ${innerHeight} ${below}`;
+  const level = levelOf(key);
+  const [one, two] = say("stopped");
+  return html`<section class="field words fits-${level}" data-fits="${key}" data-key="field"><p class="place-kept" role="status" data-key="kept"><b>${one}</b><span>${two}</span></p>
+    ${night && html`<p class="now" data-key="${line}" aria-current="true"><b>${night.text(line)}</b></p>`}${
+    level === 0 && night?.has(line + 1) && html`<p class="after" data-key="${line + 1}">${night.text(line + 1)}</p>`}</section>${scene}`;
 }
 
 /** Where everybody is: this reader's place is the lamp on the bar, the others are dots over it. It is read out in words, with every name. */
 function bar(club, say, others) {
   const said = others.length ? inWords(club, others, say) : say("label.so_far");
-  return html`<div class="progress ${others.length >= BENCH && "crowded-bar"}" role="img" aria-label="${said}" data-key="progress">${
+  return html`<div class="progress ${others.length >= CROWDED && "crowded-bar"}" role="img" aria-label="${said}" data-key="progress">${
     along(asReader(club), club.night && dots(club, others))}</div>`;
 }

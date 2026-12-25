@@ -7,6 +7,9 @@ from tests.page_server import FIRST
 from tests.page_together_browser import browser, club, friend, live, phone, press, until, wait_for, words  # noqa: F401
 
 pytestmark = pytest.mark.browser
+ASKS = "button[data-press=done]"  # on the screen on which a question is heard, and on no other
+LISTENS = f"{ASKS}:not([aria-disabled])"  # and the microphone is open
+THINKS = "text=The book is thinking"
 
 
 @pytest.fixture
@@ -19,6 +22,7 @@ def reader(club, phone):
     page.evaluate("call.join('svaram')")
     press(page, "go_on")
     until(page, "book().currentTime > 2.1")
+    live(page)  # "Ask" stands where "And then?" was pressed
     return page
 
 
@@ -49,7 +53,7 @@ def test_the_tap_silences_the_book_and_opens_the_microphone(reader, club):
     press(reader, "ask")
     assert reader.evaluate("book().paused")
     assert reader.evaluate("phone.asked.map((one) => one.tap)") == [True]
-    assert reader.locator(".heard").count() == 1
+    assert reader.locator(ASKS).count() == 1
     assert club.said("ask")[0]["line"] in (FIRST + 2, FIRST + 3)
 
 
@@ -63,7 +67,7 @@ def test_words_said_before_the_library_is_there_are_kept(club, phone):
     club.be("en", "paused", "Amma")
     page = phone()
     press(page, "ask")
-    page.wait_for_selector(".rings")
+    page.wait_for_selector(LISTENS)
     club.library.set()
     until(page, "window.call?.published.length")
     assert page.evaluate("call.published[0]") == {"name": "ask-41", "buffer": True, "state": "live"}
@@ -77,7 +81,7 @@ def test_a_question_from_the_first_word_to_the_answer_with_a_padlock_all_the_way
     svaram(reader, club, t="heard", text="What does Bayo")
     assert spoken(reader) == "What does Bayo"
     svaram(reader, club, t="thinking", q=7, text="What does Bayo mean?")
-    assert reader.locator(".thinking").count() == 1 and padlock.count() == 1
+    assert reader.locator(THINKS).count() == 1 and padlock.count() == 1
     svaram(reader, club, t="answer", q=7, text="A fond name.", kind="answer")
     assert reader.locator(".answer").inner_text() == "A fond name."
     assert reader.locator(".quoted").inner_text() == "“What does Bayo mean?”"
@@ -89,21 +93,20 @@ def test_a_question_from_the_first_word_to_the_answer_with_a_padlock_all_the_way
 def test_nothing_of_it_offers_to_type_or_shows_another_figure_than_their_own(reader, club):
     ask(reader)
     assert reader.locator("button[data-press=type], textarea").count() == 0
-    drawn = reader.locator(".heard .person").evaluate("(one) => one.outerHTML")
-    assert "--friend-1" in drawn
+    assert all("--friend-1" in drawn for drawn in reader.locator("main .person").evaluate_all("(all) => all.map((one) => one.outerHTML)"))
 
 
 def test_a_message_for_another_press_changes_nothing(reader, club):
     ask(reader)
     svaram(reader, club, t="answer", ask=12, q=3, text="An old answer.", kind="answer")
-    assert reader.locator(".heard").count() == 1 and "An old answer" not in words(reader)
+    assert reader.locator(ASKS).count() == 1 and "An old answer" not in words(reader)
 
 
 def test_done_shows_at_once_that_it_is_thought_about(reader, club):
     ask(reader)
     svaram(reader, club, t="heard", text="Who is she?")
     press(reader, "done")
-    assert reader.locator(".thinking").count() == 1
+    assert reader.locator(THINKS).count() == 1
     assert told(reader) == [{"t": "done", "ask": 41}]
     svaram(reader, club, t="nothing")
     assert "I did not hear that. Say it again." in words(reader)
@@ -127,7 +130,7 @@ def test_done_pressed_before_the_server_has_given_a_number_is_said_with_it(reade
     press(reader, "ask")
     live(reader)
     press(reader, "done")
-    assert reader.locator(".thinking").count() == 1
+    assert reader.locator(THINKS).count() == 1
     assert told(reader) == []
     club.move("asking", ask=41)
     club.say({"t": "ok", "n": club.said("ask")[0]["n"]})
@@ -158,7 +161,7 @@ def test_the_way_back_while_they_ask_leads_to_the_stopped_book(reader, club):
     ask(reader)
     press(reader, "back")
     assert closed(reader)
-    reader.wait_for_selector("main.on-with-it")
+    reader.wait_for_selector(".place-kept")
     wait_for(reader, lambda: club.you["place"] == "paused")
     until(reader, "call.unpublished.length === 1")
     assert told(reader) == [{"t": "hush"}]
@@ -172,7 +175,7 @@ def test_what_was_to_be_told_of_a_question_that_is_over_does_not_reach_svaram_in
     until(page, "window.call?.published.length")
     live(page)
     press(page, "back")
-    page.wait_for_selector("main.on-with-it")
+    page.wait_for_selector(".place-kept")
     live(page)
     press(page, "ask")
     until(page, "call.published.length === 2")
@@ -192,7 +195,7 @@ def test_the_microphone_off_under_an_answer_leaves_the_answer_and_another_questi
     assert reader.locator("button[data-press=mic_off]").count() == 0
     live(reader)
     press(reader, "speak")
-    reader.wait_for_selector(".rings")
+    reader.wait_for_selector(LISTENS)
     until(reader, "call.published.length === 2")
     assert reader.evaluate("call.published[1].name") == "ask-42"
 
@@ -202,14 +205,14 @@ def test_a_move_by_the_server_closes_it(reader, club, place):
     ask(reader)
     club.move(place)
     until(reader, "phone.tracks.every((track) => track.readyState === 'ended')")
-    assert reader.locator(".heard").count() == 0
+    assert reader.locator(ASKS).count() == 0
 
 
 def test_sixty_quiet_seconds_close_it(reader, club):
     ask(reader)
     svaram(reader, club, t="quiet")
     assert closed(reader)
-    reader.wait_for_selector("main.on-with-it")
+    reader.wait_for_selector(".place-kept")
     wait_for(reader, lambda: club.said("pause"))
 
 
@@ -251,7 +254,7 @@ def test_a_no_of_the_phone_leads_on_with_the_book_or_to_another_try(reader, club
     assert reader.evaluate("call.published[0].name") == "ask-41"
     live(reader)
     press(reader, "back")
-    reader.wait_for_selector("main.on-with-it")
+    reader.wait_for_selector(".place-kept")
     live(reader)
     reader.evaluate("phone.answer = 'no'")
     press(reader, "ask")

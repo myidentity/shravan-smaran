@@ -12,6 +12,7 @@ from tests.page_browser import settle
 from tests.page_cards_server import NIGHT
 from tests.page_server import FIRST, a_night
 from tests.page_together_browser import TogetherServer, friend, friends
+from tests.phone import words_in
 
 CLUB = {"en": "Sunday readers", "kn": "ಭಾನುವಾರದ ಓದುಗರು"}
 YOU = "Amma"
@@ -302,6 +303,11 @@ def book_at_a_long_line_with_an_invitation(club, code):
     return book_with_an_invitation(club, code)
 
 
+def stopped_with_an_invitation(club, code):
+    book_four(club, code)
+    club.discussion = TALK
+
+
 def stopped_alone(club, code):
     return _book(club, code, place="paused")
 
@@ -359,7 +365,7 @@ def asking_phone_asks(club, code):
 
 def asking_no_microphone(club, code):
     book_four(club, code)
-    return lambda page: (page.evaluate("phone.answer = 'no'"), _tap(page, "ask"), page.wait_for_selector(".badge"))
+    return lambda page: (page.evaluate("phone.answer = 'no'"), _tap(page, "ask"), page.wait_for_selector("text=" + words_in(code)["alone"]["mic_is_off"]))
 
 
 def thinking(club, code):
