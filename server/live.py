@@ -246,6 +246,17 @@ class Live:
             return
         self._later(0.0, self.gone_home, (person, before.club, before.place))
 
+    def is_nobodys(self, before):
+        """No browser has this name any more. `before`: the row as it was. Whatever page was theirs, on either road, is nobody's, and no call of theirs is open."""
+        for page_of in (self.page_of, self.alone.page_of):
+            older = page_of.pop(before.id, None)
+            if older is not None:
+                older.tell("replaced")
+                older.free()
+        self._end_absence(before.id)
+        self.her_calls.close(before.id)
+        self._later(0.0, self.gone_home, (before.id, before.club, before.place))
+
     def gone_home(self, who):
         """After the change that took them there: the others are told, and no call of the club's is open for them."""
         person, club, place = who
@@ -289,7 +300,7 @@ class Live:
         if t == "discuss":
             if self.minutes.are_over(page.club):
                 raise Refused("the calls have had their most of the day")
-            what = (*what, self._have_a_page())
+            what = (*what, self.have_a_page())
         getattr(self.moves, t)(page.person, *what)
         self.cards.reached(before, page.person)
         if t == "leave":
@@ -352,6 +363,8 @@ class Live:
 
     def _may_be_open(self, club, person):
         """Whether anybody may be in the own room of this person now, or in the club's for None."""
+        if person is None and not self.club_page.may_be_open(club):
+            return False
         return self.rest.may_be_open(club, person) or self.her_calls.may_be_open(person)
 
     def _may_call(self, person):
@@ -378,7 +391,7 @@ class Live:
         club, people, now = self.store.club(club), self.store.people(club), self.clock()
         enough, spent = self.minutes.are_over(club.id), self.is_spent(club)
         self._keep_time(club)
-        here = self._have_a_page()
+        here = self.have_a_page()
         for page in [page for page in self.pages if page.club == club.id]:
             ask = self.store.newest_ask(page.person) if page.person else None
             stirred = self.stirs.get(club.id)
@@ -461,7 +474,7 @@ class Live:
 
     # People without a page
 
-    def _have_a_page(self):
+    def have_a_page(self):
         """Also whoever has lost their line only for a moment."""
         return {*self.page_of, *(self.absent.keys() - self.gone)}
 
