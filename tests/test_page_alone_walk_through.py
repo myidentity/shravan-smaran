@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.page_alone_browser import alone, browser, everything, opens  # noqa: F401
+from tests.page_alone_browser import alone, browser, but_for_the_third_place, everything, opens  # noqa: F401
 from tests.page_alone_paper import ON_PAPER, sign_of, signs
 from tests.page_alone_presses import PAPER, WITH_CARDS
 from tests.page_alone_screens import SCREENS, TYPED, bring
@@ -59,7 +59,7 @@ CODES = pytest.mark.parametrize("code", ["en", "kn"])
 
 def look(name, code, alone, opens):
     page = bring(name, alone, code, opens, size=PHONE)
-    said = everything(page).replace(TYPED[code], "").replace("English", "").replace("ಕನ್ನಡ", "").replace("Allow", "")
+    said = but_for_the_third_place(everything(page), code).replace(TYPED[code], "").replace("English", "").replace("ಕನ್ನಡ", "").replace("Allow", "")
     assert {"en": KANNADA, "kn": LATIN}[code].search(said) is None, said
     assert not re.search(rf"\b({NOT_FOR_HER})\b", said, re.IGNORECASE), said
     assert not re.search(NOT_FOR_HER_KN, said), said
@@ -82,7 +82,7 @@ def measure(page, name):
 
 
 @CODES
-@pytest.mark.parametrize("name", ["first_screen", "next_day", "next_day_by_eye", "too_many_new_people"])
+@pytest.mark.parametrize("name", ["first_screen", "next_day", "next_day_by_eye", "finished", "too_many_new_people"])
 def test_the_first_screen(name, code, alone, opens):
     look(name, code, alone, opens)
 

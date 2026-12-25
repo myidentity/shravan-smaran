@@ -1,10 +1,11 @@
 """The pretend phone at the entry's bare address: somebody who reads alone."""
 
+import json
 import os
 
 import pytest
 
-from tests.page_alone_server import SECRET, AloneServer
+from tests.page_alone_server import PAGE, SECRET, AloneServer
 from tests.page_browser import FONTS, PHONE, WATCH, _font, browser, press, settle, until  # noqa: F401
 
 STILL = 1150  # milliseconds after which a text that has not moved counts as read
@@ -103,6 +104,14 @@ def scroll_to(page, line, down=0):
 
 def heard_of(server, *kinds):
     return [message["t"] for message in server.heard if message["t"] in kinds]
+
+
+def but_for_the_third_place(said, code):
+    """What `everything` gives, without the name of the third place at the foot: the one word about others that somebody who reads alone is told."""
+    foot = json.loads((PAGE / "words" / f"{code}.json").read_text(encoding="utf-8"))["cards"]
+    for one in (foot["label"]["tabs"], foot["tab_club"]):
+        said = "\n".join(line for line in said.split("\n") if line.strip() != one)
+    return said
 
 
 def everything(page):

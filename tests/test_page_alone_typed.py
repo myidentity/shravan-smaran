@@ -142,7 +142,7 @@ def test_and_then_leads_back_to_the_text_where_it_stood(typing, alone):
 
 def test_after_the_last_line_she_can_still_ask_and_is_at_the_end_again(alone, opens):
     alone.read(a_night(lines=4))
-    alone.be(line=FIRST + 3)
+    alone.be(line=FIRST + 3, finished=False)
     page = opens()
     tap(page, "go_on")
     page.wait_for_selector("text=Night One is over.")

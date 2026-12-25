@@ -23,7 +23,7 @@ def text(alone, opens):
 
     def begin(code="en", line=FIRST, hold=None, **phone):
         the_book(alone)
-        alone.be(code, way="eye", line=line)
+        alone.be(code, way="eye", line=line, finished=False)
         page = opens(locale=f"{code}-IN", **phone)
         settle(page)
         if hold:

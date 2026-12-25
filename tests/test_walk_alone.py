@@ -12,7 +12,7 @@ import pytest
 from server.live import Times
 from tests.made_call import LIBRARY, running
 from tests.made_night import FIRST, LAST, LINES
-from tests.page_alone_browser import everything, scroll_to, seen, tap
+from tests.page_alone_browser import but_for_the_third_place, everything, scroll_to, seen, tap
 from tests.page_browser import FONTS, _font, browser, until, wait_for  # noqa: F401
 from tests.phone import words_in
 from tests.stand_in import written
@@ -127,7 +127,7 @@ class Alone:
 
     def is_hers(self, page):
         """Nothing on the screen, or read out from it, speaks of others or of how it works, and it is all in her language."""
-        words = everything(page)
+        words = but_for_the_third_place(everything(page), self.code)
         for one in ("English", "ಕನ್ನಡ", TYPED, SAID):  # the languages' own names, and what she has said herself
             words = words.replace(one, "")
         found = [word for word in NEVER[self.code] if word in words.casefold().split()]
