@@ -2,6 +2,7 @@
 
 import json
 import shutil
+from dataclasses import replace
 from datetime import datetime
 
 import pytest
@@ -11,7 +12,7 @@ from book.ledger import Ledger
 from book.reading import Night
 from tests.made_cards import CARDS
 from tests.made_night import LINES
-from tests.smaran_stand_ins import CardModels
+from tests.smaran_stand_ins import CardModels, cards, english
 from tests.stand_in import refused
 from tests.worker_stand_ins import spend_everything
 from worker.smaran import night as command
@@ -198,6 +199,40 @@ def test_when_fewer_than_three_stand_it_keeps_them_and_says_how_many(run):
     doubts = {f'says: "Shyam at {word}"': 0.1 for word in ("one", "two", "three", "four")}
     code, said = run(*YES, models=CardModels(doubts=doubts))
     assert code == 0 and "Only 2 of 3 there" in said and len(run.night().cards()) == 2
+
+
+def drop(run, *numbers):
+    write_cards(run.file, [replace(card, dropped=card.number in numbers) for card in load_cards(run.file)])
+
+
+def test_more_keeps_what_was_read_with_its_numbers_and_sounds_and_puts_the_new_ones_into_the_books_order(run):
+    words = ("one", "two", "three", "four", "five", "six")
+    run(*YES, models=CardModels(doubts={f'says: "Shyam at {word}"': 0.1 for word in words[3:]}))
+    drop(run, 1, 3)
+    before = {card.number: card for card in load_cards(run.file)}
+    sound = sound_file(run.sounds, "en", 2, "front")
+    sound.write_bytes(b"a sound")
+    code, said = run("--more", *YES, models=CardModels([cards(*(english(n) for n in range(6)))]))
+    now = load_cards(run.file)
+    assert code == 0 and [(card.number, card.line) for card in now] == [(1, 5), (2, 6), (3, 7), (4, 8), (5, 9), (6, 10)]
+    assert all(card == before[card.number] for card in now if card.number in before) and sound.read_bytes() == b"a sound"
+    assert [card.number for card in run.night().cards()] == [2, 4, 5]
+    assert "Card 4, line 8" in said and "Card 2, line 6" not in said, "only the new ones are to be read"
+
+
+def test_when_three_are_left_no_more_are_asked_for(run):
+    run(*YES)
+    drop(run, 1, 2, 3)
+    code, said = run("--more", *YES)
+    assert code == 0 and "3 cards are given already" in said and "Nothing was sent." in said and run.models.requests == 0
+
+
+def test_when_nothing_more_stands_the_file_stays_as_it_is(run):
+    run(*YES)
+    drop(run, 1, 2, 3, 4, 5)
+    before = run.file.read_bytes()
+    code, said = run("--more", *YES, models=CardModels(doubts={"Do the lines tell this": 0.1}))
+    assert code == 1 and said.splitlines()[-1] == "No card stood, so none were written." and run.file.read_bytes() == before
 
 
 # What whoever reads the cards is shown

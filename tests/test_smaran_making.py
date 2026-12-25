@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from book.cards import GIVEN, LONGEST, TOGETHER
+from book.cards import GIVEN, LONGEST, TOGETHER, Card
 from book.ledger import Ledger
 from book.sarvam import NotBilled
 from tests.made_night import LINES
@@ -26,9 +26,9 @@ REPO = Path(__file__).parent.parent
 def make(tmp_path, made_night):
     """Makes the cards of the made-up night with these answers."""
 
-    async def _make(*writings, purse=None, **answers):
+    async def _make(*writings, purse=None, kept=(), **answers):
         _make.models, _make.record = CardModels(writings, **answers), Record()
-        one = Making(made_night, _make.record.client(_make.models), purse or purse_in(tmp_path), _make.record)
+        one = Making(made_night, _make.record.client(_make.models), purse or purse_in(tmp_path), _make.record, kept)
         return await one.cards()
 
     return _make
@@ -171,6 +171,31 @@ async def test_what_comes_the_second_time_on_a_line_that_has_its_card_goes(make)
 async def test_they_are_asked_for_four_times_and_no_fifth_time_whatever_stands(make, stand, doubts):
     assert len(await make(doubts=doubts)) == stand
     assert len(make.models.asked_to_write) == making.ASKED_AT_MOST == 4
+
+
+# More, beside those that somebody has read
+
+
+def read_before(dropped, *places):
+    """Cards of the file, with the numbers 1, 2 ...; `dropped`: the numbers of those that were dropped."""
+    for number, place in enumerate(places, 1):
+        card = a_card(place)
+        yield Card(number, card["quote"]["line"], card["question"], card["title"], card["points"], dropped=number in dropped)
+
+
+async def test_more_are_asked_for_beside_those_that_were_kept_and_get_the_next_numbers(make):
+    kept = list(read_before({2}, 0, 1, 2))  # lines 5 and 7 are taken, 6 is free again
+    made = await make(cards(*(english(n) for n in range(6))), kept=kept, doubts=falls(3, 4))
+    assert [(card.number, card.line) for card in made] == [(4, 10)], "two were kept, so one more is enough"
+    assert len(make.models.asked_to_write) == 1
+    assert notes_on(make, 5) == notes_on(make, 7) == ["it is there already, or was dropped"] == notes_on(make, 6)
+    assert "Shyam at two" not in repr(make.models.asked_to_check), "and what was dropped once is not looked at again"
+
+
+async def test_a_new_card_on_the_line_of_one_that_was_kept_goes(make):
+    [kept] = read_before((), 0)
+    made = await make(cards(*(english(n, line=5 if n == 7 else None) for n in range(6, 12))), kept=[kept])
+    assert 5 not in [card.line for card in made] and "another card stands on line 5" in notes_on(make, 5)
 
 
 async def test_never_more_than_four_requests_are_under_way(make):

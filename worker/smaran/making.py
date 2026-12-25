@@ -16,22 +16,25 @@ ASKED_AT_MOST = 4  # times, for six cards each: again only while fewer stand tha
 
 
 class Making:
-    """`record` is a `Record`: it is told what became of each card."""
+    """`record` is a `Record`: it is told what became of each card. `kept`: the cards that are there already, those that a person has dropped too."""
 
-    def __init__(self, night, client, purse, record):
+    def __init__(self, night, client, purse, record, kept=()):
         self._night, self._given = night, for_the_part(night)
         self._client, self._purse, self._record = client, purse, record
+        self._taken = {card.line for card in kept if not card.dropped}
+        self._known = {card.question[ENGLISH] for card in kept}
+        self._first = max((card.number for card in kept), default=0) + 1
 
     async def cards(self):
-        """Every card that stands, in the book's order with its number, no two on one line of the book. Raises Plain where Sarvam refuses or the
-        money ends."""
+        """Every new card that stands, in the book's order with its number, no two on one line of the book. Raises Plain where Sarvam refuses or
+        the money ends."""
         stand = {}  # {line of the book: (the card, what is kept of it)}
         for _ in range(ASKED_AT_MOST):
             await self._six_more(stand)
-            if len(stand) >= GIVEN:
+            if len(self._taken) + len(stand) >= GIVEN:
                 break
         made = []
-        for number, line in enumerate(sorted(stand), 1):
+        for number, line in enumerate(sorted(stand), self._first):
             card, kept = stand[line]
             kept["number"] = number
             made.append(Card(number, line, card.question, card.title, list(card.points)))
@@ -39,7 +42,7 @@ class Making:
 
     async def read_back(self, cards):
         """{number: what came back of its other languages}, see `read_back.py`."""
-        rows = await at_once([partial(read_back, card, self._given, self._client, self._purse) for card in cards])
+        rows = await at_once([partial(read_back, card, self._given, self._night, self._client, self._purse) for card in cards])
         came = {card.number: each for card, each in zip(cards, rows)}
         for kept in self._record.cards:
             kept["read_back"] = came.get(kept["number"], [])
@@ -50,7 +53,7 @@ class Making:
         kept = [self._record.card(card) for card in cards]
         wholes = await at_once([partial(self._whole, card, one["notes"].append) for card, one in zip(cards, kept)])
         for card, one in zip(wholes, kept):
-            if card and card.line in stand:
+            if card and card.line in self._taken | stand.keys():
                 one["notes"].append(f"another card stands on line {card.line}")
             elif card:
                 stand[card.line] = card, one
@@ -64,6 +67,9 @@ class Making:
 
     async def _through(self, card, note):
         """Looked at for its length twice: what is too long in English is not put into another language."""
+        if card.question[ENGLISH] in self._known:
+            note("it is there already, or was dropped")
+            return None
         card = await proved(card, self._given, self._client, self._purse, note)
         card = card and await self._with_room(card, note)
         card = card and await in_every_language(card, self._given, self._night, self._client, self._purse, note)

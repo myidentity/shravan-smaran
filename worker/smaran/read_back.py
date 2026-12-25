@@ -3,6 +3,7 @@ read them can look. It is no reader: what it finds nothing in has still been rea
 """
 
 import asyncio
+import re
 
 from book.languages import LANGUAGES
 from book.prices import sarvam_105b_cost
@@ -12,6 +13,7 @@ from worker.asking import asked
 from worker.checks import check, yes_or_no
 from worker.into_language import SAME, SAYS_THE_SAME, names_in_it
 from worker.smaran.given import ENGLISH
+from worker.smaran.languages import words_for
 from worker.smaran.proved import SILENT
 from worker.smaran.written import twice, unless_silent
 
@@ -19,21 +21,22 @@ BACK = (
     "You are given a short text in {language} about a story. Say in English what it means: translate it, do not spell its words in English letters. "
     "Answer with the English and nothing else."
 )
-NAMES = " The names in it: {names}."
+WORDS = " The words in it: {words}."
 MOST_TOKENS_OUT = 300
 # A question that came back. Measured on ten that were right and ten that asked something else: these got 0.14 at most, nine of the right ones 0.32 and more.
 ASKS_THE_SAME = 'Two questions about the story. In English: "{english}" In {language}: "{text}" Do both ask the same thing, about the same person?'
 SAME_QUESTION = 0.25
 
 
-async def read_back(card, given, client, purse):
+async def read_back(card, given, night, client, purse):
     """[{language, part, text, back, same, found}], one for each text that is not English. `same`: how likely both say the same. `found`: they do
     not, or nothing that can be used came back."""
     rows = []
     for language in card.question:
         for part, text in texts_of(card):
             if language != ENGLISH:
-                back = await unless_silent(twice(lambda text=text, language=language: _into_english(text[language], language, client, purse), SILENT))
+                request = _request_for(text[language], language, words_for(night, language)["words"])
+                back = await unless_silent(twice(lambda request=request: _into_english(request, client, purse), SILENT))
                 words, enough = (ASKS_THE_SAME, SAME_QUESTION) if part == "question" else (SAYS_THE_SAME, SAME)
                 same = await _same(words, text[ENGLISH], back, given, client, purse) if back else None
                 row = {"language": language, "part": part, "text": text[language], "back": back, "same": same}
@@ -46,15 +49,17 @@ def texts_of(card):
     return [("question", card.question), ("title", card.title), *(("point", point) for point in card.points)]
 
 
-def _request_for(text, language):
-    names = ", ".join(f"{name.spelled[language]} = {name.spelled[ENGLISH]}" for name in names_in_it(text, language))
-    task = BACK.format(language=LANGUAGES[language].name) + (NAMES.format(names=names) if names else "")
+def _request_for(text, language, words):
+    """`words`: rows of the words file: a word in English, the book's own for it, and how that stands in a text. A name and such a word are told, or the
+    machine reads a sin as a poor man."""
+    told = [f"{name.spelled[language]} = {name.spelled[ENGLISH]}" for name in names_in_it(text, language)]
+    told += [f"{theirs} = {english}" for english, theirs, as_it_stands in words if re.search(as_it_stands, text)]
+    task = BACK.format(language=LANGUAGES[language].name) + (WORDS.format(words=", ".join(told)) if told else "")
     messages = [{"role": "system", "content": task}, {"role": "user", "content": text}]
     return {"model": MODEL, "reasoning_effort": NO_THINKING, "max_tokens": MOST_TOKENS_OUT, "messages": messages}
 
 
-async def _into_english(text, language, client, purse):
-    request = _request_for(text, language)
+async def _into_english(request, client, purse):
     with purse.take(MODEL, most_it_can_cost(request)) as entry:
         answer = await asked(lambda: client.chat.completions(**request, request_options=NO_RETRIES_BY_THE_KIT))
         if answer.usage:  # else it stays in the ledger at the most it can have cost

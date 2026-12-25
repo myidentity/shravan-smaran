@@ -2,10 +2,12 @@
 
     python -m worker.smaran.night                                  (sends nothing: says what it costs at most)
     python -m worker.smaran.night --limit RUPEES --yes             (makes the cards: sends, and costs)
+    python -m worker.smaran.night --more --limit RUPEES --yes      (keeps the cards that were not dropped, and makes more until three are given)
     python -m worker.smaran.night --sounds --limit RUPEES --yes    (makes the sounds of those that are given)
 
 The cards are ONE file beside the book's texts, and part of the book. Where it is there, nothing is sent; `--again` makes them anew, and the
-sounds of the old ones go. Whoever reads them sets `dropped` and `drawing` in the file, and changes no word. What was asked for, every score
+sounds of the old ones go. Whoever reads them sets `dropped` and `drawing` in the file, and changes no word; with
+`--more` a card keeps its number and its sounds. What was asked for, every score
 and why a card fell is kept in `data/`.
 """
 
@@ -18,7 +20,7 @@ from pathlib import Path
 
 from sarvamai import AsyncSarvamAI
 
-from book.cards import DRAWINGS, GIVEN, cards_file, write_cards
+from book.cards import DRAWINGS, GIVEN, cards_file, load_cards, write_cards
 from book.languages import LANGUAGES
 from book.ledger import DATA, Ledger
 from book.prices import rupees, speech_cost
@@ -52,8 +54,9 @@ class Command:
         self._sounds() if self._args.sounds else self._cards()
 
     def _cards(self):
-        if self._file.exists() and not self._args.again:
-            tell(f"The cards of this part are made already: {self._file}. Nothing was sent. --again makes them anew.")
+        kept = load_cards(self._file) if self._args.more else []
+        if why := self._none_wanted(kept):
+            tell(f"{why} Nothing was sent.")
             return
         tell(
             f"Six cards are asked for, and again while fewer than {GIVEN} stand, {ASKED_AT_MOST} times at most. "
@@ -65,13 +68,21 @@ class Command:
             return
         limit, client = limit_of(self._args.limit), self._make_client(self._env)
         limit = min(limit, Ledger(self._ledger).spent() + MOST_FOR_THE_CARDS)
-        cards, came_back = self._made(client, Purse(self._ledger, limit=limit))
-        self._keep(cards)
-        self._tell_of(cards, came_back)
+        cards, came_back = self._made(client, Purse(self._ledger, limit=limit), kept)
+        self._keep(sorted([*kept, *cards], key=lambda card: card.line))
+        self._tell_of(cards, came_back, len(cards) + _given_of(kept))
 
-    def _made(self, client, purse):
+    def _none_wanted(self, kept):
+        """Why no card is asked for, or None."""
+        if self._args.more:
+            return f"{GIVEN} cards are given already." if _given_of(kept) >= GIVEN else None
+        if self._file.exists() and not self._args.again:
+            return f"The cards of this part are made already: {self._file}. --more makes more where some were dropped, --again makes them anew."
+        return None
+
+    def _made(self, client, purse, kept):
         record = Record()
-        making = Making(self._night, record.client(client), purse, record)
+        making = Making(self._night, record.client(client), purse, record, kept)
 
         async def make():
             cards = await making.cards()
@@ -91,11 +102,12 @@ class Command:
         return cards, came_back
 
     def _keep(self, cards):
-        """The file is there whole or not at all. The sounds of the cards before go first: under the same numbers they would say other words."""
+        """The file is there whole or not at all. When they are made anew the sounds of the cards before go first: under the same numbers they
+        would say other words."""
         half = self._file.with_name(f"half-{self._file.name}")
         try:
             write_cards(half, cards)
-            for old in self._night.sounds.glob("*/card-*-*.m4a"):
+            for old in [] if self._args.more else self._night.sounds.glob("*/card-*-*.m4a"):
                 old.unlink()
             half.replace(self._file)
         except OSError as problem:
@@ -103,13 +115,13 @@ class Command:
         finally:
             half.unlink(missing_ok=True)
 
-    def _tell_of(self, cards, came_back):
+    def _tell_of(self, cards, came_back, stand):
         tell("\n".join(["", *shown(cards, came_back, self._night)]))
-        if len(cards) < GIVEN:
-            tell(f"Only {len(cards)} of {GIVEN} there: six cards were asked for {ASKED_AT_MOST} times, and the others fell.")
+        if stand < GIVEN:
+            tell(f"Only {stand} of {GIVEN} there: six cards were asked for {ASKED_AT_MOST} times, and the others fell.")
         tell(found_by_the_machine(cards, came_back))
         tell(
-            f"Now read every card in English against the lines of the book. In {self._file} set `dropped` to true on what is not so, and give each its "
+            f"Now read every one of these in English against the lines of the book. In {self._file} set `dropped` to true on what is not so, and give each its "
             f"`drawing` ({', '.join(DRAWINGS)}), no two of the first {GIVEN} the same. Change no word. Then make the sounds with --sounds."
         )
         tell(f"Done: {self._spent()}.")
@@ -143,12 +155,17 @@ class Command:
         return f"the ledger holds Rs {Ledger(self._ledger).spent():.2f}"
 
 
+def _given_of(cards):
+    return sum(not card.dropped for card in cards)
+
+
 def _arguments(argv):
     parser = argparse.ArgumentParser(prog="python -m worker.smaran.night", description="Make the cards of the night's part, or their sounds.")
     parser.add_argument("--limit", help="stop before the ledger's sum passes this many rupees")
     parser.add_argument("--yes", action="store_true", help="really send it (this costs); without it nothing is sent")
     which = parser.add_mutually_exclusive_group()
     which.add_argument("--again", action="store_true", help="make the cards anew although they are there; the sounds of the old ones go")
+    which.add_argument("--more", action="store_true", help="keep the cards that were not dropped, and make more until three are given")
     which.add_argument("--sounds", action="store_true", help="make the sounds of the cards that are given, after a person has read them")
     return parser.parse_args(argv)
 

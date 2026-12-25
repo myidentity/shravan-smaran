@@ -49,6 +49,12 @@ async def in_every_language(card, given, night, client, purse, note):
     return whole
 
 
+def words_for(night, language):
+    """What an answer in writing is given of the words file, and the words that only a card is given."""
+    given = sentences(night, language)["from_english"]
+    return {**given, "words": [*given["words"], *given.get("on_cards", [])]}
+
+
 class _Into:
     """Puts one text after the other into these languages."""
 
@@ -60,18 +66,13 @@ class _Into:
         """{language: text}, or None if it failed in one of them."""
         each = {ENGLISH: text[ENGLISH]}
         for language in self._languages:
-            put = put_into(text[ENGLISH], language, self._words(language), self._given.state, self._write, self._check, task, same)
+            put = put_into(text[ENGLISH], language, words_for(self._night, language), self._given.state, self._write, self._check, task, same)
             each[language] = await unless_silent(put, self._note)
             if each[language] is None:
                 said = f": {text[ENGLISH]}" if task == PUT_INTO else ""
                 self._note(f"{what} did not come right into {LANGUAGES[language].name}{said}")
                 return None
         return each
-
-    def _words(self, language):
-        """What an answer in writing is given of the words file, and the words that only a card is given."""
-        given = sentences(self._night, language)["from_english"]
-        return {**given, "words": [*given["words"], *given.get("on_cards", [])]}
 
     async def _write(self, messages):
         return await twice(lambda: write(self._client, self._purse, messages), SILENT)

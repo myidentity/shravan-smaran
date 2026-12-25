@@ -1,5 +1,7 @@
 """The other languages of a card, put back into English by a machine and held against the English they were made from."""
 
+from dataclasses import replace
+
 import pytest
 
 from book.cards import Card
@@ -17,9 +19,9 @@ TITLE = "ಶ್ಯಾಮ ಅ"
 
 @pytest.fixture
 def back(tmp_path, made_night):
-    async def _back(**answers):
+    async def _back(card=CARD, **answers):
         _back.models = CardModels(**answers)
-        return await read_back(CARD, for_the_part(made_night), _back.models, purse_in(tmp_path))
+        return await read_back(card, for_the_part(made_night), made_night, _back.models, purse_in(tmp_path))
 
     return _back
 
@@ -44,7 +46,13 @@ async def test_its_meaning_is_asked_for_in_english_and_not_its_sound_in_english_
     assert asked["model"] == "sarvam-105b" and asked["messages"][1] == {"role": "user", "content": "ಶ್ಯಾಮ ಏನು ಮಾಡಿದ ಅ?"}
     task = asked["messages"][0]["content"]
     assert "in Kannada" in task and "Say in English what it means" in task and "Latin" not in task
-    assert task.endswith("The names in it: ಶ್ಯಾಮ್ = Shyam.")
+    assert task.endswith("The words in it: ಶ್ಯಾಮ್ = Shyam.")
+
+
+async def test_the_books_words_in_it_are_told_so_that_a_sin_is_no_poor_man(back):
+    sin = {"en": "One should be ashamed to commit sin.", "kn": "ಪಾಪ ಮಾಡಲು ನಾಚಿಕೆಪಡಬೇಕು."}
+    await back(replace(CARD, points=[sin]), backs={sin["kn"]: sin["en"]})
+    assert back.models.asked_to_read_back[2]["messages"][0]["content"].endswith("The words in it: ನಾಚಿಕೆ = shame, ನಾಚಿಕೆಪಡು = ashamed, ಪಾಪ ಮಾಡು = commit sin.")
 
 
 @pytest.mark.parametrize("sure, found", [(0.25, False), (0.24, True)])

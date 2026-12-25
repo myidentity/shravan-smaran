@@ -74,13 +74,16 @@ async def test_a_question_and_a_title_are_called_so_and_a_point_goes_as_an_answe
     assert "{" not in "".join(said)
 
 
-async def test_the_rounds_of_the_tree_go_in_the_books_own_word_on_a_card(put, made_night):
-    """A model wrote "roaming" and "girth" for them."""
+async def test_the_rounds_of_the_tree_and_shame_go_in_the_books_own_words_on_a_card(put, made_night):
+    """A model wrote "roaming" and "girth" for them, and "humiliation" for shame."""
     said, theirs = "Shyam made the rounds.", "ಶ್ಯಾಮ ಪ್ರದಕ್ಷಿಣೆ ಹಾಕಿದ."
     points = [{"en": said}, {"en": TWO}]
     card = await put(english(points=points), puts={said: ["ಶ್ಯಾಮ ಸುತ್ತಾಟ ಮಾಡಿದ.", theirs]})
     assert card.points[0] == {"en": said, "kn": theirs}
     assert "rounds = ಪ್ರದಕ್ಷಿಣೆ" in put.models.asked_to_put[2]["messages"][0]["content"]
+    shame = {"en": "Shame for sin only", "kn": "ಪಾಪಕ್ಕೆ ಮಾತ್ರ ನಾಚಿಕೆ"}
+    card = await put(english(title={"en": shame["en"]}), puts={shame["en"]: ["ಪಾಪಕ್ಕೆ ಮಾತ್ರ ಅವಮಾನ", shame["kn"]]})
+    assert card.title == shame, "the first says humiliation"
     assert "rounds" not in [row[0] for row in sentences(made_night, "kn")["from_english"]["words"]], "answers in writing go as before"
 
 
