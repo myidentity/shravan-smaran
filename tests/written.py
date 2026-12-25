@@ -22,6 +22,7 @@ from book.sarvam import client_from_environment, run_plainly, tell
 from server.db import new_number, open_db
 from server.limits import Limits
 from server.settings import own_room
+from worker import judge
 from worker.whose_mother import calls_her_ours
 from worker.written import Whose, written_answers
 from worker.writer import can_be_spoken
@@ -63,6 +64,19 @@ QUESTIONS = {  # (kind, the furthest line, the lines that tell it, the question)
 }
 
 
+def _how_sure():
+    """{number of a press: how likely the line under its answer is}, filled while the questions are asked: the store does not keep it."""
+    sure, real = {}, judge.rests_on
+
+    async def noted(told, answer, ask, begin):
+        found = await real(told, answer, ask, begin)
+        sure[ask.number] = found and round(found.likelihood, 2)
+        return found
+
+    judge.rests_on = noted
+    return sure
+
+
 def _reader(db, language, night):
     """Somebody who reads alone, in a store of her own."""
     club = db.execute(
@@ -72,7 +86,7 @@ def _reader(db, language, night):
     return db.execute(sql, (club, language, night.first, night.last)).lastrowid
 
 
-async def _ask(answers, db, night, language, asked):
+async def _ask(answers, db, night, language, asked, sure):
     kind, line, tells, question = asked
     person = _reader(db, language, night)  # each question by somebody new: none is a second one of the same pause
     link = db.execute("SELECT link FROM clubs JOIN people ON people.club = clubs.id WHERE people.id = ?", (person,)).fetchone()[0]
@@ -86,16 +100,16 @@ async def _ask(answers, db, night, language, asked):
     rests_on = db.execute("SELECT rests_on FROM questions WHERE person = ?", (person,)).fetchone()[0]
     return {
         "kind": kind, "language": language, "line": line, "tells": list(tells), "question": question, "seconds": round(seconds, 2),
-        "answered": told["kind"], "text": told["text"], "book": told["book"], "rests_on": rests_on,
+        "answered": told["kind"], "text": told["text"], "book": told["book"], "rests_on": rests_on, "sure": sure.get(number),
     }  # fmt: skip
 
 
 async def look(answers, db, night):
     try:
-        rows = []
+        rows, sure = [], _how_sure()
         for language, questions in QUESTIONS.items():
             for asked in questions:  # one after the other, as one person asks
-                rows.append(await _ask(answers, db, night, language, asked))
+                rows.append(await _ask(answers, db, night, language, asked, sure))
         return rows
     finally:
         await answers.close()
@@ -125,7 +139,7 @@ def _report(rows):
         tell(f"\n{'FAULT: ' + ', '.join(wrong) if wrong else 'fine'}  ({row['kind']}, {row['language']}, {row['line']}, {row['seconds']} s)  {row['question']}")
         tell(f"  {row['answered']}: {row['text']}")
         if row["book"]:
-            tell(f"  the book, {row['rests_on']}: {row['book']}")
+            tell(f"  the book, {row['rests_on']} ({row['sure']}): {row['book']}")
     for language in QUESTIONS:
         shown = [row for row in rows if row["language"] == language and row["rests_on"] is not None]
         right = sum(1 for row in shown if _is_right(row))
