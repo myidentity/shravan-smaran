@@ -10,7 +10,7 @@ from tests.smaran_stand_ins import CardModels, a_card, cards
 from tests.stand_in import refused
 from tests.worker_stand_ins import purse_in
 from worker.smaran.given import for_the_part
-from worker.smaran.proved import proved
+from worker.smaran.proved import ENOUGH, proved
 from worker.smaran.written import read_cards
 
 
@@ -20,11 +20,11 @@ def prove(tmp_path, made_night):
     whole = for_the_part(made_night, ("en", "kn"))
     given = replace(whole, count=4, author={n: line for n, line in whole.author.items() if n <= 9})
 
-    async def _prove(checks=(), doubts=None, **other):
+    async def _prove(checks=(), doubts=None, note=None, **other):
         _prove.models = CardModels(checks=checks, doubts=doubts)
         answer = cards(a_card(**other), *(a_card(n) for n in range(1, 4)))
         [card, *_] = read_cards(answer.choices[0].message.content, given)
-        return await proved(card, given, _prove.models, purse_in(tmp_path))
+        return await proved(card, given, _prove.models, purse_in(tmp_path), *([note] if note else []))
 
     _prove.given = given
     return _prove
@@ -40,7 +40,19 @@ async def test_a_good_card_is_kept_after_one_request_with_the_same_lines_in_engl
     assert f'A small card about this story says: "{first}" Do the lines tell this, of the same person or thing?' in said
     assert any(text.startswith(f'Does "{second}" add a wish, a fear, a reason') for text in said)
     assert f'A card asks: "What did Shyam do at one?" and says: "{first} {second} Shyam hid key 3 at one." Does that answer the question?' in said
-    assert len(said) == 2 * 3 + 1
+    assert len(said) == 2 * 3 + 1 + 1, "two of each point, one of the title, one of the whole card"
+
+
+async def test_a_title_is_held_by_the_first_question_alone(prove):
+    """Whether something is added cannot be said of a phrase: of six titles the true ones got the higher numbers."""
+    assert await prove() is not None
+    said = [text for text in prove.models.questions if "Shyam at one" in text]
+    assert said == ['A small card about this story says: "Shyam at one" Do the lines tell this, of the same person or thing?']
+
+
+@pytest.mark.parametrize("sure, stays", [(0.5, True), (0.49, False)])
+async def test_a_title_that_the_lines_do_not_tell_takes_its_card_along(prove, sure, stays):
+    assert ((await prove(doubts={'says: "Shyam at one"': sure})) is not None) == stays
 
 
 LINE = LINES["mr"][5]
@@ -88,7 +100,7 @@ async def test_a_point_with_a_sentence_that_names_nobody_goes_and_is_not_asked_a
     card = await prove(points=[GOOD[0], bad, GOOD[1]])
     assert [point["en"] for point in card.points] == [point["en"] for point in GOOD]
     assert text not in prove.models.everything_asked
-    assert await prove(points=[GOOD[0], bad]) is None and prove.models.asked_to_check == []
+    assert await prove(points=[bad, bad]) is None and prove.models.asked_to_check == []
 
 
 @pytest.mark.parametrize("text", ["Shyam hid it. Its colour was brass.", "Shyam saw that. Mother saw this too."])
@@ -107,7 +119,15 @@ async def test_a_point_stays_if_the_lines_tell_it_and_it_adds_nothing(prove, dou
     third = {"en": "Shyam laughed.", "kn": "ಶ್ಯಾಮ ನಕ್ಕ."}
     card = await prove(points=[*GOOD, third], doubts={doubt: sure})
     assert [point["en"] for point in card.points] == ["Shyam hid key 1.", *(["Shyam hid key 2."] if stays else []), "Shyam laughed."]
-    assert ((await prove(points=GOOD, doubts={doubt: sure})) is not None) == stays, "fewer than two points are no card"
+
+
+async def test_one_point_that_stands_is_enough_and_must_answer_the_question_alone(prove):
+    card = await prove(points=GOOD, doubts={TELLS: 0.1})
+    assert [point["en"] for point in card.points] == ["Shyam hid key 1."] and ENOUGH == 1
+    assert prove.models.questions[-1].endswith('and says: "Shyam hid key 1." Does that answer the question?')
+    alone = 'and says: "Shyam hid key 1." Does that answer'
+    assert await prove(points=GOOD, doubts={TELLS: 0.1, alone: 0.3}) is None
+    assert await prove(points=GOOD, doubts={"Shyam hid key": 0.1}) is None, "and none is no card"
 
 
 @pytest.mark.parametrize("sure, stays", [(0.5, True), (0.49, False)])
@@ -154,3 +174,20 @@ async def test_who_she_is_must_stand_right_before(prove):
 async def test_sentences_that_are_not_the_same_in_each_language_stay_together(prove):
     card = await prove(points=[{"en": "Shyam hid it. Mother laughed.", "kn": "ಶ್ಯಾಮ ನಕ್ಕ."}, *GOOD])
     assert card.points[0]["en"] == "Shyam hid it. Mother laughed."
+
+
+@pytest.mark.parametrize(
+    "other, doubts, why",
+    [
+        ({"words": "ओळ मराठी"}, {}, "its quote does not stand in line 5"),
+        ({"points": [{"en": "It fell.", "kn": "ಶ್ಯಾಮ."}] * 2}, {}, "no point is left"),
+        ({}, {'says: "Shyam at one"': 0.25}, "the lines do not tell its title (0.25)"),
+        ({}, {'says: "Shyam hid key 1': 0.25}, "left out, the lines do not tell it (0.25): Shyam hid key 1 at one."),
+        ({}, {'Does "Shyam hid key 1': 0.75}, "left out, it adds something (0.75): Shyam hid key 1 at one."),
+        ({}, {ANSWERS: 0.25}, "its points do not answer its question (0.25)"),
+    ],
+)
+async def test_why_something_went_is_noted(prove, other, doubts, why):
+    notes = []
+    await prove(doubts=doubts, note=notes.append, **other)
+    assert why in notes

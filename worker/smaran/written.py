@@ -12,7 +12,7 @@ from worker.told import ONCE_MORE
 from worker.whose_mother import calls_her_ours
 from worker.writer import can_be_spoken, write
 
-MOST_TOKENS_OUT = 2600  # four cards in two languages
+MOST_TOKENS_OUT = 2600  # six cards in English, each with a line of Marathi
 SILENT = 60.0  # seconds after which a request counts as broken off
 FEWEST_POINTS, MOST_POINTS = 2, 3
 SENTENCE = re.compile(r"\S.*?[.!?।]['\"’”)]*(?=\s|$)|\S.*$")
@@ -65,6 +65,16 @@ async def twice(ask, silent):
         raise
     except (Plain, TimeoutError):
         return await asyncio.wait_for(ask(), silent)
+
+
+async def unless_silent(answer):
+    """What it gives, or None if Sarvam was silent or broke off twice. A refusal and the end of the money are raised."""
+    try:
+        return await answer
+    except (OutOfMoney, NotBilled):
+        raise
+    except (Plain, TimeoutError):
+        return None
 
 
 def _ours(card):
