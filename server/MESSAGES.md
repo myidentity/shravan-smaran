@@ -1,7 +1,7 @@
 # Who tells whom what
 
 Three programs: the **page** (a browser), the **server** (`python -m server`), the **worker** (`python -m worker`: Svaram in a
-private room, Svaram in a discussion, and the making of cards). This file is the agreement between them. Code that sends something else is wrong; if
+private room, and Svaram in a discussion). This file is the agreement between them. Code that sends something else is wrong; if
 something else is needed, this file changes first.
 
 Four roads:
@@ -14,8 +14,9 @@ Four roads:
 | data messages in the club's LiveKit room, while a discussion is open | page and worker | whom Svaram hears, what Svaram says to all | what a person said, in any words; anything from a private room |
 
 A question that is asked aloud goes: her microphone, LiveKit, the worker, Sarvam's ear, the worker, the store and her own page. The server and
-the other pages never hold it, with one exception that is hers: a card of her own night may rest on what she asked, and the server hands her cards to
-her page.
+the other pages never hold it, with one exception that is hers: from the day after, what she asked comes back to her as a card ("The cards"). Then
+`worker/smaran/own.py`, which runs in the server's process, reads her question and its answer, and the server hands both on to her one page, as it does with an
+answer in writing: into no log, no `state`, no `reader` and no table of its own.
 
 A question in writing passes through the server's process. The server's own code only hands it on: the text goes from the socket into
 `worker/written.py` and the answer from there to the one page that asked. It is written into no log, into no `state` and no `reader`, and into no table by
@@ -23,7 +24,7 @@ the server. `worker/written.py` writes both into `questions`, as the worker does
 table.** Who could read it on its way: whoever runs the server, and Sarvam.
 
 What is said in a discussion goes: a microphone, LiveKit, the worker, Sarvam's ear, the worker, and in English into the table `said`. Only the
-worker's program reads that table (`worker/handover.py`). The cards that are made from it go to everybody who was in the discussion.
+worker's program reads that table (`worker/handover.py`). Nobody gets a card of it.
 
 ## Addresses
 
@@ -35,7 +36,8 @@ worker's program reads that table (`worker/handover.py`). The cards that are mad
 | `/page/<file>` | the page's files |
 | `/night/<language>.json` | `{language, first, last, seconds, sound, lines: {"252": "..."}, starts: {"252": 0.0}}`: the part being read; `sound` is the address below |
 | `/sound/<language>.m4a` | the part's sound, in byte ranges (an iPhone plays nothing without them) |
-| `/card-sound/<word>.m4a` | one side of a card, read aloud. The word is long and random, and only the page of somebody who holds the card is told it |
+| `/said/<word>/front`, `/said/<word>/back` | the same for a card of what she asked: her question; the answer and the book's sentence under it. `word` stands in `cards` |
+| `/card-sound/<language>/<number>/front.m4a`, `.../back.m4a` | one side of a card of the night, said aloud: the question; or the headline, the points and the book's sentence. The same file for everybody, made with the card and lying beside the part's sound (`data/sound/`); 404 where nobody has made it. In byte ranges |
 | `/ws` | the web socket. No secret, name or number of a person ever stands in an address |
 
 ## Where a person can be
@@ -52,7 +54,7 @@ worker's program reads that table (`worker/handover.py`). The cards that are mad
 | `ended` | the night's end | none | off |
 
 Every change of place by the server ends with the microphone closed on her page, truly: the browser's track is stopped.
-`asking` is told to the others as `paused`. Smaran, the cards, is no place: a page opens it from `door` and from `ended`, where nobody is in
+`asking` is told to the others as `paused`. The cards are no place: a page opens them from `door` and from `ended`, where nobody is in
 a call and nobody is taken along by a start.
 
 ## Page to server
@@ -72,14 +74,14 @@ not understood, or holds a number that makes no sense, changes nothing and close
 | `pause` | `n`, `line`? | `reading`, `asking` | to `paused` |
 | `go_on` | `n` | `paused`, `asking`; `room`, if she is in the middle of the book | to `reading`, from the beginning of her line: she alone, without a count |
 | `ask` | `n`, `line`? | `reading`, `paused`, `asking` | writes a new row in `asks` with her line as it is at this moment, to `asking`; sends the worker to her room if none is there |
-| `ended` | `n` | `reading`, at the last line | to `ended`, and cards of her night are wanted, once for each person; the next start begins at the first line |
+| `ended` | `n` | `reading`, at the last line | to `ended`; the next start begins at the first line. Whoever has come so far for the first time has the night's cards now |
 | `discuss` | `n`, `line`? | `reading`, `paused`, `room` | opens a discussion, or joins the open one: to `room`. Refused unless `may_discuss` |
 | `join` | `n`, `line`? | `reading`, `paused` | to `room`, where the others are, whether a discussion is open or not |
 | `not_now` | `n` | `reading`, `paused` | puts the invitation away; told to nobody |
 | `call_svaram` | `n` | `room`, while a discussion is open | sends Svaram there if it is missing. Pressed with "Ask Svaram", beside `ask` to the worker |
-| `cards` | `n` | `door`, `ended` | answers with `cards`, now and after every change of her cards until this page leaves or connects anew |
-| `got_it`, `remembered`, `forgot` | `n`, `card` | `door`, `ended` | the card goes away and comes back: see "The cards" |
-| `read_card` | `n`, `card`, `side`: `question` or `idea` | `door`, `ended` | the voice of this side is made if it is not there yet |
+| `cards` | `n` | `door`, `ended`; alone also `text` | answers with `cards`, now and after every change of hers until this page leaves or connects anew |
+| `remembered`, `forgot` | `n`, `card` | the same | the card goes away and comes back: see "The cards" |
+| `not_today` | `n` | the same | everything that is due waits until tomorrow |
 | `leave` | `n` | anywhere but `door` | to `door` |
 | `stir` | | anywhere but `door` | nothing changes for her. She has pressed something, so the calls stay open or may be entered again: see "A call that nobody uses" |
 | `here` | `n` | anywhere, also before `hello` | answers with `ok`. The page asks whether the line is alive: see "A line that dies" |
@@ -129,7 +131,7 @@ not understood, or holds a number that makes no sense, changes nothing and close
  "over": null,
  "all_here": false,
  "speaks_up": true,
- "cards": {"has": false, "night": null}}
+ "cards": {"has": false, "today": false}}
 ```
 
 - `club.hour` is null when none was given and once it has passed; a page that stays open lets it go when `left_ms` is over.
@@ -149,8 +151,7 @@ not understood, or holds a number that makes no sense, changes nothing and close
 - `all_here`: she is in the room, and so is everybody who has a place in the club; only then may a page say "all".
 - `speaks_up`: whether Svaram puts a wrong fact right by itself where somebody says it in the reader's own language (`--only-when-asked-in`). When false, it speaks in a
   talk only when it is asked, and no screen may promise more.
-- `cards.has`: she holds at least one card. `cards.night`: how it stands with the cards of her night: `wanted`, `made`, `none` (none was good enough),
-  `failed` (tried three times), or `late` (it did not work, and will be tried when the worker starts again); null before she has finished a night.
+- `cards.has`: she has finished the night, and has cards. `cards.today`: one of them at least comes today, and has not been pressed yet. No page of anybody else is told either.
 - `count` is null unless one runs and she is in the room.
 - `stirred` is null unless she is in the room. It is a random word that becomes another one whenever somebody in the room presses something
   or comes in: a page that had let its call go comes back to it, and hears whoever has just pressed "Talk".
@@ -176,8 +177,6 @@ its pings after 15 seconds at most, and leaves the person in the room for anothe
 - It ends when one person is left who was not alone from the beginning (`one_left`), two minutes after it opened if nobody came (`nobody_came`), when nobody has
   pressed or spoken for so long that the room comes to rest (`quiet`), and 60 minutes after the last press at the latest, or when the calls have had their most of the
   day (`too_long`). Then the room is the open room.
-- In the change that ends it the server writes that cards are wanted, if two people were in it and something was said. Whether something was said it
-  reads from `discussions.spoken`; what, it cannot read.
 - A discussion that is open when the server starts goes on if its people come back within the 30 seconds that everybody has.
 ## Somebody who reads alone
 
@@ -239,7 +238,7 @@ this moment; `"people"`: too many new people from there in this minute; `"people
 ```json
 {"t": "reader", "languages": ["en", "kn"],
  "you": {"language": "kn", "way": "ear", "place": "paused", "line": 260, "furthest": 262, "ask": null},
- "over": null}
+ "over": null, "cards": {"has": false, "today": false}}
 ```
 
 - In the place of `state`, whole, after `hello` and after every change that shows. `you` is null until she is a person; `ask` as in `state`.
@@ -280,7 +279,7 @@ In `answer`, for a question by eye, stand two things more, `book` and `sound`, a
 
 `server/limits.py` holds every number and its option, for the server and for the worker. Minutes are counted by the server (`minutes`, `addresses`), rupees by the one ledger:
 each row of it that a question made says for whose own room it was, from which mark, and on which day. What is asked and said in a club stands there under the club too:
-one club has its own most (`--rupees-a-club`). Past it, or when the day's rupees but the last are gone, people talk on without Svaram (`cannot`). What cards cost stands under `cards`. None of it is ever
+one club has its own most (`--rupees-a-club`). Past it, or when the day's rupees but the last are gone, people talk on without Svaram (`cannot`). None of it is ever
 paid from the last rupees, which are kept for asking in writing. An **address** is never stored or logged: `addresses.mark` and `seen.mark` are made from it with a random key
 (`day_key`) that is thrown away when the day turns, at five in India.
 
@@ -394,27 +393,44 @@ Every message of the worker's carries `discussion`, the number of the talk it be
 | `discussions`: `heard_at`, `spoken`; `seen`: `heard_at` | worker | server |
 | `discussions`, the rest; `attendances` | server | worker |
 | `seen`: `at`, `mark` | server | server; the worker the mark, for the ledger |
-| `card_sets` | server (that cards are wanted), worker (what became of it) | both |
-| `cards`, `card_texts`, `held_cards` | worker makes them; the server writes only `days` and `due_at` | both |
-| `card_sounds` | server (that one is wanted), worker (that it is made) | both |
+| `my_cards` | server | server |
+| `questions`: `again`, `again_text`, `again_line`, `card_word` | `worker/smaran/own.py`, in the server's process | the same |
+| `card_sets`, `cards`, `card_texts`, `held_cards`, `card_sounds` | nobody | nobody: they are kept for the cards of a talk, which do not exist yet |
 
-Neither calls the other: the worker's program looks for what is wanted every second, the server notices within half a second that the worker has
-written something, and tells the pages on which it shows.
+Neither calls the other: the server notices within half a second that the worker has written something, and tells the pages on which it shows.
 
 ## The cards
 
-They are made from a club's evening, by a worker that was started with `--make-cards`. Without it the rows in `card_sets` stay `wanted`. Whoever reads alone gets none yet,
-and no page asks for any.
+Whoever has finished the night, by ear or by eye, alone or in a club, has three small cards of it, the same for everybody, in their own language. They are part of the book: made
+once by `python -m worker.smaran.night`, read by a person, and kept in one file beside the book's texts (`book/cards.py`). From the day after, what she asked comes back to her too.
+Whoever has not finished is told no word of a card.
 
 ```json
-{"t": "cards",
- "cards": [{"number": 5510238847, "state": "due", "in_ms": 0, "from": "night", "line": 354, "quote": "...",
-            "question": "...", "title": "...", "points": ["...", "..."], "sounds": {"question": "/card-sound/....m4a", "idea": null}}]}
+{"t": "cards", "finished": true, "next": null, "aloud": true,
+ "cards": [
+  {"number": 5510238847, "from": "night", "new": true, "drawing": "lamp",
+   "question": "...", "title": "...", "points": ["...", "..."], "quote": "...", "back_in": 3,
+   "sounds": {"front": "/card-sound/en/1/front.m4a", "back": "/card-sound/en/1/back.m4a"}},
+  {"number": 7120045518, "from": "own", "new": true, "drawing": "bird", "asked": {"days": 1, "weekday": 4},
+   "question": "What does Bayo mean?", "answer": "...", "quote": null, "back_in": 3,
+   "sounds": {"front": "/said/Vq0...w/front", "back": "/said/Vq0...w/back"}}]}
 ```
 
-- All cards that she holds, in her language; the quote is the book's own line of that number, in her language too. `from`: `night` or `discussion`.
-- `state`: `new` until "Got it"; `due` when it has come back; `waiting` until then, with `in_ms` until it comes.
-- `sounds`: null: never asked for; `"wanted"`: being made; `"failed"`; else its address. The page that has pressed plays it when the address comes.
-- "Got it" sends a card away for 1 day; "I remembered" for twice as long as the last time and one day more (1, 3, 7, 15, 31, ...); "I forgot" for 10 minutes, and the
-  next "I remembered" for 1 day. A card that is due in n days comes at five in the morning in India, for everybody; the days begin at five too.
-- `got_it` works on a new card only, `remembered` and `forgot` on a due one: a press that is sent twice counts once.
+- `cards`: those of today that have not been pressed, five a day at most, the pressed ones counted: the one that has waited longest first, on the same day the night's before her own.
+  The words of another day's card are not sent. A card's place on the screen is its place here.
+- `finished`: she has finished the night. When false there is nothing else to say. `next`: in how many days the next one comes; null while some are left today, or when none will come.
+- `new`: it has never been pressed. `back_in`: how many days it stays away if she remembers it now: 3, 7, 16 or 35.
+- `quote`: the book's own line under it, in her language, copied by its number. On a card of her own it may be null, and `answer` may be empty: then the book's sentence alone is the
+  answer, as in `written`.
+- `asked`: how many days ago, and on which day of the week, 0 for Monday. Such a card comes only while she reads in the language of its answer.
+- `sounds`: null for a side that cannot be heard. `aloud`: false when the day's reading aloud is used up, which ends only the sound of her own cards: those of the night cost nothing.
+- **A day** is a calendar day in India, from midnight, for everybody. "I remembered": 3 days, then 7, 16, 35, and 35 from there on; "I forgot": tomorrow, and the ladder from its
+  beginning. `not_today` moves everything that is due to tomorrow and counts as neither.
+- A press on a card that does not come today is `sorry`: one that is sent twice counts once.
+- **When she gets them:** the server looks at `hello`, when she reaches the last line, and when a page asks for its cards. `people.furthest` says who has finished. A second hearing gives
+  nothing new.
+- **What she asked** becomes a card when it was answered (`answer`, or `line`): never `not_told`, `not_heard`, `held` or `no_check`, never what was asked in a discussion. The same words
+  asked twice, but for spaces, marks and capitals, are one card, with the newer answer. It first comes on the day after she asked and after she finished, whichever is later.
+- **An answer that was given aloud was not proved.** After the night is finished her question is asked once more, in the way of a question in writing: written and proved in English, then
+  put into her language. The card shows that answer. It is asked once for good (`questions.again`): refused or failed means no card. At most five a day a person, behind every question in
+  writing that waits, and paid like one.
