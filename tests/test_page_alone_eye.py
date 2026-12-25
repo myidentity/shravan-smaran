@@ -195,6 +195,7 @@ def test_every_line_can_stand_at_the_top_also_the_last(alone, opens):
     assert top_line(page) == FIRST + 59 and alone.you["line"] == FIRST + 59
     page.wait_for_selector("text=Night One is over.")
     assert has(page, "restart")
+    assert "left" not in page.locator(".wall").inner_text(), "beside the end of the night no minutes are left"
 
 
 def test_letters_that_come_late_leave_her_at_her_line(alone, opens):

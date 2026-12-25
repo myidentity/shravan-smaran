@@ -51,9 +51,10 @@ const at = ({ night, line }) => (night ? Math.round((100 * night.start(line ?? n
 export const share = (reader) => at(reader) / 100;
 export const along = (reader) => html`<div class="along" style="--at:${at(reader)}%"></div>`;
 
-/** Rounded like the minutes of the whole part on the first screen, or the first line would have more left than there is. */
+/** Rounded like the minutes of the whole part on the first screen, or the first line would have more left than there is. At the last
+ * line nothing is left. */
 export function minutesLeft({ night, line }, say) {
-  if (!night) return "";
+  if (!night || line === night.last) return "";
   const n = Math.max(1, Math.round((night.seconds - night.start(line ?? night.first)) / 60));
   return n === 1 ? say("minute_left") : say("minutes_left", { n });
 }
