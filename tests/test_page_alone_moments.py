@@ -73,8 +73,8 @@ def test_begun_anew_after_the_last_moment_it_is_the_first_again(alone, opens):
     shows(page, FIRST + 8)
     page.evaluate(EVER)
     tap(page, "restart")
-    shows(page, FIRST)
-    assert page.evaluate("[...ever].at(-1)") == "01" and alone.you["furthest"] == FIRST + 8
+    until(page, "ever.has('01')")
+    assert page.evaluate("[...ever]") == ["04", "01"] and alone.you["furthest"] == FIRST + 8
 
 
 def test_under_every_step_of_a_question_stands_that_of_her_line(alone, book):
