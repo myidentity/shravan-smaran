@@ -59,6 +59,9 @@
     --figure-11-low: #434e63;
     --kept: #fff8ecb8;
     --kept-edge: #45184f;
+    --free: #fff8ec80;
+    --free-edge: #45184f;
+    --shade: #2b103329;
     --dusk: #cdb9f0;
   }
   .sunny { --sun: #fff8ec; }
@@ -124,6 +127,9 @@
       --figure-11-low: #57647c;
       --kept: #fff1dc9e;
       --kept-edge: #1b0a23;
+      --free: #fff8ec17;
+      --free-edge: #d6c2da;
+      --shade: #00000059;
       --dusk: #46378a;
     }
     .sunny { --sun: #fff1dc; }

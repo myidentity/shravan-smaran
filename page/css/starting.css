@@ -1,0 +1,151 @@
+/* Starting a club, and the door of a friend: how they read, who comes along, when they meet, the invitation as a letter, and "Who are you?". Loaded after sheet.css.
+   The colours stand in bench.css. */
+
+.saying-first { font-size: calc(var(--promise-size) - 7px); }
+@media (max-height: 740px) { .saying-first { font-size: calc(var(--promise-size) - 6px); } }
+
+/* ================ starting a club: how, who, when ================ */
+/* three steps: a lamp stands at the one we are in */
+.steps { display: flex; align-items: center; gap: 14px; padding-right: 6px; font-size: 16px; font-weight: 500; }
+.steps li { display: flex; align-items: center; gap: 6px; }
+.steps li::before { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; }
+.steps .past::before { content: none; }
+.steps .sign { width: 19px; height: 19px; color: var(--lamp); stroke-width: 2.8; }
+.steps [aria-current] { font-weight: 700; }
+.steps [aria-current]::before { width: 16px; height: 16px; border: 0; background: var(--lamp); }
+
+/* one of several is chosen */
+[data-one] [aria-pressed="true"] { background: var(--paper-low); border-color: var(--line); box-shadow: inset 0 0 0 1.5px var(--line); }
+[data-one] .tick { display: none; position: absolute; right: 14px; top: 50%; width: 28px; height: 28px; margin-top: -14px; border-radius: 50%; place-items: center; background: var(--open); color: var(--on-open); box-shadow: inset 0 0 0 2px var(--on-open); }
+[data-one] .tick .sign { width: 18px; height: 18px; stroke-width: 3; }
+[data-one] [aria-pressed="true"] .tick { display: grid; }
+
+/* 4-02: two ways */
+.ways { display: grid; gap: 10px; }
+.ways button { position: relative; justify-content: flex-start; text-align: left; gap: 16px; min-height: 96px; padding: 8px 46px 8px 16px; white-space: normal; border: 2px solid var(--track); border-radius: var(--round-card); font-weight: 400; font-size: 17px; line-height: 1.25; }
+.ways b { display: block; font-weight: 650; font-size: 20px; }
+.way-sign { width: 62px; height: 62px; flex: none; }
+:root[lang="kn"] .ways button { line-height: 1.4; gap: 11px; }
+:root[lang="kn"] .ways b { font-size: 18px; }
+
+/* a board that can be changed, and a row that can */
+button.plank { display: block; font: inherit; white-space: normal; }
+button.plank b { display: flex; align-items: center; gap: 10px; overflow-wrap: anywhere; }
+button.plank:active { transform: none; }
+.changes { min-width: 0; width: 100%; justify-content: space-between; min-height: 52px; padding: 0 16px; background: var(--paper-low); font-weight: 650; font-size: 18px; border-radius: 18px; }
+.changes small { font-size: 16px; font-weight: 400; color: var(--ink-soft); }
+.changes b { margin-left: auto; font-weight: 650; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.changes .sign { width: 20px; height: 20px; }
+
+/* ---- 4-03: who comes. Up to three lean on the wall; each figure is a press that takes the next free one ---- */
+.kept-free { fill: var(--free); stroke: var(--free-edge); stroke-width: 3; stroke-dasharray: 1 7.5; stroke-linecap: round; }
+.names { margin: 0; gap: 8px; --seat: calc(108px + (100dvh - 664px) * 0.1); }
+.names li { display: flex; }
+.its-figure { position: relative; min-height: 0; padding: 0; border-radius: 26px; }
+.names .its-figure { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); height: calc(var(--seat) * 1.02); }
+.names .its-figure .person { bottom: -3px; }
+/* the small sign on a figure: this one can be another */
+.its-figure::after, .another { content: ""; position: absolute; right: 2px; bottom: 6px; width: 26px; height: 26px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); }
+.its-figure::after { content: none; }
+.another { z-index: 2; display: grid; place-items: center; color: var(--ink); }
+.another .sign { width: 15px; height: 15px; stroke-width: 2.8; }
+.chip { flex: 1 1 0; min-width: 0; min-height: 48px; gap: 3px; padding: 0 6px; font-size: 16px; background: var(--paper-low); }
+.chip .its-name { min-width: 0; }
+.chip .sign { width: 17px; height: 17px; stroke-width: 2.6; }
+.chip.new { background: none; border: 2px solid var(--line); }
+.names.nobody li:not(:nth-child(2)) .person { opacity: 0.55; }
+.names.nobody li:nth-child(2) { z-index: 1; }
+.names.nobody .chip { margin: 0 -26px; }
+
+/* her own first name, with her figure: the same row whoever comes along */
+.my-name { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.my-name .its-figure { flex: none; width: 52px; height: 52px; }
+.its-figure .face { width: 100%; }
+.its-figure .face + .another { right: -6px; bottom: -4px; width: 24px; height: 24px; }
+.my-name label { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; }
+.my-name small { position: absolute; left: 16px; font-size: 16px; color: var(--ink-soft); pointer-events: none; }
+.my-name .your-name { text-align: right; padding: 0 18px 0 134px; border-radius: 18px; }
+.my-name + .changes, .my-name + .pair { margin-top: 10px; }
+
+/* four and more: small faces with their names, four in a row. The club's name and the hour share a row, and the headline goes on a low phone */
+.crew { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; --window: calc(44px + max(0px, 100dvh - 664px) * 0.17); }
+.crew li { display: grid; gap: 8px; justify-items: center; }
+.crew .its-figure { width: var(--window); height: var(--window); }
+.crew .chip { width: 100%; min-height: 44px; font-size: 15px; padding: 0 4px; gap: 1px; }
+.crew .chip .sign { width: 16px; height: 16px; }
+.crew .face::before { background: var(--rose); }
+.pair .changes { flex: 1 1 0; padding: 0 12px; font-size: 16px; gap: 6px; }
+.pair .changes b { margin: 0; }
+@media (max-height: 740px) {
+  .crewed .promise-box { display: none; }
+  .crewed .wall { padding-top: 14px; padding-bottom: 14px; }
+}
+
+/* the keyboard is open: one figure, one field, one press */
+.names-one .lean { display: block; pointer-events: auto; } /* also over the keyboard of a low phone: it is a press */
+.names-one .lean .its-figure { display: block; width: 100%; }
+.names-one .lean .another { right: 0; bottom: 20px; width: 34px; height: 34px; }
+.names-one .lean .another .sign { width: 20px; height: 20px; }
+.names-one .typing .main { flex: none; padding: 0 22px; }
+.names-one .ask { text-align: left; }
+.names-one .typing + .notice:not(:empty) { margin: 10px 0 0; }
+.already { display: flex; gap: 6px; position: absolute; right: var(--side); bottom: 12px; }
+.already .face { width: 40px; }
+.already .face::before { background: var(--halo); }
+
+/* ---- when: today and six days on, and each half hour ---- */
+.days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.days button { flex-direction: column; gap: 0; min-height: 56px; padding: 4px 0; font-size: 17px; font-weight: 650; border: 2px solid var(--track); border-radius: 18px; }
+.days small { font-size: 15px; font-weight: 400; color: var(--ink-soft); }
+.half-hours { display: flex; gap: 8px; margin-top: 10px; }
+.hour-of { position: relative; flex: 1; min-width: 0; display: flex; }
+.hour-of::after { content: ""; position: absolute; right: 16px; top: 25px; border: solid transparent; border-width: 7px 5px 0; border-top-color: var(--ink-soft); pointer-events: none; }
+.half-hours .plain { flex: none; width: 60px; min-height: 56px; padding: 0; border-radius: 18px; border-color: var(--track); }
+.the-hour { flex: 1; min-width: 0; height: 56px; padding: 0 12px; text-align: center; text-align-last: center; font: 650 21px/1.2 var(--text); color: var(--ink); background: var(--paper-low); border: 0; border-radius: 18px; appearance: none; -webkit-appearance: none; }
+.the-hour:focus { outline: 3px solid var(--open); outline-offset: 2px; }
+
+/* ---- the invitation, where the phone has no way of its own to send it: a letter that can be copied ---- */
+.to-copy { position: absolute; left: var(--side); right: var(--side); top: 50%; translate: 0 -46%; rotate: -1.2deg; padding: 20px 22px 22px; color: var(--leaf-ink); background: var(--leaf); border-radius: 14px; box-shadow: inset -3px -3px 0 var(--leaf-edge), 0 5px 0 var(--shade); font: 400 23px/1.34 var(--booktype); text-wrap: pretty; user-select: all; -webkit-user-select: all; }
+.to-copy span { display: block; margin-top: 10px; font: 500 15px/1.35 var(--text); }
+.to-copy i { font-style: normal; display: inline-block; }
+
+/* ================ the door of a friend ================ */
+h2 { font: 650 20px/1.3 var(--text); }
+:root[lang="kn"] h2 { font-size: 19px; line-height: 1.45; }
+.who-are-you { margin-top: 14px; }
+.who-are-you + .typing { margin-top: 8px; }
+.friend-door .wall > .meta:first-child { margin-top: 0; }
+.whom { display: grid; grid-template-columns: repeat(var(--so-many, 4), minmax(0, 1fr)); gap: 8px; margin-top: 8px; --window: min(72px, 10.6dvh); }
+.whom button { position: relative; flex-direction: column; justify-content: flex-start; gap: 3px; min-height: 0; padding: 8px 2px 7px; border: 2px solid transparent; border-radius: 20px; font-size: 16px; line-height: 1.2; white-space: normal; }
+.whom .face { width: var(--window); }
+.whom .its-name { max-width: 100%; padding: 0 3px; }
+.whom [aria-pressed="true"] .face::before { background: var(--halo); }
+.whom .tick { right: 2px; top: 2px; margin: 0; width: 26px; height: 26px; }
+.whom small { font-size: 14px; font-weight: 400; color: var(--ink-soft); margin-top: -2px; }
+/* somebody holds this name already: it is seen, and is no press */
+.whom .taken { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 0 7px; font-size: 16px; font-weight: 600; line-height: 1.2; color: var(--ink-soft); text-align: center; }
+.whom .taken .face { opacity: 0.45; }
+.whom .somebody { font-weight: 500; }
+.face .kept-free { stroke-width: 4; }
+.of-two-rows { --window: min(72px, 8.2dvh); }
+.of-many-names { --window: 46px; gap: 8px; }
+.of-many-names button { padding: 5px 2px 4px; font-size: 15px; }
+.of-many-names .taken { padding: 7px 0 4px; font-size: 15px; }
+@media (max-height: 740px) {
+  .way-sign { width: 56px; height: 56px; }
+  .ways button { min-height: 88px; }
+  .friend-door .who-are-you { margin-top: 8px; }
+}
+
+/* ---- a phone that is lower still, or as narrow as the first small ones were ---- */
+@media (max-height: 650px) {
+  .names-one:not(.typed) .lean { --wide: 88px !important; }
+  .of-many-names { --window: 38px; gap: 4px; }
+}
+@media (max-width: 345px) {
+  .friend-door .about { display: none; }
+  .whom { gap: 4px; }
+  .whom button, .whom .taken { font-size: 15px; }
+  .whom small { font-size: 12px; white-space: nowrap; }
+  .friend-door .saying-first { font-size: 21px; }
+}
