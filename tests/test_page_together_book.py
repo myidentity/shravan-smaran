@@ -53,7 +53,7 @@ def test_the_book_begins_on_somebody_elses_press_after_one_tap_of_their_own(club
     press(page, "come_in")
     page.wait_for_selector("main.gather")
     club.move("reading", line=FIRST)
-    page.wait_for_selector("main.evening")
+    page.wait_for_selector("main.sheet")
     until(page, "!book().paused && book().currentTime > 0.1")
     assert line(page) == f"ಸಾಲು {FIRST}."
     assert page.evaluate("new URL(book().src).pathname") == "/sound/kn.m4a"
@@ -120,6 +120,18 @@ def test_a_double_tap_on_the_quiet_sign_does_not_go_on_again(reader, club):
         reader.mouse.click(place["x"] + 20, place["y"] + 20)
     reader.wait_for_timeout(100)
     assert silent(reader) and len(club.said("go_on")) == 1
+
+
+@pytest.mark.parametrize("where", [0.1, 0.5, 0.9])
+def test_a_double_tap_on_and_then_opens_no_microphone_and_no_talk(reader, club, where):
+    """In one row stand three other presses where the wide one was."""
+    live(reader)
+    wide = box(reader, "go_on")
+    for _ in range(2):
+        reader.mouse.click(wide["x"] + wide["width"] * where, wide["y"] + 25)
+    reader.wait_for_timeout(200)
+    assert not silent(reader) and reader.evaluate("phone.asked") == []
+    assert [message["t"] for message in club.heard if message["t"] in ("ask", "pause", "discuss", "go_on")] == ["go_on"]
 
 
 def test_a_stopped_book_goes_on_from_the_beginning_of_its_line(reader):

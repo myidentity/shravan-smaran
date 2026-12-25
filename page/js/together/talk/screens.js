@@ -1,18 +1,16 @@
 // What a reader sees of the talk: the invitation over the book, the talk itself, and why it is over.
 
 import { draw } from "../../alone/parts.js";
-import { along, andThen, back, button, crown, foot, frame, lean, pair, seeking } from "../../alone/screens/frame.js";
+import { along, andThen, back, button, crown, foot, frame, pair, seeking } from "../../alone/screens/frame.js";
 import { html } from "../../html.js";
 import { figure } from "../figures.js";
-import { dots, inTheBook, inWords, isAhead, nameOf } from "../people.js";
+import { CROWDED, dots, inTheBook, inWords, isAhead, nameOf } from "../people.js";
 import { asReader } from "../reader.js";
 import { bench } from "./bench.js";
 import { field, hanging } from "./board.js";
 import { seats } from "./people.js";
 
-const CROWD = 4; // so many others may have three dots one on the other
-
-/** Somebody wants to talk: the inside of the wall in the place of the book's presses, for half a minute, while the book reads on above it.
+/** Somebody wants to talk: the inside of the book's panel in the place of its presses, for half a minute, while the book reads on above it.
  * Null when nobody asks this reader. */
 export function invitation(club, say) {
   const { discussion } = club.state;
@@ -21,12 +19,12 @@ export function invitation(club, say) {
   const others = inTheBook(club);
   const mine = Math.max(club.line ?? 0, club.you.line);
   const areAhead = discussion.line > mine && others.every((one) => isAhead(one, mine)); // as the dots on the bar under it say
-  return html`<div class="asks-you" role="dialog" aria-labelledby="wants" data-key="invitation">${lean(figure(who.colour, "waves"), "")}
+  return html`<div class="asks-you" role="dialog" aria-labelledby="wants" data-key="invitation"><div class="caller"><i class="face">${figure(who.colour)}</i><div>
     <h1 id="wants">${say("wants_to_talk", { name: nameOf(who, say) })}</h1><p class="about" role="status">${
-    say(club.trouble ? "did_not_work" : areAhead ? "ahead_of_you" : "book_waits")}</p>
-    <div class="progress ${others.length >= CROWD && "crowded-bar"}" role="img" aria-label="${others.length ? inWords(club, others, say) : say("label.so_far")}">${
+    say(club.trouble ? "did_not_work" : areAhead ? "ahead_of_you" : "book_waits")}</p></div></div>
+    <div class="progress ${others.length >= CROWDED && "crowded-bar"}" role="img" aria-label="${others.length ? inWords(club, others, say) : say("label.so_far")}">${
       along(asReader(club), club.night && dots(club, others))}</div>
-    <nav class="talking">${button({ press: "not_now", word: say("not_now") })}${button({ press: "join", word: say("join"), kind: "main" })}</nav></div>`;
+    ${foot(button({ press: "not_now", word: say("not_now") }), button({ press: "join", word: say("join"), kind: "main" }))}</div>`;
 }
 
 const LEFT_ALONE = ["one_left", "nobody_came"];

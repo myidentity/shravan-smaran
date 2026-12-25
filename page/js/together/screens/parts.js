@@ -2,19 +2,23 @@
 
 import { html } from "../../html.js";
 import { draw } from "../../alone/parts.js";
-import { button, isDark, minutesLeft, seeking } from "../../alone/screens/frame.js";
+import { back, button, isDark, minutesLeft, seeking } from "../../alone/screens/frame.js";
+import { voiceOf } from "../../alone/screens/sheet.js";
 import { asReader } from "../reader.js";
 
 /** The way out on the left, the club's name on the right. */
 export const top = (club, say, press = "leave") => html`${button({ press, sign: "back", label: say("label.back"), kind: "round" })}<p class="where" data-key="where">${club.state.club.name}</p>`;
 
+/** The same on the book's sheet, and between them what the voice of the book does: "heard" or "stands". */
+export const onPaper = (club, say, voice) => html`${back(say, "leave")}${voiceOf(voice)}<p class="where" data-key="where">${club.state.club.name}</p>`;
+
 export const wholeMinutes = (night, say) => night && (night.minutes() === 1 ? say("minute") : say("minutes", { n: night.minutes() }));
 
 /** The part's name, and what is left of it, or that the connection is being looked for. */
-export function meta(club, say, { whole = false, kind = "" } = {}) {
+export function meta(club, say, { whole = false } = {}) {
   const reader = asReader(club);
   const left = whole ? wholeMinutes(club.night, say) : minutesLeft(reader, say);
-  return html`<p class="meta ${!isDark(reader) && kind}" data-key="meta"><b>${say("part")}</b>${isDark(reader) ? seeking(say) : html`<span data-key="left">${left}</span>`}</p>`;
+  return html`<p class="meta" data-key="meta"><b>${say("part")}</b>${isDark(reader) ? seeking(say) : html`<span data-key="left">${left}</span>`}</p>`;
 }
 
 /** The day's talking is used up. It takes the place of whatever would open a microphone. */

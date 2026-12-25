@@ -19,6 +19,7 @@ def reader(club, phone):
     page.evaluate("call.join('svaram')")
     press(page, "go_on")
     until(page, "book().currentTime > 2.1")
+    live(page)  # "Ask" stands where "And then?" was pressed
     return page
 
 
@@ -158,7 +159,7 @@ def test_the_way_back_while_they_ask_leads_to_the_stopped_book(reader, club):
     ask(reader)
     press(reader, "back")
     assert closed(reader)
-    reader.wait_for_selector("main.on-with-it")
+    reader.wait_for_selector(".place-kept")
     wait_for(reader, lambda: club.you["place"] == "paused")
     until(reader, "call.unpublished.length === 1")
     assert told(reader) == [{"t": "hush"}]
@@ -172,7 +173,7 @@ def test_what_was_to_be_told_of_a_question_that_is_over_does_not_reach_svaram_in
     until(page, "window.call?.published.length")
     live(page)
     press(page, "back")
-    page.wait_for_selector("main.on-with-it")
+    page.wait_for_selector(".place-kept")
     live(page)
     press(page, "ask")
     until(page, "call.published.length === 2")
@@ -209,7 +210,7 @@ def test_sixty_quiet_seconds_close_it(reader, club):
     ask(reader)
     svaram(reader, club, t="quiet")
     assert closed(reader)
-    reader.wait_for_selector("main.on-with-it")
+    reader.wait_for_selector(".place-kept")
     wait_for(reader, lambda: club.said("pause"))
 
 
@@ -251,7 +252,7 @@ def test_a_no_of_the_phone_leads_on_with_the_book_or_to_another_try(reader, club
     assert reader.evaluate("call.published[0].name") == "ask-41"
     live(reader)
     press(reader, "back")
-    reader.wait_for_selector("main.on-with-it")
+    reader.wait_for_selector(".place-kept")
     live(reader)
     reader.evaluate("phone.answer = 'no'")
     press(reader, "ask")

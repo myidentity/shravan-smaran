@@ -1,5 +1,6 @@
 """Every screen of a club's evening, with one, two, four and twelve people, long names and guests, in both languages, on a high phone, on a low one and on
-two small ones, in the light and in the dark: nothing is cut off or covered, one language, and no word that is not one of the page's words."""
+two small ones, in the light and in the dark: nothing is cut off or covered, one language, and no word that is not one of the page's words. Where the book
+is read, the screen is its sheet of paper, and has a ruler of its own."""
 
 import re
 
@@ -10,13 +11,15 @@ from tests.page_browser import LOW, PHONE, SMALL
 from tests.page_texts import LONG_LINE
 from tests.page_together_browser import NAMES, browser, club, phone  # noqa: F401
 from tests.page_together_fits import FITS, everything, strange
+from tests.page_together_paper import SIZES, is_paper, on_paper
+from tests.page_together_presses import ON_THE_PANEL
 from tests.page_together_screens import CLUB, LONG_NAME, LONGEST_CLUB, SCREENS, YOU, bring
 
 pytestmark = pytest.mark.browser
 NARROW = (360, 640)
 KANNADA, LATIN = re.compile("[\u0c80-\u0cff]"), re.compile("[A-Za-z]")
 CODES = pytest.mark.parametrize("code", ["en", "kn"])
-FREE = ("door_typing", "book_with_an_invitation", "book_at_a_long_line_with_an_invitation")  # the keyboard, or whoever wants to talk, has the place of the main press
+FREE = ("door_typing",)  # the keyboard has the place of the main press
 
 
 def typed_in(code):
@@ -35,6 +38,8 @@ def look(name, code, club, phone):
         said = said.replace(one, "")
     assert {"en": KANNADA, "kn": LATIN}[code].search(said) is None, said
     assert page.evaluate("document.documentElement.lang") == code
+    if is_paper(page, name):
+        return on_every_phone(page, name, code)
     for size, dark in ((PHONE, "light"), (PHONE, "dark"), (LOW, "dark"), (LOW, "light"), (NARROW, "light"), (SMALL, "dark")):
         if name == "door_typing" and size != PHONE:
             continue  # its keyboard is as high as the first phone's
@@ -42,6 +47,14 @@ def look(name, code, club, phone):
         page.set_viewport_size({"width": size[0], "height": size[1]})
         page.wait_for_timeout(120)
         assert page.evaluate(FITS, name in FREE) == [], (size, dark)
+
+
+def on_every_phone(page, name, code):
+    """A screen of the book, on its sheet."""
+    for size in SIZES:
+        page.set_viewport_size({"width": size[0], "height": size[1]})
+        page.wait_for_timeout(120)
+        assert on_paper(page, name, code) == [], size
 
 
 def group(*names):
@@ -58,7 +71,7 @@ GROUPS = {
     "the_count": ("counting_two", "counting_four", "counting_twelve"),
     "the_book": ("book_alone", "book_two", "book_four", "book_five", "book_twelve", "book_long_names_and_guests"),
     "the_book_and_what_happens": ("book_at_a_long_line", "book_nobody_to_talk_with", "book_talked_enough", "book_held_back", "book_no_connection"),
-    "the_book_and_an_invitation": ("book_with_an_invitation", "book_at_a_long_line_with_an_invitation"),
+    "the_book_and_an_invitation": ("book_with_an_invitation", "book_at_a_long_line_with_an_invitation", "stopped_with_an_invitation"),
     "stopped": ("stopped_alone", "stopped_with_friends", "stopped_with_eleven", "stopped_at_a_long_line", "stopped_talked_enough"),
     "a_question": ("asking", "asking_not_heard", "asking_does_not_work", "asking_phone_asks", "asking_no_microphone"),
     "an_answer": ("thinking", "answered", "not_yet"),
@@ -69,6 +82,11 @@ GROUPS = {
 
 def test_every_screen_is_in_a_group():
     assert sorted(name for names in GROUPS.values() for name in names) == sorted(SCREENS)
+
+
+def test_every_screen_of_the_book_has_its_presses_on_the_list():
+    of_the_book = ("book_", "stopped_", "asking", "thinking", "answered", "not_yet", "the_end")
+    assert sorted(ON_THE_PANEL) == sorted(name for name in SCREENS if name.startswith(of_the_book))
 
 
 @CODES

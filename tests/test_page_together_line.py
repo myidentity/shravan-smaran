@@ -58,7 +58,7 @@ def test_leaving_without_a_line_never_starts_the_book_again(reader, club):
     reader.wait_for_selector("main.door")
     reader.wait_for_selector("text=That did not work. Press again.")
     assert reader.evaluate("book().paused")
-    assert reader.locator("main.evening").count() == 1
+    assert reader.locator("main.sheet").count() == 1
 
 
 def test_a_press_made_while_the_line_comes_back_is_not_lost(reader, club):
@@ -80,6 +80,7 @@ def test_a_line_that_only_looks_alive_is_made_anew(club, phone):
 
 def test_the_page_that_a_newer_one_replaced_falls_silent_and_stays_away(reader, club):
     club.tell_state(people=friends(1))
+    live(reader)
     press(reader, "ask")
     until(reader, "window.call?.published.length")
     club.say({"t": "replaced"})
