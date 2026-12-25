@@ -1,0 +1,66 @@
+"""Calls that nobody uses. LiveKit counts the minutes of whoever is in a room, used or not, and when they are used up nobody
+can talk any more. So a room in which nobody has stirred for a while is closed, and no pass is given for it until somebody
+there presses something again.
+
+A page lets its own call go a little sooner, by its own clock. This is for the page that does not.
+"""
+
+import asyncio
+import logging
+
+from server.moves import READING_PLACES
+
+log = logging.getLogger("server")
+
+
+def _room(person):
+    """(club, whose own room it is or None for the club's); None at the door, where there is no call."""
+    if person.place == "room":
+        return person.club, None
+    return (person.club, person.id) if person.place in READING_PLACES else None
+
+
+class Rest:
+    """`link_of` gives a club's link. Must be used inside a running loop."""
+
+    def __init__(self, calls, link_of, times):
+        self._calls, self._link_of, self._times = calls, link_of, times
+        self._watches = {}  # room: the task that counts since somebody last stirred there
+        self._asleep = set()
+
+    def stirred(self, person):
+        """They have pressed something, or the book has moved on for them. The call of their place is awake."""
+        room = _room(person)
+        if room is None:
+            return
+        self._asleep.discard(room)
+        if room in self._watches:
+            self._watches[room].cancel()
+        self._watches[room] = asyncio.get_running_loop().create_task(self._watch(*room))
+
+    def is_awake(self, person):
+        return _room(person) not in self._asleep
+
+    def stop(self):
+        for watch in self._watches.values():
+            watch.cancel()
+
+    async def _watch(self, club, person):
+        """Waits until the room has been quiet for long enough, then closes it. If LiveKit does not answer, once more."""
+        clock, link, times = asyncio.get_running_loop().time, self._link_of(club), self._times
+        longest = clock() + (times.longest_talk if person is None else times.longest_question)
+        wait = times.rest
+        while True:
+            await asyncio.sleep(wait)
+            wait = times.look_again
+            try:
+                if clock() < longest and await self._calls.is_used(link, person):
+                    continue
+                self._asleep.add((club, person))
+                await self._close(link, person)
+                return log.info("club %s: the call of %s rests", club, person or "the room")
+            except Exception as problem:  # whatever it is, only its kind may stand in a log
+                log.warning("the call of %s in club %s is not closed yet: %s", person or "the room", club, type(problem).__name__)
+
+    def _close(self, link, person):
+        return self._calls.close_club_room(link) if person is None else self._calls.close_own_room(link, person)

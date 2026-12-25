@@ -12,6 +12,7 @@ from livekit import api
 from server.settings import club_room, identity, own_room
 
 TO_COME_IN = timedelta(minutes=2)
+AGENT = api.ParticipantInfo.Kind.AGENT
 MOST_WAITING = aiohttp.ClientTimeout(total=5)  # for one answer of LiveKit's
 ON_ITS_WAY = 10.0  # seconds a worker that was sent for is given until it is seen in the room
 
@@ -52,13 +53,25 @@ class Calls:
             self._sent[room] = time.monotonic()
 
     async def close_own_room(self, link, person):
-        room = own_room(link, person)
+        await self._close_room(own_room(link, person))
+
+    async def close_club_room(self, link):
+        await self._close_room(club_room(link))
+
+    async def _close_room(self, room):
         async with self._one_at_a_time[room]:
             self._sent.pop(room, None)
             try:
                 await self._api().room.delete_room(api.DeleteRoomRequest(room=room))
             except api.ServerError as problem:
                 _unless_missing(problem)
+
+    async def is_used(self, link, person=None):
+        """Whether somebody's microphone is open in this person's own room, or in the club's, and somebody else is there to
+        hear it. Svaram's own track does not count: it stays as long as Svaram does."""
+        there = await self._people_in(club_room(link) if person is None else own_room(link, person))
+        speak = [one for one in there if one.kind != AGENT and any(not track.muted for track in one.tracks)]
+        return len(there) > 1 and bool(speak)
 
     async def close(self):
         if self._opened is not None:
@@ -76,12 +89,14 @@ class Calls:
         return sent is not None and time.monotonic() - sent < self._on_its_way
 
     async def _has_worker(self, room):
+        return any(there.kind == AGENT for there in await self._people_in(room))
+
+    async def _people_in(self, room):
         try:
-            answer = await self._api().room.list_participants(api.ListParticipantsRequest(room=room))
+            return (await self._api().room.list_participants(api.ListParticipantsRequest(room=room))).participants
         except api.ServerError as problem:
             _unless_missing(problem)
-            return False
-        return any(there.kind == api.ParticipantInfo.Kind.AGENT for there in answer.participants)
+            return []
 
 
 def _unless_missing(problem):

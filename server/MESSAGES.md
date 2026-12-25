@@ -59,8 +59,10 @@ not understood, or holds a number that makes no sense, changes nothing and close
 | `ask` | `n`, `line`? | `reading`, `paused`, `asking` | writes a new row in `asks` with her line as it is at this moment, to `asking`; sends the worker to her room if none is there |
 | `ended` | `n` | `reading`, at the last line | to `room`; the next start begins at the first line |
 | `leave` | `n` | anywhere but `door` | to `door` |
-| `pass` | `n`, `room`: `"club"` or `"own"` | see "Where a person can be" | answers with `pass`; refuses a room that is not the one of her place |
+| `stir` | | anywhere but `door` | nothing changes for her. She has pressed something, so the calls stay open or may be entered again: see "A call that nobody uses" |
+| `pass` | `n`, `room`: `"club"` or `"own"` | see "Where a person can be" | answers with `pass`; refuses a room that is not the one of her place, and one that is at rest |
 
+- `stir` is sent with every press on a button, before what the press itself sends. It has no answer.
 - `page` is a long random word that a page makes for itself when it is loaded. `fresh` is true in the first `hello` after
   loading and in the first after a press; false when the page connects again by itself. A `hello` with `fresh` makes this page hers and the
   older one gets `replaced`. One without `fresh` from a page that is no longer hers gets `replaced` itself.
@@ -88,7 +90,8 @@ not understood, or holds a number that makes no sense, changes nothing and close
  "you": {"id": 2, "name": "", "language": "kn", "colour": 1, "inviter": false, "place": "room", "line": 252, "ask": null},
  "inside": true,
  "people": [{"id": 1, "name": "...", "colour": 0, "inviter": true, "place": "reading", "line": 260}],
- "count": {"by": 1, "left_ms": 4200}}
+ "count": {"by": 1, "left_ms": 4200},
+ "stirred": "5c0e9f1a"}
 ```
 
 - `club.hour` is null when none was given and once it has passed; a page that stays open lets it go when `left_ms` is over.
@@ -97,6 +100,8 @@ not understood, or holds a number that makes no sense, changes nothing and close
 - `inside`: somebody else is in the club's room. It is what the door needs, and all that the door gets: at the door `people` is empty.
 - `people`: the others who are in the room, reading or paused, never those at the door. Their place is `room`, `reading` or `paused`.
 - `count` is null unless one runs and she is in the room.
+- `stirred` is null unless she is in the room. It is a random word that becomes another one whenever somebody in the room presses something
+  or comes in: a page that had let its call go comes back to it, and hears whoever has just pressed "Talk".
 - An empty name is sent empty. Each page writes "Guest" in its own reader's language.
 - Whoever has had no open page for 10 seconds is taken from the `room` to the `door`; whoever is reading or paused keeps their
   place, and is left out of `people` after 2 minutes.
@@ -113,6 +118,17 @@ not understood, or holds a number that makes no sense, changes nothing and close
 - Every press on "Ask a question" publishes a NEW microphone track named `ask-<number>`, with LiveKit's pre-connect buffer where the
   browser records `audio/webm;codecs=opus`. Closing the microphone unpublishes and stops it. The worker opens Sarvam's ear when such a
   track comes and ends it when it goes. It takes only a track of the person it was sent for, whose row in `asks` is that person's.
+
+### A call that nobody uses
+
+LiveKit counts the minutes of everybody who is in a room, whether they speak or not. So a call that nobody uses comes to rest:
+
+- **The page** lets its call go, and closes its microphone, 5 minutes after the last sign of life: a press of hers, a line of the book that
+  begins, `stirred`, or a move that takes her along. An open microphone that somebody else is there to hear holds the call, but not for longer than
+  60 minutes after the last sign of life in the club's room, 30 in the own room. Her next press enters again.
+- **The server** does not rely on it. For each room it counts from the last press, or the last line that began, of anybody in it. After 6 minutes it asks LiveKit whether
+  a microphone is open there that somebody else hears, and asks again every minute for as long as one is; else, and after 60 or 30 minutes in any
+  case, it closes the room and gives no pass for it until the next press.
 
 ## Data messages in a private room
 

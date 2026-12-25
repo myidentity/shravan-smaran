@@ -51,8 +51,18 @@ class MadeCall:
             self.rooms.setdefault(room, {})[SVARAM] = None
             await self._tell_who_is_there(room)
 
+    async def is_used(self, link, person=None):
+        room = own_room(link, person) if person else club_room(link)
+        speak = [who for (at, _), (who, _) in self.tracks.items() if at == room]
+        return len(self.rooms.get(room, {})) > 1 and bool(speak)
+
+    async def close_club_room(self, link):
+        await self._close_room(club_room(link))
+
     async def close_own_room(self, link, person):
-        room = own_room(link, person)
+        await self._close_room(own_room(link, person))
+
+    async def _close_room(self, room):
         if room in self.svarams:
             await self.svarams.pop(room).close()
         for socket in list(self.rooms.pop(room, {}).values()):
@@ -62,6 +72,9 @@ class MadeCall:
     async def close(self):
         for svaram in self.svarams.values():
             await svaram.close()
+
+    def people_in(self, room):
+        return sorted(self.rooms.get(room, {}))
 
     # What a page does
 

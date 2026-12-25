@@ -13,7 +13,7 @@ import { band } from "./screens/band.js";
 import { screen } from "./view.js";
 import { hasWords, loadWords, speaker } from "./words.js";
 
-const LOOK = 250;
+const LOOK = 250; // milliseconds between two looks at the clock
 const app = document.getElementById("app");
 const link = decodeURIComponent(location.pathname.split("/").filter(Boolean).at(-1) ?? "");
 
@@ -84,6 +84,7 @@ app.addEventListener("click", (event) => {
   pressed(button);
   club.pressedOn = `${press} ${value ?? null}`;
   running = true;
+  if (club.place !== "door") club.pressed();
   PRESSES[press](club, value);
   if (club.place !== "door") club.wake();
   running = false;
@@ -100,6 +101,7 @@ app.addEventListener("keydown", (event) => {
 // Some screens change with the clock alone.
 let hour = null;
 setInterval(() => {
+  club.look();
   const passed = hour !== club.hour;
   hour = club.hour;
   const thinking = club.asking?.phase === "thinking" && stillNoAnswer(club.asking, Date.now());

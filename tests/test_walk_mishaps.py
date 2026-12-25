@@ -3,31 +3,10 @@
 import pytest
 
 from tests.made_night import FIRST, LINES
-from tests.walk import INVITER, answered, only_her_language
+from tests.walk import INVITER, answered, only_her_language, reading
 from tests.walk import browser, walk  # noqa: F401
 
 pytestmark = pytest.mark.browser
-
-
-def reading(walk, own="kn", link="en"):  # noqa: F811
-    """The inviter in one language and a guest without a name in the other, both with the book."""
-    raj, guest = walk.phone(own), walk.phone(link)
-    raj.open(walk.own)
-    raj.tap("language")
-    raj.wait_until(lambda: raj.place() == "room", why="in the room")
-    guest.open(walk.link)
-    guest.tap("language")
-    guest.tap("come_in")
-    guest.page.get_by_label(guest.words["your_name"]).wait_for()
-    guest.tap("come_in")
-    guest.wait_until(lambda: guest.place() == "room", why="in the room without a name")
-    raj.sees(raj.words["guest"])
-    only_her_language(raj)
-    guest.tap("start_story")
-    raj.sees(raj.words["starting"].format(name=raj.words["guest"]))
-    for phone in (raj, guest):
-        phone.wait_until(lambda phone=phone: phone.place() == "reading" and phone.book()["playing"], why="the book is heard")
-    return raj, guest
 
 
 def marked(phone):

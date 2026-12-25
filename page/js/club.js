@@ -5,6 +5,7 @@ import { hear, newQuestion } from "./asking.js";
 import { Call } from "./call.js";
 import { Microphone } from "./mic.js";
 import { Nights } from "./night.js";
+import { Rest } from "./rest.js";
 import { Connection } from "./socket.js";
 import { Book } from "./sound.js";
 
@@ -29,6 +30,8 @@ export class Club {
     this.held = false; // the phone does not let the book be heard
     this.ending = false; // the server is being told that the last line is over
     this.line = null; // the line marked on this screen
+    this.rest = new Rest(); // whether her call is let go, because nobody uses it
+    this.untold = false; // she has pressed something, and the server has not heard of it
     this.nights = new Nights(() => this.follow());
     this.book = new Book({
       moved: () => this.moved(),
@@ -104,12 +107,24 @@ export class Club {
 
   takeState(state) {
     const first = !this.connection.greeted;
+    const before = this.state;
     Object.assign(this, { state, came: Date.now(), replaced: false, noClub: false });
     if (state.you?.name && !this.name) this.name = state.you.name;
+    if (this.isCalled(before)) this.stir();
     this.follow();
-    if (first && this.you?.place === "reading" && this.book.playing) {
-      setTimeout(() => this.connection.tell("at", { line: this.line })); // after this hello is over
-    }
+    if (first) setTimeout(() => this.catchUp()); // after this hello is over
+  }
+
+  /** Somebody has pressed something that wants her in the call: in the room, or by taking her along. */
+  isCalled(before) {
+    const { stirred, you } = this.state;
+    return Boolean(stirred && stirred !== before?.stirred) || (["room", "reading"].includes(you?.place) && you.place !== before?.you?.place);
+  }
+
+  /** What the server could not hear while the line was lost. */
+  catchUp() {
+    if (this.you?.place === "reading" && this.book.playing) this.connection.tell("at", { line: this.line });
+    if (this.untold) this.untold = !this.connection.tell("stir");
   }
 
   /** A newer page of hers has taken over: this one falls silent and does not come back by itself. */
@@ -144,6 +159,29 @@ export class Club {
     this.call.prepare();
   }
 
+  /** She has pressed something: her call is wanted, also one that was at rest. */
+  pressed() {
+    this.untold = !this.connection.tell("stir");
+    if (this.stir()) this.follow();
+  }
+
+  /** A sign of life, hers or somebody else's: the call is wanted now, not after a pause. True when it was at rest. */
+  stir() {
+    this.call.hurry();
+    return this.rest.stir();
+  }
+
+  /** Looks at the clock: a call that nobody uses is let go, and with it a microphone that nobody hears. */
+  look() {
+    const { mic, call } = this;
+    const speaks = mic.state === "open" || (call.inside === "club" && [...call.people.values()].some((person) => person.mic));
+    if (!this.rest.begins(call.wanted, speaks && call.people.size > 0)) return;
+    if (this.you.place === "asking") return void this.stopAsking();
+    this.closeMic();
+    this.asking = null; // Svaram goes home: an answer could not be said again
+    this.follow();
+  }
+
   silence() {
     this.book.stop();
     this.closeMic();
@@ -166,7 +204,7 @@ export class Club {
       if (this.mic.state !== "off" && this.mic.purpose !== purpose) this.closeMic();
       if (!["paused", "asking"].includes(place) || (place === "paused" && this.unanswerable())) this.asking = null;
       this.followBook(place);
-      this.call.want(place === "room" ? "club" : IN_THE_BOOK.includes(place) ? "own" : null);
+      this.call.want(this.rest.asleep ? null : place === "room" ? "club" : IN_THE_BOOK.includes(place) ? "own" : null);
     }
     this.speak();
     this.draw();
@@ -255,6 +293,7 @@ export class Club {
       const line = Math.max(night.lineAt(book.second), this.line);
       if (line !== this.line) {
         this.line = line;
+        this.rest.stir();
         this.connection.tell("at", { line });
       }
     }

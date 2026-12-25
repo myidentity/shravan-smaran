@@ -102,6 +102,42 @@ async def test_the_own_room_is_closed_and_a_new_start_sends_a_new_worker(calls, 
     assert livekit.methods()[-1] == "CreateDispatch"
 
 
+def somebody(identity, *muted, agent=False):
+    """Somebody in a call, with a microphone for each of `muted`."""
+    kind = api.ParticipantInfo.Kind.AGENT if agent else api.ParticipantInfo.Kind.STANDARD
+    return api.ParticipantInfo(identity=identity, kind=kind, tracks=[api.TrackInfo(muted=one) for one in muted])
+
+
+@pytest.mark.parametrize(
+    ("there", "used"),
+    [
+        ([], False),
+        ([somebody("p-2", False)], False),  # she talks to nobody
+        ([somebody("p-1"), somebody("p-2")], False),
+        ([somebody("p-1"), somebody("p-2", True)], False),
+        ([somebody("p-1"), somebody("p-2", False)], True),
+        ([somebody("agent-1", False, agent=True), somebody("p-2")], False),  # Svaram's track stays open
+        ([somebody("agent-1", False, agent=True), somebody("p-2", False)], True),
+    ],
+)
+async def test_a_call_is_used_when_somebody_hears_an_open_microphone(calls, livekit, there, used):
+    livekit.rooms[club_room(LINK)] = livekit.rooms[ROOM] = there
+    assert await calls.is_used(LINK) is used
+    assert await calls.is_used(LINK, 2) is used
+    assert [asked.request.room for asked in livekit.asked] == [club_room(LINK), ROOM]
+
+
+async def test_a_call_that_is_not_there_is_not_used_and_needs_no_closing(calls, livekit):
+    assert await calls.is_used(LINK) is False
+    await calls.close_club_room(LINK)
+
+
+async def test_the_clubs_room_is_closed_and_no_other(calls, livekit):
+    livekit.rooms = {club_room(LINK): [somebody("p-1")], ROOM: [], club_room("another"): []}
+    await calls.close_club_room(LINK)
+    assert set(livekit.rooms) == {ROOM, club_room("another")}
+
+
 async def test_a_pass_is_given_for_the_room_of_ones_place_only(tmp_path, made_night, livekit, calls):
     async with running(tmp_path, made_night, calls=calls) as server:
         one = await server.guest()

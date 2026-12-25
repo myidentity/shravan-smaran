@@ -49,6 +49,13 @@ export class Call {
     this.walking = false;
   }
 
+  /** The next try to come in is made at once. */
+  hurry() {
+    if (this.inside === this.wanted) return;
+    this.fails = 0;
+    this.awake?.();
+  }
+
   rest() {
     const wait = WAITS[Math.min(this.fails++, WAITS.length - 1)];
     return new Promise((resolve) => {

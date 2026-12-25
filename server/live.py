@@ -7,11 +7,13 @@ page is to be sent. A page that is slow to read, or a LiveKit that does not answ
 import asyncio
 import json
 import logging
+import secrets
 import sqlite3
 from dataclasses import dataclass
 
 from server.messages import MOVES, is_word, understood
 from server.moves import READING_PLACES, Refused
+from server.rest import Rest
 from server.state import state_for, without_time
 
 log = logging.getLogger("server")  # numbers of clubs and people, never a name, a link, a secret or a token
@@ -27,6 +29,10 @@ class Times:
     leaves_room: float = 10.0  # without an open page
     left_out: float = 120.0  # without an open page, while the book is theirs
     heartbeat: float = 10.0  # how often an open connection is tried
+    rest: float = 360.0  # without a press, until a call that nobody uses is closed; a page lets it go after 300
+    look_again: float = 60.0  # while somebody's open microphone holds it
+    longest_talk: float = 3600.0  # without a press, in the club's room, whoever speaks
+    longest_question: float = 1800.0  # the same in somebody's own room
 
 
 class Page:
@@ -54,6 +60,8 @@ class Live:
         self.absent = {}  # person: the timers of their absence
         self.counts = {}  # club: the timer of its count
         self.errands = set()  # what is being asked of LiveKit
+        self.rest = Rest(calls, lambda club: store.club(club).link, times)
+        self.stirs = {}  # club: a word that changes when somebody in its room stirs
         self.stopped = False
 
     # The server's own beginning and end
@@ -64,6 +72,7 @@ class Live:
             for person in self.store.people(club.id):
                 if person.place != "door":
                     self._watch_absence(person.id)
+                    self.rest.stirred(person)
             self._keep_time(club)
 
     def stop(self):
@@ -73,6 +82,7 @@ class Live:
             timer.cancel()
         for errand in self.errands:
             errand.cancel()
+        self.rest.stop()
         for page in self.pages:
             page.out.put_nowait(None)
 
@@ -98,6 +108,8 @@ class Live:
                 self._hello(page, message)
             elif t == "pass":
                 return self._pass(page, message)
+            elif t == "stir":
+                return self._stir(page)
             else:
                 self._move(page, t, [message.get(name) for name in MOVES[t]])
             answer = "ok"
@@ -128,6 +140,8 @@ class Live:
             page.tell("replaced")
             raise Refused("a newer page is theirs")
         secret = self.moves.arrive(person.id, word, fresh, new_browser)
+        if fresh:
+            self._stirred(self.store.person(person.id))
         self._make_theirs(page, club.id, person.id, word, secret)
 
     def _who(self, club, message):
@@ -178,18 +192,32 @@ class Live:
         after = self.store.person(page.person)
         if before.place != after.place:
             log.info("club %s: person %s: %s", page.club, page.person, after.place)
-        if t == "ask" or (before.place not in READING_PLACES and after.place in READING_PLACES):
+        if t != "at" or before.line != after.line:
+            self._stirred(after)
+        if t in ("ask", "go_on"):  # Svaram may have gone home in a long pause
             self._ask_livekit(self.calls.send_worker, page.club, page.person)
         if before.place in READING_PLACES and after.place not in READING_PLACES:
             self._ask_livekit(self.calls.close_own_room, page.club, page.person)
         self._tell_club(page.club, page)
+
+    def _stir(self, page):
+        """A press that only her page carries out: "Talk", or the answer once more."""
+        if page.person is not None:
+            self._stirred(self.store.person(page.person))
+            self._tell_club(page.club)
+
+    def _stirred(self, person):
+        """The call of their place stays open, or may be entered again; in the club's room by everybody who is there."""
+        self.rest.stirred(person)
+        if person.place == "room":
+            self.stirs[person.club] = secrets.token_hex(4)
 
     def _pass(self, page, message):
         """A pass for the call: for the one who asks, and for the one room of their place."""
         person = None if page.person is None else self.store.person(page.person)
         place = person.place if person else "door"
         room = "club" if place == "room" else "own" if place in READING_PLACES else None
-        if room is None or message.get("room") != room:
+        if room is None or message.get("room") != room or not self.rest.is_awake(person):
             return page.tell("sorry", n=message["n"])
         link = self.store.club(page.club).link
         name, token = self.calls.make_pass(link, person.id, own=room == "own")
@@ -204,7 +232,8 @@ class Live:
         self._keep_time(club)
         for page in [page for page in self.pages if page.club == club.id]:
             ask = self.store.newest_ask(page.person) if page.person else None
-            state = state_for(club, people, page.person, self.left_out, self.languages, ask and ask.id, now)
+            stirred = self.stirs.get(club.id)
+            state = state_for(club, people, page.person, self.left_out, self.languages, ask and ask.id, stirred, now)
             shows = without_time(state)
             if page is pressed or shows != page.shows:
                 page.shows = shows
@@ -222,6 +251,7 @@ class Live:
     def _count_over(self, club):
         taken = self.moves.end_count(club)
         for person in taken:
+            self.rest.stirred(self.store.person(person))
             self._ask_livekit(self.calls.send_worker, club, person)
         if taken:
             log.info("club %s: the count has ended with %s people", club, len(taken))

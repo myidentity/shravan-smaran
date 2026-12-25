@@ -7,6 +7,7 @@ import pytest
 from playwright.sync_api import sync_playwright
 
 from server.club import main as make_club
+from server.live import Times
 from tests.made_call import LIBRARY, running
 from tests.phone import Phone
 from tests.stand_in import written
@@ -63,14 +64,15 @@ class Walk:
 
 
 @pytest.fixture
-def walk(tmp_path, made_night, browser, capsys):
-    """Sarvam's answers wait in `walk.sarvams[person's number]`; the inviter is number 1, the first guest 2."""
-    sarvams = {}
+def walk(request, tmp_path, made_night, browser, capsys):
+    """Sarvam's answers wait in `walk.sarvams[person's number]`; the inviter is number 1, the first guest 2. A test may give
+    the server other times: `@pytest.mark.parametrize("walk", [Times(...)], indirect=True)`."""
+    sarvams, times = {}, getattr(request, "param", Times(count=2.0))
     log = Lines()
     logging.getLogger().addHandler(log)
     level = logging.getLogger().level
     logging.getLogger().setLevel(logging.DEBUG)
-    with running(tmp_path, made_night, lambda person: sarvams.setdefault(person, Sarvam())) as app:
+    with running(tmp_path, made_night, lambda person: sarvams.setdefault(person, Sarvam()), times=times) as app:
         assert make_club(["--inviter", INVITER, "--club", CLUB, "--address", app.address, "--db", str(tmp_path / "club.db")], night=made_night) == 0
         link, own = capsys.readouterr().out.split()
         walked = Walk(app, browser, link, own, sarvams, log)
@@ -92,6 +94,33 @@ def only_her_language(phone):
     seen = re.sub(r"\b[A-Z]\b", "", seen)  # the first letter of a typed name, in its circle
     foreign = (LATIN if phone.language == "kn" else KANNADA).findall(seen)
     assert not foreign, f"{''.join(foreign)!r} in {seen!r}"
+
+
+def in_the_room(walk, own="kn", link="en"):
+    """The inviter in one language and a guest without a name in the other, both in the club's room."""
+    raj, guest = walk.phone(own), walk.phone(link)
+    raj.open(walk.own)
+    raj.tap("language")
+    raj.wait_until(lambda: raj.place() == "room", why="in the room")
+    guest.open(walk.link)
+    guest.tap("language")
+    guest.tap("come_in")
+    guest.page.get_by_label(guest.words["your_name"]).wait_for()
+    guest.tap("come_in")
+    guest.wait_until(lambda: guest.place() == "room", why="in the room without a name")
+    raj.sees(raj.words["guest"])
+    only_her_language(raj)
+    return raj, guest
+
+
+def reading(walk, own="kn", link="en"):
+    """The same two, both with the book."""
+    raj, guest = in_the_room(walk, own, link)
+    guest.tap("start_story")
+    raj.sees(raj.words["starting"].format(name=raj.words["guest"]))
+    for phone in (raj, guest):
+        phone.wait_until(lambda phone=phone: phone.place() == "reading" and phone.book()["playing"], why="the book is heard")
+    return raj, guest
 
 
 def answered(text, later=0.05, told=0.9, about="story"):

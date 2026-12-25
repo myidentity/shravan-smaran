@@ -105,9 +105,11 @@ export class Connection {
     });
   }
 
-  /** Something that needs no answer. Said only while there is a line: the next hello is followed by what is true then. */
+  /** Something that needs no answer. Said only while there is a line: the next hello is followed by what is true then.
+   * Gives whether it was said. */
   tell(t, more = {}) {
     if (this.greeted) this.send({ t, ...more });
+    return this.greeted;
   }
 
   push(press) {

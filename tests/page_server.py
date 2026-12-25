@@ -67,7 +67,9 @@ class StandInServer:
         self.people = []
         self.count = None
         self.count_ms = 5000
-        self.heard = []  # every message of the page, in order
+        self.heard = []  # every message of the page, in order, but its stirs
+        self.stirs = 0
+        self.stirred = None  # the word of the last press in the room
         self.silent, self.refused = set(), set()
         self.open = True
         self.library = threading.Event()  # set: the call's library may come
@@ -205,9 +207,13 @@ class StandInServer:
             "inside": bool(here),
             "people": [] if place == "door" else self.people,
             "count": self.count if place == "room" else None,
+            "stirred": self.stirred if place == "room" else None,
         }
 
     async def _take(self, message):
+        if message["t"] == "stir":
+            self.stirs += 1
+            return
         self.heard.append(message)
         kind, n = message["t"], message.get("n")
         if kind in self.silent:

@@ -19,7 +19,8 @@ The first prints two addresses: the club's link, for everybody, and the inviter'
 | `state.py` | what one page is told of its club |
 | `messages.py` | reading what a page sends, believing nothing of it |
 | `live.py` | the open pages, the count, and people who have gone; it writes first and tells afterwards |
-| `calls.py` | LiveKit: passes, sending the worker, closing a private room |
+| `calls.py` | LiveKit: passes, sending the worker, closing a room |
+| `rest.py` | closing a call that nobody uses |
 | `app.py` | the addresses |
 | `names.py`, `hour.py` | a name as it may be shown; the hour of this evening |
 | `settings.py` | what is read from the environment, and the names that the worker must know too |
