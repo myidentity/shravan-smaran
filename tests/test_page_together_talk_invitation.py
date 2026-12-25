@@ -73,6 +73,18 @@ def test_it_says_when_the_talk_goes_further_than_this_reader_has_come(club, open
     assert (text(page, ".asks-you .about") == "They are a little ahead of you.") is ahead
 
 
+def test_how_far_the_others_are_stands_on_its_bar_too(club, opens):  # noqa: F811
+    club.be("en", "paused", "Asha", line=FIRST + 5)
+    whoever = [{**one, "place": place, "line": line} for one, place, line in zip(
+        a_club(4), ("room", "reading", "paused"), (FIRST + 8, FIRST + 8, FIRST + 5), strict=True)]  # fmt: skip
+    club.people = whoever
+    club.opens(invited_ms=30_000)
+    page = opens()
+    page.wait_for_selector(".asks-you .place-of >> nth=1")
+    assert page.locator(".asks-you .place-of").evaluate_all("(all) => all.map((one) => one.dataset.key)") == ["3", "4"]
+    assert page.locator(".asks-you .progress").get_attribute("aria-label") == "How far everybody is: Meera, a little ahead; Nikhil, where you are"
+
+
 def test_somebody_without_a_name_is_a_guest(club, opens):  # noqa: F811
     club.be("en", "paused", "Asha").people = [{**one, "name": ""} for one in a_club(2)]
     club.opens(invited_ms=30_000)

@@ -118,6 +118,7 @@
   .evening .words:is(.fits-2, .fits-3, .fits-4), .evening.invited .words:is(.fits-2, .fits-3, .fits-4) { padding-top: 62px; }
   .evening .with-friends:is(.fits-2, .fits-3) { padding-bottom: 82px; }
   .evening.invited .with-reader { padding-bottom: 0; }
+  .evening.invited .welcome:is(.fits-1, .fits-2) { justify-content: flex-start; padding-top: 66px; padding-bottom: 0; }
 }
 
 /* ---- names as people write them: a long one ends in dots, that of the club takes two rows at most ---- */

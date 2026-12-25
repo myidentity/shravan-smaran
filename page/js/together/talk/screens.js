@@ -4,9 +4,13 @@ import { draw } from "../../alone/parts.js";
 import { along, andThen, back, button, crown, foot, frame, lean, pair, seeking } from "../../alone/screens/frame.js";
 import { html } from "../../html.js";
 import { figure } from "../figures.js";
+import { dots, inTheBook, inWords, nameOf } from "../people.js";
+import { asReader } from "../reader.js";
 import { bench } from "./bench.js";
 import { field, hanging } from "./board.js";
-import { nameOf, seats } from "./people.js";
+import { seats } from "./people.js";
+
+const CROWD = 4; // so many others may have three dots one on the other
 
 /** Somebody wants to talk: the inside of the wall in the place of the book's presses, for half a minute, while the book reads on above it.
  * Null when nobody asks this reader. */
@@ -14,11 +18,13 @@ export function invitation(club, say) {
   const { discussion } = club.state;
   if (!discussion || club.left(discussion.invited_ms) <= 0) return null;
   const who = club.whoIs(`p-${discussion.by}`);
+  const others = inTheBook(club);
   const areAhead = discussion.line > Math.max(club.line ?? 0, club.you.line);
   return html`<div class="asks-you" role="dialog" aria-labelledby="wants" data-key="invitation">${lean(figure(who.colour, "waves"), "")}
     <h1 id="wants">${say("wants_to_talk", { name: nameOf(who, say) })}</h1><p class="about" role="status">${
     say(club.trouble ? "did_not_work" : areAhead ? "ahead_of_you" : "book_waits")}</p>
-    <div class="progress" role="img" aria-label="${say("label.so_far")}">${along(club)}</div>
+    <div class="progress ${others.length >= CROWD && "crowded-bar"}" role="img" aria-label="${others.length ? inWords(club, others, say) : say("label.so_far")}">${
+      along(asReader(club), club.night && dots(club, others))}</div>
     <nav class="talking">${button({ press: "not_now", word: say("not_now") })}${button({ press: "join", word: say("join"), kind: "main" })}</nav></div>`;
 }
 
@@ -34,7 +40,7 @@ export function talk(club, say) {
     kind: `rosy talk seats ${kind} ${hung ? `gives-${hung.level}` : ""}`,
     crown: crown({ voice: hung ? null : "open", still: !club.call.svaram.speaking, row: html`${back(say, "leave")}<p class="where">${club.state.club.name}</p>` }),
     field: field(hung, steps),
-    wall: html`${hung && html`<i class="lean heads" data-key="heads"></i>`}${wall}${tells(club, say)}${presses(club, say)}`,
+    wall: html`${wall}${tells(club, say)}${presses(club, say)}`,
   });
 }
 
@@ -43,7 +49,7 @@ function tells(club, say) {
   const { mic, trouble, wasLong, state } = club;
   const { note, cannot } = club.discussion.now;
   if (!trouble && (club.connection.isDark || club.discussion.isCut)) return html`<p class="notice" data-key="notice">${seeking(say)}</p>`;
-  const key = trouble ? "did_not_work" : mic.phoneAsks ? "press_allow" : mic.state === "refused" ? "mic_is_off" : state.enough ? "enough" : wasLong ? "was_long" : note;
+  const key = trouble ? "did_not_work" : mic.phoneAsks ? "press_allow" : state.enough ? "enough" : wasLong ? "was_long" : note;
   return html`<p class="notice" role="status" data-key="notice">${key && say(key)}</p>${
     cannot && !state.enough && html`<p class="knows hears-whom" role="status" data-key="cannot">${draw("svaram")}<span>${say("svaram_not_today")}</span></p>`}`;
 }

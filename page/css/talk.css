@@ -5,7 +5,8 @@
 .asks-you .lean { left: 20px; }
 .asks-you h1 { text-wrap: balance; }
 .asks-you .about { margin-top: 4px; color: var(--ink-soft); }
-.asks-you .progress { margin-top: 20px; }
+.asks-you .progress { margin-top: 34px; } /* two dots fit between the words and the bar */
+.asks-you .progress.crowded-bar { margin-top: 48px; }
 .asks-you .talking { margin-top: 20px; }
 .talking .plain { flex: 0 1 auto; }
 
@@ -32,9 +33,6 @@
 :root[lang="kn"] .gives-0 .hung.leads .board h1 { font-size: 21px; }
 :root[lang="kn"] .gives-0 .hung.leads .leaf p { font-size: 24px; }
 
-/* so high reach the heads of those who lean on the wall: nothing hangs lower (fits.js) */
-.heads { left: 0; width: 1px; height: calc(var(--seat) * 1.15 + 4px); }
-
 /* what is long: the letters give way first, then the faces, at last it is scrolled. Never a word, and never up into the tree */
 .talk:is(.gives-1, .gives-2, .gives-3, .gives-4) { --cords: 60px; }
 .talk:is(.gives-2, .gives-3, .gives-4) { --cords: 48px; --seat: 62px; }
@@ -52,7 +50,6 @@
 .talk:is(.gives-3, .gives-4) .hung .leaf { padding: 8px 10px 9px 14px; }
 :root[lang="kn"] .talk:is(.gives-3, .gives-4) .hung :is(h1, .answer, .leaf p) { line-height: 1.4; }
 .talk:is(.gives-3, .gives-4) :is(.bench .person, .hears), .talk:is(.gives-3, .gives-4) .speaking::before { display: none; }
-.talk:is(.gives-3, .gives-4) .heads { height: 20px; }
 .talk.gives-4 .hangs { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .talk.gives-4 .hung { flex: 0 1 auto; min-height: 0; overflow-y: auto; margin: 0; padding: 0 var(--side) 6px; }
 

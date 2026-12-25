@@ -3,14 +3,10 @@
 import { draw } from "../../alone/parts.js";
 import { html } from "../../html.js";
 import { figure } from "../figures.js";
+import { inOrder, nameOf } from "../people.js";
 
 const WITH_THE_BOOK = ["reading", "paused"];
 const TILTS = [6, 3, -4, 7, -3, 4]; // no two who lean side by side hold their heads alike
-
-export const nameOf = (person, say) => person.name.trim() || say("guest");
-
-/** In the order in which they came, so that nobody changes seats. */
-const inOrder = (people) => [...people].sort((a, b) => a.colour - b.colour || a.id - b.id);
 
 /** Everybody the screen shows. Who is heard and who speaks is read from the call itself, whom Svaram hears from what it told. */
 export function seats(club, say) {

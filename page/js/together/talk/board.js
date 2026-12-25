@@ -5,7 +5,7 @@ import { draw } from "../../alone/parts.js";
 import { levelOf } from "../../alone/fits.js";
 import { html } from "../../html.js";
 import { voiceBetween } from "../figures.js";
-import { nameOf } from "./people.js";
+import { nameOf } from "../people.js";
 
 const SCROLLS = 4; // the last level: what is still too long is scrolled
 
