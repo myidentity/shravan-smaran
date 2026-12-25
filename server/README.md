@@ -22,6 +22,7 @@ The first prints two addresses: the club's link, for everybody, and the inviter'
 | `calls.py` | LiveKit: passes, sending the worker, closing a room |
 | `rest.py` | closing a call that nobody uses |
 | `minutes.py` | how many minutes of calls a day may use up, and nobody in a room where nobody may be |
+| `smaran/` | her cards: what a press does, when a card comes back, the address of its voice |
 | `app.py` | the addresses |
 | `names.py`, `hour.py` | a name as it may be shown; the hour of this evening |
 | `settings.py` | what is read from the environment, and the names that the worker must know too |

@@ -28,5 +28,9 @@ says to the page and to the store: [server/MESSAGES.md](../server/MESSAGES.md).
 | `notebook.py` | one person's questions and answers in the store |
 | `asking.py` | the money limit; once more after a 429 |
 | `quiet_log.py` | nobody's words in a log |
+| `checks.py` | one request to the model that checks, for all its questions |
+| `whose_mother.py` | finds "my mother" and "your mother" in a finished answer |
+| `handover.py` | what was said in a discussion: written there, read by the making of cards |
+| `smaran/` | the making of cards, beside the jobs: `maker.py` looks for what is wanted, `given.py` builds what the model gets (one function for a night, one for a discussion), `written.py` reads its cards, `proved.py` checks them, `shelf.py` puts them into the store, `voices.py` makes "Read it to me" |
 
 `talk.py`, `desk.py`, `judge.py` and `echo_guard.py` know nothing of LiveKit. The tests run them by a made-up clock.

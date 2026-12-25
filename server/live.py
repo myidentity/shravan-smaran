@@ -15,6 +15,7 @@ from server.messages import CARD_MOVES, MOVES, is_word, understood
 from server.minutes import Minutes
 from server.moves import READING_PLACES, Full, Refused
 from server.rest import Rest
+from server.smaran import cards as smaran
 from server.state import state_for, without_time
 
 log = logging.getLogger("server")  # numbers of clubs and people, never a name, a link, a secret or a token
@@ -222,17 +223,15 @@ class Live:
         """A press on one of her cards, or the wish to see them. Whose cards they are is known from the connection."""
         if page.person is None:
             raise Refused("nobody yet")
-        if t == "cards":
-            page.cards = ()  # which no answer is: it is told them now, and from now on after every change
-        else:
-            getattr(self.cards, t)(page.person, *what)
+        getattr(self.cards, t)(page.person, *what)
+        page.cards = ()  # which no answer is: it is told them now, and from now on after every change
         self._tell_cards(page)
         self._tell_club(page.club, page)
 
     def _tell_cards(self, page):
         cards = self.cards.shown(page.person)
-        if cards != page.cards:
-            page.cards = cards
+        if smaran.without_time(cards) != page.cards:
+            page.cards = smaran.without_time(cards)
             page.tell("cards", cards=cards)
 
     def _stir(self, page):

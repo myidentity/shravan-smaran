@@ -52,6 +52,11 @@ class Notebook:
         row = self._db.execute(sql, (question, self._person)).fetchone()
         return tuple(row) if row else None
 
+    def answered(self):
+        """[(question, answer)] of all they asked that got an answer, in order, whatever the pause."""
+        sql = "SELECT heard, answer FROM questions WHERE person = ? AND kind = 'answer' ORDER BY id"
+        return [tuple(row) for row in self._db.execute(sql, (self._person,))]
+
     def exchanges(self, ask):
         """[(question, answer)] of the pause that this press belongs to, and of no other."""
         sql = """SELECT heard, answer FROM questions JOIN asks ON asks.id = questions.ask
