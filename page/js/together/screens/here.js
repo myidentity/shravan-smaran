@@ -12,10 +12,12 @@ import { enough, meta, stands, top } from "./parts.js";
 const BENCH = 4; // people who lean on one wall
 const MOST = 12;
 
-/** "All four of you are here." stands only where nobody is missing: the server knows it (`all_here`). Whoever is left in the middle of the book is not the first. */
+/** "All four of you are here." stands only where nobody is missing: the server knows it (`all_here`). Whoever is left in the middle of the book is not the first, and
+ * nor is whoever comes while others have the book open. */
 function headline(club, say, { length }) {
   const { state, here, you } = club;
   if (length === 1 && you.in_book) return say("stopped")[0];
+  if (length === 1 && state.people.some(({ place }) => place === "reading" || place === "paused")) return say("others_read");
   const known = here.every((one) => state.people.some(({ id, place }) => id === one.id && place === "room"));
   return say(state.all_here && known ? "all_here" : "some_here")[Math.min(length, MOST) - 1];
 }

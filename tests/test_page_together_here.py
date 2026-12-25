@@ -75,6 +75,15 @@ def test_the_first_is_told_so_but_not_in_the_middle_of_the_book(club, phone):
     assert "first" not in headline(page)
 
 
+@pytest.mark.parametrize(("place", "sentence"), [("reading", "The others are with the book."), ("paused", "The others are with the book."), ("ended", "You are the first.")])
+def test_nor_is_whoever_comes_while_the_others_have_the_book_open(club, phone, place, sentence):
+    club.be("en", "room", "Amma")
+    club.people = [friend(2, place)]
+    page = phone()
+    page.wait_for_selector(".bench")
+    assert headline(page) == sentence
+
+
 @pytest.mark.parametrize(("speaks_up", "sentence"), [(True, "speaks up only when a fact slips"), (False, "Ask, and it answers")])
 def test_no_more_is_promised_of_svaram_than_it_does_in_this_language(room, club, speaks_up, sentence):
     club.tell_state(speaks_up=speaks_up)
