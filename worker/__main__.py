@@ -18,6 +18,7 @@ from book.sarvam import Plain, client_from_environment, run_plainly
 from server.db import open_db
 from server.settings import DB, agent_name, keep_files_private, livekit
 from worker import visit
+from worker.asking import limit_of
 
 ENDS_WITHIN = 3.0  # seconds that a job gets to leave its room
 KIT_SPEAKS_UP = logging.INFO  # LiveKit's own lines of this process hold no words of a person: it hears nobody
@@ -30,16 +31,6 @@ def _arguments(argv):
     parser.add_argument("--limit", help="rupees: nothing is sent once the ledger's sum would pass them")
     parser.add_argument("--db", default=str(DB), help="the store's file, the same as the server's")
     return parser.parse_args(argv)
-
-
-def _rupees(text):
-    try:
-        limit = float(text)
-    except (TypeError, ValueError):
-        limit = 0.0
-    if not 0 < limit < math.inf:
-        raise Plain("Say with --limit how many rupees may be spent in all, for example --limit 20.")
-    return limit
 
 
 def _server(name, room_service):
@@ -81,7 +72,7 @@ def main(argv=None, env=None, run=run_until_told):
     env = os.environ if env is None else env
 
     def start():
-        limit = _rupees(args.limit)
+        limit = limit_of(args.limit)
         name, room_service = agent_name(env), livekit(env)
         client_from_environment(env)  # refuses in a plain sentence when there is no key
         open_db(args.db).close()  # so does this, and not the first job, whose log nobody reads

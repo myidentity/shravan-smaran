@@ -8,6 +8,7 @@ from dataclasses import dataclass
 
 from worker.asking import OutOfMoney
 from worker.checks import check
+from worker.rests import rests_on
 from worker.told import sentences, told_to
 from worker.whose_mother import calls_her_ours
 from worker.writer import can_be_spoken, without_tail, write
@@ -61,6 +62,11 @@ class Judge:
         kind, text = await self._decided(told, ask.language, checking, writing, words)
         return Answer(kind, text if kind == ANSWER else words[kind])
 
+    async def line_under(self, ask, question, answer):
+        """The line of the book (a `worker.rests.RestsOn`) that stands under a real answer in writing, or None. Raises nothing."""
+        told = told_to(ask, question, self._night, self._notebook)
+        return await rests_on(told, answer, ask, lambda state, asked: self._begin(self._check(state, asked), CHECK_SILENT))
+
     async def _decided(self, told, language, checking, writing, words):
         try:
             looks = await asyncio.shield(checking)
@@ -109,6 +115,10 @@ class Judge:
         self._under_way.discard(task)
         if not task.cancelled():
             task.exception()  # looked at here, so that asyncio does not write it into the log
+
+    async def at_rest(self):
+        """Wait for the end of what nobody waits for any more."""
+        await asyncio.gather(*self._under_way, return_exceptions=True)
 
     async def close(self):
         for task in list(self._under_way):

@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 from book.ledger import Ledger
 from server.db import new_number, open_db
-from tests.stand_in import written
+from tests.stand_in import refused, written
 from worker.asking import Purse
 from worker.notebook import Notebook
 
@@ -99,15 +99,26 @@ def proof(tells=0.9, adds=0.1, gives=0.9):
     return _decided(tells=SimpleNamespace(noul=tells), adds=SimpleNamespace(noul=adds), gives=SimpleNamespace(noul=gives))
 
 
+def stands_on(lines, none=0.1):
+    """What comes back when it is asked which line an answer rests on. `lines`: {number, or a name as it is: likelihood}."""
+    numbers = {name if isinstance(name, str) else f"{name:03}": sure for name, sure in lines.items()}
+    return _decided(line=SimpleNamespace(probabilities=numbers | {"none": none}))
+
+
 def _decided(**answers):
     return SimpleNamespace(answers=answers, usage=SimpleNamespace(input_tokens=1000))
 
 
+AT_ONCE = 5  # requests; Sarvam refuses the sixth
+
+
 class Sarvam:
-    """Stands in for Sarvam's client. Each list holds what comes back, in order: a value, an error, or (seconds, either)."""
+    """Stands in for Sarvam's client. Each list holds what comes back, in order: a value, an error, or (seconds, either). Like
+    the real one it refuses a request that comes while five are under way."""
 
     def __init__(self, checks=(), writings=()):
         self.checks, self.writings = list(checks), list(writings)
+        self.under_way = self.most_at_once = self.too_many = 0
         self.asked_to_check, self.asked_to_write = [], []
         self.decisions = SimpleNamespace(create=self._check)
         self.chat = SimpleNamespace(completions=self._write)
@@ -121,9 +132,17 @@ class Sarvam:
         return await self._next(self.writings, written("He hid it under the mat."))
 
     async def _next(self, answers, usual):
-        answer = answers.pop(0) if answers else usual
-        seconds, answer = answer if isinstance(answer, tuple) else (0.1, answer)
-        await asyncio.sleep(seconds)
+        if self.under_way == AT_ONCE:
+            self.too_many += 1
+            raise refused(429)
+        self.under_way += 1
+        self.most_at_once = max(self.most_at_once, self.under_way)
+        try:
+            answer = answers.pop(0) if answers else usual
+            seconds, answer = answer if isinstance(answer, tuple) else (0.1, answer)
+            await asyncio.sleep(seconds)
+        finally:
+            self.under_way -= 1
         if isinstance(answer, Exception):
             raise answer
         return answer

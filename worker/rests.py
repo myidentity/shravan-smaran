@@ -1,0 +1,45 @@
+"""The line of the book that stands under an answer in writing. A model chooses it among the lines that may be told; code looks
+once more, and copies its words. It is no part of the check: without it the answer comes alone.
+"""
+
+import asyncio
+import logging
+from dataclasses import dataclass
+
+from worker.told import NO_LINE
+
+log = logging.getLogger(__name__)
+
+WITHIN = 1.5  # seconds for all its requests together
+SHOWN_FROM = {}  # {language: likelihood}, where a line that is less likely is wrong too often to be shown
+
+
+@dataclass(frozen=True)
+class RestsOn:
+    line: int
+    likelihood: float
+
+
+async def rests_on(told, answer, ask, begin):
+    """The RestsOn of this answer, or None. `begin(state, questions)` starts one request and gives its task, which comes to its
+    end also when nobody waits for it any more."""
+    found = []
+    try:
+        async with asyncio.timeout(WITHIN):
+            for state, questions in told.rests_on(answer):
+                looks = await asyncio.shield(begin(state, questions))
+                found.append(_likeliest(looks["line"].probabilities))
+    except Exception as problem:  # also when it takes too long, or no money is left for it
+        log.info("no line under an answer: %s", type(problem).__name__)
+        return None
+    best = max(filter(None, found), key=lambda one: one.likelihood, default=None)
+    if best is None or best.line > ask.line or best.line not in told.lines:
+        return None
+    return best if best.likelihood >= SHOWN_FROM.get(ask.language, 0.0) else None
+
+
+def _likeliest(probabilities):
+    """The likeliest line of one request, if it is likelier than that there is none."""
+    lines = {name: likelihood for name, likelihood in probabilities.items() if name != NO_LINE}
+    name = max(lines, key=lines.get)
+    return RestsOn(int(name), lines[name]) if lines[name] > probabilities[NO_LINE] else None
