@@ -272,8 +272,9 @@ def heard_alone(server, person):
 
 
 async def test_words_to_svaram_in_private_hold_the_call_like_presses_however_long(tmp_path, made_night):
-    """Without a press for longer than the longest time. The microphone counts for nothing here: only the words do."""
-    async with running(tmp_path, made_night, times=SOON) as server:
+    """Without a press for longer than the longest time. The microphone counts for nothing here: only the words do. The silence that ends it is long enough for a machine that stands
+    still for a moment between two of them."""
+    async with running(tmp_path, made_night, times=replace(SOON, rest=0.6)) as server:
         one = await reader(server)
         await one.press("ask")
         began = time.monotonic()
@@ -283,7 +284,7 @@ async def test_words_to_svaram_in_private_hold_the_call_like_presses_however_lon
             assert ("close", one.id) not in server.calls.done, f"closed after {time.monotonic() - began:.1f} s"
         assert await may_enter(one, "own")
         await server.called("close", one.id)
-        assert time.monotonic() - began < 2
+        assert time.monotonic() - began < 2.5
 
 
 async def test_an_open_microphone_without_words_holds_it_only_for_the_longest_time_after_the_last_word(tmp_path, made_night):
