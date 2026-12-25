@@ -113,9 +113,11 @@ async def test_what_is_left_beside_a_long_point_must_answer_the_question_by_itse
     assert 5 not in [card.line for card in made] and notes_on(make, 5)[-1] == "its points do not answer its question (0.20)"
 
 
-async def test_a_card_whose_points_are_all_too_long_goes(make):
-    points = [{"en": as_long(f"Shyam hid key {n} at one.", 61)} for n in (1, 2)]
-    made = await make(cards(english(points=points), *(english(n) for n in range(1, 6))))
+@pytest.mark.parametrize("language", ["en", "kn"])
+async def test_a_card_whose_points_are_all_too_long_goes(make, language):
+    points = [{**point, language: as_long(point[language], 61)} for point in a_card(0)["points"]]
+    six = cards(english(points=[{"en": point["en"]} for point in points]), *(english(n) for n in range(1, 6)))
+    made = await make(six, puts={point["en"]: point["kn"] for point in points})
     assert [card.line for card in made] == [6, 7, 8, 9, 10] and notes_on(make, 5)[-1] == "no point is left"
 
 
