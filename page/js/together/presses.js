@@ -20,6 +20,19 @@ const OF_THE_EVENING = {
   /** Only on this page: the server hears of it with "Come in". */
   language: (club, code) => club.change({ chosen: code, trouble: false }),
 
+  // The door of whoever is nobody here yet (door.js)
+  it_was_me: ({ door }) => door.answer(true),
+  i_am_new: ({ door }) => door.answer(false),
+  i_am: ({ door }, id) => door.choose(Number(id)),
+  to_names: ({ door }) => door.toTheNames(),
+  another_figure: ({ door }) => door.another(),
+  be: ({ door }) => door.comeIn(),
+  to_the_club: ({ door }) => location.assign(door.other.address),
+  somebody_else({ door }) {
+    door.somebodyElse();
+    document.getElementById("name")?.focus(); // in the tap itself, or the phone's keyboard stays closed
+  },
+
   async come_in(club) {
     club.wake();
     if (club.replaced && (!(await club.comeBack()) || club.you?.place !== "door")) return; // a newer page had taken this one's place

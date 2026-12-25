@@ -95,7 +95,7 @@ def the_way_in(evening):
     assert "#" not in host.page.url, "the inviter's secret does not stay in the address bar"
     comes_in(host, None)
     friend.open(evening.link)
-    friend.sees_word("invited", name=INVITER)
+    friend.sees(friend.words["starting"]["would_like"].format(name=INVITER).rsplit(" ", 2)[0])
     comes_in(friend, GUEST)
     host.sees(GUEST)
     for phone in evening.both:
@@ -107,7 +107,7 @@ def the_way_in(evening):
 
 def comes_in(phone, name):
     if name:
-        phone.page.get_by_label(phone.word("your_name")).fill(name)
+        phone.comes_to_the_door(name)
     phone.tap("come_in")
     phone.wait_until(lambda: phone.place() == "room", why="with the others, before the book")
 

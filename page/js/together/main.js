@@ -7,10 +7,11 @@ import { Club } from "../club.js";
 import { appeared, pressed, tooEarly } from "../guard.js";
 import { colourBar } from "../bar.js";
 import { put } from "../html.js";
-import { keepFor, useClub } from "../keep.js";
+import { forgetClub, keepFor, useClub } from "../keep.js";
 import { room } from "../keyboard.js";
 import { pictures } from "../pictures.js";
 import { hasWords, loadWords, speaker } from "../words.js";
+import { Door } from "./door.js";
 import { PRESSES } from "./presses.js";
 import { screen } from "./view.js";
 
@@ -37,7 +38,16 @@ const club = new Club({
   draw: () => draw(),
 });
 
+club.door = new Door(club, link);
 pictures.changed = () => draw();
+
+/** This phone's club, from now on. Its name and her figure there are kept too: the door of another one says them. */
+function isUsed() {
+  useClub(link);
+  club.kept.set("name", club.state.club.name);
+  club.kept.set("colour", club.you.colour);
+  return true;
+}
 
 let running = false; // a press of hers is being carried out: what appears now is asked for
 let used = false; // this phone knows that this club was the last one it used
@@ -53,7 +63,8 @@ function draw() {
   const say = (key, values) => words(`${own(key) ? "together" : "alone"}.${key}`, values);
   say.cards = (key, values) => words(`cards.${key}`, values);
   say.starting = (key, values) => words(`starting.${key}`, values);
-  if (club.you && !used) used = (useClub(link), true);
+  if (club.you && !used) used = isUsed();
+  if (club.noClub) forgetClub(link);
   document.documentElement.lang = code;
   document.title = words("app");
   const focused = document.activeElement;

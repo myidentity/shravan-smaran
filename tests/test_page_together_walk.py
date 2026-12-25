@@ -48,6 +48,7 @@ def test_an_evening(club, phone, code):
     walk = Walk(page, club, code)
     walk.look()
     page.fill("#name", "Amma")
+    walk.step("be", "button[data-press=come_in]")
     walk.step("come_in", "main.gather")
     walk.step("talk", "button[data-press=stop_talking]")
     until(page, "call.published.length")
@@ -81,5 +82,5 @@ def test_an_evening(club, phone, code):
     until(page, "!call.room")
     walk.step("come_in", "main.gather")
     assert [message["t"] for message in club.heard if "n" in message and message["t"] not in ("pass", "hello")] == [
-        "language", "come_in", "start", "pause", "ask", "ask", "pause", "go_on", "ended", "come_in", "leave", "come_in",
+        "be", "come_in", "start", "pause", "ask", "ask", "pause", "go_on", "ended", "come_in", "leave", "come_in",
     ]  # fmt: skip

@@ -206,7 +206,7 @@ def test_in_a_club_the_cards_are_ones_own_and_nobody_else_hears_of_them(together
     host.open(together.own)
     host.tap("come_in")
     friend.open(together.link)
-    friend.page.get_by_label(friend.word("your_name")).fill(GUEST)
+    friend.comes_to_the_door(GUEST)
     friend.tap("come_in")
     host.sees(GUEST)
     host.tap("start_book")

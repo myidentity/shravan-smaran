@@ -83,6 +83,7 @@ def in_the_room(walk, own="kn", link="en"):
     raj.tap("come_in")
     raj.wait_until(lambda: raj.place() == "room", why="in the room")
     guest.open(walk.link)
+    guest.comes_to_the_door()
     guest.tap("come_in")
     guest.wait_until(lambda: guest.place() == "room", why="in the room without a name")
     raj.sees_word("guest")

@@ -42,6 +42,15 @@ export function useClub(link) {
   }
 }
 
+/** No club has this link any more: nothing leads there, and the next one can be come into. */
+export function forgetClub(link) {
+  try {
+    localStorage.removeItem(`${PLACE}${link}`);
+  } catch {
+    // Then nothing was kept.
+  }
+}
+
 /** Where "Club" leads: to this phone's club, or to where there is an open evening and a club can be started. */
 export function clubAddress() {
   const link = clubHere();

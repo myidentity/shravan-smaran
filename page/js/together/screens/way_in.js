@@ -26,7 +26,7 @@ function appName(club, say, app) {
 const languages = (club, say) => html`<div class="choice" role="group" aria-label="${say("label.languages")}" data-key="languages">${club.languages.map((code) =>
   html`<button type="button" data-key="${code}" data-press="language" data-value="${code}" aria-pressed="${String(code === club.language)}"><span class="own" lang="${code}">${NAMES[code]}</span></button>`)}</div>`;
 
-const row = (club, say, app) => html`${appName(club, say, app)}${languages(club, say)}`;
+export const row = (club, say, app) => html`${appName(club, say, app)}${languages(club, say)}`;
 
 /** `under` stands small under the headline. */
 const head = (sentence, under, kind) => html`${draw("leaves")}<div class="promise-box" data-key="head"><h1 class="promise ${sentence.length > LONG && "long-name"}">${sentence}</h1><p class="${kind}">${under}</p></div>`;

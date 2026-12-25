@@ -1,4 +1,5 @@
-"""The way into a club, on one screen: a language, a name, one press; the inviter's own address; a club that is full or is none."""
+"""The way into a club that has no names at its door: a language, a first name, one press, and from there into its room; the inviter's own address; a club that is full
+or is none. Where whoever started it has given names: `test_page_door.py`."""
 
 import re
 
@@ -18,16 +19,29 @@ def chosen(page):
     return page.locator("button[data-press=language][aria-pressed=true]").all_inner_texts()
 
 
-def test_a_guest_gives_a_name_and_is_in_with_one_press(club, phone):
-    club.people = friends(1)
-    page = phone()
-    assert "Rajesh has invited you" in heading(page).replace("\n", " ") and "Our family book club" in words(page)
-    page.fill("#name", " Amma ")
+def is_somebody(page, club):
+    """The press at the door, and the club's page behind it."""
+    live(page)
+    press(page, "be")
+    page.wait_for_selector("button[data-press=come_in]")
+    assert club.you["place"] == "door"
+
+
+def comes_in(page, club):
+    is_somebody(page, club)
     live(page)
     press(page, "come_in")
     page.wait_for_selector("main.gather")
-    assert club.you["name"] == "Amma" and club.you["language"] == "en"
-    assert [m["t"] for m in club.heard if m["t"] != "pass"] == ["hello", "language", "come_in"]
+
+
+def test_a_guest_gives_a_name_and_is_somebody_of_the_club_with_one_press(club, phone):
+    club.people = friends(1)
+    page = phone()
+    assert "Rajesh would like to read a book with you." in " ".join(heading(page).split())
+    page.fill("#name", " Amma ")
+    is_somebody(page, club)
+    assert (club.you["name"], club.you["language"], club.you["colour"]) == ("Amma", "en", 1) and "Our family book club" in words(page)
+    assert [m["t"] for m in club.heard] == ["hello", "be"]
     assert club.heard[0]["fresh"] is True and "secret" not in club.heard[0]
 
 
@@ -36,16 +50,14 @@ def test_the_phones_own_enter_key_does_the_same(club, phone):
     page.fill("#name", "Amma")
     live(page)
     page.keyboard.press("Enter")
-    page.wait_for_selector("main.gather")
+    page.wait_for_selector("button[data-press=come_in]")
     assert club.you["name"] == "Amma"
 
 
 def test_whoever_gives_no_name_is_a_guest_and_is_never_asked_again(club, phone):
     page = phone()
-    live(page)
-    press(page, "come_in")
-    page.wait_for_selector("main.gather")
-    assert club.said("come_in")[0]["name"] == ""
+    comes_in(page, club)
+    assert club.said("be")[0]["name"] == "" and "name" not in club.said("come_in")[0]
     press(page, "leave")
     page.wait_for_selector("main.door")
     assert page.locator("#name").count() == 0
@@ -85,9 +97,7 @@ def test_the_inviters_secret_leaves_the_address_and_one_press_leads_in(club, pho
 
 def test_a_browser_that_has_become_somebody_says_so_when_it_comes_again(club, phone):
     page = phone()
-    live(page)
-    press(page, "come_in")
-    page.wait_for_selector("main.gather")
+    comes_in(page, club)
     page.reload()
     page.wait_for_selector("main.gather")
     assert club.said("hello")[-1]["secret"] == "s3cret"
@@ -108,13 +118,16 @@ def test_another_language_is_one_press_away_and_goes_in_with_them(club, phone, k
     page = phone()
     live(page)
     page.locator(KN).click()
-    page.wait_for_selector("main.door:lang(kn)")
+    page.wait_for_selector("main:lang(kn)")
     assert chosen(page) == ["ಕನ್ನಡ"]
+    if not known:
+        is_somebody(page, club)
+        assert club.said("be")[0]["code"] == "kn"
     live(page)
     press(page, "come_in")
     page.wait_for_selector("main.gather")
     assert club.you["language"] == "kn" and page.evaluate("document.documentElement.lang") == "kn"
-    assert len(club.said("language")) == 1
+    assert len(club.said("language")) == known
 
 
 def test_the_name_that_was_typed_stays_when_the_language_changes_and_when_a_press_fails(club, phone):
@@ -122,26 +135,28 @@ def test_the_name_that_was_typed_stays_when_the_language_changes_and_when_a_pres
     page.fill("#name", "Amma")
     live(page)
     page.locator(KN).click()
-    page.wait_for_selector("main.door:lang(kn)")
+    page.wait_for_selector("main:lang(kn)")
     assert page.input_value("#name") == "Amma"
-    club.refused.add("come_in")
+    club.refused.add("be")
     live(page)
-    press(page, "come_in")
+    press(page, "be")
     page.wait_for_selector("text=ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಒತ್ತಿ.")
-    assert page.locator("main.door").count() == 1
+    assert page.input_value("#name") == "Amma"
+    assert page.locator("main.friend-door").count() == 1
 
 
 def test_the_hour_goes_by_itself(club, phone):
     club.hour = {"meeting": False, "days": 0, "weekday": 4, "of_day": 20, "minute": 30, "left_ms": 2500}
     page = phone()
     settle(page)
-    assert page.locator(".plank").inner_text() == "Tonight at 8:30 pm"
-    where = page.locator("button[data-press=come_in]").bounding_box()
-    page.wait_for_selector(".plank", state="detached")
-    assert page.locator("button[data-press=come_in]").bounding_box() == where
+    assert page.locator(".meta b").inner_text() == "Tonight at 8:30 pm"
+    where = page.locator("button[data-press=be]").bounding_box()
+    page.wait_for_selector(".meta b", state="detached")
+    assert page.locator("button[data-press=be]").bounding_box() == where
 
 
 def test_the_door_changes_when_somebody_is_inside_and_the_press_stays_the_same_one(club, phone):
+    club.be("en", name="Amma")
     page = phone()
     assert "Nobody is here yet" in words(page)
     button = page.locator("button[data-press=come_in]").element_handle()
@@ -182,18 +197,17 @@ def test_a_link_of_no_club_says_so_in_the_phones_language_and_leads_to_reading_a
 
 @pytest.mark.parametrize(("code", "sentence"), [("en", "This club is full."), ("kn", "ಈ ಕ್ಲಬ್ ತುಂಬಿದೆ.")])
 def test_the_thirteenth_reads_one_plain_sentence_in_the_language_they_chose(club, phone, code, sentence):
-    club.refused.add("language")
-    club.before_sorry = {"t": "full"}
+    club.whys["be"] = "full"
     page = phone()
     live(page)
     page.locator(f'button[data-value="{code}"]').click()
     live(page)
-    press(page, "come_in")
+    press(page, "be")
     page.wait_for_selector(f"text={sentence}")
     assert page.evaluate("document.documentElement.lang") == code
     club.tell_state(name="Another name")
     page.wait_for_timeout(100)
-    assert page.locator(f"text={sentence}").count() == 1 and page.locator("button[data-press=come_in]").count() == 0
+    assert page.locator(f"text={sentence}").count() == 1 and page.locator("button[data-press=be]").count() == 0
     leads_to_reading_alone(page)
 
 
@@ -211,7 +225,8 @@ def test_the_keyboard_takes_the_picture_and_leaves_the_field_and_the_press(club,
     page.locator("#name").focus()
     page.evaluate("Object.defineProperty(visualViewport, 'height', { get: () => 544, configurable: true }); visualViewport.dispatchEvent(new Event('resize'))")
     page.wait_for_selector("main.typed")
-    for what in ("#name", "button[data-press=come_in]"):
+    assert page.evaluate("document.activeElement.id") == "name", "it is still the same field, or the keyboard would close"
+    for what in ("#name", "button[data-press=be]"):
         box = page.locator(what).bounding_box()
         assert box["y"] + box["height"] <= 544
     page.evaluate("Object.defineProperty(visualViewport, 'height', { get: () => innerHeight, configurable: true }); visualViewport.dispatchEvent(new Event('resize'))")

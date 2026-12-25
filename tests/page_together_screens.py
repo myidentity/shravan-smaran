@@ -85,15 +85,14 @@ def door_of_guests(club, code):
 
 def door_that_does_not_open(club, code):
     door(club, code)
-    club.refused.add("come_in")
-    return lambda page: (_tap(page, "come_in"), page.wait_for_selector(".notice:not(:empty)"))
+    club.refused.add("be")
+    return lambda page: (_tap(page, "be"), page.wait_for_selector(".notice:not(:empty)"))
 
 
 def club_is_full(club, code):
     club.you = None
-    club.refused.add("language")
-    club.before_sorry = {"t": "full"}
-    return lambda page: (_tap(page, "come_in"), page.wait_for_selector(".full"))
+    club.whys["be"] = "full"
+    return lambda page: (_tap(page, "be"), page.wait_for_selector(".full"))
 
 
 def no_such_club(club, code):

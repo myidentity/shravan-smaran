@@ -62,8 +62,7 @@ class Evening:
         raj.tap("come_in")
         raj.wait_until(lambda: raj.place() == "room", why="the inviter is there")
         amma.open(link)
-        amma.sees_word("invited", name="Rajesh")
-        amma.page.get_by_label(amma.word("your_name")).fill("Amma")
+        amma.comes_to_the_door("Amma")
         amma.tap("come_in")
         for phone in self.both:
             phone.wait_until(lambda phone=phone: phone.place() == "room", why="both are there")

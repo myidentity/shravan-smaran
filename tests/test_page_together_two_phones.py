@@ -59,6 +59,7 @@ def test_an_evening_of_two_with_the_real_server(walk, two):  # noqa: F811
     is_at(raj, "room")
     raj.sees("You are the first.")
     amma.page.fill("#name", GUEST)
+    tap(amma, "be")
     tap(amma, "come_in")
     is_at(amma, "room")
     raj.sees("Both of you are here.")

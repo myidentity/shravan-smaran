@@ -76,7 +76,7 @@ def _leaves(value):
 def sentences(code):
     """A pattern for each sentence of the blocks of words which these screens may use."""
     words = json.loads((PAGE / "words" / f"{code}.json").read_text(encoding="utf-8"))
-    parts = [part for leaf in _leaves([words["together"], words["alone"], words["cards"]]) for part in {leaf, *leaf.split(" ")[:2]} if part == leaf or leaf == words["alone"]["book"]]
+    parts = [part for leaf in _leaves([words["together"], words["alone"], words["cards"], words["starting"]]) for part in {leaf, *leaf.split(" ")[:2]} if part == leaf or leaf == words["alone"]["book"]]
     parts += words["app"].split()
     parts += [part.strip(" ,.:;") for part in parts]
     return {re.compile(re.sub(r"\\\{\w+\\\}", ".+", re.escape(part.replace("\u00a0", " ")))) for part in parts}

@@ -6,6 +6,7 @@ import { ask, noMicrophone } from "./screens/ask.js";
 import { listening, stopped } from "./screens/book.js";
 import { ended } from "./screens/end.js";
 import { count, here } from "./screens/here.js";
+import { guest } from "./screens/guest.js";
 import { awaited, full, noSuchClub, wayIn } from "./screens/way_in.js";
 import { talk } from "./talk/screens.js";
 
@@ -19,6 +20,7 @@ function pick(club) {
   if (club.full) return full;
   if (!state) return awaited;
   if (club.you && club.cards.isOpen) return itsCards;
+  if (!club.you && !club.isInviter) return guest;
   if (!club.you || place === "door") return wayIn;
   if (place === "ended") return ended;
   if (place === "room" && state.count) return count;

@@ -91,6 +91,9 @@ class StandInServer(HasCards):
         self.enough = False  # the calls have had their most of the day
         self.all_here, self.speaks_up, self.svaram_spent = False, True, False
         self.silent, self.refused = set(), set()
+        self.becomes = None  # said before the state: this browser is somebody now
+        self.whys = {}  # a press that is refused, and the reason that is given for it
+        self.knows_own = True  # the secret of her own book, which a guest may bring
         self.before_sorry = None  # a message that goes with every refusal
         self.open = True
         self.library = threading.Event()  # set: the call's library may come
@@ -271,15 +274,19 @@ class StandInServer(HasCards):
         kind, n = message["t"], message.get("n")
         if kind in self.silent:
             return
-        works = kind not in self.refused and getattr(self, f"_on_{kind}")(message)
-        if works is not False and kind != "pass":
-            await self._push_all()
+        works = kind not in self.refused and kind not in self.whys and getattr(self, f"_on_{kind}")(message)
+        if self.becomes:
+            becomes, self.becomes = self.becomes, None
+            await self._send(becomes)
+        if (works is not False and kind != "pass") or self.whys.get(kind) == "taken":
+            await self._push_all()  # that a name is taken shows on every door
         if kind == "pass" and works is not False:
             await self._send({"t": "pass", "n": n, "room": message["room"], "name": message["room"], "url": "ws://x", "token": "t"})
         elif n is not None:
             if works is False and self.before_sorry:
                 await self._send(self.before_sorry)
-            await self._send({"t": "sorry" if works is False else "ok", "n": n})
+            why = {"why": self.whys[kind]} if kind in self.whys else {}
+            await self._send({"t": "sorry" if works is False else "ok", "n": n, **why})
 
     def _change(self, message, places, **changes):
         if not self.you or self.you["place"] not in places:
@@ -301,6 +308,16 @@ class StandInServer(HasCards):
         else:
             self.be(message["code"], inviter=inviter, name=self.inviter["name"] if inviter else "")
             asyncio.ensure_future(self._send({"t": "who", "secret": "s3cret"}))
+
+    def _on_be(self, message):
+        """At the door: under a name that waits, or as somebody else."""
+        if self.you:
+            return False
+        named = next((one for one in self.door["names"] if one["id"] == message.get("who")), None)
+        self.be(message["code"], name=named["name"] if named else message.get("name", ""))
+        self.you |= {"id": named["id"], "colour": named["colour"]} if named else {"colour": message["colour"]}
+        if not (message.get("own") and self.knows_own):
+            self.becomes = {"t": "who", "secret": "s3cret"}
 
     def _on_come_in(self, message):
         first = {"line": FIRST} if self.you and self.you["place"] == "ended" else {}
