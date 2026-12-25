@@ -5,7 +5,6 @@ import pytest
 from tests.page_alone_browser import alone, browser, has, opens, tap  # noqa: F401
 from tests.page_alone_paper import signs
 from tests.page_alone_screens import bring
-from tests.page_browser import until
 
 pytestmark = pytest.mark.browser
 
@@ -32,11 +31,12 @@ def test_going_on_and_stopping_open_no_microphone(alone, opens, code, screen, na
 
 
 @pytest.mark.parametrize("code", ["en", "kn"])
-@pytest.mark.parametrize("screen", ["reading_ahead", "typing_ahead"])
-def test_i_have_read_this_far_neither_asks_nor_sends(alone, opens, code, screen):
+@pytest.mark.parametrize(("screen", "main", "then"), [("reading_ahead", "ask", "textarea"), ("typing_ahead", "send", ".quoted"), ("asked_ahead", "go_on", ".choice")])
+def test_i_have_read_this_far_neither_asks_nor_sends_nor_goes_on(alone, opens, code, screen, main, then):
     page = bring(screen, alone, code, opens)
+    sent = len(alone.said("typed")), len(alone.said("go_on"))
     twice(page, "read_far")
     assert len(alone.said("read_far")) == 1 and not has(page, "read_far")
-    assert page.locator("textarea").count() == (screen == "typing_ahead") and alone.said("typed") == []
-    tap(page, "ask" if screen == "reading_ahead" else "send")  # a moment later it is a press like any other
-    until(page, "document.querySelector('textarea')" if screen == "reading_ahead" else "document.querySelector('.quoted')")
+    assert (len(alone.said("typed")), len(alone.said("go_on"))) == sent and has(page, main) and page.locator(then).count() == 0
+    tap(page, main)  # a moment later it is a press like any other
+    page.wait_for_selector(then)
