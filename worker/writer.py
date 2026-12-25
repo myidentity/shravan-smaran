@@ -1,5 +1,6 @@
 """The answer: written by Sarvam's chat model, whole and at once, and looked at before it may be spoken."""
 
+import re
 import unicodedata
 
 from book.languages import LANGUAGES, foreign_letter, has_own_letter
@@ -31,6 +32,13 @@ async def write(client, purse, messages):
     if not answer.choices or answer.choices[0].finish_reason == "length":
         raise Plain("The answer did not come whole.")
     return (answer.choices[0].message.content or "").strip()
+
+
+def without_tail(text, sentence):
+    """The text without this sentence at its end, however often it stands there; empty if there is nothing else. The model hangs
+    it on answers although it is told not to, and writes ' where we write ’."""
+    said = re.escape(sentence.rstrip(".")).replace("’", "['’]")
+    return re.sub(rf"(?:\s*{said}[.।]?)+\s*$", "", text)
 
 
 def can_be_spoken(text, language):

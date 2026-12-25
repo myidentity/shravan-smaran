@@ -123,7 +123,7 @@ def he_asks(walk, raj, amma):  # noqa: F811
     only_her_language(raj)
     assert raj.open_microphones() == 1, "it stays open for a further question"
     raj.page.wait_for_timeout(2600)  # until Svaram has finished
-    ask(walk, raj, 1, "Does the well run dry?", *answered("It never does.", later=0.9))
+    ask(walk, raj, 1, "Does the well run dry?", *answered("It never does.", later=0.9, told=0.5))
     raj.tap("done")
     raj.sees(raj.words["svaram"]["held"], timeout=9000)
     assert raj.state()["you"]["line"] == line

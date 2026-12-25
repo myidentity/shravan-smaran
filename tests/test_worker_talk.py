@@ -176,7 +176,7 @@ def test_nothing_is_told_or_spoken_before_the_check_has_decided(run):
         assert not scene.of("answer") and scene.synthesis.asked == []
         await asyncio.sleep(8)
 
-    scene = run(walk, sarvam=Sarvam(checks=[(3.0, looks(later=0.9))], writings=[(0.1, written("She laughs."))]))
+    scene = run(walk, sarvam=Sarvam(checks=[(3.0, looks(later=0.9, told=0.5))], writings=[(0.1, written("She laughs."))]))
     assert (scene.of("answer")[0].kind, scene.of("answer")[0].text) == ("held", HELD)
     assert "She laughs." not in repr(scene.synthesis.asked)
 

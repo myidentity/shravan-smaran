@@ -49,10 +49,10 @@ def ask_judge(tmp_path, made_night):
         (looks(), "answer"),
         (looks(about="friends", sure=0.5, later=0.9), "not_heard"),
         (looks(about="friends", sure=0.49, later=0.0), "answer"),
-        (looks(later=0.4), "held"),
-        (looks(later=0.39), "answer"),
-        (looks(later=0.9, about="world"), "answer"),
-        (looks(later=0.9, about="view"), "held"),
+        (looks(later=0.4, told=0.39), "held"),
+        (looks(later=0.39, told=0.71), "answer"),
+        (looks(later=0.95, told=0.9), "held"),
+        (looks(later=0.95, told=0.9, about="view"), "held"),
         (looks(told=0.29), "not_told"),
         (looks(told=0.29, about="world"), "answer"),
         (looks(told=0.29, about="view"), "answer"),
@@ -63,6 +63,45 @@ def test_the_order_in_which_code_decides(ask_judge, check, kind):
     sarvam = Sarvam(checks=[check])
     assert ask_judge(sarvam)[:2] == (kind, EN.get(kind, PLAIN_ANSWER))
     assert len(sarvam.asked_to_check) == 1
+
+
+@pytest.mark.parametrize(
+    "check",
+    [
+        looks(later=0.4, told=0.4), looks(later=0.8, told=0.9), looks(later=0.4, told=0.9, about="view"),
+        looks(later=0.9, told=0.1, about="world"),
+    ],
+)
+@pytest.mark.parametrize(("second", "kind"), [(proof(), "answer"), (proof(gives=0.1), "not_told")])
+def test_a_question_that_may_be_about_later_but_is_told_already_is_answered_after_a_proof(ask_judge, check, second, kind):
+    """Holding all of them left many questions unanswered whose answer she had just heard."""
+    sarvam = Sarvam(checks=[check, second])
+    assert ask_judge(sarvam)[:2] == (kind, EN.get(kind, PLAIN_ANSWER))
+    assert len(sarvam.asked_to_check) == 2
+
+
+TAIL = "The book hasn't told us that yet."  # the model writes it with a straight sign
+
+
+@pytest.mark.parametrize(
+    ("writing", "kind", "text"),
+    [
+        (f"{PLAIN_ANSWER} {TAIL}", "answer", PLAIN_ANSWER),
+        (f"{PLAIN_ANSWER} {EN['not_told']} {TAIL}", "answer", PLAIN_ANSWER),
+        (f"{PLAIN_ANSWER}\n{TAIL}  ", "answer", PLAIN_ANSWER),
+        (TAIL, "not_told", EN["not_told"]),
+        (f"{TAIL} {TAIL} {TAIL}", "not_told", EN["not_told"]),
+        (f"{TAIL} {PLAIN_ANSWER}", "answer", f"{TAIL} {PLAIN_ANSWER}"),
+    ],
+)
+def test_the_fixed_sentence_is_cut_off_the_end_of_an_answer(ask_judge, writing, kind, text):
+    assert ask_judge(Sarvam(writings=[written(writing)]))[:2] == (kind, text)
+
+
+def test_it_is_cut_off_in_kannada_too_and_before_the_proof(ask_judge):
+    sarvam = Sarvam(checks=[looks(told=0.5), proof()], writings=[written("ಚಾಪೆಯ ಕೆಳಗೆ. ಪುಸ್ತಕ ಅದನ್ನು ಇನ್ನೂ ಹೇಳಿಲ್ಲ.")])
+    assert ask_judge(sarvam, person=BINA)[:2] == ("answer", "ಚಾಪೆಯ ಕೆಳಗೆ.")
+    assert "ಹೇಳಿಲ್ಲ" not in sarvam.asked_to_check[1]["questions"]["tells"]["instructions"]
 
 
 @pytest.mark.parametrize("told", [0.3, 0.5, 0.7])
@@ -112,7 +151,7 @@ def test_a_name_with_a_kannada_ending_is_found_too(ask_judge):
 
 
 def test_both_are_asked_at_the_same_moment_and_the_quicker_answer_waits_for_the_check(ask_judge):
-    sarvam = Sarvam(checks=[(2.0, looks(later=0.9))], writings=[(0.1, written(PLAIN_ANSWER))])
+    sarvam = Sarvam(checks=[(2.0, looks(later=0.9, told=0.5))], writings=[(0.1, written(PLAIN_ANSWER))])
     kind, text, took = ask_judge(sarvam)
     assert (kind, text) == ("held", EN["held"]) and took == pytest.approx(2.0)
     quick_check = Sarvam(checks=[(0.7, looks())], writings=[(1.0, written(PLAIN_ANSWER))])
@@ -190,7 +229,7 @@ def rows_of(folder):
 
 
 def test_every_request_is_in_the_ledger_also_one_nobody_waited_for(ask_judge, tmp_path):
-    ask_judge(Sarvam(checks=[looks(later=0.9)], writings=[(3.0, written(PLAIN_ANSWER, 2000, 20))]))
+    ask_judge(Sarvam(checks=[looks(later=0.9, told=0.5)], writings=[(3.0, written(PLAIN_ANSWER, 2000, 20))]))
     rows = {row["product"]: row for row in rows_of(tmp_path)}
     assert rows["sarvam-prism"]["rupees"] == pytest.approx(1000 * 4 / 1e6)
     assert rows["sarvam-105b-conversations"]["rupees"] == pytest.approx((2000 * 10 + 20 * 25) / 1e6)

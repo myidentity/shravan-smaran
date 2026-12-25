@@ -83,5 +83,5 @@ def test_a_second_try_that_fails_says_nothing(ask_judge, second):  # noqa: F811
 
 
 def test_an_answer_that_is_held_is_not_written_again(ask_judge):  # noqa: F811
-    sarvam = Sarvam(checks=[looks(later=0.9)], writings=[written("Your mother has malaria.")])
+    sarvam = Sarvam(checks=[looks(later=0.9, told=0.5)], writings=[written("Your mother has malaria.")])
     assert ask_judge(sarvam)[0] == "held" and len(sarvam.asked_to_write) == 1
