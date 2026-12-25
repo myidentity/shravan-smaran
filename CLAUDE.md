@@ -1,7 +1,8 @@
 # Shravan Smaran: how this code is written
 
 A book that is read to you, or that you read yourself, and that you can ask. Alone, or in a club of people you know that works like a call: they
-hear it together and talk about it. In the talk Svaram is silent but where it finds a fact of the story told wrong, which it does fewer than half of the
+hear it together and talk about it; or of one that never meets, where each reads when it suits and they write a few lines to each other, which each
+reads in their own language with the writer's own words under them. In the talk Svaram is silent but where it finds a fact of the story told wrong, which it does fewer than half of the
 times. Whoever has nobody to read with finds an open evening, with three whom the app plays and who are said to be played on every screen.
 Small cards of what they read, and of what they asked, come back on their days. Wherever the book is read, a watercolour of the moment stands
 under the sentence. The README says what does not exist yet.
@@ -15,7 +16,7 @@ under the sentence. The README says what does not exist yet.
 - `server/`: the page's server, the web socket, the store. `server/MESSAGES.md` is the agreement between page, server and
   worker: change it first, then the code.
 - `worker/`: Svaram, in a private room and in writing; `worker/discussion/`: in a club's talk. `told.py` holds the one function that builds what a model is
-  given of a person, `discussion/told.py` the one that builds it of a talk. `written.py` and `smaran/own.py` run in the server's process.
+  given of a person, `discussion/told.py` the one that builds it of a talk. `written.py`, `smaran/own.py` and `letters.py` run in the server's process.
 - `page/`: what the browser gets: plain HTML, CSS and modules, no build step. All words in `page/words/`, one file a language. Two looks: the bench
   (`css/bench.css`) and, wherever the book itself is read, its own sheet (`css/sheet.css`). Every colour is named in `bench.css`.
 - `deploy/`: how it runs on a machine; every option of the two programs is explained there, and a test looks that none is missing.
