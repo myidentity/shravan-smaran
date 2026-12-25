@@ -14,6 +14,7 @@ from server.moves import Refused
 from server.settings import club_room, own_room
 from server.smaran.days import A_DAY, FORGOTTEN, back_in, climbed, in_days, today
 from server.smaran.sound import sounds_of
+from server.ways import EVENING, way_of
 from worker.smaran.own import OwnCard
 from worker.spending import Whose
 
@@ -181,7 +182,7 @@ class Cards:
 
     def _has_finished(self, her):
         """The row of a visit to the open evening stands at the night's end from the beginning, and nobody has finished anything by that."""
-        return her.furthest >= self.night.last and bool(self.night.cards()) and self.store.club(her.club).kind != "evening"
+        return her.furthest >= self.night.last and bool(self.night.cards()) and way_of(self.store.club(her.club)) != EVENING
 
     def _finished_on(self, person):
         """The day on which they were given the night's cards, or None: they finished it then, or came from an open evening."""

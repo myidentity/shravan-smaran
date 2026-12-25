@@ -7,9 +7,9 @@ person is raises `Refused` and changes nothing.
 from server.discussions import Discussions
 from server.figures import figure_for
 from server.names import clean_name
+from server.ways import APART, LETTERS, way_of
 
 READING_PLACES = ("reading", "paused", "asking")  # these have the person's own call room
-APART = "apart"  # `clubs.kind`: each reads at `/` when it suits; in the club's room they only talk
 MOST_PEOPLE = 12  # in one club, the inviter among them
 MOST_BROWSERS = 48  # that may choose a language with one link: one person may open it in two
 PLACE_IS_KEPT = 24 * 60 * 60.0  # seconds without a page; after them somebody new may have it
@@ -34,6 +34,8 @@ class Moves:
     def new_person(self, club, code, page):
         """Somebody unknown has chosen a language: a new person, and the secret their browser keeps."""
         self._must_be_ready(code)
+        if way_of(club) == LETTERS:
+            raise Refused("whoever says no name there is a guest at the door")
         with self.store.change():
             self._must_have_a_place(club.id)
             if len(self.store.people(club.id)) - len(self._long_away(club.id)) >= MOST_BROWSERS:
@@ -83,6 +85,8 @@ class Moves:
             found = self._from(person, "door", "ended")
             if found.language is None:
                 raise Refused("no language yet")
+            if way_of(self.store.club(found.club)) == LETTERS:
+                raise Refused("a club that writes has no room")
             if not found.been and not _keeps_a_place(found):
                 self._must_have_a_place(found.club)
             if name is not None:
@@ -98,7 +102,7 @@ class Moves:
         """The count begins for everybody in the room. One that runs already goes on as it is."""
         with self.store.change():
             club = self.store.club(self._from(person, "room").club)
-            if club.kind == APART or self.discussions.open_of(club.id):
+            if way_of(club) in (APART, LETTERS) or self.discussions.open_of(club.id):
                 raise Refused("each reads alone, or they talk")
             if club.count_ends is None:
                 self.store.set_count(club.id, person, self.clock() + self.count_seconds)

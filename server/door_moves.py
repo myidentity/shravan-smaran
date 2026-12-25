@@ -9,10 +9,10 @@ from server.hour import hour_on
 from server.messages import is_word
 from server.moves import MOST_PEOPLE, Refused
 from server.names import clean_name
+from server.ways import LETTERS, STARTED_ON_THE_PAGE, way_of
 
 CLUBS_A_PERSON = 3  # in a day
 CLUBS_AN_ADDRESS = 10
-KINDS = ("together", "apart")
 THE_SAME_PRESS = 600.0  # seconds within which the same club from the same person is the press before, whose answer was lost
 
 
@@ -28,12 +28,13 @@ class DoorMoves:
         """`her`: the number of her own row, or None for nobody yet. `wanted`: the message `start_club`. Gives (the link, her number, her browser's new secret or
         None). What cannot be is `NotNow` with its reason."""
         code, name, (own_name, own_figure), friends = self._read(wanted)
+        way = wanted["kind"]
         with self.store.change():
-            if link := self._started_just_now(her, name, wanted["kind"]):
+            if link := self._started_just_now(her, name, way):
                 return link, her, None
             self._must_start_one(her, mark)
             now, first = self.moves.clock(), self.moves.night.first
-            club, link = self.store.start_club(name, wanted["kind"], self._hour(wanted.get("hour")), now)
+            club, link = self.store.start_club(name, way, self._hour(way, wanted.get("hour")), now)
             secret, figure = None, figure_for([], own_figure)
             if her is None:
                 her = self.store.add_at_door(club, own_name, figure, first, inviter=True)
@@ -52,17 +53,17 @@ class DoorMoves:
     def _read(self, wanted):
         her, friends = wanted.get("her"), wanted.get("friends")
         self._must_be_ready(wanted.get("code"))
-        if wanted.get("kind") not in KINDS or not isinstance(friends, list) or len(friends) >= MOST_PEOPLE:
+        if wanted.get("kind") not in STARTED_ON_THE_PAGE or not isinstance(friends, list) or len(friends) >= MOST_PEOPLE:
             raise Refused("no club that can be started")
         name, (own_name, own_figure) = _name(wanted.get("name")), _somebody(her)
         if not name or not own_name:
             raise NotNow("name")
         return wanted["code"], name, (own_name, own_figure), [(friend, figure) for friend, figure in map(_somebody, friends) if friend]
 
-    def _started_just_now(self, her, name, kind):
+    def _started_just_now(self, her, name, way):
         """The link of the club that this very press has made already, or None."""
         club = her and self.store.club(self.store.person(her).club)
-        same = club and club.made_by == her and (club.name, club.kind) == (name, kind) and self.moves.clock() - club.made_at < THE_SAME_PRESS
+        same = club and club.made_by == her and (club.name, way_of(club)) == (name, way) and self.moves.clock() - club.made_at < THE_SAME_PRESS
         return club.link if same else None
 
     def _must_start_one(self, her, mark):
@@ -79,9 +80,10 @@ class DoorMoves:
             except NotNow:
                 raise NotNow("clubs") from None
 
-    def _hour(self, hour):
-        """The moment, or None for no day. One that is over meanwhile is no hour, nor is one that no page offers."""
-        if hour is None:
+    def _hour(self, way, hour):
+        """The moment, or None for no day. One that is over meanwhile is no hour, nor is one that no page offers. Who write to each other never meet: they have none,
+        whatever is sent."""
+        if hour is None or way == LETTERS:
             return None
         if not isinstance(hour, dict):
             raise Refused("no hour")
