@@ -1,0 +1,102 @@
+/* The club's page, where somebody of a club stands before the book and after it, and the talk of those who read apart. Loaded last, after sheet.css */
+
+/* whose words Svaram answers: a small round window at the board */
+.board .by .face { width: 38px; margin: -4px 0 -4px auto; }
+.board .by .face::before { box-shadow: 0 0 0 2px var(--ink); }
+
+/* ================ the club's page ================ */
+.crown.told-first { padding-top: 18px; }
+.told-first .promise-box { padding-top: 2px; }
+.told-first .leaves { right: -84px; bottom: 14px; }
+.told-first .promise { text-wrap: balance; overflow-wrap: anywhere; }
+.our-club .plank b { overflow-wrap: anywhere; }
+.led .plank { --hang: calc(8px + (100dvh - 664px) * 0.12); } /* her page has two rows more */
+.led.crowd-of-it .plank { --hang: 4px; padding: 9px 20px 12px; }
+.how-far li { padding: 0 3px; }
+.how-far .its-name { display: block; max-width: 100%; }
+.how-far li > span { display: block; font-size: 15px; line-height: 1.25; }
+.our-club .foot { margin-top: 14px; }
+.our-club .changes { margin-top: 12px; }
+.changes ~ .foot { margin-top: 10px; }
+.saying-first { font-size: calc(var(--promise-size) - 7px); overflow-wrap: anywhere; }
+.locked-out .lean { --wide: min(170px, 21dvh); }
+
+/* the day and the hour: a row that can be changed */
+.changes { min-width: 0; width: 100%; justify-content: space-between; min-height: 52px; padding: 0 16px; background: var(--paper-low); font-weight: 650; font-size: 18px; border-radius: 18px; }
+.changes small { font-size: 16px; font-weight: 400; color: var(--ink-soft); }
+.changes b { margin-left: auto; font-weight: 650; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.changes .sign { width: 20px; height: 20px; }
+
+/* she who started the club can press on somebody whose name a browser has: three dots say so */
+.its-figure { position: relative; min-height: 0; padding: 0; border-radius: 26px; }
+.how-far .its-figure { position: absolute; left: 4px; right: 4px; bottom: calc(100% + 8px); height: calc(var(--seat) * 1.02); }
+.how-far .its-figure .person { bottom: -3px; }
+.another { z-index: 2; position: absolute; right: 2px; bottom: 6px; width: 26px; height: 26px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); display: grid; place-items: center; color: var(--ink); }
+.another .sign { width: 15px; height: 15px; stroke-width: 2.8; }
+
+/* more than four: small faces with their names, six in a row; how far each is, say the dots on the bar, as on the book's sheet */
+.everybody { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px 4px; margin: 0 -8px; }
+.everybody li { display: grid; justify-items: center; gap: 2px; min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.3; }
+.everybody .face { width: calc(42px + max(0px, 100dvh - 664px) * 0.05); }
+.everybody button { position: relative; width: 48px; min-height: 48px; padding: 0; margin: -3px; border-radius: 50%; }
+.everybody .another { right: -2px; bottom: -1px; width: 20px; height: 20px; }
+.everybody .another .sign { width: 13px; height: 13px; }
+.everybody .face .of-figure { right: -3px; }
+.everybody button .face .of-figure { right: auto; left: -3px; }
+.everybody .its-name { max-width: 100%; }
+.everybody + .progress { margin-top: 46px; }
+.everybody ~ .meta { margin-top: 14px; }
+
+/* ---- the next day and hour ---- */
+.days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.days button { flex-direction: column; gap: 0; min-height: 56px; padding: 4px 0; font-size: 17px; font-weight: 650; border: 2px solid var(--track); border-radius: 18px; }
+.days small { font-size: 15px; font-weight: 400; color: var(--ink-soft); }
+[data-one] [aria-pressed="true"] { background: var(--paper-low); border-color: var(--line); box-shadow: inset 0 0 0 1.5px var(--line); }
+.half-hours { display: flex; gap: 8px; margin-top: 10px; }
+.hour-of { position: relative; flex: 1; min-width: 0; display: flex; }
+.hour-of::after { content: ""; position: absolute; right: 16px; top: 25px; border: solid transparent; border-width: 7px 5px 0; border-top-color: var(--ink-soft); pointer-events: none; }
+.half-hours .plain { flex: none; width: 60px; min-height: 56px; padding: 0; border-radius: 18px; border-color: var(--track); }
+.the-hour { flex: 1; min-width: 0; height: 56px; padding: 0 12px; text-align: center; text-align-last: center; font: 650 21px/1.2 var(--text); color: var(--ink); background: var(--paper-low); border: 0; border-radius: 18px; appearance: none; -webkit-appearance: none; }
+.the-hour:focus { outline: 3px solid var(--open); outline-offset: 2px; }
+
+/* ---- the invitation where the phone has no way of its own to send it: a letter that can be copied ---- */
+.to-copy { position: absolute; left: var(--side); right: var(--side); top: 50%; translate: 0 -46%; rotate: -1.2deg; padding: 20px 22px 22px; color: var(--leaf-ink); background: var(--leaf); border-radius: 14px; box-shadow: inset -3px -3px 0 var(--leaf-edge), 0 5px 0 var(--shade); font: 400 23px/1.34 var(--booktype); text-wrap: pretty; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.to-copy span { display: block; margin-top: 10px; font: 500 15px/1.35 var(--text); }
+.to-copy i { font-style: normal; display: inline-block; }
+
+/* ================ the talk of those who read apart ================ */
+.kept-free { fill: var(--free); stroke: var(--free-edge); stroke-width: 3; stroke-dasharray: 1 7.5; stroke-linecap: round; }
+.only-talk { --seat: calc(104px + (100dvh - 664px) * 0.12); }
+.lost { margin-top: 12px; font-size: 16px; text-align: center; }
+.only-talk .talking { margin-top: 12px; }
+.main .svaram { width: 30px; height: 31px; }
+.main .svaram .trees, .main .svaram .roots { fill: currentColor; }
+.not-here { color: var(--ink-soft); }
+.bench li.not-here b { font-weight: 500; }
+
+@media (max-height: 740px) {
+  .crown.told-first { padding-top: 12px; }
+  .told-first ~ .field .plank { --hang: 8px; padding: 9px 20px 12px; }
+  .told-first .voice { display: none; } /* the lamps would hang across the board */
+  .saying-first { font-size: calc(var(--promise-size) - 6px); }
+  .led { --seat: 88px; } /* the two rows more of her page: the figures give them, and the tree lets its board hang lower */
+  .led .told-first ~ .field .plank { --hang: 2px; padding: 7px 20px 9px; }
+  .led.crowd-of-it .plank { display: none; }
+  :root[lang="kn"] .led { --seat: 80px; }
+  :root[lang="kn"] .led .told-first ~ .field .plank { --hang: 9px; padding: 3px 18px 5px; }
+  :root[lang="kn"] .led .plank b { font-size: 22px; }
+  :root[lang="kn"] .led.crowd-of-it .told-first p { display: none; } /* its letters are higher */
+}
+@media (max-height: 650px) {
+  .our-club { --seat: 92px; }
+  .our-club .told-first ~ .field .plank { --hang: 2px; padding: 7px 20px 9px; }
+  .our-club .told-first ~ .field .plank b { font-size: 22px; }
+  .led .told-first ~ .field .plank, .led.crowd-of-it .told-first p { display: none; } /* no room for them: the page is hers */
+}
+@media (max-width: 374px) {
+  .our-club .pair { gap: 6px; }
+  .our-club .pair button { padding: 0 9px; gap: 5px; font-size: 15px; }
+}
+@media (max-width: 345px) {
+  .our-club .pair .sign { display: none; }
+}

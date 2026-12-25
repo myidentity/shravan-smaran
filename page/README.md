@@ -27,7 +27,7 @@ club's link is the last part of its address. They have one look and share all th
 
 - `css/alone.css`: what longer texts, a real field and a phone's keyboard need.
 - `js/alone/main.js`: the beginning; `model.js`: where she is and what brings the server there; `numbers.js`: her place and her furthest line, by the
-  server's own rule; `presses.js`: what each button does; `view.js` and `screens/`: one function for each screen.
+  server's own rule; `presses.js`: what each button does; `view.js` and `screens/`: one function for each screen; `go_on.js`: who comes from the club's page goes on at once.
 - `js/alone/eyes.js`: which lines stand on the screen, when it has stood still, and that she stays at her line; `fits.js`: a long sentence on a low phone.
 - `js/alone/talk.js`: a question aloud; `question.js`: the steps of a question, aloud or in writing; `said.js`: an answer that is said on a press.
 - `js/alone/controls.js`: the phone's own controls; `parts.js`: the drawings.
@@ -41,6 +41,9 @@ club's link is the last part of its address. They have one look and share all th
 - `js/together/figures.js`, `faces.js`: the twelve figures. Each of a club has their own, for good, chosen where the club is started or at its door; none goes with a name.
 - `js/together/door.js` and `screens/guest.js`: the door for whoever is nobody in this club yet: "Who are you?", and what this phone knows of them already.
 - `js/together/reader.js`: lets a club's page use the screens of a question that `alone/screens/` draws.
+- `css/club_page.css`, `js/together/screens/club_page.js`: the club's page, where somebody of the club stands before the book and after it. Behind its presses, for who started the club:
+  `screens/aside.js` (somebody who cannot get in, the next day and hour, the invitation to be copied); `page_presses.js`: what these buttons do; `hour.js`: the hour in people's words, and
+  what can be chosen. `screens/apart.js`: the room and the talk of a club that reads apart.
 - `js/together/talk/`: `model.js` and `told.js`: what Svaram has told the pages; `screens.js`, `board.js`, `bench.js`, `people.js`: how it looks; `presses.js`: its buttons.
 
 **The open evening** (`/club`)

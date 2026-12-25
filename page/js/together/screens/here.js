@@ -7,6 +7,7 @@ import { figure } from "../figures.js";
 import { everybodyHere, nameOf, seat, shoulders, tilt } from "../people.js";
 import { asReader } from "../reader.js";
 import { whyOver } from "../talk/screens.js";
+import { presses as ofThoseApart } from "./apart.js";
 import { enough, meta, stands, top } from "./parts.js";
 
 const BENCH = 4; // people who lean on one wall
@@ -24,7 +25,7 @@ function headline(club, say, { length }) {
 
 export function here(club, say) {
   const all = everybodyHere(club, say);
-  const rows = inRows(all);
+  const rows = inRows(all), apart = club.state.club.kind === "apart";
   const kind = ["few", "", "many", "many steep"][all.length <= 2 ? 0 : rows.length];
   const first = html`<div class="promise-box" data-key="head"><h1>${headline(club, say, all)}</h1><p>${small(club, say, all, rows)}</p></div>`;
   return frame({
@@ -32,12 +33,13 @@ export function here(club, say) {
     crown: crown({ voice: "open", still: true, row: top(club, say), more: first }),
     field: field(html`${draw("view")}${rows.length > 1 ? risers(rows.slice(1)) : all.length > 2 && behind(all)}`),
     wall: html`${all.length === 1 && stands(say, "--wide:min(122px, 15dvh);right:40px")}
-      ${bench(rows[0], say, { behind: rows.length === 1 && all.length > 2 })}${knows(club, say)}${rows.length < 3 && meta(club, say, { whole: !club.you.in_book })}
-      ${notice(asReader(club), say, { dark: rows.length > 2, more: club.mic.phoneAsks ? "press_allow" : null })}${presses(club, say, all.length)}`,
+      ${bench(rows[0], say, { behind: rows.length === 1 && all.length > 2 })}${knows(club, say)}${rows.length < 3 && !apart && meta(club, say, { whole: !club.you.in_book })}
+      ${notice(asReader(club), say, { dark: rows.length > 2, more: club.mic.phoneAsks ? "press_allow" : null })}${apart ? ofThoseApart(club, say) : presses(club, say, all.length)}`,
   });
 }
 
-function small({ you }, say, all, rows) {
+function small({ you, state }, say, all, rows) {
+  if (state.club.kind === "apart") return null;
   if (you.in_book) return all.length === 1 && say("stopped")[1];
   return rows.length < 3 && say("nothing_to_prepare");
 }

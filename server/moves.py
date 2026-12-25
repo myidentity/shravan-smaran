@@ -9,6 +9,7 @@ from server.figures import figure_for
 from server.names import clean_name
 
 READING_PLACES = ("reading", "paused", "asking")  # these have the person's own call room
+APART = "apart"  # `clubs.kind`: each reads at `/` when it suits; in the club's room they only talk
 MOST_PEOPLE = 12  # in one club, the inviter among them
 MOST_BROWSERS = 48  # that may choose a language with one link: one person may open it in two
 PLACE_IS_KEPT = 24 * 60 * 60.0  # seconds without a page; after them somebody new may have it
@@ -43,7 +44,7 @@ class Moves:
 
     def arrive(self, person, page, fresh, new_browser=False):
         """A page of theirs has connected. A fresh one becomes theirs, and finds the book standing: it has no sound
-        that may play yet. Gives the secret for a browser that has none, else None. Whoever comes back after a day to a club
+        that may play yet; after the night's end it finds the club's page. Gives the secret for a browser that has none, else None. Whoever comes back after a day to a club
         that has filled up meanwhile has no place in it, but still their line."""
         with self.store.change():
             self.store.set_own_road(person, False)
@@ -53,8 +54,12 @@ class Moves:
                 self.store.set_place(person, "door")
             self.store.set_seen(person, self.clock())
             self.store.set_page(person, page)
-            if fresh and self.store.person(person).place in ("reading", "asking"):
+            now = self.store.person(person)
+            if fresh and now.place in ("reading", "asking"):
                 self.store.set_place(person, "paused")
+            elif fresh and now.place == "ended":
+                self._leave_the_end(now)
+                self.store.set_place(person, "door")
             return self.store.add_browser(person) if new_browser else None
 
     def see(self, people):
@@ -93,8 +98,8 @@ class Moves:
         """The count begins for everybody in the room. One that runs already goes on as it is."""
         with self.store.change():
             club = self.store.club(self._from(person, "room").club)
-            if self.discussions.open_of(club.id):
-                raise Refused("they talk")
+            if club.kind == APART or self.discussions.open_of(club.id):
+                raise Refused("each reads alone, or they talk")
             if club.count_ends is None:
                 self.store.set_count(club.id, person, self.clock() + self.count_seconds)
 

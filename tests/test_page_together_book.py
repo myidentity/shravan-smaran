@@ -210,7 +210,7 @@ def test_at_the_end_with_nobody_there_no_talk_is_offered_and_there_is_a_way_out(
     assert page.locator("button[data-press=come_in]").count() == 0
     live(page)
     press(page, "enough")
-    page.wait_for_selector("main.door")
+    page.wait_for_selector("main.our-club")
     assert club.you["place"] == "door"
 
 

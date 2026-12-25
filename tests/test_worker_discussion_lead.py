@@ -42,6 +42,18 @@ def test_a_fact_that_is_wrong_is_put_right_for_everybody_in_their_language(run):
     assert scene.of("spoken")[0].q == english.q == kannada.q
 
 
+def test_with_a_fact_everybody_is_told_whose_words_it_answers_and_so_is_who_comes_later(run):
+    async def walk(scene):
+        scene.opens(BINA)
+        await scene.says(BINA, HID)
+        while not scene.of("spoken"):
+            await asyncio.sleep(0.1)
+        scene.lead.came(ANNA)
+
+    scene = run(walk)
+    assert [(one.to, one.person) for one in scene.of("says")] == [([ANNA], BINA), ([BINA], BINA), ([ANNA], BINA)]
+
+
 def test_it_stands_in_the_store_before_anybody_is_told(run):
     scene = run(one_remark())
     assert scene.of("thinking")[0].stored[0].english == HID

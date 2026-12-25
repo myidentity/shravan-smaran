@@ -320,7 +320,7 @@ class StandInServer(HasCards):
         return self._change({}, ["door", "ended"], place="room", name=message.get("name", self.you["name"]), **first)
 
     def _on_start(self, _):
-        if self.discussion:
+        if self.discussion or self.kind == "apart":
             return False
         self.count = {"by": self.you["id"], "left_ms": self.count_ms}
         self.loop.call_later(self.count_ms / 1000, self._begin)
@@ -385,4 +385,6 @@ class StandInServer(HasCards):
 
     def _on_pass(self, message):
         place = self.you["place"] if self.you else "door"
+        if self.kind == "apart" and not any(person["place"] == "room" for person in self.people):
+            return False  # nobody waits in a call alone
         return {"club": place == "room", "own": place in IN_THE_BOOK}[message["room"]]

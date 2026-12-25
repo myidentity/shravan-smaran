@@ -75,7 +75,7 @@ def test_the_last_card_leads_back_to_the_end_where_the_talk_still_waits(club, th
     assert club.you["place"] == "ended" and page.evaluate("Boolean(window.call?.room)") is False
 
 
-def test_the_way_in_has_the_places_at_the_foot_for_whoever_has_been_in(club, phone):
+def test_the_clubs_page_has_the_places_at_the_foot(club, phone):
     club.be("en", name="Amma").hold(OWN)
     page = phone()
     page.wait_for_selector(".tabs .due")
@@ -84,8 +84,8 @@ def test_the_way_in_has_the_places_at_the_foot_for_whoever_has_been_in(club, pho
     page.wait_for_selector(".keep")
     assert question(page) == "What does Bayo mean?" and head(page) == "A card came back."
     tap(page, "club")
-    page.wait_for_selector("main.door")
-    assert "Good to see you again, Amma" in words(page) and club.you["place"] == "door"
+    page.wait_for_selector("main.our-club")
+    assert club.you["place"] == "door"
 
 
 def test_a_newcomer_and_whoever_has_only_a_language_see_no_foot(club, phone):
@@ -102,16 +102,6 @@ def test_the_figure_beside_the_cards_is_their_own(club, phone):
     tap(page, "cards")
     page.wait_for_selector(".resting")
     assert page.locator(".wall .lean").inner_html() == mine
-
-
-def test_another_language_that_was_only_pressed_at_the_door_goes_before_the_cards(club, phone):
-    club.be("en", name="Amma").hold(OWN)
-    page = phone()
-    live(page)
-    page.locator('button[data-press="language"][data-value="kn"]').click()
-    tap(page, "cards")
-    page.wait_for_selector(".keep")
-    assert question(page) == OWN["question"]["kn"] and [m["t"] for m in club.heard] == ["hello", "language", "cards"]
 
 
 def test_a_press_that_finds_no_line_stands_until_it_is_told_here_too(club, the_end):

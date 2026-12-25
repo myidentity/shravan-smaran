@@ -251,6 +251,17 @@ def test_each_place_allows_its_own_moves_and_no_other(made, place, allowed):
     assert done == allowed
 
 
+def test_a_new_page_of_somebody_at_the_nights_end_finds_the_clubs_page_and_one_that_lost_its_line_the_end(made):
+    guest = made.reader(line=LAST)
+    made.moves.ended(guest)
+    page = made.person(guest).page
+    made.moves.arrive(guest, page, fresh=False)
+    assert (made.person(guest).place, made.person(guest).line) == ("ended", LAST)
+    made.moves.arrive(guest, "another-page", fresh=True)
+    person = made.person(guest)
+    assert (person.place, person.line, person.furthest) == ("door", FIRST, LAST), "and the next start begins at the beginning"
+
+
 def test_a_new_page_finds_the_book_standing(made):
     guest = made.reader(line=7)
     made.moves.arrive(guest, "another-page", fresh=True)

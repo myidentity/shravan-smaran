@@ -1,0 +1,103 @@
+"""From the club's page back into her own book: it goes on at once, in the way she used last. And who she is at `/` when she came into a club first."""
+
+import pytest
+
+from tests.page_alone_browser import KEPT, Phones, alone, browser, has, tap  # noqa: F401
+from tests.page_browser import until, wait_for
+from tests.page_server import FIRST, LINK
+
+pytestmark = pytest.mark.browser
+
+
+@pytest.fixture
+def comes(browser, alone):  # noqa: F811
+    """A page that is opened with what stands after the address."""
+    made = Phones(browser, alone)
+
+    def come(after="#go-on", script=None, known=None):
+        page = made.open(script=script, known=known)
+        page.goto(f"{alone.address}/page/words/en.json")
+        alone.heard.clear()
+        page.goto(f"{alone.address}/{after}")
+        page.wait_for_selector("button", state="attached")
+        return page
+
+    yield come
+    problems = made.problems()
+    made.close()
+    assert problems == []
+
+
+@pytest.mark.parametrize(("way", "place"), [("ear", "reading"), ("eye", "text")])
+def test_her_book_goes_on_at_once_in_the_way_she_used_last(alone, comes, way, place):  # noqa: F811
+    alone.be(line=FIRST + 5, way=way)
+    page = comes()
+    wait_for(page, lambda: alone.you["place"] == place)
+    assert [message["way"] for message in alone.said("go_on")] == [way] and alone.you["line"] >= FIRST + 5
+    assert page.evaluate("location.href").endswith("/"), "the sign is gone"
+    page.reload()
+    page.wait_for_selector("text=Where were we?")
+
+
+def test_where_the_phone_holds_the_sound_back_one_tap_lets_it_be_heard(alone, comes):  # noqa: F811
+    alone.be(line=FIRST + 5)
+    held = "HTMLMediaElement.prototype.real = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = async () => { throw new DOMException('no', 'NotAllowedError'); };"
+    page = comes(script=held)
+    page.wait_for_selector('button[data-press="listen"]')
+    page.evaluate("() => { HTMLMediaElement.prototype.play = HTMLMediaElement.prototype.real; }")
+    tap(page, "listen")
+    until(page, "!book().paused && book().currentTime >= 5")
+
+
+def test_who_has_not_begun_or_has_finished_or_is_nobody_finds_the_first_screen(alone, comes):  # noqa: F811
+    alone.be(line=FIRST, furthest=FIRST - 1)
+    page = comes()
+    page.wait_for_timeout(500)
+    assert has(page, "begin") and alone.said("go_on") == []
+    alone.be(line=FIRST + 29)
+    page = comes()
+    page.wait_for_timeout(500)
+    assert has(page, "restart") and alone.said("go_on") == []
+    alone.you = None
+    page = comes(known=False)
+    page.wait_for_timeout(500)
+    assert has(page, "begin") and alone.said("begin") == []
+
+
+def test_without_the_sign_nothing_goes_on_by_itself(alone, comes):  # noqa: F811
+    alone.be(line=FIRST + 5)
+    page = comes(after="")
+    page.wait_for_timeout(500)
+    assert has(page, "go_on") and alone.you["place"] == "door"
+
+
+def test_who_has_only_heard_it_with_the_club_goes_on_by_ear(alone, comes):  # noqa: F811
+    alone.be(line=FIRST + 5, way=None)
+    page = comes()
+    wait_for(page, lambda: alone.you["place"] == "reading")
+    assert alone.said("go_on")[0]["way"] == "ear" and page.locator(".phone").count() == 1
+
+
+KEEP = "(what) => import('/page/js/keep.js').then((keep) => { %s; return [localStorage.getItem('club:/'), localStorage.getItem('club:" + LINK + "')].map((one) => JSON.parse(one)); })"
+
+
+@pytest.mark.parametrize(("before", "after"), [("", "of-the-club"), ("keep.keepFor('/').set('secret', 'own');", "own")])
+def test_who_came_into_a_club_first_is_the_same_person_at_her_own_address(alone, comes, before, after):  # noqa: F811
+    page = comes(after="", known=False)
+    own, _ = page.evaluate(KEEP % f"{before} keep.keepFor('{LINK}').set('secret', 'of-the-club'); keep.useClub('{LINK}')")
+    assert own["secret"] == after
+
+
+def test_a_secret_that_opens_nothing_any_more_is_thrown_away_on_both(alone, comes):  # noqa: F811
+    page = comes(after="", known=False)
+    both = f"keep.keepFor('{LINK}').set('secret', 'one'); keep.useClub('{LINK}'); keep.isNobody(keep.keepFor('{LINK}'))"
+    assert page.evaluate(KEEP % both) == [{}, {}]
+    other = f"keep.keepFor('/').set('secret', 'own'); keep.keepFor('{LINK}').set('secret', 'one'); keep.isNobody(keep.keepFor('{LINK}'))"
+    assert page.evaluate(KEEP % other) == [{"secret": "own"}, {}], "her own book is somebody else's matter"
+
+
+def test_at_her_own_address_a_secret_the_server_does_not_know_is_thrown_away(alone, comes):  # noqa: F811
+    alone.you = None
+    page = comes(after="", known=True)
+    until(page, f"JSON.parse(localStorage.getItem({KEPT!r}))?.secret === undefined")
+    assert has(page, "begin")

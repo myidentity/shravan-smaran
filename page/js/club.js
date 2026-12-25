@@ -18,9 +18,11 @@ const READY = ["en", "kn"]; // until the server has said which
 
 export class Club {
   constructor({ address, link, page, inviter, kept, draw }) {
-    Object.assign(this, { kept, inviter, draw });
+    Object.assign(this, { link, kept, inviter, draw });
     this.state = null;
     this.came = 0; // when the last state came: its "left" times count from here
+    this.page = null; // what the club's page said last: `state.page`
+    this.aside = null; // what stands in its place: see together/page_presses.js
     this.name = "";
     this.noClub = false;
     this.full = false; // twelve people have been in this club, and she is not one of them
@@ -49,7 +51,7 @@ export class Club {
     this.mic = new Microphone(() => this.micChanged());
     this.call = new Call({
       pass: (room) => this.connection.press("pass", { room }),
-      changed: () => this.draw(),
+      changed: () => (this.discussion.look(), this.draw()),
       told: (message) => (this.call.inside === "club" ? this.discussion.told(message) : this.told(message)),
       lost: () => this.callLost(),
       unheard: () => this.unheard(),
@@ -93,6 +95,12 @@ export class Club {
     const shown = new Set(here.map((person) => `p-${person.id}`));
     const inside = this.call.inside === "club" ? [...this.call.people.keys()] : [];
     return [...here, ...inside.filter((identity) => !shown.has(identity)).map((identity) => this.whoIs(identity))];
+  }
+
+  /** In the room of a club that reads apart, and nobody else has come: no call is open for one alone. */
+  get waitsAlone() {
+    const { club, people, you } = this.state;
+    return club.kind === "apart" && you?.place === "room" && !people.some(({ place }) => place === "room");
   }
 
   whoIs(identity) {
@@ -149,6 +157,7 @@ export class Club {
     const first = !this.connection.greeted;
     const before = this.state;
     Object.assign(this, { state, came: Date.now(), replaced: false, noClub: false });
+    if (state.page) this.page = state.page;
     if (state.you?.name && !this.name) this.name = state.you.name;
     for (const person of state.people) this.seen.set(`p-${person.id}`, person);
     if (this.isCalled(before)) this.stir();
@@ -258,7 +267,7 @@ export class Club {
       if (!["paused", "asking"].includes(place) || (place === "paused" && this.unanswerable())) this.asking = null;
       this.followBook(place);
       if (this.state.enough && place === "asking") return void this.stopAsking();
-      if (this.state.enough) this.closeMic();
+      if (this.state.enough || this.waitsAlone) this.closeMic();
       this.call.want(this.rest.asleep || this.state.enough ? null : this.callFor(place));
     }
     this.speak();
@@ -267,6 +276,7 @@ export class Club {
 
   /** The call that goes with a place: the club's in its room, her own with the book. */
   callFor(place) {
+    if (this.waitsAlone) return null;
     return place === "room" ? "club" : IN_THE_BOOK.includes(place) ? "own" : null;
   }
 

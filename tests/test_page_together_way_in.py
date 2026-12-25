@@ -59,7 +59,7 @@ def test_whoever_gives_no_name_is_a_guest_and_is_never_asked_again(club, phone):
     comes_in(page, club)
     assert club.said("be")[0]["name"] == "" and "name" not in club.said("come_in")[0]
     press(page, "leave")
-    page.wait_for_selector("main.door")
+    page.wait_for_selector("main.our-club")
     assert page.locator("#name").count() == 0
     live(page)
     press(page, "come_in")
@@ -68,14 +68,14 @@ def test_whoever_gives_no_name_is_a_guest_and_is_never_asked_again(club, phone):
     page.reload()
     page.wait_for_selector("main.gather")
     press(page, "leave")
-    page.wait_for_selector("main.door")
+    page.wait_for_selector("main.our-club")
     assert page.locator("#name").count() == 0, "nor by a page that was loaded anew"
 
 
-def test_who_was_here_is_greeted_by_name_and_asked_nothing(club, phone):
+def test_who_was_here_finds_the_clubs_page_and_is_asked_nothing(club, phone):
     club.be("en", name="Amma")
     page = phone()
-    assert heading(page).replace("\n", " ") == "Good to see you again, Amma"
+    page.wait_for_selector("main.our-club")
     assert page.locator("#name").count() == 0
     live(page)
     press(page, "come_in")
@@ -111,10 +111,7 @@ def test_the_phones_own_language_is_chosen_already(club, phone, locale, code, na
     assert club.said("language") == [], "and nobody becomes a person by looking"
 
 
-@pytest.mark.parametrize("known", [True, False])
-def test_another_language_is_one_press_away_and_goes_in_with_them(club, phone, known):
-    if known:
-        club.be("en", name="Amma")
+def test_another_language_is_one_press_away_and_goes_in_with_them(club, phone):
     page = phone()
     live(page)
     page.locator(KN).click()

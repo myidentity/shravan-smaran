@@ -18,7 +18,7 @@ from server.club_page import ClubPage
 from server.discussion_live import Talks
 from server.evenings import Evenings
 from server.her_call import HerCalls
-from server.messages import CARD_MOVES, DISCUSSION_MOVES, DOOR_MOVES, MOVES, WITHOUT_ANSWER, is_word, understood
+from server.messages import CARD_MOVES, DISCUSSION_MOVES, DOOR_MOVES, MOVES, MOVES_ALONE, WITHOUT_ANSWER, is_word, understood
 from server.minutes import Minutes
 from server.moves import READING_PLACES, Full, Refused
 from server.open_evening import OpenEvening
@@ -146,6 +146,14 @@ class Live:
         if page.road == EVENING and message["t"] == "start_club":
             return self._start_a_club(page, message)
         {OWN: self.alone.take, EVENING: self.open_evening.take, CLUB: self.take_in_a_club}[page.road](page, message)
+        if page.road == OWN and message["t"] in MOVES_ALONE and page.person is not None:
+            self._now(self._tell_her_club, page.person)
+
+    def _tell_her_club(self, person):
+        """She reads at `/`: how far she has come shows on the page of the club she is in, if she is in one."""
+        club = self.store.club(self.store.person(person).club)
+        if not club.alone:
+            self.tell_club(club.id)
 
     def _start_a_club(self, page, message):
         try:
@@ -241,6 +249,17 @@ class Live:
             return
         self._later(0.0, self.gone_home, (person, before.club, before.place))
 
+    def is_nobodys(self, before):
+        """No browser has this name any more. `before`: the row as it was. Whatever page was theirs, on either road, is nobody's, and no call of theirs is open."""
+        for page_of in (self.page_of, self.alone.page_of):
+            older = page_of.pop(before.id, None)
+            if older is not None:
+                older.tell("replaced")
+                older.free()
+        self._end_absence(before.id)
+        self.her_calls.close(before.id)
+        self._later(0.0, self.gone_home, (before.id, before.club, before.place))
+
     def gone_home(self, who):
         """After the change that took them there: the others are told, and no call of the club's is open for them."""
         person, club, place = who
@@ -284,7 +303,7 @@ class Live:
         if t == "discuss":
             if self.minutes.are_over(page.club):
                 raise Refused("the calls have had their most of the day")
-            what = (*what, self._have_a_page())
+            what = (*what, self.have_a_page())
         getattr(self.moves, t)(page.person, *what)
         self.cards.reached(before, page.person)
         if t == "leave":
@@ -347,6 +366,8 @@ class Live:
 
     def _may_be_open(self, club, person):
         """Whether anybody may be in the own room of this person now, or in the club's for None."""
+        if person is None and not self.club_page.may_be_open(club):
+            return False
         return self.rest.may_be_open(club, person) or self.her_calls.may_be_open(person)
 
     def _may_call(self, person):
@@ -373,7 +394,7 @@ class Live:
         club, people, now = self.store.club(club), self.store.people(club), self.clock()
         enough, spent = self.minutes.are_over(club.id), self.is_spent(club)
         self._keep_time(club)
-        here = self._have_a_page()
+        here = self.have_a_page()
         for page in [page for page in self.pages if page.club == club.id]:
             ask = self.store.newest_ask(page.person) if page.person else None
             stirred = self.stirs.get(club.id)
@@ -456,7 +477,7 @@ class Live:
 
     # People without a page
 
-    def _have_a_page(self):
+    def have_a_page(self):
         """Also whoever has lost their line only for a moment."""
         return {*self.page_of, *(self.absent.keys() - self.gone)}
 
