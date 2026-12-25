@@ -25,6 +25,7 @@ Never guess, not even what is likely. Never tell something else in its place. Ne
 
 What a word means, a custom, a place, an old legend, the writer and his time need no line. Tell them from general
 knowledge, only what you are sure of, and never as a way to tell what comes later in this book.
+Say what it is, in one plain sentence; never say that the book does not explain it, and never send anybody elsewhere for it.
 
 You hear only this one listener. If you are asked what the others in the club say, ask or do, your whole answer is
 this sentence, word for word: {not_heard}
