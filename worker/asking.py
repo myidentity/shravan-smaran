@@ -17,6 +17,10 @@ class OutOfMoney(Plain):
     """The ledger refused: the limit is reached, and nothing was sent."""
 
 
+class NotTaken(NotBilled):
+    """Sarvam did not take the request: too many came at once, or it was not reached. Asked later, the same may well be answered."""
+
+
 def limit_of(given):
     """The rupees of `--limit` as a number. There is no usual one: whoever starts a program that spends says how much."""
     try:
@@ -52,14 +56,14 @@ async def asked(call):
                 sent_back = status is not None and OK < status < SERVER_FAULTS
                 raise (NotBilled if sent_back else Plain)(f"Sarvam refused (status {status}).") from None
         except (httpx.ConnectError, httpx.ConnectTimeout):
-            raise NotBilled("Sarvam could not be reached.") from None
+            raise NotTaken("Sarvam could not be reached.") from None
         except httpx.TransportError as problem:
             raise Plain(f"Sarvam did not answer ({type(problem).__name__}).") from None
         except ValidationError:
             raise Plain("Sarvam's answer did not have the shape that was expected.") from None
         if wait is not None:
             await asyncio.sleep(wait)
-    raise NotBilled(f"Sarvam refused {len(ONCE_MORE) + 1} times (status {TOO_MANY_REQUESTS}).")
+    raise NotTaken(f"Sarvam refused {len(ONCE_MORE) + 1} times (status {TOO_MANY_REQUESTS}).")
 
 
 def size(*texts):

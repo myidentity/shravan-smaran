@@ -10,7 +10,7 @@ answers from the book up to that person's line. In a club's room it comes for on
 without a name that begins with `entry-`, it refuses to start. It ends on SIGTERM or Ctrl-C within a few seconds. What it
 says to the page and to the store: [server/MESSAGES.md](../server/MESSAGES.md).
 
-`written.py` is the one part that runs elsewhere: in the server's process, for what is asked in writing, without a call.
+`written.py`, for what is asked in writing without a call, and `letters.py` run elsewhere: in the server's process.
 
 | File | What for |
 |---|---|
@@ -28,9 +28,10 @@ says to the page and to the store: [server/MESSAGES.md](../server/MESSAGES.md).
 | `into_language.py` | puts an answer that was proved in English into the reader's language, with the book's names and words |
 | `written.py`, `in_writing.py` | a question in writing, from the page to its answer in the store |
 | `talk_in_writing.py` | a question that is asked aloud by somebody who reads the text herself: answered in writing |
-| `turns.py` | never more than five requests at Sarvam from all questions in writing |
+| `letters.py`, `letter.py` | a letter of somebody in a club, put into another reader's language: the way there and code's look at what came; what the model is asked. In the server's process too |
+| `turns.py` | never more than five requests at Sarvam from all questions in writing, letters among them |
 | `said.py` | the sound of an answer in writing, made once, when somebody first wants to hear it |
-| `spending.py` | what asking may cost in a day: hers, her address's, everybody's |
+| `spending.py` | what asking may cost in a day: hers, her address's, everybody's; and what letters may |
 | `writer.py` | the answer (`sarvam-105b-conversations`), and whether it can be spoken |
 | `told.py` | what the models are given; the one function that takes a person |
 | `voice.py` | Svaram's voice (`bulbul:v4-flash`), kept in memory |
