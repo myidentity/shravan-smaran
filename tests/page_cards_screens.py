@@ -199,6 +199,7 @@ def the_quiet_seconds(server, code):
 
 
 def the_other_side_is_read(server, code):
+    server.card_sound_bytes = a_sound(3)
     go = the_quiet_seconds(server, code)
     return lambda page: (go(page), _wait(page, ".turned"))
 

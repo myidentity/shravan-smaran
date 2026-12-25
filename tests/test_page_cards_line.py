@@ -17,8 +17,8 @@ ONE, TWO = NIGHT[0]["number"], NIGHT[1]["number"]
 def turned(alone, opens):
     """The other side of the first of these cards."""
 
-    def come(*held):
-        alone.be("en", line=FIRST + 3).hold(*held)
+    def come(*held, **more):
+        alone.be("en", line=FIRST + 3).hold(*held, **more)
         page = opens()
         tap(page, "cards")
         tap(page, "show")
@@ -32,13 +32,15 @@ def lose(page, server):
     page.wait_for_timeout(200)
 
 
-def test_a_finger_that_lands_twice_counts_once(alone, turned):
-    page = turned(*NIGHT)
+@pytest.mark.parametrize(("new", "half"), [(True, "remembered"), (False, "forgot")])
+def test_a_finger_that_lands_twice_counts_once(alone, turned, new, half):
+    """By the end of the night "Show it" of the next card comes under it, on a later day "Book" at the foot."""
+    page = turned(*NIGHT, new=new)
     page.wait_for_timeout(850)
-    page.locator('button[data-press="remembered"]').dblclick()
+    page.locator(f'button[data-press="{half}"]').dblclick()
     page.wait_for_timeout(200)
-    assert question(page) == NIGHT[1]["question"]["en"], "and does not turn the next one"
-    counts(page, alone, ("remembered", ONE))
+    assert question(page) == NIGHT[1]["question"]["en"], "it neither turns the next one nor leads away from it"
+    counts(page, alone, (half, ONE))
 
 
 def test_a_press_without_a_line_leaves_the_card_until_the_server_has_it(alone, turned):
