@@ -33,3 +33,10 @@ def test_whatever_names_one_of_the_three_says_that_the_app_plays_them(code):
     for sentence in (words["played"], words["cannot_hear"], *words["not_real"], *words["label"].values()):
         assert SAYS_SO[code].search(sentence), sentence
     assert all(name in words["played"] for name in words["names"])
+
+
+@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("key", ["near_the_end", "now_you", "cannot_hear", "over_today", "that_was"])
+def test_what_the_page_sets_large_and_small_has_two_sentences(code, key):
+    """The first stands as the headline, what follows under it (`halves` in `page/js/open_evening/screens/parts.js`)."""
+    assert re.fullmatch(r"[^.!?]+[.!?] .+", words_of(code)["evening"][key])

@@ -122,7 +122,8 @@ async def test_a_tab_that_stood_on_the_first_screen_joins_the_evening_that_is_op
 
 async def test_two_visitors_at_once_never_see_each_other(tmp_path, made_night):
     async with running(tmp_path, made_night) as server:
-        one, two = await (await visitor(server)).talks(), await (await visitor(server)).talks("kn")
+        reads_alone = await server.reader(language="kn")  # the second one has a row of her own already
+        one, two = await (await visitor(server)).talks(), await (await visitor(server, like=reads_alone)).talks("kn")
         for page in (one, two):
             assert [bool(person["played"]) for person in page.state["people"]] == [True] * 3 and page.state["inside"] is False
         assert one.state["discussion"]["number"] != two.state["discussion"]["number"]
