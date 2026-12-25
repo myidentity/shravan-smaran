@@ -45,16 +45,26 @@ def open_rooms(db):
     return asyncio.run(_open_rooms(db))
 
 
+def _start(db, port, limit, server=("server",)):
+    here = [sys.executable, "-m"]
+    today = as_options(Limits(rupees_a_day=limit))  # the ledger holds what was spent today already
+    both = ["--db", str(db), "--limit", str(limit), *today]
+    run.start({"server": [*here, *server, "--port", str(port), *both], "worker": [*here, "worker", *both]}, HOME)
+
+
+def another_day(db, port, limit, days):
+    """Inside of `the_app`: both programs are stopped and started again on the same store, and the server's clock is so many days ahead."""
+    run.stop(HOME)
+    _start(db, port, limit, server=("tests.server_ahead", str(days)))
+
+
 @contextmanager
 def the_app(name, port, limit):
     """Gives the store. At the end, also after a fault, no room of this store is open, and what it all cost is told."""
     HOME.mkdir(parents=True, exist_ok=True)
     db = HOME / f"{name}-{int(time.time())}.db"
-    here = [sys.executable, "-m"]
-    today = as_options(Limits(rupees_a_day=limit))  # the ledger holds what was spent today already
-    both = ["--db", str(db), "--limit", str(limit), *today]
     mark, began = len(_rows()), time.monotonic()
-    run.start({"server": [*here, "server", "--port", str(port), *both], "worker": [*here, "worker", *both]}, HOME)
+    _start(db, port, limit)
     try:
         yield db
     finally:
