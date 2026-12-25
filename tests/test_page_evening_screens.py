@@ -9,7 +9,7 @@ from tests.club_phone import KANNADA, LATIN, NEVER
 from tests.evening_phone import NOT_HERE, PLAYED
 from tests.page_alone_texts import TEXTS
 from tests.page_browser import LOW, PHONE
-from tests.page_evening_browser import browser, evening, opens, word  # noqa: F401
+from tests.page_evening_browser import browser, evening, opens, tap, word  # noqa: F401
 from tests.page_evening_screens import LONGEST, SCREENS, bring
 from tests.page_server import PAGE
 from tests.page_together_fits import everything
@@ -108,7 +108,24 @@ def test_every_screen_that_the_view_knows_is_gone_through():
 
 
 def test_start_a_club_of_your_own_stands_only_where_the_page_is_told_that_clubs_can_be_started(evening, opens):  # noqa: F811
-    for name, stands in (("nobody_to_read_with", 0), ("where_clubs_can_be_started", 1), ("over_for_today", 0), ("over_where_clubs_can_be_started", 1), ("the_end", 0), ("the_end_where_clubs_can_be_started", 1)):
+    for name, stands in (("nobody_to_read_with", 0), ("where_clubs_can_be_started", 1), ("the_end", 0), ("the_end_where_clubs_can_be_started", 1), ("over_for_today", 0), ("over_where_clubs_can_be_started", 1)):
         page = bring(name, evening, opens, "en")
         assert page.get_by_role("button", name=word("en", "start_own")).count() == stands, name
         evening.you, evening.discussion = None, None
+
+
+def test_from_the_nights_end_and_when_it_is_over_for_today_one_press_leads_to_starting_a_club(evening, opens):  # noqa: F811
+    """From the end by way of the first screen: the evening is behind her, and the server hears that she has left it."""
+    for name, left in (("the_end_where_clubs_can_be_started", 1), ("over_where_clubs_can_be_started", 0)):
+        page = bring(name, evening, opens, "en")
+        tap(page, "start_a_club")
+        page.wait_for_selector(".ways")
+        assert len(evening.said("leave")) == left
+        tap(page, "step_back")
+        page.wait_for_selector("[data-press=start_a_club]")
+        evening.you, evening.discussion, evening.heard = None, None, []
+
+
+def test_whoever_is_in_a_club_already_is_not_offered_another_one(evening, opens):  # noqa: F811
+    evening.visit["club"] = {"name": "Our street"}
+    assert bring("where_clubs_can_be_started", evening, opens, "en").locator("[data-press=start_a_club]").count() == 0

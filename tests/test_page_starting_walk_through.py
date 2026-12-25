@@ -18,6 +18,10 @@ SMALLEST = 44  # px: a press here, high and wide; twelve people have to stand on
 FITS_HERE = FITS.replace("width < 48 || height < 48", f"width < {SMALLEST} || height < {SMALLEST}").replace(
     'press.matches("button") && press.scrollWidth', 'press.matches("button:not(:has(.person))") && press.scrollWidth'
 ).replace('!words.matches(".where")', '!words.matches(".where, .taken")')  # a head reaches a little over its round window, and a long name under it ends in dots
+NO_FACE = """() => [...document.querySelectorAll(".face, button.its-figure")].filter((one) => {
+  const { width, height } = one.querySelector(".person").getBoundingClientRect();
+  return one.getBoundingClientRect().width < 30 || width < 30 || height < 30;
+}).map((one) => one.outerHTML.slice(0, 80))"""
 KEYBOARD = "with_the_keyboard"
 FREE = (KEYBOARD, "somebody_else", "here_before")  # the keyboard has the place of the main press, or soon has; or there are two that are alike
 
@@ -51,5 +55,6 @@ def fits(name, club, code, phone):
         page.emulate_media(color_scheme=dark)
         page.set_viewport_size({"width": size[0], "height": size[1]})
         page.wait_for_timeout(120)
+        assert page.evaluate(NO_FACE) == [], "a figure is to be seen in every round window, and on every press for another one"
         faults = page.evaluate(FITS_HERE, name.endswith(FREE))
         assert not faults, f"{size} {dark} {faults}"

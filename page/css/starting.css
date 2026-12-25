@@ -62,7 +62,7 @@ button.plank.long-name b { font-size: 19px; }
 /* her own first name, with her figure: the same row whoever comes along */
 .my-name { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
 .my-name .its-figure { flex: none; width: 52px; height: 52px; }
-.its-figure .face { width: 100%; }
+.its-figure .face { display: block; width: 100%; }
 .its-figure .face + .another { right: -6px; bottom: -4px; width: 24px; height: 24px; }
 .my-name label { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; }
 .my-name small { position: absolute; left: 16px; font-size: 16px; color: var(--ink-soft); pointer-events: none; }
