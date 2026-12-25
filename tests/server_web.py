@@ -65,9 +65,13 @@ class Browser:
     def __init__(self, socket, link, word):
         self.socket, self.link, self.word = socket, link, word
         self.secret, self.state, self.n, self.told = None, None, 0, []
+        self.made = None  # the word of the page's files, which every line is told first
 
     async def next(self):
         message = json.loads(await asyncio.wait_for(self.socket.receive_str(), PATIENCE))
+        if message["t"] == "made":  # of the line itself: it is no answer and nothing that a screen shows
+            self.made = message["word"]
+            return await self.next()
         self.told.append(message)
         if message["t"] == "state":
             self.state = message

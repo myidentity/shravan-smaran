@@ -1,0 +1,19 @@
+"""One word for all the files under `page/`, made when the server starts. It stands in every page the server hands out, and every connection is told it
+first: a page that was made by other files loads itself anew (`MESSAGES.md`, "A page that was made by other files")."""
+
+import hashlib
+
+FIRST_TAG = '<html lang="en">'
+
+
+def word_of(folder):
+    """Sixteen letters that change when any file under the folder changes its name or what stands in it."""
+    all_of_it = hashlib.sha256()
+    for path in sorted(one for one in folder.rglob("*") if one.is_file()):
+        all_of_it.update(str(path.relative_to(folder)).encode("utf-8") + b"\0" + path.read_bytes() + b"\0")
+    return all_of_it.hexdigest()[:16]
+
+
+def written_into(page, word):
+    """The page with the word in its first tag; one without that tag as it is."""
+    return page.replace(FIRST_TAG, f'{FIRST_TAG[:-1]} data-made="{word}">', 1)

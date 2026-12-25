@@ -11,6 +11,7 @@ from server.addresses import AddressOf
 from server.discussion_moves import ClubMoves
 from server.limits import Limits
 from server.live import Live, Times
+from server.made import word_of, written_into
 from server.messages import LONGEST, is_word
 from server.said import Said
 from server.smaran.cards import Cards
@@ -36,7 +37,8 @@ def create_app(*, night, db_path, calls, written, times=Times(), page=PAGE, cloc
     moves = ClubMoves(store, night, clock, times.count, times.invitation)
     live = app[LIVE] = Live(store, moves, cards, calls, clock, times, limits, written)
     app[ADDRESS_OF] = AddressOf(behind_a_proxy)
-    files = _Files(night, store, Path(page))
+    live.made = word_of(Path(page))
+    files = _Files(night, store, Path(page), live.made)
     app.router.add_get("/", files.alone)
     app.router.add_get("/c/{link}", files.club)
     app.router.add_get("/club", files.no_club_yet)
@@ -71,20 +73,25 @@ async def _headers(request, response):
 
 
 class _Files:
-    def __init__(self, night, store, page):
-        self._night, self._store, self._page = night, store, page
+    def __init__(self, night, store, page, made):
+        self._night, self._store, self._page, self._made = night, store, page, made
+
+    def _a_page(self, name, status=200):
+        """A page as it lies there now, with the word of the files it will load."""
+        page = (self._page / name).read_text(encoding="utf-8")
+        return web.Response(text=written_into(page, self._made), content_type="text/html", status=status)
 
     async def alone(self, request):
-        return web.FileResponse(self._page / "alone.html")
+        return self._a_page("alone.html")
 
     async def club(self, request):
         """The same page where no club has this link: it says so in the reader's language."""
         link = request.match_info["link"]
         known = is_word(link) and self._store.club_of(link) is not None
-        return web.FileResponse(self._page / "together.html", status=200 if known else 404)
+        return self._a_page("together.html", 200 if known else 404)
 
     async def no_club_yet(self, request):
-        return web.FileResponse(self._page / "club.html")
+        return self._a_page("club.html")
 
     async def evening(self, request):
         """From where the open evening reads, and what the three say in it."""
