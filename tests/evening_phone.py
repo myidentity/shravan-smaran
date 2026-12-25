@@ -7,7 +7,7 @@ from tests.phone import Phone
 
 BLOCKS = ("evening", "together", "alone", "cards")
 NOT_HERE = {"en": "bot member demo simulation host soon error".split(), "kn": "ಬಾಟ್ ಸದಸ್ಯ ಡೆಮೊ ದೋಷ".split()}
-PLAYED = ".puppet, .of-wood"  # wherever one of the three is drawn
+PLAYED = ".puppet, .of-wood, .of-one-played"  # wherever one of the three is drawn, a head alone too
 
 
 class EveningPhone(Phone):
