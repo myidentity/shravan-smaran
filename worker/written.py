@@ -16,20 +16,13 @@ from worker.in_writing import answer_in_writing, as_told, without_an_answer
 from worker.judge import Judge
 from worker.notebook import Notebook
 from worker.quiet_log import keep_words_out
+from worker.spending import Spending, Whose, most_of_a_question
 from worker.turns import Turns
 
 log = logging.getLogger(__name__)
 
 WAITS_FOR_ITS_TURN = 15.0  # seconds, then it gets the fixed sentence
 OVER = {"kind": "over", "text": "", "book": None, "sound": None}  # no answer: the money came to its end on the way
-
-
-@dataclass(frozen=True)
-class Whose:
-    """For whom a request to Sarvam is paid. Every row of the ledger that a question makes holds both."""
-
-    room: str  # the name of their own room (`server.settings.own_room`): every store has a person 1
-    mark: str | None  # of the address they came from, or None where it is not known
 
 
 @dataclass(frozen=True)
@@ -45,8 +38,8 @@ class WrittenAnswers:
     """`client` is Sarvam's kit, `limits` a `server.limits.Limits`. Everything is used inside one running loop."""
 
     def __init__(self, *, db_path, night, client, purse, limits, clock):
-        self._db, self._night, self._client, self._purse = open_db(db_path), night, client, purse
-        self._limits, self._clock = limits, clock
+        self._db, self._night, self._client, self._limits = open_db(db_path), night, client, limits
+        self._spending = Spending(purse, limits, clock, most_of_a_question(night))
         self._turns = Turns(limits.requests_at_once)
         self._under_way = {}  # {the number of its press: _Question}
         self._judges, self._tasks = set(), set()
@@ -84,7 +77,9 @@ class WrittenAnswers:
         task.add_done_callback(self._tasks.discard)
 
     async def _think(self, turn, notebook, press, number, text):
-        judge = Judge(turn.client(self._client), self._purse, self._night, notebook)
+        whose = self._under_way[press.number].whose
+        purse = self._spending.purse(lambda: whose, typed=True, alone=notebook.reads_alone())
+        judge = Judge(turn.client(self._client), purse, self._night, notebook)
         self._judges.add(judge)
         told = await self._answer(turn, judge, notebook, press, number, text)
         turn.end()
@@ -105,7 +100,7 @@ class WrittenAnswers:
 
     def over(self, whose):
         """What is used up for them today: None, "talk" or "all". Cheap enough to be asked for each message to a page."""
-        return None
+        return self._spending.over(whose)
 
     async def sound(self, word):
         """The sound at `/said/<word>` as (content type, an async iterator of bytes that begins as soon as there is sound), or None for a word

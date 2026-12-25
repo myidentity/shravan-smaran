@@ -8,12 +8,13 @@ import time
 
 import pytest
 
+from book.day import day_of
 from book.sarvam import Plain
 from server.limits import Limits
 from tests.made_night import LINES
 from tests.stand_in import refused, written
 from tests.worker_stand_ins import (
-    ANNA, BINA, CHITRA, Sarvam, club_in, looks, notebook_of, now, play, press, purse_in, spend_everything, stands_on,
+    ANNA, BINA, CHITRA, Sarvam, club_in, looks, notebook_of, now, play, press, proof, purse_in, spend_everything, stands_on,
 )
 from worker import written as written_module
 from worker.written import Whose, WrittenAnswers, written_answers
@@ -21,6 +22,7 @@ from worker.written import Whose, WrittenAnswers, written_answers
 ANSWER = "He hid it under the mat."
 NO_CHECK = "I couldn’t look that up just now. Please ask me again."
 SECRET = "zibbledorf"
+NOW = 1_798_000_000.0
 
 
 def whose(person=ANNA, mark="a-mark"):
@@ -35,7 +37,7 @@ class Desk:
         self.db.execute("UPDATE clubs SET alone = 1")
         self.answers = WrittenAnswers(
             db_path=folder / "club.db", night=night, client=self.sarvam, purse=purse or purse_in(folder), limits=limits,
-            clock=lambda: 1_798_000_000.0,
+            clock=lambda: NOW,
         )
         self.told = []  # (when, message)
 
@@ -264,6 +266,49 @@ def test_what_she_typed_is_in_no_log_and_not_in_the_ledger(run, caplog, tmp_path
     assert SECRET in desk.sarvam.everything_asked
     assert SECRET not in caplog.text and not any(SECRET in repr(vars(record)) for record in caplog.records)
     assert SECRET not in (tmp_path / "ledger.jsonl").read_text() and json.loads((tmp_path / "ledger.jsonl").read_text().splitlines()[0])
+
+
+def spent_by(folder, person, rupees):
+    """So much has gone for this person's talk today."""
+    about = {"day": day_of(NOW), "whose": whose(person).room, "mark": "a-mark"}
+    with purse_in(folder).hold("worker", "something", rupees, about=about) as entry:
+        entry.settle("something", rupees)
+
+
+def test_every_request_of_a_question_is_written_down_as_hers_and_of_her_address(run, tmp_path):
+    async def walk(desk):
+        desk.take(desk.press())
+
+    run(walk, sarvam=Sarvam(checks=[looks(told=0.5), proof(), stands_on({5: 0.9})]))
+    rows = [json.loads(row) for row in (tmp_path / "ledger.jsonl").read_text().splitlines()]
+    assert len(rows) == 2 * 4, "the check, the writing, the proof, the line"
+    assert {(row["whose"], row["mark"], row["day"]) for row in rows} == {(whose().room, "a-mark", day_of(NOW))}
+
+
+def test_when_her_rupees_of_the_day_are_gone_she_is_refused_and_told_so_and_nobody_else_is(run, tmp_path):
+    async def walk(desk):
+        assert desk.answers.over(whose()) is None and desk.answers.refuses(ANNA, whose()) is None
+        spent_by(tmp_path, ANNA, 7.99)
+        assert desk.answers.over(whose()) == desk.answers.refuses(ANNA, whose()) == "all"
+        assert desk.answers.over(whose(BINA)) is None and desk.answers.refuses(BINA, whose(BINA)) is None
+        desk.take(desk.press())  # it was on its way already
+        await asyncio.sleep(5)
+        assert desk.messages[0]["kind"] == "over"
+
+    assert run(walk).sarvam.asked_to_write == []
+
+
+def test_when_only_the_last_rupees_of_the_day_are_left_she_can_still_type(run, tmp_path):
+    async def walk(desk):
+        for person in range(10, 16):
+            spent_by(tmp_path, person, 5.0)
+        elsewhere = whose(mark="another-mark")
+        assert desk.answers.over(elsewhere) == "talk" and desk.answers.refuses(ANNA, elsewhere) is None
+        desk.take(desk.press(), mark="another-mark")
+        await asyncio.sleep(5)
+        assert desk.messages[0]["kind"] == "answer"
+
+    run(walk)
 
 
 # For the server's program.

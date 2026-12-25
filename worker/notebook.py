@@ -4,6 +4,8 @@ import time
 from dataclasses import dataclass
 
 from server.db import new_number
+from server.settings import own_room
+from worker.spending import Whose
 
 
 @dataclass(frozen=True)
@@ -49,6 +51,11 @@ class Notebook:
         sql = "SELECT link FROM clubs JOIN people ON people.club = clubs.id WHERE people.id = ?"
         row = self._db.execute(sql, (self._person,)).fetchone()
         return row["link"] if row else None
+
+    def whose(self):
+        """For whom their questions are paid, as it is at this moment: the address is the one their newest page came from."""
+        row = self._db.execute("SELECT mark FROM seen WHERE person = ?", (self._person,)).fetchone()
+        return Whose(own_room(self.link(), self._person), row["mark"] if row else None)
 
     def reads_alone(self):
         sql = "SELECT alone FROM clubs JOIN people ON people.club = clubs.id WHERE people.id = ?"
