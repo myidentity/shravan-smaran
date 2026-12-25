@@ -94,8 +94,8 @@ def they_come_into_the_club(apart):
     asha.tap("come_in")
     asha.sees(asha.word("some_here")[0])
     meera.open(apart.link)
-    meera.page.get_by_label(meera.word("your_name")).fill(FRIEND)
-    meera.tap("come_in")
+    meera.comes_to_the_door(FRIEND)
+    meera.tap("to_the_talk")
     for phone in apart.both:
         phone.wait_until(lambda phone=phone: len(phone.state()["people"]) == 1, why="both are there")
         assert phone.state()["discussion"] is None, "nobody has begun the book"
