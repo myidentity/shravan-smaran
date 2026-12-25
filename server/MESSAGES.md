@@ -244,6 +244,91 @@ At the door two things more stand in `state`:
 for each visit of a page, and after a talk has ended by `discuss`. While somebody is alone in the room no pass is given for its call. `may_discuss` is true there only when somebody else is
 in the room too: whoever only looks at the club's page is nobody to talk with yet.
 
+## Letters: a club that reads apart and writes
+
+`club.kind` in `state` is the word of `way_of(club)` (`server/ways.py`): `together`, `apart`, `letters` or `evening`. A club of the way `letters` has **no day, no hour and no room**: each reads at `/`,
+and after a night they write a few lines to each other, which each reads in their own language with the writer's own words under them. `start_club` takes `kind: "letters"` and makes it with `hour` null
+whatever is sent; `set_hour` and `come_in` are refused there; no call is opened and no worker sent. Everybody stands at the `door` of such a club, which is its page.
+
+**The wall.** `server/letters_kept.py` is the only file that reads or writes the tables `letters`, `letter_words`, `letters_seen`. A letter, its words, its length, its number and its time are told
+only to somebody whose `people.club` is the letter's club NOW and whose `furthest` stands at that night's last line; it is asked anew at every telling, not only at the hello. Whoever has not
+finished is told WHO has written, and that something is new, and nothing else. A guest at the door is told nothing of letters. Words stand in no log, no ledger row and no error.
+
+### On the club's page
+
+`state.page` has, for a club of the way `letters`, one thing more, and each of its `people` says `language`:
+
+```json
+"nights": [{"night": 1, "open": false, "new": true, "you": false,
+            "wrote": [{"name": "Meera", "colour": 1}, {"name": "Nikhil", "colour": 3}]}]
+```
+
+One row for each night after which somebody has written (today one night; without a letter the list is empty). `wrote`: who has written and not taken back, each once, in the order of their first
+letter, with name and figure as at the sending; the reader herself is not among them: `you` says whether she has one there. `open`: she has finished that night, so `letters` will be answered.
+`new`: one has come from somebody else since she last had this page; being told this `state.page` puts it out (`letters_seen`), also while they are closed for her.
+
+### Page to server
+
+| `t` | With it | From | What the server does |
+|---|---|---|---|
+| `letters` | `n`, `night` | the page of a club that writes, by somebody who has finished that night | answers `ok`, then tells this page `letters`, and again whenever one of them changes, until the page says `letters_shut` or is gone. What is not in her language yet is asked for now (see "Into her language"). `sorry` with `why` `"not_finished"` |
+| `letters_shut` | | the same | the page no longer shows them; nothing more of them is told to it |
+| `send_letter` | `n`, `night`, `typed`, `words` | the same | keeps it, answers `ok`, tells every open page of the club. `typed` is a random number of the page's: the same `typed` from the same person again is the same letter, kept once, and answered `ok` again. `sorry` with `why`: `"not_finished"`; `"day"` (her twenty of today are used, those taken back counted); `"nothing"` (nothing to see in it after the cleaning); `"long"` (more than 500 after the cleaning) |
+| `take_back` | `n`, `letter` | the same; only its writer | its `words` are emptied and its other languages deleted in one change; every open page is told at once. `sorry` if it is not hers |
+| `leave_club` | `n` | the `door` of a club of any way | she leaves: see "Leaving a club" |
+
+**The cleaning** (`server/letters_kept.py`, one function): line breaks, emoji with their mark U+FE0F, the tag marks of flags and the joiners of `book/names.py` stay; what is unseen, and what turns the
+text round, goes; the ends are trimmed. It is counted in code points, as Python counts, and the page counts the same way.
+**Her language:** that of her page, unless the letter has letters of another Indian script that can be chosen and none of her own: then that one. Latin letters decide nothing.
+
+### Server to page
+
+```json
+{"t": "letters", "night": 1, "today": {"left": 19},
+ "readers": [{"name": "Meera", "colour": 1, "language": "kn"}],
+ "letters": [
+  {"number": 5510238847, "name": "Meera", "colour": 1, "you": false, "words": "My mother was just like this too.",
+   "own": {"language": "kn", "words": "ನನ್ನ ಅಮ್ಮನೂ ಹೀಗೆಯೇ ಇದ್ದರು."}, "comes": false},
+  {"number": 7120045518, "name": "Asha", "colour": 0, "you": true, "words": "I would have been too shy as well.", "own": null, "comes": false}]}
+```
+
+- The newest 60 letters of the night that were not taken back, the oldest of them first. `you`: she wrote it and is in the club: only then `take_back` is hers.
+- `words`: the letter in HER language if it is there, else as its writer wrote it. `own`: what the writer wrote and in which language, when `words` is another language's; null when `words` are the
+  writer's own. `comes`: `words` are the writer's own for now, and her language may still come (a try is under way or left for today); false when it will not come today (three tries, or the money
+  for it has ended). **A letter is never empty, never held back and never an error.**
+- `readers`: everybody else of the club with a browser, as they are now, each with the language they read in: for "Meera and Nikhil will read it in Kannada." `today.left`: how many she can still send today.
+- It is told whole each time; a page that has them open is told again when one is sent, taken back or has come in her language.
+
+**The light at Club.** `reader` (the page at `/`) says `"club_light": true` when somebody else of her club has written since she last had the club's page, else false; an open page at `/` is told
+`{"t": "club_light", "on": true}` when that changes. It is the ONE thing that a page at `/` is told of a club, and it holds no name and no number.
+
+### Into her language
+
+A letter is sent when it stands in the store: no "Send" waits for a language. At the sending it is asked for in every language that somebody else of the club with a browser reads in (not the
+writer's, at most those of `Night.ready()`); another is asked for when somebody first opens the letters in it. Whoever made the asking pays: at "Send" the writer and her club, later that reader and the club.
+
+- The road is `worker/letters.py`, in the server's process, in the line of requests of the questions in writing, letters one a second at most. It is given the letter, the names of the story that stand
+  in it and the first names of the club that stand in it (`worker/letter.py`), and nothing else of the club: no line of the book, no other letter, no question.
+- A request is given up 20 seconds after it was sent. A result is looked at by code (empty or cut off; equal to what was sent; no letter of the reader's script though hers had letters; letters of a
+  script that is neither the language's nor in what she wrote; a name of the story gone or one too many, in either spelling; more than twice as long as hers and 40 letters more): one of these, once more,
+  then the try has failed. No model checks it.
+- **Tries:** three a day in India for a letter and a language; none within 10 minutes of the last asking; a failed one is tried again only when somebody who reads that language opens the letters.
+  "Too many" (429), no connection and no money are no try, but set the time of the last asking too.
+- Money: a letter's row in the ledger says `letters` (the person's sum of letters) and `letters_club` (the club's) beside `club`; it counts in those two and in everybody's sum of the day, never in a
+  club's rupees for its talks and never in what is kept for typing. Used up: the letter is sent and read in its writer's own words.
+
+### Leaving a club
+
+`leave_club`, at the door of a club of any way: in one change her row goes back to a book of her own (`people.club` becomes her `home`, made if she has none; `home` null; `inviter` and `named` 0; place,
+furthest line, questions and cards stay hers). Her letters stay the club's, with her name and figure, and are nobody's `You` any more (`letters.person` null). A name she had been given waits at the door
+again, as a new row. If she had started the club, whoever of those in it came first is its inviter now; if nobody with a browser is left, the club is over (`clubs.empty_at`) and its link opens nothing.
+Her page is told `{"t": "left"}` and goes to `/`; the pages of the others are told their `state` anew. The same happens to the letters of somebody whose name is freed (`let_in_again`).
+
+### A page that was made by other files
+
+At its start the server makes one word of all files under `page/` and writes it into each page it serves (`<html data-made="...">`). `state`, `reader` and `visit` say it as `made`. A page that was
+made with another word loads itself anew, once for one word, and not while the book sounds, a call is open or words stand in a field.
+
 ## The open evening
 
 `/club` is for whoever has nobody to read with, and for whoever starts a club. "Join now" opens **an evening of the visitor's own**, with Leela, Arun and Dev, **whom the app
@@ -313,7 +398,8 @@ Four numbers in `server/limits.py`, for the server and the worker: one visit Rs 
 
 Whoever opens `/` has the book for herself. Opening it makes nothing in the store; her first press on a way in makes her a person. In the tables she is the
 inviter of a club of one (`clubs.alone`), so that a call, a question and a minute mean the same as for everybody. Nobody can come into that club, she is
-asked no name, and **no message to her page speaks of a club, an hour, a line of somebody else or other people.**
+asked no name, and **no message to her page speaks of a club, an hour, a line of somebody else or other people,** with one exception: `club_light`, which says that somebody of
+her club has written, and holds no name and no number ("Letters").
 
 ### Two numbers
 

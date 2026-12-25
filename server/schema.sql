@@ -19,7 +19,11 @@ CREATE TABLE IF NOT EXISTS clubs (
   kind             TEXT NOT NULL DEFAULT 'together' CHECK (kind IN ('together', 'apart', 'evening')),
   made_by          INTEGER REFERENCES people (id),  -- of an evening: the visitor's own row, the one of `/`; of a club that was started on the page: who did it
   turn             INTEGER NOT NULL DEFAULT 0, -- of an evening: how many of the played turns are over. The worker writes it
-  over_at          REAL                       -- of an evening: when it was over, or null. While it is null, a whole visit is set aside for it
+  over_at          REAL,                      -- of an evening: when it was over, or null. While it is null, a whole visit is set aside for it
+  -- They read apart and write to each other (`kind` is 'apart' then: its CHECK knows three words, and SQLite changes none without a new table). Such a club
+  -- has no day, no hour and no room. Ask `way_of(club)` in `server/ways.py`, never these two columns
+  writes           INTEGER NOT NULL DEFAULT 0,
+  empty_at         REAL                       -- when the last of its people who had a browser left it: its link opens nothing any more. Else null
 );
 
 CREATE TABLE IF NOT EXISTS people (
@@ -180,6 +184,42 @@ CREATE TABLE IF NOT EXISTS my_cards (
   CHECK ((card IS NULL) <> (question IS NULL)),
   UNIQUE (person, card),
   UNIQUE (person, question)
+);
+
+-- A letter: a few lines that somebody of a club wrote to the others after a night. ONLY `server/letters_kept.py` reads or writes this table and the two after it.
+CREATE TABLE IF NOT EXISTS letters (
+  id       INTEGER PRIMARY KEY,
+  number   INTEGER NOT NULL UNIQUE,           -- random; the only name of the letter that a page is told
+  club     INTEGER NOT NULL REFERENCES clubs (id),
+  night    INTEGER NOT NULL DEFAULT 1,
+  person   INTEGER REFERENCES people (id),    -- who wrote it, while they are in the club. Null once they have left or their name was freed: then it is nobody's "You"
+  name     TEXT NOT NULL,                     -- as at the sending: they may leave, and another take the name
+  figure   INTEGER NOT NULL,
+  language TEXT NOT NULL,                     -- the one it was written in
+  words    TEXT NOT NULL,                     -- as they wrote it, cleaned. Emptied when it is taken back
+  typed    INTEGER NOT NULL,                  -- the page's own random number of it: the same press twice is one letter
+  sent_at  REAL NOT NULL,
+  back_at  REAL,                              -- when it was taken back, or null. The row stays, for the day's count and a late press
+  UNIQUE (person, typed)
+);
+
+-- A letter in another language than its own. A row is there from the first asking on; `words` is null until it came right.
+CREATE TABLE IF NOT EXISTS letter_words (
+  letter   INTEGER NOT NULL REFERENCES letters (id),
+  language TEXT NOT NULL,
+  words    TEXT,
+  tries    INTEGER NOT NULL DEFAULT 0,        -- of the day of `tried_at` in India: they count anew each day
+  tried_at REAL,                              -- the last asking, a try or not
+  put_at   REAL,                              -- when it came right
+  UNIQUE (letter, language)
+);
+
+-- The newest letter that stood there when somebody last had the club's page: what came after it lights the lamp at Club.
+CREATE TABLE IF NOT EXISTS letters_seen (
+  person   INTEGER NOT NULL REFERENCES people (id),
+  club     INTEGER NOT NULL REFERENCES clubs (id),
+  letter   INTEGER NOT NULL,                  -- `letters.id`, or 0
+  UNIQUE (person, club)
 );
 
 -- The five tables from here on are not used: they are kept for the cards of a talk, which nobody gets yet.
