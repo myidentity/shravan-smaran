@@ -19,7 +19,6 @@ li:nth-child(3) > :is(.puppet, .of-wood) { animation-duration: 3.6s; animation-d
 .of-wood.rests { animation: none; }
 .of-wood.rests .head { transform: rotate(var(--sunk, 9deg)); }
 li:nth-child(odd) > .of-wood.rests { --sunk: -9deg; }
-.saying-first { font-size: calc(var(--promise-size) - 7px); }
 .played { margin-top: 10px; padding: 9px 14px; border: 2px dashed var(--track); border-radius: 18px; font-size: 17px; line-height: 1.3; }
 h1 + .about { margin-top: 5px; }
 
@@ -54,7 +53,6 @@ h1 + .about { margin-top: 5px; }
 .evening-talk .promise-box p { font-size: 19px; }
 
 @media (max-height: 740px) {
-  .saying-first { font-size: calc(var(--promise-size) - 6px); }
   .puppet { width: min(84px, 100%); }
   .says-it { font-size: 21px; padding: 12px 18px 14px; }
   :root[lang="kn"] .says-it { font-size: 19px; }

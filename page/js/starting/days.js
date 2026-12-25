@@ -1,17 +1,26 @@
-// The day and the hour at which a club meets first, as they are chosen: today and the six days after it, each half hour from 6:00 to 23:30, in India's time. The server says what
-// day and how late it is there; the phone's own clock only says how long ago that was, for a page may stay open over midnight.
+// The day and the hour at which a club meets, as they are chosen: today and the six days after it, each half hour from 6:00 to 23:30, in India's time. Where a club is started the
+// server says what day and how late it is there, and the phone's own clock only how long ago that was, for a page may stay open over midnight. On the club's page nobody says it, and the
+// phone's clock is all there is: an hour that is over meanwhile is refused by the server.
 
 const HALF_AN_HOUR = 30 * 60 * 1000; // milliseconds
 const OF_A_DAY = 48; // half hours
 const DAYS = 7; // that can be chosen
 export const FIRST = 12, LAST = 47; // half hours after midnight: 6:00 and 23:30
 const SUNDAY = 6, EIGHT = 40;
+const AHEAD = 11; // half hours that India is ahead of Greenwich
+const THURSDAY = 3; // the first day that a clock counts from
 
 /** What time it is in India now. `india`: `{weekday, half_hours}` as the server said it `ago` milliseconds before. `turned`: how many midnights have passed since. */
 export function today({ weekday, half_hours }, ago) {
   const passed = half_hours + Math.floor(Math.max(0, ago) / HALF_AN_HOUR);
   const turned = Math.floor(passed / OF_A_DAY);
   return { turned, weekday: (weekday + turned) % 7, half_hours: passed % OF_A_DAY };
+}
+
+/** The same by the phone's own clock, wherever the phone is. */
+export function inIndia(clock = Date.now()) {
+  const passed = Math.floor(clock / HALF_AN_HOUR) + AHEAD;
+  return { weekday: (Math.floor(passed / OF_A_DAY) + THURSDAY) % 7, half_hours: passed % OF_A_DAY };
 }
 
 /** The half hours of a day that are still to come. `days`: how many days from today. */

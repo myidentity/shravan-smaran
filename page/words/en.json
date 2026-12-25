@@ -130,7 +130,6 @@
   "guest": "Guest",
   "come_in": "Come in",
   "nobody_yet": "Nobody is here yet",
-  "welcome_back": "Good to see you again, {name}",
   "full": ["This club is full.", "You can still read the book by yourself."],
   "no_club": ["No club has this address.", "You can still read the book by yourself."],
   "read_alone": "Read by myself",

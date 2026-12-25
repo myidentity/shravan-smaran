@@ -42,8 +42,8 @@ club's link is the last part of its address. They have one look and share all th
 - `js/together/door.js` and `screens/guest.js`: the door for whoever is nobody in this club yet: "Who are you?", and what this phone knows of them already.
 - `js/together/reader.js`: lets a club's page use the screens of a question that `alone/screens/` draws.
 - `css/club_page.css`, `js/together/screens/club_page.js`: the club's page, where somebody of the club stands before the book and after it. Behind its presses, for who started the club:
-  `screens/aside.js` (somebody who cannot get in, the next day and hour, the invitation to be copied); `page_presses.js`: what these buttons do; `hour.js`: the hour in people's words, and
-  what can be chosen. `screens/apart.js`: the room and the talk of a club that reads apart.
+  `screens/aside.js` (somebody who cannot get in, the next day and hour, the invitation to be copied); `page_presses.js`: what these buttons do; `hour.js`: the hour in people's words.
+  `screens/apart.js`: the room and the talk of a club that reads apart.
 - `js/together/talk/`: `model.js` and `told.js`: what Svaram has told the pages; `screens.js`, `board.js`, `bench.js`, `people.js`: how it looks; `presses.js`: its buttons.
 
 **The open evening** (`/club`)
@@ -56,6 +56,7 @@ club's link is the last part of its address. They have one look and share all th
 **Starting a club** (also `/club`)
 
 - `css/starting.css`: how it is read, who comes along, when they meet, the invitation as a letter; and the door of a friend.
-- `js/starting/model.js`: what has been chosen so far, in memory only, and the one press that makes the club; `days.js`: the days and half hours in India's time; `screens.js`: one
-  function for each screen; `presses.js`: what each press and each field does; `drawings.js`: the place that is still free, and the two ways to read.
+- `js/starting/model.js`: what has been chosen so far, in memory only, and the one press that makes the club; `days.js`: the days and half hours in India's time, `chooser.js`: how they
+  stand there to be chosen, here and on the club's page; `screens.js`: one function for each screen; `presses.js`: what each press and each field does; `drawings.js`: the place that is still free, and the two ways to read.
 - `js/starting/invitation.js`: the sentence and the address that are sent, by the phone's own way or copied; `letter.js`: the letter that stands there where the phone has none.
+  Both also for the club's page.

@@ -117,14 +117,13 @@ def test_another_language_is_one_press_away_and_goes_in_with_them(club, phone):
     page.locator(KN).click()
     page.wait_for_selector("main:lang(kn)")
     assert chosen(page) == ["ಕನ್ನಡ"]
-    if not known:
-        is_somebody(page, club)
-        assert club.said("be")[0]["code"] == "kn"
+    is_somebody(page, club)
+    assert club.said("be")[0]["code"] == "kn"
     live(page)
     press(page, "come_in")
     page.wait_for_selector("main.gather")
     assert club.you["language"] == "kn" and page.evaluate("document.documentElement.lang") == "kn"
-    assert len(club.said("language")) == known
+    assert club.said("language") == []
 
 
 def test_the_name_that_was_typed_stays_when_the_language_changes_and_when_a_press_fails(club, phone):
@@ -153,8 +152,8 @@ def test_the_hour_goes_by_itself(club, phone):
 
 
 def test_the_door_changes_when_somebody_is_inside_and_the_press_stays_the_same_one(club, phone):
-    club.be("en", name="Amma")
-    page = phone()
+    """That of who started the club, at their own address: the only one that says it."""
+    page = phone(secret="only-his")
     assert "Nobody is here yet" in words(page)
     button = page.locator("button[data-press=come_in]").element_handle()
     club.tell_state(people=friends(1))

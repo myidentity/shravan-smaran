@@ -84,7 +84,7 @@ function draw() {
   if (focused?.matches?.("button") && !focused.isConnected) (app.querySelector("button.main") ?? app.querySelector("[data-head]"))?.focus({ preventScroll: true });
   fillName();
   const hour = document.getElementById("hour"); // the phone's own list keeps what was chosen in it, whatever has been pressed beside it since
-  if (hour) hour.value = String(club.aside.half);
+  if (hour) hour.value = String(club.aside.half_hour);
 }
 
 let field = null;

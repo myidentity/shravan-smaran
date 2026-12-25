@@ -16,7 +16,7 @@ NARROW = (360, 640)
 KANNADA, LATIN = re.compile("[\u0c80-\u0cff]"), re.compile("[A-Za-z]")
 SMALLEST = 44  # px: a press here, high and wide; twelve people have to stand on a low phone
 FITS_HERE = FITS.replace("width < 48 || height < 48", f"width < {SMALLEST} || height < {SMALLEST}").replace(
-    'press.matches("button") && press.scrollWidth', 'press.matches("button:not(:has(.person))") && press.scrollWidth'
+    'press.matches("button") && press.innerText', 'press.matches("button:not(:has(.person))") && press.innerText'
 ).replace('!words.matches(".where")', '!words.matches(".where, .taken")')  # a head reaches a little over its round window, and a long name under it ends in dots
 NO_FACE = """() => [...document.querySelectorAll(".face, button.its-figure")].filter((one) => {
   const { width, height } = one.querySelector(".person").getBoundingClientRect();

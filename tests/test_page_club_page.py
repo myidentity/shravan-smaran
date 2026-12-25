@@ -237,8 +237,8 @@ def test_who_is_nobody_any_more_is_asked_who_they_are_and_keeps_no_secret(club, 
     """Their name was freed, and the page is loaded anew."""
     page = phone()
     page.fill("#name", "Amma")
-    tap(page, "come_in")
-    page.wait_for_selector("main.gather")
+    tap(page, "be")
+    page.wait_for_selector("main.our-club")
     assert page.evaluate("JSON.parse(localStorage.getItem('club:/')).secret") == "s3cret", "the same person at her own address"
     club.you = None
     page.reload()

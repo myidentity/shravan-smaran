@@ -7,7 +7,7 @@ import { html } from "../html.js";
 import { figure } from "../together/figures.js";
 import { clock, when } from "../together/hour.js";
 import { tilt } from "../together/people.js";
-import { asHour, dateOf, week } from "./days.js";
+import { chooser } from "./chooser.js";
 import { free, way } from "./drawings.js";
 import { letter } from "./letter.js";
 import { MOST } from "./model.js";
@@ -140,18 +140,10 @@ function ourName(starting, say) {
 // ---- when they meet
 
 function theHour(starting, say, _, { line }) {
-  const { now, meets, halfHours, kind } = starting;
-  const at = halfHours.indexOf(meets.half_hour);
-  const day = ({ days, weekday, off }) => html`<button type="button" data-press="day" data-value="${days}" aria-pressed="${String(days === meets.days)}" ${off && html`aria-disabled="true"`}>${
-    days === 0 ? say.starting("today") : say.starting("short_days")[weekday]}<small>${dateOf(now, days)}</small></button>`;
-  const option = (one) => html`<option value="${one}">${clock(say, asHour(now, { days: 0, half_hour: one }))}</option>`;
   return frame({
     kind: "rosy",
     crown: top(starting, say, say.starting("when")),
-    field: field(html`${low}<p class="plank" aria-live="polite" data-key="plank"><small>${say.starting("first")[kind]}</small><b>${when(say, starting.hour)}</b></p>`),
-    wall: html`<div class="days" data-one role="group" aria-label="${say.starting("label.day")}" data-key="days">${week(now).map(day)}</div>
-      <div class="half-hours" data-key="half-hours">${button({ press: "earlier", sign: "less", label: say.starting("label.earlier"), off: at <= 0 })}<label class="hour-of"><select class="the-hour" aria-label="${
-        say.starting("label.hour")}">${halfHours.map(option)}</select></label>${button({ press: "later", sign: "plus", label: say.starting("label.later"), off: at === halfHours.length - 1 })}</div>
-      ${said(starting, say, line)}${foot(button({ press: "hour_done", sign: "done", word: say("done"), kind: "main" }))}`,
+    field: field(html`${low}<p class="plank" aria-live="polite" data-key="plank"><small>${say.starting("first")[starting.kind]}</small><b>${when(say, starting.hour)}</b></p>`),
+    wall: html`${chooser(say, starting.now, starting.meets)}${said(starting, say, line)}${foot(button({ press: "hour_done", sign: "done", word: say("done"), kind: "main" }))}`,
   });
 }
