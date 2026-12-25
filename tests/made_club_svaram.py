@@ -8,6 +8,7 @@ from tests.worker_stand_ins import Loudspeaker, Synthesis, purse_in
 from worker.discussion.answers import Answers
 from worker.discussion.facts import Facts
 from worker.discussion.lead import Lead
+from worker.discussion.played import Played
 from worker.discussion.record import Record
 from worker.discussion.requests import Requests
 from worker.voice import Voice
@@ -40,7 +41,12 @@ class ClubSvaram:
         self.requests = Requests(sarvam, purse)
         self.voice = Voice(purse, Synthesis(), Loudspeaker())
         facts, answers = Facts(self.requests, room.night), Answers(self.requests, room.night)
-        self.lead = Lead(self.record, facts, answers, self.voice, lambda language, hearer: EarOf(hearer), self._tell, silent_in)
+        self.played = Played(self.record, room.night.evening(), self._tell) if self.record.is_evening() else None
+        was_played = {"was_played": self.played.was_saying} if self.played else {}
+        self.lead = Lead(self.record, facts, answers, self.voice, lambda language, hearer: EarOf(hearer), self._tell, silent_in, **was_played)
+        if self.played:
+            self.played.begin(self.lead)
+        self.front = self.played or self.lead  # what the room tells
         self.watching = asyncio.get_running_loop().create_task(self._watch())
 
     def _tell(self, message, people=None):
@@ -55,21 +61,21 @@ class ClubSvaram:
         await self.room.leave()
 
     def came(self, person):
-        self.lead.came(person)
+        self.front.came(person)
 
     def went(self, person):
-        self.lead.went(person)
+        self.front.went(person)
 
     def track_came(self, key, person, name):
         if name == f"talk-{self.room.number}":
-            self.microphones[key] = self.lead.microphone_came(person)
+            self.microphones[key] = self.front.microphone_came(person)
 
     def track_went(self, key):
         if member := self.microphones.pop(key, None):
-            self.lead.microphone_went(member)
+            self.front.microphone_went(member)
 
     def page_says(self, person, data):
-        self.lead.page_says(person, data)
+        self.front.page_says(person, data)
 
     async def hears(self, key, text):
         if member := self.microphones.get(key):
@@ -81,6 +87,8 @@ class ClubSvaram:
     async def close(self):
         if self.watching:
             self.watching.cancel()
+        if self.played:
+            await self.played.close()
         await self.lead.close()
         await self.requests.close()
         await self.voice.close()

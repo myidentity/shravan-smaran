@@ -57,6 +57,9 @@
     --figure-10: #b3c944;
     --figure-11: #5f6c84;
     --figure-11-low: #434e63;
+    --wood: #eec38c;
+    --wood-low: #9c6434;
+    --string: #45184f;
     --kept: #fff8ecb8;
     --kept-edge: #45184f;
     --dusk: #cdb9f0;
@@ -122,6 +125,9 @@
       --figure-10: #bfd44f;
       --figure-11: #7e8ca6;
       --figure-11-low: #57647c;
+      --wood: #dcae78;
+      --wood-low: #8a5a30;
+      --string: #cdb0db;
       --kept: #fff1dc9e;
       --kept-edge: #1b0a23;
       --dusk: #46378a;

@@ -83,6 +83,11 @@ export class Discussion {
     this.club.wasLong = true;
   }
 
+  /** What Svaram said last hangs there no more. */
+  takeDown() {
+    this.said = { ...this.said, words: null };
+  }
+
   // Her own question
 
   /** "Ask Svaram", in the tap: the microphone first, before anything is awaited. `opened`: it was closed before, and will be again. */
