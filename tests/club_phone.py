@@ -44,7 +44,7 @@ class ClubPhone(Phone):
     def is_clean(self, *typed):
         """One language, and none of the words that are not for people. `typed`: names and what somebody has said themselves."""
         language, seen = self.shown
-        assert language == self.language
+        assert language == self.language, f"the page is in {language}"
         for piece in (*typed, "Allow", "English", "ಕನ್ನಡ"):
             seen = seen.replace(piece, "")
         found = [word for word in NEVER[language] if word in re.findall(r"[\w\u0c80-\u0cff]+", seen.casefold())]

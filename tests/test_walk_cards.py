@@ -64,7 +64,9 @@ def another_day(app, page, days):
 
 
 def asks(page):
+    """In writing, also by ear: only what was answered in writing was proved, and comes back as it was."""
     tap(page, "ask")
+    tap(page, "type")
     page.locator("textarea").fill(TYPED)
     tap(page, "send")
     page.wait_for_selector(".answer")
@@ -208,8 +210,9 @@ def test_in_a_club_the_cards_are_ones_own_and_nobody_else_hears_of_them(together
     friend.tap("come_in")
     host.sees(GUEST)
     host.tap("start_book")
-    friend.tap("not_yet") if friend.button("not_yet").count() else None
-    host.wait_until(lambda: host.place() == "reading", 8, "the book is hers")
+    friend.wait_until(lambda: friend.place() == "reading", 8, "the book begins for both")
+    friend.tap("label.stop_for_me")
+    friend.wait_until(lambda: friend.place() == "paused", why="the other stops, and does not come to the end")
     host.wait_until(lambda: host.place() == "ended", 25, "the night's end")
 
     # The end that a club has stays first: somebody may wait to talk.
@@ -222,8 +225,13 @@ def test_in_a_club_the_cards_are_ones_own_and_nobody_else_hears_of_them(together
     hand.turns_the_nights(two, 3, REMEMBERED)
     hand.sees(three.question[together.code])
     together.clean()
+    host.page.wait_for_timeout(850)  # a button that has just come takes no press at first
+    host.button("label.back").click()
+    host.tap("enough_today")
+    host.wait_until(lambda: host.place() == "door", why="enough for today leads to the door")
 
     hand = together.another_day(1)
+    host.button("come_in").wait_for()
     together.clean()
     hand.opens_the_cards(2)
     hand.turns_the_nights(three, 3, REMEMBERED)

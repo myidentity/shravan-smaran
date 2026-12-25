@@ -14,6 +14,7 @@ from tests.made_call import LIBRARY, running
 from tests.made_night import FIRST, LAST, LINES
 from tests.page_alone_browser import everything, scroll_to, seen, tap
 from tests.page_browser import FONTS, _font, browser, until, wait_for  # noqa: F401
+from tests.phone import words_in
 from tests.stand_in import written
 from tests.walk import KANNADA, LATIN, Lines
 from tests.worker_stand_ins import Sarvam, looks, proof, purse_in, same, stands_on
@@ -173,6 +174,9 @@ def test_by_ear_to_the_last_line_with_a_question_aloud(alone):
     wait_for(page, lambda: alone.her["place"] == "ended", seconds=20)
     assert (alone.her["line"], alone.her["furthest"]) == (LAST, LAST)
     alone.is_hers(page)
+    page.locator("#app").get_by_text(words_in(alone.code)["cards"]["finished_night"]).wait_for()  # the night's cards come first
+    page.wait_for_timeout(850)  # a button that has just come takes no press at first
+    page.get_by_role("button", name=words_in(alone.code)["alone"]["label"]["back"]).click()
     tap(page, "restart")
     wait_for(page, lambda: alone.her["place"] == "reading" and alone.her["line"] <= FIRST + 1)
     assert alone.her["furthest"] == LAST, "from the beginning moves her place, not how far she may ask"
