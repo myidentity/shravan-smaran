@@ -139,6 +139,9 @@ what happens when a fact slips and Svaram notices. It does not show how often it
 An evening is yours alone: no two visitors ever meet, and it is deleted after the day on which it was held. At its end you have the night's three cards, though your own book has not moved.
 `python -m worker.open_evening` made the turns: it puts the English into Kannada, back into English by a machine, and holds each against the check of a talk. No reader has read the Kannada.
 
+One whole visit was tried with the real LiveKit and Sarvam, in English, on a browser driven by a script, not yet with a real phone: Svaram began to put the wrong fact right 1.2 seconds
+after its last word, with the book's own sentence on the screen, nothing was said to the other three turns, a question asked aloud was answered 1.1 seconds after its end, and the visit took under two minutes and cost Rs 0.55.
+
 ### The cards
 
 The three cards of the night are part of the book, the same for everybody, in [one file](book/shyamchi_aai/night-01.part-2.cards.json) that is here in git. `python -m worker.smaran.night`

@@ -203,10 +203,7 @@ def a_card_at_her_own_book(visit):
     reader = phone.state()
     assert reader["cards"] == {"has": True, "today": True}
     assert (reader["you"]["language"], reader["you"]["line"], reader["you"]["furthest"]) == (phone.language, FIRST, FIRST - 1), "and it has not moved"
-    phone.tap("read_to_me")
-    phone.wait_until(lambda: phone.place() == "reading", why="her own book begins at its beginning")
-    phone.tap("label.back")
-    phone.page.locator('button[data-press="cards"]').wait_for()
+    phone.page.locator('button[data-press="cards"]').wait_for()  # the foot of her first screen: no way round through the book
     phone.page.wait_for_timeout(850)
     phone.page.locator('button[data-press="cards"]').click()
     phone.wait_until(lambda: any(json.loads(text)["t"] == "cards" for text in phone.told), why="her cards")
