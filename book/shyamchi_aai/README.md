@@ -17,11 +17,17 @@ reader of the language has checked it, and there are mistakes in it. The voice i
 | `night-01.<language>.second-read.tsv` | the lines the second read put right: as they were, as they are |
 | `night-01.<language>.part-<n>.times.json` | the second at which each line starts in that part's sound file |
 | `night-01.part-2.cards.json` | the cards of part two: every one that stood, also those that were dropped in the reading. The first three that were not dropped are given |
+| `night-01.part-2.pictures.json` | at which line each picture of part two comes |
 | `sample.m4a` | lines 268 to 274, in English and then in Kannada, to be heard |
 | `night-01.made.json` | which part has text and which has sound, in which language |
 
 The night has two parts. Part one is lines 1 to 251; part two begins at line 252, "I am going to tell a memory about
 that", and is a story by itself.
+
+Part two has pictures, in `pictures/night-01/`, and one table for all languages says where they come: `by_ear` holds sixteen rows of a line and a
+picture, and each picture stands from its line until the next row's; `plates` holds the nine that stand in the text for whoever reads by eye, each
+once, right after its line. `book/pictures.py` reads the table and refuses one that is wrong, the server hands it to the page with the lines, and no
+model is told of it. Part one has no table, and so no pictures.
 
 The book speaks the caste words of its time aloud, some of them insults that it condemns. They are translated as the
 book has them.
