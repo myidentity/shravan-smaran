@@ -13,9 +13,10 @@ NO_THINKING = None  # must be sent: left out, the model thinks first and she wai
 MOST_TOKENS_OUT = 400  # forty words, in a script that takes several tokens a word
 
 
-async def write(client, purse, messages):
-    """The model's answer to these messages, as it came."""
-    most = conversations_cost(size(*(message["content"] for message in messages)), MOST_TOKENS_OUT)
+async def write(client, purse, messages, most_out=MOST_TOKENS_OUT, shape=None):
+    """The model's answer to these messages, as it came. With `shape`, a JSON Schema, it is JSON of just that shape."""
+    most = conversations_cost(size(*(message["content"] for message in messages)), most_out)
+    forced = {"response_format": {"type": "json_schema", "json_schema": {"name": "answer", "schema": shape, "strict": True}}}
     with purse.take(MODEL, most) as entry:
         answer = await asked(
             lambda: client.chat.completions(
@@ -23,8 +24,9 @@ async def write(client, purse, messages):
                 messages=messages,
                 reasoning_effort=NO_THINKING,
                 temperature=0.2,
-                max_tokens=MOST_TOKENS_OUT,
+                max_tokens=most_out,
                 request_options=NO_RETRIES_BY_THE_KIT,
+                **(forced if shape else {}),
             )
         )
         tokens_in, tokens_out = answer.usage.prompt_tokens, answer.usage.completion_tokens

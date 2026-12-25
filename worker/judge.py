@@ -6,16 +6,14 @@ import asyncio
 import logging
 from dataclasses import dataclass
 
-from book.prices import prism_cost
-from book.sarvam import NO_RETRIES_BY_THE_KIT
-from worker.asking import OutOfMoney, asked, size
+from worker.asking import OutOfMoney
+from worker.checks import check
 from worker.told import sentences, told_to
 from worker.whose_mother import calls_her_ours
 from worker.writer import can_be_spoken, without_tail, write
 
 log = logging.getLogger(__name__)
 
-MODEL = "sarvam-prism"
 CHECK_SILENT = 4.0  # seconds after which a check counts as failed
 WRITER_SILENT = 20.0
 
@@ -94,18 +92,8 @@ class Judge:
         looks = await asyncio.shield(self._begin(self._check(told.state, told.proof_of(text)), CHECK_SILENT))
         return looks["tells"].noul >= PROVED and looks["adds"].noul < PROVED and looks["gives"].noul >= PROVED
 
-    async def _check(self, state, questions):
-        """One request to the checking model; gives back {name: its answer}."""
-        most = prism_cost(size(state) + sum(size(repr(question)) for question in questions.values()))
-        with self._purse.take(MODEL, most) as entry:
-            decision = await asked(
-                lambda: self._client.decisions.create(
-                    model=MODEL, state=state, questions=questions, request_options=NO_RETRIES_BY_THE_KIT
-                )
-            )
-            tokens = decision.usage.input_tokens
-            entry.settle(f"{tokens} tokens", prism_cost(tokens))
-        return decision.answers
+    def _check(self, state, questions):
+        return check(self._client, self._purse, state, questions)
 
     def _begin_to_write(self, messages):
         return self._begin(write(self._client, self._purse, messages), WRITER_SILENT)
