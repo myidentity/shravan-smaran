@@ -80,5 +80,5 @@ textarea.ask { display: block; resize: none; overflow-y: auto; }
 .sheet .wall > .notice:empty:first-child + .foot { margin-top: 0; }
 .sheet .wall .told.runs-on { padding-bottom: 34px; mask-image: linear-gradient(black calc(100% - 40px), transparent); }
 @media (prefers-reduced-motion: reduce) { /* the ring stands still, and outside of the round: lying on it, it would hide its edge */
-  :is(.open-now, .sheet .right .mic)::before { inset: -7px; opacity: 0.7; }
+  main.sheet :is(.open-now, .sheet .right .mic)::before { inset: -6px; opacity: 0.8; }
 }
