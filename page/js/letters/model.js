@@ -53,8 +53,9 @@ export class Letters {
 
   /** What she types. The field stops at the most, counted as the server counts. */
   write(text) {
-    this.draft = [...text].slice(0, MOST).join("");
-    this.why = null;
+    const draft = [...text].slice(0, MOST).join("");
+    if (draft !== this.draft && !this.sending) this.typed = null; // other words are another letter: the number of one whose answer was lost stays with those words
+    Object.assign(this, { draft, why: null });
   }
 
   /** "Send". True: it is sent, and the field is empty. Else her words stay, and `why` says why; after no answer the next press carries the same number. */

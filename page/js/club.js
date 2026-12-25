@@ -181,6 +181,7 @@ export class Club {
   /** What the server could not hear while the line was lost. */
   catchUp() {
     this.cards.connected();
+    if (this.letters.night !== null) this.letters.show(this.letters.night); // a new line is told no letters unasked
     if (this.you?.place === "reading" && this.book.playing) this.connection.tell("at", { line: this.line });
     if (this.untold) this.untold = !this.connection.tell("stir");
   }

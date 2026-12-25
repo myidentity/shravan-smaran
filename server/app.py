@@ -11,6 +11,7 @@ from server.addresses import AddressOf
 from server.discussion_moves import ClubMoves
 from server.limits import Limits
 from server.live import Live, Times
+from server.letters_road import paid_by_name
 from server.made import word_of, written_into
 from server.messages import LONGEST, is_word
 from server.said import Said
@@ -35,7 +36,8 @@ def create_app(*, night, db_path, calls, written, times=Times(), page=PAGE, cloc
     store = app[STORE] = Store(db_path)
     cards = Cards(store, night, clock, Own(store.db, night), written)
     moves = ClubMoves(store, night, clock, times.count, times.invitation)
-    live = app[LIVE] = Live(store, moves, cards, calls, clock, times, limits, written)
+    road = paid_by_name(getattr(written, "letters", None), store)  # a stand-in for the answers in writing may have none
+    live = app[LIVE] = Live(store, moves, cards, calls, clock, times, limits, written, letter_road=road)
     app[ADDRESS_OF] = AddressOf(behind_a_proxy)
     live.made = word_of(Path(page))
     files = _Files(night, store, Path(page), live.made)
