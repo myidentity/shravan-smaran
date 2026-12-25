@@ -1,8 +1,8 @@
 """The sound of answers in writing: each is made once, when somebody first wants to hear it, and forgotten after an hour.
 
-It is a WAV without a length, for nobody knows the length while it is being made. A browser that is given its address plays it before the end
-(measured in Chromium: from about five seconds of sound on; an MP3 only when it is whole), and a page that reads it piece by piece can play the first one,
-for behind the head there is nothing but samples.
+It is a WAV without a length, for nobody knows the length while it is being made. A browser that is given its address plays it before
+its end (measured in Chromium: once it has about five seconds of sound; an MP3 only when it is whole). A page that reads it piece by
+piece can play the first one, for behind the head there is nothing but samples.
 """
 
 import asyncio
