@@ -357,11 +357,28 @@ h1 + .answer, h1 + .own-words { margin-top: 6px; }
 /* ================ the evening with friends, and their talk ================ */
 :root {
   --cord: light-dark(#45184f, #a884bd);
-  /* a figure goes with the order in which people came into the club, and so does its colour */
-  --person-0: var(--you);
-  --person-1: var(--friend-1);
-  --person-2: var(--friend-2);
-  --person-3: var(--friend-3);
+  /* a figure goes with the order in which people came into the club, and so do its cloth and its dot on the bar */
+  --figure-0: var(--you);
+  --figure-1: var(--friend-1);
+  --figure-2: var(--friend-2);
+  --figure-3: var(--friend-3);
+  --figure-4: light-dark(#e2553d, #e8664f);
+  --figure-5: light-dark(#4f8a3a, #67a34f);
+  --figure-6: light-dark(#d3478f, #e868aa);
+  --figure-7: light-dark(#3d97d8, #55a9e6);
+  --figure-7-low: light-dark(#2a75ad, #357fb8);
+  --figure-8: light-dark(#7d1f45, #a13a63);
+  --figure-9: light-dark(#a94f22, #c0652f);
+  --figure-10: light-dark(#b3c944, #bfd44f);
+  --figure-11: light-dark(#5f6c84, #7e8ca6);
+  --figure-11-low: light-dark(#434e63, #57647c);
+  /* the place that is kept at the door, and the light of a day that is nearly over */
+  --kept: light-dark(#fff8ecb8, #fff1dc9e);
+  --kept-edge: light-dark(#45184f, #1b0a23);
+  --dusk: light-dark(#cdb9f0, #46378a);
+  /* the number in the sun; the light round a lamp that hears somebody */
+  --on-sun: #2b1033;
+  --hearing: #ffc94d66;
   --seat: 130px;
   --lift: 11px;
 }
@@ -448,4 +465,58 @@ mark { background: var(--open); color: var(--on-open); border-radius: 6px; paddi
   :root[lang="kn"] .evening { --drawn: calc(54px + var(--short)); }
   .listening { --seat: calc(78px - var(--short) * 0.4); }
   .with-friends { justify-content: flex-end; padding: 44px var(--side) calc(86px - var(--short) * 0.4); gap: calc(12px - var(--short) * 0.25); }
+}
+
+/* ---- what the evening and the talk have in common: a board in the tree, the ring round who speaks, two or three presses in a row ---- */
+.plank { --hang: calc(20px + (100dvh - 664px) * 0.24); position: absolute; left: 50%; top: calc(34px + var(--hang)); translate: -50% 0; width: max-content; max-width: calc(100% - 2 * var(--side)); padding: 14px 22px 16px; text-align: center; color: var(--ink); background: var(--paper); border-radius: var(--round-card); }
+.plank::before, .plank::after { content: ""; position: absolute; bottom: 100%; width: 6px; height: 300px; background: var(--cord); }
+.plank::before { left: 30px; }
+.plank::after { right: 30px; }
+.plank small { display: block; font-size: 16px; color: var(--ink-soft); }
+.plank b { font: var(--head-weight) var(--head-size) / var(--head-line) var(--head); }
+.speaking::before { content: ""; position: absolute; left: 50%; bottom: calc(100% + 26px); width: 96px; height: 96px; margin-left: -48px; border-radius: 50%; background: var(--halo); border: 4px solid var(--open); animation: beat 1.4s ease-in-out infinite alternate; }
+@keyframes beat { from { transform: scale(0.96); } to { transform: scale(1.08); } }
+.talking { display: flex; gap: 10px; margin-top: 14px; }
+.talking .plain { min-height: 60px; }
+.talking .main { flex: 1; padding: 0 12px; }
+
+/* ---- the seats of an evening: a microphone's sign before a name, a ring round the one who speaks ---- */
+.seats .bench b { min-height: 26px; display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; }
+.its-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seats .bench .lit, .seats .bench .off { width: 26px; height: 26px; margin: 0; flex: none; display: grid; place-items: center; }
+.seats .bench .lit .sign, .seats .bench .off .sign { width: 17px; height: 17px; }
+.seats .bench .off { color: var(--ink-soft); }
+.seats .bench li { min-width: 0; }
+/* the ring stands behind the head, whatever the size of the figure */
+.seats .speaking::before { bottom: calc(100% + var(--lift) + var(--seat) * 0.42); width: calc(var(--seat) * 0.86); height: calc(var(--seat) * 0.86); margin-left: calc(var(--seat) * -0.43); }
+.seats .second-row .speaking::before { bottom: calc(var(--seat) * 0.5); }
+.seats .knows { text-wrap: balance; }
+.wall .talking { align-items: stretch; }
+.talking .mute { min-width: 122px; }
+.alone-main { margin-top: 14px; }
+
+/* ---- before the book: two people have the bench to themselves, one has the book beside them ---- */
+.few { --seat: calc(134px + (100dvh - 664px) * 0.2); }
+.few .bench { margin: 0; }
+.few .bench li:only-child { flex: 0 1 60%; }
+
+/* ---- twelve: three steps, four on each, the names on the step before them ---- */
+.many { --seat: calc(72px + (100dvh - 664px) * 0.13); }
+.risers { position: absolute; left: 0; right: 0; bottom: 0; }
+.riser { position: relative; margin: 0 14px; padding: 4px 10px 5px; background: var(--paper); color: var(--ink); border-radius: 20px 20px 0 0; }
+.riser + .riser { margin: 0 7px; }
+.riser + .riser, .risers::after { margin-top: calc(var(--seat) * 1.15 - 2px); }
+.risers::after { content: ""; display: block; }
+.many { --lift: 0px; }
+.many .speaking::before { bottom: calc(100% + var(--seat) * 0.37); width: calc(var(--seat) * 0.76); height: calc(var(--seat) * 0.76); margin-left: calc(var(--seat) * -0.38); border-width: 3px; }
+.many .bench { margin: 0 -4px; }
+.many .wall .bench { margin: -8px -14px 0; }
+.many .bench li, .many .bench li b { font-size: 15px; line-height: 26px; }
+.many .bench b { gap: 3px; }
+.many .bench .lit, .many .bench .off { width: 24px; height: 24px; }
+
+/* ---- a narrow phone ---- */
+@media (max-width: 374px) {
+  .talking .mute { min-width: 0; padding: 0 12px; gap: 6px; }
+  .gather .talking .main { padding: 0 8px; gap: 6px; font-size: 18px; }
 }

@@ -33,6 +33,19 @@
     --on-press: #fff8ec;
     --line: #45184f;
     --track: #9a7d94;
+    --figure-4: #e2553d;
+    --figure-5: #4f8a3a;
+    --figure-6: #d3478f;
+    --figure-7: #3d97d8;
+    --figure-7-low: #2a75ad;
+    --figure-8: #7d1f45;
+    --figure-9: #a94f22;
+    --figure-10: #b3c944;
+    --figure-11: #5f6c84;
+    --figure-11-low: #434e63;
+    --kept: #fff8ecb8;
+    --kept-edge: #45184f;
+    --dusk: #cdb9f0;
   }
   .sunny { --sun: #fff8ec; }
 }
@@ -71,6 +84,19 @@
       --on-press: #2b1033;
       --line: #c9a9d2;
       --track: #8a6d95;
+      --figure-4: #e8664f;
+      --figure-5: #67a34f;
+      --figure-6: #e868aa;
+      --figure-7: #55a9e6;
+      --figure-7-low: #357fb8;
+      --figure-8: #a13a63;
+      --figure-9: #c0652f;
+      --figure-10: #bfd44f;
+      --figure-11: #7e8ca6;
+      --figure-11-low: #57647c;
+      --kept: #fff1dc9e;
+      --kept-edge: #1b0a23;
+      --dusk: #46378a;
     }
     .sunny { --sun: #fff1dc; }
   }
