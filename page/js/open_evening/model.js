@@ -1,0 +1,152 @@
+// The page of the open evening: a club's page (`../club.js`) whose people are the visitor and three whom the app plays. What is different stands here: its hello, the first
+// screen, that no call is open before the talk, and the turns of the three.
+
+import { Club } from "../club.js";
+import { phoneLanguage } from "../languages.js";
+import { Turns } from "./turns.js";
+
+const COMES_WITHIN = 8000; // milliseconds in the talk without Svaram: then it is sent for once more
+
+export class Evening extends Club {
+  /** `startsClubs`: whether a club can be started on this page (starts.js). */
+  constructor({ startsClubs, ...how }) {
+    super(how);
+    Object.assign(this, { startsClubs, visit: null, missing: null });
+    this.turns = new Turns({
+      changed: () => this.draw(),
+      tell: (t, number) => this.call.svaram.here && this.call.tell({ t, number }), // one that comes later begins anew
+    });
+    const { told } = this.call;
+    this.call.told = (message) => (message.t === "turn" ? this.hearTurn(message) : told(message));
+  }
+
+  hello(_, page) {
+    const secret = this.kept.get("secret");
+    return { evening: true, page, ...(secret && { secret }) };
+  }
+
+  // Reading the model
+
+  get languages() {
+    return this.state?.languages.ready ?? this.visit?.languages ?? super.languages;
+  }
+
+  /** The visit's own; before it the one she reads in at `/`, or the phone's. */
+  get language() {
+    return this.you?.language ?? this.visit?.you?.language ?? phoneLanguage(this.languages);
+  }
+
+  /** The three have said all they have to say. A page that comes later knows it from the server. */
+  get isHers() {
+    const { none, last, all } = this.turns;
+    return none || (!last && all.length > 0 && this.state.evening.turn >= all.length);
+  }
+
+  /** In the club's room there is a call only while the talk is open, and with the book there is none at all. */
+  callFor(place) {
+    return place === "room" && this.state.discussion ? "club" : null;
+  }
+
+  /** An evening has no name in the store, and the three have theirs in every language. */
+  callThem(title, names) {
+    if (!this.state) return;
+    this.state.club.name = title;
+    for (const one of this.state.people) one.name = names[one.played - 1] ?? one.name;
+  }
+
+  // From the server
+
+  take(message) {
+    if (message.t === "visit") this.takeVisit(message);
+    else super.take(message);
+  }
+
+  /** The first screen: she is in no evening. */
+  takeVisit(visit) {
+    Object.assign(this, { visit, state: null, replaced: false, wish: null, still: false });
+    this.silence();
+    this.call.want(null);
+    this.connection.greet();
+    this.nights.get(this.language);
+    this.turns.load(this.language, false);
+    this.draw();
+  }
+
+  takeState(state) {
+    if (state.you?.place !== "room" || !state.discussion) this.turns.reset();
+    super.takeState(state);
+    this.turns.load(this.language, true);
+  }
+
+  hearTurn({ discussion, number }) {
+    if (discussion !== this.discussion.number) return;
+    this.discussion.takeDown(); // what Svaram said before has been heard and read
+    this.turns.told(number);
+  }
+
+  // Keeping in step
+
+  follow() {
+    super.follow();
+    this.bringTheBook();
+  }
+
+  /** While they count, the sound is brought to where it will begin. */
+  bringTheBook() {
+    const { book, night, state } = this;
+    if (!state?.count || !night || book.night !== night || book.playing || !book.audio.readyState) return;
+    const begins = night.start(this.you.line);
+    if (Math.abs(book.audio.currentTime - begins) > 0.05) book.audio.currentTime = begins;
+  }
+
+  look() {
+    super.look();
+    this.bringTheBook();
+    this.sendForSvaram();
+  }
+
+  /** Svaram has gone, or never came: without it the three are silent, and nobody answers. */
+  sendForSvaram() {
+    if (this.call.inside !== "club" || this.call.svaram.here) this.missing = null;
+    else if (this.missing === null) this.missing = Date.now();
+    else if (Date.now() - this.missing > COMES_WITHIN) {
+      this.missing = Date.now();
+      this.connection.press("call_svaram");
+    }
+  }
+
+  wakeSound() {
+    super.wakeSound();
+    this.turns.wake();
+  }
+
+  silence() {
+    super.silence();
+    this.turns.reset();
+  }
+
+  // Her presses
+
+  async joinNow() {
+    if (this.replaced && !(await this.comeBack())) return;
+    this.waiting++;
+    this.change({ busy: "join_now", trouble: false });
+    const { answer, why } = await this.connection.ask("join_now", { code: this.language });
+    this.waiting--;
+    this.busy = null;
+    if (why === "evening") this.visit = { ...this.visit, open: false, over: true };
+    else if (!answer) this.complain();
+    this.follow();
+  }
+
+  askSvaram() {
+    this.turns.reset(); // in the tap itself; it is said anew after the answer
+    return this.discussion.ask();
+  }
+
+  /** "And then?" in the talk: the evening is over. */
+  end() {
+    this.silence();
+    return this.send("enough", {}, { wish: "ended" });
+  }
+}

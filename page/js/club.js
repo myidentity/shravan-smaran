@@ -259,10 +259,15 @@ export class Club {
       this.followBook(place);
       if (this.state.enough && place === "asking") return void this.stopAsking();
       if (this.state.enough) this.closeMic();
-      this.call.want(this.rest.asleep || this.state.enough ? null : place === "room" ? "club" : IN_THE_BOOK.includes(place) ? "own" : null);
+      this.call.want(this.rest.asleep || this.state.enough ? null : this.callFor(place));
     }
     this.speak();
     this.draw();
+  }
+
+  /** The call that goes with a place: the club's in its room, her own with the book. */
+  callFor(place) {
+    return place === "room" ? "club" : IN_THE_BOOK.includes(place) ? "own" : null;
   }
 
   /** She was still speaking when the microphone went: nothing of it is worth keeping on the screen. */
