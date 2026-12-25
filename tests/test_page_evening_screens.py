@@ -17,7 +17,7 @@ from tests.test_page_together_talk_walk_through import WRONG
 from tests.test_words_together import NEVER as NEVER_IN_A_CLUB
 
 pytestmark = pytest.mark.browser
-WITHOUT_THE_THREE = {"over_for_today", "not_yet_known", "the_phone_says_no", "the_end", "the_end_at_a_top", "the_end_where_clubs_can_be_started"}
+WITHOUT_THE_THREE = {"over_for_today", "not_yet_known", "the_phone_says_no", "the_end", "the_end_at_a_top", "the_end_where_clubs_can_be_started", "over_where_clubs_can_be_started"}
 
 # Each drawing of one of the three, with what is read out for it: its own label, or where it is hidden from that, nothing.
 READ_OUT = """(played) => [...document.querySelectorAll(played)].map((one) => {
