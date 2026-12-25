@@ -2,12 +2,15 @@
 
 from server.messages import CARD_MOVES
 from server.moves import Refused
+from server.smaran.days import today
 
 
 def press(cards, page, t, message):
     """A press on one of her cards, or the wish to see them. Whose cards they are is known from the connection, whatever else the message says."""
     if page.person is None:
         raise Refused("nobody yet")
+    if t != "cards" and message.get("day") != today(cards.clock()):
+        raise Refused("shown on another day")  # midnight has passed on a page that had no line, or the press was long on its way
     getattr(cards, t)(page.person, *(message.get(name) for name in CARD_MOVES[t]))
     page.cards = {}  # which no answer is: it is told them now, and from now on after every change
     tell(cards, page)

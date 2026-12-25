@@ -106,10 +106,10 @@ class Cards:
     def shown(self, person):
         """What their page is told: see `MESSAGES.md`."""
         if self._finished_on(person) is None:
-            return {"finished": False, "next": None, "aloud": True, "cards": []}
+            return {"finished": False, "next": None, "aloud": True, "day": today(self.clock()), "cards": []}
         aloud = self.written.over(self._whose(person)) is None
         cards = [self._told(held, person, aloud) for held in self._today(person)]
-        return {"finished": True, "next": None if cards else self._next(person), "aloud": aloud, "cards": cards}
+        return {"finished": True, "next": None if cards else self._next(person), "aloud": aloud, "day": today(self.clock()), "cards": cards}
 
     def _next(self, person):
         day = today(self.clock())

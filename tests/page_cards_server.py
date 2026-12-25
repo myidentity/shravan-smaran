@@ -97,6 +97,10 @@ class HasCards:
 
     # What a page is told
 
+    @property
+    def date(self):
+        return f"day {self.day}"
+
     def _finish(self):
         """She has come to the last line: the first time she is given the cards."""
         if not self.has_finished:
@@ -120,11 +124,11 @@ class HasCards:
 
     def cards_message(self):
         if not self.has_finished:
-            return {"t": "cards", "finished": False, "next": None, "aloud": True, "cards": []}
+            return {"t": "cards", "finished": False, "next": None, "aloud": True, "day": self.date, "cards": []}
         today = self._today()
         later = [max(1, one["due"] - self.day) for one in self.held]
         after = min(later) if later and not today else None
-        return {"t": "cards", "finished": True, "next": after, "aloud": self.aloud, "cards": [self._as_told(one) for one in today]}
+        return {"t": "cards", "finished": True, "next": after, "aloud": self.aloud, "day": self.date, "cards": [self._as_told(one) for one in today]}
 
     async def _push_all(self):
         if self.tells:
@@ -139,8 +143,8 @@ class HasCards:
         self.tells = True
 
     def _pressed_card(self, message):
-        """Hers, and of today; any other is as if it were not there."""
-        if not self.you or self.you["place"] not in PLACES:
+        """Hers, and of today, shown today; any other is as if it were not there."""
+        if not self.you or self.you["place"] not in PLACES or message.get("day") != self.date:
             return None
         return next((one for one in self._today() if one["card"]["number"] == message["card"]), None)
 
@@ -161,8 +165,8 @@ class HasCards:
             return False
         self._count(message, one, 1, 0)
 
-    def _on_not_today(self, _):
-        if not self.you or self.you["place"] not in PLACES:
+    def _on_not_today(self, message):
+        if not self.you or self.you["place"] not in PLACES or message.get("day") != self.date:
             return False
         self.counted.append(("not_today", None))
         for one in self.held:

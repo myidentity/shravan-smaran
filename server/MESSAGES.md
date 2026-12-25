@@ -84,8 +84,8 @@ not understood, or holds a number that makes no sense, changes nothing and close
 | `not_now` | `n` | `reading`, `paused` | puts the invitation away; told to nobody |
 | `call_svaram` | `n` | `room`, while a discussion is open | sends Svaram there if it is missing. Pressed with "Ask Svaram", beside `ask` to the worker |
 | `cards` | `n` | `door`, `ended`; alone also `text` | answers with `cards`, now and after every change of hers until this page leaves or connects anew |
-| `remembered`, `forgot` | `n`, `card` | the same | the card goes away and comes back: see "The cards" |
-| `not_today` | `n` | the same | everything that is due waits until tomorrow |
+| `remembered`, `forgot` | `n`, `card`, `day` | the same | the card goes away and comes back: see "The cards" |
+| `not_today` | `n`, `day` | the same | everything that is due waits until tomorrow |
 | `leave` | `n` | anywhere but `door` | to `door` |
 | `stir` | | anywhere but `door` | nothing changes for her. She has pressed something, so the calls stay open or may be entered again: see "A call that nobody uses" |
 | `here` | `n` | anywhere, also before `hello` | answers with `ok`. The page asks whether the line is alive: see "A line that dies" |
@@ -495,7 +495,7 @@ once by `python -m worker.smaran.night`, read against the lines, and kept in one
 Whoever has not finished is told no word of a card.
 
 ```json
-{"t": "cards", "finished": true, "next": null, "aloud": true,
+{"t": "cards", "finished": true, "next": null, "aloud": true, "day": "2026-12-26",
  "cards": [
   {"number": 5510238847, "from": "night", "new": true, "drawing": "lamp",
    "question": "...", "title": "...", "points": ["...", "..."], "quote": "...", "back_in": 3,
@@ -515,7 +515,8 @@ Whoever has not finished is told no word of a card.
 - `sounds`: null for a side that cannot be heard. `aloud`: false when the day's reading aloud is used up, which ends only the sound of her own cards: those of the night cost nothing.
 - **A day** is a calendar day in India, from midnight, for everybody. "I remembered": 3 days, then 7, 16, 35, and 35 from there on; "I forgot": tomorrow, and the ladder from its
   beginning. `not_today` moves everything that is due to tomorrow and counts as neither.
-- A press on a card that does not come today is `sorry`: one that is sent twice counts once.
+- A press on a card that does not come today is `sorry`: one that is sent twice counts once. So is one whose `day`, the day of the `cards` in which it was shown, is not today: at midnight a
+  card that stood there is no longer that day's.
 - **When she gets them:** the server looks at `hello`, when she reaches the last line, when a page asks for its cards, and about once a minute for every open page,
   so that a day which turns shows on a page that stays open. `people.furthest` says who has finished. A second hearing gives
   nothing new.

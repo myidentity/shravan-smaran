@@ -33,7 +33,7 @@ def stands(made, number):
 def test_one_line_before_the_end_there_is_no_card_and_no_word_of_one(made):
     made.store.set_numbers(made.her, LAST - 1, LAST - 1)
     made.cards.look(made.her)
-    assert made.rows() == [] and made.shown() == NOTHING and made.cards.summary(made.her) == {"has": False, "today": False}
+    assert made.rows() == [] and made.shown() == NOTHING | {"day": made.today} and made.cards.summary(made.her) == {"has": False, "today": False}
 
 
 def test_whoever_has_come_to_the_last_line_gets_three_cards_that_are_due_the_same_day(finished):
@@ -59,7 +59,7 @@ def test_a_night_without_cards_gives_nothing_and_says_no_word_of_them(made, monk
     made.finish()
     made.ask("Who hid the key?")
     made.finish()
-    assert made.rows() == [] and made.shown() == NOTHING and made.cards.summary(made.her) == {"has": False, "today": False}
+    assert made.rows() == [] and made.shown() == NOTHING | {"day": made.today} and made.cards.summary(made.her) == {"has": False, "today": False}
 
 
 def test_a_card_is_told_whole_and_in_the_language_of_whoever_reads(made):
@@ -119,7 +119,7 @@ def test_not_today_moves_all_that_is_due_to_tomorrow_and_counts_as_neither(finis
     finished.days_pass(3)
     before = {number: (finished.row(number).rung, finished.row(number).pressed) for number in (first, *others)}
     finished.cards.not_today(finished.her)
-    assert finished.shown() == {"finished": True, "next": 1, "aloud": True, "cards": []}
+    assert finished.shown() == {"finished": True, "next": 1, "aloud": True, "day": finished.today, "cards": []}
     assert {number: stands(finished, number)[1] for number in (first, *others)} == dict.fromkeys((first, *others), 1)
     assert {number: (finished.row(number).rung, finished.row(number).pressed) for number in (first, *others)} == before
 
