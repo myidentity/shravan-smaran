@@ -17,7 +17,8 @@ export function loadsAnew(line, model) {
   addEventListener("pointerdown", goesOn, true);
   setInterval(() => {
     if (word === null) return;
-    if (!line.greeted || model.replaced || isUsed(model) || hasWords(model)) return goesOn();
+    // without a line nothing would come; and a page that a newer one has replaced, whose line is closed, would take her place back
+    if (!line.greeted || isUsed(model) || hasWords(model)) return goesOn();
     if (Date.now() - since < STILL) return;
     const isFirst = remembers(word);
     word = null;

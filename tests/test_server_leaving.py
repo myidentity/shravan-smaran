@@ -283,6 +283,10 @@ async def test_when_nobody_with_a_browser_is_left_the_link_opens_nothing_any_mor
             assert answer.status == 404
         club.live.tell_club(number)  # a timer of before may still come
         club.live._calls_were_looked_at()
+        page = next(iter(club.live.pages))
+        page.club = number  # even a page that nobody has let go is told something, and nothing breaks
+        club.live.tell_club(number)
+        assert page.shows["club"]["inviter"] is None
 
 
 async def test_a_server_that_starts_anew_with_such_a_club_starts(tmp_path, made_night):
