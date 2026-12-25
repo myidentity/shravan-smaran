@@ -1,17 +1,18 @@
-// The whole text, to be read by herself, and an answer that stands under it.
+// The whole text, to be read by herself, with the pictures in it like plates in a book; and an answer that stands under it.
 
 import { html } from "../../html.js";
+import { plateAt } from "../plates.js";
 import { along, back, button, foot, isDark, minutesLeft, notice, seeking, ways } from "./frame.js";
 import { told, under } from "./question.js";
 import { paper } from "./sheet.js";
 
-/** Each line of the book is a paragraph with its number: what stands on the screen is measured by them (eyes.js). */
+/** Each line of the book is a paragraph with its number: what stands on the screen is measured by them (eyes.js). A picture stands once, right after its line. */
 function page(reader, say) {
   const { night, listened } = reader;
   const lines = [];
   for (let n = night?.first; n <= night?.last; n++) {
     lines.push(html`<p data-key="${n}" data-line="${n}" ${n === listened && html`class="kept"`}>${night.text(n)}${
-      n === listened && html`<small>${say("listened_so_far")}</small>`}</p>`);
+      n === listened && html`<small>${say("listened_so_far")}</small>`}</p>${plateAt(night, n)}`);
   }
   return html`<article class="page" tabindex="0" aria-label="${say("part")}" data-key="page"><p class="running" data-key="running">${say("part")}</p>
     <div class="text">${lines}</div>${night && end(reader, say)}</article>`;

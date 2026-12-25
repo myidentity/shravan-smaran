@@ -13,6 +13,7 @@ import { Controls } from "./controls.js";
 import { Eyes } from "./eyes.js";
 import { clear, fit, forget } from "./fits.js";
 import { Reader } from "./model.js";
+import { fetchPlates } from "./plates.js";
 import { PRESSES } from "./presses.js";
 import { runsOn } from "./screens/question.js";
 import { screen } from "./view.js";
@@ -59,6 +60,7 @@ function draw() {
   if (app.querySelector("button")) first = false;
   if (focused?.matches?.("button") && !focused.isConnected) (app.querySelector("button.main") ?? app.querySelector("[data-head]"))?.focus({ preventScroll: true });
   openText();
+  fetchPlates(app.querySelector(".page"), reader.night);
   fillField();
   controls.show(reader.place, say);
 }
@@ -115,6 +117,8 @@ app.addEventListener("input", ({ target }) => {
   reader.question = { ...reader.question, text: target.value };
   grow(target);
 });
+
+app.addEventListener("scroll", ({ target }) => target.matches(".page") && fetchPlates(target, reader.night), { capture: true, passive: true });
 
 app.addEventListener("keydown", (event) => {
   if (event.target !== field || event.key !== "Enter" || event.shiftKey || event.isComposing) return;
