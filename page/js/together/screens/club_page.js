@@ -46,7 +46,7 @@ export const ofTheClub = (club, id) => known(club).people.find((one) => one.id =
 function headline(club, say, hour) {
   const { kind, inviter } = club.state.club;
   if (hour?.meeting) return [[when(say, hour)]];
-  if (hour) return [[together(when(say, hour), LAST_WORDS), say(`we.${kind}`)], say(kind === "apart" ? "as_you_are" : "nothing_before")];
+  if (hour) return [[together(when(say, hour), LAST_WORDS), say(`we.${kind}`)], kind === "apart" ? say("as_you_are") : say("nothing_before")];
   return club.you.inviter ? [[say("when_next")]] : [[say("no_day")], say("chooses", { name: nameOf(inviter, say) })];
 }
 

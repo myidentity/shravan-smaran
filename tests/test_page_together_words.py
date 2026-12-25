@@ -13,10 +13,11 @@ ENOUGH = {"en": "That is all the talking for today.", "kn": "ಇವತ್ತಿ�
 
 
 def test_every_word_the_pages_ask_for_is_there_in_both_languages():
-    asked = set()
+    asked, of_starting = set(), set()
     for file in (PAGE / "js" / "together").rglob("*.js"):
         text = file.read_text(encoding="utf-8")
         asked |= set(re.findall(r'\bsay\("([\w.]+)"', text))
+        of_starting |= set(re.findall(r'\bsay\.starting\("([\w.]+)"', text))
         for either in re.findall(r"\bsay\(([^()]*\?[^()]*)\)", text):  # say(on ? "this" : "that")
             asked |= set(re.findall(r'"([\w.]{4,})"', either))
     assert len(asked) > 50
@@ -29,7 +30,8 @@ def test_every_word_the_pages_ask_for_is_there_in_both_languages():
                 found = found.get(part) if isinstance(found, dict) else None
             return found is not None
 
-        assert {key for key in asked if not there(key, both["together"]) and not there(key, both["alone"])} == set(), language
+        assert {key for key in asked if not any(there(key, both[block]) for block in ("together", "club_page", "alone"))} == set(), language
+        assert of_starting and {key for key in of_starting if not there(key, both["starting"])} == set(), language
 
 
 def test_the_used_up_day_is_said_in_the_same_words_alone_and_in_a_club():

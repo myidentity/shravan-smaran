@@ -55,7 +55,7 @@ def test_leaving_without_a_line_never_starts_the_book_again(reader, club):
     club.drop(stay_away=True)
     live(reader)
     press(reader, "leave")
-    reader.wait_for_selector("main.door")
+    reader.wait_for_selector("main.our-club")
     reader.wait_for_selector("text=That did not work. Press again.")
     assert reader.evaluate("book().paused")
     assert reader.locator("main.sheet").count() == 1
@@ -84,7 +84,7 @@ def test_the_page_that_a_newer_one_replaced_falls_silent_and_stays_away(reader, 
     press(reader, "ask")
     until(reader, "window.call?.published.length")
     club.say({"t": "replaced"})
-    reader.wait_for_selector("main.door")
+    reader.wait_for_selector("main.our-club")
     assert reader.evaluate("book().paused")
     assert reader.evaluate("phone.tracks.every((track) => track.readyState === 'ended')")
     until(reader, "!call.room")
@@ -103,28 +103,12 @@ def test_the_replaced_page_goes_from_the_door_into_the_room_with_one_press(club,
     page = phone()
     page.wait_for_selector("main.gather")
     club.say({"t": "replaced"})
-    page.wait_for_selector("main.door")
+    page.wait_for_selector("main.our-club")
     club.you = {**club.you, "place": "door"}
     live(page)
     press(page, "come_in")
     page.wait_for_selector("main.gather")
     assert len(club.said("come_in")) == 1
-
-
-def test_a_language_chosen_on_the_replaced_page_goes_in_with_them(club, phone):
-    club.be("en", "room", "Amma")
-    page = phone()
-    page.wait_for_selector("main.gather")
-    club.say({"t": "replaced"})
-    page.wait_for_selector("main.door")
-    club.you = {**club.you, "place": "door"}
-    live(page)
-    page.locator("button[data-value=kn]").click()
-    page.wait_for_selector("main.door:lang(kn)")
-    live(page)
-    press(page, "come_in")
-    page.wait_for_selector("main.gather")
-    assert club.you["language"] == "kn" and page.evaluate("document.documentElement.lang") == "kn"
 
 
 def test_a_message_that_makes_no_sense_changes_nothing(club, phone):

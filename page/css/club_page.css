@@ -83,7 +83,7 @@
   .led .told-first ~ .field .plank { --hang: 2px; padding: 7px 20px 9px; }
   .led.crowd-of-it .plank { display: none; }
   :root[lang="kn"] .led { --seat: 80px; }
-  :root[lang="kn"] .led .told-first ~ .field .plank { --hang: 0px; padding: 2px 18px 4px; }
+  :root[lang="kn"] .led .told-first ~ .field .plank { --hang: 9px; padding: 3px 18px 5px; }
   :root[lang="kn"] .led .plank b { font-size: 22px; }
   :root[lang="kn"] .led.crowd-of-it .told-first p { display: none; } /* its letters are higher */
 }
