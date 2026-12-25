@@ -23,6 +23,11 @@ link, for everybody, and the inviter's own.
 | `discussion_moves.py` | what a person can do about a discussion, and the ends that no press brings |
 | `discussion_live.py` | the discussions as they happen: Svaram is sent for, the clock ends them, each page is told |
 | `club_page.py` | the club's page: who belongs to the club, who is here, how far each has come; the next day, and letting somebody in again, for who started the club; and the talk of those who read apart, which opens by itself |
+| `ways.py` | how a club reads, in one word: together, apart, letters, or an open evening |
+| `letters_kept.py` | the letters of a club that writes, as the store holds them: the ONLY file that reads or writes their three tables, and the wall: who may be told a letter now |
+| `letters.py` | letters as they happen: sending one, taking it back, what each open page is told, the light at Club, and the asking for other languages |
+| `letters_road.py` | the road into other languages (`worker/letters.py`) as the letters use it: who pays, by the names the ledger knows |
+| `made.py` | one word for the files under `page/`: written into each page, told first on every line, so that a page made by other files can load itself anew |
 | `state.py` | what one page is told: of its club, or of somebody who reads alone |
 | `messages.py` | reading what a page sends, believing nothing of it |
 | `live.py`, `pages.py` | the open pages, and what each of them is told; it writes first and tells afterwards |
