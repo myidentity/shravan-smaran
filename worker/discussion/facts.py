@@ -23,7 +23,7 @@ log = logging.getLogger(__name__)
 
 CLAIMS, WRONG, WRONG_IN_ALL, RIGHT_AT_MOST, SAME_AGAIN = 0.5, 0.9, 0.9, 0.3, 0.5  # measured
 # How it is asked whether a remark tells a fact of the story, by the language in which it was SAID: with a bar, or the likeliest of the kinds.
-CLAIM_ASKED = {"en": YES_OR_NO, "kn": YES_OR_NO}  # each as the measure has it (`tests/facts.py`)
+CLAIM_ASKED = {"en": CHOICE, "kn": CHOICE}  # each as the measure has it (`tests/facts.py`)
 ENGLISH_SILENT = 5.0  # seconds: everything that is said after it waits for it
 HOLDS = 0.5  # what each sentence of a fact needs
 SENTENCES = (1, 2, 3)

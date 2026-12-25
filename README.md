@@ -82,8 +82,8 @@ be left out. A club holds twelve people.
 .venv/bin/python -m server.club --inviter Asha --club "Our family book club" --hour 20:30
 ```
 
-In a talk Svaram checks by itself what is said in Kannada, not what is said in English: `--only-when-asked-in` names the languages in which it answers only when
-it is asked, and `en` is its default ([why](#what-does-not-work-yet)). `--make-cards` lets the worker make cards from what a club read and said; no page shows them yet.
+In a talk Svaram checks each remark by itself, and is silent on most ([how well](#what-does-not-work-yet)). `run.py start --only-when-asked-in en,kn` stops
+that for what is said in the languages you name: there it answers only when it is asked. `--make-cards` lets the worker make cards from what a club read and said; no page shows them yet.
 
 A question aloud costs 30 to 70 paise, most of it for the voice; one in writing about 13, and as much again or more when its answer is read aloud.
 
@@ -155,12 +155,12 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
 
 - No cards. No settings, no choosing of a text size or a speed.
 - A club is made by a command, not on the page. In a club nobody reads by eye or asks in writing yet.
-- **Svaram puts right only some of what is wrong, and in English nothing by itself.** Thirty remarks that nobody had tuned it to, ten of them with one fact
-  wrong, were given to it in English and in Kannada (`python -m tests.facts`). It put 4 of the 10 right in each language, every one with the right sentence
-  of the book, and was silent on the others. In English it also "corrected" one of the 20 harmless ones, somebody's memory of their own kitchen. A false
-  correction is worse than silence, so what is said in English is not checked unless you start with `--only-when-asked-in ""`; asked, Svaram answers there as well. In Kannada it corrected
-  none of the 20; two of the 30 did not come into English and could not be tried.
-- When it puts something right it often reads only the book's sentence, in which Shyam says "I" and "my mother".
+- **Svaram puts right only some of what is wrong.** Thirty remarks, ten of them with one fact wrong, were given to it in English and in Kannada
+  (`python -m tests.facts --newest`), written before the last change of its checks. It spoke up at 5 of the 10 wrong ones in English, but only 3 times with the right
+  sentence of the book, and at 3 of the 10 in Kannada, each time with the right one. **Once, in English, what it said was itself untrue.** None of the
+  harmless remarks was corrected: all 20 were tried in English, 16 in Kannada, for Sarvam refused the last requests. In the thirty tried before, it had corrected a
+  harmless one in English.
+- When it puts something right it mostly reads the book's own sentence, in which Shyam says "I" and "my mother".
 - Only the second part of Night One can be read, about six minutes, in English and Kannada.
 - Where you stopped is kept for the browser you read in. Another phone begins anew.
 - **No real phone and no real voice has been tried**, only browsers with a made-up microphone.

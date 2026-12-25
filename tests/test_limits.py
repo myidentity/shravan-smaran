@@ -26,7 +26,7 @@ def test_the_languages_in_which_only_the_book_answers():
 
 
 def test_the_languages_in_which_svaram_puts_nobody_right_by_itself():
-    assert parsed([]).only_when_asked() == ("en",), "in English a harmless remark was corrected in the last measure (README)"
+    assert parsed([]).only_when_asked() == (), "in the last measure no harmless remark was corrected (README)"
     assert parsed(["--only-when-asked-in", "kn"]).only_when_asked() == ("kn",) and parsed(["--only-when-asked-in", ""]).only_when_asked() == ()
 
 

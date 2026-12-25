@@ -51,12 +51,14 @@ A club's talk, in `discussion/`:
 | `lead.py` | whom Svaram hears, what is written down, which remark is put right, and when it speaks |
 | `member.py` | what one person says, piece by piece, until it is a whole remark or question |
 | `facts.py` | a remark against the book: many conditions, and all must hold before anybody is put right; then the words for it |
+| `memory.py`, `first_person.py` | a remark about the speaker's own life, which is never put right; the words "I" and "our", which Svaram never says of the book |
 | `answers.py` | an answer to "Ask Svaram": written, checked and decided as in private |
 | `told.py`, `texts.py` | what the models are given of ONE talk, and the texts they are given; nothing in them knows of a private question |
 | `rows.py`, `words.py` | the same thing in several languages as the model writes it; what is said to each in theirs |
 | `names.py`, `echo.py` | names of the story that were misheard; Svaram's own voice in somebody's microphone |
 | `record.py`, `requests.py` | the talk in the store; one request to Sarvam, with its time |
 
-What is said in the languages of `--only-when-asked-in` is written down and not checked. `python -m tests.facts --help` measures the checks.
+How it is asked whether a remark tells a fact of the story stands for each language in `CLAIM_ASKED` in `facts.py`. What is said in the languages of
+`--only-when-asked-in` is written down and not checked. `python -m tests.facts --help` measures the checks.
 
 `talk.py`, `desk.py`, `judge.py` and `echo_guard.py`, and in `discussion/` all but `visit.py` and `room.py`, know nothing of LiveKit. The tests run them by a made-up clock.
