@@ -18,7 +18,7 @@ from server.club_page import ClubPage
 from server.discussion_live import Talks
 from server.evenings import Evenings
 from server.her_call import HerCalls
-from server.messages import CARD_MOVES, DISCUSSION_MOVES, DOOR_MOVES, MOVES, WITHOUT_ANSWER, is_word, understood
+from server.messages import CARD_MOVES, DISCUSSION_MOVES, DOOR_MOVES, MOVES, MOVES_ALONE, WITHOUT_ANSWER, is_word, understood
 from server.minutes import Minutes
 from server.moves import READING_PLACES, Full, Refused
 from server.open_evening import OpenEvening
@@ -143,6 +143,14 @@ class Live:
         if page.road == EVENING and message["t"] == "start_club":
             return self._start_a_club(page, message)
         {OWN: self.alone.take, EVENING: self.open_evening.take, CLUB: self.take_in_a_club}[page.road](page, message)
+        if page.road == OWN and message["t"] in MOVES_ALONE and page.person is not None:
+            self._now(self._tell_her_club, page.person)
+
+    def _tell_her_club(self, person):
+        """She reads at `/`: how far she has come shows on the page of the club she is in, if she is in one."""
+        club = self.store.club(self.store.person(person).club)
+        if not club.alone:
+            self.tell_club(club.id)
 
     def _start_a_club(self, page, message):
         try:
