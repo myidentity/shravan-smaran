@@ -1,7 +1,7 @@
 // The whole text, to be read by herself, and an answer that stands under it.
 
 import { html } from "../../html.js";
-import { along, back, button, crown, foot, frame, isDark, lock, minutesLeft, notice, seeking, ways } from "./frame.js";
+import { along, back, button, crown, foot, frame, isDark, minutesLeft, notice, seeking, ways } from "./frame.js";
 import { told, under } from "./question.js";
 
 /** Each line of the book is a paragraph with its number: what stands on the screen is measured by them (eyes.js). */
@@ -34,7 +34,7 @@ export const text = (reader, say) => frame({
 /** By eye the answer stands under the text, and the text stays where it was. */
 export const asked = (reader, say) => frame({
   kind: "paged",
-  crown: crown({ row: html`${back(say, "back")}${lock(say)}` }),
+  crown: crown({ row: back(say, "back") }),
   field: page(reader, say),
   wall: html`${told(reader, say, reader.question.question)}${notice(reader, say)}${foot(readFar(reader, say, "quiet"), ...under(reader, say))}`,
 });

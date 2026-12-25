@@ -1,4 +1,5 @@
 // A question, aloud or in writing: she asks, the book thinks, the answer; and what stands there when it cannot be asked.
+// Aloud also for somebody of a club, who has a figure of their own and cannot type (`../../together/reader.js`).
 
 import { mayAskAgain, stillNoAnswer } from "../../asking.js";
 import { html } from "../../html.js";
@@ -12,10 +13,12 @@ const LONG_ANSWER = 170;
 const SLOW = 3000; // milliseconds: a question that is not taken by then has no connection
 const long = (text, most = LONG) => text.length > most && "long";
 
-/** Out of the question on the left; on the right the lock, and her microphone while it is open. */
+/** Out of the question on the left; on the right her microphone while it is open, and in a club the lock. */
 const row = (reader, say) => html`${back(say, "back")}<span class="right" data-key="right">${
   reader.talk.mic.state === "open" && reader.question?.phase !== "listening" &&
-  html`<button type="button" class="mic" data-press="mic_off" aria-label="${say("label.turn_mic_off")}">${draw("sign", "mic")}</button>`}${lock(say)}</span>`;
+  html`<button type="button" class="mic" data-press="mic_off" aria-label="${say("label.turn_mic_off")}">${draw("sign", "mic")}</button>`}${lock(reader, say)}</span>`;
+/** Whoever asks: the reader, or in a club their own figure. */
+const asker = (reader, ...how) => (reader.figure ? reader.figure(...how) : draw("reader", ...how));
 const by = (sign, words) => html`<p class="by" role="status" data-key="by">${words && html`${sign}<span>${words}</span>`}</p>`;
 const tree = () => draw("svaram");
 const mic = () => html`<span class="lit">${draw("sign", "mic")}</span>`;
@@ -30,8 +33,8 @@ export function listens(reader, say) {
     crown: crown({ voice: "wide", still: true, row: row(reader, say) }),
     field: field(""),
     wall: html`<div class="heard" style="--wide:min(246px, 29dvh)" data-key="lean">${state === "open" && html`<span class="rings"><i></i><i></i></span>`}${
-      draw("reader", "speaks")}</div>${by(mic(), words)}<h1 class="spoken follows ${long(question.heard)}" data-key="spoken">${question.heard}</h1>
-      ${notice(reader, say)}${foot(type(say, "quiet", "type_instead"), button({ press: "done", sign: "done", word: say("done"), kind: "main", off: state !== "open" }))}`,
+      asker(reader, "speaks")}</div>${by(mic(), words)}<h1 class="spoken follows ${long(question.heard)}" data-key="spoken">${question.heard}</h1>
+      ${notice(reader, say)}${foot(!reader.inClub && type(say, "quiet", "type_instead"), button({ press: "done", sign: "done", word: say("done"), kind: "main", off: state !== "open" }))}`,
   });
 }
 
@@ -60,7 +63,7 @@ export function thinks(reader, say) {
   return frame({
     crown: crown({ voice: "thinking", row: row(reader, say) }),
     field: field(""),
-    wall: html`${lean(draw("reader", "up"), "--part:.5;--wide:min(224px, 26dvh)", "at")}<h1 class="${long(question.question)}" data-key="spoken">${question.question}</h1>
+    wall: html`${lean(asker(reader, "up"), "--part:.5;--wide:min(224px, 26dvh)", "at")}<h1 class="${long(question.question)}" data-key="spoken">${question.question}</h1>
       ${by(tree(), say("thinking"))}${notice(reader, say, { more })}
       ${foot(mayAskAgain(question, now) && button({ press: "retry", sign: "again", word: say("again") }), andThen(say, "plain at-main"))}`,
   });
@@ -97,7 +100,7 @@ export function answered(reader, say, app) {
     kind: held ? "rosy" : "",
     crown: crown({ voice: held ? "open" : "side", still: !question.speaking, row: row(reader, say) }),
     field: field(held && draw("view", "boy")),
-    wall: html`${lean(draw("reader"), `left:${held ? 24 : 26}px;--wide:min(${held ? "158px, 19dvh" : "172px, 18dvh"});--tilt:7deg`)}${stands}
+    wall: html`${lean(asker(reader), `left:${held ? 24 : 26}px;--wide:min(${held ? "158px, 19dvh" : "172px, 18dvh"});--tilt:7deg`)}${stands}
       ${told(reader, say, `“${question.question}”`, question.kind !== "line" && by(tree(), say("answers")))}${notice(reader, say)}${foot(...presses)}`,
   });
 }

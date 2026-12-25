@@ -1,7 +1,8 @@
 // The sentence that is being said, with its neighbours, in the room there is on this phone: what has no room gives way, the
 // neighbours first, then the size of the letters.
 
-const DRAWN = ".wall :is(.lean, .stands, .heard)"; // who leans on the wall, and the book that stands there
+const LEANS = ".wall :is(.lean, .person)"; // whoever leans on the wall, one or many
+const DRAWN = `${LEANS}, .wall :is(.stands, .heard)`; // and the book that stands there
 const LEVELS = 5; // 0: everything; 1: without the one after; 2: alone; 3 and 4: in smaller letters
 const known = new Map(); // what stands there: the level at which it fits
 let level = 0;
@@ -38,8 +39,8 @@ export function clear(app) {
 function overflows(field) {
   const boxes = [...field.children].map((each) => each.getBoundingClientRect());
   if (!boxes.length) return false;
-  const figure = document.querySelector(".wall .lean")?.getBoundingClientRect();
-  const low = figure?.height ? figure.top : field.getBoundingClientRect().bottom;
+  const heads = [...document.querySelectorAll(LEANS)].map((each) => each.getBoundingClientRect()).filter(({ height }) => height > 0);
+  const low = heads.length ? Math.min(...heads.map(({ top }) => top)) : field.getBoundingClientRect().bottom;
   return boxes[0].top < rootsEnd() || boxes.at(-1).bottom > low;
 }
 
