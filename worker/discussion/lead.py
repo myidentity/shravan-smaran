@@ -15,6 +15,7 @@ from worker.alarm import Alarm, now
 from worker.asking import OutOfMoney
 from worker.discussion.told import told_here
 from worker.discussion.member import Member
+from worker.discussion.words import fact as put_right_with
 from worker.ear import HELD as HEARING_HELD
 from worker.handover import ANSWER, FACT, FIXED, QUESTION, REMARK
 from worker.talk import HER_TURN
@@ -232,7 +233,7 @@ class Lead:
         if line is None:
             return
         self._tell("thinking")
-        words = await self._facts.words(here, remark, line, self._languages(heard))
+        words = put_right_with(self._facts.night, line, self._languages(heard))
         speech = await self._speech(words, heard.language)
         if await self._nobody_speaks(until):
             await self._say(words, heard, speech)

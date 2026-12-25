@@ -26,7 +26,7 @@ SECRET = "zibbledorf"  # said in private: it may stand nowhere but with whoever 
 LIKED = {"en": "I love the rain in that part.", "kn": "ಆ ಮಳೆ ನನಗೆ ತುಂಬಾ ಇಷ್ಟ."}  # an opinion, and nothing to put right
 MISTAKE = {"en": HID, "kn": "ಶ್ಯಾಮ ಕೀಲಿಯನ್ನು ಬಾವಿಯಲ್ಲಿ ಬಚ್ಚಿಟ್ಟ."}
 ASKED = {"en": "Where did he hide it?", "kn": "ಅವನು ಅದನ್ನು ಎಲ್ಲಿ ಬಚ್ಚಿಟ್ಟ?"}
-FACT = {"en": "The book has it as under the mat.", "kn": "ಪುಸ್ತಕದಲ್ಲಿ ಅದು ಚಾಪೆಯ ಕೆಳಗೆ ಇತ್ತು."}
+FACT = {"en": "The book has it this way:", "kn": "ಪುಸ್ತಕದಲ್ಲಿ ಅದು ಹೀಗಿದೆ:"}
 ANSWER = {"en": "He hid it under the mat.", "kn": "ಅವನು ಅದನ್ನು ಚಾಪೆಯ ಕೆಳಗೆ ಬಚ್ಚಿಟ್ಟ."}
 PRIVATE = {"en": "It is a brass key.", "kn": "ಅದು ಹಿತ್ತಾಳೆಯ ಕೀಲಿ."}
 TYPED = (INVITER, GUEST, CLUB, SECRET)
@@ -130,14 +130,14 @@ def a_question_in_private(evening):
     phone = evening.friend
     sarvam = evening.sarvams.setdefault(2, Sarvam())
     sarvam.checks.append(looks())
-    sarvam.writings += [written(PRIVATE["en"]), written(PRIVATE[phone.language])]
+    sarvam.writings.append(written(PRIVATE[phone.language]))  # aloud it is written in the language of whoever asks
     phone.tap("ask_for_me")
     phone.wait_until(lambda: phone.ask_js("() => window.madeCall?.rooms.size") == 1, why="in a call of their own")
     evening.host.wait_until(lambda: place_of(evening.host, GUEST) == "paused", why="the other sees that they have stopped, and no more")
     evening.says(phone, f"What is a {SECRET}?")
     phone.sees(PRIVATE[phone.language], timeout=9000)
-    phone.is_clean(*TYPED, f"What is a {SECRET}?")
-    phone.page.get_by_label(phone.word("label.only_you")).first.wait_for(timeout=2000)
+    phone.is_clean(f"What is a {SECRET}?", *TYPED)
+    phone.page.get_by_label(phone.word("just_you")).first.wait_for(timeout=2000)
 
 
 def place_of(phone, name):

@@ -50,11 +50,12 @@ A club's talk, in `discussion/`:
 | `room.py` | LiveKit: a microphone for each person who has opened one in this talk |
 | `lead.py` | whom Svaram hears, what is written down, which remark is put right, and when it speaks |
 | `member.py` | what one person says, piece by piece, until it is a whole remark or question |
-| `facts.py` | a remark against the book: many conditions, and all must hold before anybody is put right; then the words for it |
-| `memory.py`, `first_person.py` | a remark about the speaker's own life, which is never put right; the words "I" and "our", which Svaram never says of the book |
+| `facts.py` | a remark against the book: many conditions, and all must hold before anybody is put right |
+| `memory.py` | a remark about the speaker's own life, which is never put right |
 | `answers.py` | an answer to "Ask Svaram": written, checked and decided as in private |
 | `told.py`, `texts.py` | what the models are given of ONE talk, and the texts they are given; nothing in them knows of a private question |
-| `rows.py`, `words.py` | the same thing in several languages as the model writes it; what is said to each in theirs |
+| `words.py` | what is said to each in their language; with a fact the book's own sentence, and no word of a model |
+| `rows.py` | an answer in several languages, as the model writes it |
 | `names.py`, `echo.py` | names of the story that were misheard; Svaram's own voice in somebody's microphone |
 | `record.py`, `requests.py` | the talk in the store; one request to Sarvam, with its time |
 

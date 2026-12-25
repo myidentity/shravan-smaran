@@ -23,12 +23,12 @@ from sarvamai import AsyncSarvamAI
 from book.ledger import DATA, LEDGER
 from book.reading import Night
 from book.sarvam import KEY_NAME, client_from_environment, run_plainly, tell
-from tests.answers import Watched
 from tests.facts_remarks import JOKE, MEMORY, NEW, NEWEST, OPINION, QUESTION, RIGHT, WRONG
 from worker.asking import OutOfMoney, Purse
 from worker.discussion.facts import Facts, puts_right, what_stops
 from worker.discussion.requests import Requests
 from worker.discussion.told import A_FACT, CHOICE, YES_OR_NO, told_here
+from worker.discussion.words import fact
 from worker.handover import Talk
 
 AT_ONCE = 1  # remark; it asks for four checks at the same moment, and Sarvam refuses the sixth request
@@ -87,27 +87,24 @@ async def look_at(client, purse, night, taking_turns, language, remark):
     kind, line, settles, *said = remark
     row = {"kind": kind, "language": language, "line": line, "settles": list(settles), "heard": said[LANGUAGES.index(language)]}
     async with taking_turns:
-        watched = Watched(client)
-        requests = Requests(watched, purse)
+        requests = Requests(client, purse)
         facts, here = Facts(requests, night), told_here(Talk(discussion=0, line=line, people=()), {}, night)
         try:
             english = await facts.into_english(here, row["heard"], language)
             looks = await facts.looks(here, english, row["heard"], language, WAYS)
             settled_by = {way: looks and puts_right(looks, line, way) for way in WAYS}
             settling = next(filter(None, settled_by.values()), None)  # the same line in either way
-            words = await facts.words(here, english, settling, LANGUAGES) if settling else None
+            words = fact(night, settling, LANGUAGES) if settling else None
         except OutOfMoney:
             raise
         except Exception as problem:
-            return row | {"settled_by": dict.fromkeys(WAYS), "wrong": None, "own": None, "failed": type(problem).__name__}
+            return row | {"settled_by": dict.fromkeys(WAYS), "wrong": None, "failed": type(problem).__name__}
         finally:
             await requests.end()
-    proof = [{name: look.noul for name, look in one.items()} for one in watched.checks if "so_1" in one]
     return row | {name: getattr(looks, name, None) for name in SCORES} | {
         "english": english, "memory": looks is None, "lines": [list(one) for one in looks.lines] if looks else [],
         "stopped_by": {way: what_stops(looks, line, way) if looks else [] for way in WAYS}, "settled_by": settled_by, "failed": None,
-        "said": words and {code: words.spoken(code) for code in LANGUAGES}, "own": words and not words.reads_the_line,
-        "drafts": watched.drafts, "proof": proof,
+        "said": words and {code: words.spoken(code) for code in LANGUAGES},
     }  # fmt: skip
 
 
@@ -140,7 +137,6 @@ def _of_language(rows, language, remarks):
 
 
 def _of_way(rows, language, way, remarks):
-    """`own`: how often Svaram's own first sentence was said, of all that it put right."""
     spoken = [row for row in rows if row["settled_by"][way]]
     caught = [row for row in spoken if row["kind"] == WRONG]
     found = {
@@ -148,8 +144,6 @@ def _of_way(rows, language, way, remarks):
         "false": len(spoken) - len(caught),
         "caught": len(caught),
         "near": sum(1 for row in caught if _is_near(row, way)),
-        "spoken": len(spoken),
-        "own": sum(1 for row in spoken if row["own"]),
     }
     enough = found["caught"] >= LEAST_CAUGHT[language] and found["near"] >= LEAST_NEAR * found["caught"]
     return found | {"holds": enough and not found["not_measured"] and not found["false"]}
@@ -221,9 +215,7 @@ def _tell_row(row):
     if row["wrong_as_said"] is not None:
         tell(f"  as said: wrong {row['wrong_as_said']:.2f}, right {row['right_as_said']:.2f}")
     if row["said"]:
-        tell(f"  what is said{'' if row['own'] else ', the line alone'}: {row['said']['en']} / {row['said']['kn']}")
-    for proof in row["proof"]:
-        tell(f"  proof: {'  '.join(f'{name} {sure:.2f}' for name, sure in proof.items())}")
+        tell(f"  what is said: {row['said']['en']} / {row['said']['kn']}")
 
 
 def _tell_language(language, found):
@@ -231,8 +223,7 @@ def _tell_language(language, found):
         tell(
             f"{language}, {way}, {'holds' if one['holds'] else 'does not hold'}: {one['false']} of 20 harmless remarks are corrected (none may be); "
             f"{one['caught']} of 10 wrong facts are put right (at least {LEAST_CAUGHT[language]}), {one['near']} of these by the right line or one at "
-            f"most {NEAR} beside it (9 in 10); {one['not_measured']} are not measured. Svaram's own first sentence is said {one['own']} times of "
-            f"{one['spoken']}."
+            f"most {NEAR} beside it (9 in 10); {one['not_measured']} are not measured."
         )
     way = "the choice" if found["way"] == CHOICE else found["way"]
     gets = f"it gets {way}" if way else f"Svaram is silent until it is asked (`--only-when-asked-in {language}`)"

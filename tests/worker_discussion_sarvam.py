@@ -8,13 +8,9 @@ from tests.stand_in import refused, written
 from tests.worker_stand_ins import AT_ONCE
 
 HID = "Shyam hid the key in the well."  # what a friend has wrong: it was under the mat, line 5
-FACT = (
-    "1\ten\tThe book has it as under the mat.\n1\tkn\tಪುಸ್ತಕದಲ್ಲಿ ಅದು ಚಾಪೆಯ ಕೆಳಗೆ ಇತ್ತು.\n"
-    "2\ten\tThat was at night.\n2\tkn\tಅದು ರಾತ್ರಿ.\n3\ten\tShyam found a brass key.\n3\tkn\tಶ್ಯಾಮನಿಗೆ ಹಿತ್ತಾಳೆಯ ಕೀಲಿ ಸಿಕ್ಕಿತು."
-)
 ANSWER = "en\tHe hid it under the mat.\nkn\tಅವನು ಅದನ್ನು ಚಾಪೆಯ ಕೆಳಗೆ ಬಚ್ಚಿಟ್ಟ."
 WRONG = {  # a remark that is put right with line 5
-    "claim": 0.9, "read": 0.95, "whole": 0.95, "right": 0.05, "line": 5, "sure": 0.8, "none": 0.05, "before": 0.1, "so": 0.9, "same": 0.9,
+    "claim": 0.9, "read": 0.95, "whole": 0.95, "right": 0.05, "line": 5, "sure": 0.8, "none": 0.05, "before": 0.1,
     "kind": "fact", "kind_sure": 0.6,  # the same as `claim`, asked as a choice
     "as_said": 0.95, "right_as_said": 0.05,  # asked once more in the language in which it was said
 }
@@ -24,11 +20,11 @@ ASKED = {"later": 0.05, "told": 0.9, "about": "story", "about_sure": 0.9, "tells
 
 class Sarvam:
     """`of`: {a piece of a remark or a question: the scores that differ for it}. `goes_wrong`: {name of a request: an error, or the
-    seconds that it takes}. `english`, `facts` and `answers`: what is written."""
+    seconds that it takes}. `english` and `answers`: what is written."""
 
-    def __init__(self, of=None, english=None, facts=(), answers=(), goes_wrong=None, **scores):
+    def __init__(self, of=None, english=None, answers=(), goes_wrong=None, **scores):
         self.scores, self.of = WRONG | ASKED | scores, of or {}
-        self.english, self.facts, self.answers = english or {}, list(facts), list(answers)
+        self.english, self.answers = english or {}, list(answers)
         self.goes_wrong = goes_wrong or {}
         self.asked_to_check, self.asked_to_write = [], []  # [(name of the request, the request)]
         self.under_way = self.most_at_once = self.too_many = 0
@@ -57,14 +53,13 @@ class Sarvam:
 
     async def _write(self, **request):
         text = request["messages"][0]["content"]
-        name = "english" if text.startswith("A member") else "fact" if "The line of the book" in text else "answer"
+        name = "english" if text.startswith("A member") else "answer"
         self.asked_to_write.append((name, request))
         await self._takes_its_time(name)
         if name == "english":
             heard = text.split("What was said: ")[1].strip()
             return written(self.english.get(heard, "He said so."))
-        kept, usual = (self.facts, FACT) if name == "fact" else (self.answers, ANSWER)
-        answer = kept.pop(0) if kept else usual
+        answer = self.answers.pop(0) if self.answers else ANSWER
         if isinstance(answer, Exception):
             raise answer
         return written(answer)
@@ -116,4 +111,4 @@ def _name_of(questions):
         return "whole" if any(asked.startswith("line") for asked in questions) else "as_said"
     if "later" in questions:
         return "question"
-    return "proof" if "tells" in questions else "so"
+    return "proof"

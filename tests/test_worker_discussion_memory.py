@@ -2,7 +2,6 @@
 
 import pytest
 
-from worker.discussion.first_person import says_i
 from worker.discussion.memory import is_a_memory
 from worker.discussion.names import story_names
 
@@ -82,41 +81,6 @@ def test_who_names_somebody_or_a_place_of_the_book_is_left_to_the_checks():
     assert is_a_memory("My mother was as strict as yours.", NAMES)
 
 
-@pytest.mark.parametrize(
-    "text, language, said",
-    [
-        ("My mother was ill.", "en", "My"),
-        ("The farm hand ran to our village.", "en", "our"),
-        ("At that time we had not been born.", "en", "we"),
-        ("Shyam says that I'd go.", "en", "I"),
-        ("It is mine, said Bhau.", "en", "mine"),
-        ("ಪುಸ್ತಕದಲ್ಲಿ ನನ್ನ ತಾಯಿಗೆ ಮಲೇರಿಯಾ ಇತ್ತು.", "kn", "ನನ್ನ"),
-        ("ಪುಸ್ತಕದಲ್ಲಿ ಅವರು ನನ್ನನ್ನು ಕರೆದರು.", "kn", "ನನ್ನನ್ನು"),
-        ("ಪುಸ್ತಕದಲ್ಲಿ ನಾನು ಮನೆಯಲ್ಲಿದ್ದೆ.", "kn", "ನಾನು"),
-        ("ಆಗ ನಾನೇ ಹೋದೆ.", "kn", "ನಾನೇ"),
-        ("ಆ ದಿನ ನನಗೂ ಹೇಳಿದಳು.", "kn", "ನನಗೂ"),
-        ("ಆಗ ನಾವು ಹುಟ್ಟಿರಲಿಲ್ಲ.", "kn", "ನಾವು"),
-        ("ಆಗ ನಾವೆಲ್ಲರೂ ಅತ್ತೆವು.", "kn", "ನಾವೆಲ್ಲರೂ"),
-        ("ಅವನು ನಮ್ಮೂರಿಗೆ ಓಡಿದ.", "kn", "ನಮ್ಮೂರಿಗೆ"),
-        ("ಅವಳು ನಮಗೆ ಹೇಳಿದಳು.", "kn", "ನಮಗೆ"),
-    ],
-)
-def test_the_words_by_which_a_text_speaks_of_itself(text, language, said):
-    assert says_i(text, language) == said
-
-
-@pytest.mark.parametrize(
-    "text, language",
-    [
-        ("Shyam's mother was ill with malaria in that mild summer.", "en"),
-        ("Meanwhile the image of the well stayed with them.", "en"),
-        ("ಶ್ಯಾಮನ ತಾಯಿಗೆ ಮಲೇರಿಯಾ ಇತ್ತು.", "kn"),
-        ("ಅವನು ತನ್ನ ತಾಯಿಗೆ ನಮಸ್ಕಾರ ಮಾಡಿದ.", "kn"),
-        ("ನಾನಾ ಊರುಗಳಿಂದ ಜನ ಬಂದರು.", "kn"),  # "many", not "I"
-        ("ಅವರು ನಾವೆಯಲ್ಲಿ ನದಿ ದಾಟಿದರು.", "kn"),  # "in a boat", not "we"
-        ("ನಾವಿಕನು ಬಂದ.", "kn"),  # "the boatman"
-        ("ಅವಳು ಶ್ಯಾಮ್\u200cನನ್ನು ಕರೆದಳು.", "kn"),  # "Shyam", with an ending that looks like "my"
-    ],
-)
-def test_words_that_only_look_so_are_let_pass(text, language):
-    assert says_i(text, language) is None
+def test_words_that_only_look_like_the_speakers_make_no_memory():
+    assert not is_a_memory("Meanwhile the image of the well stayed with them.", NAMES)
+    assert not is_a_memory("She was ill with malaria in that mild summer.", NAMES)

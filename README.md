@@ -18,7 +18,7 @@ These three are the heart of the app. **The first one works, for somebody who re
 1. **Stop and ask.** Stop the book and ask it, aloud or in writing, one question after another, in private. It answers from the story as far as you
    have come, and under an answer in writing stands the sentence of the book it rests on.
 2. **A club with no homework.** People you know. Nobody prepares anything. People bring a memory or an opinion. When someone has a
-   fact of the story wrong, Svaram puts it right for everyone, with the book's own line, and otherwise stays quiet
+   fact of the story wrong, Svaram is to put it right for everyone, with the book's own line, and otherwise stay quiet
    unless it is asked.
 3. **Smaran.** Small cards that make themselves from what you read and talked about, and come back a few days later
    so that you remember.
@@ -36,8 +36,8 @@ These three are the heart of the app. **The first one works, for somebody who re
   Then one person and the book, without a link and without a club: listen or read, change between the two at any moment, ask aloud or in writing, and go
   on the next day from the same sentence.
   Then a club that reads together: who is here, a book that begins for all, each one's place on the bar, a question that only you hear answered, and a
-  talk. In the talk Svaram is silent until a fact of the story slips; then it says how the book has it, to each in their language, with the book's own
-  sentence. Or somebody asks it.
+  talk. In the talk Svaram is silent but where it finds a fact of the story told wrong; then it reads the book's own sentence, to each in their language. It finds
+  [fewer than half](#what-does-not-work-yet). Or somebody asks it.
 
 ## Run it
 
@@ -136,7 +136,7 @@ They send nothing to Sarvam or LiveKit and cost nothing. Some drive a real brows
 | `worker/voice.py` | `bulbul:v4-flash`, streamed | says it |
 | `worker/written.py` | the same `sarvam-prism`, `sarvam-105b-conversations`, `bulbul:v4-flash` | answers a question in writing, and says the answer aloud when asked to |
 | `worker/rests.py`, `worker/into_language.py` | `sarvam-prism`, `sarvam-105b-conversations` | which sentence of the book stands under an answer; the answer in the reader's language |
-| `worker/discussion/facts.py` | `sarvam-prism`, `sarvam-105b-conversations` | in a talk: is this a fact of the story, does the book have it otherwise, and by which line? Then the words, and their proof |
+| `worker/discussion/facts.py` | `sarvam-prism`, `sarvam-105b-conversations` | in a talk: is this a fact of the story, does the book have it otherwise, and by which line? The other puts what was said into English for it |
 | `worker/discussion/answers.py` | the same two | answers what is asked in a talk, in the language of each who is there |
 
 They go through Sarvam's own `sarvamai` kit and, for the live ear and voice, LiveKit's Sarvam plugin. The prices are in
@@ -155,12 +155,12 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
 
 - No cards. No settings, no choosing of a text size or a speed.
 - A club is made by a command, not on the page. In a club nobody reads by eye or asks in writing yet.
-- **Svaram puts right only some of what is wrong.** Thirty remarks, ten of them with one fact wrong, were given to it in English and in Kannada
-  (`python -m tests.facts --newest`), written before the last change of its checks. It spoke up at 5 of the 10 wrong ones in English, but only 3 times with the right
-  sentence of the book, and at 3 of the 10 in Kannada, each time with the right one. **Once, in English, what it said was itself untrue.** None of the
-  harmless remarks was corrected: all 20 were tried in English, 16 in Kannada, for Sarvam refused the last requests. In the thirty tried before, it had corrected a
-  harmless one in English.
-- When it puts something right it mostly reads the book's own sentence, in which Shyam says "I" and "my mother".
+- **Svaram catches fewer than half of the wrong facts.** Sixty remarks a language were given to it in two rounds (`python -m tests.facts`), the second after its checks
+  had been changed. Of twenty wrong facts it spoke at 9 in English, two of them with a sentence of the book that is beside the point, and at 7 in Kannada, each with the right one. Of forty harmless
+  remarks a language it corrected one, in English, in the first round, before the change.
+- What it says then is never its own: "The book has it this way:" and the book's sentence, in which Shyam says "I" and "my mother".
+- When Sarvam refuses a check, Svaram stays silent. A remark costs three checks, and one more before something is put right that was not said in English. In a measure Sarvam
+  refused every check after 200 within about half a minute: that is some 65 remarks, more than one talk makes, but all talks of the app share it.
 - Only the second part of Night One can be read, about six minutes, in English and Kannada.
 - Where you stopped is kept for the browser you read in. Another phone begins anew.
 - **No real phone and no real voice has been tried**, only browsers with a made-up microphone.

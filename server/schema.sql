@@ -139,7 +139,7 @@ CREATE TABLE IF NOT EXISTS said (
   discussion INTEGER NOT NULL REFERENCES discussions (id),
   person     INTEGER REFERENCES people (id),  -- null: Svaram
   kind       TEXT NOT NULL CHECK (kind IN ('remark', 'question', 'answer', 'fact', 'fixed')),
-  english    TEXT NOT NULL,                   -- the sentences of a fact stand on lines of their own
+  english    TEXT NOT NULL,                   -- of a fact: that the book has it this way, and the book's line in quotation marks
   line       INTEGER,                         -- of a fact put right: the book's line that settles it
   about      INTEGER REFERENCES said (id),    -- of what Svaram said: the remark or the question it belongs to
   said_at    REAL NOT NULL

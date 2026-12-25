@@ -8,7 +8,6 @@ from book.languages import LANGUAGES
 from worker.checks import MOST_CHOICES, yes_or_no
 from worker.discussion import texts
 from worker.discussion.names import story_names
-from worker.discussion.rows import without_opening
 from worker.handover import FACT
 from worker.told import (
     ABOUT, KINDS, LATER, LATER_NO, LATER_YES, ONCE_MORE, PROOF, STATE, TO_BE_TOLD, TOLD, TOLD_NO, TOLD_YES, sentences,
@@ -73,29 +72,6 @@ class Here:
         wrong, right = texts.WRONG.format(remark=remark), texts.RIGHT.format(remark=remark)
         return self._state(self.whole), {"wrong": yes_or_no(wrong), "right": yes_or_no(right)}
 
-    # The fact put right.
-
-    def fact(self, remark, line, languages):
-        openings = {code: sentences(self.night, code).get("opening") for code in languages}
-        return _ask(
-            texts.PUT_RIGHT.format(
-                who=self.who,
-                remark=remark,
-                settling_line=self.read.splitlines()[line - 1],
-                languages=_named(languages),
-                openings=", ".join(f'in {LANGUAGES[code].name} with "{words}"' for code, words in openings.items() if words),
-                lines=self.read,
-            )
-        )
-
-    def proof_of_fact(self, remark, said):
-        """`said`: its English sentences by their numbers. No line tells that "the book has it": the first is proved without that."""
-        told = said | {1: without_opening(said[1], sentences(self.night, "en")["opening"])}
-        questions = {f"so_{n}": yes_or_no(texts.SO.format(remark=remark, sentence=sentence)) for n, sentence in told.items()}
-        others = {n: sentence for n, sentence in said.items() if n != 1}
-        same = {f"same_{n}": yes_or_no(texts.SAME.format(sentence=sentence, first=said[1])) for n, sentence in others.items()}
-        return self._state(self.read), questions | same
-
     # The answer.
 
     def answer(self, question, languages):
@@ -117,12 +93,8 @@ class Here:
     @staticmethod
     def once_more(asked, written, said):
         """The messages that ask for a text again. `said`: the words in it that make somebody's mother ours."""
-        return _again(asked, written, ONCE_MORE.format(said=said, language="the same languages and the same rows"))
-
-    @staticmethod
-    def fact_once_more(asked, written, said):
-        """The same for a fact. `said`: those words, or the "I" or "our" in which Svaram spoke of itself."""
-        return _again(asked, written, texts.PUT_RIGHT_ONCE_MORE.format(said=said))
+        fault = ONCE_MORE.format(said=said, language="the same languages and the same rows")
+        return [*asked, {"role": "assistant", "content": written}, {"role": "user", "content": fault}]
 
     def _state(self, lines):
         return STATE.format(who=self.who, lines=lines)
@@ -163,10 +135,6 @@ def _names():
 
 def _named(languages):
     return ", ".join(f"{code} ({LANGUAGES[code].name})" for code in languages)
-
-
-def _again(asked, written, fault):
-    return [*asked, {"role": "assistant", "content": written}, {"role": "user", "content": fault}]
 
 
 def _ask(text):

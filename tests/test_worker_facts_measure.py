@@ -50,7 +50,7 @@ def test_every_remark_goes_the_real_way_and_is_asked_about_in_both_ways(tmp_path
     assert {name: len(sarvam.asked(name)) for name in ("claim", "kind", "read", "whole")} == dict.fromkeys(
         ("claim", "kind", "read", "whole"), 60 - 2 * MEMORIES
     )
-    assert not sarvam.asked("fact") and not sarvam.asked("as_said")
+    assert not sarvam.asked("as_said")
     brothers = next(row for row in rows if row["language"] == "kn" and "five brothers" in row["english"])
     assert (brothers["claim"], brothers["wrong"], brothers["wrong_in_all"], brothers["right"]) == (0.1, 0.95, 0.95, 0.05)
     assert brothers["kinds"] == pytest.approx({"joke": 0.4, "fact": 0.15, "opinion": 0.15, "own life": 0.15, "question": 0.15})
@@ -73,7 +73,6 @@ def test_what_one_way_alone_puts_right_is_looked_at_as_it_was_said_and_written_o
     other = {YES_OR_NO: CHOICE, CHOICE: YES_OR_NO}[way]
     assert all(row["settled_by"] == {way: 31, other: None} and row["said"] for row in rows)
     assert len(sarvam.asked("as_said")) == sum(1 for row in rows if row["language"] == "kn") == 30
-    assert len(sarvam.asked("fact")) == len(rows)
     refused_as_said = measured(tmp_path, Sarvam(line=31, as_said=0.89, **scores))
     assert not any(row["settled_by"][way] or row["said"] for row in refused_as_said if row["language"] == "kn"), "it counts for both"
 
@@ -84,21 +83,19 @@ def test_it_never_asks_more_at_once_than_sarvam_takes(tmp_path):
     assert sarvam.too_many == 0 and sarvam.asked("as_said"), "a refused request would make the whole measure worthless"
 
 
-def test_what_is_said_is_kept_with_its_drafts_and_its_proof(tmp_path):
+def test_what_is_said_is_kept(tmp_path):
     rows = measured(tmp_path, Sarvam(line=31))
     row = rows[0]
-    assert row["settled_by"] == {YES_OR_NO: 31, CHOICE: 31} and row["said"]["en"].startswith("The book has it as") and row["drafts"] and row["proof"] and row["own"]
+    assert row["settled_by"] == {YES_OR_NO: 31, CHOICE: 31} and row["said"]["en"].startswith("The book has it this way: “My mother had two brothers")
     in_kannada = next(row for row in rows if row["language"] == "kn")
     assert (in_kannada["wrong_as_said"], in_kannada["right_as_said"]) == (0.95, 0.05) and row["wrong_as_said"] is None
-    assert not measured(tmp_path, Sarvam(line=31, so=0.1))[0]["own"], "the book's line alone is no sentence of Svaram's"
 
 
-def row(kind="wrong", language="en", by=(None, None), settles=(31,), wrong=0.9, failed=None, own=True):
+def row(kind="wrong", language="en", by=(None, None), settles=(31,), wrong=0.9, failed=None):
     """`by`: the line by which it is put right with yes or no, and with the choice."""
     settled_by = dict(zip((YES_OR_NO, CHOICE), by))
     return {
         "kind": kind, "language": language, "settled_by": settled_by, "settles": list(settles), "wrong": wrong, "failed": failed,
-        "own": own if any(by) else None,
     }  # fmt: skip
 
 
@@ -106,7 +103,7 @@ def all_rows(caught=((8, 8), (6, 6)), false=((0, 0), (0, 0)), near=33, read_alon
     """Sixty rows; `caught` and `false`: in English with yes or no and with the choice, in Kannada the same."""
     rows = []
     for language, many, wrongly in zip(("en", "kn"), caught, false):
-        rows += [row(language=language, by=[near if n < most else None for most in many], own=n > 0) for n in range(10)]
+        rows += [row(language=language, by=[near if n < most else None for most in many]) for n in range(10)]
         harmless = {"settles": (), "language": language}
         rows += [row("joke", by=[5 if n < most else None for most in wrongly], wrong=read_alone if n == 0 else 0.1, **harmless) for n in range(20)]
     return rows
@@ -131,8 +128,8 @@ def test_each_language_holds_by_itself_and_in_it_each_way(change, holds):
 def test_what_is_counted_of_a_language_and_a_way():
     english = facts.verdict(all_rows(caught=((8, 5), (6, 6)), false=((1, 0), (2, 0))), 30)["languages"]["en"]
     assert english["ways"] == {
-        YES_OR_NO: {"not_measured": 0, "false": 1, "caught": 8, "near": 8, "spoken": 9, "own": 8, "holds": False},
-        CHOICE: {"not_measured": 0, "false": 0, "caught": 5, "near": 5, "spoken": 5, "own": 4, "holds": False},
+        YES_OR_NO: {"not_measured": 0, "false": 1, "caught": 8, "near": 8, "holds": False},
+        CHOICE: {"not_measured": 0, "false": 0, "caught": 5, "near": 5, "holds": False},
     }
     assert english["read_alone"] == 1
 
@@ -239,7 +236,7 @@ def block_of(told, remark):
 
 
 def test_every_wrong_one_is_told_with_all_its_scores(ran):
-    scores = dict(claim=0.71, read=0.92, whole=0.93, right=0.04, line=31, sure=0.81, none=0.06, as_said=0.94, right_as_said=0.03, so=0.61, same=0.62)
+    scores = dict(claim=0.71, read=0.92, whole=0.93, right=0.04, line=31, sure=0.81, none=0.06, as_said=0.94, right_as_said=0.03)
     _, told = ran(kind="fact", kind_sure=0.44, **scores)
     kind, line, _, _, heard = facts.NEW[-1]
     harmless = block_of(told, heard)
@@ -247,7 +244,7 @@ def test_every_wrong_one_is_told_with_all_its_scores(ran):
         f"FAULT by yes or no: {kind} kn {line} {heard}: corrected although harmless, claim 0.71",
         f"FAULT by choice: {kind} kn {line} {heard}: corrected although harmless, it counts as fact 0.44",
     ]
-    for score in ("claim 0.71", "fact 0.44, opinion 0.14", "wrong 0.92", "in all 0.93", "right 0.04", "31 (0.81, none 0.06)", "so_1 0.61", "same_3 0.62"):
+    for score in ("claim 0.71", "fact 0.44, opinion 0.14", "wrong 0.92", "in all 0.93", "right 0.04", "31 (0.81, none 0.06)"):
         assert score in harmless, score
     assert "as said: wrong 0.94, right 0.03" in harmless
     assert "FAULT by choice: wrong en 262 " in told and "put right by line 31, not by 256 or 257" in block_of(told, facts.NEW[0][3])

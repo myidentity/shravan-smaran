@@ -3,7 +3,7 @@
 import pytest
 
 from worker.discussion.names import put_names_right, story_names
-from worker.discussion.rows import answer_in, sentences_in, without_opening
+from worker.discussion.rows import answer_in
 
 BOTH = ("en", "kn")
 MAT, MAT_KN = "He hid it under the mat.", "ಅದನ್ನು ಚಾಪೆಯ ಕೆಳಗೆ ಬಚ್ಚಿಟ್ಟ."
@@ -20,6 +20,7 @@ KEY, KEY_KN = "Shyam found a key.", "ಶ್ಯಾಮನಿಗೆ ಕೀಲಿ �
         f"{MAT}\n{MAT_KN}",
         f"kn\t{MAT_KN}\nen\t{MAT}",
         f"en: {MAT}\nkn: {MAT_KN}",
+        f"EN\t{MAT}\nKN\t{MAT_KN}",
     ],
 )
 def test_an_answer_is_read_in_every_form_that_was_seen(written):
@@ -54,44 +55,6 @@ def test_an_answer_of_a_fixed_word_is_given_back_as_that_word():
 
 def test_a_fixed_word_hung_on_an_answer_is_taken_off():
     assert answer_in(f"en\t{MAT} NOT_TOLD\nkn\t{MAT_KN} NOT_TOLD", BOTH) == {"en": MAT, "kn": MAT_KN}
-
-
-@pytest.mark.parametrize(
-    "written",
-    [
-        f"1\ten\t{MAT}\n1\tkn\t{MAT_KN}\n2\ten\t{KEY}\n2\tkn\t{KEY_KN}",
-        f"1\t{MAT}\t{MAT_KN}\n2\t{KEY}\t{KEY_KN}",
-        f"1.\t{MAT}\t{MAT_KN}\n2.\t{KEY}\t{KEY_KN}",
-        f"1\ten\t{MAT}\tkn\t{MAT_KN}\n2\ten\t{KEY}\tkn\t{KEY_KN}",
-        f"1\nen\t{MAT}\nkn\t{MAT_KN}\n2\nen\t{KEY}\nkn\t{KEY_KN}",
-        f"Here it is.\n1\ten\t{MAT}\n1\tkn\t{MAT_KN}\n\n2\ten\t{KEY}\n2\tkn\t{KEY_KN}",
-        f"1\ten\t{MAT}\n2\ten\t{KEY}\n1\tkn\t{MAT_KN}\n2\tkn\t{KEY_KN}",
-        f"1\tEN\t{MAT}\n1\tKN\t{MAT_KN}\n2\tEN\t{KEY}\n2\tKN\t{KEY_KN}",
-        f"1\t1\ten\t{MAT}\n1\t2\tkn\t{MAT_KN}\n2\t3\ten\t{KEY}\n2\t4\tkn\t{KEY_KN}",
-    ],
-)
-def test_the_sentences_of_a_fact_are_read_in_every_form_that_was_seen(written):
-    assert sentences_in(written, BOTH) == {1: {"en": MAT, "kn": MAT_KN}, 2: {"en": KEY, "kn": KEY_KN}}
-
-
-def test_a_number_inside_a_sentence_begins_no_new_one():
-    written = "1\ten\tThe book has it as 108 rounds.\n2\ten\t3 days pass."
-    assert sentences_in(written, ("en",)) == {1: {"en": "The book has it as 108 rounds."}, 2: {"en": "3 days pass."}}
-
-
-@pytest.mark.parametrize(
-    "sentence, rest",
-    [
-        ("The book has it as malaria.", "Malaria."),
-        ("The book has it as 'let them laugh'.", "'Let them laugh'."),
-        ("The book has it as: 108 rounds.", "108 rounds."),
-        ("In the book it is malaria.", "In the book it is malaria."),
-        ("The book has it as.", ""),
-        ("The book has it as", ""),
-    ],
-)
-def test_a_first_sentence_without_the_words_it_begins_with(sentence, rest):
-    assert without_opening(sentence, "The book has it as") == rest
 
 
 NAMES = story_names()

@@ -368,7 +368,7 @@ Every message of the worker's carries `discussion`, the number of the talk it be
 | `heard` | everybody | `person` | words of theirs were heard (which, is told to nobody) |
 | `asked` | everybody | `person` or null | this person is asking Svaram now; null: nobody is |
 | `thinking` | everybody | | the question is complete, or a fact is about to be put right |
-| `says` | each in their own language | `q`, `kind`, `text`, `sentences`, `line`?, `quote`? | Svaram begins to say it. `kind`: `answer`, `fact`, `not_told`, `private`, `held`, `no_check`. `sentences`: the same as `text`, one by one. With `fact` the number of the book's line and the line itself, in the reader's language |
+| `says` | each in their own language | `q`, `kind`, `text`, `sentences`, `line`?, `quote`? | Svaram begins to say it. `kind`: `answer`, `fact`, `not_told`, `private`, `held`, `no_check`. `sentences`: the same as `text`, one by one. With `fact` the text is always the same few words, that the book has it this way, and beside them stand the number of the book's line and the line itself, in the reader's language: Svaram says no sentence of its own there |
 | `spoken` | everybody | `q` | Svaram has finished, or was stopped |
 | `nothing` | who asked | | the question ended and not a word was heard |
 | `quiet` | one person | | 60 quiet seconds: her ear is closed, and her page closes the microphone |

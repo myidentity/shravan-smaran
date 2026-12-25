@@ -10,8 +10,8 @@ from tests.worker_discussion_sarvam import ANSWER, HARMLESS, HID, Sarvam
 from tests.worker_discussion_scene import run  # noqa: F401 (a fixture)
 from tests.worker_stand_ins import ANNA, BINA, CHITRA, Synthesis, purse_in
 
-THE_FACT = "The book has it as under the mat. Shyam found a brass key."
-THE_FACT_KN = "ಪುಸ್ತಕದಲ್ಲಿ ಅದು ಚಾಪೆಯ ಕೆಳಗೆ ಇತ್ತು. ಶ್ಯಾಮನಿಗೆ ಹಿತ್ತಾಳೆಯ ಕೀಲಿ ಸಿಕ್ಕಿತು."
+THIS_WAY, THIS_WAY_KN = "The book has it this way:", "ಪುಸ್ತಕದಲ್ಲಿ ಅದು ಹೀಗಿದೆ:"
+THE_FACT, THE_FACT_KN = f"{THIS_WAY} “{LINES['en'][5]}”", f"{THIS_WAY_KN} “{LINES['kn'][5]}”"  # as it is spoken
 THE_ANSWER, THE_ANSWER_KN = (row.split("\t")[1] for row in ANSWER.splitlines())
 LIKED = "I liked the well behind the house."
 FRIENDLY = {"I liked": HARMLESS}
@@ -33,10 +33,11 @@ def test_a_fact_that_is_wrong_is_put_right_for_everybody_in_their_language(run):
     scene = run(one_remark())
     english, kannada = scene.of("says")
     assert (english.to, kannada.to) == ([ANNA], [BINA])
-    assert (english.kind, english.text, english.line, english.quote) == ("fact", THE_FACT, 5, LINES["en"][5])
-    assert (kannada.kind, kannada.text, kannada.line, kannada.quote) == ("fact", THE_FACT_KN, 5, LINES["kn"][5])
+    assert (english.kind, english.text, english.line, english.quote) == ("fact", THIS_WAY, 5, LINES["en"][5])
+    assert (kannada.kind, kannada.text, kannada.line, kannada.quote) == ("fact", THIS_WAY_KN, 5, LINES["kn"][5])
     assert scene.loudspeaker.text == THE_FACT  # once, in the language of the remark
-    assert all(" ".join(one.sentences) == one.text for one in (english, kannada))
+    assert all(one.sentences == [one.text] for one in (english, kannada))
+    assert scene.sarvam.asked_to_write == [], "the book speaks, and no model"
     assert scene.kinds == ["hears", "heard", "thinking", "says", "says", "spoken"]
     assert scene.of("spoken")[0].q == english.q == kannada.q
 
@@ -45,7 +46,7 @@ def test_it_stands_in_the_store_before_anybody_is_told(run):
     scene = run(one_remark())
     assert scene.of("thinking")[0].stored[0].english == HID
     fact = scene.of("says")[0].stored[-1]
-    assert (fact.person, fact.kind, fact.english, fact.line) == (None, "fact", THE_FACT.replace(". ", ".\n"), 5)
+    assert (fact.person, fact.kind, fact.english, fact.line) == (None, "fact", THE_FACT, 5)
     assert fact.about == scene.of("says")[0].stored[0].number
     assert scene.db.execute("SELECT spoken FROM discussions").fetchone()[0] == 1
 
@@ -60,21 +61,6 @@ def test_a_memory_is_written_down_and_not_even_checked(run):
     scene = run(one_remark("I hid a key in our well once."), sarvam=Sarvam())
     assert scene.said == [(ANNA, "remark", "I hid a key in our well once.")] and scene.kinds == ["hears", "heard"]
     assert scene.sarvam.names() == []
-
-
-THIS_WAY, THIS_WAY_KN = "The book has it this way:", "ಪುಸ್ತಕದಲ್ಲಿ ಅದು ಹೀಗಿದೆ:"
-
-
-@pytest.mark.parametrize(
-    "person, heard, spoken", [(ANNA, HID, f"{THIS_WAY} “{LINES['en'][5]}”"), (BINA, "ಅವನು ಬಚ್ಚಿಟ್ಟ.", f"{THIS_WAY_KN} “{LINES['kn'][5]}”")]
-)
-def test_the_books_line_alone_is_spoken_and_kept_as_a_quotation_and_shown_without_the_marks(run, person, heard, spoken):
-    scene = run(one_remark(heard, person), sarvam=Sarvam(so=0.1, english={heard: HID}))
-    assert scene.said[-1] == (None, "fact", f"{THIS_WAY} “{LINES['en'][5]}”")
-    assert [text for text, _ in scene.synthesis.asked] == [spoken]
-    english, kannada = scene.of("says")
-    assert (english.text, english.sentences, english.quote) == (THIS_WAY, [THIS_WAY], LINES["en"][5])
-    assert (kannada.text, kannada.sentences, kannada.quote) == (THIS_WAY_KN, [THIS_WAY_KN], LINES["kn"][5])
 
 
 def test_a_remark_in_kannada_is_written_down_in_english_and_put_right_in_kannada(run):
@@ -110,7 +96,7 @@ def test_in_a_language_in_which_svaram_speaks_only_when_asked_nobody_is_put_righ
         assert scene.of("says")[-1].text == THE_ANSWER_KN, "whoever asks is answered as ever"
         await scene.says(ANNA, HID)
         await asyncio.sleep(20)
-        assert [message.text for message in scene.of("says")[-2:]] == [THE_FACT, THE_FACT_KN], "in English Svaram speaks up"
+        assert [message.text for message in scene.of("says")[-2:]] == [THIS_WAY, THIS_WAY_KN], "in English Svaram speaks up"
 
     run(walk, sarvam=Sarvam(english=IN_ENGLISH), silent_in=("kn",))
 
@@ -244,7 +230,7 @@ def test_svarams_words_that_come_back_through_two_microphones_are_nobodys_remark
         await scene.says(ANNA, HID)
         while not scene.of("says"):
             await asyncio.sleep(0.05)
-        await asyncio.gather(scene.says(ANNA, "book has it as under the mat"), scene.says(CHITRA, "the book has it as under the", seconds=1.3))
+        await asyncio.gather(scene.says(ANNA, "book has it this way he hid it under the mat"), scene.says(CHITRA, "the book has it this way he hid", seconds=1.3))
         await asyncio.sleep(10)
 
     scene = run(walk, people=(ANNA, CHITRA))
@@ -258,7 +244,7 @@ def test_they_are_nobodys_also_when_the_other_ear_writes_them_in_its_own_letters
         await scene.says(ANNA, HID)
         while not scene.of("says"):
             await asyncio.sleep(0.05)
-        await scene.says(BINA, "ದಿ ಬುಕ್ ಹ್ಯಾಸ್ ಇಟ್ ಆಸ್ ಅಂಡರ್ ದ ಮ್ಯಾಟ್")
+        await scene.says(BINA, "ದಿ ಬುಕ್ ಹ್ಯಾಸ್ ಇಟ್ ದಿಸ್ ವೇ ಹಿ ಹಿಡ್ ಇಟ್ ಅಂಡರ್ ದ ಮ್ಯಾಟ್")
         await asyncio.sleep(10)
 
     scene = run(walk)
@@ -375,12 +361,11 @@ def test_a_fact_that_is_dropped_does_not_end_the_thinking_about_a_question(run):
     async def walk(scene):
         scene.opens(ANNA), scene.opens(CHITRA)
         await scene.says(ANNA, HID)
-        await asyncio.sleep(16)
         scene.presses(CHITRA, "ask")
-        await scene.says(CHITRA, "Where is it?", seconds=2.0)
+        await scene.says(CHITRA, "Where is it?", seconds=18.0)  # so long that the fact has waited long enough while the answer is written
         await asyncio.sleep(15)
 
-    talked = Sarvam(goes_wrong={"answer": 6.0, "fact": 15.0})
+    talked = Sarvam(goes_wrong={"answer": 6.0})
     scene = run(walk, sarvam=talked, people=(ANNA, CHITRA))
     assert [kind for _, kind, _ in scene.said] == ["remark", "question", "answer"]
     assert [message.q is None for message in scene.of("spoken")] == [False]
@@ -505,7 +490,7 @@ def test_whoever_comes_in_is_sent_what_was_told_last(run):
 
     scene = run(walk)
     assert [(message.t, message.to) for message in scene.told] == [(t, [CHITRA]) for t in ("hears", "asked", "says", "spoken")]
-    assert (scene.told[0].people, scene.told[1].person, scene.told[2].text) == ([ANNA], ANNA, THE_FACT)
+    assert (scene.told[0].people, scene.told[1].person, scene.told[2].text) == ([ANNA], ANNA, THIS_WAY)
 
 
 def test_an_ear_that_is_lost_can_be_asked_for_again(run):

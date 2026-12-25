@@ -12,34 +12,12 @@ from worker.writer import can_be_spoken
 
 NOT_TOLD, PRIVATE = "NOT_TOLD", "PRIVATE"  # what the model writes in place of an answer
 FIXED = re.compile(rf"\b({NOT_TOLD}|{PRIVATE})\b[.।]?")
-A_NUMBER = re.compile(r"\s*([1-9])\s*(?:[.):]\s*|\t\s*|$)")
-A_FIRST_LETTER = re.compile(r"^\W*[^\W\d_]")
 
 
 def answer_in(written, languages):
     """{code: the answer}. A row that only says NOT_TOLD, or says PRIVATE anywhere, makes all of it just that word."""
     fixed = _fixed_word(written)
     return {code: fixed for code in languages} if fixed else _by_language(written, languages)
-
-
-def sentences_in(written, languages):
-    """{number: {code: sentence}} of numbered sentences."""
-    lines, number = {}, None
-    for line in written.splitlines():
-        found = A_NUMBER.match(line)
-        if found:
-            number, line = int(found[1]), line[found.end() :]
-        if number is not None and line.strip():
-            lines.setdefault(number, []).append(line)
-    return {number: _by_language("\n".join(rows), languages) for number, rows in lines.items()}
-
-
-def without_opening(sentence, opening):
-    """The sentence without the words that it was to begin with; as it is, if it begins otherwise; empty, if it has no others."""
-    if not sentence.startswith(opening):
-        return sentence
-    rest = sentence[len(opening) :].lstrip(" :,")
-    return A_FIRST_LETTER.sub(lambda found: found[0].upper(), rest) if any(map(str.isalnum, rest)) else ""
 
 
 def _fixed_word(written):

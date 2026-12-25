@@ -4,7 +4,7 @@ English, before anything is asked. In doubt it is a memory, for then Svaram is s
 
 import re
 
-from worker.discussion.first_person import says_i
+THE_SPEAKERS = re.compile(r"\b(?:I|me|my|mine|myself|we|us|our|ours|ourselves)\b", re.IGNORECASE)
 
 # "I" and "me" in these only say whose view it is. What is not in this list makes a remark a memory.
 VIEWS = (
@@ -49,4 +49,4 @@ def is_a_memory(english, names):
         return False
     outside = QUOTED.sub(" ", text)
     own = outside if any(map(str.isalpha, outside)) else text  # a model has put the whole remark in quotation marks
-    return says_i(A_VIEW.sub(" ", SAID_BY_ANOTHER.sub(" ", own)), "en") is not None
+    return THE_SPEAKERS.search(A_VIEW.sub(" ", SAID_BY_ANOTHER.sub(" ", own))) is not None

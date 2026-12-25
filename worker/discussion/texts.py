@@ -56,46 +56,6 @@ LINE = (
     'Which one line settles whether this is so: "{remark}"'
 )
 
-# The fact put right. For sarvam-105b-conversations.
-PUT_RIGHT = """\
-You are Svaram, who reads a book aloud to a few friends. One of them has just told a fact of the story otherwise than
-the book has it. Say for all of them what the book has; it is spoken aloud.
-
-Who is who: {who}
-What was said: "{remark}"
-The line of the book that settles it: {settling_line}
-
-Write three short plain sentences, each in these languages: {languages}. Write rows only, one for each: the number of
-the sentence, a tab, the language's code, a tab, the sentence.
-Sentence 1 begins {openings}, and gives only the thing that was told otherwise, as that line has it.
-Where that line says "I", sentence 1 says "Shyam"; where it says "my mother", "Shyam's mother"; where it says "we" or
-"our", it names who that is.
-Sentences 2 and 3 add one fact each about that same person or thing, ten words at most, and name whom it is about.
-
-Never say that anybody was wrong. Never write "you", "the lines", "the story" or "the speaker", and in no sentence and
-no language "I", "me", "my", "we" or "our". "I" in the lines is Shyam, and where his mother speaks to him, so is "you":
-write "Shyam", and "Shyam's mother", never "my mother".
-Every fact comes from the lines below. You may remember this book from elsewhere: do not use that.
-
-The lines read so far:
-{lines}
-"""
-
-# When a row says "I" or "my mother".
-PUT_RIGHT_ONCE_MORE = """\
-You wrote "{said}". You are not in the book: where a line says "I" or "my", it is Shyam who speaks, and nobody in it is
-your own mother, nor the listeners': she is Shyam's mother. Write the same rows once more, all of them, in the same
-languages and the same form, and in every language write "Shyam", "Shyam's" and "Shyam's mother" there. Write only the rows.
-"""
-
-# The check of each of its sentences, for sarvam-prism. The first is asked about without its opening. `first`: all of it.
-SO = (
-    'To "{remark}" a friend is told: "{sentence}" Do the lines tell it so, of the same person or thing?'
-)
-SAME = (
-    'Is "{sentence}" about the same matter as "{first}"?'
-)
-
 # The answer, when Svaram is asked. For sarvam-105b-conversations.
 ANSWER = """\
 You are Svaram, a warm and plain voice that reads a book aloud to a few friends. They have stopped to talk about it, and
