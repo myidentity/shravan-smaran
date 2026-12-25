@@ -19,6 +19,7 @@ class Page:
     def free(self):
         """It is nobody's."""
         self.club = self.person = self.word = self.shows = None
+        self.her = None  # on the road of the open evening: her own row, the one of `/`
         self.cards = None  # what it was last told of its cards; None: it has not asked for them
 
     def tell(self, t, **what):
