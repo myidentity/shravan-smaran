@@ -36,7 +36,7 @@ const said = (club, say) => {
   return sentence ? html`<p class="notice" role="status" data-key="notice">${say.starting(sentence)}</p>` : notice({ notice: wrong(club), server: club.connection }, say);
 };
 
-const comeIn = (club, say) => button({ press: "be", word: say("come_in"), kind: "main", off: !club.door.canComeIn });
+const thisIsMe = (club, say) => button({ press: "be", word: say.starting("this_is_me"), kind: "main", off: !club.door.canComeIn });
 
 const inviter = (club) => lean(figure(club.state.club.inviter.colour, "waves"), "left:30px;--wide:min(140px, 17dvh);--tilt:-3deg");
 const theBook = (say, app) => book(say, app, "--wide:min(114px, 14dvh);right:42px");
@@ -44,7 +44,7 @@ const theBook = (say, app) => book(say, app, "--wide:min(114px, 14dvh);right:42p
 const about = (say) => html`<p class="about" data-key="about">${say("about")}</p>`;
 const meta = (club, say) => {
   const { night } = club, hour = meets(club);
-  return html`<p class="meta" data-key="meta"><span data-key="minutes">${night && say.starting("read_to_you", { minutes: wholeMinutes(night, say) })}</span>${
+  return html`<p class="meta" data-key="meta"><span data-key="minutes">${night && say.starting("read_in", { night: say("night"), minutes: wholeMinutes(night, say) })}</span>${
     hour && html`<b data-key="hour">${when(say, hour)}</b>`}</p>`;
 };
 
@@ -72,7 +72,7 @@ function names(club, say, app) {
     wall: html`${!many && html`${inviter(club)}${theBook(say, app)}${about(say)}`}${meta(club, say)}
       <h2 class="who-are-you" data-key="who-are-you">${question}</h2>
       <div class="whom ${many && "of-many-names"} ${!many && door.names.length > A_ROW && "of-two-rows"}" data-one role="group" aria-label="${question}" data-key="whom">${door.names.map((one) => person(one, door.chosen, say))}${
-        !club.state.door.full && somebodyElse(say)}</div>${said(club, say)}${foot(comeIn(club, say))}`,
+        !club.state.door.full && somebodyElse(say)}</div>${said(club, say)}${foot(thisIsMe(club, say))}`,
   });
 }
 
@@ -92,7 +92,7 @@ function writing(club, say) {
     kind: "friend-door names-one typed",
     crown: crown({ row: html`${back || html`<span></span>`}<p class="where" data-key="where">${club.state.club.name}</p>` }),
     field: field(draw("view", "low", "bare")),
-    wall: html`${lean(itsFigure(club, say), "left:30px;--wide:112px;--tilt:-3deg")}<div class="typing" data-key="typing">${nameField(say, "ask")}${comeIn(club, say)}</div>${said(club, say)}`,
+    wall: html`${lean(itsFigure(club, say), "left:30px;--wide:112px;--tilt:-3deg")}<div class="typing" data-key="typing">${nameField(say, "ask")}${thisIsMe(club, say)}</div>${said(club, say)}`,
   });
 }
 
@@ -103,7 +103,7 @@ function noNames(club, say, app) {
     crown: invited(club, say, app),
     field: field(draw("view")),
     wall: html`${lean(itsFigure(club, say), "left:30px;--wide:min(150px, 19dvh);--tilt:-3deg")}${theBook(say, app)}${about(say)}${meta(club, say)}
-      <h2 class="who-are-you" data-key="who-are-you">${say.starting("who_are_you")}</h2><div class="typing" data-key="typing">${nameField(say, "your-name")}</div>${said(club, say)}${foot(comeIn(club, say))}`,
+      <h2 class="who-are-you" data-key="who-are-you">${say.starting("who_are_you")}</h2><div class="typing" data-key="typing">${nameField(say, "your-name")}</div>${said(club, say)}${foot(thisIsMe(club, say))}`,
   });
 }
 
