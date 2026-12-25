@@ -33,6 +33,9 @@ worker's program reads that table (`worker/handover.py`). Nobody gets a card of 
 | `/` | the page of somebody who reads alone: see "Somebody who reads alone" |
 | `/said/<word>` | the sound of one written answer. `word` is long and random, and stands in the `written` or `answer` it belongs to. Made at the first request, kept in memory for an hour at most; after that made again. 404 for a word that stands under no answer, 503 when no voice comes |
 | `/c/<link>` | the page of a club. Who reads alone has a club of one in the store, and its link opens nothing: 404, like a link that was never made, with the same page, which says in the reader's language that no club has this address. The inviter's own address is the same with `#<secret>`; a browser never sends what stands after `#` |
+| `/club` | the page of whoever has no club: the open evening, and starting a club. See "The open evening" |
+| `/evening/<language>.json` | from which line an evening reads, and what the three say in it |
+| `/evening-sound/<language>/<number>.m4a` | one turn of theirs, said aloud: made once, lying beside the part's sound; 404 where nobody has made it. In byte ranges |
 | `/page/<file>` | the page's files |
 | `/night/<language>.json` | `{language, first, last, seconds, sound, lines: {"252": "..."}, starts: {"252": 0.0}, pictures: {by_ear: {"252": "/picture/night-01/01.webp"}, plates: {"252": "..."}}}`: the part being read; `sound` is the address below, and `pictures` says at which line each picture comes: see "The pictures" |
 | `/sound/<language>.m4a` | the part's sound, in byte ranges (an iPhone plays nothing without them) |
@@ -182,6 +185,71 @@ its pings after 15 seconds at most, and leaves the person in the room for anothe
   pressed or spoken for so long that the room comes to rest (`quiet`), and 60 minutes after the last press at the latest, or when the calls have had their most of the
   day (`too_long`). Then the room is the open room.
 - A discussion that is open when the server starts goes on if its people come back within the 30 seconds that everybody has.
+## The open evening
+
+`/club` is for whoever has nobody to read with, and for whoever starts a club. "Join now" opens **an evening of the visitor's own**, with Leela, Arun and Dev, **whom the app
+plays**. No two visitors ever meet: an evening has one visitor, its link opens nothing, and no secret of it is given to anybody. Its page is known by
+the visitor's own secret, the one of `/`, which stands in the hello and in no address.
+
+**In the store** an evening is a club of the kind `evening`; `made_by` is the visitor's own row, the one of `/`. In it stand a row of `people` for this visit alone and three
+that are `played` (1 Leela, 2 Arun, 3 Dev), all in her language. The visit's row begins before the line from which the evening reads, and has the night's last line
+as its `furthest`: so its talk goes as far as the night, and her own row, her place and her own furthest line do not move. "Join now" writes all of it in ONE change
+(`server/evenings.py`), and sets a whole visit aside in the same: Rs 1.50 and 6 minutes, whatever stands in it so far counted. What was not used is given back when the evening is over (`clubs.over_at`).
+
+**A played row counts where a page draws who is here, and nowhere else:** not for who may talk, not for "somebody else has come", not for the twelve, not for a call. In the store
+its place stays `door`; in `state` it stands where the visitor stands.
+
+### Page to server, and what comes back
+
+| `t` | With it | From | What the server does |
+|---|---|---|---|
+| `hello` | `n`, `evening`: true, `page`, `fresh`, `secret`? | first message of every connection of `/club` | answers with `visit`, or with `state` if her evening of today is open and she is in it |
+| `join_now` | `n`, `code` | `visit` | hers that is open: leads back to where she was. Else a new one, and the count begins for her. Who is nobody yet becomes a person: `who`. `sorry` with `why` `"evening"`: none can be begun now, for whichever reason |
+| `at`, `pause`, `stir`, `pass`, `here`, `call_svaram` | as in a club | as in a club | the same. There is no `ask`, no `discuss`, no `start`, no `wait` |
+| `go_on` | `n` | `paused` | back to the book |
+| `ended` | `n` | `reading`, at the last line | to `room`, and the talk is open, in one change. Her microphone is closed |
+| `enough` | `n` | `room`, while the talk is open | "And then?": the evening is over. To `ended` |
+| `leave` | `n` | anywhere | from the talk as `enough`, and then to the first screen; from before it to the first screen, and the evening stays open |
+
+`{"t": "visit", "languages": ["en", "kn"], "you": {"language": "en"}, "open": false, "over": false}`: `you` is null for nobody yet; `open`: hers of today is open, and "Join now" leads
+back; `over`: no evening can be begun today, for her or for anybody.
+
+`state` is the one of a club, with one thing more: `"evening": {"turn": 2, "why": null}`. `turn`: how many of the turns are over. `why`, at the night's end: `"top"` if a top was
+reached on the way, else null. Of each of `people` it says `played`: 0, or which of the three; the page has their names in its own words. `may_discuss` is false, and `discussion.by` is hers.
+
+- **It is over** by `enough`, by `leave` from the talk, when she has had no page open for 30 seconds in the talk, 90 seconds after the last word or press (a turn counts as
+  a word), at a top, and 60 minutes after it began. In ONE change the talk ends, her place becomes `ended`, `over_at` is written, and **her own row gets the night's three
+  cards**, if she has none: `Cards.evening_is_over`, the only way to them beside the night's last line.
+- "Hers of today": made since five in the morning in India and not over. Evenings of an earlier day are deleted when the server starts and when a day turns, with their people and what
+  was said, unless somebody has a page open in one. Her own row, her cards and the ledger stay.
+- **One person begins two evenings a day at most, one address ten.** Whoever becomes a person by "Join now" counts among the new people of that address.
+
+### What the three say
+
+`/evening/<language>.json`: `{"from": 335, "turns": [{"number": 1, "who": 1, "text": "...", "sound": "/evening-sound/en/1.m4a", "seconds": 5.2}]}`. `from` is the line at which the book begins
+in an evening. The turns were made once, read against the lines and kept beside the book (`book/evening.py`); nothing of them is made at a visit, and **nothing says of any of them whether it is
+right**. `sound` is null where nobody has made it: then the words stand alone, for `seconds`.
+
+The worker leads them (`worker/discussion/played.py`), with these messages beside those of "Data messages in a discussion":
+
+| Direction | `t` | With it | When |
+|---|---|---|---|
+| worker to page | `turn` | `number` or null | this one begins now: the page plays its sound and shows its words. Null: none is left, and it is hers to talk |
+| page to worker | `turn_began` | `number` | its first sound was heard (or its words stand there, without sound) |
+| page to worker | `turn_over` | `number` | it is over |
+
+- A turn is over when the page says so, or its length and 3 seconds after it was told, whichever comes first. Then it is written into `clubs.turn`, and is never said again, not after a
+  new loading nor by a new worker. "Ask Svaram" stops one: it is not over, and is said anew after the answer.
+- **From there it is a remark like a person's:** `Lead.take_turn` puts it among what was said, with that person's number, and gives back when it is decided (`Heard.decided`): Svaram has put it right, or will
+  not. It is always checked, also where `--only-when-asked-in` holds for what the visitor says. The next one waits until then and until Svaram is silent, 12 seconds at most.
+- No turn begins while her open microphone hears her, nor for two seconds after, nor while she asks.
+- What was being said by a played one is taken out of what her microphone brings, as Svaram's own voice is.
+
+### What a visit may use up
+
+Four numbers in `server/limits.py`, for the server and the worker: one visit Rs 3 (`--rupees-a-visit`) and 10 minutes in calls, Svaram's counted (`--minutes-a-visit`); all visits of a day Rs 15
+(`--rupees-for-visits`) and 100 minutes (`--minutes-for-visits`). They stand in the place of a club's own; the day's sums of everybody count a visit too. In the ledger a visit's row says `visits` beside `club`.
+
 ## Somebody who reads alone
 
 Whoever opens `/` has the book for herself. Opening it makes nothing in the store; her first press on a way in makes her a person. In the tables she is the
@@ -412,6 +480,7 @@ Every message of the worker's carries `discussion`, the number of the talk it be
 | `discussions`: `heard_at`, `spoken`; `seen`: `heard_at` | worker | server |
 | `discussions`, the rest; `attendances` | server | worker |
 | `seen`: `at`, `mark` | server | server; the worker the mark, for the ledger |
+| `clubs`: `turn` | worker | server |
 | `my_cards` | server | server |
 | `questions`: `again`, `again_text`, `again_line`, `card_word` | `worker/smaran/own.py`, in the server's process | the same |
 | `card_sets`, `cards`, `card_texts`, `held_cards`, `card_sounds` | nobody | nobody: they are kept for the cards of a talk, which do not exist yet |

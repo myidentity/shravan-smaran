@@ -1,7 +1,8 @@
 -- The app's one SQLite file. Every change is written here before anyone is told of it, and read back at start.
 -- Times are seconds since 1970. No secret is kept, only its SHA-256.
 -- `number`, wherever it stands: what a page is told. It is random, for a running number would tell how often others did something.
--- A change of this file needs a new VERSION in db.py: a store of another version is refused.
+-- A change of this file needs a new VERSION in db.py, and the way from the version before it in bring_over.py. There a column can only be added at
+-- the end of its table; so the new ones stand at the end here too.
 
 CREATE TABLE IF NOT EXISTS clubs (
   id               INTEGER PRIMARY KEY,
@@ -12,7 +13,13 @@ CREATE TABLE IF NOT EXISTS clubs (
   count_by         INTEGER REFERENCES people (id),  -- who started the count that runs now, or null
   count_ends       REAL,                      -- when it ends, or null
   made_at          REAL NOT NULL,
-  alone            INTEGER NOT NULL DEFAULT 0 -- the book of one person who came to `/`: its link opens nothing, nobody can come in
+  alone            INTEGER NOT NULL DEFAULT 0, -- the book of one person who came to `/`: its link opens nothing, nobody can come in
+  -- How they read: together, or each alone and then they talk. An evening is one at the banyan tree: one visitor with three whom the app plays; its
+  -- link opens nothing either
+  kind             TEXT NOT NULL DEFAULT 'together' CHECK (kind IN ('together', 'apart', 'evening')),
+  made_by          INTEGER REFERENCES people (id),  -- of an evening: the visitor's own row, the one of `/`; of a club that was started on the page: who did it
+  turn             INTEGER NOT NULL DEFAULT 0, -- of an evening: how many of the played turns are over. The worker writes it
+  over_at          REAL                       -- of an evening: when it was over, or null. While it is null, a whole visit is set aside for it
 );
 
 CREATE TABLE IF NOT EXISTS people (
@@ -30,7 +37,12 @@ CREATE TABLE IF NOT EXISTS people (
   in_book  INTEGER NOT NULL DEFAULT 0,        -- they have begun and not finished: "And then?" leads back to their line
   way      TEXT CHECK (way IN ('ear', 'eye')),  -- who reads alone: the way they used last
   stop     INTEGER NOT NULL DEFAULT 0,        -- goes up by one each time their book stops; by eye, each time they go on with it
-  page     TEXT                               -- the one page that is theirs now (the newest)
+  page     TEXT,                              -- the one page that is theirs now (the newest)
+  named    INTEGER NOT NULL DEFAULT 0,        -- who started the club gave this name: it stands at the door, and waits there until a browser has it
+  played   INTEGER NOT NULL DEFAULT 0,        -- one of the three whom the app plays in an evening (1 Leela, 2 Arun, 3 Dev), else 0. It counts where a page draws who is here, nowhere else
+  own_road INTEGER NOT NULL DEFAULT 0,        -- of somebody in a club: their last page came to `/`, for their own book, so they are not here for the others
+  home     INTEGER REFERENCES clubs (id)      -- of somebody in a club who has a book of their own at `/`: the club of one that stands for it. What they ask
+                                              -- and talk there is counted for it, as before they came into the club
 );
 
 -- When somebody was last there: one row for each person who ever was.
@@ -48,6 +60,8 @@ CREATE TABLE IF NOT EXISTS addresses (
   mark    TEXT NOT NULL,
   minutes REAL NOT NULL DEFAULT 0,            -- in calls, Svaram's counted
   people  INTEGER NOT NULL DEFAULT 0,         -- who became a person there
+  evenings INTEGER NOT NULL DEFAULT 0,        -- evenings at the banyan tree that were begun there
+  clubs   INTEGER NOT NULL DEFAULT 0,         -- clubs that were started there
   PRIMARY KEY (day, mark)
 );
 CREATE TABLE IF NOT EXISTS day_key (
@@ -112,7 +126,7 @@ CREATE TABLE IF NOT EXISTS discussions (
   number    INTEGER NOT NULL UNIQUE,
   club      INTEGER NOT NULL REFERENCES clubs (id),
   asked_by  INTEGER NOT NULL REFERENCES people (id),
-  line      INTEGER NOT NULL,                 -- the asker's furthest line at that moment. Written once; it never moves
+  line      INTEGER NOT NULL,                 -- how far it goes: the least furthest line of those who are in it, written anew when somebody comes or goes
   opened_at REAL NOT NULL,
   ended_at  REAL,                             -- null while it is open
   why       TEXT CHECK (why IN ('one_left', 'nobody_came', 'quiet', 'too_long')),
