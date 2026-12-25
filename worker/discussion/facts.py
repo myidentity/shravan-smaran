@@ -22,6 +22,7 @@ CLAIMS, WRONG, WRONG_IN_ALL, RIGHT_AT_MOST, SAME_AGAIN = 0.5, 0.9, 0.9, 0.3, 0.5
 ENGLISH_SILENT = 5.0  # seconds: everything that is said after it waits for it
 HOLDS = 0.5  # what each sentence of a fact needs
 SENTENCES = (1, 2, 3)
+REPEATED = 6  # words in a row
 POINTS_BACK = re.compile(r"(?:It|This|That|These|Those)\b")  # alone, nobody knows what such a sentence is about
 
 
@@ -69,9 +70,10 @@ class Facts:
         return put_names_right(heard, self._names, self._everyday, people)
 
     async def _english_of(self, here, heard, language):
+        asked = here.into_english(heard, language)
         for _ in range(2):
-            english = await self.requests.write(here.into_english(heard, language), silent=ENGLISH_SILENT)
-            if can_be_spoken(english, "en"):
+            english = await self.requests.write(asked, silent=ENGLISH_SILENT)
+            if can_be_spoken(english, "en") and not _repeats(english, asked[-1]["content"]):
                 return " ".join(english.split())
         raise LookupError("it did not come in English")
 
@@ -142,6 +144,12 @@ class Facts:
             if holds and not POINTS_BACK.match(english[number]):
                 return 1, number
         return (1,)
+
+
+def _repeats(text, instruction):
+    """Whether so many words in a row stand in both that the model has given its instruction back."""
+    words, told = text.split(), f" {' '.join(instruction.split())} "
+    return any(f" {' '.join(words[start : start + REPEATED])} " in told for start in range(len(words) - REPEATED + 1))
 
 
 def _likeliest(probabilities):

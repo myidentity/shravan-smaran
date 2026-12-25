@@ -128,6 +128,14 @@ def test_another_language_is_put_into_english(facts):
     assert "aloud in Kannada" in asked and "Shyam, Bayo" in asked and asked.endswith("What was said: ಅವನು ಬಚ್ಚಿಟ್ಟ.\n")
 
 
+def test_the_instruction_is_no_english_of_what_was_said(facts):
+    """A model has given the names of the story back, and what was said behind them. It would stand on a card."""
+    echo = 'Who is who in the story they have heard: "I" in the lines is Shyam. Her, to help, daughter, was there not?'
+    one = facts(Sarvam(english={"ಮಗಳು ಇರಲಿಲ್ವಾ?": echo}))
+    with pytest.raises(LookupError):
+        play(one.into_english(here_with(one.night), "ಮಗಳು ಇರಲಿಲ್ವಾ?", "kn"))
+
+
 def test_what_did_not_come_in_english_is_asked_for_once_more_and_then_given_up(facts):
     sarvam = Sarvam(english={"ಹೌದು": "ಹೌದು"})
     one = facts(sarvam)
