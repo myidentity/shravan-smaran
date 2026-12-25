@@ -30,11 +30,15 @@ def test_everybody_is_given_the_first_three_that_were_not_dropped(tmp_path, made
 
 def test_a_card_is_given_only_when_it_stands_in_every_language_that_can_be_chosen(made_night):
     path = cards_file(PART, made_night.folder)
-    whole = json.loads(path.read_text(encoding="utf-8"))
+    as_it_was = path.read_text(encoding="utf-8")
+    whole = json.loads(as_it_was)
     del whole["cards"][0]["question"]["kn"]
     path.write_text(json.dumps(whole), encoding="utf-8")
-    night = Night(folder=made_night.folder, sounds=made_night.sounds, part=PART)
-    assert [card.number for card in night.cards()] == [3, 4, 5]
+    try:
+        night = Night(folder=made_night.folder, sounds=made_night.sounds, part=PART)
+        assert [card.number for card in night.cards()] == [3, 4, 5]
+    finally:
+        path.write_text(as_it_was, encoding="utf-8")  # the made-up night is everybody's: the tests after this one get its cards whole
 
 
 def test_the_sound_of_a_side_is_there_or_it_is_not(made_night):
