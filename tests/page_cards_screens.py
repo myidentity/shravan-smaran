@@ -125,7 +125,7 @@ def two_long_points_of_the_night(server, code):
 
 def the_end_by_eye(server, code):
     server.read(a_book())
-    server.be(code, line=FIRST + 59, way="eye").hold(*NIGHT, new=True)
+    server.be(code, line=FIRST + 59, way="eye", finished=False).hold(*NIGHT, new=True)
 
     def go(page):
         _tap(page, "go_on")

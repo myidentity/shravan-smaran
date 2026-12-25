@@ -19,7 +19,7 @@ def test_a_light_says_that_cards_have_come_and_never_how_many(alone, opens):
     alone.hold(*NIGHT, OWN)
     alone.tell_state()
     page.wait_for_selector(".tabs .due")
-    assert cards.get_attribute("aria-label") == "Cards are here" and page.locator(".tabs").inner_text() == "Book\nCards"
+    assert cards.get_attribute("aria-label") == "Cards are here" and page.locator(".tabs").inner_text() == "Book\nCards\nClub"
     alone.held = []
     alone.tell_state()
     page.wait_for_selector(".tabs .due", state="detached")
@@ -42,6 +42,31 @@ def test_the_light_goes_out_with_the_last_card_of_the_day_and_comes_again(alone,
     page.wait_for_selector(".tabs .due")
 
 
+@pytest.mark.parametrize("way", ["ear", "eye"])
+def test_whoever_has_finished_is_not_asked_where_they_were(alone, opens, way):
+    alone.be("en", line=alone.last - (way == "eye") * 3, furthest=alone.last, way=way).hold(*NIGHT)
+    page = opens()
+    page.wait_for_selector("text=You finished Night One.")
+    words = page.locator(".phone").inner_text()
+    assert "Where were we?" not in words and "minute" not in words and not has(page, "go_on")
+    assert page.locator(".wall button").all_inner_texts() == ["From the beginning", "See the cards"]
+    tap(page, "cards")
+    page.wait_for_selector(".keep")
+    tap(page, "book")
+    tap(page, "restart")
+    page.wait_for_selector(".page" if way == "eye" else ".sheet")
+    tap(page, "leave")
+    page.wait_for_selector("text=Where were we?" if way == "eye" else ".phone:not(.sheet)")
+    assert not alone.you["finished"] and has(page, "go_on")
+
+
+def test_without_a_card_from_the_beginning_is_all_that_is_left(alone, opens):
+    alone.be("en", line=alone.last)
+    page = opens()
+    page.wait_for_selector("text=You finished Night One.")
+    assert page.locator(".wall button").all_inner_texts() == ["From the beginning"] and has(page, "restart")
+
+
 def test_book_leads_back_to_the_first_screen(alone, opens):
     alone.be("en", line=FIRST + 3).hold(OWN)
     page = opens()
@@ -57,7 +82,7 @@ def test_book_leads_back_to_the_first_screen(alone, opens):
 def test_book_leads_back_to_the_text_from_which_she_came(alone, opens, press):
     """The cards that came back stand there with the foot; behind them is the end of the text, not the first screen."""
     alone.read(a_night(lines=60))
-    alone.be("en", line=FIRST + 50, way="eye", furthest=FIRST + 59).hold(OWN, NIGHT[0])
+    alone.be("en", line=FIRST + 50, way="eye", furthest=FIRST + 59, finished=False).hold(OWN, NIGHT[0])
     page = opens()
     tap(page, "go_on")
     tap(page, "cards")
@@ -65,9 +90,9 @@ def test_book_leads_back_to_the_text_from_which_she_came(alone, opens, press):
     assert question(page) == OWN["question"]["en"]
     tap(page, press)
     if press == "not_today":
-        page.locator('.wall button[data-press="book"]').wait_for()
+        page.locator('.wall button[data-press="back_to_it"]').wait_for()
         page.wait_for_timeout(850)
-        page.locator('.wall button[data-press="book"]').click()
+        page.locator('.wall button[data-press="back_to_it"]').click()
     page.wait_for_selector(".page")
     assert alone.you["place"] == "text" and page.locator(".tabs").count() == 0
 

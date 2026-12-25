@@ -86,8 +86,8 @@ class Store:
             (secrets.token_urlsafe(32), nobody_knows, now),
         ).lastrowid
         return self.db.execute(
-            "INSERT INTO people (club, inviter, language, colour, place, line, furthest, way, page) VALUES (?, 1, ?, 0, ?, ?, ?, ?, ?)",
-            (club, language, place, line, line - 1, way, page),
+            "INSERT INTO people (club, inviter, language, colour, place, line, furthest, way, page, in_book) VALUES (?, 1, ?, 0, ?, ?, ?, ?, ?, ?)",
+            (club, language, place, line, line - 1, way, page, place != "door"),
         ).lastrowid
 
     def reader_of(self, secret):
@@ -298,6 +298,10 @@ class Store:
     def set_begun(self, person):
         """The book is being read to them, at their line."""
         self.db.execute("UPDATE people SET in_book = 1, furthest = max(furthest, line) WHERE id = ?", (person,))
+
+    def set_in_book(self, person, in_book):
+        """Whether they are in the middle of the book, without a word on how far."""
+        self.db.execute("UPDATE people SET in_book = ? WHERE id = ?", (in_book, person))
 
     def set_finished(self, person):
         self.db.execute("UPDATE people SET in_book = 0 WHERE id = ?", (person,))

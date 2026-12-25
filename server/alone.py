@@ -70,6 +70,7 @@ class AloneMoves:
         with self.store.change():
             found = self._from(person, "door", *WITH_THE_BOOK)
             self.store.set_numbers(person, self.night.first, found.furthest)
+            self.store.set_in_book(person, True)
             self._to_the_book(found, way)
 
     def at(self, person, line):
@@ -84,12 +85,12 @@ class AloneMoves:
             her = self._from(person, "text")
             self._must_be_a_view(her, first, last)
             if first - her.furthest - 1 <= last - first + 1:
-                self.store.set_numbers(person, first, last)
+                self._has_read(person, first, last)
 
     def read_far(self, person, first, last):
         with self.store.change():
             self._must_be_a_view(self._from(person, "text"), first, last)
-            self.store.set_numbers(person, first, last)
+            self._has_read(person, first, last)
 
     def pause(self, person, line=None):
         with self.store.change():
@@ -102,6 +103,11 @@ class AloneMoves:
             if self._from(person, "reading").line != self.night.last:
                 raise Refused("the book is not at its last line")
             self.store.set_place(person, "ended")
+            self.store.set_in_book(person, False)
+
+    def has_finished(self, her):
+        """She has come to the last line, and has not begun anew since."""
+        return her.furthest >= self.night.last and not her.in_book
 
     def leave(self, person):
         with self.store.change():
@@ -134,6 +140,12 @@ class AloneMoves:
             return self.store.typed_ask(person, number).number
 
     # What several moves need
+
+    def _has_read(self, person, first, last):
+        """By eye the end is no place of its own: whoever has the last line before her has finished."""
+        self.store.set_numbers(person, first, last)
+        if last == self.night.last:
+            self.store.set_in_book(person, False)
 
     def _from(self, person, *places):
         found = self.store.person(person)

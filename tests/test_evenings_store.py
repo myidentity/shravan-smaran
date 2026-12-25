@@ -158,6 +158,7 @@ def test_what_she_asked_comes_only_when_she_has_finished_herself(made):
 
 
 def test_one_person_begins_two_in_a_day_and_two_the_next(made):
+    assert (EVENINGS_A_PERSON, EVENINGS_AN_ADDRESS) == (2, 10)
     for _ in range(EVENINGS_A_PERSON):
         made.over(made.join(made.her)[2])
     with pytest.raises(NotNow) as no:

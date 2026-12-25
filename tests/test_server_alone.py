@@ -14,7 +14,7 @@ from tests.server_web import ALONE, running
 
 WHOLE = {"t", "languages", "you", "over", "cards"}
 NO_CARDS = {"has": False, "today": False}
-HERS = {"language", "way", "place", "line", "furthest", "ask"}
+HERS = {"language", "way", "place", "line", "furthest", "finished", "ask"}
 
 
 async def test_the_bare_address_gives_the_page_and_opening_it_makes_nothing(tmp_path, made_night):
@@ -38,7 +38,7 @@ async def test_her_first_press_makes_her_a_person(tmp_path, made_night, way, pla
         assert (await page.press("begin", code="kn", way="nose"))["t"] == "sorry" and page.secret is None
         assert (await page.press("begin", code="kn", way=way))["t"] == "ok"
         assert [message["t"] for message in page.told[-3:]] == ["who", "reader", "ok"] and len(page.secret) > 30
-        assert page.you == {"language": "kn", "way": way, "place": place, "line": FIRST, "furthest": FIRST - 1, "ask": None}
+        assert page.you == {"language": "kn", "way": way, "place": place, "line": FIRST, "furthest": FIRST - 1, "finished": False, "ask": None}
         assert (await page.press("begin", code="kn", way=way))["t"] == "sorry", "she is somebody already"
         assert server.calls.done == [], "no call opens with the book"
 
@@ -161,7 +161,7 @@ async def test_another_server_knows_her_by_her_browser(tmp_path, made_night):
     async with running(tmp_path, made_night, club=(server.link, server.key)) as again:
         back = await again.alone(like=one)
         await back.hello()
-        assert back.you == {"language": "kn", "way": "eye", "place": "door", "line": 4, "furthest": 8, "ask": None}
+        assert back.you == {"language": "kn", "way": "eye", "place": "door", "line": 4, "furthest": 8, "finished": False, "ask": None}
         await back.press("language", code="en")
         assert (back.you["language"], *back.numbers) == ("en", 4, 8)
 

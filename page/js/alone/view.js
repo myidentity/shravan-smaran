@@ -3,7 +3,7 @@
 import { screen as ofACard } from "../cards/screens.js";
 import { draw } from "./parts.js";
 import { ended, listening, stopped } from "./screens/book.js";
-import { again, awaited, first } from "./screens/first.js";
+import { again, awaited, finished, first } from "./screens/first.js";
 import { answered, listens, noMicrophone, over, thinks, typing } from "./screens/question.js";
 import { asked, text } from "./screens/text.js";
 
@@ -17,7 +17,7 @@ function pick(reader) {
   const { place, question, way } = reader;
   if (reader.isAwaited || (place === "door" && reader.you && !reader.night)) return awaited;
   if (reader.cards.isOpen) return itsCards;
-  if (place === "door") return reader.hasBegun ? again : first;
+  if (place === "door") return reader.hasFinished ? finished : reader.hasBegun ? again : first;
   if (place === "ended" && reader.cards.isAwaited) return listening; // the last line has just been said: what comes now?
   if (question?.how === "mic") return noMicrophone;
   if (question?.how === "no") return over;

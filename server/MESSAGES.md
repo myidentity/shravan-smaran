@@ -309,12 +309,13 @@ this moment; `"people"`: too many new people from there in this minute; `"people
 
 ```json
 {"t": "reader", "languages": ["en", "kn"],
- "you": {"language": "kn", "way": "ear", "place": "paused", "line": 260, "furthest": 262, "ask": null},
+ "you": {"language": "kn", "way": "ear", "place": "paused", "line": 260, "furthest": 262, "finished": false, "ask": null},
  "over": null, "cards": {"has": false, "today": false}}
 ```
 
 - In the place of `state`, whole, after `hello` and after every change that shows. `you` is null until she is a person; `ask` as in `state`.
 - `over`: null; `"talk"`: today she can only type; `"all"`: today she can ask nothing more. It never says who used it up. The book goes on in any case.
+- `finished`: she has come to the last line, by ear or by eye, and has not begun anew: then the first screen asks no "Where were we?".
 - "Where were we?" is the page's own work: the book's lines `line - 1` and `line` out of `/night/<language>.json`, and nothing for whoever has `furthest` before the first line.
 
 ### Her call

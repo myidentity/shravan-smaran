@@ -31,14 +31,16 @@ def state_for(club, people, person, left_out, languages, ask, stirred, talk, eno
     }
 
 
-def reader_for(person, ask, languages, over, cards):
-    """`person`: her row, or None while nobody has begun here. `over`: what is used up for today. `cards`: as in `state_for`."""
+def reader_for(person, finished, ask, languages, over, cards):
+    """`person`: her row, or None while nobody has begun here. `finished`: she has, and has not begun anew. `over`: what is used up for today. `cards`: as
+    in `state_for`."""
     you = person and {
         "language": person.language,
         "way": person.way,
         "place": person.place,
         "line": person.line,
         "furthest": person.furthest,
+        "finished": finished,
         "ask": ask,
     }
     return {"t": "reader", "languages": languages, "you": you, "over": over, "cards": cards}

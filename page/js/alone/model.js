@@ -45,7 +45,7 @@ export class Reader {
     this.server = new Line({ address, hello: () => this.hello(page), hear: (message) => this.take(message) });
     this.cards = new Cards({
       line: this.server, ask: (t, more) => this.server.ask(t, more), place: () => this.place, there: () => this.you?.place,
-      comeBack: () => this.replaced && this.comeBack(), draw: () => this.draw(),
+      comeBack: () => this.replaced && this.comeBack(), draw: () => this.draw(), nobody: () => !this.you && !this.kept.get("secret"),
     });
   }
 
@@ -73,6 +73,11 @@ export class Reader {
   /** She has come to some line: there is something to go on from. */
   get hasBegun() {
     return Boolean(this.you && this.night && this.furthest >= this.night.first);
+  }
+
+  /** She has come to the last line, and has not begun anew. */
+  get hasFinished() {
+    return this.hasBegun && this.you.finished;
   }
 
   change(some) {

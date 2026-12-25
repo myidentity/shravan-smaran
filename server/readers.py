@@ -230,7 +230,8 @@ class Readers:
         her = page.person and self.store.person(page.person)
         ask = self.store.newest_ask(her.id) if her and her.place == "asking" else None
         cards = self.cards.summary(her.id) if her else NONE
-        reader = reader_for(her, ask and ask.number, self.moves.ready, her and self._over(her, page), cards)
+        finished = her is not None and self.moves.has_finished(her)
+        reader = reader_for(her, finished, ask and ask.number, self.moves.ready, her and self._over(her, page), cards)
         if pressed or reader != page.shows:
             page.shows = reader
             page.tell(**reader)

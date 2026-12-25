@@ -14,6 +14,7 @@ from tests.page_alone_photographs import photograph
 from tests.page_alone_presses import PAPER
 from tests.page_alone_texts import AHEAD, ALOUD, ALOUD_ANSWER, HELD, LINE, TEXTS, TYPED, TYPED_ANSWER, a_book, so_long
 from tests.page_browser import settle
+from tests.page_cards_server import NIGHT
 from tests.page_server import FIRST
 from tests.page_texts import LONG_LINE
 
@@ -38,6 +39,11 @@ def next_day(server, code):
 
 def next_day_by_eye(server, code):
     server.be(code, way="eye", line=LINE)
+
+
+def finished(server, code):
+    """She has come to the last line before, and not begun anew: her three cards come today."""
+    server.be(code, line=server.last).hold(*NIGHT)
 
 
 def listening(server, code):
@@ -218,7 +224,7 @@ def reading_without_a_connection(server, code):
 
 
 def the_end_of_the_text(server, code):
-    server.be(code, line=server.last, way="eye")
+    server.be(code, line=server.last, way="eye", finished=False)
     return lambda page: _tap(page, "go_on")
 
 
@@ -332,7 +338,7 @@ def a_long_question_that_is_thought_about(server, code):
 
 
 def the_end(server, code):
-    server.be(code, line=server.last)
+    server.be(code, line=server.last, finished=False)
     return lambda page: (_tap(page, "go_on"), page.wait_for_selector(".phone.the-end"))
 
 

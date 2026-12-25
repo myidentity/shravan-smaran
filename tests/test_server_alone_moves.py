@@ -276,3 +276,40 @@ def test_the_furthest_line_of_somebody_in_a_club_goes_along_too(tmp_path, made_n
     club.read()
     club.moves.ask(one, 6)
     assert (club.person(one).furthest, club.store.newest_ask(one).line) == (LAST, 6), "a club asks at the line, as ever"
+
+
+# Whether she has finished, for the first screen and for whoever takes her row into a club
+
+
+def finished(made):
+    return made.moves.has_finished(made.store.person(made.id))
+
+
+def test_by_ear_she_has_finished_at_the_end_and_not_while_the_last_line_is_read(made):
+    stand(made, "reading", LAST - 1, LAST - 1, "ear")
+    made.store.set_in_book(made.id, True)
+    made.moves.at(made.id, LAST)
+    assert not finished(made)
+    made.moves.ended(made.id)
+    assert finished(made)
+
+
+@pytest.mark.parametrize("move", ["view", "read_far"])
+def test_by_eye_she_has_finished_when_the_last_line_stands_before_her(made, move):
+    stand(made, "text", LAST - 4, LAST - 2)
+    made.store.set_in_book(made.id, True)
+    getattr(made.moves, move)(made.id, LAST - 3, LAST - 1)
+    assert not finished(made)
+    getattr(made.moves, move)(made.id, LAST - 2, LAST)
+    assert finished(made)
+
+
+@pytest.mark.parametrize("way", ["ear", "eye"])
+def test_from_the_beginning_she_is_in_the_middle_again_until_she_comes_to_the_end(made, way):
+    stand(made, "door", LAST, LAST, way)
+    made.store.set_in_book(made.id, False)
+    assert finished(made)
+    made.moves.restart(made.id, way)
+    assert not finished(made)
+    made.moves.leave(made.id)
+    assert not finished(made), "also on the first screen"

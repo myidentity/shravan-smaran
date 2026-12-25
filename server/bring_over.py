@@ -25,6 +25,10 @@ STATEMENTS = (
     "ALTER TABLE people ADD COLUMN home INTEGER REFERENCES clubs (id)",
     "ALTER TABLE addresses ADD COLUMN evenings INTEGER NOT NULL DEFAULT 0",
     "ALTER TABLE addresses ADD COLUMN clubs INTEGER NOT NULL DEFAULT 0",
+    # Whoever reads alone was not marked as being in the middle of the book. They are, if they have begun; but whoever has the night's cards has finished it,
+    # unless their place has gone back by ear since, which only "From the beginning" does.
+    """UPDATE people SET in_book = 1 WHERE club IN (SELECT id FROM clubs WHERE alone = 1) AND furthest >= line
+       AND (NOT EXISTS (SELECT 1 FROM my_cards WHERE person = people.id AND card IS NOT NULL) OR (way = 'ear' AND line < furthest))""",
 )
 
 

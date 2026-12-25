@@ -64,6 +64,7 @@ def test_every_row_is_there_and_every_old_column_says_what_it_said(path):
     open_db(path, may_bring_over=True).close()
     after = everything(path)
     assert after.keys() == before.keys() and version(path) == VERSION
+    before["people"][MID - 1]["in_book"] = 1  # the one thing that was not kept for somebody who reads alone; see below
     for table, rows in before.items():
         assert [{name: row[name] for name in old} for old, row in zip(rows, after[table], strict=True)] == rows, table
 
@@ -103,7 +104,6 @@ def test_a_place_a_furthest_line_and_a_club_are_as_they_were(store):
 def test_each_card_is_there_the_forgotten_the_remembered_and_her_own(store):
     clock = Clock(SATURDAY)
     night = Night()
-    night.__dict__["_cards"] = [card for card in night._cards] or night._cards
     cards = Cards(store, night, clock, Own(store.db, night), AskedAgain())
     rows = {row.card or "own": row for row in store.all("SELECT * FROM my_cards WHERE person = ?", DONE)}
     assert len(rows) == 4 and "own" in rows
@@ -158,6 +158,20 @@ def test_stopped_half_way_it_is_as_it_was_and_the_next_start_does_it(path, monke
     assert version(path) == VERSION and copy_of(path).read_bytes() == copy
 
 
+def test_a_whole_copy_from_a_start_that_failed_is_kept_as_the_older_one(path, monkeypatch):
+    whole = over.STATEMENTS
+    monkeypatch.setattr(over, "STATEMENTS", ("ALTER TABLE nothing ADD COLUMN such INTEGER",))
+    with pytest.raises(Plain):
+        open_db(path, may_bring_over=True)
+    monkeypatch.setattr(over, "STATEMENTS", whole)
+    old = sqlite3.connect(path)  # the version before runs on for a while
+    old.execute("UPDATE people SET line = 291 WHERE id = ?", (MID,))
+    old.commit()
+    old.close()
+    open_db(path, may_bring_over=True).close()
+    assert everything(copy_of(path))["people"][MID - 1]["line"] == 290 and everything(path)["people"][MID - 1]["line"] == 291
+
+
 def test_a_copy_that_was_not_finished_is_begun_anew(path):
     Path(f"{copy_of(path)}.part").write_bytes(b"half a copy")
     open_db(path, may_bring_over=True).close()
@@ -203,3 +217,20 @@ def test_two_starts_at_the_same_moment_do_it_once(path):
     for one in starts:
         one.join()
     assert faults == [] and version(path) == VERSION and version(copy_of(path)) == 5
+
+
+def test_who_reads_alone_is_in_the_middle_of_the_book_or_has_finished_it(path):
+    """Version 5 kept that for a club only."""
+    db = sqlite3.connect(path)
+    db.execute("INSERT INTO clubs (id, link, name, inviter_key_hash, made_at, alone) VALUES (90, 'x', '', 'x', 0, 1), (91, 'y', '', 'y', 0, 1)")
+    db.execute("INSERT INTO people (id, club, inviter, language, colour, place, line, furthest, way) VALUES (90, 90, 1, 'en', 0, 'door', 300, 354, 'ear')")
+    db.execute("INSERT INTO my_cards (number, person, card, given, due) VALUES (90, 90, 1, '2027-01-15', '2027-01-15')")
+    db.execute("INSERT INTO people (id, club, inviter, language, colour, place, line, furthest, way) VALUES (91, 91, 1, 'en', 0, 'door', 252, 251, 'ear')")
+    db.commit()
+    db.close()
+    open_db(path, may_bring_over=True).close()
+    in_book = {row["id"]: row["in_book"] for row in everything(path)["people"]}
+    assert (in_book[MID], in_book[DONE]) == (1, 0)
+    assert in_book[90] == 1, "has finished, and begun anew by ear since: her second place is kept too"
+    assert in_book[91] == 0, "has not begun"
+    assert (in_book[INVITER], in_book[KAMALA]) == (1, 1), "in a club it stays as it was"

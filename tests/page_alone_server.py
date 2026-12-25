@@ -32,10 +32,13 @@ class AloneServer(StandInServer):
 
     # Steering
 
-    def be(self, language="en", place="door", way="ear", line=FIRST, furthest=None):
+    def be(self, language="en", place="door", way="ear", line=FIRST, furthest=None, finished=None):
         """This browser is somebody already."""
         furthest = line if furthest is None else furthest
-        self.you = {"language": language, "way": way, "place": place, "line": line, "furthest": furthest, "ask": None}
+        self.you = {
+            "language": language, "way": way, "place": place, "line": line, "furthest": furthest, "ask": None,
+            "finished": furthest >= self.last if finished is None else finished,
+        }  # fmt: skip
         return self
 
     def write(self, **more):
@@ -129,7 +132,7 @@ class AloneServer(StandInServer):
     def _on_restart(self, message):
         if not self.you:
             return False
-        self.you = {**self.you, "line": FIRST}
+        self.you = {**self.you, "line": FIRST, "finished": False}
         return self._on_go_on(message)
 
     def _on_at(self, message):
@@ -143,11 +146,18 @@ class AloneServer(StandInServer):
             return
         if first - self.you["furthest"] - 1 <= many:
             self._stand(first, last)
+            self._read_to(last)
+
+    def _read_to(self, last):
+        """By eye whoever has the last line before her has finished."""
+        if last == self.last:
+            self.you = {**self.you, "finished": True}
 
     def _on_read_far(self, message):
         if self._be(("text",)) is False:
             return False
         self._stand(message["first"], message["last"])
+        self._read_to(message["last"])
 
     def _on_pause(self, message):
         if not self.you or self.you["place"] not in ("reading", "asking"):
@@ -158,7 +168,7 @@ class AloneServer(StandInServer):
     def _on_ended(self, _):
         if not self.you or self.you["line"] != self.last:
             return False
-        return self._be(("reading",), place="ended")
+        return self._be(("reading",), place="ended", finished=True)
 
     def _on_ask(self, message):
         if not self.you or self.you["place"] == "door":

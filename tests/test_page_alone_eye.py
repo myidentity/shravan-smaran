@@ -186,7 +186,7 @@ def test_whoever_only_looks_ahead_is_read_to_from_where_she_was(text, alone):
 
 def test_every_line_can_stand_at_the_top_also_the_last(alone, opens):
     alone.read(a_night(lines=60))
-    alone.be("en", "door", "eye", FIRST + 59)
+    alone.be("en", "door", "eye", FIRST + 59, finished=False)
     page = opens(size=LOW)
     settle(page)
     tap(page, "go_on")
