@@ -7,7 +7,6 @@ import pytest
 
 from tests.stand_in import refused
 from tests.worker_stand_ins import ANNA, BINA, Sarvam, club_in, notebook_of, now, play, press, purse_in, spend_everything, stands_on
-from worker import rests
 from worker.judge import Judge
 
 
@@ -16,7 +15,7 @@ def line_under(tmp_path, made_night):
     """Asks for the line under one answer; gives back (what came, the seconds it took)."""
     db = club_in(tmp_path)
 
-    def ask(sarvam, person=ANNA, line=7, purse=None):
+    def ask(sarvam, person=BINA, line=7, purse=None):
         notebook = notebook_of(db, person)
         judge = Judge(sarvam, purse or purse_in(tmp_path), made_night, notebook)
 
@@ -92,8 +91,10 @@ def test_without_money_the_answer_comes_alone(line_under, tmp_path):
     assert line_under(Sarvam(), purse=spend_everything(tmp_path))[0] is None
 
 
-def test_in_a_language_where_it_is_wrong_too_often_only_a_sure_line_is_shown(line_under, monkeypatch):
-    monkeypatch.setattr(rests, "SHOWN_FROM", {"kn": 0.7})
-    checks = [stands_on({5: 0.69}, none=0.1), stands_on({5: 0.7}, none=0.1)]
-    assert [line_under(Sarvam(checks=[check]), person=BINA)[0] is None for check in checks] == [True, False]
-    assert line_under(Sarvam(checks=[checks[0]]), person=ANNA)[0].line == 5
+@pytest.mark.parametrize(
+    ("person", "likelihood", "shown"), [(ANNA, 0.69, False), (ANNA, 0.7, True), (BINA, 0.69, True), (BINA, 0.2, True)]
+)
+def test_in_english_only_a_sure_line_is_shown_and_in_kannada_every_one(line_under, person, likelihood, shown):
+    """Measured with the real models: in English the less likely ones were wrong too often."""
+    found, _ = line_under(Sarvam(checks=[stands_on({5: likelihood}, none=0.1)]), person=person)
+    assert (found is not None) == shown

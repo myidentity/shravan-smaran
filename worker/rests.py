@@ -11,7 +11,7 @@ from worker.told import NO_LINE
 log = logging.getLogger(__name__)
 
 WITHIN = 1.5  # seconds for all its requests together
-SHOWN_FROM = {}  # {language: likelihood}, where a line that is less likely is wrong too often to be shown
+SHOWN_FROM = {"en": 0.7}  # {language: likelihood}, measured: a line that is less likely is wrong too often there to be shown
 
 
 @dataclass(frozen=True)
