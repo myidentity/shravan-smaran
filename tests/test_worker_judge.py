@@ -94,16 +94,22 @@ TAIL = "The book hasn't told us that yet."  # the model writes it with a straigh
         (f"{PLAIN_ANSWER}\n{TAIL}  ", "answer", PLAIN_ANSWER),
         (TAIL, "not_told", EN["not_told"]),
         (f"{TAIL} {TAIL} {TAIL}", "not_told", EN["not_told"]),
-        (f"{TAIL} {PLAIN_ANSWER}", "answer", f"{TAIL} {PLAIN_ANSWER}"),
+        (f"{TAIL} {PLAIN_ANSWER}", "answer", PLAIN_ANSWER),
+        (f"{PLAIN_ANSWER} {TAIL} It rained.", "answer", f"{PLAIN_ANSWER} It rained."),
+        (f"{PLAIN_ANSWER}\n{EN['not_told']} {TAIL}\nIt rained. {TAIL}", "answer", f"{PLAIN_ANSWER}\nIt rained."),
+        (f"{TAIL} {TAIL} {PLAIN_ANSWER}", "answer", PLAIN_ANSWER),
+        (f"She said, {TAIL} It rained.", "answer", f"She said, {TAIL} It rained."),  # a part of another sentence
     ],
 )
-def test_the_fixed_sentence_is_cut_off_the_end_of_an_answer(ask_judge, writing, kind, text):
-    assert ask_judge(Sarvam(writings=[written(writing)]))[:2] == (kind, text)
+@pytest.mark.parametrize("way", ["ear", "eye"])
+def test_the_fixed_sentence_is_taken_out_of_an_answer_wherever_it_stands(ask_judge, writing, kind, text, way):
+    assert ask_judge(Sarvam(writings=[written(writing)]), way=way)[:2] == (kind, text)
 
 
-def test_it_is_cut_off_in_kannada_too_and_before_the_proof(ask_judge):
-    sarvam = Sarvam(checks=[looks(told=0.5), proof()], writings=[written("ಚಾಪೆಯ ಕೆಳಗೆ. ಪುಸ್ತಕ ಅದನ್ನು ಇನ್ನೂ ಹೇಳಿಲ್ಲ.")])
-    assert ask_judge(sarvam, person=BINA)[:2] == ("answer", "ಚಾಪೆಯ ಕೆಳಗೆ.")
+@pytest.mark.parametrize("after", ["", " ಮಳೆ ಬಂತು."])
+def test_it_is_taken_out_in_kannada_too_and_before_the_proof(ask_judge, after):
+    sarvam = Sarvam(checks=[looks(told=0.5), proof()], writings=[written(f"ಚಾಪೆಯ ಕೆಳಗೆ. ಪುಸ್ತಕ ಅದನ್ನು ಇನ್ನೂ ಹೇಳಿಲ್ಲ.{after}")])
+    assert ask_judge(sarvam, person=BINA)[:2] == ("answer", f"ಚಾಪೆಯ ಕೆಳಗೆ.{after}")
     assert "ಹೇಳಿಲ್ಲ" not in sarvam.asked_to_check[1]["questions"]["tells"]["instructions"]
 
 

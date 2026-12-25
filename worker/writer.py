@@ -38,11 +38,12 @@ async def write(client, purse, messages, most_out=MOST_TOKENS_OUT, shape=None):
     return (answer.choices[0].message.content or "").strip()
 
 
-def without_tail(text, sentence):
-    """The text without this sentence at its end, however often it stands there; empty if there is nothing else. The model hangs
-    it on answers although it is told not to, and writes ' where we write ’."""
+def without_sentence(text, sentence):
+    """The text without this sentence, however often it stands there as one of its own, or at the end in any way; empty if there is
+    nothing else. The model puts it into answers although it is told not to, and writes ' where we write ’."""
     said = re.escape(sentence.rstrip(".")).replace("’", "['’]")
-    return re.sub(rf"(?:\s*{said}[.।]?)+\s*$", "", text)
+    text = re.sub(rf"(?:^|(?<=[.!?।”\"])\s+){said}[.।](?=\s)", "", text)
+    return re.sub(rf"(?:\s*{said}[.।]?)+\s*$", "", text).lstrip()
 
 
 def first_sentence(text):

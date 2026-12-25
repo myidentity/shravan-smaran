@@ -11,7 +11,7 @@ from worker.checks import check
 from worker.rests import RestsOn, rests_on
 from worker.told import sentences, told_to
 from worker.whose_mother import calls_her_ours
-from worker.writer import can_be_spoken, first_sentence, without_tail, write
+from worker.writer import can_be_spoken, first_sentence, without_sentence, write
 
 log = logging.getLogger(__name__)
 
@@ -86,9 +86,9 @@ class Judge:
                 if calls_her_ours(text, language):
                     return Answer(NOT_TOLD)
             for fixed in (NOT_TOLD, NOT_HEARD):
-                if text and not without_tail(text, words[fixed]):
+                if text and not without_sentence(text, words[fixed]):
                     return Answer(fixed)
-            text = without_tail(text, words[NOT_TOLD])
+            text = without_sentence(text, words[NOT_TOLD])
             if not can_be_spoken(text, language):
                 return Answer(NO_CHECK)
             needs_none = not self._night.names_somebody(text, language) if kind == THE_WORLD else kind == ANSWER and not ask.in_writing
