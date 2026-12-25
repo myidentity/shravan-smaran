@@ -8,7 +8,8 @@ import time
 import pytest
 
 import run
-from book.sarvam import Plain
+from book.sarvam import KEY_NAME, Plain
+from server.limits import Limits, as_options
 
 STUBBORN = "import signal,time; signal.signal(signal.SIGTERM, signal.SIG_IGN); print('up', flush=True); time.sleep(60)"
 QUIET = "import time; print('up', flush=True); time.sleep(60)"
@@ -73,3 +74,17 @@ def test_a_number_that_now_belongs_to_another_program_is_left_alone(started):
 
 def test_stop_with_nothing_running_is_no_fault(tmp_path):
     assert run.stop(tmp_path) == []
+
+
+def test_every_number_that_may_be_used_up_goes_to_both_programs(monkeypatch, tmp_path):
+    seen = {}
+    monkeypatch.setattr(run, "start", lambda programs, *_, **__: seen.update(programs))
+    monkeypatch.setattr(run, "_ours", lambda folder: {"server": 1})  # so that LiveKit is not asked
+    env = {KEY_NAME: "a-key", "AGENT_NAME": "entry-test"}
+    options = ["--rupees-a-day", "7.5", "--calls-at-once", "2", "--minutes-a-club", "33"]
+    assert run.main(["start", "--limit", "9", "--db", str(tmp_path / "a.db"), "--behind-a-proxy", *options], env) == 0
+    numbers = as_options(Limits(rupees_a_day=7.5, calls_at_once=2, minutes_a_club=33.0))
+    for name in ("server", "worker"):
+        command = seen[name]
+        assert command[command.index("--limit") + 1] == "9.0" and command[-len(numbers) :] == numbers
+    assert "--behind-a-proxy" in seen["server"] and "--behind-a-proxy" not in seen["worker"]

@@ -3,7 +3,8 @@
     python run.py start --limit RUPEES [--port 8810]
     python run.py stop
 
-`--limit` is the sum the ledger may reach (`book/ledger.py`); without it nothing starts, for the worker spends money.
+`--limit` is the sum the ledger may reach (`book/ledger.py`); without it nothing starts, for both spend money. What may be used up
+in a day has an option each (`server/limits.py`).
 What they print goes to `data/run/`. Nothing starts when LiveKit cannot be reached. `stop` also closes the calls that are
 still open, of the store that was started.
 """
@@ -21,7 +22,7 @@ from pathlib import Path
 
 from book.ledger import DATA
 from book.sarvam import KEY_NAME, Plain, run_plainly, tell
-from server.minutes import add_most
+from server.limits import add_limits, as_options, limits_of
 from server.settings import DB, PORT, agent_name, keep_files_private, livekit
 
 RUN = DATA / "run"
@@ -128,18 +129,19 @@ def _start(args, env):
     if not _ours(RUN):
         asyncio.run(must_answer(livekit(env)))
     db = args.db or DB
+    proxy = ["--behind-a-proxy"] if args.behind_a_proxy else []
+    both = ["--db", str(db), "--limit", str(args.limit), *as_options(limits_of(args))]
     here = [sys.executable, "-m"]
-    most = ["--minutes-a-day", str(args.minutes_a_day), "--minutes-a-club", str(args.minutes_a_club)]
     start(
         {
-            "server": [*here, "server", "--port", str(args.port), "--db", str(db), *most],
-            "worker": [*here, "worker", "--limit", str(args.limit), "--db", str(db)],
+            "server": [*here, "server", "--port", str(args.port), *proxy, *both],
+            "worker": [*here, "worker", *both],
         },
         RUN,
         db=db,
         is_up=lambda: _listens(args.port),
     )
-    tell(f"It runs at http://127.0.0.1:{args.port}. Make a club: python -m server.club --help")
+    tell(f"It runs at http://127.0.0.1:{args.port}. To read with others, make a club: python -m server.club --help")
 
 
 def _is_there(path):
@@ -180,7 +182,8 @@ def main(argv=None, env=None):
         if name == "start":
             command.add_argument("--limit", type=float, required=True, help="the rupees the ledger may reach")
             command.add_argument("--port", type=int, default=PORT)
-            add_most(command)
+            command.add_argument("--behind-a-proxy", action="store_true", help="believe the last X-Forwarded-For about who comes")
+            add_limits(command)
     args = parser.parse_args(argv)
     return run_plainly(lambda: args.does(args, os.environ if env is None else env))
 
