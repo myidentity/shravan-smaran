@@ -106,7 +106,7 @@ export class Reader {
     const first = !this.server.greeted;
     Object.assign(this, { languages, you, over });
     if (first && this.server.fresh && you) this.adopt(you);
-    if (first && !you) this.kept.set("secret", undefined); // the server knows nobody by it any more
+    if (first && !you && this.kept.get("secret")) this.kept.set("secret", undefined); // the server knows nobody by it any more
     if (first) setTimeout(() => this.catchUp()); // after this hello is over
     else if (this.waiting === 0 && !this.bringing) this.compare();
     this.cards.hear(cards);
