@@ -7,6 +7,7 @@ import { put } from "../html.js";
 import { keepFor } from "../keep.js";
 import { room } from "../keyboard.js";
 import { phoneLanguage } from "../languages.js";
+import { loadsAnew } from "../made.js";
 import { pictures } from "../pictures.js";
 import { hasWords, loadWords, speaker } from "../words.js";
 import { Controls } from "./controls.js";
@@ -162,4 +163,5 @@ document.addEventListener("visibilitychange", () => {
 addEventListener("online", () => reader.server.check());
 
 draw();
+loadsAnew(reader.server, reader);
 reader.server.open();

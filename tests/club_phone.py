@@ -33,11 +33,17 @@ class ClubPhone(Phone):
     def button(self, key):
         return self.page.get_by_role("button", name=self.word(key), exact=True)
 
+    def says_this_is_me(self):
+        button = self.page.get_by_role("button", name=self.words["starting"]["this_is_me"], exact=True)
+        button.wait_for()
+        self.page.wait_for_timeout(850)
+        button.click()
+
     def comes_to_the_door(self, name=None):
         """Opens nothing: this phone is at the door of a club that has no names, and becomes somebody there."""
         if name:
             self.page.get_by_label(self.words["starting"]["your_first_name"]).fill(name)
-        self.tap("come_in")
+        self.says_this_is_me()
         self.wait_until(lambda: self.place() == "door" and self.state()["you"], why="somebody of the club")
 
     def sees_word(self, key, timeout=5000, **values):

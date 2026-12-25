@@ -77,6 +77,7 @@ export class Connection {
     } catch {
       return;
     }
+    if (message.t === "made") return void this.made?.(message.word); // of the line itself, before any hello is answered: made.js
     const press = this.pending.get(message.n);
     if (press && message.t !== "state") press.settle(message.t === "sorry" ? null : message);
     else if (!["ok", "sorry", "pass"].includes(message.t)) this.hear(message);

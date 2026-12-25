@@ -69,6 +69,6 @@ def takes_a_name(guest, invitation, name, host):
     assert guest.heading() == guest.word("would_like", name=host)
     guest.clean()
     guest.page.locator('button[data-press="i_am"]', has_text=name).click()
-    guest.tap("come_in")
+    guest.says_this_is_me()
     guest.wait_until(lambda: guest.state()["you"], why="somebody of the club")
     assert guest.state()["you"]["name"] == name

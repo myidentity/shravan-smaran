@@ -96,8 +96,9 @@ async def test_no_club_hears_of_another(tmp_path, made_night):
         assert there.state["people"] == [] and there.state["inside"] is False
         assert "Asha" not in str(there.told)
         there.link, there.secret = server.link, there.secret
+        told = len(there.told)
         await there.hello()
-        assert there.state["you"] is None
+        assert [message["t"] for message in there.told[told:]] == ["left", "sorry"], "somebody, but not of this club: no page that was never in it sends such a secret"
 
 
 async def test_as_the_hour_comes_they_meet_and_after_three_hours_no_day_is_set(tmp_path, made_night):

@@ -106,7 +106,7 @@ def who_has_read_alone_brings_her_place(app, reader, invitation):
     assert reader.page.locator(".taken").inner_text().split("\n") == [GUEST, reader.word("is_in")]
     reader.clean()
     reader.page.locator('button[data-press="i_am"]', has_text=READER).click()
-    reader.tap("come_in")
+    reader.says_this_is_me()
     reader.wait_until(lambda: reader.state()["you"] and reader.state()["you"].get("name") == READER, why="somebody of the club")
     you = reader.state()["you"]
     assert you["line"] >= line and you["colour"] == 3, "her place came along, and the figure that was given to her"

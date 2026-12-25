@@ -66,8 +66,9 @@ class Store(Counted):
         return link, key
 
     def club_of(self, link):
-        """The club of this link, or None. The book of somebody who reads alone has a link too, and so has an open evening: both open nothing."""
-        return self.one("SELECT * FROM clubs WHERE link = ? AND alone = 0 AND kind <> 'evening'", link)
+        """The club of this link, or None. The book of somebody who reads alone has a link too, and so has an open evening: both open nothing,
+        and nor does a club that everybody has left."""
+        return self.one("SELECT * FROM clubs WHERE link = ? AND alone = 0 AND kind <> 'evening' AND empty_at IS NULL", link)
 
     def club(self, club):
         return self.one("SELECT * FROM clubs WHERE id = ?", club)

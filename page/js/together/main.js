@@ -9,9 +9,13 @@ import { colourBar } from "../bar.js";
 import { put } from "../html.js";
 import { forgetClub, isNobody, keepFor, useClub } from "../keep.js";
 import { room } from "../keyboard.js";
+<<<<<<< HEAD
 import { comesForLetters, keepsForHerBook, opensThem } from "../letters/read/her_book.js";
 import { holdsStill } from "../letters/read/still.js";
 import { thatWaitLong } from "../letters/read/waits.js";
+=======
+import { loadsAnew } from "../made.js";
+>>>>>>> 012-leave
 import { pictures } from "../pictures.js";
 import { hasWords, loadWords, speaker } from "../words.js";
 import { Door } from "./door.js";
@@ -160,4 +164,5 @@ document.addEventListener("visibilitychange", () => document.hidden || club.conn
 addEventListener("online", () => club.connection.check());
 
 draw();
+loadsAnew(club.connection, club);
 club.connection.open();

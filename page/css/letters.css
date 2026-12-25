@@ -112,6 +112,7 @@
 .leaving .about { text-wrap: pretty; }
 .friend-door .meta { flex-wrap: wrap; column-gap: 14px; row-gap: 2px; }
 
+<<<<<<< HEAD
 /* ================ reading: the club's page and what they wrote, as built ================ */
 .leaves-club, .takes-back { min-height: 48px; } /* a thumb's size, as every press */
 .leaves-club { margin: -2px 0; }
@@ -130,3 +131,17 @@
 :root[style*="--seen"] .writing-one .field { padding: 40px var(--side) 14px; }
 :root[style*="--seen"] .writing-one .wall { padding-top: 12px; padding-bottom: 14px; }
 .read-by { min-height: 1.3em; } /* before it is known who will read it */
+=======
+/* ================ the door with more names than one row holds, on a low phone: the night and the hour have two rows there, which the names and the gaps give ================ */
+@media (max-height: 740px) {
+  .friend-door .wall:has(.of-two-rows, .of-many-names) .meta { margin-top: 4px; row-gap: 0; line-height: 1.25; }
+  .friend-door .wall:has(.of-two-rows, .of-many-names) > .meta:first-child { margin-top: 0; }
+  .friend-door .wall:has(.of-two-rows, .of-many-names) .who-are-you { margin-top: 4px; }
+  .of-many-names { --window: 42px; row-gap: 5px; }
+}
+@media (max-height: 650px) {
+  .of-two-rows { --window: 44px; row-gap: 4px; }
+  .of-many-names { --window: 34px; row-gap: 3px; }
+  .friend-door.names-one:not(.typed):has(.long-name) .lean { --wide: 68px !important; } /* the headline has a row more, too */
+}
+>>>>>>> 012-leave

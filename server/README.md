@@ -47,6 +47,8 @@ link, for everybody, and the inviter's own.
 | `smaran/` | somebody's cards: which come today and what a press does (`cards.py`), when a card comes back (`days.py`), what a page is told of them (`telling.py`), the address of a night's card's voice (`sound.py`). What somebody asked comes from `worker/smaran/own.py` |
 | `app.py` | the addresses. It also hands out the book's pictures, which lie beside the texts in `book/shyamchi_aai/pictures/` and not under `page/` |
 | `starting.py`, `door_moves.py` | starting a club on the page, and coming into one at its door: who is told what; and each in the store, whole or not at all |
+| `leaving.py` | leaving a club, in the store and on every page: what stays hers, what stays theirs, and who starts things after her |
+| `made.py` | one word for all the files of the page, by which a page that was made of others knows it |
 | `figures.py` | which figure somebody has on every page: one for each of a club, for good |
 | `names.py`, `hour.py` | a name as it may be shown; the hour at which a club meets, as it is chosen and as it is told |
 | `settings.py` | what is read from the environment, and the names that the worker must know too |

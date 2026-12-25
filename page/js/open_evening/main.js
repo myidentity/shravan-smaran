@@ -6,6 +6,7 @@ import { appeared, pressed, tooEarly } from "../guard.js";
 import { put } from "../html.js";
 import { keepFor } from "../keep.js";
 import { room } from "../keyboard.js";
+import { loadsAnew } from "../made.js";
 import { pictures } from "../pictures.js";
 import { fillFields, hearFields } from "../starting/presses.js";
 import { hasWords, loadWords, speaker } from "../words.js";
@@ -97,4 +98,5 @@ document.addEventListener("visibilitychange", () => document.hidden || evening.c
 addEventListener("online", () => evening.connection.check());
 
 draw();
+loadsAnew(evening.connection, evening);
 evening.connection.open();

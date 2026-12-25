@@ -21,7 +21,7 @@ const OF_THE_EVENING = {
   club: leaveThem,
 
   // The way in
-  /** Only on this page: the server hears of it with "Come in". */
+  /** Only on this page: the server hears of it with "This is me". */
   language: (club, code) => club.change({ chosen: code, trouble: false }),
 
   // The door of whoever is nobody here yet (door.js)

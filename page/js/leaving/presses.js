@@ -2,5 +2,10 @@
 
 export const PRESSES = {
   leave_club: (club) => club.change({ aside: { what: "leave" }, trouble: false }),
-  leave_sure: (club) => club.send("leave_club"),
+
+  /** The server's `left` leads her to her own book (`../club.js`, `hasLeft`). */
+  async leave_sure(club) {
+    if (club.replaced && !(await club.comeBack())) return; // a newer page had taken this one's place
+    club.send("leave_club");
+  },
 };

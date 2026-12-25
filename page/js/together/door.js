@@ -1,4 +1,4 @@
-// The door of a club for whoever is nobody there yet: what this phone knows of them, what they have chosen so far, and "Come in". `server/MESSAGES.md`, "Starting a club,
+// The door of a club for whoever is nobody there yet: what this phone knows of them, what they have chosen so far, and "This is me". `server/MESSAGES.md`, "Starting a club,
 // and coming in". Nothing is sent before that press.
 
 import { clubHere, keepFor } from "../keep.js";
