@@ -9,8 +9,8 @@ import aiohttp
 from livekit import api
 
 from book.sarvam import Plain
-from server.calls import MOST_WAITING, unless_missing
-from server.settings import is_room_of
+from server.calls import MOST_WAITING, open_among, unless_missing
+from server.minutes import rooms_of
 from server.store import Store
 
 
@@ -34,13 +34,12 @@ async def must_answer(livekit):
 async def close_calls(livekit, db_path):
     """Closes them; how many there were. A room of anybody else's in the same LiveKit project is not touched."""
     store = Store(db_path)
-    links = [club.link for club in store.clubs()]
+    names = rooms_of(store)
     store.close()
-    if not links:
+    if not names:
         return 0
     async with _rooms(livekit) as rooms:
-        open_now = [room.name for room in (await rooms.list_rooms(api.ListRoomsRequest())).rooms]
-        ours = [name for name in open_now if any(is_room_of(name, link) for link in links)]
+        ours = await open_among(rooms, names)
         for name in ours:
             try:
                 await rooms.delete_room(api.DeleteRoomRequest(room=name))

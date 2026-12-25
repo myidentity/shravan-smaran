@@ -147,9 +147,15 @@ async def test_the_people_in_ones_own_rooms_are_counted_and_svaram_with_them(cal
         club_room(LINK): [somebody("p-1"), somebody("p-2", False)], ROOM: [somebody("p-2"), somebody("agent-1", False, agent=True)],
         own_room(LINK, 3): [], "another-apps-room": [somebody("p-1")], own_room("another", 2): [somebody("p-2")],
     }  # fmt: skip
+    livekit.not_listed_yet = {club_room(LINK), ROOM}
     asked = {club_room(LINK), ROOM, own_room(LINK, 3), own_room(LINK, 4)}
     assert await calls.crowd(asked) == {club_room(LINK): 2, ROOM: 2}
     assert {one.request.room for one in livekit.asked if one.method == "ListParticipants"} <= asked, "nobody else's is looked into"
+    many = {own_room(LINK, person) for person in range(1000)}
+    assert await calls.crowd(many) == {ROOM: 2}
+    assert max(len(one.request.names) for one in livekit.asked if one.method == "ListRooms") <= 100
+    livekit.asked.clear()
+    assert await calls.crowd(set()) == {} and livekit.asked == [], "a list without names would be everybody's"
 
 
 async def test_the_clubs_room_is_closed_and_no_other(calls, livekit):

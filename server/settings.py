@@ -56,11 +56,6 @@ def own_room(link, person):
     return f"{PREFIX}{_word_of(link)}-own-{person}"
 
 
-def is_room_of(name, link):
-    """Whether a room is one of this club's."""
-    return name.startswith(f"{PREFIX}{_word_of(link)}-")
-
-
 def identity(person):
     """How a person is called inside a call."""
     return f"p-{person}"

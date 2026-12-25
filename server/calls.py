@@ -13,6 +13,7 @@ from server.settings import club_room, identity, own_room
 
 TO_COME_IN = timedelta(minutes=2)
 AGENT = api.ParticipantInfo.Kind.AGENT
+NAMES_AT_ONCE = 100
 MOST_WAITING = aiohttp.ClientTimeout(total=5)  # for one answer of LiveKit's
 ON_ITS_WAY = 10.0  # seconds a worker that was sent for is given until it is seen in the room
 
@@ -99,8 +100,7 @@ class Calls:
     async def crowd(self, rooms):
         """How many are in each of these rooms, Svaram too, for LiveKit counts its minutes as well. Empty ones are left out, and
         nobody looks into a room of another app."""
-        there = [room.name for room in (await self._api().room.list_rooms(api.ListRoomsRequest())).rooms if room.name in rooms]
-        people = {name: len(await self._people_in(name)) for name in there}
+        people = {name: len(await self._people_in(name)) for name in await open_among(self._api().room, rooms)}
         return {name: count for name, count in people.items() if count}
 
     async def _has_worker(self, room):
@@ -112,6 +112,16 @@ class Calls:
         except api.ServerError as problem:
             unless_missing(problem)
             return []
+
+
+async def open_among(service, rooms):
+    """Which of these rooms are open now. They are asked for by their names: LiveKit's list of all rooms is some eight seconds
+    old, and holds those of every other app."""
+    names, found = sorted(rooms), []
+    for start in range(0, len(names), NAMES_AT_ONCE):
+        some = names[start : start + NAMES_AT_ONCE]
+        found += [room.name for room in (await service.list_rooms(api.ListRoomsRequest(names=some))).rooms]
+    return found
 
 
 def unless_missing(problem):

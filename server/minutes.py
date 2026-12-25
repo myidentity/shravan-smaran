@@ -40,6 +40,16 @@ def day_of(moment):
     return str((datetime.fromtimestamp(moment, INDIA) - DAY_BEGINS).date())
 
 
+def rooms_of(store):
+    """{the name of each room that a club of this store can have: (the club, whose own it is or None)}."""
+    rooms = {}
+    for club in store.clubs():
+        rooms[club_room(club.link)] = club, None
+        for person in store.people(club.id):
+            rooms[own_room(club.link, person.id)] = club, person.id
+    return rooms
+
+
 class Minutes:
     """`may_be_open(club, person)` says whether anybody may be in this room now; `person` is None for the club's own."""
 
@@ -64,7 +74,7 @@ class Minutes:
                 log.warning("the calls could not be looked at: %s", type(problem).__name__)
 
     async def _look(self, seconds):
-        rooms = self._rooms()
+        rooms = rooms_of(self._store)
         try:
             self._crowd = await self._calls.crowd(set(rooms))
         except Exception as problem:  # then they are taken to be as full as before
@@ -74,15 +84,6 @@ class Minutes:
                 self._store.add_minutes(day_of(self._clock()), rooms[room][0].id, people * seconds / 60)
         for room in [room for room in self._crowd if room in rooms]:
             await self._close_unless_open(*rooms[room])
-
-    def _rooms(self):
-        """{the name of each room that a club of ours can have: (the club, whose own it is or None)}."""
-        rooms = {}
-        for club in self._store.clubs():
-            rooms[club_room(club.link)] = club, None
-            for person in self._store.people(club.id):
-                rooms[own_room(club.link, person.id)] = club, person.id
-        return rooms
 
     async def _close_unless_open(self, club, person):
         if self._may_be_open(club.id, person) and not self.are_over(club.id):
