@@ -44,14 +44,18 @@ button { user-select: none; -webkit-user-select: none; -webkit-tap-highlight-col
 .notice:empty, .by:empty { display: none; }
 .typed .notice { margin: 0 0 12px; }
 
-/* ---- her own words and the book's, however many they are ---- */
+/* ---- her own words and the book's, however many they are: the presses keep their place, the words are scrolled ---- */
+.wall { display: flex; flex-direction: column; max-height: calc(var(--seen, 100dvh) - 106px); }
+.paged .wall { max-height: calc(var(--seen, 100dvh) - 170px); } /* some of the text stays to be seen */
+.wall > * { flex: none; }
+.wall > .told { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
 .spoken { min-height: calc(var(--head-size) * var(--head-line)); }
 h1.long { font-size: 21px; line-height: 1.35; max-height: 8.1em; overflow-y: auto; }
-.quoted { max-height: 4.05em; overflow-y: auto; overflow-wrap: anywhere; }
-.wall h1, .wall .answer { overflow-wrap: anywhere; }
-.wall .answer { max-height: 34dvh; overflow-y: auto; }
+.quoted { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.wall :is(h1, .answer, .quoted, .leaf p) { overflow-wrap: anywhere; }
 .answer.long { font-size: 20px; }
-.rests .leaf { max-height: 24dvh; overflow-y: auto; }
+.told .rests { margin: 12px 3px 8px 0; }
+.crowded :is(.lean, .stands, .heard, .voice) { display: none; } /* fits.js */
 
 /* ---- the field ---- */
 textarea.ask { display: block; resize: none; height: 60px; min-height: 60px; max-height: 148px; padding: 17px 20px 15px; border-radius: 30px; overflow-y: auto; font-family: var(--text); }
@@ -71,7 +75,7 @@ textarea.ask { display: block; resize: none; height: 60px; min-height: 60px; max
 
 @media (max-height: 740px) {
   .words:is(.fits-2, .fits-3, .fits-4) { padding-top: 84px; padding-bottom: 8px; }
-  .wall .answer { max-height: 30dvh; }
+  h1.spoken.long { max-height: 5.4em; }
   .typed .lean { --wide: 92px !important; }
 }
 @media (max-height: 460px) { /* the keyboard is open on a low phone */

@@ -8,7 +8,7 @@ import { phoneLanguage } from "../languages.js";
 import { hasWords, loadWords, speaker } from "../words.js";
 import { Controls } from "./controls.js";
 import { Eyes } from "./eyes.js";
-import { fit, forget } from "./fits.js";
+import { clear, fit, forget } from "./fits.js";
 import { Reader } from "./model.js";
 import { PRESSES } from "./presses.js";
 import { screen } from "./view.js";
@@ -45,6 +45,9 @@ function draw() {
   document.title = words("app");
   const focused = document.activeElement;
   fit(() => put(app, screen(reader, say, words("app")), (button) => appeared(button, running || first)));
+  clear(app);
+  const spoken = app.querySelector(".follows");
+  if (spoken) spoken.scrollTop = spoken.scrollHeight; // her last words are the ones to see
   if (app.querySelector("button")) first = false;
   if (focused?.matches?.("button") && !focused.isConnected) app.querySelector("button.main")?.focus({ preventScroll: true });
   openText();

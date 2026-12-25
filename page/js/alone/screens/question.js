@@ -30,7 +30,7 @@ export function listens(reader, say) {
     crown: crown({ voice: "wide", still: true, row: row(reader, say) }),
     field: field(""),
     wall: html`<div class="heard" style="--wide:min(246px, 29dvh)" data-key="lean">${state === "open" && html`<span class="rings"><i></i><i></i></span>`}${
-      draw("reader", "speaks")}</div>${by(mic(), words)}<h1 class="spoken ${long(question.heard)}" data-key="spoken">${question.heard}</h1>
+      draw("reader", "speaks")}</div>${by(mic(), words)}<h1 class="spoken follows ${long(question.heard)}" data-key="spoken">${question.heard}</h1>
       ${notice(reader, say)}${foot(type(say, "quiet", "type_instead"), button({ press: "done", sign: "done", word: say("done"), kind: "main", off: state !== "open" }))}`,
   });
 }
@@ -66,13 +66,17 @@ export function thinks(reader, say) {
   });
 }
 
-export const writtenAnswer = ({ question }, say) => (question.kind === "line"
+const writtenAnswer = ({ question }, say) => (question.kind === "line"
   ? html`<p class="by" data-key="by">${tree()}<span>${say("from_the_book")}</span></p>`
-  : html`<p class="answer ${long(question.answer, LONG_ANSWER)}" aria-live="polite" tabindex="0" data-key="answer">${question.answer}</p>`);
+  : html`<p class="answer ${long(question.answer, LONG_ANSWER)}" aria-live="polite" data-key="answer">${question.answer}</p>`);
 
 /** The book's own line under an answer, on a leaf with its cover. */
-export const rests = ({ question }, say) => question.book && html`<blockquote class="book rests" aria-label="${say("from_the_book")}" data-key="rests">${
+const rests = ({ question }, say) => question.book && html`<blockquote class="book rests" aria-label="${say("from_the_book")}" data-key="rests">${
   draw("cover")}<div class="leaf"><p>${question.book}</p></div></blockquote>`;
+
+/** The question and what the book says to it. Whatever is too long for the phone is scrolled here, and the presses stay. */
+export const told = (reader, say, asked, more = null) => html`<div class="told" tabindex="0" data-key="told"><p class="quoted" data-key="asked">${asked}</p>${more}${
+  writtenAnswer(reader, say)}${rests(reader, say)}</div>`;
 
 /** What can be done under an answer in writing. */
 export function under(reader, say) {
@@ -94,8 +98,7 @@ export function answered(reader, say, app) {
     crown: crown({ voice: held ? "open" : "side", still: !question.speaking, row: row(reader, say) }),
     field: field(held && draw("view", "boy")),
     wall: html`${lean(draw("reader"), `left:${held ? 24 : 26}px;--wide:min(${held ? "158px, 19dvh" : "172px, 18dvh"});--tilt:7deg`)}${stands}
-      <p class="quoted" data-key="asked">“${question.question}”</p>${question.kind !== "line" && by(tree(), say("answers"))}
-      ${writtenAnswer(reader, say)}${rests(reader, say)}${notice(reader, say)}${foot(...presses)}`,
+      ${told(reader, say, `“${question.question}”`, question.kind !== "line" && by(tree(), say("answers")))}${notice(reader, say)}${foot(...presses)}`,
   });
 }
 

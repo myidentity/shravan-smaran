@@ -253,6 +253,44 @@ def typed_while_listening(server, code):
     return _written(server, code, "ear")
 
 
+def _long(code, letters):
+    """So many letters of the book's own words."""
+    return (" ".join(TEXTS[code]) * 5)[:letters].strip()
+
+
+def a_long_answer_on_the_page(server, code):
+    go = _written(server, code, "eye", text=_long(code, 420), book=LONG_LINE[code])
+    return _typed_at_length(go, code)
+
+
+def a_long_answer_while_listening(server, code):
+    return _typed_at_length(_written(server, code, "ear", text=_long(code, 420), book=LONG_LINE[code]), code)
+
+
+def _typed_at_length(go, code):
+    def at_length(page):
+        page.evaluate("text => (window.atLength = text)", _long(code, 300))
+        page.evaluate("""() => document.addEventListener("input", ({ target }) => {
+          if (target.value !== window.atLength) { target.value = window.atLength; target.dispatchEvent(new Event("input", { bubbles: true })); }
+        }, true)""")
+        go(page)
+
+    return at_length
+
+
+def a_long_answer_aloud(server, code):
+    said = {"t": "answer", "q": 7, "text": _long(code, 420), "kind": "answer"}
+    return _aloud(server, code, {"t": "thinking", "q": 7, "text": _long(code, 200)}, said)
+
+
+def a_long_question_aloud(server, code):
+    return _aloud(server, code, {"t": "heard", "text": _long(code, 200)})
+
+
+def a_long_question_that_is_thought_about(server, code):
+    return _aloud(server, code, {"t": "thinking", "q": 7, "text": _long(code, 200)})
+
+
 def the_end(server, code):
     server.read(a_night(lines=8))
     server.be(code, line=FIRST + 7)

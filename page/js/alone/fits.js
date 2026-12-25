@@ -1,6 +1,7 @@
 // The sentence that is being said, with its neighbours, in the room there is on this phone: what has no room gives way, the
 // neighbours first, then the size of the letters.
 
+const DRAWN = ".wall :is(.lean, .stands, .heard)"; // who leans on the wall, and the book that stands there
 const LEVELS = 5; // 0: everything; 1: without the one after; 2: alone; 3 and 4: in smaller letters
 const known = new Map(); // what stands there: the level at which it fits
 let level = 0;
@@ -23,6 +24,16 @@ export function fit(draw) {
   }
 }
 
+/** When the wall is so high that whoever leans on it has no room below the tree, or the roots hang into it, neither is drawn:
+ * `crowded` on the page's own place says so. */
+export function clear(app) {
+  app.classList.remove("crowded");
+  const edge = app.querySelector(".crown .edge")?.getBoundingClientRect().bottom;
+  const tops = [...app.querySelectorAll(DRAWN)].map((each) => each.getBoundingClientRect()).filter(({ height }) => height > 0);
+  const wall = app.querySelector(".wall")?.getBoundingClientRect().top;
+  app.classList.toggle("crowded", tops.some(({ top }) => top < edge - 8) || wall < rootsEnd());
+}
+
 /** The words stand below the roots, wherever these swing, and above the one who listens. */
 function overflows(field) {
   const boxes = [...field.children].map((each) => each.getBoundingClientRect());
@@ -35,6 +46,7 @@ function overflows(field) {
 /** Where the longest root ends when it hangs down: a lamp is drawn on a field of 390 by 100. */
 function rootsEnd() {
   const voice = document.querySelector(".crown .voice");
+  if (!voice) return 0;
   const { top, width } = voice.getBoundingClientRect();
   const lamps = [...voice.querySelectorAll(".lamp")].map((lamp) => Number(lamp.getAttribute("cy")) + Number(lamp.getAttribute("r")));
   return top + (Math.max(...lamps) * width) / 390;

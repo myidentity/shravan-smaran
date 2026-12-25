@@ -2,7 +2,7 @@
 
 import { html } from "../../html.js";
 import { along, back, button, crown, foot, frame, isDark, lock, minutesLeft, notice, seeking, ways } from "./frame.js";
-import { rests, under, writtenAnswer } from "./question.js";
+import { told, under } from "./question.js";
 
 /** Each line of the book is a paragraph with its number: what stands on the screen is measured by them (eyes.js). */
 function page(reader, say) {
@@ -36,6 +36,5 @@ export const asked = (reader, say) => frame({
   kind: "paged",
   crown: crown({ row: html`${back(say, "back")}${lock(say)}` }),
   field: page(reader, say),
-  wall: html`<p class="quoted" data-key="asked">${reader.question.question}</p>${writtenAnswer(reader, say)}${rests(reader, say)}
-    ${notice(reader, say)}${foot(readFar(reader, say, "quiet"), ...under(reader, say))}`,
+  wall: html`${told(reader, say, reader.question.question)}${notice(reader, say)}${foot(readFar(reader, say, "quiet"), ...under(reader, say))}`,
 });

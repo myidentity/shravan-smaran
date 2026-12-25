@@ -34,6 +34,7 @@ FITS = """() => {
   const edge = document.querySelector(".crown .edge").getBoundingClientRect().bottom;
   const box = (node) => node.getBoundingClientRect(), shows = (node) => node && box(node).height > 0;
   const lamps = [...document.querySelectorAll(".crown .voice .lamp")].map((lamp) => box(lamp).bottom), roots = Math.max(edge - 8, ...lamps);
+  if (roots > wall.top + 1) faults.push("the roots hang over the wall");
   const figure = document.querySelector(".wall .lean"), low = shows(figure) ? box(figure).top : wall.top;
   const texts = [...document.querySelectorAll(".field p, .field h1")];
   for (const p of texts) {
@@ -43,7 +44,10 @@ FITS = """() => {
     if (leaf && (box(p).top < box(leaf).top || box(p).bottom > box(leaf).bottom)) faults.push(`off the leaf: ${p.innerText}`);
     if (texts.some((other) => other !== p && box(other).top < box(p).bottom - 2 && box(p).top < box(other).bottom - 2)) faults.push(`over each other: ${p.innerText}`);
   }
+  for (const drawn of document.querySelectorAll(".wall .lean, .wall .stands, .wall .heard"))
+    if (shows(drawn) && box(drawn).top < edge - 8) faults.push("somebody stands behind the tree");
   for (const words of document.querySelectorAll(".wall p, .wall h1")) {
+    if (words.closest(".told")) continue; // it scrolls
     if (box(words).height > 0 && (box(words).top < wall.top || box(words).bottom > high)) faults.push(`out of the wall: ${words.innerText}`);
   }
   return faults;
@@ -112,6 +116,18 @@ def test_a_question_in_writing(name, code, alone, opens):
 @CODES
 @pytest.mark.parametrize("name", ["talking_is_over", "talking_does_not_work", "no_more_questions", "no_more_questions_while_listening"])
 def test_what_is_used_up(name, code, alone, opens):
+    look(name, code, alone, opens)
+
+
+@CODES
+@pytest.mark.parametrize("name", ["a_long_answer_on_the_page", "a_long_answer_while_listening", "a_long_answer_aloud"])
+def test_a_long_answer(name, code, alone, opens):
+    look(name, code, alone, opens)
+
+
+@CODES
+@pytest.mark.parametrize("name", ["a_long_question_aloud", "a_long_question_that_is_thought_about"])
+def test_a_long_question(name, code, alone, opens):
     look(name, code, alone, opens)
 
 

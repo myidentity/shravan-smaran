@@ -37,7 +37,7 @@ export function first(reader, say, app) {
     field: field(draw("view")),
     wall: html`${lean(draw("reader", "chin", "closed", "phones"), "left:30px;--wide:min(164px, 20dvh);--tilt:9deg")}
       ${book(say, app, "--wide:122px;right:40px")}
-      <p class="about" data-key="about">${say("about")}</p>
+      ${!reader.notice && html`<p class="about" data-key="about">${say("about")}</p>`}
       <p class="meta" data-key="meta"><b>${say("night")}</b><span>${say("part")}</span><span>${minutes(reader, say)}</span></p>
       ${notice(reader, say)}
       ${foot(
