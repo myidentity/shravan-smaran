@@ -1,6 +1,7 @@
 """What a person can do about a discussion, beside the moves of `moves.py`, and the ends that no press brings."""
 
-from server.moves import APART, Moves, Refused
+from server.moves import Moves, Refused
+from server.ways import APART, way_of
 
 WITH_THE_BOOK = ("reading", "paused")
 
@@ -61,7 +62,7 @@ class ClubMoves(Moves):
         else:
             return False
         others = [person for person in people if person.id != you.id and person.id in here and (person.been or person.inviter)]
-        if you.place == "room" and self.store.club(you.club).kind == APART:
+        if you.place == "room" and way_of(self.store.club(you.club)) == APART:
             others = [person for person in others if person.place == "room"]
         return bool(others) and any(person.furthest >= self.night.first for person in tell_of_it)
 

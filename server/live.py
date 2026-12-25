@@ -18,7 +18,9 @@ from server.club_page import ClubPage
 from server.discussion_live import Talks
 from server.evenings import Evenings
 from server.her_call import HerCalls
-from server.messages import CARD_MOVES, DISCUSSION_MOVES, DOOR_MOVES, MOVES, MOVES_ALONE, WITHOUT_ANSWER, understood
+from server.letters import Letters
+from server.letters_kept import LettersKept
+from server.messages import CARD_MOVES, DISCUSSION_MOVES, DOOR_MOVES, LETTER_MOVES, MOVES, MOVES_ALONE, WITHOUT_ANSWER, understood
 from server.minutes import Minutes
 from server.moves import READING_PLACES, Full, Refused
 from server.open_evening import OpenEvening
@@ -32,6 +34,7 @@ from server.smaran.cards import NONE
 from server.starting import Starting
 from server.state import state_for, without_time
 from server.watching import Watching
+from server.ways import EVENING, way_of
 from server.whose_page import WhosePage
 from worker.spending import of_a_talk
 
@@ -63,7 +66,7 @@ class Times:
 
 
 class Live(WhosePage, Watching):
-    def __init__(self, store, moves, cards, calls, clock, times, limits, written):
+    def __init__(self, store, moves, cards, calls, clock, times, limits, written, letter_road=None):
         self.store, self.moves, self.cards, self.calls, self.clock, self.times = store, moves, cards, calls, clock, times
         self.languages = {"ready": moves.ready, "not_yet": moves.not_yet}
         self.silent_in = limits.only_when_asked()
@@ -83,8 +86,9 @@ class Live(WhosePage, Watching):
         self.alone = Readers(
             store=store, moves=AloneMoves(store, moves.night, clock), cards=cards, calls=calls, her_calls=self.her_calls, rooms=rooms,
             allowance=allowance, addresses=addresses, written=written, ask_livekit=self._ask_livekit,
-            comes_by=self.comes_by,
+            comes_by=self.comes_by, club_light=lambda person: self.letters.kept.light(person),
         )
+        self.letters = Letters(self, LettersKept(store, moves.night, clock, limits.letters_a_person), letter_road)
         evenings = Evenings(store, moves.night, clock, times.count, cards, allowance, written.a_visit_is_left)
         self.open_evening = OpenEvening(self, evenings, addresses, self._later, self._ask_livekit)
         self.starting, self.club_page = Starting(self, addresses), ClubPage(self)
@@ -183,6 +187,8 @@ class Live(WhosePage, Watching):
                 self._card(page, t, message)
             elif t in PRESSES:
                 self._move(page, t, [message.get(name) for name in PRESSES[t]])
+            elif t in LETTER_MOVES:
+                return self.letters.take(page, message)
             elif t in DOOR_MOVES:
                 self._at_the_door(page, t, message)
             else:
@@ -317,7 +323,7 @@ class Live(WhosePage, Watching):
                 club, people, page.person, self.left_out, self.languages, ask and ask.number, stirred, talk, enough, cards,
                 self.silent_in, spent, now,
             )
-            if club.kind == "evening":
+            if way_of(club) == EVENING:
                 state |= self.open_evening.shown(club, people, page.person, state)
             else:
                 state |= self._at_its_door(club, people, state["you"], here)
@@ -336,7 +342,7 @@ class Live(WhosePage, Watching):
 
     def is_spent(self, club):
         """Whether Svaram's rupees for the talks of this club, or of this evening, are used up."""
-        return self.alone.written.over(of_a_talk(club_room(club.link), club.kind == "evening")) is not None
+        return self.alone.written.over(of_a_talk(club_room(club.link), way_of(club) == EVENING)) is not None
 
     def _tell_everybody(self):
         for page in self.pages:
@@ -365,7 +371,7 @@ class Live(WhosePage, Watching):
         """`about`: the number of a person, or of a discussion."""
         if what in (self.calls.send_worker, self.calls.send_to_discussion) and self.minutes.are_over(club):
             return  # Svaram would open a room in which nobody may be
-        if what == self.calls.send_worker and self.store.club(club).kind == "evening":
+        if what == self.calls.send_worker and way_of(self.store.club(club)) == EVENING:
             return  # nobody asks alone there, and before its talk no call is open
         errand = asyncio.get_running_loop().create_task(self._errand(what, club, about))
         self.errands.add(errand)

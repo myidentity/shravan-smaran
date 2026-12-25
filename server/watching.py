@@ -6,6 +6,8 @@ import asyncio
 import logging
 import sqlite3
 
+from server.ways import EVENING, way_of
+
 log = logging.getLogger("server")  # numbers of clubs and people, never a name
 
 
@@ -26,7 +28,7 @@ class Watching:
     def _calls_were_looked_at(self):
         """About once a minute. A club that has had its most of the day has no call left in which a discussion could go on."""
         for club in self.store.clubs():
-            if club.kind != "evening" and self.minutes.are_over(club.id):  # an evening is over as a whole: open_evening.py
+            if way_of(club) != EVENING and self.minutes.are_over(club.id):  # an evening is over as a whole: open_evening.py
                 self.moves.end_discussion(club.id, "too_long")
         self.moves.see(self.page_of)
         for person in self.page_of:  # a day may have turned

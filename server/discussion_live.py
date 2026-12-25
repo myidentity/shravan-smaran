@@ -5,6 +5,7 @@ only a clock brings, and what each page is told of it. The store knows everythin
 import logging
 
 from server.state import milliseconds
+from server.ways import EVENING, way_of
 
 log = logging.getLogger("server")
 
@@ -55,7 +56,7 @@ class Talks:
         """One timer a club: until nobody has come, or until an end has been explained for long enough."""
         if club in self._timers:
             self._timers.pop(club).cancel()
-        if found and self._discussions.came(found.id) < 2 and self._store.club(club).kind != "evening":  # there nobody else can come
+        if found and self._discussions.came(found.id) < 2 and way_of(self._store.club(club)) != EVENING:  # there nobody else can come
             ends = [found.opened_at + self._times.nobody_came]
         if ends:
             self._timers[club] = self._later(min(ends) - self._clock(), self._time_is_over, club)

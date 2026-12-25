@@ -25,12 +25,12 @@ ASKS = ("asking", "paused")  # her call may be open in these; in the second for 
 
 class Readers:
     """`ask_livekit(what, club, person)` begins something that takes its time. `written`: a `worker.written.WrittenAnswers`. `comes_by(road, person)`: they
-    have opened a page of this road, so one of the other road is theirs no more."""
+    have opened a page of this road, so one of the other road is theirs no more. `club_light(person)`: whether somebody of her club has written since she had its page."""
 
-    def __init__(self, *, store, moves, cards, calls, her_calls, rooms, allowance, addresses, written, ask_livekit, comes_by):
+    def __init__(self, *, store, moves, cards, calls, her_calls, rooms, allowance, addresses, written, ask_livekit, comes_by, club_light):
         self.store, self.moves, self.cards, self.calls, self.her_calls, self.rooms = store, moves, cards, calls, her_calls, rooms
         self.allowance, self.addresses, self.written, self.ask_livekit = allowance, addresses, written, ask_livekit
-        self.comes_by = comes_by
+        self.comes_by, self.club_light = comes_by, club_light
         self.page_of = {}  # person: their one page
 
     def start(self):
@@ -237,10 +237,18 @@ class Readers:
         ask = self.store.newest_ask(her.id) if her and her.place == "asking" else None
         cards = self.cards.summary(her.id) if her else NONE
         finished = her is not None and self.moves.has_finished(her)
-        reader = reader_for(her, finished, ask and ask.number, self.moves.ready, her and self._over(her, page), cards)
+        reader = reader_for(her, finished, ask and ask.number, self.moves.ready, her and self._over(her, page), cards, her is not None and self.club_light(her.id))
         if pressed or reader != page.shows:
             page.shows = reader
             page.tell(**reader)
+
+    def tell_light(self, person):
+        """The one thing that a page here is told of a club, and only when it has changed: that somebody has written, never who."""
+        page = self.page_of.get(person)
+        if page is None or page.shows is None or page.shows["club_light"] == (on := self.club_light(person)):
+            return
+        page.shows = {**page.shows, "club_light": on}
+        page.tell("club_light", on=on)
 
     def _keep_marks(self):
         """On a new day every address has another mark."""

@@ -6,6 +6,7 @@ from collections import deque
 
 from book.day import day_of
 from server.alone import NotNow
+from server.ways import EVENING, way_of
 
 A_MINUTE = 60.0
 A_VISIT_TAKES = 6.0  # minutes in calls: what a whole visit to the open evening is expected to use up. So much is set aside for each when it begins
@@ -48,7 +49,7 @@ class Allowance:
         if self._store.minutes(day) >= limits.minutes_a_day:
             return True
         used = self._store.minutes(day, club.id)
-        if club.kind == "evening":
+        if way_of(club) == EVENING:
             return used >= limits.minutes_a_visit or self._store.minutes_of_evenings(day) >= limits.minutes_for_visits
         if not club.alone:
             return used + self._store.minutes_of_members(day, club.id) >= limits.minutes_a_club

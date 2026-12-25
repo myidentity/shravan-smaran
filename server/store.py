@@ -10,6 +10,7 @@ from contextlib import contextmanager
 from book.evening import PLAYED
 from server.counted import Counted
 from server.db import new_number, open_db
+from server.ways import in_the_store
 
 
 def _hash(secret):
@@ -185,11 +186,12 @@ class Store(Counted):
 
     # A club that is started on the page, and its door (door_moves.py). Each is written inside a change that somebody else has begun
 
-    def start_club(self, name, kind, hour, now):
-        """A club without anybody in it yet. Gives (its number, its link). Its inviter has no address of their own: their browser knows them."""
+    def start_club(self, name, way, hour, now):
+        """A club without anybody in it yet. `way`: how it reads, as `server/ways.py` says it. Gives (its number, its link). Its inviter has no address of their own: their browser knows them."""
         link, nobody_knows = secrets.token_urlsafe(32), _hash(secrets.token_urlsafe(32))
         club = self.db.execute(
-            "INSERT INTO clubs (link, name, hour, inviter_key_hash, made_at, kind) VALUES (?, ?, ?, ?, ?, ?)", (link, name, hour, nobody_knows, now, kind)
+            "INSERT INTO clubs (link, name, hour, inviter_key_hash, made_at, kind, writes) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (link, name, hour, nobody_knows, now, *in_the_store(way)),
         ).lastrowid
         return club, link
 

@@ -1,0 +1,192 @@
+"""Letters as they happen: what a page that has them open is told, and when; the light at Club; and asking for a letter in another language. `MESSAGES.md`,
+"Letters: a club that reads apart and writes". What the store holds of them: `letters_kept.py`, whose `may_read` is asked before every telling. As in `live.py`
+it is written first and told afterwards, and nobody waits for the road into another language.
+"""
+
+import asyncio
+import logging
+import sqlite3
+
+from book.day import day_of
+from server.alone import NotNow
+from server.letters_kept import NIGHT, cleaned
+from server.messages import WITHOUT_ANSWER
+from server.moves import Refused
+
+log = logging.getLogger("server")  # numbers of clubs, people and letters, never a word of one
+
+
+class Letters:
+    """`live`: the `Live` that this belongs to. `kept`: a `LettersKept`. `road.put(words, source, target, friends, payer)` puts a letter into
+    another language and never raises; it gives `words` (or None), `tried` (whether a try was used up) and `spent` (the money for letters has ended). None: there is no
+    road, and every letter stands in its writer's words."""
+
+    def __init__(self, live, kept, road):
+        self._live, self._store, self.kept, self.road = live, live.store, kept, road
+        self._spent = {}  # (letter, language): the day on which the money for it had ended
+
+    # Messages
+
+    def take(self, page, message):
+        """One of the four. The answer comes first: nobody's "Send" waits for what the others are told, or for another language."""
+        t, n = message["t"], message.get("n")
+        try:
+            then = getattr(self, f"_{t}")(page, message)
+        except NotNow as no:
+            return page.tell("sorry", n=n, why=no.why)
+        except Refused:
+            then, answer = None, "sorry"
+        except sqlite3.Error as problem:
+            log.error("%s of person %s could not be written: %s", t, page.person, type(problem).__name__)
+            then, answer = None, "sorry"
+        else:
+            answer = "ok"
+        if t not in WITHOUT_ANSWER:
+            page.tell(answer, n=n)
+        if then is not None:
+            self._live._now(*then)
+
+    def _letters(self, page, message):
+        self.kept.must_read(page.person, page.club, message.get("night"))
+        page.letters = message["night"]
+        return self._opened, page
+
+    def _letters_shut(self, page, message):
+        page.letters = page.letters_told = None
+
+    def _send_letter(self, page, message):
+        letter, is_new = self.kept.send(page.person, page.club, *(message.get(name) for name in ("night", "typed", "words")))
+        if is_new:
+            log.info("club %s: person %s has written letter %s", page.club, page.person, letter.id)
+        return (self._sent, letter) if is_new else None
+
+    def _take_back(self, page, message):
+        self.kept.take_back(page.person, page.club, message.get("letter"))
+        return self.changed, page.club
+
+    # What comes after the answer
+
+    def _opened(self, page):
+        """She who opens them pays for what is not in her language yet."""
+        if page.letters is None or not self.kept.may_read(page.person, page.club, page.letters):
+            return
+        language = self._store.person(page.person).language
+        theirs = [letter for letter in self.kept.newest_of(page.club, page.letters, language) if letter["person"] != page.person]
+        self._ask(theirs, language, page.person, page.club)
+        page.letters_told = None  # she has pressed: she is told them in any case
+        self._tell(page)
+        self._live.tell_club(page.club)  # nothing is new to her any more
+
+    def _sent(self, letter):
+        """Asked for in each language in which somebody else of the club reads. The writer pays."""
+        for language in dict.fromkeys(reader["language"] for reader in self._readers(letter.club, letter.person)):
+            if language in self.kept.ready:
+                self._ask([letter], language, letter.person, letter.club)
+        self.changed(letter.club)
+
+    def changed(self, club):
+        """One was sent or taken back: every page that shows anything of it is told."""
+        self.tell_open(club)
+        self._live.tell_club(club)
+        for person in self._store.people(club):
+            self._live.alone.tell_light(person.id)
+
+    # Telling
+
+    def tell_open(self, club):
+        """Every page that has them open, if something shows. Also when a name is freed or taken: who will read them is another thing then."""
+        for page in [page for page in self._live.pages if page.club == club and page.letters is not None]:
+            self._tell(page)
+
+    def _tell(self, page):
+        """All of them, if something is another thing than it was told last."""
+        if not self.kept.may_read(page.person, page.club, page.letters):
+            page.letters = page.letters_told = None
+            return
+        page.letters_since = self.kept.newest(page.club)
+        shows = self._shown(self._store.person(page.person), page.letters)
+        if shows != page.letters_told:
+            page.letters_told = shows
+            page.tell("letters", **shows)
+
+    def _shown(self, her, night):
+        return {
+            "night": night,
+            "today": {"left": self.kept.left_today(her.id)},
+            "readers": self._readers(her.club, her.id),
+            "letters": [self._letter(letter, her) for letter in self.kept.newest_of(her.club, night, her.language)],
+        }
+
+    def _letter(self, letter, her):
+        """In her language if it is there, else as its writer wrote it. Her own stand as she wrote them, whatever she reads in now."""
+        is_hers = letter["person"] == her.id
+        waits = not is_hers and letter["language"] != her.language
+        put = letter["put"] if waits else None
+        return {
+            "number": letter["number"],
+            "name": letter["name"],
+            "colour": letter["figure"],
+            "you": is_hers,
+            "words": put or letter["words"],
+            "own": {"language": letter["language"], "words": letter["words"]} if put else None,
+            "comes": waits and not put and letter["may_come"] and self._can_be_paid(letter["id"], her.language),
+        }
+
+    def _readers(self, club, but):
+        """Everybody else of the club with a browser."""
+        held = self._store.held(club)
+        return [{"name": one.name, "colour": one.colour, "language": one.language} for one in self._store.people(club) if one.id in held and one.id != but]
+
+    def nights(self, club, you):
+        """`state.page.nights`, for somebody who has the club's page: who has written, and that something is new; nothing else, whether she has finished or not. Being told it
+        puts the light out. What was new when she came stays so on this page until she has them open."""
+        page = self._live.page_of[you.id]
+        if page.letters_since is None:
+            page.letters_since = self.kept.seen(you.id, club.id)
+        try:
+            self.kept.has_seen_all(you.id, club.id)
+        except sqlite3.Error as problem:  # the light stays for once; she is told all the same
+            log.error("what person %s has seen could not be written: %s", you.id, type(problem).__name__)
+        wrote, has_she = self.kept.wrote(club.id, NIGHT, you.id)
+        if not wrote and not has_she:
+            return []
+        is_open, is_new = self.kept.may_read(you.id, club.id, NIGHT), self.kept.is_new(you.id, club.id, page.letters_since)
+        return [{"night": NIGHT, "open": is_open, "new": is_new, "you": has_she, "wrote": wrote}]
+
+    # Another language
+
+    def _ask(self, letters, language, payer, club):
+        if self.road is None:
+            return
+        for letter in self.kept.begin_asking(letters, language):
+            self._spent.pop((letter["id"], language), None)
+            errand = asyncio.get_running_loop().create_task(self._put(letter, language, (payer, club)))
+            self._live.errands.add(errand)  # they end with the server
+            errand.add_done_callback(self._live.errands.discard)
+
+    async def _put(self, letter, language, payer):
+        friends = list(dict.fromkeys(one.name.split()[0] for one in self._store.people(letter["club"]) if one.name))
+        try:
+            put = await self.road.put(letter["words"], letter["language"], language, friends, payer)
+            words, tried, spent = cleaned(put.words or ""), put.tried, put.spent
+        except Exception as problem:  # its text may hold the letter, so only its kind is logged
+            log.error("letter %s was not put into %s: %s", letter["id"], language, type(problem).__name__)
+            words, tried, spent = "", True, False
+        self._live._now(self._has_come, (letter, language, words, tried, spent))
+
+    def _has_come(self, what):
+        letter, language, words, tried, spent = what
+        if words:
+            self.kept.came(letter["id"], language, words)
+        elif tried:
+            self.kept.failed(letter["id"], language)
+        if spent and not words:
+            today = self._today()
+            self._spent = {about: day for about, day in self._spent.items() if day == today} | {(letter["id"], language): today}
+        self.tell_open(letter["club"])
+
+    def _can_be_paid(self, letter, language):
+        return self.road is not None and self._spent.get((letter, language)) != self._today()
+
+    def _today(self):
+        return day_of(self._live.clock())

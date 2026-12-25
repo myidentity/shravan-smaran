@@ -4,7 +4,8 @@ import logging
 
 from server.hour import hour_on
 from server.messages import is_count
-from server.moves import APART, READING_PLACES, Refused
+from server.moves import READING_PLACES, Refused
+from server.ways import APART, LETTERS, way_of
 from worker.notebook import forget_what_was_asked
 
 log = logging.getLogger("server")
@@ -29,7 +30,15 @@ class ClubPage:
         chosen a language at the door is nobody of the club yet."""
         held = self._store.held(club.id)
         others = [one for one in people if one.id != you.id and (one.named or one.been or one.inviter)]
-        return {"people": [self._other(one, you, one.id in held, one.id in here) for one in others], "mine": self._stage(you) or "begun"}
+        told = {"people": [self._other(one, you, one.id in held, one.id in here) for one in others], "mine": self._stage(you) or "begun"}
+        if way_of(club) != LETTERS:
+            return told
+        languages = {one.id: one.language for one in others}
+        return {
+            "people": [{**one, "language": languages[one["id"]]} for one in told["people"]],
+            "mine": told["mine"],
+            "nights": self._live.letters.nights(club, you),
+        }
 
     def _other(self, one, you, is_in, has_a_page):
         return {
@@ -57,6 +66,8 @@ class ClubPage:
 
     def set_hour(self, page, days, half_hour):
         club = self._must_have_started_it(page)
+        if way_of(self._store.club(club)) == LETTERS:
+            raise Refused("who write to each other never meet")
         no_day = days is None and half_hour is None
         self._store.set_hour(club, None if no_day else hour_on(days, half_hour, self._live.clock()))
 
@@ -70,8 +81,10 @@ class ClubPage:
             self._store.forget_cards_of_what_they_asked(her.id)
             forget_what_was_asked(self._store.db, her.id)
             self._store.free_name(her.id)
+            self._live.letters.kept.nobodys(her.id)
         self._have_talked.pop(her.id, None)
         self._live.is_nobodys(her)
+        self._live.letters.tell_open(club)
 
     def _must_have_started_it(self, page):
         """Gives the number of the club."""
@@ -86,7 +99,7 @@ class ClubPage:
         """After `come_in`, before anybody is told: in a club that reads apart the talk opens now if they are not the first in the room and one of those there has begun
         the book. Once for each visit of a page: whoever has been in a talk on theirs begins the next one by a press."""
         her = self._store.person(person)
-        if self._store.club(her.club).kind != APART:
+        if way_of(self._store.club(her.club)) != APART:
             return
         if self._have_talked.get(person) != her.page and not self._live.minutes.are_over(her.club):
             self._open_the_talk(her)
@@ -104,5 +117,6 @@ class ClubPage:
         return self.may_be_open(self._store.person(person).club)
 
     def may_be_open(self, club):
-        """The same for the call of the club's room: of those who read apart nobody waits in it alone."""
-        return self._store.club(club).kind != APART or len(self._store.in_room(club)) > 1
+        """The same for the call of the club's room: of those who read apart nobody waits in it alone, and who write to each other have none."""
+        way = way_of(self._store.club(club))
+        return way != LETTERS and (way != APART or len(self._store.in_room(club)) > 1)

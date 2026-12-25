@@ -4,7 +4,9 @@ of what somebody asked in private.
 
 from dataclasses import dataclass
 from time import time
+from types import SimpleNamespace
 
+from server.ways import EVENING, way_of
 from worker.handover import read_talk, write_said
 
 HEARD_EVERY = 3.0  # seconds: the moment at which words were heard is written no oftener
@@ -33,8 +35,8 @@ class Record:
 
     def is_evening(self):
         """Whether this is the talk of an open evening, in which the app plays three (`played.py`)."""
-        row = self._db.execute("SELECT kind FROM clubs WHERE id = ?", (self._club,)).fetchone()
-        return row is not None and row["kind"] == "evening"
+        row = self._db.execute("SELECT kind, writes FROM clubs WHERE id = ?", (self._club,)).fetchone()
+        return row is not None and way_of(SimpleNamespace(**row)) == EVENING
 
     def played(self):
         """{1, 2 or 3 of `book.evening.PLAYED`: the number under which that one says something here}."""

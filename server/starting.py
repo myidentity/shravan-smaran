@@ -46,6 +46,7 @@ class Starting:
         self._live.comes_by(CLUB, person)
         self._live.cards.look(person)  # they may have come along
         self._live.make_theirs(page, page.club, person, page.word, secret)
+        self._live.letters.tell_open(page.club)  # who will read them is another thing now
 
     def door(self, club, people):
         """`state.door`, for whoever is nobody here yet."""

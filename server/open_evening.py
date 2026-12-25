@@ -10,6 +10,7 @@ from server.evening_moves import AT_A_TOP, EveningMoves
 from server.evenings import NONE_NOW
 from server.messages import WITHOUT_ANSWER, is_word
 from server.moves import Refused
+from server.ways import EVENING, way_of
 
 log = logging.getLogger("server")
 
@@ -45,7 +46,7 @@ class OpenEvening:
 
     def gone(self, person):
         """No page of theirs has been open for a while; they may be somebody of a club. The three do not talk on without her."""
-        if self._store.club(person.club).kind == "evening" and person.place == "room" and self._moves.is_open(person.club):
+        if way_of(self._store.club(person.club)) == EVENING and person.place == "room" and self._moves.is_open(person.club):
             self._is_over(person.club, "one_left")
 
     def shown(self, club, people, person, state):
