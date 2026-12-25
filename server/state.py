@@ -93,6 +93,7 @@ def _other(person):
     return {
         "id": person.id,
         "name": person.name,
+        "language": person.language,
         "colour": person.colour,
         "inviter": bool(person.inviter),
         "place": "paused" if person.place == "asking" else person.place,

@@ -6,7 +6,7 @@ from tests.made_night import FIRST
 from tests.server_club import CLUB, INVITER
 from tests.server_web import running
 
-SHOWN = {"id", "name", "colour", "inviter", "place", "line"}
+SHOWN = {"id", "name", "language", "colour", "inviter", "place", "line"}
 
 
 async def test_a_stranger_learns_only_whose_club_it_is(tmp_path, made_night):
@@ -57,6 +57,14 @@ async def test_a_question_shows_to_the_others_as_a_pause_and_as_nothing_else(tmp
         assert "asking" not in str(two.told)
 
 
+async def test_everybody_is_told_in_which_language_the_others_read(tmp_path, made_night):
+    async with running(tmp_path, made_night) as server:
+        one = await server.inviter("kn")
+        two = await server.guest(name="Ravi")
+        assert [person["language"] for person in two.state["people"]] == ["kn"]
+        await one.until(lambda state: [person["language"] for person in state["people"]] == ["en"])
+
+
 async def test_you_are_told_everything_about_yourself(tmp_path, made_night):
     async with running(tmp_path, made_night) as server:
         inviter = await server.inviter("kn")
@@ -104,7 +112,9 @@ async def test_a_guest_without_a_name_is_told_without_one(tmp_path, made_night):
     async with running(tmp_path, made_night) as server:
         one = await server.guest(name="\u200d")
         two = await server.guest()
-        assert two.state["people"] == [{"id": one.id, "name": "", "colour": 1, "inviter": False, "place": "room", "line": FIRST}]
+        assert two.state["people"] == [
+            {"id": one.id, "name": "", "language": "en", "colour": 1, "inviter": False, "place": "room", "line": FIRST}
+        ]
 
 
 async def test_the_inviters_address_makes_any_browser_the_inviter(tmp_path, made_night):

@@ -76,7 +76,7 @@ async def test_what_somebody_does_about_an_invitation_is_told_to_nobody(tmp_path
         await settled(one, two, three)
         assert len(one.told) == before[0] + 1 and len(three.told) == before[2] + 1, "only the answer to the press of the test itself"
         assert three.state["discussion"]["invited_ms"] > 0
-        assert set(one.state["people"][0]) == {"id", "name", "colour", "inviter", "place", "line"}
+        assert set(one.state["people"][0]) == {"id", "name", "language", "colour", "inviter", "place", "line"}
 
 
 async def test_an_invitation_that_has_run_out_brings_no_word_of_its_own(tmp_path, made_night):

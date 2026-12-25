@@ -120,7 +120,7 @@ not understood, or holds a number that makes no sense, changes nothing and close
  "club": {"name": "...", "hour": {"text": "8:30", "left_ms": 5400000}, "inviter": {"id": 1, "name": "...", "colour": 0}},
  "you": {"id": 2, "name": "", "language": "kn", "colour": 1, "inviter": false, "place": "room", "line": 252, "ask": null, "in_book": false},
  "inside": true,
- "people": [{"id": 1, "name": "...", "colour": 0, "inviter": true, "place": "reading", "line": 260}],
+ "people": [{"id": 1, "name": "...", "colour": 0, "inviter": true, "language": "en", "place": "reading", "line": 260}],
  "count": {"by": 1, "left_ms": 4200},
  "stirred": "5c0e9f1a",
  "enough": false,
@@ -137,7 +137,7 @@ not understood, or holds a number that makes no sense, changes nothing and close
   place is `asking`, else null. It is random: a number that was counted up would tell her how often the others have asked.
 - `inside`: somebody else is in the club's room. It is what the door needs, and all that the door gets: at the door `people` is empty.
 - `people`: the others who are in the room, reading, paused or at the night's end, never those at the door. Their place is `room`, `reading`,
-  `paused` or `ended`; who has ended stands at the last line.
+  `paused` or `ended`; who has ended stands at the last line. `language`: the one they read in, or null.
 - `you.in_book`: she has begun the book and not finished it, so "And then?" may lead her there from the room.
 - `discussion` is null unless one is open and she is in the room, reading or paused. `line` is how far it goes, `by` who asked for it, `open_ms` for how
   long it has been open. Who is in the room is in it. `invited_ms` is what is left of an invitation to her: 0 when she has put it away, when its 30
