@@ -48,7 +48,7 @@ class Own:
         """Those of one person, in the order in which they were first asked. The same words twice are one card."""
         alike = {}
         for one in Notebook(self._db, person).for_cards():
-            if _on_card(one):
+            if self._on_card(one):
                 alike.setdefault(_words(one), []).append(one)
         return [self._card(ones, today) for ones in alike.values()]
 
@@ -56,7 +56,7 @@ class Own:
         """Give each a word at which it can be read aloud."""
         notebook = Notebook(self._db, person)
         for one in notebook.for_cards():
-            if _on_card(one) and one.card_word is None:
+            if self._on_card(one) and one.card_word is None:
                 notebook.name_card(one.number, secrets.token_urlsafe(WORD_BYTES))
 
     def aloud(self, person):
@@ -67,13 +67,16 @@ class Own:
             waits = one.aloud and one.again is None
             if waits and _words(one) not in newer:
                 waiting.insert(0, one.number)
-            if waits or _on_card(one):
+            if waits or self._on_card(one):
                 newer.add(_words(one))
         return {one.number: day_of(one.pressed_at) for one in everything if one.aloud}, waiting
 
+    def _on_card(self, one):
+        return _on_card(one, self._night)
+
     def _card(self, ones, today):
         shown = next((one for one in reversed(ones) if day_of(one.pressed_at) < today), ones[-1])
-        answer, line = _on_card(shown)
+        answer, line = self._on_card(shown)
         return OwnCard(
             numbers=tuple(one.number for one in ones),
             first=day_of(ones[0].pressed_at),
@@ -159,11 +162,14 @@ async def _answered(judge, ask, words):
     return answer.kind, answer.text, line and line.line
 
 
-def _on_card(one):
-    """(the answer, the number of the book's line) that its card shows, or None if it has none: what was said aloud is never shown."""
-    if not one.aloud:
-        return one.answer, one.line
-    return (one.again_text, one.again_line) if one.again in (ANSWER, LINE) else None
+def _on_card(one, night):
+    """(the answer, the number of the book's line) that its card shows, or None if it has none: what was said aloud is never shown. A line before the part
+    is not shown either, for nobody has read it in the app; where it was the whole answer, there is no card."""
+    if one.aloud and one.again not in (ANSWER, LINE):
+        return None
+    answer, line = (one.again_text, one.again_line) if one.aloud else (one.answer, one.line)
+    line = line if line is None or line >= night.first else None
+    return (answer, line) if answer or line is not None else None
 
 
 def _words(one):
@@ -181,5 +187,5 @@ def read_aloud(db, night, word, side):
     one = next(one for one in Notebook(db, person).for_cards() if one.number == number)
     if side == "front":
         return person, one.question, one.language
-    answer, line = _on_card(one)
+    answer, line = _on_card(one, night)
     return person, " ".join(text for text in (answer, night.lines(one.language).get(line)) if text), one.language

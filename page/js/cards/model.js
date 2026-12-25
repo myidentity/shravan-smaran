@@ -7,7 +7,7 @@ const FROM = ["door", "ended", "text"]; // where the server takes a press on a c
 const PATIENT = 1000; // milliseconds that the screen she comes from stands there while the cards are fetched
 const AGAIN = 2000; // milliseconds until the server is asked once more
 const QUIET = 4000; // milliseconds in which she tries to remember, when both sides are read to her
-const NOT_FINISHED = { finished: false, next: null, aloud: true, cards: [] }; // what the server says of whoever has not come to the last line
+const NOT_FINISHED = { finished: false, next: null, aloud: true, day: null, cards: [] }; // what the server says of whoever has not come to the last line
 const HANGING = 3; // pictures in the tree when all is done
 
 /** Whether the server still has the card of this press for today. "Not today" is of all of them. */
@@ -181,11 +181,12 @@ export class Cards {
     this.draw();
   }
 
-  /** "I forgot", "I remembered", "Not today". The next card comes at once; without a line this one stands until the server has heard of it. */
+  /** "I forgot", "I remembered", "Not today". The next card comes at once; without a line this one stands until the server has heard of it. A press says on which day its
+   * card was shown: one that arrives on another day counts for nothing. */
   press(t) {
     this.hush();
     const { number, drawing } = t === "not_today" ? { number: null } : this.card;
-    const press = { t, card: number, drawing };
+    const press = { t, card: number, drawing, day: this.told.day };
     this.untold = [...this.untold.filter((one) => one !== this.standing), press]; // she may think better of it while it stands there
     if (this.line.greeted) this.goOn(press);
     else this.standing = press;
@@ -215,7 +216,7 @@ export class Cards {
     this.telling = true;
     while (this.untold.length > 0 && this.line.greeted && FROM.includes(this.there())) {
       const [press] = this.untold;
-      const { answer, why } = await this.ask(press.t, press.card === null ? {} : { card: press.card });
+      const { answer, why } = await this.ask(press.t, press.card === null ? { day: press.day } : { card: press.card, day: press.day });
       if (!answer && why === null) continue; // as soon as there is a line
       this.untold = this.untold.filter((one) => one !== press && one.card !== press.card);
       if (this.standing?.card === press.card) this.goOn(this.standing);

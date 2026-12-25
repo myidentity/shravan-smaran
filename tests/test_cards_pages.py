@@ -106,9 +106,9 @@ async def test_whoever_finished_without_getting_them_has_them_at_the_next_hello(
         assert (await page.hello(fresh=False))["t"] == "ok" and page.state["cards"] == THERE
 
 
-async def test_before_the_end_a_page_that_asks_is_told_that_nothing_is_there(tmp_path, made_night):
-    async with running(tmp_path, made_night) as server:
-        assert await her_cards(await server.reader("eye")) == {"t": "cards", "finished": False, "next": None, "aloud": True, "cards": []}
+async def test_before_the_end_a_page_that_asks_is_told_that_nothing_is_there(tmp_path, made_night, clock):
+    async with running(tmp_path, made_night, clock=clock) as server:
+        assert await her_cards(await server.reader("eye")) == {"t": "cards", "finished": False, "next": None, "aloud": True, "day": "2027-01-15", "cards": []}
 
 
 async def test_before_she_is_anybody_there_is_no_card(tmp_path, made_night):
@@ -141,13 +141,31 @@ async def test_a_line_that_dies_between_the_press_and_its_answer_leaves_a_press_
     async with running(tmp_path, made_night, times=CALM, clock=clock) as server:
         page = await rested(await to_the_end(server, kind), kind)
         number = (await her_cards(page))["cards"][0]["number"]
-        await page.send(t="remembered", n=99, card=number)
+        day = page.day_of_the_cards
+        await page.send(t="remembered", n=99, card=number, day=day)
         await page.socket.close()
         same = await (server.alone if page.link is None else server.browser)(like=page, word=page.word)
         await same.hello(fresh=False)
-        assert (await same.press("remembered", card=number))["t"] == "sorry"
+        assert (await same.press("remembered", card=number, day=day))["t"] == "sorry"
         assert number not in [card["number"] for card in (await her_cards(same))["cards"]]
         assert server.stored("SELECT rung, pressed, due FROM my_cards WHERE number = ?", number) == [(1, "2027-01-15", "2027-01-18")]
+
+
+@pytest.mark.parametrize("kind", KINDS)
+@pytest.mark.parametrize("press", ["remembered", "forgot", "not_today"])
+async def test_a_press_on_what_was_shown_yesterday_counts_for_nothing(tmp_path, made_night, clock, kind, press):
+    """A page without a line at midnight, or a press that was long on its way: the card may come today as well, and has not been looked at."""
+    async with running(tmp_path, made_night, times=CALM, clock=clock) as server:
+        page = await rested(await to_the_end(server, kind), kind)
+        number = (await her_cards(page))["cards"][0]["number"]
+        about = {} if press == "not_today" else {"card": number}
+        yesterday, before = page.day_of_the_cards, server.stored("SELECT * FROM my_cards")
+        clock.now += 24 * 60 * 60
+        for day in (yesterday, None, 5):
+            assert (await page.press(press, **about, day=day))["t"] == "sorry"
+        assert server.stored("SELECT * FROM my_cards") == before
+        await her_cards(page)
+        assert page.day_of_the_cards != yesterday and (await page.press(press, **about))["t"] == "ok"
 
 
 @pytest.mark.parametrize("kind", KINDS)

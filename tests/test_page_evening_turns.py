@@ -150,6 +150,21 @@ def test_a_page_that_is_loaded_after_the_last_turn_knows_that_it_is_hers(evening
     page.locator("[data-press=hear_them]").wait_for()
 
 
+def test_tap_to_listen_does_not_silence_the_turn_that_is_being_said(evening, opens):  # noqa: F811
+    """The page was loaded in the middle of the talk, and this browser lets it sound all the same."""
+    evening.seconds, evening.sounds[1] = 30, a_sound(30)
+    evening.in_the_talk("en")
+    page = opens()
+    until(page, "window.call?.room")
+    page.evaluate("call.join('svaram')")
+    says(page, "turn", number=1)
+    page.wait_for_selector(SPEAKS)
+    assert page.locator(".says-it").get_attribute("aria-live") == "off", "it is heard, and does not stand alone"
+    tap(page, "hear_them")
+    page.wait_for_timeout(200)
+    assert page.evaluate("sounds.some((sound) => !sound.paused && sound.currentTime > 0)")
+
+
 def test_nobody_pretends_to_listen_while_she_speaks(evening, opens):  # noqa: F811
     page = into_the_talk(evening, opens, turn=1)
     tap(page, "talk")

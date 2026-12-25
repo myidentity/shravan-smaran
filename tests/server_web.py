@@ -79,12 +79,19 @@ class Browser:
         await self.socket.send_str(json.dumps(message))
 
     async def press(self, t, **what):
-        """Sends it and reads on until its answer. Gives the answer."""
+        """Sends it and reads on until its answer. Gives the answer. A press on a card says on which day it was shown, as the page does."""
         self.n += 1
+        if t in ("remembered", "forgot", "not_today"):
+            what = {"day": self.day_of_the_cards} | what
         await self.send(t=t, n=self.n, **what)
         while (message := await self.next()).get("n") != self.n:
             pass
         return message
+
+    @property
+    def day_of_the_cards(self):
+        """The day that the last cards named which this page was told."""
+        return next((message["day"] for message in reversed(self.told) if message["t"] == "cards"), None)
 
     async def hello(self, fresh=True, **what):
         if self.secret:

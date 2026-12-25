@@ -41,6 +41,12 @@ The files here hold made-up places: `example.org`, the user `app`, `/home/app`. 
    .venv/bin/python -m worker.smaran.night --sounds --limit 50 --yes
    ```
 
+   And the voices of the three at the open evening: four files a language, `evening-1.m4a` to `evening-4.m4a`, in the same folder. Without them their words stand on the screen alone.
+
+   ```bash
+   .venv/bin/python -m worker.open_evening --sounds --limit 50 --yes
+   ```
+
 4. The two units, as somebody who may use `sudo`. Look at the numbers in them first (below):
 
    ```bash
@@ -76,11 +82,16 @@ A club, as the user `app` in `/home/app/shravan-smaran`. It prints the club's li
 sudo -iu app
 cd shravan-smaran && git pull && .venv/bin/pip install -r requirements.txt
 exit
-sudo systemctl restart shravan-smaran-server shravan-smaran-worker
+sudo systemctl stop shravan-smaran-worker shravan-smaran-server
+sudo systemctl start shravan-smaran-server
+sudo systemctl start shravan-smaran-worker
 ```
 
-If the tables have changed, both programs say "The store ... was made by another version of this app" and do not start (`journalctl -u shravan-smaran-server`). Then stop
-both units, move `data/entry.db`, `data/entry.db-wal` and `data/entry.db-shm` away, and start them again: clubs have to be made anew, and everybody begins at the beginning.
+Both old programs stop before a new one starts, and the server starts first: if the tables have changed since the version before, it brings `data/entry.db` over in place, and everybody keeps their place,
+their cards and their club. Before that it lays a whole copy beside it, `data/entry.db.version-5`, for the app's user only. A worker that is started too early says "Start the server first" and ends; systemd starts it again.
+
+The way back to the version before: stop both units, move `data/entry.db`, `data/entry.db-wal` and `data/entry.db-shm` away, copy `data/entry.db.version-5` to `data/entry.db`, and start the older code. Whatever came after the change is
+lost then. A store that is older still is refused in one sentence, and has to be moved away.
 
 A restart leaves the calls that are open to themselves. To close them too, stop both units and run this as `app`:
 

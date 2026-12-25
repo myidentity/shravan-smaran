@@ -52,15 +52,15 @@ def test_everybody_with_their_language_and_this_reader_first(room, club):
 @pytest.mark.parametrize("many", [1, 2, 3, 4, 5, 8, 9, 12])
 def test_nobody_is_left_out_however_many_there_are(room, club, many):
     club.tell_state(people=friends(many - 1))
-    assert len(labels(room)) == many
+    wait_for(room, lambda: len(labels(room)) == many)  # the page draws a moment after it was told
     assert room.locator(".wall .bench .person, .second-row .person, .riser .person").count() == many
 
 
 def test_all_is_said_only_where_it_is_so(room, club):
     club.tell_state(people=friends(3))
-    assert headline(room) == "Four of you are here."
+    wait_for(room, lambda: headline(room) == "Four of you are here.")
     club.tell_state(all_here=True)
-    assert headline(room) == "All four of you are here."
+    wait_for(room, lambda: headline(room) == "All four of you are here.")
     until(room, "window.call?.room")
     room.evaluate("call.join('p-9')")  # one more, of whom the server says nothing
     assert headline(room) == "Five of you are here."

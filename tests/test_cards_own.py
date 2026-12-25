@@ -9,6 +9,7 @@ from book.cards import SIDES
 from server.moves import Refused
 from tests.made_night import LINES
 from tests.server_cards import NIGHT, MadeCards, again, moment, stored_question
+from worker.smaran.own import read_aloud
 
 WHERE = "Where is the key?"
 
@@ -32,6 +33,18 @@ def the_next_day(made, person=None):
 
 
 # Which answers
+
+
+def test_a_line_before_the_part_is_not_shown_and_where_it_was_all_there_is_no_card(made):
+    """Lines 1 to 3 are the story so far: an answer may rest on one, and nobody has read them in the app."""
+    made.ask("Where was the well?", answer="Behind the house.", line=1, way="eye")
+    made.ask("Who drank from it?", answer="", kind="line", line=2, way="eye")
+    made.finish()
+    the_next_day(made)
+    (card,) = own(made)
+    assert (card["question"], card["answer"], card["quote"]) == ("Where was the well?", "Behind the house.", None)
+    word = card["sounds"]["back"].split("/")[2]
+    assert read_aloud(made.store.db, made.night, word, "back")[1] == "Behind the house."
 
 
 @pytest.mark.parametrize("how", [{"way": "eye"}, {"way": "ear", "typed": 7}])

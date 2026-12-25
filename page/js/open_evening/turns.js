@@ -24,10 +24,12 @@ export class Turns {
     this.audio.addEventListener("ended", () => this.audio.ended && this.finish());
   }
 
-  /** In the tap that leads in: later they speak on nobody's press. */
+  /** In the tap that leads in: later they speak on nobody's press. A turn that is being said just now goes on. */
   wake() {
-    if (!this.woken) wake(this.audio);
+    if (this.woken) return;
     this.woken = true;
+    if (this.now && !this.now.alone) this.audio.play().catch(() => {});
+    else wake(this.audio);
   }
 
   /** All of them, in the language of the evening; none until the file is there. */
