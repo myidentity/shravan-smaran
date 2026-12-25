@@ -198,17 +198,17 @@ async def test_somebody_is_put_out_of_the_clubs_call_and_their_passes_for_it_end
     await calls.put_out(LINK, 2)  # gone already: nothing to do
 
 
-async def test_the_people_in_ones_own_rooms_are_counted_and_svaram_with_them(calls, livekit):
+async def test_who_is_in_ones_own_rooms_is_told_and_svaram_with_them(calls, livekit):
     livekit.rooms = {
         club_room(LINK): [somebody("p-1"), somebody("p-2", False)], ROOM: [somebody("p-2"), somebody("agent-1", False, agent=True)],
         own_room(LINK, 3): [], "another-apps-room": [somebody("p-1")], own_room("another", 2): [somebody("p-2")],
     }  # fmt: skip
     livekit.not_listed_yet = {club_room(LINK), ROOM}
     asked = {club_room(LINK), ROOM, own_room(LINK, 3), own_room(LINK, 4)}
-    assert await calls.crowd(asked) == {club_room(LINK): 2, ROOM: 2}
+    assert await calls.crowd(asked) == {club_room(LINK): ["p-1", "p-2"], ROOM: ["p-2", "agent-1"]}
     assert {one.request.room for one in livekit.asked if one.method == "ListParticipants"} <= asked, "nobody else's is looked into"
     many = {own_room(LINK, person) for person in range(1000)}
-    assert await calls.crowd(many) == {ROOM: 2}
+    assert await calls.crowd(many) == {ROOM: ["p-2", "agent-1"]}
     assert max(len(one.request.names) for one in livekit.asked if one.method == "ListRooms") <= 100
     livekit.asked.clear()
     assert await calls.crowd(set()) == {} and livekit.asked == [], "a list without names would be everybody's"
