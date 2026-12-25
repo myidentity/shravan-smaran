@@ -9,6 +9,7 @@ from server.names import clean_name
 READING_PLACES = ("reading", "paused", "asking")  # these have the person's own call room
 MOST_PEOPLE = 12  # in one club, the inviter among them
 MOST_BROWSERS = 48  # that may choose a language with one link: one person may open it in two
+PLACE_IS_KEPT = 24 * 60 * 60.0  # seconds without a page; after them somebody new may have it
 
 
 class Refused(Exception):
@@ -31,19 +32,32 @@ class Moves:
         self._must_be_ready(code)
         with self.store.change():
             self._must_have_a_place(club.id)
-            if len(self.store.people(club.id)) >= MOST_BROWSERS:
+            if len(self.store.people(club.id)) - len(self._long_away(club.id)) >= MOST_BROWSERS:
                 raise Full("too many have chosen a language")
             person = self.store.add_person(club.id, code, self.night.first, page)
+            self.store.set_seen(person, self.clock())
             return person, self.store.add_browser(person)
 
     def arrive(self, person, page, fresh, new_browser=False):
         """A page of theirs has connected. A fresh one becomes theirs, and finds the book standing: it has no sound
-        that may play yet. Gives the secret for a browser that has none, else None."""
+        that may play yet. Gives the secret for a browser that has none, else None. Whoever comes back after a day to a club
+        that has filled up meanwhile has no place in it, but still their line."""
         with self.store.change():
+            found = self.store.person(person)
+            if found.been and not found.inviter and person in self._long_away(found.club) and self._is_full(found.club):
+                self.store.set_been(person, False)
+                self.store.set_place(person, "door")
+            self.store.set_seen(person, self.clock())
             self.store.set_page(person, page)
             if fresh and self.store.person(person).place in ("reading", "asking"):
                 self.store.set_place(person, "paused")
             return self.store.add_browser(person) if new_browser else None
+
+    def see(self, people):
+        """They have a page open now."""
+        with self.store.change():
+            for person in people:
+                self.store.set_seen(person, self.clock())
 
     # At the door
 
@@ -151,8 +165,16 @@ class Moves:
             self.store.set_count(person.club, None, None)
 
     def _must_have_a_place(self, club):
-        if sum(1 for person in self.store.people(club) if person.been or person.inviter) >= MOST_PEOPLE:
+        if self._is_full(club):
             raise Full("nobody new can come in")
+
+    def _is_full(self, club):
+        away = self._long_away(club)
+        return sum(1 for one in self.store.people(club) if one.inviter or (one.been and one.id not in away)) >= MOST_PEOPLE
+
+    def _long_away(self, club):
+        """Those who have had no page open for so long that somebody else may have their place."""
+        return self.store.not_seen_since(club, self.clock() - PLACE_IS_KEPT)
 
     def _must_be_ready(self, code):
         if code not in self.ready:

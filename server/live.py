@@ -76,7 +76,7 @@ class Live:
                     self._watch_absence(person.id)
                     self.rest.stirred(person)
             self._keep_time(club)
-        self.counting = asyncio.get_running_loop().create_task(self.minutes.watch(self._tell_everybody))
+        self.counting = asyncio.get_running_loop().create_task(self.minutes.watch(self._calls_were_looked_at))
 
     def stop(self):
         """Closes every page and every timer. Nothing changes in the store: a stopped server is nobody's leaving."""
@@ -253,6 +253,11 @@ class Live:
             if page is pressed or shows != page.shows:
                 page.shows = shows
                 page.tell(**state)
+
+    def _calls_were_looked_at(self):
+        """About once a minute."""
+        self.moves.see(self.page_of)
+        self._tell_everybody()
 
     def _tell_everybody(self):
         for club in {page.club for page in self.pages if page.club is not None}:
