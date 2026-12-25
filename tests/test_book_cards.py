@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from book.cards import DRAWINGS, GIVEN, LONGEST, Card, cards_file, is_short, load_cards, sound_file, write_cards
+from book.cards import DRAWINGS, GIVEN, LONGEST, Card, cards_file, load_cards, sound_file, write_cards
 from book.reading import Night
 from tests.made_cards import CARDS, cards_in
 from tests.made_night import FIRST, LAST, PART
@@ -44,19 +44,6 @@ def test_the_sound_of_a_side_is_there_or_it_is_not(made_night):
     assert made_night.card_sound("xx", 1, "front") is None and made_night.card_sound("en", 1, "../../en/part-2") is None
 
 
-@pytest.mark.parametrize("part", LONGEST)
-def test_what_is_longer_than_its_place_is_too_long_in_any_language(part):
-    card = Card(**CARDS[0])
-    lines = {"en": "a" * 90, "kn": "ಅ" * 90}
-    assert is_short(card, lines)
-    much = "x" * (LONGEST[part] + 1)
-    if part == "line":
-        assert not is_short(card, {**lines, "kn": "ಅ" * 91})
-    else:
-        texts = [{"en": "short", "kn": much}] if part == "point" else {"en": "short", "kn": much}
-        assert not is_short(Card(**{**CARDS[0], "points" if part == "point" else part: texts}), lines)
-
-
 def test_the_longest_of_each_part():
     assert LONGEST == {"question": 64, "title": 32, "point": 60, "line": 90}
 
@@ -68,13 +55,19 @@ def test_the_made_up_cards_are_cards_of_the_made_up_night():
     assert cards_in.__doc__
 
 
+def has_room(card, lines):
+    """`lines`: {language: the book's line under the card}."""
+    texts = [("question", card.question), ("title", card.title), *(("point", point) for point in card.points), ("line", lines)]
+    return all(len(text) <= LONGEST[part] for part, by_language in texts for text in by_language.values())
+
+
 def test_the_cards_of_the_book_itself_stand_in_every_language_and_have_room():
     path = cards_file(THE_BOOK.part, THE_BOOK.folder)
     if not path.exists():
         pytest.skip("they are not made yet")
     for card in load_cards(path):
         assert THE_BOOK.first <= card.line <= THE_BOOK.last
-        for code in ("en", "kn"):
-            assert is_short(card, {code: THE_BOOK.lines(code)[card.line]})
+        assert all(card.stands_in(code) for code in ("en", "kn"))
+        assert has_room(card, {code: THE_BOOK.lines(code)[card.line] for code in ("en", "kn")})
     given = [card for card in load_cards(path) if not card.dropped][:GIVEN]
     assert len({card.drawing for card in given}) == len(given), "no two have the same drawing"

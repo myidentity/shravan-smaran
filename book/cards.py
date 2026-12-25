@@ -48,12 +48,6 @@ def write_cards(path, cards):
     write_json(path, {"cards": [asdict(card) for card in cards]})
 
 
-def is_short(card, lines):
-    """Whether all of it has room on the lowest phone. `lines`: {language: the book's line under the card}."""
-    texts = [("question", card.question), ("title", card.title), *(("point", point) for point in card.points), ("line", lines)]
-    return all(len(text) <= LONGEST[part] for part, by_language in texts for text in by_language.values())
-
-
 def sound_file(sounds, language, number, side):
     """Where one side of a card, said aloud, lies beside the part's sound."""
     return Path(sounds) / language / f"card-{number}-{side}.m4a"
