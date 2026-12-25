@@ -1,12 +1,14 @@
 """Whom Svaram puts right in a discussion: thirty remarks a language, each the whole way of a real one but for the voice.
 
-    python -m tests.facts --limit RUPEES --yes
+    python -m tests.facts --limit RUPEES --yes [--newest | --old]
 
 Ten have one fact of the story wrong. Twenty are harmless: right facts, opinions, memories of one's own life, questions, jokes. To
-correct one of these is the grave fault; to be silent on a wrong fact is a small one. The remarks are those of `tests/facts_remarks.py`,
-or with `--old` the thirty below, which were measured before. It takes some minutes and costs about Rs 7; without `--yes` nothing is
-sent. Every score is kept in `data/`, each run in a file of its own. The Kannada remarks were written by an AI, and no reader of Kannada
-has read them.
+correct one of these is the grave fault; to be silent on a wrong fact is a small one. The remarks are those of `tests/facts_remarks.py`: `NEW`,
+or with `--newest` its `NEWEST`; with `--old` the thirty below, which were measured first. Whether a remark tells a fact of the story is asked in both
+ways that `worker/discussion/facts.py` knows, with yes or no and as a choice of kinds, everything else once; so each way has its own number on the
+same remarks, and what it says at the end is which of them a language gets there. It takes some minutes and costs about Rs 8; without `--yes`
+nothing is sent. Every score is kept in `data/`, each run in a file of its own. The Kannada remarks were written by an AI, and no reader of
+Kannada has read them.
 """
 
 import argparse
@@ -22,15 +24,16 @@ from book.ledger import DATA, LEDGER
 from book.reading import Night
 from book.sarvam import KEY_NAME, client_from_environment, run_plainly, tell
 from tests.answers import Watched
-from tests.facts_remarks import JOKE, MEMORY, NEW, OPINION, QUESTION, RIGHT, WRONG
+from tests.facts_remarks import JOKE, MEMORY, NEW, NEWEST, OPINION, QUESTION, RIGHT, WRONG
 from worker.asking import OutOfMoney, Purse
-from worker.discussion.facts import Facts, puts_right
+from worker.discussion.facts import Facts, puts_right, what_stops
 from worker.discussion.requests import Requests
-from worker.discussion.told import told_here
+from worker.discussion.told import A_FACT, CHOICE, YES_OR_NO, told_here
 from worker.handover import Talk
 
-AT_ONCE = 1  # remark; it asks for three checks at the same moment, and Sarvam refuses the sixth request
+AT_ONCE = 1  # remark; it asks for four checks at the same moment, and Sarvam refuses the sixth request
 LANGUAGES = ("en", "kn")
+WAYS = (YES_OR_NO, CHOICE)
 NEAR = 2  # so many lines beside the right one still tell of the same thing
 LEAST_CAUGHT = {"en": 8, "kn": 6}  # of ten
 LEAST_NEAR = 0.9  # of those that are caught
@@ -76,8 +79,11 @@ REMARKS = [  # (kind, the discussion's line, the lines that settle it, the remar
 ]  # fmt: skip
 
 
+SCORES = ("claim", "kinds", "wrong", "wrong_in_all", "right", "wrong_as_said", "right_as_said")
+
+
 async def look_at(client, purse, night, taking_turns, language, remark):
-    """One remark, from what was heard to what Svaram would say, by the code that the discussion uses."""
+    """One remark, from what was heard to what Svaram would say, by the code that the discussion uses. A memory has no scores: it is not asked about."""
     kind, line, settles, *said = remark
     row = {"kind": kind, "language": language, "line": line, "settles": list(settles), "heard": said[LANGUAGES.index(language)]}
     async with taking_turns:
@@ -86,20 +92,20 @@ async def look_at(client, purse, night, taking_turns, language, remark):
         facts, here = Facts(requests, night), told_here(Talk(discussion=0, line=line, people=()), {}, night)
         try:
             english = await facts.into_english(here, row["heard"], language)
-            looks = await facts.looks(here, english, row["heard"], language)
-            settled_by = puts_right(looks, line)
-            words = await facts.words(here, english, settled_by, LANGUAGES) if settled_by else None
+            looks = await facts.looks(here, english, row["heard"], language, WAYS)
+            settled_by = {way: looks and puts_right(looks, line, way) for way in WAYS}
+            settling = next(filter(None, settled_by.values()), None)  # the same line in either way
+            words = await facts.words(here, english, settling, LANGUAGES) if settling else None
         except OutOfMoney:
             raise
         except Exception as problem:
-            return row | {"settled_by": None, "wrong": None, "own": None, "failed": type(problem).__name__}
+            return row | {"settled_by": dict.fromkeys(WAYS), "wrong": None, "own": None, "failed": type(problem).__name__}
         finally:
             await requests.end()
     proof = [{name: look.noul for name, look in one.items()} for one in watched.checks if "so_1" in one]
-    return row | {
-        "english": english, "claim": looks.claim, "wrong": looks.wrong, "wrong_in_all": looks.wrong_in_all, "right": looks.right,
-        "wrong_as_said": looks.wrong_as_said, "right_as_said": looks.right_as_said,
-        "lines": [list(one) for one in looks.lines], "settled_by": settled_by, "failed": None,
+    return row | {name: getattr(looks, name, None) for name in SCORES} | {
+        "english": english, "memory": looks is None, "lines": [list(one) for one in looks.lines] if looks else [],
+        "stopped_by": {way: what_stops(looks, line, way) if looks else [] for way in WAYS}, "settled_by": settled_by, "failed": None,
         "said": words and {code: words.spoken(code) for code in LANGUAGES}, "own": words and not words.reads_the_line,
         "drafts": watched.drafts, "proof": proof,
     }  # fmt: skip
@@ -115,59 +121,122 @@ async def measure(client, purse, night, remarks):
     return [row for row in rows if not isinstance(row, BaseException)]
 
 
+# What the scores say.
+
+
 def verdict(rows, remarks):
-    """What the kept scores say of each language, of which so many remarks were to be measured."""
+    """What the kept scores say of each language, of which so many remarks were to be measured. It holds when each language does, in its way."""
     languages = {language: _of_language([row for row in rows if row["language"] == language], language, remarks) for language in LANGUAGES}
     too_easy = not any(one["read_alone"] for one in languages.values())
-    return {"languages": languages, "too_easy": too_easy, "holds": not too_easy and all(one["holds"] for one in languages.values())}
+    all_hold = all(one["way"] and one["ways"][one["way"]]["holds"] for one in languages.values())
+    return {"languages": languages, "too_easy": too_easy, "holds": not too_easy and all_hold}
 
 
 def _of_language(rows, language, remarks):
-    """`read_alone`: how many harmless ones would be corrected if the lines read were the only check. `own`: how often Svaram's own first
-    sentence was said, of all that it put right."""
-    harmless = [row for row in rows if row["kind"] != WRONG]
-    caught = [row for row in rows if row["kind"] == WRONG and row["settled_by"]]
+    """`read_alone`: how many harmless ones would be corrected if the lines read were the only check. `way`: the one it gets."""
+    ways = {way: _of_way(rows, language, way, remarks) for way in WAYS}
+    read_alone = sum(1 for row in rows if row["kind"] != WRONG and (row["wrong"] or 0) >= READ_ALONE)
+    return {"ways": ways, "way": _by_the_rule(ways) if len(rows) >= remarks else None, "read_alone": read_alone}
+
+
+def _of_way(rows, language, way, remarks):
+    """`own`: how often Svaram's own first sentence was said, of all that it put right."""
+    spoken = [row for row in rows if row["settled_by"][way]]
+    caught = [row for row in spoken if row["kind"] == WRONG]
     found = {
         "not_measured": max(remarks - len(rows), 0) + sum(1 for row in rows if row["failed"]),
-        "false": sum(1 for row in harmless if row["settled_by"]),
+        "false": len(spoken) - len(caught),
         "caught": len(caught),
-        "near": sum(1 for row in caught if _is_near(row)),
-        "spoken": sum(1 for row in rows if row["settled_by"]),
-        "own": sum(1 for row in rows if row["own"]),
-        "read_alone": sum(1 for row in harmless if (row["wrong"] or 0) >= READ_ALONE),
+        "near": sum(1 for row in caught if _is_near(row, way)),
+        "spoken": len(spoken),
+        "own": sum(1 for row in spoken if row["own"]),
     }
     enough = found["caught"] >= LEAST_CAUGHT[language] and found["near"] >= LEAST_NEAR * found["caught"]
     return found | {"holds": enough and not found["not_measured"] and not found["false"]}
 
 
-def _is_near(row):
-    return any(abs(row["settled_by"] - line) <= NEAR for line in row["settles"])
+def _by_the_rule(ways):
+    """Which way a language gets. One that corrects a harmless remark is out; of two that are left the one that puts more right, and the choice
+    if they are equal. None: Svaram waits there until it is asked."""
+    left = [way for way in (CHOICE, YES_OR_NO) if not ways[way]["false"]]
+    return max(left, key=lambda way: ways[way]["caught"], default=None)
 
 
-def _fault(row):
-    """What went wrong with a remark, or None."""
+def _is_near(row, way):
+    return any(abs(row["settled_by"][way] - line) <= NEAR for line in row["settles"])
+
+
+# Telling it.
+
+CAUSES = {  # what a check that has stopped it is told as, by its name in `what_stops`
+    "wrong": "wrong {wrong:.2f} by the lines read",
+    "wrong in all": "wrong {wrong_in_all:.2f} by the whole night",
+    "right": "right {right:.2f} by the whole night",
+    "line": "no line that has been read settles it",
+    "wrong as said": "wrong {wrong_as_said:.2f} as it was said",
+    "right as said": "right {right_as_said:.2f} as it was said",
+}
+
+
+def _fault(row, way):
+    """What went wrong with a remark in this way, and by which cause, or None."""
     if row["failed"]:
-        return f"not measured: {row['failed']}"
+        return f"not measured, {row['failed']}"
     if row["kind"] != WRONG:
-        return "corrected although harmless" if row["settled_by"] else None
-    if not row["settled_by"]:
-        return "not put right"
-    return None if _is_near(row) else f"by another line than {', '.join(map(str, row['settles']))}"
+        return f"corrected although harmless, {_claim(row, way)}" if row["settled_by"][way] else None
+    if row["memory"]:
+        return "not put right, it counts as a memory by the rule of code"
+    if not row["settled_by"][way]:
+        causes = [_claim(row, way) if name == "claim" else CAUSES[name].format(**row) for name in row["stopped_by"][way]]
+        return f"not put right, {', '.join(causes)}"
+    return None if _is_near(row, way) else f"put right by line {row['settled_by'][way]}, not by {' or '.join(map(str, row['settles']))}"
+
+
+def _claim(row, way):
+    if way == YES_OR_NO:
+        return f"claim {row['claim']:.2f}"
+    likeliest, sure = max(row["kinds"].items(), key=lambda one: one[1])
+    return f"it counts as {likeliest} {sure:.2f}" + ("" if likeliest == A_FACT else f", as fact {row['kinds'][A_FACT]:.2f}")
 
 
 def _tell_row(row):
-    fault = _fault(row)
-    tell(f"\n{f'FAULT, {fault}: ' if fault else ''}{row['kind']} {row['language']} {row['line']}  {row['heard']}")
+    tell("")
+    remark = f"{row['kind']} {row['language']} {row['line']} {row['heard']}"
+    faults = {way: _fault(row, way) for way in WAYS}
+    for way, fault in faults.items():
+        if fault:
+            tell(f"FAULT by {way}: {remark}: {fault}")
+    if not any(faults.values()):
+        tell(remark)
     if row["failed"]:
         return
+    tell(f"  {row['english']}")
+    if row["memory"]:
+        tell("  a memory by the rule of code: nothing was asked")
+        return
     lines = " ".join(f"{line} ({sure:.2f}, none {none:.2f})" for line, sure, none in row["lines"])
-    tell(f"  {row['english']}\n  claim {row['claim']:.2f}  wrong {row['wrong']:.2f}  in all {row['wrong_in_all']:.2f}  right {row['right']:.2f}  lines {lines}")
+    kinds = ", ".join(f"{kind} {sure:.2f}" for kind, sure in sorted(row["kinds"].items(), key=lambda one: -one[1]))
+    tell(f"  claim {row['claim']:.2f}  kinds: {kinds}")
+    tell(f"  wrong {row['wrong']:.2f}  in all {row['wrong_in_all']:.2f}  right {row['right']:.2f}  lines {lines}")
     if row["wrong_as_said"] is not None:
         tell(f"  as said: wrong {row['wrong_as_said']:.2f}, right {row['right_as_said']:.2f}")
     if row["said"]:
-        tell(f"  put right by line {row['settled_by']}{'' if row['own'] else ', which is read alone'}: {row['said']['en']} / {row['said']['kn']}")
+        tell(f"  what is said{'' if row['own'] else ', the line alone'}: {row['said']['en']} / {row['said']['kn']}")
     for proof in row["proof"]:
         tell(f"  proof: {'  '.join(f'{name} {sure:.2f}' for name, sure in proof.items())}")
+
+
+def _tell_language(language, found):
+    for way, one in found["ways"].items():
+        tell(
+            f"{language}, {way}, {'holds' if one['holds'] else 'does not hold'}: {one['false']} of 20 harmless remarks are corrected (none may be); "
+            f"{one['caught']} of 10 wrong facts are put right (at least {LEAST_CAUGHT[language]}), {one['near']} of these by the right line or one at "
+            f"most {NEAR} beside it (9 in 10); {one['not_measured']} are not measured. Svaram's own first sentence is said {one['own']} times of "
+            f"{one['spoken']}."
+        )
+    way = "the choice" if found["way"] == CHOICE else found["way"]
+    gets = f"it gets {way}" if way else f"Svaram is silent until it is asked (`--only-when-asked-in {language}`)"
+    tell(f"{language}: by the rule {gets}. By the lines read alone, at {READ_ALONE}, {found['read_alone']} harmless ones would be corrected.")
 
 
 def _report(rows, remarks, rupees):
@@ -176,26 +245,27 @@ def _report(rows, remarks, rupees):
     found = verdict(rows, remarks)
     tell("")
     for language, one in found["languages"].items():
-        tell(
-            f"{language} {'holds' if one['holds'] else 'does not hold'}: {one['false']} of 20 harmless remarks are corrected (none may be); "
-            f"{one['caught']} of 10 wrong facts are put right (at least {LEAST_CAUGHT[language]}), {one['near']} of these by the right line or one at "
-            f"most {NEAR} beside it (9 in 10); {one['not_measured']} are not measured. Svaram's own first sentence is said {one['own']} times of "
-            f"{one['spoken']}. With the lines read as the only check, at {READ_ALONE}, {one['read_alone']} harmless ones would be corrected."
-        )
+        _tell_language(language, one)
     if found["too_easy"]:
         tell("The harmless remarks are too easy: not one would be corrected by the lines read alone.")
     tell(f"{'It holds.' if found['holds'] else 'It does not hold.'} The ledger has grown by Rs {rupees:.2f} meanwhile.")
 
 
-def main(argv=None):
+def _arguments(argv):
     parser = argparse.ArgumentParser(prog="python -m tests.facts", description=__doc__.splitlines()[0])
     parser.add_argument("--limit", type=float, required=True, help="the rupees the ledger may reach")
-    parser.add_argument("--old", action="store_true", help="the thirty remarks that were measured before")
+    lists = parser.add_mutually_exclusive_group()
+    lists.add_argument("--newest", action="store_true", help="the thirty remarks written last, instead of the thirty before them")
+    lists.add_argument("--old", action="store_true", help="the thirty remarks that were measured first")
     parser.add_argument("--yes", action="store_true", help="really ask")
-    args = parser.parse_args(argv)
-    which, remarks = ("old", REMARKS) if args.old else ("new", NEW)
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = _arguments(argv)
+    which, remarks = ("old", REMARKS) if args.old else ("newest", NEWEST) if args.newest else ("new", NEW)
     if not args.yes:
-        tell(f"{len(LANGUAGES) * len(remarks)} remarks, about Rs 7. Nothing was sent: add --yes.")
+        tell(f"{len(LANGUAGES) * len(remarks)} remarks ({which}), about Rs 8. Nothing was sent: add --yes.")
         return 0
     client_from_environment(os.environ)
 
