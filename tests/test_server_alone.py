@@ -12,7 +12,8 @@ from server.store import Store
 from tests.made_night import FIRST, LAST
 from tests.server_web import ALONE, running
 
-WHOLE = {"t", "languages", "you", "over"}
+WHOLE = {"t", "languages", "you", "over", "cards"}
+NO_CARDS = {"has": False, "today": False}
 HERS = {"language", "way", "place", "line", "furthest", "ask"}
 
 
@@ -23,7 +24,7 @@ async def test_the_bare_address_gives_the_page_and_opening_it_makes_nothing(tmp_
         before = server.stored("SELECT (SELECT count(*) FROM people), (SELECT count(*) FROM clubs), (SELECT count(*) FROM seen)")
         page = await server.alone()
         assert (await page.hello())["t"] == "ok"
-        assert page.state == {"t": "reader", "languages": ["en", "kn"], "you": None, "over": None}
+        assert page.state == {"t": "reader", "languages": ["en", "kn"], "you": None, "over": None, "cards": NO_CARDS}
         for press in ("go_on", "ask", "typed", "leave", "pass", "come_in", "start", "restart", "discuss", "join", "cards", "not_today"):
             assert (await page.press(press, way="ear", q=1, text="Who?", room="own"))["t"] == "sorry"
         assert server.stored("SELECT (SELECT count(*) FROM people), (SELECT count(*) FROM clubs), (SELECT count(*) FROM seen)") == before
@@ -92,7 +93,7 @@ async def test_a_page_that_changes_from_a_club_to_the_bare_address_leaves_its_pe
         guest, other = await server.guest(), await server.guest()
         await other.until(lambda state: state["people"])
         assert (await guest.press("hello", alone=True, page="a-page", fresh=True))["t"] == "ok"
-        assert guest.told[-2] == {"t": "reader", "languages": ["en", "kn"], "you": None, "over": None}
+        assert guest.told[-2] == {"t": "reader", "languages": ["en", "kn"], "you": None, "over": None, "cards": NO_CARDS}
         await other.until(lambda state: state["people"] == [])
 
 

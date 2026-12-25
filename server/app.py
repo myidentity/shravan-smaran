@@ -16,6 +16,7 @@ from server.said import Said
 from server.smaran.cards import Cards
 from server.smaran.sound import ADDRESS, CardSound
 from server.store import Store
+from worker.smaran.own import Own
 
 PAGE = Path(__file__).parent.parent / "page"
 HERE = json.dumps({"t": "here"})
@@ -31,7 +32,7 @@ def create_app(*, night, db_path, calls, written, times=Times(), page=PAGE, cloc
     stand-in. `page`: the folder of the page's files. `limits`: how much may be used up."""
     app = web.Application()
     store = app[STORE] = Store(db_path)
-    cards = Cards(store, night, clock)
+    cards = Cards(store, night, clock, Own(store.db, night), written)
     moves = ClubMoves(store, night, clock, times.count, times.invitation)
     live = app[LIVE] = Live(store, moves, cards, calls, clock, times, limits, written)
     app[ADDRESS_OF] = AddressOf(behind_a_proxy)
@@ -40,7 +41,8 @@ def create_app(*, night, db_path, calls, written, times=Times(), page=PAGE, cloc
     app.router.add_get("/c/{link}", files.club)
     app.router.add_get("/night/{language}.json", files.night)
     app.router.add_get("/sound/{language}.m4a", files.sound)
-    app.router.add_get("/said/{word}", Said(written).answer, allow_head=False)
+    for address in ("/said/{word}", "/said/{word}/{side}"):
+        app.router.add_get(address, Said(written).answer, allow_head=False)
     app.router.add_get(ADDRESS, CardSound(night).answer)
     app.router.add_get("/ws", _socket)
     app.router.add_static("/page", page)
