@@ -3,6 +3,7 @@
 import pytest
 
 from tests.page_server import FIRST
+from tests.page_browser import settle
 from tests.page_together_browser import box, browser, club, friend, friends, live, phone, press, until, wait_for, words  # noqa: F401
 
 pytestmark = pytest.mark.browser
@@ -194,6 +195,8 @@ def test_while_the_line_is_dark_the_screen_says_that_it_is_looking_for_it(club, 
     club.be("en", place, "Amma", line=FIRST + 1).people = friends(1)
     page = phone(clock=True)
     page.wait_for_selector(f"button[data-press={main}]")
+    settle(page)  # with the page's own letters two presses may share a row that did not before
+    club.say({"t": "here"})  # and the page has heard from the server just now, however long the letters took
     dead(club, page)
     club.open = False
     before = box(page, main)
