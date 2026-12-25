@@ -29,7 +29,7 @@ def answer(page, press):
     tap(page, press)
 
 
-@pytest.mark.parametrize(("many", "says"), enumerate(["A card", "Two cards", "Three cards", "Four cards", "Five cards"], 1))
+@pytest.mark.parametrize(("many", "says"), list(enumerate(["A card", "Two cards", "Three cards", "Four cards", "Five cards"], 1)))
 def test_as_many_came_back_as_came_back(cards, many, says):
     page = cards(*[OWN, *NIGHT, own(1)][:many])
     assert head(page) == f"{says} came back." and page.locator(".crown p").inner_text() == "It takes a minute."
