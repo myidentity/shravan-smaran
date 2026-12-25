@@ -2,19 +2,22 @@
 
 *listen, remember*
 
-A book club that works like an online call. You will be able to read alone, or share a link and agree on a time.
-Svaram, an AI reader, will read the book aloud to each person in their own language, while everyone sees where the
-others are. After any talk, "Aamele?" (Kannada for "and then?") will bring the reading back.
+No time to read? Let the book read to you. Lost, or stuck? Ask the book: it answers in your own language, and never tells you what comes later.
+
+Open it, alone, and one press begins: the book is read to you, or you read the words yourself and ask when you have a question. "And then?"
+("ಆಮೇಲೆ?" in Kannada) brings you back into the story, and tomorrow you go on from where you stopped. With people you know it becomes a book club
+that works like a call: each hears the book in their own language, and nobody has homework.
 
 Being built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, on the track Read More Books.
 
 ## What is being built
 
-These three are the heart of the app. **The first one works on one computer; the other two do not exist yet.**
+These three are the heart of the app. **The first one works, for somebody who reads alone and in a club. Of the second, a club can listen together; the
+rest of it, and the third, do not exist yet.**
 
-1. **Stop and ask.** Stop the reading and talk with the book, one question after another, in private. Svaram answers
-   from the story up to the line you have reached.
-2. **A club with no homework.** Nobody prepares anything. People bring a memory or an opinion. When someone has a
+1. **Stop and ask.** Stop the book and ask it, aloud or in writing, one question after another, in private. It answers from the story as far as you
+   have come, and under an answer in writing stands the sentence of the book it rests on.
+2. **A club with no homework.** People you know. Nobody prepares anything. People bring a memory or an opinion. When someone has a
    fact of the story wrong, Svaram puts it right for everyone, with the book's own line, and otherwise stays quiet
    unless it is asked.
 3. **Smaran.** Small cards that make themselves from what you read and talked about, and come back a few days later
@@ -30,6 +33,8 @@ These three are the heart of the app. **The first one works on one computer; the
   Then the first evening on two phones: a link, a language, a name, a room to talk in, and a story that starts for everyone.
   Each hears the second part of Night One in English or Kannada and sees where the others are. Either can stop and ask Svaram aloud, in
   private. It was tried with browsers driven by a script, not yet with a real phone.
+  Then one person and the book, without a link and without a club: listen or read, change between the two at any moment, ask aloud or in writing, and go
+  on the next day from the same sentence.
 
 ## Run it
 
@@ -51,9 +56,9 @@ Without `--yes` a command sends nothing: it shows what it would send and what th
 The languages are `mr` Marathi, `en` English, `kn` Kannada, `hi` Hindi, `ta` Tamil, `te` Telugu, `bn` Bengali and
 `gu` Gujarati.
 
-### The club
+### The app
 
-For the club you need [FFmpeg](https://ffmpeg.org), and a [LiveKit](https://livekit.io) project (the free plan is enough) for the calls.
+You need [FFmpeg](https://ffmpeg.org), and a [LiveKit](https://livekit.io) project (the free plan is enough) for whatever is asked or said aloud.
 Fill in `.env` after [.env.example](.env.example). The sound is not in git: the second command makes it, for English, from the text
 that is here. It costs about Rs 9; without `--yes` it only says so. For Kannada the same with `--lang kn`.
 
@@ -61,19 +66,36 @@ that is here. It costs about Rs 9; without `--yes` it only says so. For Kannada 
 set -a; . ./.env; set +a
 .venv/bin/python -m book.record --lang en --part 2 --yes
 .venv/bin/python run.py start --limit 50        # the server and Svaram; at most Rs 50 in all
-.venv/bin/python -m server.club --inviter Asha --club "Our family book club" --hour 20:30
 .venv/bin/python run.py stop
 ```
 
-The fourth prints two addresses: the club's link, for everybody, and the inviter's own. Open them in two browsers. `--hour` is for this
-evening only and can be left out. A club holds twelve people. The server listens on this computer only, and a browser gives its microphone only to such an address
-or to one with https: for real phones an https address must stand in front of it.
+Then open http://127.0.0.1:8810. The server listens on this computer only, and a browser gives its microphone only to such an address or to one with https:
+for real phones an https address must stand in front of it. If something does, start with `--behind-a-proxy`, or everybody counts as one visitor.
 
-LiveKit counts the minutes of everybody in a call, and its free plan has 5,000 a month. A call that nobody uses is closed after some minutes, and there is a
-most for each day: 300 minutes for all clubs together and 150 for one. Then nobody can talk or ask until five the next morning in India, and the book still
-reads. Change both where you start it: `run.py start --limit 50 --minutes-a-day 600 --minutes-a-club 200`.
+To listen with others, make a club. This prints two addresses: the club's link, for everybody, and the inviter's own. `--hour` is for this evening only and can
+be left out. A club holds twelve people.
 
-A question to Svaram costs 30 to 70 paise, most of it for the voice.
+```bash
+.venv/bin/python -m server.club --inviter Asha --club "Our family book club" --hour 20:30
+```
+
+A question aloud costs 30 to 70 paise, most of it for the voice; one in writing about 13, and as much again or more when its answer is read aloud.
+
+### What a day may use up
+
+Anybody who finds the address can ask, so there is a most for everything. A day begins at five in the morning in India. When something is used up, the book still
+reads, by ear and by eye. Each number is an option of `run.py start`:
+
+| What | One person who reads alone | One address | Everybody |
+|---|---|---|---|
+| Minutes in calls, Svaram's counted | 20 `--minutes-a-person` | 60 `--minutes-an-address` | 300 `--minutes-a-day`; a club 150 `--minutes-a-club` |
+| Calls open at one moment | 1 `--calls-a-person` | 3 `--calls-an-address` | 8 `--calls-at-once` |
+| Rupees at Sarvam | 8 `--rupees-a-person` | 20 `--rupees-an-address` | 40 `--rupees-a-day`, the last 10 for asking in writing `--rupees-for-typing` |
+| Questions in writing under way | 1 `--typed-a-person` | 3 `--typed-an-address` | 5 requests at Sarvam `--requests-at-once`, 20 people in line `--typed-in-turn` |
+| New people | | 10 a minute `--people-a-minute`, 200 a day `--people-a-day` | |
+
+The address somebody comes from is never stored or logged. What is kept is a mark made from it with a random key, and the key is thrown away when the day turns.
+LiveKit's free plan has 5,000 minutes a month, and counts everybody in a call.
 
 ### The book
 
@@ -106,22 +128,31 @@ They send nothing to Sarvam or LiveKit and cost nothing. Some drive a real brows
 | `worker/judge.py` | `sarvam-prism` | is this about what comes later, do the lines tell it, does the answer keep to them? |
 | `worker/writer.py` | `sarvam-105b-conversations` | writes Svaram's answer |
 | `worker/voice.py` | `bulbul:v4-flash`, streamed | says it |
+| `worker/written.py` | the same `sarvam-prism`, `sarvam-105b-conversations`, `bulbul:v4-flash` | answers a question in writing, and says the answer aloud when asked to |
+| `worker/rests.py`, `worker/into_language.py` | `sarvam-prism`, `sarvam-105b-conversations` | which sentence of the book stands under an answer; the answer in the reader's language |
 
 They go through Sarvam's own `sarvamai` kit and, for the live ear and voice, LiveKit's Sarvam plugin. The prices are in
 `book/prices.py`, and every rupee is counted by `book/ledger.py` before it is spent.
 
 ## What stays private
 
-What you ask Svaram goes from your browser through LiveKit to Svaram's worker, from there to Sarvam and back, and into the
-`questions` table of the app's own file. The server does not read that table, and the others only see that your book is paused. Who runs
-the app can open the file, no other user of that machine can. How each message travels is written down in [server/MESSAGES.md](server/MESSAGES.md).
+What you ask aloud goes from your browser through LiveKit to Svaram's worker, from there to Sarvam and back. What you ask in writing goes through the app's
+server to Sarvam and back; the server hands it on and writes it into no log. Both end in the `questions` table of the app's own file, which only Svaram's code
+reads. In a club the others only see that your book is paused. Who runs the app can open the file, no other user of that machine can. How each message
+travels is written down in [server/MESSAGES.md](server/MESSAGES.md).
 
 ## What does not work yet
 
-- No discussion with Svaram in the club's room, and no cards. No home, no settings, no choosing of a text size or a speed.
-- A club is made by a command, not on the page. Only the second part of Night One can be read, in English and Kannada.
+- No discussion with Svaram in the club's room, and no cards. No settings, no choosing of a text size or a speed.
+- A club is made by a command, not on the page, and its pages have an older look than the ones for somebody who reads alone.
+- Only the second part of Night One can be read, about six minutes, in English and Kannada.
+- Where you stopped is kept for the browser you read in. Another phone begins anew.
 - **No real phone and no real voice has been tried**, only browsers with a made-up microphone.
-- Svaram is told only the lines up to yours, but it is not without fault. Of 80 typed questions, half of them about what comes after the line
+- **An answer can be wrong.** What is asked in writing is answered in English first and checked against the lines; only what passes is put into your
+  language, and else you get its first sentence, or the book's own line. In the last tries nothing untrue was found in 16 English answers, and something in 1 of
+  12 Kannada ones, by a machine's reading of the Kannada. An answer about a word, a custom or a place that names nobody of the story is not checked, for no line tells it.
+- It says "we haven't come to that yet" to some questions that it could answer, and does not understand Kannada that is typed in Latin letters.
+- Aloud, Svaram is told only the lines up to yours, but it is not without fault. Of 80 typed questions, half of them about what comes after the line
   where the book stood, it left 13 of the 40 about lines already read unanswered, and answered 4 of the 40 about later: two of those said only that
   the book has not told it, one kept to the lines read, and one told of a yes that the boy had not yet given.
 - The translations and the Kannada words on the buttons are made by a machine. **No reader of these languages has checked them, and there

@@ -25,7 +25,7 @@ table.** Who could read it on its way: whoever runs the server, and Sarvam.
 | Address | What |
 |---|---|
 | `/` | the page of somebody who reads alone: see "Somebody who reads alone" |
-| `/said/<word>` | the sound of one written answer. `word` is long and random, and stands in the `written` or `answer` it belongs to. Made at the first request, kept in memory for an hour at most; after that made again |
+| `/said/<word>` | the sound of one written answer. `word` is long and random, and stands in the `written` or `answer` it belongs to. Made at the first request, kept in memory for an hour at most; after that made again. 404 for a word that stands under no answer, 503 when no voice comes |
 | `/c/<link>` | the page of a club. Who reads alone has a club of one in the store, and its link opens nothing: 404, like a link that was never made. The inviter's own address is the same with `#<secret>`; a browser never sends what stands after `#` |
 | `/page/<file>` | the page's files |
 | `/night/<language>.json` | `{language, first, last, seconds, sound, lines: {"252": "..."}, starts: {"252": 0.0}}`: the part being read; `sound` is the address below |
@@ -230,7 +230,7 @@ In `answer`, for a question by eye, stand two things more, `book` and `sound`, a
 ### What can be used up
 
 `server/limits.py` holds every number and its option, for the server and for the worker. Minutes are counted by the server (`minutes`, `addresses`), rupees by the one ledger:
-each row of it says for whose own room it was and from which mark. An **address** is never stored or logged: `addresses.mark` and `seen.mark` are made from it with a random key
+each row of it that a question made says for whose own room it was, from which mark, and on which day. An **address** is never stored or logged: `addresses.mark` and `seen.mark` are made from it with a random key
 (`day_key`) that is thrown away when the day turns, at five in India.
 
 ## The calls (LiveKit)

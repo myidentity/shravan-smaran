@@ -1,8 +1,7 @@
 # Shravan Smaran: how this code is written
 
-A book club that works like an online call. It is being built so that Svaram, an AI reader, reads a book aloud to
-each person in their own language, and they can stop and ask, talk about it together, and keep small cards to
-remember it by. Listening together and asking in private exist; the README says what does not yet.
+A book that is read to you, or that you read yourself, and that you can ask. Alone, or in a club of people you know that works like a call. It is being
+built so that people can also talk about the book together, and keep small cards to remember it by. The README says what does not exist yet.
 
 ## The folders
 
@@ -11,7 +10,7 @@ remember it by. Listening together and asking in private exist; the README says 
   `book/ledger.py`. How the book is made, in order: `book/shyamchi_aai/README.md`.
 - `server/`: the page's server, the web socket, the store. `server/MESSAGES.md` is the agreement between page, server and
   worker: change it first, then the code.
-- `worker/`: Svaram in a private room. `told.py` holds the one function that builds what a model is given.
+- `worker/`: Svaram, in a private room and in writing. `told.py` holds the one function that builds what a model is given. `written.py` runs in the server's process.
 - `page/`: what the browser gets: plain HTML, CSS and modules, no build step. All words in `page/words/`, one file a language.
 - `tests/`: the tests. `made_night.py` is a night of ten lines, `stand_in.py` and `worker_stand_ins.py` stand in for Sarvam,
   `made_call.py` for LiveKit, `phone.py` is a pretend phone.
@@ -31,6 +30,7 @@ set -a; . ./.env; set +a                         # the keys, see .env.example
 .venv/bin/python -m tests.gate --help            # what the check makes of 26 questions, paid
 .venv/bin/python -m tests.gate_wide --help       # which of 80 more are answered, paid
 .venv/bin/python -m tests.answers --help         # what Svaram answers to 96 questions, most about Shyam's mother, paid
+.venv/bin/python -m tests.written --help         # and to 24 in writing, with the book's sentence under each, paid
 ```
 
 Python 3.11 and later: use nothing newer than 3.11 offers. What the app needs is in `requirements.txt`, what only
@@ -45,7 +45,8 @@ These hold for all code here, also for the parts that are still to come.
 2. **Written before announced.** Every change is written to the store before anyone is told of it.
 3. **Nobody's words in a log.** Logs hold ids and lengths.
 4. **Only a person's own tap opens their microphone.** Anything the app does by itself leaves it closed.
-5. **Paid commands say what they cost.** Each prints its cost, and sends only with `--yes`. The worker starts only with a `--limit`.
+5. **Paid commands say what they cost.** Each prints its cost, and sends only with `--yes`. The worker and the server start only with a `--limit`, and
+   what a day may use up stands in `server/limits.py`.
 6. **Keys come from the environment** and are never printed, logged or committed.
 7. **Every room and every worker of this app begins with `entry-`**, and there is no name to fall back on: other apps may share
    the LiveKit project.

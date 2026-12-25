@@ -1,27 +1,34 @@
 # The server
 
-It gives a browser the page and the sound, keeps who is where in one SQLite file, and tells everybody of a club after every
+It gives a browser the page and the sound, keeps who is where in one SQLite file, and tells everybody of a club, or whoever reads alone, after every
 change. What it says to the page and to the worker, and what it never says, is agreed in [MESSAGES.md](MESSAGES.md).
 
 ```bash
+.venv/bin/python -m server --limit 20
 .venv/bin/python -m server.club --inviter Sunanda --club "The well readers" --hour 20:30
-.venv/bin/python -m server
 ```
 
-The first prints two addresses: the club's link, for everybody, and the inviter's own. The second needs `LIVEKIT_URL`,
-`LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` and the worker's `AGENT_NAME` in the environment, and listens on this machine only.
+The first needs `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, the worker's `AGENT_NAME` and `SARVAM_API_KEY` in the environment, for it answers
+what is asked in writing; `--limit` is in rupees, over everything the ledger holds. It listens on this machine only. The second prints two addresses: the club's
+link, for everybody, and the inviter's own.
 
 | File | What it does |
 |---|---|
 | `schema.sql`, `db.py` | the tables, and opening the file; the worker opens the same one |
 | `store.py` | everything the server reads and writes |
 | `moves.py` | what a person can do from where: each move is one change of the store, whole or not at all |
-| `state.py` | what one page is told of its club |
+| `state.py` | what one page is told: of its club, or of somebody who reads alone |
 | `messages.py` | reading what a page sends, believing nothing of it |
-| `live.py` | the open pages, the count, and people who have gone; it writes first and tells afterwards |
+| `live.py`, `pages.py` | the open pages, the count, and people who have gone; it writes first and tells afterwards |
+| `alone.py` | what somebody who reads alone can do, and her two numbers |
+| `readers.py` | the pages of those who read alone; it hands what they type to `worker/written.py`, and the answer back |
+| `her_call.py` | the call of somebody who reads alone: open only while she asks aloud |
+| `said.py` | the sound of an answer in writing, at its address |
 | `calls.py` | LiveKit: passes, sending the worker, closing a room |
 | `rest.py` | closing a call that nobody uses |
-| `minutes.py` | how many minutes of calls a day may use up, and nobody in a room where nobody may be |
+| `minutes.py`, `rooms.py` | counting the minutes of calls, and nobody in a room where nobody may be; which rooms are looked for |
+| `limits.py`, `allowance.py` | every number that may be used up, with its option; what is left of minutes, calls and new people |
+| `addresses.py` | where a page comes from, as a mark that nobody can turn back into an address |
 | `app.py` | the addresses |
 | `names.py`, `hour.py` | a name as it may be shown; the hour of this evening |
 | `settings.py` | what is read from the environment, and the names that the worker must know too |

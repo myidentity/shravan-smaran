@@ -17,7 +17,8 @@ from tests.server_club import CLUB, INVITER
 QUICK = Times(count=0.15, leaves_room=0.15, left_out=0.3)
 CALM = Times(count=0.15, leaves_room=60, left_out=60)
 PATIENCE = 3.0  # seconds before a test gives up; nothing should come near it
-INDEX = "<!doctype html><title>a page</title>"
+INDEX = "<!doctype html><title>a page</title>"  # of a club
+ALONE = "<!doctype html><title>the page for one</title>"
 
 
 class StandInCalls:
@@ -220,6 +221,7 @@ async def running(tmp_path, night, times=CALM, calls=None, club=None, hour=None,
     page = tmp_path / "page"
     page.mkdir(exist_ok=True)
     (page / "index.html").write_text(INDEX, encoding="utf-8")
+    (page / "alone.html").write_text(ALONE, encoding="utf-8")
     (page / "app.js").write_text("let a", encoding="utf-8")
     calls, written = calls or StandInCalls(), written or MadeWritten()
     about = {name: limits.pop(name) for name in ("clock", "behind_a_proxy") if name in limits}

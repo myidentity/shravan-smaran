@@ -1,4 +1,4 @@
-# The worker: Svaram in a private room
+# The worker: Svaram in a private room, and in writing
 
 ```bash
 AGENT_NAME=entry-dev LIVEKIT_URL=... LIVEKIT_API_KEY=... LIVEKIT_API_SECRET=... SARVAM_API_KEY=... \
@@ -9,6 +9,8 @@ It waits until LiveKit calls it into a room by its name, hears the questions of 
 answers from the book up to that person's line. `--limit` is in rupees, over everything the ledger holds; without it, or
 without a name that begins with `entry-`, it refuses to start. It ends on SIGTERM or Ctrl-C within a few seconds. What it
 says to the page and to the store: [server/MESSAGES.md](../server/MESSAGES.md).
+
+`written.py` is the one part that runs elsewhere: in the server's process, for what is asked in writing, without a call.
 
 | File | What for |
 |---|---|
@@ -21,12 +23,19 @@ says to the page and to the store: [server/MESSAGES.md](../server/MESSAGES.md).
 | `ear.py` | Sarvam's ear (`saaras:v4`), connected and paid only while her microphone is open |
 | `plain_letters.py` | takes away the capitals that the ear puts on every word of some questions |
 | `echo_guard.py` | takes Svaram's own words out of what the microphone hears |
-| `judge.py` | the check (`sarvam-prism`), and the order in which code decides what may be said |
+| `judge.py` | the check (`sarvam-prism`), and the order in which code decides what may be said; in writing, the proof of every answer |
+| `rests.py` | which line of the book stands under an answer in writing |
+| `into_language.py` | puts an answer that was proved in English into the reader's language, with the book's names and words |
+| `written.py`, `in_writing.py` | a question in writing, from the page to its answer in the store |
+| `talk_in_writing.py` | a question that is asked aloud by somebody who reads the text herself: answered in writing |
+| `turns.py` | never more than five requests at Sarvam from all questions in writing |
+| `said.py` | the sound of an answer in writing, made once, when somebody first wants to hear it |
+| `spending.py` | what asking may cost in a day: hers, her address's, everybody's |
 | `writer.py` | the answer (`sarvam-105b-conversations`), and whether it can be spoken |
 | `told.py` | what the models are given; the one function that takes a person |
 | `voice.py` | Svaram's voice (`bulbul:v4-flash`), kept in memory |
 | `notebook.py` | one person's questions and answers in the store |
 | `asking.py` | the money limit; once more after a 429 |
-| `quiet_log.py` | nobody's words in a log |
+| `quiet_log.py` | nobody's words in a log, the server's included |
 
 `talk.py`, `desk.py`, `judge.py` and `echo_guard.py` know nothing of LiveKit. The tests run them by a made-up clock.

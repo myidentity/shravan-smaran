@@ -10,7 +10,7 @@ from book.day import day_of
 from server.live import Times
 from server.store import Store
 from tests.made_night import FIRST, LAST
-from tests.server_web import INDEX, running
+from tests.server_web import ALONE, running
 
 WHOLE = {"t", "languages", "you", "over"}
 HERS = {"language", "way", "place", "line", "furthest", "ask"}
@@ -19,7 +19,7 @@ HERS = {"language", "way", "place", "line", "furthest", "ask"}
 async def test_the_bare_address_gives_the_page_and_opening_it_makes_nothing(tmp_path, made_night):
     async with running(tmp_path, made_night) as server:
         async with server.http.get(f"{server.address}/") as answer:
-            assert (answer.status, await answer.text()) == (200, INDEX)
+            assert (answer.status, await answer.text()) == (200, ALONE)
         before = server.stored("SELECT (SELECT count(*) FROM people), (SELECT count(*) FROM clubs), (SELECT count(*) FROM seen)")
         page = await server.alone()
         assert (await page.hello())["t"] == "ok"

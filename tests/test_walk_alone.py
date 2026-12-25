@@ -1,0 +1,233 @@
+"""One person and the book, through all three parts: the real page, the real server and the real Svaram, with a made-up LiveKit and a made-up Sarvam.
+She presses every step by hand, without a reload but where she closes the page and comes back: the same day, a day later, and eight days later."""
+
+import json
+import logging
+import sqlite3
+import time
+from types import SimpleNamespace
+
+import pytest
+
+from server.live import Times
+from tests.made_call import LIBRARY, running
+from tests.made_night import FIRST, LAST, LINES
+from tests.page_alone_browser import everything, scroll_to, seen, tap
+from tests.page_browser import FONTS, _font, browser, until, wait_for  # noqa: F401
+from tests.stand_in import written
+from tests.walk import KANNADA, LATIN, Lines
+from tests.worker_stand_ins import Sarvam, looks, proof, purse_in, same, stands_on
+from worker.written import WrittenAnswers
+
+pytestmark = pytest.mark.browser
+SECRET = "zibbledorf"  # a made-up word that she types: it may stand nowhere but with her
+TYPED = f"{SECRET} <img src=x onerror=alert(1)>"
+SAID = "Where is it?"
+NEVER = {
+    "en": "line lines room link pass club wait waiting tonight hour invited price others".split(),
+    "kn": "ಸಾಲು ಕೋಣೆ ಲಿಂಕ್ ಕ್ಲಬ್ ಕಾಯಿರಿ ಗಂಟೆ ಬೆಲೆ".split(),
+}
+ANSWER = {"en": "He hid it under the mat.", "kn": "ಚಾಪೆಯ ಕೆಳಗೆ."}
+A_DAY = 24 * 60 * 60
+
+
+async def a_voice(text, language):
+    """Half a second of silence, piece by piece."""
+    for _ in range(5):
+        yield SimpleNamespace(data=b"\0\0" * 2400)
+
+
+class Clock:
+    """The server's own, which a test turns on."""
+
+    def __init__(self):
+        self.ahead = 0.0
+
+    def __call__(self):
+        return time.time() + self.ahead
+
+
+class Sarvams(Sarvam):
+    """Answers every question alike, in the order that the requests come: a check tells its kind by what it is asked."""
+
+    def __init__(self, code):
+        super().__init__()
+        self.code, self.later = code, False
+
+    async def _check(self, **request):
+        kinds = {"tells": proof(), "same": same(), "line": stands_on({5: 0.9})}
+        usual = looks(later=0.9, told=0.1) if self.later else looks()
+        self.asked_to_check.append(request)
+        return await self._next([], next((kinds[name] for name in request["questions"] if name in kinds), usual))
+
+    async def _write(self, **request):
+        self.asked_to_write.append(request)
+        into = "translate from English" in request["messages"][0]["content"] or "Answer in Kannada" in request["messages"][0]["content"]
+        return await self._next([], written(ANSWER["kn" if into else "en"]))
+
+
+class Alone:
+    """The app, and the browser of one person."""
+
+    def __init__(self, folder, night, browser, code):  # noqa: F811
+        self.folder, self.code, self.clock, self.browser = folder, code, Clock(), browser
+        self.sarvams, self.typed = {}, Sarvams(code)
+        self.log = Lines()
+        self.app = running(
+            folder, night, lambda person: self.sarvams.setdefault(person, Sarvams(code)), times=Times(count=0.1, after_microphone=4.0, look_again=0.5),
+            clock=self.clock, make_written=self._written,
+        )  # fmt: skip
+        self.night = night
+
+    def _written(self, app):
+        return WrittenAnswers(
+            db_path=self.folder / "club.db", night=self.night, client=self.typed, purse=purse_in(self.folder), limits=app.limits,
+            clock=self.clock, synthesize=a_voice,
+        )  # fmt: skip
+
+    def __enter__(self):
+        logging.getLogger().addHandler(self.log)
+        self.running = self.app.__enter__()
+        self.context = self.browser.new_context(
+            viewport={"width": 390, "height": 664}, locale=f"{self.code}-IN", has_touch=True, is_mobile=True, permissions=["microphone"],
+            reduced_motion="reduce",
+        )
+        self.context.route("**/page/js/livekit.js", lambda route: route.fulfill(content_type="text/javascript", body=LIBRARY.read_text()))
+        self.context.route(FONTS, _font)
+        self.frames, self.problems = [], []
+        return self
+
+    def __exit__(self, *failure):
+        self.context.close()
+        self.app.__exit__(*failure)
+        logging.getLogger().removeHandler(self.log)
+        if not failure[0]:
+            assert self.problems == []
+
+    def open(self):
+        page = self.context.new_page()
+        page.on("pageerror", lambda problem: self.problems.append(str(problem)))
+        page.on("websocket", lambda socket: socket.on("framereceived", self.frames.append) if socket.url.endswith("/ws") else None)
+        page.add_init_script(WATCH_BOOK)
+        page.set_default_timeout(6000)
+        page.goto(self.running.address)
+        page.wait_for_selector("button")
+        self.is_hers(page)
+        return page
+
+    @property
+    def her(self):
+        """Her row, read by somebody else than the server."""
+        with sqlite3.connect(self.folder / "club.db") as db:
+            db.row_factory = sqlite3.Row
+            rows = db.execute("SELECT people.* FROM people JOIN clubs ON clubs.id = people.club WHERE alone = 1").fetchall()
+        assert len(rows) <= 1, "she is one person, however often she comes"
+        return rows[0] if rows else None
+
+    def is_hers(self, page):
+        """Nothing on the screen, or read out from it, speaks of others or of how it works, and it is all in her language."""
+        words = everything(page)
+        for one in ("English", "ಕನ್ನಡ", TYPED, SAID):  # the languages' own names, and what she has said herself
+            words = words.replace(one, "")
+        found = [word for word in NEVER[self.code] if word in words.casefold().split()]
+        assert not found, f"{found} in {words!r}"
+        foreign = (LATIN if self.code == "kn" else KANNADA).findall(words)
+        assert not foreign, f"{''.join(foreign)!r} in {words!r}"
+
+
+WATCH_BOOK = """(() => {
+  window.sounds = [];
+  const play = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function () { if (!sounds.includes(this)) sounds.push(this); return play.apply(this, arguments); };
+  window.book = () => sounds.find((sound) => sound.currentSrc.includes("/sound/")) ?? new Audio();
+})();"""
+
+
+@pytest.fixture(params=["en", "kn"])
+def alone(request, tmp_path, made_night, browser):  # noqa: F811
+    with Alone(tmp_path, made_night, browser, request.param) as app:
+        yield app
+
+
+def answered(page):
+    page.wait_for_selector(".answer")
+    return page.locator(".answer").first.inner_text()
+
+
+def test_by_ear_to_the_last_line_with_a_question_aloud(alone):
+    page = alone.open()
+    assert alone.her is None, "opening the address makes nobody"
+    tap(page, "begin", "ear")
+    wait_for(page, lambda: alone.her and alone.her["line"] > FIRST)
+    assert alone.running.call.svarams == {}, "no call while the book is read"
+    tap(page, "ask")
+    until(page, "window.madeCall?.rooms.size === 1")
+    line = alone.her["line"]
+    page.evaluate("text => madeCall.say(text)", SAID)
+    assert ANSWER[alone.code] in answered(page)
+    alone.is_hers(page)
+    tap(page, "go_on")
+    wait_for(page, lambda: alone.her["place"] == "reading")
+    assert line <= alone.her["line"] <= line + 1, "from the beginning of the sentence it stopped in"
+    wait_for(page, lambda: not alone.running.call.svarams, seconds=6)
+    wait_for(page, lambda: alone.her["place"] == "ended", seconds=20)
+    assert (alone.her["line"], alone.her["furthest"]) == (LAST, LAST)
+    alone.is_hers(page)
+    tap(page, "restart")
+    wait_for(page, lambda: alone.her["place"] == "reading" and alone.her["line"] <= FIRST + 1)
+    assert alone.her["furthest"] == LAST, "from the beginning moves her place, not how far she may ask"
+
+
+def test_by_eye_to_the_last_line_with_a_question_in_writing(alone):
+    page = alone.open()
+    tap(page, "begin", "eye")
+    page.wait_for_timeout(1300)
+    wait_for(page, lambda: alone.her["furthest"] == seen(page)[-1])
+    alone.is_hers(page)
+    tap(page, "ask")
+    alone.is_hers(page)
+    page.locator("textarea").fill(TYPED)
+    tap(page, "send")
+    assert ANSWER[alone.code] in answered(page)
+    assert LINES[alone.code][5] in page.locator(".rests, .leaf").first.inner_text()
+    assert TYPED in everything(page) and page.locator("#app img").count() == 0
+    alone.is_hers(page)
+    assert alone.running.call.svarams == {} and alone.running.call.rooms == {}, "it opens no call"
+    tap(page, "hear_it")
+    until(page, "sounds.some((sound) => sound.currentSrc.includes('/said/')) || Boolean(window.said)")
+    tap(page, "go_on")
+    while seen(page)[-1] < LAST:
+        scroll_to(page, seen(page)[-1])
+        page.wait_for_timeout(1300)
+    wait_for(page, lambda: alone.her["furthest"] == LAST)
+    assert not any(SECRET in line for line in alone.log.lines), "her words are in no log"
+    assert not any(SECRET in frame for frame in alone.frames if json.loads(frame)["t"] != "written"), "nor in what the server says of her"
+
+
+def test_she_comes_back_the_same_day_a_day_later_and_after_eight_days(alone):
+    page = alone.open()
+    tap(page, "begin", "ear")
+    wait_for(page, lambda: alone.her and alone.her["line"] >= FIRST + 2)
+    tap(page, "pause")
+    wait_for(page, lambda: alone.her["place"] == "paused")
+    for days in (0, 1, 7):
+        line, furthest = alone.her["line"], alone.her["furthest"]
+        page.close()
+        alone.clock.ahead += days * A_DAY
+        if days == 7:
+            alone.running.stop()
+            alone.running.start()
+        page = alone.open()
+        shown = everything(page)
+        assert LINES[alone.code][line] in shown and LINES[alone.code][line - 1] in shown, "where were we: the book's own last two"
+        assert LINES[alone.code][line + 1] not in shown, "and nothing that comes later"
+        assert (alone.her["line"], alone.her["furthest"]) == (line, furthest)
+        tap(page, "go_on")
+        until(page, "!book().paused")
+        wait_for(page, lambda: alone.her["place"] == "reading")
+        assert line <= alone.her["line"] <= line + 1
+        tap(page, "pause")
+        wait_for(page, lambda: alone.her["place"] == "paused")
+    tap(page, "read")
+    page.wait_for_timeout(1300)
+    assert seen(page)[0] == alone.her["line"], "changing over keeps her place"
