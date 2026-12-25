@@ -7,9 +7,17 @@
   revision 36402, and [Night One](https://mr.wikibooks.org/wiki/श्यामची_आई/रात्र_पहिली), revision 36416, both of
   6 September 2026, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - The translations in `book/shyamchi_aai/` are made from that text by AI and are offered under the same licence,
-  CC BY-SA 4.0. The MIT licence is for the code only.
+  CC BY-SA 4.0. The MIT licence is for the code, the pictures and the programs that paint them.
 - **No reader of these languages has checked the translations, and there are mistakes in them.** They are not the
   author's, nor Wikibooks'.
+
+## The pictures
+
+- The ten watercolours of Night One (`book/shyamchi_aai/pictures/`), the paper and the brush stroke of the page are this repo's own work, and so are
+  the programs that paint them (`book/wash/`): all under the repo's licence, like the code. They are drawn by code that an AI wrote. No
+  picture-making model was used, and no picture of anybody else's.
+- **What they add to the book's lines is made up:** the wet cloth on her brow, the slates, the shawls and caps in the ring, the tall brass lamp,
+  Krishna's pennant. Nobody who knows a Konkan house of 1900 has looked at them.
 
 ## The tools
 
@@ -25,7 +33,8 @@
   Sarvam's kit is built on.
 - **[FFmpeg](https://ffmpeg.org)**: joins the recorded lines into one file.
 - **[pytest](https://pytest.org)**, with [pytest-asyncio](https://pypi.org/project/pytest-asyncio/), runs the tests, and
-  **[Playwright](https://playwright.dev/python/)** drives the pretend phones in them.
+  **[Playwright](https://playwright.dev/python/)** drives the pretend phones in them; its Chromium also lays the washes of the pictures on, and
+  **[Pillow](https://python-pillow.org)** writes their files.
 
 ## The letters
 

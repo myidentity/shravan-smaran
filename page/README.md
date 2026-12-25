@@ -10,6 +10,9 @@ of its address. They have one look and share all they can.
 - `words/`: the app's own words, one file a language. The block `together` is a club's, `alone` whoever reads alone; a club's page looks into the second for
   what it does not find in the first.
 - `css/bench.css`: the look, its colours by name, and what several screens share; `css/older.css`: the same colours for a browser without `light-dark()`.
+- `css/sheet.css`, `paper.webp`, `stroke.webp`: the book's own sheet, wherever the book is read: paper, the sentence, the picture of its moment, the
+  panel. `js/alone/screens/sheet.js` puts such a screen together; `js/pictures.js` knows which picture belongs to a line, fetches each once and fades
+  from one to the next; `js/bar.js` gives the browser's own bar the colour of the screen.
 - `js/socket.js`: the line to the server; `js/call.js`: the call; `js/mic.js`, `js/sound.js`: the microphone and the book's sound; `js/rest.js`: when a call that
   nobody uses is let go. What they say to each other: `server/MESSAGES.md`.
 - `js/html.js`, `js/guard.js`: how a screen is drawn, and that a button which has just come takes no press at first.

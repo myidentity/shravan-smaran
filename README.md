@@ -2,13 +2,21 @@
 
 *listen, remember*
 
-No time to read? Let the book read to you. Lost, or stuck? Ask the book: it answers in your own language, and never tells you what comes later.
+A book that reads to you, shows you each moment, and answers when you are lost. Alone, or with people you know, each in your own language.
 
-Open it, alone, and one press begins: the book is read to you, or you read the words yourself and ask when you have a question. "And then?"
-("ಆಮೇಲೆ?" in Kannada) brings you back into the story, and tomorrow you go on from where you stopped. With people you know it becomes a book club
-that works like a call: each hears the book in their own language, and nobody has homework.
+People do not stop reading because books got worse. There is no time, the mind wanders, the thread is lost, nobody reads with them, and a week later
+it is forgotten. Shravan Smaran answers each of these, with one book:
 
-Being built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, on the track Read More Books.
+- **It reads to you** while your hands are busy, or you read the words yourself. "And then?" ("ಆಮೇಲೆ?" in Kannada) brings you back into the story,
+  and tomorrow you go on from where you stopped.
+- **It shows you each moment.** Under the sentence that is being read stands a watercolour of it, so that your eyes have somewhere to rest. The
+  pictures are our own, drawn for this book by code.
+- **It answers** when you are lost, in your own language, and never tells you what comes next.
+- **It brings your people.** Those you know hear it with you, a grandmother in Kannada and her grandson in English, like a call; nobody has homework.
+- **It stays with you.** A few small cards bring it back in the days after.
+
+Being built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, on the track Read More Books. **Read more:** the book comes to you, by ear or
+by eye, with your people. **Remember it:** you asked it your own questions, you saw each moment, and three small cards come back.
 
 ## What is being built
 
@@ -22,6 +30,10 @@ These three are the heart of the app. **All three work: the first for somebody w
    unless it is asked.
 3. **Smaran.** Small cards, so that the book stays. Whoever has finished the night gets three of it. A card asks, you try to remember and turn it over: "I forgot"
    brings it back tomorrow, "I remembered" after 3 days, then after 7, 16 and 35. From the next day on what you asked the book comes back too.
+
+Wherever the book is read, the story leads: one sheet of pale paper, the sentence that is being read as the largest thing on it, and under it the
+picture of its moment. Ten watercolours stand for the part that can be read, and change at sixteen places of it; whoever reads the words herself finds
+them in the text, like plates in a book.
 
 ## Built so far
 
@@ -43,6 +55,8 @@ These three are the heart of the app. **All three work: the first for somebody w
   Then Smaran: whoever finishes the night gets its three cards, and from the next day on what they asked comes back too. It was walked through by a
   script with the days turned by 1, 3, 7 and 16, alone and in a club, and once across two days with the real LiveKit and Sarvam: the card that was forgotten
   and the one that was left came back the next day, the remembered one did not, and three questions of the day before came as cards.
+  Then a picture for each moment: ten watercolours of this part, painted by code ([how](book/wash/README.md)), and the book's screens drawn anew
+  around them, on paper.
 
 ## Run it
 
@@ -199,7 +213,9 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
 - What it says then is never its own: "The book has it this way:" and the book's sentence, in which Shyam says "I" and "my mother".
 - When Sarvam refuses a check, Svaram stays silent. A remark costs three checks, and one more before something is put right that was not said in English. In a measure Sarvam
   refused every check after 200 within about half a minute: that is some 65 remarks, more than one talk makes, but all talks of the app share it.
-- Only the second part of Night One can be read, about six minutes, in English and Kannada.
+- Only the second part of Night One can be read, about six minutes, in English and Kannada. **Only this part has pictures,** ten of them. Their faces are
+  much alike. What they add to the book's lines (a wet cloth on her brow, slates, shawls and caps, a tall brass lamp, Krishna's pennant) is made up,
+  and nobody who knows a Konkan house of 1900 has looked at them. There is no picture on a card, on the first screen or in a talk.
 - Where you stopped is kept for the browser you read in. Another phone begins anew.
 - **No real phone and no real voice has been tried**, only browsers with a made-up microphone.
 - **An answer can be wrong.** What is asked in writing is answered in English first and checked against the lines; only what passes is put into your
@@ -217,7 +233,7 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
 
 | Folder | What it is for |
 |---|---|
-| `book/` | the texts, the names, and the scripts that make text and sound |
+| `book/` | the texts, the names, the pictures, and the scripts that make text, sound and pictures (`book/wash/`) |
 | `server/` | the page's server, the web socket, the store |
 | `worker/` | Svaram: in a private call, in a club's talk, and in writing; and the making of cards |
 | `page/` | what the browser gets, and the app's words, one file a language |

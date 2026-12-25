@@ -31,6 +31,9 @@ The files here hold made-up places: `example.org`, the user `app`, `/home/app`. 
    .venv/bin/python -m book.record --lang en --part 2 --yes
    ```
 
+   The pictures need nothing: the ten files (`book/shyamchi_aai/pictures/night-01/01.webp` to `10.webp`, 1.1 MB together) and the page's paper come
+   with the code.
+
    The voice of the night's three cards is made in the same way, once for all languages that have their sound: six files a language beside the part's,
    `card-<number>-front.m4a` and `card-<number>-back.m4a` for the cards 9, 1 and 8 of this book. Without them the cards are there, and "Read it to me" is not.
 

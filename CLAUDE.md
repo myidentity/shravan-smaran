@@ -2,20 +2,24 @@
 
 A book that is read to you, or that you read yourself, and that you can ask. Alone, or in a club of people you know that works like a call: they
 hear it together and talk about it. In the talk Svaram is silent but where it finds a fact of the story told wrong, which it does fewer than half of the
-times. Small cards of what they read, and of what they asked, come back on their days. The README says what does not exist yet.
+times. Small cards of what they read, and of what they asked, come back on their days. Wherever the book is read, a watercolour of the moment stands
+under the sentence. The README says what does not exist yet.
 
 ## The folders
 
 - `book/`: the texts, the names, and the scripts that make text and sound. Every call to Sarvam here goes through
   `book/sarvam.py`; every price is in `book/prices.py`, with the date it was read; every rupee goes through
-  `book/ledger.py`. How the book is made, in order: `book/shyamchi_aai/README.md`.
+  `book/ledger.py`. How the book is made, in order: `book/shyamchi_aai/README.md`. `book/wash/` paints the pictures; `book/pictures.py` reads at
+  which line each comes.
 - `server/`: the page's server, the web socket, the store. `server/MESSAGES.md` is the agreement between page, server and
   worker: change it first, then the code.
 - `worker/`: Svaram, in a private room and in writing; `worker/discussion/`: in a club's talk. `told.py` holds the one function that builds what a model is
   given of a person, `discussion/told.py` the one that builds it of a talk. `written.py` and `smaran/own.py` run in the server's process.
-- `page/`: what the browser gets: plain HTML, CSS and modules, no build step. All words in `page/words/`, one file a language.
+- `page/`: what the browser gets: plain HTML, CSS and modules, no build step. All words in `page/words/`, one file a language. Two looks: the bench
+  (`css/bench.css`) and, wherever the book itself is read, its own sheet (`css/sheet.css`). Every colour is named in `bench.css`.
 - `deploy/`: how it runs on a machine; every option of the two programs is explained there, and a test looks that none is missing.
-- `tests/`: the tests. `made_night.py` is a night of ten lines, `stand_in.py` and `worker_stand_ins.py` stand in for Sarvam,
+- `tests/`: the tests. `made_night.py` is a night of ten lines with four made-up pictures (`made_pictures.py`), `real_night.py` the book's own lines
+  and pictures with a made-up sound, `stand_in.py` and `worker_stand_ins.py` stand in for Sarvam,
   `made_call.py` for LiveKit, `phone.py` is a pretend phone.
 
 `server/`, `worker/`, `page/` and `book/shyamchi_aai/` have a README that says what each file is for.
