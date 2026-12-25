@@ -26,7 +26,10 @@ PORT = 8834
 ILL = 257  # "Malaria had been clinging to her constantly": what she asks about has been read by then
 TREE = 258  # "one must make 108 rounds of the banyan tree"
 SAYS = {"en": ("ill-en", "banyan-en", "better-en"), "kn": ("ill-kn", "bayo-kn", "ill-kn")}  # by ear, by ear, by eye
-TYPES = {"en": "How many times does one have to go round the tree?", "kn": "ಮರವನ್ನು ಎಷ್ಟು ಸಲ ಸುತ್ತಬೇಕು?"}
+TYPES = {
+    "en": ("How many times does one have to go round the tree?", "What is his mother ill with?", "Who called Shyam?"),
+    "kn": ("ಮರವನ್ನು ಎಷ್ಟು ಸಲ ಸುತ್ತಬೇಕು?", "ಅವನ ತಾಯಿಗೆ ಏನು ಕಾಯಿಲೆ?", "ಶ್ಯಾಮನನ್ನು ಯಾರು ಕರೆದರು?"),
+}
 SOUND, WORD, WRITTEN = 1000, 3000, 4000  # milliseconds: the goals
 
 
@@ -96,9 +99,13 @@ class Day:
     def asks_in_writing(self):
         page, top = self.phone.page, seen(self.phone.page)[0]
         self.tap("ask")
-        page.locator("textarea").fill(TYPES[self.language])
-        self.tap("send")
-        self.answer_is_there("in writing", self.pressed())
+        for asked in TYPES[self.language]:
+            page.locator("textarea").fill(asked)
+            self.tap("send")
+            self.answer_is_there(f"in writing, {asked}", self.pressed())
+            if page.locator('button[data-press="hear_it"]').count():
+                break
+            self.tap("type")  # the book's own line alone, or a fixed sentence, has nothing to hear: she asks something else
         assert self.rooms() == [], "a question in writing opens no call"
         self.tap("hear_it")
         self.sounds("Hear it to the first sound", "/said/")
