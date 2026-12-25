@@ -152,14 +152,14 @@ CREATE TABLE IF NOT EXISTS said (
 );
 
 -- The cards of one person: those of the night, once they have finished it, and what they asked. When each comes back is here; what stands on it is in
--- the book's file of cards (book/cards.py) or in `questions`. Days are dates in India, like 2026-12-25.
+-- the book's file of cards (book/cards.py) or in `questions`, which worker/smaran/own.py reads for it. Days are dates in India, like 2026-12-25.
 CREATE TABLE IF NOT EXISTS my_cards (
   id       INTEGER PRIMARY KEY,
   number   INTEGER NOT NULL UNIQUE,           -- random; the only name of the card that a page is told
   person   INTEGER NOT NULL REFERENCES people (id),
   card     INTEGER,                           -- the number of a card in the book's file, or null
   question INTEGER REFERENCES questions (number),  -- or the question of theirs that it shows
-  given    TEXT NOT NULL,                     -- the day on which they got it
+  given    TEXT NOT NULL,                     -- the day on which they got it; of a question that was answered aloud: the day it was asked again
   rung     INTEGER NOT NULL DEFAULT 0,        -- how far on the ladder (server/smaran/days.py)
   due      TEXT NOT NULL,                     -- the day on which it comes
   pressed  TEXT,                              -- the day of the last "I forgot" or "I remembered"; null: never

@@ -19,6 +19,7 @@ class MadeWritten:
         self._told = {}
         self._under_way = set()
         self.closed = False
+        self.again = []  # (person, the numbers of their questions) that were to be asked once more
 
     def refuses(self, person, whose):
         return self.no
@@ -33,6 +34,10 @@ class MadeWritten:
         await asyncio.sleep(self.later)
         self._told.setdefault(ask, dict(self.answer))
         tell({"t": "written", **self._told[ask]})
+
+    def ask_again(self, person, questions, told):
+        self.again.append((person, questions))
+        self.told = told
 
     def over(self, whose):
         return self.used_up

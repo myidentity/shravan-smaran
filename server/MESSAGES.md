@@ -427,7 +427,8 @@ Whoever has not finished is told no word of a card.
 - **A day** is a calendar day in India, from midnight, for everybody. "I remembered": 3 days, then 7, 16, 35, and 35 from there on; "I forgot": tomorrow, and the ladder from its
   beginning. `not_today` moves everything that is due to tomorrow and counts as neither.
 - A press on a card that does not come today is `sorry`: one that is sent twice counts once.
-- **When she gets them:** the server looks at `hello`, when she reaches the last line, and when a page asks for its cards. `people.furthest` says who has finished. A second hearing gives
+- **When she gets them:** the server looks at `hello`, when she reaches the last line, when a page asks for its cards, and about once a minute for every open page,
+  so that a day which turns shows on a page that stays open. `people.furthest` says who has finished. A second hearing gives
   nothing new.
 - **What she asked** becomes a card when it was answered (`answer`, or `line`): never `not_told`, `not_heard`, `held` or `no_check`, never what was asked in a discussion. The same words
   asked twice, but for spaces, marks and capitals, are one card, with the newer answer. It first comes on the day after she asked and after she finished, whichever is later.
