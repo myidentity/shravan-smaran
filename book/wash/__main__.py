@@ -1,8 +1,8 @@
-"""Paint the pictures of Night One, one or all, and the bare paper. Free: nothing leaves this computer.
+"""Paint the pictures of Night One, one or all, and the paper and the stroke of the page. Free: nothing leaves this computer.
 
     python -m book.wash              all ten, where the app reads them
     python -m book.wash 03 07 --into /some/folder
-    python -m book.wash paper
+    python -m book.wash paper stroke
 """
 
 import argparse
@@ -10,21 +10,21 @@ import sys
 from pathlib import Path
 
 from book.sarvam import run_plainly, tell
-from book.wash.make import PAPER, PICTURES, a_browser, file_of, made
+from book.wash.make import PAPER, PICTURES, STROKE, a_browser, file_of, made
 
 
 def main():
     parser = argparse.ArgumentParser(
         prog="python -m book.wash",
         description="Paint the pictures of Night One. Each is drawn by code, no picture-making model, and comes out the same every time. Free.",
-        epilog="The pictures: " + "; ".join(f"{name}, {what}" for name, (what, _) in PICTURES.items()) + "; paper, the sheet with nothing on it.",
+        epilog="The pictures: " + "; ".join(f"{name}, {what}" for name, (what, _) in PICTURES.items()) + "; paper, the sheet with nothing on it; stroke, the mark beside a sentence.",
     )
-    parser.add_argument("which", nargs="*", metavar="PICTURE", help="01 to 10, or paper; without any, all ten pictures")
+    parser.add_argument("which", nargs="*", metavar="PICTURE", help="01 to 10, paper or stroke; without any, all ten pictures")
     parser.add_argument("--into", type=Path, metavar="FOLDER", help="where to write them (without it, over the files of the app)")
     chosen = parser.parse_args()
-    unknown = [name for name in chosen.which if name not in PICTURES and name != PAPER]
+    unknown = [name for name in chosen.which if name not in (*PICTURES, PAPER, STROKE)]
     if unknown:
-        parser.error(f"there is no picture {unknown[0]}: 01 to {max(PICTURES)}, or paper")
+        parser.error(f"there is no picture {unknown[0]}: 01 to {max(PICTURES)}, paper or stroke")
 
     def make():
         with a_browser() as browser:

@@ -6,7 +6,7 @@ flat shape into a wash. No picture-making model was used, and no picture of anyb
 ```bash
 .venv/bin/python -m book.wash                          # all ten, over the files the app reads
 .venv/bin/python -m book.wash 03 07 --into /some/folder
-.venv/bin/python -m book.wash paper                    # the bare sheet the book lies on: page/css/paper.webp
+.venv/bin/python -m book.wash paper stroke             # what the page needs: page/css/paper.webp and stroke.webp
 ```
 
 It is free and nothing leaves the computer. It needs what `requirements-dev.txt` brings: Playwright with its Chromium, which lays the washes on, and
@@ -33,6 +33,7 @@ Pillow, which writes the file. The files are in `book/shyamchi_aai/pictures/nigh
 | `people.py` | how a person is laid down part by part, and the heads |
 | `mother.py`, `children.py`, `others.py` | who is on them |
 | `room.py` | the one room they live in, its lamp, mat and quilt |
+| `stroke.py` | the one brush stroke beside the sentence that is being read |
 
 What matters on a picture stands between 260 and 440 of its 480 px: on a low phone the sky is cut away first, and the last 24 px lie behind the panel.
 `tests/test_wash.py` makes every picture again and holds it against its file. Who changes a drawing makes its file again with it.

@@ -6,7 +6,7 @@ import xml.etree.ElementTree as tree
 import pytest
 from PIL import Image, ImageChops
 
-from book.wash.make import HIGH, PAPER, PICTURES, SHARP, WHERE, WIDE, a_browser, as_webp, file_of, made, painted
+from book.wash.make import HIGH, PAPER, PICTURES, SHARP, STROKE, WHERE, WIDE, a_browser, as_webp, file_of, made, painted
 
 # Of 255, in any patch of 20 by 20 pixels. Made twice on one machine: 0. The drawing against its own compressed file: 2.
 # One colour of the largest wash of 01 a little greener: 9. Another picture in its place: 154.
@@ -46,7 +46,7 @@ def test_another_picture_or_one_other_colour_is_told_apart(browser):
     drawing = PICTURES["01"][1]()
     assert drawing.count(LARGEST_WASH) == 1
     other = painted(browser, drawing.replace(LARGEST_WASH, A_LITTLE_GREENER))
-    assert apart(opened(as_webp(other)), file) > AS_GOOD_AS_THE_SAME
+    assert apart(opened(as_webp(other.convert("RGB"))), file) > AS_GOOD_AS_THE_SAME
 
 
 @pytest.mark.browser
@@ -57,6 +57,17 @@ def test_the_bare_paper_is_its_file_and_joins_itself(browser):
     seam = ImageChops.difference(paper.crop((0, 0, 1, high)), paper.crop((wide - 1, 0, wide, high))).convert("L")
     within = ImageChops.difference(paper.crop((99, 0, 100, high)), paper.crop((100, 0, 101, high))).convert("L")
     assert sum(seam.tobytes()) < 1.5 * sum(within.tobytes())
+
+
+@pytest.mark.browser
+def test_the_stroke_is_its_file_and_lies_on_any_paper(browser):
+    strokes = [Image.open(io.BytesIO(data)) for data in (made(browser, STROKE), file_of(STROKE).read_bytes())]
+    for paper in ("#ffffff", "#000000"):
+        laid = [Image.alpha_composite(Image.new("RGBA", one.size, paper), one.convert("RGBA")).convert("RGB") for one in strokes]
+        assert apart(*laid) <= AS_GOOD_AS_THE_SAME
+    wide, high = strokes[1].size
+    corners = [strokes[1].getpixel((x, y))[3] for x in (0, wide - 1) for y in (0, high - 1)]
+    assert corners == [0, 0, 0, 0] and strokes[1].getpixel((wide // 2, high // 3))[3] > 200
 
 
 def test_there_is_a_file_for_every_picture_and_no_other():
