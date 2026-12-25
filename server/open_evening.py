@@ -158,7 +158,7 @@ class OpenEvening:
         her = page.her and self._store.person(page.her)
         is_open = bool(her) and self._evenings.open_of(her.id) is not None
         over = not is_open and not self._evenings.can_begin(her and her.id, self._addresses.mark(page.address))
-        page.tell("visit", languages=self._evenings.ready, you=her and {"language": her.language}, open=is_open, over=over)
+        page.tell("visit", languages=self._evenings.ready, you=her and {"language": her.language}, open=is_open, over=over, **self._live.starting.told(her))
 
     # From the last line to the end
 

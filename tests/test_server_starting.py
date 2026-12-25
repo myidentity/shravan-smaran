@@ -7,6 +7,7 @@ from server.app import LIVE
 from server.pages import EVENING, Page
 from server.starting import Starting
 from tests.server_club import Clock
+from tests.server_visitor import visitor as visitor_of_the_evening
 from tests.server_web import running
 
 WANTED = {
@@ -235,3 +236,29 @@ async def test_a_club_of_the_command_works_as_before_for_its_inviter_and_has_no_
 
 def test_a_page_belongs_to_nobody_until_it_says_hello():
     assert Page().her is None
+
+
+async def test_from_the_first_screen_of_the_open_evening_to_the_clubs_page(tmp_path, made_night):
+    """The whole way of a page of `/club`: her hello, the visit, the press, and the club's address with the secret she was just given."""
+    async with running(tmp_path, made_night) as server:
+        page = await visitor_of_the_evening(server)
+        await page.hello()
+        assert page.state["clubs"] is True and page.state["club"] is None and set(page.state["india"]) == {"weekday", "half_hours"}
+        assert (await page.press(**{key: value for key, value in WANTED.items() if key != "n"}))["t"] == "ok"
+        server.link = next(message["link"] for message in page.told if message["t"] == "started")
+        assert (await page.press("join_now", code="en"))["t"] == "ok", "the evening is there for her as before"
+        her = await server.browser()
+        await her.hello(secret=page.secret)
+        assert her.state["you"]["name"] == "Asha" and her.state["you"]["inviter"]
+        back = await visitor_of_the_evening(server, like=page)
+        await back.hello()
+        assert back.state["t"] == "state", "she is in her evening"
+        await back.press("leave")
+        assert back.state["club"] == {"name": "Sunday readers"}
+        assert (await back.press(**{**{key: value for key, value in WANTED.items() if key != "n"}, "name": "Another"}))["why"] == "in_club"
+
+
+async def test_in_the_middle_of_an_evening_no_club_is_started(tmp_path, made_night):
+    async with running(tmp_path, made_night) as server:
+        page = await (await visitor_of_the_evening(server)).join()
+        assert (await page.press(**{key: value for key, value in WANTED.items() if key != "n"}))["t"] == "sorry"

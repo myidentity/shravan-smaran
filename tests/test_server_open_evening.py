@@ -6,6 +6,7 @@ import time
 
 import pytest
 
+from server.hour import in_india
 from server.live import Times
 from tests.made_evening import FROM
 from tests.made_night import FIRST, LAST
@@ -23,7 +24,9 @@ async def test_opening_the_page_makes_nothing_and_says_that_one_can_be_begun(tmp
     async with running(tmp_path, made_night) as server:
         page = await visitor(server)
         assert (await page.hello())["t"] == "ok"
-        assert page.state == {"t": "visit", "languages": ["en", "kn"], "you": None, "open": False, "over": False}
+        india = page.state["india"]
+        assert page.state == {"t": "visit", "languages": ["en", "kn"], "you": None, "open": False, "over": False, "clubs": True, "club": None, "india": india}
+        assert india == {"weekday": in_india(time.time())["weekday"], "half_hours": india["half_hours"]}
         assert server.stored("SELECT count(*) FROM people") == [(1,)], "only the inviter of the club that was there"
 
 
