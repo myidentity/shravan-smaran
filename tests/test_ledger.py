@@ -65,6 +65,97 @@ def test_a_request_that_sarvam_refused_costs_nothing(tmp_path):
     assert ledger.spent() == 0
 
 
+def rows(path):
+    return [json.loads(row) for row in path.read_text().splitlines()]
+
+
+def asks(ledger, day, whose, mark, most, cost=None):
+    """One request of a question, settled if `cost` is given."""
+    with ledger.hold("worker", "sarvam-prism", most, about={"day": day, "whose": whose, "mark": mark}) as entry:
+        if cost is not None:
+            entry.settle("10 tokens", cost)
+
+
+def test_what_a_question_costs_is_added_up_by_its_day_its_person_and_its_address(tmp_path):
+    ledger = Ledger(tmp_path / "ledger.jsonl", limit=100)
+    spend(ledger, 9, 8.0)  # a book that was made counts for no day
+    asks(ledger, "2026-12-25", "room-1", "mark-1", 1, 0.5)
+    asks(ledger, "2026-12-25", "room-2", "mark-1", 1, 0.25)
+    asks(ledger, "2026-12-25", "room-3", None, 1, 0.125)
+    asks(ledger, "2026-12-26", "room-1", "mark-9", 1)  # not settled: it counts at its most
+    for reads in (ledger, Ledger(tmp_path / "ledger.jsonl")):
+        sums = reads.sums()
+        assert sums.of() == pytest.approx(9.875) == reads.spent()
+        assert sums.of("2026-12-25") == pytest.approx(0.875)
+        assert sums.of("2026-12-25", whose="room-1") == pytest.approx(0.5)
+        assert sums.of("2026-12-25", mark="mark-1") == pytest.approx(0.75)
+        assert sums.of("2026-12-26", whose="room-1") == sums.of("2026-12-26") == pytest.approx(1.0)
+        assert sums.of("2026-12-27") == sums.of("2026-12-25", whose="room-9") == 0
+
+
+def test_both_rows_of_a_request_hold_what_it_is_about(tmp_path):
+    asks(Ledger(tmp_path / "ledger.jsonl", limit=9), "2026-12-25", "room-1", "mark-1", 1, 0.5)
+    assert [(row["whose"], row["mark"], row["rupees"]) for row in rows(tmp_path / "ledger.jsonl")] == [("room-1", "mark-1", 1), ("room-1", "mark-1", 0.5)]
+
+
+def test_one_more_look_can_refuse_a_request_and_then_it_is_not_written_down(tmp_path):
+    ledger = Ledger(tmp_path / "ledger.jsonl", limit=9)
+
+    def look(most):
+        raise Plain(f"Not {most}.")
+
+    with pytest.raises(Plain, match="Not 2"):
+        with ledger.hold("worker", "sarvam-prism", 2, also=look):
+            raise AssertionError("it was sent")
+    assert ledger.spent() == 0
+
+
+def test_what_was_read_once_is_not_read_again(tmp_path, monkeypatch):
+    path, read = tmp_path / "ledger.jsonl", []
+    path.write_text(json.dumps({"command": "old", "rupees": 0.001}) + "\n")
+    ledger, other = Ledger(path, limit=9), Ledger(path, limit=9)
+    loads = json.loads
+    monkeypatch.setattr("book.ledger.json.loads", lambda row: read.append(row) or loads(row))
+    assert ledger.spent() == ledger.spent() == pytest.approx(0.001) and len(read) == 1
+    spend(other, 1, 0.5)
+    read.clear()
+    assert ledger.spent() == pytest.approx(0.501) and len(read) == 2
+
+
+def test_a_row_that_is_still_being_written_is_read_when_it_is_whole(tmp_path):
+    path = tmp_path / "ledger.jsonl"
+    ledger, row = Ledger(path, limit=9), json.dumps({"command": "x", "rupees": 1.5})
+    path.write_text(row[:9])
+    assert ledger.spent() == 0
+    path.write_text(row + "\n")
+    assert ledger.spent() == pytest.approx(1.5)
+
+
+def test_another_file_in_its_place_is_read_from_its_beginning(tmp_path):
+    path = tmp_path / "ledger.jsonl"
+    ledger = Ledger(path, limit=9)
+    spend(ledger, 1, 0.5)
+    path.unlink()
+    assert ledger.spent() == 0
+    spend(Ledger(path, limit=9), 3, 2.0)
+    assert ledger.spent() == pytest.approx(2.0)
+    path.write_text(json.dumps({"rupees": 0.25}) + "\n")
+    assert ledger.spent() == pytest.approx(0.25)
+
+
+def test_what_has_just_been_sent_can_be_left_out(tmp_path, monkeypatch):
+    clock = [100.0]
+    monkeypatch.setattr("book.ledger.time.monotonic", lambda: clock[0])
+    ledger = Ledger(tmp_path / "ledger.jsonl", limit=9)
+    asks(ledger, "2026-12-25", "room-1", "mark-1", 1)
+    asks(ledger, "2026-12-25", "room-1", "mark-1", 1, 0.5)
+    ledger.sums()
+    assert ledger.sums().of("2026-12-25", whose="room-1") == pytest.approx(1.5)
+    assert ledger.sums().settled("2026-12-25", whose="room-1") == pytest.approx(0.5)
+    clock[0] += 61
+    assert ledger.sums().settled("2026-12-25", whose="room-1") == pytest.approx(1.5), "its answer will not come any more"
+
+
 ONE_COMMAND = """
 import sys
 from pathlib import Path
