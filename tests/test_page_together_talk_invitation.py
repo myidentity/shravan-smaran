@@ -1,0 +1,96 @@
+"""The invitation to a talk, over the book that reads on; and the sentence that says why a talk has ended."""
+
+import pytest
+
+from tests.page_alone_browser import has, tap
+from tests.page_browser import until, wait_for
+from tests.page_server import FIRST
+from tests.page_talk_browser import browser, club, into_the_talk, opens, text  # noqa: F401
+from tests.page_talk_server import a_club
+
+pytestmark = pytest.mark.browser
+
+
+def listens(club, opens, **phone):  # noqa: F811
+    """The book is being read to this reader."""
+    club.be("en", "paused", "Asha").people = a_club(3)
+    page = opens(**phone)
+    tap(page, "go_on")
+    wait_for(page, lambda: club.said("go_on"))
+    until(page, "book() && !book().paused")
+    return page
+
+
+def test_somebody_wants_to_talk_and_the_book_reads_on(club, opens):  # noqa: F811
+    page = listens(club, opens)
+    assert page.locator(".asks-you").count() == 0
+    club.opens(by=3, invited_ms=30_000).tell_state()
+    page.wait_for_selector("text=Meera wants to talk")
+    assert [one for one in ("join", "not_now", "pause", "ask") if has(page, one)] == ["join", "not_now"]
+    before = page.evaluate("book().currentTime")
+    page.wait_for_timeout(300)
+    assert page.evaluate("book().currentTime") > before and page.evaluate("phone.asked") == []
+    assert page.locator(".now").is_visible()
+
+
+def test_join_leads_to_the_talk_and_the_book_falls_silent(club, opens):  # noqa: F811
+    page = listens(club, opens)
+    club.opens(invited_ms=30_000).tell_state()
+    tap(page, "join")
+    page.wait_for_selector(".talk")
+    assert club.said("join")[0]["line"] >= FIRST
+    assert page.evaluate("book().paused")
+
+
+def test_not_now_puts_it_away_and_the_book_reads_on(club, opens):  # noqa: F811
+    page = listens(club, opens)
+    club.opens(invited_ms=30_000).tell_state()
+    tap(page, "not_now")
+    page.wait_for_selector(".asks-you", state="detached")
+    assert club.said("not_now") and has(page, "pause") and not page.evaluate("book().paused")
+
+
+def test_after_thirty_seconds_it_goes_by_itself(club, opens):  # noqa: F811
+    club.be("en", "paused", "Asha").people = a_club(3)
+    page = opens(clock=True)
+    club.opens(invited_ms=30_000).tell_state()
+    page.wait_for_selector(".asks-you")
+    for _ in range(3):
+        page.clock.run_for(9_600)
+        club.say({"t": "here"})  # as the server does: a line that says nothing is made anew
+    assert page.locator(".asks-you").count() == 1
+    page.clock.run_for(1_500)
+    page.wait_for_selector(".asks-you", state="detached")
+    assert has(page, "go_on") and not club.said("not_now")
+
+
+@pytest.mark.parametrize(("line", "ahead"), [(FIRST + 5, False), (FIRST + 6, True)])
+def test_it_says_when_the_talk_goes_further_than_this_reader_has_come(club, opens, line, ahead):  # noqa: F811
+    club.be("en", "paused", "Asha", line=FIRST + 5).people = a_club(3)
+    club.opens(line=line, invited_ms=30_000)
+    page = opens()
+    page.wait_for_selector(".asks-you")
+    assert (text(page, ".asks-you .about") == "They are a little ahead of you.") is ahead
+
+
+def test_somebody_without_a_name_is_a_guest(club, opens):  # noqa: F811
+    club.be("en", "paused", "Asha").people = [{**one, "name": ""} for one in a_club(2)]
+    club.opens(invited_ms=30_000)
+    page = opens()
+    page.wait_for_selector("text=Guest wants to talk")
+
+
+@pytest.mark.parametrize(
+    ("why", "says"),
+    [("one_left", "The others have gone. The talk is over."), ("nobody_came", "Nobody came this time."),
+     ("quiet", "It has gone quiet. The talk is over."), ("too_long", "That was a long talk. It is over.")],
+)  # fmt: skip
+def test_one_sentence_says_why_it_is_over_and_a_new_one_can_begin(club, opens, why, says):  # noqa: F811
+    club.may_discuss = True
+    page = into_the_talk(club, opens, many=3)
+    club.ends(why)
+    page.wait_for_selector(f"text={says}")
+    assert page.locator(".talk").count() == 0
+    tap(page, "discuss")
+    page.wait_for_selector(".talk")
+    assert club.said("discuss")
