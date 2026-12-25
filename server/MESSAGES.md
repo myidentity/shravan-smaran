@@ -203,7 +203,7 @@ It is open only while she asks aloud. The worker is sent, and a pass given, at `
 anywhere but `paused`, and at the latest a minute after her microphone closed. By eye one press is one question: the page closes the microphone at
 `thinking`, sends `pause` when the answer is there, and the server closes the room.
 
-In `answer`, for a question by eye, stand two things more, `book` and `sound`, as in `written`; it is not said aloud.
+In `answer`, for a question by eye, stand two things more, `book` and `sound`, as in `written`, and `kind` may be `line` too; it is not said aloud.
 
 ### A question in writing
 
@@ -216,7 +216,10 @@ In `answer`, for a question by eye, stand two things more, `book` and `sound`, a
 {"t": "written", "q": 482913, "kind": "answer", "text": "...", "book": "My mother was ill with malaria.", "sound": "Vq0...w"}
 ```
 
-- `kind` as in `answer`: `answer`, `not_told`, `not_heard`, `held`, `no_check`, or `over` with an empty text, when the money has come to its end on the way.
+- `kind` as in `answer`: `answer`, `not_told`, `not_heard`, `held`, `no_check`; or `line`, with an empty text: the book's own line, in `book`, is the whole answer; or
+  `over`, with an empty text, when the money has come to its end on the way.
+- **Every answer in writing is proved** against the lines, also one that was asked aloud by eye. If the proof fails, its first sentence is said alone when that passes the same proof;
+  else the book's line alone (`line`); else `not_told`. Only an answer about a word, a custom or a place that names nobody of the story needs no line, and gets no proof.
 - `book`: the line of the book it rests on, in her language, copied from the book by code, never one after `asks.line`; or null.
 - `sound`: the word for `/said/<word>`, or null: only a real answer has one.
 - **A pause** (`people.stop`) holds the questions and answers that a model is given with the next one. By ear it is, as in a club, one stop of the book. By eye it ends with
