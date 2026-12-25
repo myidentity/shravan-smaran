@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from book.cards import DRAWINGS, GIVEN, LONGEST, Card, cards_file, load_cards, sound_file, write_cards
+from book.cards import DRAWINGS, GIVEN, LONGEST, TOGETHER, Card, cards_file, load_cards, sound_file, write_cards
 from book.reading import Night
 from tests.made_cards import CARDS, cards_in
 from tests.made_night import FIRST, LAST, PART
@@ -45,7 +45,7 @@ def test_the_sound_of_a_side_is_there_or_it_is_not(made_night):
 
 
 def test_the_longest_of_each_part():
-    assert LONGEST == {"question": 64, "title": 32, "point": 60, "line": 90}
+    assert LONGEST == {"question": 90, "title": 32, "point": 90, "line": 90} and TOGETHER == 180
 
 
 def test_the_made_up_cards_are_cards_of_the_made_up_night():
@@ -58,7 +58,8 @@ def test_the_made_up_cards_are_cards_of_the_made_up_night():
 def has_room(card, lines):
     """`lines`: {language: the book's line under the card}."""
     texts = [("question", card.question), ("title", card.title), *(("point", point) for point in card.points), ("line", lines)]
-    return all(len(text) <= LONGEST[part] for part, by_language in texts for text in by_language.values())
+    each = all(len(text) <= LONGEST[part] for part, by_language in texts for text in by_language.values())
+    return each and all(sum(len(point[code]) for point in card.points) <= TOGETHER for code in lines)
 
 
 def test_the_cards_of_the_book_itself_stand_in_every_language_and_have_room():

@@ -13,7 +13,8 @@ from book.cut import FOLDER
 from book.night import NIGHT, write_json
 
 GIVEN = 3  # cards for whoever has finished the part
-LONGEST = {"question": 64, "title": 32, "point": 60, "line": 90}  # letters: so much has room on the lowest phone, in every language
+LONGEST = {"question": 90, "title": 32, "point": 90, "line": 90}  # letters: so much has room on the lowest phone, in every language
+TOGETHER = 180  # letters of all points of a card: two that take three rows each, or three that take two
 DRAWINGS = ("lamp", "hands", "home", "path", "bird", "rain", "book")  # page/js/cards/drawings.js draws them
 SIDES = ("front", "back")
 
