@@ -52,6 +52,7 @@ function draw() {
   const own = (key) => key.split(".").reduce((part, name) => part?.[name], words("together")) !== undefined;
   const say = (key, values) => words(`${own(key) ? "together" : "alone"}.${key}`, values);
   say.cards = (key, values) => words(`cards.${key}`, values);
+  say.starting = (key, values) => words(`starting.${key}`, values);
   if (club.you && !used) used = (useClub(link), true);
   document.documentElement.lang = code;
   document.title = words("app");

@@ -285,5 +285,69 @@
    "puppet": "{name}, played by the app",
    "speaking": "{name} is speaking, played by the app"
   }
+ },
+ "starting": {
+  "steps": ["Book", "How", "People"],
+  "how": "How will you read it?",
+  "ways": {
+   "together": ["Together", "The book reads to all of us."],
+   "apart": ["Apart, then we talk", "Each when it suits."]
+  },
+  "next": "Next",
+  "who_comes": "Who comes along?",
+  "our_name": "Our name",
+  "sunday_readers": "Sunday readers",
+  "add": "Add",
+  "add_name": "Add a name",
+  "first_name": "First name",
+  "your_first_name": "Your first name",
+  "first": {
+   "together": "First evening",
+   "apart": "First talk"
+  },
+  "send": "Send the invitation",
+  "when": "When do you meet?",
+  "today": "Today",
+  "tomorrow": "Tomorrow",
+  "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+  "short_days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+  "day_and_hour": "{day}, {clock}",
+  "invitation": "{name} would like to read a book with you, in “{club}”.",
+  "send_this": "Send this to your friends.",
+  "copy": "Copy the invitation",
+  "copy_again": "Copy it again",
+  "copied": "Copied. Now send it to them.",
+  "not_copied": "This phone did not copy it. Hold the letter, and copy it yourself.",
+  "to_our_club": "To our club",
+  "name_first": "Your own first name first.",
+  "why": {
+   "clubs": "No more new clubs today. Come back tomorrow.",
+   "hour": "That hour is over. Choose another one.",
+   "in_club": "You are in a club already."
+  },
+  "would_like": "{name} would like to read a book with you.",
+  "read_to_you": "{minutes}, read to you",
+  "who_are_you": "Who are you?",
+  "is_in": "is in already",
+  "taken": "That name is in already. Choose again.",
+  "somebody_else": "Somebody else",
+  "were_you_here": "Were you reading here before?",
+  "comes_along": "Then your place and your cards come along.",
+  "yes": ["Yes,", "that was me"],
+  "no": ["No,", "I am new"],
+  "in_club": "You are in “{club}” already.",
+  "to_club": "To {club}",
+  "label": {
+   "another_figure": "Another figure",
+   "another_for": "Another figure for {name}",
+   "take_away": "Take {name} away",
+   "add_first_name": "Add a first name",
+   "added": "{names} come along",
+   "day": "The day",
+   "hour": "The hour",
+   "earlier": "Half an hour earlier",
+   "later": "Half an hour later",
+   "letter": "The invitation"
+  }
  }
 }
