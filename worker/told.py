@@ -5,6 +5,8 @@ two persons: whatever a model is told about somebody's question is built by `tol
 import json
 from dataclasses import dataclass
 
+from worker.checks import yes_or_no
+
 INSTRUCTION = """\
 You are Svaram, a warm and plain voice that reads a book aloud to one listener. The listener has stopped the book
 to ask you something. What you write is spoken aloud, so write only the words to be said: no list, no heading, no
@@ -96,7 +98,7 @@ class Told:
     def proof_of(self, answer):
         """What the checking model is asked about a finished answer, with the same state."""
         asked = TO_BE_TOLD.format(question=self.question, answer=answer)
-        return {name: {"type": "noul", "instructions": asked + question} for name, question in PROOF.items()}
+        return {name: yes_or_no(asked + question) for name, question in PROOF.items()}
 
 
 def told_to(ask, question, night, notebook):
@@ -128,11 +130,7 @@ def _lines(night, line, language):
 
 def _questions(question):
     return {
-        "later": _yes_or_no(LATER.format(question=question), LATER_YES, LATER_NO),
-        "told": _yes_or_no(TOLD.format(question=question), TOLD_YES, TOLD_NO),
+        "later": yes_or_no(LATER.format(question=question), LATER_YES, LATER_NO),
+        "told": yes_or_no(TOLD.format(question=question), TOLD_YES, TOLD_NO),
         "about": {"type": "choice", "instructions": ABOUT.format(question=question), "criteria": KINDS},
     }
-
-
-def _yes_or_no(instructions, yes, no):
-    return {"type": "noul", "instructions": instructions, "criteria": {"true": yes, "false": no}}
