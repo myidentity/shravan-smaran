@@ -47,7 +47,7 @@ def held(page, place):
 
 def is_in(page):
     """They are somebody of the club now, and the page has kept what it has to keep."""
-    page.wait_for_selector("text=Good to see you again")
+    page.wait_for_selector("main.our-club")
     page.wait_for_function("(link) => JSON.parse(localStorage.getItem(`club:${link}`) ?? '{}').been", arg=LINK)
 
 
