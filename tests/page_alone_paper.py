@@ -47,6 +47,8 @@ ON_PAPER = """() => {
     if (words.scrollWidth > words.clientWidth + 1) faults.push(`cut at the side: ${words.innerText}`);
     if (stand.some((other) => other !== words && !other.contains(words) && !words.contains(other) && !other.closest(".leaf") && !scrolls && box(other).top < b.bottom - 2 && b.top < box(other).bottom - 2 && box(other).left < b.right && b.left < box(other).right)) faults.push(`over other words: ${words.innerText}`);
   }
+  const top = Math.min(...all(".wall > *").map(box).filter(({ height }) => height > 0).map((b) => b.top)) - wall.top;
+  if (top > 18) faults.push(`the panel is empty for ${top} px at its top`);
   for (const words of all(".wall :is(p, h1)")) {
     if (words.closest(".told") || box(words).height === 0) continue; // an answer is scrolled
     if (box(words).top < wall.top || box(words).bottom > high) faults.push(`out of the panel: ${words.innerText}`);

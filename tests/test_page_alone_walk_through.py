@@ -8,9 +8,10 @@ import pytest
 
 from tests.page_alone_browser import alone, browser, everything, opens  # noqa: F401
 from tests.page_alone_paper import ON_PAPER, sign_of, signs
-from tests.page_alone_presses import PAPER
+from tests.page_alone_presses import PAPER, WITH_CARDS
 from tests.page_alone_screens import SCREENS, TYPED, bring
 from tests.page_browser import LOW, PHONE, SMALL
+from tests.page_cards_screens import SCREENS as OF_THE_CARDS
 
 pytestmark = pytest.mark.browser
 
@@ -114,6 +115,13 @@ def test_an_answer_aloud(name, code, alone, opens):
 @pytest.mark.parametrize("name", ["reading_myself", "listened_up_to_here", "reading_without_a_connection", "reading_ahead", "the_end_of_the_text"])
 def test_the_text(name, code, alone, opens):
     look(name, code, alone, opens)
+
+
+@CODES
+@pytest.mark.parametrize("size", [PHONE, LOW, SMALL])
+def test_the_end_of_the_text_when_the_nights_cards_have_come(size, code, alone, opens):
+    page = bring("the_end_by_eye", alone, code, opens, OF_THE_CARDS, size=size)
+    assert page.evaluate(PRESSES) == WITH_CARDS and page.evaluate(ON_PAPER) == [] and signs(page) == []
 
 
 @CODES

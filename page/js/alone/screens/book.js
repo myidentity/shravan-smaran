@@ -4,7 +4,7 @@ import { html } from "../../html.js";
 import { pictures } from "../../pictures.js";
 import { levelOf } from "../fits.js";
 import { draw } from "../parts.js";
-import { andThen, back, button, field, foot, notice, place, ways } from "./frame.js";
+import { andThen, back, button, field, foot, notice, pair, place, ways } from "./frame.js";
 import { moment, paper, told, voiceOf } from "./sheet.js";
 
 const ask = (say, more = {}) => button({ press: "ask", sign: "mic", word: say("ask"), lit: true, ...more });
@@ -41,9 +41,10 @@ export function leaf({ night, line, language }, say, below = "") {
     <blockquote class="book">${draw("cover")}<div class="leaf"><p>${night?.text(line)}</p></div><i class="ribbon"></i></blockquote></section>`;
 }
 
-/** It stands still: the sentence is still the largest thing on the sheet, and where the one before it stood is said that her place is kept. */
+/** It stands still: the sentence is still the largest thing on the sheet, and where the one before it stood is said that her place is kept.
+ * "Ask the book" stands in a pair, so that it is another button than the one that comes under her finger after "And then?" (guard.js). */
 export function stopped(reader, say) {
-  const presses = foot(ask(say), button({ press: "enough", word: say("enough_today"), kind: "quiet" }), andThen(say));
+  const presses = foot(pair(ask(say), button({ press: "enough", word: say("enough_today"), kind: "quiet" })), andThen(say));
   return paper({
     row: html`${back(say, "leave")}${voiceOf("stands")}${ways(reader, say)}`,
     field: kept(reader, say),
@@ -71,8 +72,7 @@ export function ended(reader, say) {
     row: html`${back(say, "leave")}${voiceOf("stands")}`,
     field: html`${field(html`<h1 class="headline" data-key="over">${over}</h1><p class="answer" data-key="here">${here}</p>`, "asks")}${moment(reader)}`,
     wall: html`${notice(reader, say)}${foot(
-      button({ press: "read", word: say("read_myself") }),
-      button({ press: "restart", word: say("from_beginning"), kind: "quiet" }),
+      pair(button({ press: "read", word: say("read_myself") }), button({ press: "restart", word: say("from_beginning"), kind: "quiet" })),
       ask(say, { lit: false, kind: "main" }),
     )}`,
   });

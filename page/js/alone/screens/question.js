@@ -8,7 +8,7 @@ import { draw } from "../parts.js";
 import { LETTERS } from "../question.js";
 import { andThen, back, button, field, foot, lock, notice } from "./frame.js";
 import { moment, paper, voiceOf } from "./sheet.js";
-import { readFar } from "./text.js";
+import { besideReadFar } from "./text.js";
 
 const LONG = 60; // letters of a question: more than this is set smaller
 const LONG_ANSWER = 170;
@@ -51,13 +51,14 @@ export function typing(reader, say) {
   const { question, over } = reader;
   const sends = question.phase === "sending";
   const more = sends && Date.now() - question.since > SLOW ? "searching" : question.note;
+  const send = button({ press: "send", sign: "send", word: say("send"), kind: "main", off: sends });
   const aloud = !over && !sends && html`<button type="button" class="mic" data-press="speak" aria-label="${say("label.speak")}">${draw("sign", "mic")}</button>`;
   return sheet(reader, say, {
     voice: "stands",
     inside: html`<div class="typing" data-key="typing"><textarea class="ask" rows="1" maxlength="${LETTERS}" enterkeyhint="send" aria-label="${say("your_question")}" placeholder="${
       say("your_question")}" ${sends && html`readonly`}></textarea></div>`,
     wall: html`${notice(reader, say, { more: more ?? (over === "talk" ? "over_talk" : null) })}
-      ${foot(aloud, readFar(reader, say, "quiet"), button({ press: "send", sign: "send", word: say("send"), kind: "main", off: sends }))}`,
+      ${foot(aloud, besideReadFar(reader, say, send, "quiet"))}`,
   });
 }
 
