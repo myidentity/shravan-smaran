@@ -156,8 +156,7 @@ async def test_who_goes_to_another_club_with_them_open_is_told_no_more(tmp_path,
         since = len(meera.told)
         club.live.letters.kept.send(asha.id, club.club.id, 1, 5, WORDS)
         club.live.letters.tell_open(club.club.id)
-        await meera.press("here")
-        assert "Zibbledorf" not in all_told(meera, since)
+        assert [message["t"] for message in await meera.heard_since(since) if message["t"] == "letters"] == [], "not even that there is none"
 
 
 async def test_a_freed_name_reads_no_more_and_what_it_wrote_is_the_clubs_and_nobodys(tmp_path, made_night):
@@ -179,6 +178,15 @@ async def test_a_freed_name_reads_no_more_and_what_it_wrote_is_the_clubs_and_nob
         told = await club.opens(again)
         assert [(letter["name"], letter["you"]) for letter in told["letters"]] == [(MEERA, False), (ASHA, False)] and told["today"] == {"left": 20}
         assert (await again.press("take_back", letter=number))["t"] == "sorry" and club.row(number).words == "Mine. Quonk!"
+
+
+async def test_who_takes_a_freed_name_has_seen_no_letter_yet(tmp_path, made_night):
+    async with writing(tmp_path, made_night) as club:
+        asha, meera, _ = await club.three()
+        await club.writes(asha, WORDS)
+        await meera.until(lambda state: state["page"]["nights"])
+        assert (await asha.press("let_in_again", person=meera.id))["t"] == "ok"
+        assert nights(await club.comes(MEERA))[0]["new"]
 
 
 async def test_freeing_a_name_is_one_change_with_its_letters(tmp_path, made_night):

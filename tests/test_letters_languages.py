@@ -116,13 +116,26 @@ async def test_the_money_is_told_to_have_ended_on_the_open_page_and_is_asked_for
         assert only(await told_next(nikhil)) == IN_KANNADA
 
 
+async def test_on_another_day_it_may_come_again_before_anybody_has_opened_them_anew(tmp_path, made_night):
+    async with writing(tmp_path, made_night) as club:
+        asha, _, nikhil = await club.three()
+        club.road.answer = SPENT
+        await club.writes(asha, WORDS)
+        await quiet()
+        assert only(await club.opens(nikhil)) == (WORDS, None, False)
+        club.clock.now += A_DAY
+        await club.writes(asha, "ನಮಸ್ಕಾರ")
+        assert (await told_next(nikhil))["letters"][0]["comes"]
+
+
 # Trying again
 
 
-async def test_three_tries_a_day_when_somebody_opens_them_and_never_within_ten_minutes(tmp_path, made_night):
+@pytest.mark.parametrize("breaks", [False, True])
+async def test_three_tries_a_day_when_somebody_opens_them_and_never_within_ten_minutes(tmp_path, made_night, breaks):
     async with writing(tmp_path, made_night) as club:
         asha, meera, nikhil = await club.three()
-        club.road.answer = FAILED
+        club.road.answer, club.road.breaks = FAILED, breaks
         await club.writes(asha, WORDS)
         for tried in (1, 2, 3):
             await quiet()
@@ -134,7 +147,7 @@ async def test_three_tries_a_day_when_somebody_opens_them_and_never_within_ten_m
             await club.opens(nikhil)
         assert len(club.road.asked) == 3
         club.clock.now += A_DAY
-        club.road.answer = None
+        club.road.answer, club.road.breaks = None, False
         assert only(await club.opens(nikhil)) == (WORDS, None, True)
         assert only(await told_next(nikhil)) == IN_KANNADA and len(club.road.asked) == 4
 

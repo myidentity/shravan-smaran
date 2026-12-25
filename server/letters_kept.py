@@ -131,8 +131,8 @@ class LettersKept:
             self._store.write("DELETE FROM letter_words WHERE letter = ?", letter.id)
 
     def nobodys(self, person):
-        """What they wrote stays the club's, under the name and the figure it was sent with, and is nobody's from now on. For whoever leaves, and for a name that is freed: inside the
-        change that somebody else has begun. Who takes the name has seen no letter yet."""
+        """What they wrote stays the club's, under the name and the figure it was sent with, and is nobody's from now on. For whoever
+        leaves, and for a name that is freed: inside the change that somebody else has begun. Who takes the name has seen no letter yet."""
         self._store.write("UPDATE letters SET person = NULL WHERE person = ?", person)
         self._store.write("DELETE FROM letters_seen WHERE person = ?", person)
 
