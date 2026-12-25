@@ -326,8 +326,9 @@ Her page is told `{"t": "left"}` and goes to `/`; the pages of the others are to
 
 ### A page that was made by other files
 
-At its start the server makes one word of all files under `page/` and writes it into each page it serves (`<html data-made="...">`). `state`, `reader` and `visit` say it as `made`. A page that was
-made with another word loads itself anew, once for one word, and not while the book sounds, a call is open or words stand in a field.
+At its start the server makes one word of all files under `page/` (`server/made.py`) and writes it into each page it hands out (`<html lang="en" data-made="...">`). **The first thing every
+connection is told, before any hello is answered, is `{"t": "made", "word": "..."}`.** A page that was made with another word loads itself anew, once for one word, and not while the book sounds, a
+call is open or words stand in a field.
 
 ## The open evening
 
