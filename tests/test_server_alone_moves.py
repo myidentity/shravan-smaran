@@ -42,7 +42,7 @@ def test_her_link_opens_nothing_and_her_secret_opens_her_book_only(made, made_ni
     assert made.store.club_of(link) is None
     assert made.store.reader_of(made.secret).id == made.id and made.store.reader_of("another") is None
     club = made.store.club_of(made.store.make_club("Sunanda", "The well readers", None, FIRST, 0.0)[0])
-    guest = made.store.add_person(club.id, "en", FIRST, "a-page")
+    guest = made.store.add_person(club.id, "en", FIRST, "a-page", 1)
     assert made.store.reader_of(made.store.add_browser(guest)).id == guest, "somebody of a club has a book of their own too: `test_two_roads.py`"
 
 

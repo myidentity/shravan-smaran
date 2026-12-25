@@ -5,6 +5,7 @@ The table of what people ask in private is not named here: it is the worker's al
 
 import hashlib
 import secrets
+import sqlite3
 from contextlib import contextmanager
 
 from book.evening import PLAYED
@@ -182,6 +183,54 @@ class Store:
         self.db.execute("DELETE FROM people WHERE club = ?", (club,))
         self.db.execute("DELETE FROM clubs WHERE id = ?", (club,))
 
+    # A club that is started on the page, and its door (door_moves.py). Each is written inside a change that somebody else has begun
+
+    def start_club(self, name, kind, hour, now):
+        """A club without anybody in it yet. Gives (its number, its link). Its inviter has no address of their own: their browser knows them."""
+        link, nobody_knows = secrets.token_urlsafe(32), _hash(secrets.token_urlsafe(32))
+        club = self.db.execute(
+            "INSERT INTO clubs (link, name, hour, inviter_key_hash, made_at, kind) VALUES (?, ?, ?, ?, ?, ?)", (link, name, hour, nobody_knows, now, kind)
+        ).lastrowid
+        return club, link
+
+    def set_made_by(self, club, person):
+        self.db.execute("UPDATE clubs SET made_by = ? WHERE id = ?", (person, club))
+
+    def started_by(self, person):
+        return self.all("SELECT * FROM clubs WHERE made_by = ? AND kind <> 'evening'", person)
+
+    def add_at_door(self, club, name, figure, first, *, inviter=False, named=False):
+        """Somebody new, who has not begun. `named`: a name that waits for whoever it was given to."""
+        return self.db.execute(
+            "INSERT INTO people (club, inviter, name, colour, line, furthest, named) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (club, inviter, name, figure, first, first - 1, named),
+        ).lastrowid
+
+    def set_named(self, person):
+        self.db.execute("UPDATE people SET named = 1 WHERE id = ?", (person,))
+
+    def held(self, club):
+        """The numbers of those of the club whom a browser proves to be."""
+        return {row[0] for row in self.db.execute("SELECT person FROM browsers JOIN people ON people.id = person WHERE club = ?", (club,))}
+
+    def drop_name(self, person, now):
+        """The row that waited, when whoever takes its name has brought their own. If they had been in the club before, what was said then keeps its person: the row
+        stands apart from now on, in a club of one that no browser opens."""
+        for table in ("seen", "my_cards", "invitations"):
+            self.db.execute(f"DELETE FROM {table} WHERE person = ?", (person,))
+        try:
+            self.db.execute("DELETE FROM people WHERE id = ?", (person,))
+        except sqlite3.IntegrityError:
+            self.db.execute("UPDATE people SET club = ?, inviter = 1, named = 0 WHERE id = ?", (self._add_club_of_one(now), person))
+
+    def add_address_club(self, day, mark):
+        self._add_to_address(day, mark, "clubs", 1)
+
+    def clubs_from(self, day, mark):
+        """How many clubs were started from there this day."""
+        row = self.one("SELECT clubs FROM addresses WHERE day = ? AND mark = ?", day, mark)
+        return row.clubs if row else 0
+
     # Addresses, by the mark that is made of each for one day
 
     def day_key(self, day):
@@ -279,11 +328,10 @@ class Store:
             club, _hash(key),
         )
 
-    def add_person(self, club, language, line, page):
+    def add_person(self, club, language, line, page, figure):
         return self.db.execute(
-            "INSERT INTO people (club, language, line, furthest, page, colour)"
-            " SELECT ?, ?, ?, ?, ?, max(colour) + 1 FROM people WHERE club = ?",
-            (club, language, line, line - 1, page, club),
+            "INSERT INTO people (club, language, line, furthest, page, colour) VALUES (?, ?, ?, ?, ?, ?)",
+            (club, language, line, line - 1, page, figure),
         ).lastrowid
 
     def add_browser(self, person):

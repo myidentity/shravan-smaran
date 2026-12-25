@@ -5,6 +5,7 @@ person is raises `Refused` and changes nothing.
 """
 
 from server.discussions import Discussions
+from server.figures import figure_for
 from server.names import clean_name
 
 READING_PLACES = ("reading", "paused", "asking")  # these have the person's own call room
@@ -36,7 +37,7 @@ class Moves:
             self._must_have_a_place(club.id)
             if len(self.store.people(club.id)) - len(self._long_away(club.id)) >= MOST_BROWSERS:
                 raise Full("too many have chosen a language")
-            person = self.store.add_person(club.id, code, self.night.first, page)
+            person = self.store.add_person(club.id, code, self.night.first, page, self.figure_in(club.id))
             self.store.set_seen(person, self.clock())
             return person, self.store.add_browser(person)
 
@@ -47,7 +48,7 @@ class Moves:
         with self.store.change():
             self.store.set_own_road(person, False)
             found = self.store.person(person)
-            if found.been and not found.inviter and person in self._long_away(found.club) and self._is_full(found.club):
+            if found.been and not _keeps_a_place(found) and person in self._long_away(found.club) and self.is_full(found.club):
                 self.store.set_been(person, False)
                 self.store.set_place(person, "door")
             self.store.set_seen(person, self.clock())
@@ -77,7 +78,7 @@ class Moves:
             found = self._from(person, "door", "ended")
             if found.language is None:
                 raise Refused("no language yet")
-            if not found.been and not found.inviter:
+            if not found.been and not _keeps_a_place(found):
                 self._must_have_a_place(found.club)
             if name is not None:
                 self.store.set_name(person, clean_name(name))
@@ -205,12 +206,20 @@ class Moves:
             self.store.set_line(person.id, self.night.first)
 
     def _must_have_a_place(self, club):
-        if self._is_full(club):
+        if self.is_full(club):
             raise Full("nobody new can come in")
 
-    def _is_full(self, club):
+    def is_full(self, club):
+        """Names that wait count too: they were given to somebody."""
+        return len(self.store.people(club)) - len(self._without_a_place(club)) >= MOST_PEOPLE
+
+    def figure_in(self, club, wanted=0):
+        """The figure of somebody new there, inside the change that makes them."""
+        return figure_for(self.store.people(club), wanted, self._without_a_place(club))
+
+    def _without_a_place(self, club):
         away = self._long_away(club)
-        return sum(1 for one in self.store.people(club) if one.inviter or (one.been and one.id not in away)) >= MOST_PEOPLE
+        return {one.id for one in self.store.people(club) if not _keeps_a_place(one) and (not one.been or one.id in away)}
 
     def _long_away(self, club):
         """Those who have had no page open for so long that somebody else may have their place."""
@@ -227,3 +236,8 @@ class Moves:
         self.store.set_line(person.id, line)
         self.store.set_begun(person.id)
         return True
+
+
+def _keeps_a_place(person):
+    """However long they stay away, or have not come yet: who started the club, and whoever she has given a name."""
+    return bool(person.inviter or person.named)

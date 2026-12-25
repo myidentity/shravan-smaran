@@ -61,7 +61,7 @@ class MadeCards:
         else:
             if not self.store.clubs():
                 self.store.make_club("Sunanda", "The well readers", None, FIRST, self.clock())
-            person = self.store.add_person(self.store.clubs()[0].id, language, FIRST, "a-page")
+            person = self.store.add_person(self.store.clubs()[0].id, language, FIRST, "a-page", 1)
         self.store.set_seen(person, self.clock())
         return person
 
