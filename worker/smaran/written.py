@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 from dataclasses import dataclass
 
 from book.languages import LANGUAGES
@@ -14,11 +15,12 @@ from worker.writer import can_be_spoken, write
 MOST_TOKENS_OUT = 2600  # four cards in two languages
 SILENT = 60.0  # seconds after which a request counts as broken off
 FEWEST_POINTS, MOST_POINTS = 2, 3
+SENTENCE = re.compile(r"\S.*?[.!?।]['\"’”)]*(?=\s|$)|\S.*$")
 
 
 @dataclass(frozen=True)
 class Card:
-    """`question`, `title` and each of `points` is {language: text}. `line` and `words` are the quote."""
+    """`question`, `title` and each of `points`, a sentence, is {language: text}. `line` and `words` are the quote."""
 
     question: dict
     title: dict
@@ -103,7 +105,17 @@ def _card(card, languages):
     line, words = card["quote"]["line"], card["quote"]["words"]
     if not FEWEST_POINTS <= len(points) <= MOST_POINTS or type(line) is not int:
         raise ValueError("not a card")
-    return Card(_each(card["question"], languages), _each(card["title"], languages), points, line, words.strip())
+    sentences = tuple(one for point in points for one in _sentences(point))
+    return Card(_each(card["question"], languages), _each(card["title"], languages), sentences, line, words.strip())
+
+
+def _sentences(point):
+    """The model packs up to three sentences into one point. Each stands by itself here, so that a wrong one takes no other with
+    it; where the languages do not have the same number of them, nobody knows which belongs to which, and they stay together."""
+    by_language = {code: SENTENCE.findall(text) for code, text in point.items()}
+    if len({len(sentences) for sentences in by_language.values()}) != 1:
+        return [point]
+    return [dict(zip(by_language, together)) for together in zip(*by_language.values())]
 
 
 def _each(text, languages):

@@ -16,7 +16,7 @@ from worker.smaran.written import read_cards
 @pytest.fixture
 def prove(tmp_path, made_night):
     """Checks the first of four cards, which is as the test says. Gives the card as it is kept, or None."""
-    given = for_a_night(Notebook(club_in(tmp_path), BINA), "kn", 9, made_night)
+    given = for_a_night(Notebook(club_in(tmp_path), BINA), ["kn"], 9, made_night)
 
     async def _prove(checks=(), doubts=None, **other):
         _prove.models = CardModels(checks=checks, doubts=doubts)
@@ -118,3 +118,37 @@ async def test_a_check_that_broke_off_is_asked_once_more_and_one_refused_twice_e
     with pytest.raises(NotBilled):
         await prove(checks=[refused(429), refused(429)])
     assert len(prove.models.asked_to_check) == 2
+
+
+def packed(*english):
+    """Several sentences in each of the model's points, as it likes to give them."""
+    return [{"en": text, "kn": " ".join(f"ಶ್ಯಾಮ {'ಅಆಇಈಉ'[n]}." for n in range(text.count(".")))} for text in english]
+
+
+async def test_each_sentence_is_a_point_of_its_own_and_a_wrong_one_costs_only_itself(prove):
+    points = packed("Shyam hid the key. Shyam did three rounds.", "Mother saw the mat. Mother laughed.")
+    card = await prove(points=points, doubts={'says: "Shyam did three rounds.': 0.2})
+    assert [point["en"] for point in card.points] == ["Shyam hid the key.", "Mother saw the mat.", "Mother laughed."]
+    assert [point["kn"] for point in card.points] == ["ಶ್ಯಾಮ ಅ.", "ಶ್ಯಾಮ ಅ.", "ಶ್ಯಾಮ ಆ."]
+
+
+async def test_a_card_has_three_short_lines_at_most_and_these_must_answer_its_question(prove):
+    points = packed("Shyam hid the key. Shyam ran. Shyam slept.", "Mother saw the mat. Mother laughed.")
+    card = await prove(points=points)
+    assert [point["en"] for point in card.points] == ["Shyam hid the key.", "Shyam ran.", "Shyam slept."]
+    asked = [question["instructions"] for request in prove.models.asked_to_check for question in request["questions"].values()]
+    assert any('says: "Shyam hid the key. Shyam ran. Shyam slept." Does that answer' in text for text in asked)
+    assert await prove(points=points, doubts={'says: "Shyam hid the key. Shyam ran. Shyam slept." Does that answer': 0.3}) is None
+
+
+async def test_who_she_is_must_stand_right_before(prove):
+    points = packed("Mother saw the mat. She laughed.", "Shyam hid the key. Shyam ran.")
+    whole = await prove(points=points)
+    assert [point["en"] for point in whole.points] == ["Mother saw the mat.", "She laughed.", "Shyam hid the key."]
+    without = await prove(points=points, doubts={'says: "Mother saw the mat.': 0.1})
+    assert [point["en"] for point in without.points] == ["Shyam hid the key.", "Shyam ran."]
+
+
+async def test_sentences_that_are_not_the_same_in_each_language_stay_together(prove):
+    card = await prove(points=[{"en": "Shyam hid it. Mother laughed.", "kn": "ಶ್ಯಾಮ ನಕ್ಕ."}, *GOOD])
+    assert card.points[0]["en"] == "Shyam hid it. Mother laughed."
