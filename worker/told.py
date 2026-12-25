@@ -155,7 +155,8 @@ def told_to(ask, question, night, notebook):
         lines=_lines(night, ask.line, ask.language),
     )
     messages = [{"role": "system", "content": instruction}]
-    for earlier, answer in notebook.exchanges(ask):
+    for earlier, answer, line in notebook.exchanges(ask):
+        answer = answer or night.up_to(line, ask.language)[line]
         messages += [{"role": "user", "content": earlier}, {"role": "assistant", "content": answer}]
     messages.append({"role": "user", "content": question})
     state = STATE.format(who=night.who, lines=_lines(night, ask.line, "en"))

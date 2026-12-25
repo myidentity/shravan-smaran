@@ -18,11 +18,10 @@ async def answer_in_writing(judge, night, notebook, ask, question, text):
     """Find the answer to a question that stands in the store, write it down there, and give what the page is told of it. Raises
     OutOfMoney, or what goes wrong with the store."""
     answer = await judge.answer(ask, text)
-    line = sound = None
+    line, sound = answer.rests_on, None
     if answer.kind == ANSWER:
-        line = _shown(night, ask, await judge.line_under(ask, text, answer.text))
-        sound = secrets.token_urlsafe(SOUND_BYTES)
-    _write(notebook, question, answer.kind, answer.text, line, sound)
+        line, sound = await judge.line_under(ask, text, answer.text), secrets.token_urlsafe(SOUND_BYTES)
+    _write(notebook, question, answer.kind, answer.text, line and line.line, sound)
     return as_told(night, ask, notebook.answered(question))
 
 
@@ -41,11 +40,6 @@ def as_told(night, ask, answered):
     """What the page is told of an answer that stands in the store. The line's words are the book's own, in her language."""
     book = night.lines(ask.language).get(answered.rests_on)
     return {"kind": answered.kind, "text": answered.text, "book": book, "sound": answered.sound}
-
-
-def _shown(night, ask, rests_on):
-    """The number of the line, if the book has it in her language: nobody is shown a line in another one."""
-    return rests_on.line if rests_on and rests_on.line in night.lines(ask.language) else None
 
 
 def _write(notebook, question, *answer):

@@ -76,7 +76,7 @@ def test_a_question_is_answered_with_its_line_of_the_book_in_her_language_and_a_
         desk.take(desk.press(person=BINA), "ಅದು ಎಲ್ಲಿದೆ?", person=BINA)
         assert desk.told == [] and desk.stored()[0]["heard"] == "ಅದು ಎಲ್ಲಿದೆ?", "it stands there at once, and nothing is told yet"
 
-    sarvam = Sarvam(checks=[looks(), stands_on({5: 0.9})], writings=[written("ಚಾಪೆಯ ಕೆಳಗೆ.")])
+    sarvam = Sarvam(checks=[looks(), proof(), stands_on({5: 0.9})], writings=[written("ಚಾಪೆಯ ಕೆಳಗೆ.")])
     desk = run(walk, sarvam=sarvam)
     (message,), (row,) = desk.messages, desk.stored()
     assert message == {"t": "written", "kind": "answer", "text": "ಚಾಪೆಯ ಕೆಳಗೆ.", "book": LINES["kn"][5], "sound": row["sound"]}
@@ -108,6 +108,19 @@ def test_a_fixed_sentence_has_no_line_no_sound_and_no_request_for_them(run, chec
     assert (desk.stored()[0]["sound"], desk.stored()[0]["rests_on"]) == (None, None)
 
 
+def test_an_answer_that_no_line_tells_gives_way_to_the_line_and_the_next_question_knows_it(run):
+    async def walk(desk):
+        for typed, question in ((1, "Where is the key?"), (2, "And why?")):
+            desk.take(desk.press(typed=typed), question)
+            await asyncio.sleep(10)
+
+    desk = run(walk, sarvam=Sarvam(checks=[looks(), proof(tells=0.1), stands_on({5: 0.9})]))
+    assert desk.messages[0] == {"t": "written", "kind": "line", "text": "", "book": LINES["en"][5], "sound": None}
+    row = desk.stored()[0]
+    assert (row["kind"], row["answer"], row["rests_on"], row["sound"]) == ("line", "", 5, None)
+    assert [message["content"] for message in desk.sarvam.asked_to_write[1]["messages"][1:]] == ["Where is the key?", LINES["en"][5], "And why?"]
+
+
 def test_she_never_hears_of_a_club(run):
     async def walk(desk):
         desk.take(desk.press(), "What do the others say?")
@@ -119,7 +132,7 @@ def test_a_line_that_has_no_words_in_her_language_is_not_shown_in_another(run):
     async def walk(desk):
         desk.take(desk.press(person=BINA), "?", person=BINA)
 
-    desk = run(walk, sarvam=Sarvam(checks=[looks(), stands_on({2: 0.9})], writings=[written("ಯಾರೂ ಇಲ್ಲ.")]))
+    desk = run(walk, sarvam=Sarvam(checks=[looks(), proof(), stands_on({2: 0.9})], writings=[written("ಯಾರೂ ಇಲ್ಲ.")]))
     assert desk.messages[0]["kind"] == "answer" and desk.messages[0]["book"] is None and desk.stored()[0]["rests_on"] is None
 
 
@@ -261,7 +274,7 @@ def test_what_she_typed_is_in_no_log_and_not_in_the_ledger(run, caplog, tmp_path
             desk.take(desk.press(typed=typed), f"What is the {SECRET}?")
             await asyncio.sleep(10)
 
-    checks = [looks(), ValueError(SECRET), refused(500), looks(), looks(), stands_on({5: 0.9})]
+    checks = [looks(), ValueError(SECRET), refused(500), looks(), ValueError(SECRET), looks(), proof(), stands_on({5: 0.9})]
     desk = run(walk, sarvam=Sarvam(checks=checks, writings=[written(f"The {SECRET}.")] * 4))
     assert SECRET in desk.sarvam.everything_asked
     assert SECRET not in caplog.text and not any(SECRET in repr(vars(record)) for record in caplog.records)

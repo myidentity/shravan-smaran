@@ -125,7 +125,8 @@ class Sarvam:
 
     async def _check(self, **request):
         self.asked_to_check.append(request)
-        return await self._next(self.checks, looks())
+        usual = {"tells": proof(), "line": stands_on({5: 0.9})}
+        return await self._next(self.checks, next((usual[name] for name in request["questions"] if name in usual), looks()))
 
     async def _write(self, **request):
         self.asked_to_write.append(request)

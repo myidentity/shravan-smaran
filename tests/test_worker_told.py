@@ -64,6 +64,14 @@ def test_the_questions_of_this_pause_go_with_it_and_of_no_other(db, made_night):
     ]
 
 
+def test_an_answer_that_was_only_a_line_of_the_book_goes_with_it_in_the_words_of_the_line(db, made_night):
+    notebook = notebook_of(db, BINA)
+    ask = notebook.ask(press(db, BINA, way="eye"))
+    notebook.write_answer(notebook.write_question(ask, "ಎಲ್ಲಿ?"), "line", "", rests_on=5)
+    given = told(db, made_night, BINA, "ಏಕೆ?", way="eye")
+    assert given.to_write[2] == {"role": "assistant", "content": LINES["kn"][5]}
+
+
 def test_what_one_person_asked_is_in_nothing_that_is_given_for_another(db, made_night):
     bina = notebook_of(db, BINA)
     ask = bina.ask(press(db, BINA, language="en"))

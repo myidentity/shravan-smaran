@@ -48,6 +48,11 @@ def test_a_fixed_sentence_comes_without_them(run):
     assert (answer.kind, answer.book, answer.sound) == ("not_told", None, None)
 
 
+def test_the_books_line_alone_can_be_the_answer(run):
+    answer = run(one_question, sarvam=Sarvam(checks=[looks(), proof(tells=0.1), stands_on({5: 0.9})])).of("answer")[0]
+    assert (answer.kind, answer.text, answer.book, answer.sound) == ("line", "", LINES["en"][5], None)
+
+
 def test_the_ear_closes_when_the_question_is_complete(run):
     async def walk(scene):
         await scene.says("Where is the key?")

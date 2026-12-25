@@ -108,8 +108,9 @@ class Notebook:
         return tuple(row) if row else None
 
     def exchanges(self, ask):
-        """[(question, answer)] of the pause that this press belongs to, and of no other."""
-        sql = """SELECT heard, answer FROM questions JOIN asks ON asks.id = questions.ask
+        """[(question, answer, the number of the book's line under it or None)] of the pause that this press belongs to, and of no
+        other. An empty answer means: the line was the whole of it."""
+        sql = """SELECT heard, answer, rests_on FROM questions JOIN asks ON asks.id = questions.ask
                  WHERE questions.person = ? AND asks.person = ? AND asks.stop = ? AND kind IS NOT NULL
                  ORDER BY questions.id"""
         return [tuple(row) for row in self._db.execute(sql, (self._person, self._person, ask.stop))]

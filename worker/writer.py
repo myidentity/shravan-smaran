@@ -10,6 +10,8 @@ from worker.asking import asked, size
 
 MODEL = "sarvam-105b-conversations"
 NO_THINKING = None  # must be sent: left out, the model thinks first and she waits
+# A word that is written with a full stop although the sentence goes on: a title, or an initial (in Kannada a letter with its sign).
+SHORTENED = re.compile(r"(?:^|[\s(“\"])(?:Mr|Mrs|Ms|Dr|Prof|St|Sri|Shri|Smt|[A-Z]|e\.g|i\.e|ಡಾ|ಶ್ರೀ|ಶ್ರೀಮತಿ|[ಅ-ಹ][ಾ-ೌ]?)$")
 MOST_TOKENS_OUT = 400  # forty words, in a script that takes several tokens a word
 
 
@@ -41,6 +43,17 @@ def without_tail(text, sentence):
     it on answers although it is told not to, and writes ' where we write ’."""
     said = re.escape(sentence.rstrip(".")).replace("’", "['’]")
     return re.sub(rf"(?:\s*{said}[.।]?)+\s*$", "", text)
+
+
+def first_sentence(text):
+    """The text up to the first . ! ? or । that ends a sentence: a space follows, no quotation is open, and the word before is no
+    title or initial. The whole text if there is only one."""
+    for end in re.finditer(r"[.!?।]+(?=\s+\S)", text):
+        first = text[: end.end()]
+        quotes = first.count("“") - first.count("”") + first.count('"') % 2
+        if quotes == 0 and not (end[0] == "." and SHORTENED.search(text[: end.start()])):
+            return first
+    return text
 
 
 def can_be_spoken(text, language):
