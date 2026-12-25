@@ -40,6 +40,7 @@ set -a; . ./.env; set +a                         # the keys, see .env.example
 .venv/bin/python -m worker.open_evening          # what the three say at the open evening, once: says what it costs; --sounds makes their voices
 .venv/bin/python -m tests.open_evening --help    # one visit to the open evening, live and paid
 .venv/bin/python -m tests.alone_day --help       # two days of one person alone, live and paid
+.venv/bin/python -m tests.two_letters --help     # two people of a club that writes, in two languages, live and paid
 .venv/bin/python -m tests.facts --help           # whom Svaram puts right in a talk, of 60 remarks, and whom it must not, paid
 .venv/bin/python -m tests.gate --help            # what the check makes of 26 questions, paid
 .venv/bin/python -m tests.gate_wide --help       # which of 80 more are answered, paid

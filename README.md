@@ -210,6 +210,7 @@ They send nothing to Sarvam or LiveKit and cost nothing. Some drive a real brows
 `python -m tests.evening --help` does an evening of a club with the real LiveKit and Sarvam, and measures it. It costs about two rupees.
 `python -m tests.open_evening --help` does one visit to the open evening in the same way, for about a rupee and a half.
 `python -m tests.alone_day --help` does two days of one person alone in the same way, the second with the server's clock a day ahead, also for about two rupees.
+`python -m tests.two_letters --help` lets two people of a club that writes send each other a letter, in English and Kannada, for a few paise; it prints no word of a letter and deletes its store.
 
 ## Which file uses which Sarvam product
 
