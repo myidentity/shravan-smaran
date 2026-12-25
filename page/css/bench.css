@@ -395,6 +395,10 @@ h1 + .answer, h1 + .own-words { margin-top: 6px; }
   /* the place that is kept at the door, and the light of a day that is nearly over */
   --kept: light-dark(#fff8ecb8, #fff1dc9e);
   --kept-edge: light-dark(#45184f, #1b0a23);
+  /* a place kept free for whoever may still come, and the shadow under a letter */
+  --free: light-dark(#fff8ec80, #fff8ec17);
+  --free-edge: light-dark(#45184f, #d6c2da);
+  --shade: light-dark(#2b103329, #00000059);
   --dusk: light-dark(#cdb9f0, #46378a);
   /* the number in the sun; the light round a lamp that hears somebody */
   --on-sun: #2b1033;

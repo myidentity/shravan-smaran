@@ -195,6 +195,47 @@
    "from_the_book": "The book"
   }
  },
+ "club_page": {
+  "we": {
+   "together": "we read.",
+   "apart": "we talk."
+  },
+  "nothing_before": "Nobody has to read anything before.",
+  "as_you_are": "Not finished? Come as you are.",
+  "no_day": "No day is set yet.",
+  "chooses": "{name} chooses the next one.",
+  "when_next": "When do you meet next?",
+  "next": {
+   "together": "Next evening",
+   "apart": "Next talk"
+  },
+  "choose_day": "Choose a day",
+  "to_the_talk": "Go to the talk",
+  "is_here": "is here",
+  "far": {
+   "ahead": "a little ahead of you",
+   "behind": "a little behind you",
+   "beside": "where you are",
+   "finished": "finished",
+   "not_begun": "has not begun yet"
+  },
+  "mine": {
+   "finished": "finished",
+   "not_begun": "not begun yet"
+  },
+  "cannot_get_in": "{name} cannot get in?",
+  "why_not": "A new phone, or somebody pressed the wrong name.",
+  "what_stays": "{name}’s place in the book stays. What {name} asked alone is deleted.",
+  "let_in_again": "Let {name} come in again",
+  "talk_begins": "The talk begins when somebody comes.",
+  "nobody_now": "Nobody else is here now.",
+  "lost": "Lost the thread? Svaram knows the story.",
+  "label": {
+   "more": "{name}, more",
+   "to": "To {name}",
+   "to_you": "To you"
+  }
+ },
  "cards": {
   "read_it": "Read it to me",
   "read_both": "Read both to me",

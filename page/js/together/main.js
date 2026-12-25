@@ -14,6 +14,7 @@ import { hasWords, loadWords, speaker } from "../words.js";
 import { PRESSES } from "./presses.js";
 import { screen } from "./view.js";
 
+const BLOCKS = ["together", "club_page"]; // of the words
 const LOOK = 250; // milliseconds between two looks at the clock
 const app = document.getElementById("app");
 const link = decodeURIComponent(location.pathname.split("/").filter(Boolean).at(-1) ?? "");
@@ -48,9 +49,9 @@ function draw() {
   club.languages.forEach((one) => loadWords(one).catch(() => {})); // whoever chooses another one does not wait for it
   if (!hasWords(code)) return void loadWords(code).then(draw, () => setTimeout(draw, 1100));
   const words = speaker(code);
-  /** The club's own words; what is said in the same way to somebody alone stands there only. */
-  const own = (key) => key.split(".").reduce((part, name) => part?.[name], words("together")) !== undefined;
-  const say = (key, values) => words(`${own(key) ? "together" : "alone"}.${key}`, values);
+  /** The club's own words, then those of its page; what is said in the same way to somebody alone stands there only. */
+  const has = (block, key) => key.split(".").reduce((part, name) => part?.[name], words(block)) !== undefined;
+  const say = (key, values) => words(`${BLOCKS.find((block) => has(block, key)) ?? "alone"}.${key}`, values);
   say.cards = (key, values) => words(`cards.${key}`, values);
   if (club.you && !used) used = (useClub(link), true);
   document.documentElement.lang = code;

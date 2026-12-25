@@ -22,7 +22,7 @@ ON_THE_SCREEN = """() => {
 class ClubPhone(Phone):
     def word(self, key, **values):
         """The word itself; a list of them as it is."""
-        for block in ("together", "alone"):
+        for block in ("together", "club_page", "alone"):
             found = self.words[block]
             for part in key.split("."):
                 found = found.get(part) if isinstance(found, dict) else None
