@@ -32,6 +32,4 @@ def talk_in(db, club, people, line=LINE, ended=True, said=SAID):
         numbers.append(
             write_said(db, discussion, None if by is None else people[by], kind, english, settles, None if about is None else numbers[about])
         )
-    if ended:
-        db.execute("INSERT INTO card_sets (discussion, line, wanted_at) VALUES (?, ?, 400)", (discussion, line))
     return discussion

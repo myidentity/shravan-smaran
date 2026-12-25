@@ -1,4 +1,4 @@
-"""Stand-ins for the making of cards: what Sarvam writes, what it checks, its voice, and a store in which cards are wanted."""
+"""Stand-ins for the making of cards: what Sarvam writes, what it checks, and its voice."""
 
 import asyncio
 import json
@@ -6,11 +6,9 @@ from types import SimpleNamespace
 
 from tests.made_night import LINES
 from tests.stand_in import spoken, wav_bytes, written
-from tests.worker_stand_ins import press
-from worker.notebook import Notebook
 
-LETTERS = ("ಅ", "ಆ", "ಇ", "ಈ")  # so that no two Kannada texts are the same
-WORDS = ("one", "two", "three", "four")
+LETTERS = ("ಅ", "ಆ", "ಇ", "ಈ", "ಉ", "ಎ")  # so that no two Kannada texts are the same
+WORDS = ("one", "two", "three", "four", "five", "six")
 GOOD = {"tells": 0.9, "adds": 0.1, "answers": 0.9}
 
 
@@ -78,17 +76,3 @@ async def _next(answers, usual):
     if isinstance(answer, Exception):
         raise answer
     return answer
-
-
-def want_night(db, person, line=13, wanted_at=100, tries=0, state="wanted"):
-    sql = "INSERT INTO card_sets (person, line, wanted_at, tries, state) VALUES (?, ?, ?, ?, ?)"
-    return db.execute(sql, (person, line, wanted_at, tries, state)).lastrowid
-
-
-def asks(db, person, heard, answer, kind="answer", **where):
-    """One private question of a person's, answered or not."""
-    notebook = Notebook(db, person)
-    question = notebook.write_question(notebook.ask(press(db, person, **where)), heard)
-    if kind:
-        notebook.write_answer(question, kind, answer)
-    return question

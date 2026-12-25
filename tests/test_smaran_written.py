@@ -1,27 +1,25 @@
 """The writing of cards: the shape that is asked for, what counts as whole, and what is asked for once more."""
 
 import json
+from dataclasses import replace
 
 import pytest
 
 from book.sarvam import NotBilled, Plain
 from tests.smaran_stand_ins import CardModels, a_card, cards
 from tests.stand_in import refused, written
-from tests.worker_stand_ins import ANNA, BINA, club_in, purse_in, spend_everything
+from tests.worker_stand_ins import purse_in, spend_everything
 from worker.asking import OutOfMoney
-from worker.notebook import Notebook
-from worker.smaran.given import for_a_night
+from worker.smaran.given import for_the_part
 from worker.smaran.written import cards_for
 
 
 @pytest.fixture
 def write(tmp_path, made_night):
     """Writes the cards of a night with these stand-ins, and gives the cards."""
-    db = club_in(tmp_path)
-
     async def _write(*writings, language="kn", purse=None):
-        models, person = CardModels(writings), BINA if language == "kn" else ANNA
-        given = for_a_night(Notebook(db, person), language, 13, made_night)
+        models = CardModels(writings)
+        given = replace(for_the_part(made_night, ("en", "kn") if language == "kn" else ("en",)), count=4)
         _write.models = models
         return await cards_for(given, models, purse or purse_in(tmp_path))
 

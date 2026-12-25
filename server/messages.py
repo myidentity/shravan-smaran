@@ -26,13 +26,12 @@ DISCUSSION_MOVES = {
     "not_now": (),
     "call_svaram": (),
 }
-# The presses on a card (server/smaran/). `cards` asks for all of hers.
+# The presses on a card (server/smaran/). `cards` asks for those of today.
 CARD_MOVES = {
     "cards": (),
-    "got_it": ("card",),
     "remembered": ("card",),
     "forgot": ("card",),
-    "read_card": ("card", "side"),
+    "not_today": (),
 }
 # The moves of whoever reads alone.
 MOVES_ALONE = {

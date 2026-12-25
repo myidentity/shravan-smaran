@@ -68,9 +68,6 @@ class Discussions:
             self.end(found, "nobody_came")
 
     def end(self, found, why):
-        """Cards are wanted from it if two people were in it and something was said."""
         now = self.clock()
         self.store.write("UPDATE discussions SET ended_at = ?, why = ? WHERE id = ?", now, why, found.id)
         self.store.write(LEFT, now, found.id)
-        if found.spoken and self.came(found.id) > 1:
-            self.store.write("INSERT INTO card_sets (discussion, line, wanted_at) VALUES (?, ?, ?)", found.id, found.line, now)

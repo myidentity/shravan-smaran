@@ -97,7 +97,13 @@ CREATE TABLE IF NOT EXISTS questions (
   answer      TEXT,
   answered_at REAL,
   rests_on    INTEGER,                        -- the book's line that stands under an answer in writing, or null
-  sound       TEXT UNIQUE                     -- the word of its address `/said/<word>`, or null
+  sound       TEXT UNIQUE,                    -- the word of its address `/said/<word>`, or null
+  -- For the card of this question (worker/smaran/own.py). An answer that was given aloud was not proved: the question is asked once more, in writing,
+  -- and never a second time, whatever comes of it.
+  again       TEXT CHECK (again IN ('begun', 'answer', 'line', 'none')),  -- null: not asked again; begun: paid for, and nothing has come (yet)
+  again_text  TEXT,                           -- the answer that came then; the card shows this one
+  again_line  INTEGER,                        -- the book's line under it, or null
+  card_word   TEXT UNIQUE                     -- the word at which its card is read aloud, `/said/<word>/front` and `/said/<word>/back`, or null
 );
 
 -- A discussion is a state of the club's one room: whoever is in the room while it is open is in it.
@@ -145,8 +151,25 @@ CREATE TABLE IF NOT EXISTS said (
   said_at    REAL NOT NULL
 );
 
--- Cards that are wanted: from a person's night or from a discussion. The server writes a row in the change that ends the one
--- or the other; the worker's program makes the cards. A night makes one set for a person, however often it is heard.
+-- The cards of one person: those of the night, once they have finished it, and what they asked. When each comes back is here; what stands on it is in
+-- the book's file of cards (book/cards.py) or in `questions`. Days are dates in India, like 2026-12-25.
+CREATE TABLE IF NOT EXISTS my_cards (
+  id       INTEGER PRIMARY KEY,
+  number   INTEGER NOT NULL UNIQUE,           -- random; the only name of the card that a page is told
+  person   INTEGER NOT NULL REFERENCES people (id),
+  card     INTEGER,                           -- the number of a card in the book's file, or null
+  question INTEGER REFERENCES questions (number),  -- or the question of theirs that it shows
+  given    TEXT NOT NULL,                     -- the day on which they got it
+  rung     INTEGER NOT NULL DEFAULT 0,        -- how far on the ladder (server/smaran/days.py)
+  due      TEXT NOT NULL,                     -- the day on which it comes
+  pressed  TEXT,                              -- the day of the last "I forgot" or "I remembered"; null: never
+  CHECK ((card IS NULL) <> (question IS NULL)),
+  UNIQUE (person, card),
+  UNIQUE (person, question)
+);
+
+-- The five tables from here on are not used: they are kept for the cards of a talk, which nobody gets yet.
+-- Cards that are wanted: from a person's night or from a discussion.
 CREATE TABLE IF NOT EXISTS card_sets (
   id         INTEGER PRIMARY KEY,
   person     INTEGER REFERENCES people (id),  -- whose night it was, or null

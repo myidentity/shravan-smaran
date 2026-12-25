@@ -38,10 +38,6 @@ def invited(made):
     return {who: until - made.clock() for who, until in rows(made, "SELECT person, until FROM invitations") if until > made.clock()}
 
 
-def wanted(made):
-    return rows(made, "SELECT person, discussion, line, state FROM card_sets")
-
-
 def speak(made):
     made.store.db.execute("UPDATE discussions SET spoken = 1 WHERE ended_at IS NULL")
 
@@ -262,24 +258,11 @@ ENDS = {
 
 
 @pytest.mark.parametrize("why", ENDS)
-@pytest.mark.parametrize("spoken", [True, False])
-def test_its_end_wants_cards_if_something_was_said(made, why, spoken):
+def test_nobody_gets_a_card_of_a_talk(made, why):
     one, _ = talking(made)
-    if spoken:
-        speak(made)
-    ENDS[why](made, one)
-    assert the_last(made)[3] == why
-    assert wanted(made) == ([(None, 1, 8, "wanted")] if spoken else [])
-
-
-@pytest.mark.parametrize("way", ["time", "leave"])
-def test_who_talked_with_svaram_alone_gets_no_cards(made, way):
-    one, _ = pair(made)
-    made.discuss(one)
     speak(made)
-    made.clock.now += 120
-    made.moves.nobody_came(made.club.id, 120) if way == "time" else made.moves.leave(one)
-    assert the_last(made)[3] == "nobody_came" and wanted(made) == []
+    ENDS[why](made, one)
+    assert the_last(made)[3] == why and rows(made, "SELECT * FROM card_sets") == rows(made, "SELECT * FROM my_cards") == []
 
 
 def test_an_end_that_cannot_be_written_whole_is_not_written_at_all(made):
@@ -287,7 +270,7 @@ def test_an_end_that_cannot_be_written_whole_is_not_written_at_all(made):
 
     one, _ = talking(made)
     speak(made)
-    made.store.db.execute("CREATE TRIGGER full BEFORE INSERT ON card_sets BEGIN SELECT RAISE(ABORT, 'full'); END")
+    made.store.db.execute("CREATE TRIGGER full BEFORE UPDATE OF left_at ON attendances BEGIN SELECT RAISE(ABORT, 'full'); END")
     with pytest.raises(sqlite3.Error):
         made.moves.leave(one)
     assert the_last(made)[2:] == (True, None) and made.person(one).place == "room"

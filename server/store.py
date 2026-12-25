@@ -247,10 +247,6 @@ class Store:
     def set_finished(self, person):
         self.db.execute("UPDATE people SET in_book = 0 WHERE id = ?", (person,))
 
-    def want_cards_of_a_night(self, person, line, now):
-        """Once for each person: a second hearing makes no second set."""
-        self.db.execute("INSERT OR IGNORE INTO card_sets (person, line, wanted_at) VALUES (?, ?, ?)", (person, line, now))
-
     def set_place(self, person, place):
         """Leaving `reading` is a stop of the book, whatever the reason."""
         self.db.execute(

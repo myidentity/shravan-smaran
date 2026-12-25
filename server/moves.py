@@ -147,7 +147,6 @@ class Moves:
                 raise Refused("the book is not at its last line")
             self.store.set_place(person, "ended")
             self.store.set_finished(person)
-            self.store.want_cards_of_a_night(person, found.furthest, self.clock())
 
     # Going
 

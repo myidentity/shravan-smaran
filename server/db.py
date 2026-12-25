@@ -9,7 +9,7 @@ from book.sarvam import Plain
 
 SCHEMA = Path(__file__).parent / "schema.sql"
 OWNER_ONLY = 0o600  # it holds what people asked in private
-VERSION = 4  # of the tables in schema.sql; the file holds its own as `user_version`. Every change of a table needs a new one
+VERSION = 5  # of the tables in schema.sql; the file holds its own as `user_version`. Every change of a table needs a new one
 BESIDE = ("-wal", "-shm")  # what SQLite keeps next to the file while it is open
 NUMBERS = 2**48  # so many random ones; a page counts exactly up to 2**53
 WAIT_FOR_THE_OTHER = 5.0  # seconds one process waits while the other writes

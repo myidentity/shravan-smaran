@@ -4,12 +4,15 @@ import os
 import sqlite3
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
 from book.sarvam import Plain
 from server.db import VERSION, open_db
 from tests.server_commands_env import ENV
+
+SCHEMA_4 = Path(__file__).with_name("schema_4.sql")
 
 
 @pytest.fixture
@@ -61,6 +64,18 @@ def test_a_store_of_version_3_is_refused_whichever_of_the_two_it_is(tmp_path, ta
         db.executescript(f"{tables} PRAGMA user_version = 3;")
     with pytest.raises(Plain, match="another version"):
         open_db(tmp_path / "club.db")
+
+
+def test_a_store_of_version_4_is_refused(tmp_path):
+    """As it was made before anybody had cards: `schema_4.sql` is the schema of that time."""
+    with sqlite3.connect(tmp_path / "club.db") as db:
+        db.executescript(f"{SCHEMA_4.read_text(encoding='utf-8')} PRAGMA user_version = 4;")
+        db.execute("INSERT INTO clubs (link, name, inviter_key_hash, made_at) VALUES ('a', 'b', 'c', 0)")
+    with pytest.raises(Plain, match="another version"):
+        open_db(tmp_path / "club.db")
+    with sqlite3.connect(tmp_path / "club.db") as db:
+        assert db.execute("SELECT count(*) FROM clubs").fetchone() == (1,), "and not touched"
+        assert db.execute("SELECT count(*) FROM sqlite_master WHERE name = 'my_cards'").fetchone() == (0,)
 
 
 COMMANDS = {

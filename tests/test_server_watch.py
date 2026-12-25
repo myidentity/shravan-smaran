@@ -2,7 +2,7 @@
 
 import asyncio
 
-from server.db import new_number, open_db
+from server.db import open_db
 from server.live import Times
 from tests.made_night import LAST
 from tests.server_web import running
@@ -20,20 +20,15 @@ async def finished(server, **about):
     return one
 
 
-async def test_the_page_learns_what_became_of_the_cards_of_her_night(tmp_path, made_night):
+async def test_a_page_learns_what_another_program_has_written_and_only_the_page_on_which_it_shows(tmp_path, made_night):
     async with running(tmp_path, made_night, times=QUICK) as server:
-        one, other = await finished(server), await server.guest()
-        assert one.state["cards"] == {"has": False, "night": "wanted"}
-        assert other.state["cards"] == {"has": False, "night": None}
+        one, other = await server.guest(name="Asha"), await server.browser()
+        await other.hello()
         await other.heard_since(0)
         told = len(other.told)
-        worker = open_db(server.db_path)
-        worker.execute("UPDATE card_sets SET state = 'none'")
-        await one.until(lambda state: state["cards"]["night"] == "none")
-        assert await other.heard_since(told) == [], "it is nobody else's"
-        card = worker.execute("INSERT INTO cards (card_set, line) VALUES (1, 5)").lastrowid
-        worker.execute("INSERT INTO held_cards (number, person, card) VALUES (?, ?, ?)", (new_number(), one.id, card))
-        await one.until(lambda state: state["cards"]["has"])
+        open_db(server.db_path).execute("UPDATE people SET name = 'Nisha' WHERE id = ?", (one.id,))
+        await one.until(lambda state: state["you"]["name"] == "Nisha")
+        assert await other.heard_since(told) == [], "at the door nobody is named"
 
 
 async def test_what_shows_nowhere_is_told_to_nobody(tmp_path, made_night):
@@ -50,9 +45,7 @@ async def test_a_page_that_asks_for_its_cards_is_told_them_once_and_others_never
     async with running(tmp_path, made_night, times=QUICK) as server:
         one, other = await finished(server), await server.guest()
         assert (await one.press("cards"))["t"] == "ok"
-        assert [message["cards"] for message in one.told if message["t"] == "cards"] == [[]]
-        open_db(server.db_path).execute("UPDATE card_sets SET state = 'late'")
-        await one.until(lambda state: state["cards"]["night"] == "late")
+        await one.heard_since(0)
         assert len([message for message in one.told if message["t"] == "cards"]) == 1
         assert "cards" not in [message["t"] for message in other.told]
         assert (await (await server.browser()).press("cards"))["t"] == "sorry"

@@ -1,20 +1,29 @@
-"""When a card comes back. A day begins at five in the morning in India, for everybody."""
+"""When a card comes back. A day here is a calendar day in India, from midnight to midnight, for everybody; the store keeps dates and no moments. (The
+minutes and rupees of a day turn at five in the morning: `book/day.py`.)"""
 
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, timedelta
 
-from server.hour import INDIA
+from book.day import INDIA
 
-MORNING = 5  # o'clock
-FORGOTTEN = 10 * 60  # seconds until a card that was forgotten comes back
-FIRST = 1  # days, after "Got it"
-
-
-def next_days(days):
-    """How many days a remembered card stays away, after `days` the last time: 1, 3, 7, 15, 31, ..."""
-    return 2 * days + 1
+LADDER = (3, 7, 16, 35)  # days that a card stays away each time it is remembered
+TOP = len(LADDER) - 1  # and from here on always the last of them
+FORGOTTEN = 1  # tomorrow, and the ladder from its beginning
+A_DAY = 5  # cards at most, those of today that were pressed already counted
 
 
-def morning_in(days, now):
-    """Five in the morning, so many days after the day that it is now."""
-    today = (datetime.fromtimestamp(now, INDIA) - timedelta(hours=MORNING)).date()
-    return datetime.combine(today + timedelta(days=days), time(MORNING), INDIA).timestamp()
+def today(now):
+    """The date in India at this moment, like "2026-12-25"."""
+    return str(datetime.fromtimestamp(now, INDIA).date())
+
+
+def in_days(day, days):
+    return str(date.fromisoformat(day) + timedelta(days=days))
+
+
+def back_in(rung):
+    """How many days a card stays away that is remembered on this rung."""
+    return LADDER[min(rung, TOP)]
+
+
+def climbed(rung):
+    return min(rung + 1, TOP)

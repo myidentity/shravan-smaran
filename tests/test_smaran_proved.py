@@ -1,14 +1,15 @@
 """The check of a card: first by code, then by the model that checks, one request a card."""
 
+from dataclasses import replace
+
 import pytest
 
 from book.sarvam import NotBilled
 from tests.made_night import LINES, WHO
 from tests.smaran_stand_ins import CardModels, a_card, cards
 from tests.stand_in import refused
-from tests.worker_stand_ins import BINA, club_in, purse_in
-from worker.notebook import Notebook
-from worker.smaran.given import for_a_night
+from tests.worker_stand_ins import purse_in
+from worker.smaran.given import for_the_part
 from worker.smaran.proved import proved
 from worker.smaran.written import read_cards
 
@@ -16,7 +17,8 @@ from worker.smaran.written import read_cards
 @pytest.fixture
 def prove(tmp_path, made_night):
     """Checks the first of four cards, which is as the test says. Gives the card as it is kept, or None."""
-    given = for_a_night(Notebook(club_in(tmp_path), BINA), ["kn"], 9, made_night)
+    whole = for_the_part(made_night, ("en", "kn"))
+    given = replace(whole, count=4, author={n: line for n, line in whole.author.items() if n <= 9})
 
     async def _prove(checks=(), doubts=None, **other):
         _prove.models = CardModels(checks=checks, doubts=doubts)

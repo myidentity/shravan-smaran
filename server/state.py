@@ -7,7 +7,7 @@ def state_for(club, people, person, left_out, languages, ask, stirred, talk, eno
     """`person`: the number of who reads it, or None. `left_out`: those who have had no page open for long.
     `ask`: the number of the reader's own newest question press. `stirred`: the word of the last press in the room.
     `talk`: what they are told of a discussion. `enough`: the calls have had their most of the day. `cards`: whether they
-    hold any, and how it stands with those of their night. `silent_in`: the languages in which Svaram puts nobody right by itself."""
+    have any, and whether one comes today. `silent_in`: the languages in which Svaram puts nobody right by itself."""
     you = next((somebody for somebody in people if somebody.id == person and somebody.language), None)
     others = [somebody for somebody in people if somebody.id != person]
     in_room = you is not None and you.place == "room"

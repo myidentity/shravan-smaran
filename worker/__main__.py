@@ -1,4 +1,4 @@
-"""Svaram:  python -m worker --limit RUPEES [--db PATH] [--make-cards]
+"""Svaram:  python -m worker --limit RUPEES [--db PATH]
 
 Waits until LiveKit calls it into a room by its name (AGENT_NAME). Hearing, answering and speaking cost money; the limit
 is over everything the ledger holds; what a day may use up has options of its own (`--help`). Ends on SIGTERM or Ctrl-C.
@@ -20,7 +20,6 @@ from server.limits import add_limits, limits_of
 from server.settings import DB, agent_name, keep_files_private, livekit
 from worker import visit
 from worker.asking import limit_of
-from worker.smaran.maker import make_cards
 
 ENDS_WITHIN = 3.0  # seconds that a job gets to leave its room
 KIT_SPEAKS_UP = logging.INFO  # LiveKit's own lines of this process hold no words of a person: it hears nobody
@@ -32,7 +31,6 @@ def _arguments(argv):
     parser = argparse.ArgumentParser(prog="python -m worker", description="Svaram, who hears and answers.")
     parser.add_argument("--limit", help="rupees: nothing is sent once the ledger's sum would pass them")
     parser.add_argument("--db", default=str(DB), help="the store's file, the same as the server's")
-    parser.add_argument("--make-cards", action="store_true", help="make cards of what was read and said; no page shows them yet, and they cost money")
     add_limits(parser)
     return parser.parse_args(argv)
 
@@ -70,17 +68,7 @@ async def run_until_told(server, **how):
         raise Plain(f"The worker stopped by itself ({type(problem).__name__}): could LiveKit be reached?") from None
 
 
-async def _with(maker, running):
-    """The making of cards belongs to no room, and so to no job of LiveKit's: it goes on here for as long as the worker runs."""
-    making = asyncio.create_task(maker)
-    try:
-        await running
-    finally:
-        making.cancel()
-        await asyncio.gather(making, return_exceptions=True)
-
-
-def main(argv=None, env=None, run=run_until_told, maker=make_cards):
+def main(argv=None, env=None, run=run_until_told):
     keep_files_private()
     args = _arguments(argv)
     env = os.environ if env is None else env
@@ -96,8 +84,7 @@ def main(argv=None, env=None, run=run_until_told, maker=make_cards):
         logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
         for logger in ("worker", "livekit.agents"):
             logging.getLogger(logger).setLevel(KIT_SPEAKS_UP)
-        running = run(_server(name, room_service))
-        asyncio.run(_with(maker(args.db, limit, limits_of(args)), running) if args.make_cards else running)
+        asyncio.run(run(_server(name, room_service)))
 
     return run_plainly(start)
 

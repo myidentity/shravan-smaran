@@ -74,7 +74,7 @@ class StandInServer:
         self.deaf = False  # the line looks open, and nothing passes
         self.stirred = None  # the word of the last press in the room
         self.discussion, self.may_discuss, self.over = None, False, None
-        self.cards = {"has": False, "night": None}
+        self.cards = {"has": False, "today": False}
         self.enough = False  # the calls have had their most of the day
         self.all_here, self.speaks_up = False, True
         self.silent, self.refused = set(), set()

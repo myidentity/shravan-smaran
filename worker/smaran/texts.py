@@ -12,7 +12,7 @@ Who is who: {who}
 Each card is about ONE thing in the lines below that is worth keeping: an idea, a turn of the story, what somebody meant
 by their words, a custom; not a number or a name for its own sake. No two are about the same thing. {choose}
 
-question: one question that these lines answer, fifteen words at most, that does not give the answer away.
+question: one question that these lines answer, twelve words at most, that does not give the answer away.
 title: the idea of the answer, in two to five words.
 point: two or three short sentences that answer the question, twelve words at most in each, each told by the lines. Each
 names whom or what it is about; none begins with "It", "This" or "That".
@@ -33,21 +33,12 @@ The lines, each with its number, in English and in the author's Marathi:
 {end}
 """
 
-# A night and a discussion differ in the first line, in {choose} and in the end. No text and no function takes both.
+# What a night puts into the braces. The two empty ones are for a set that is made of something more than the lines.
 NIGHT = {
-    "count": 4,
+    "count": 6,
     "opening": 'A reader has just heard a part of a story to its end.',
-    "choose": 'If the reader asked about something in the story, one card is about that.',
-    "end": 'What the reader asked on the way, and was told:',
-}
-TALK = {
-    "count": 2,
-    "opening": 'A few friends have heard a part of a story and talked about it.',
-    "choose": (
-        "Each is about something in the story that they talked about, or that Svaram put right. A friend's "
-        'memory, life or opinion is never on a card, nor who said what.'
-    ),
-    "end": 'What was said:',
+    "choose": '',
+    "end": '',
 }
 
 # The check of a card, for sarvam-prism: of each point the first two, of the card the third.

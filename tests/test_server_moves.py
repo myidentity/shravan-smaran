@@ -177,23 +177,6 @@ def test_from_the_nights_end_the_next_start_begins_at_the_first_line_again(made,
     refused(made.moves.go_on, guest)
 
 
-def sets(made):
-    return [tuple(row) for row in made.store.db.execute("SELECT person, discussion, line, state, tries FROM card_sets ORDER BY id")]
-
-
-def test_a_night_that_is_heard_to_its_end_wants_cards_once(made):
-    guest, other = made.reader(line=LAST), made.reader(line=8)
-    assert sets(made) == []
-    made.moves.ended(guest)
-    assert sets(made) == [(guest, None, LAST, "wanted", 0)]
-    made.moves.come_in(guest)
-    made.read()
-    made.moves.at(guest, LAST)
-    made.moves.ended(guest)
-    made.moves.leave(other)
-    assert sets(made) == [(guest, None, LAST, "wanted", 0)], "a second hearing makes no second set, half a night none"
-
-
 def test_the_furthest_line_never_goes_back(made):
     guest = made.guest()
     assert made.person(guest).furthest == FIRST - 1, "who has not begun stands before the first line"

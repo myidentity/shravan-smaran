@@ -1,23 +1,34 @@
-"""The voice of one side of a card, under its long random word."""
+"""One side of a card of the night, said aloud: the same file for everybody, beside the part's own sound."""
 
-from pathlib import Path
+import re
 
 from aiohttp import web
 
-FOLDER = "card-sounds"  # beside the store's file, so that two stores never share one
+from book.cards import SIDES
+
+ADDRESS = "/card-sound/{language}/{number}/{side}.m4a"
 
 
-def file_of(db, word):
-    """Where the voice of this word lies. The worker writes it, the server gives it away."""
-    store = db.execute("PRAGMA database_list").fetchone()["file"]
-    return Path(store).parent / FOLDER / f"{word}.m4a"
+def address_of(night, language, number, side):
+    """Its address, or None where nobody has made the sound."""
+    return ADDRESS.format(language=language, number=number, side=side) if night.card_sound(language, number, side) else None
 
 
-async def card_sound(request):
-    """Only what stands in the table as made. In byte ranges and under the one type that an iPhone plays."""
-    from server.app import CARDS  # app.py takes this function from here, so it cannot be asked at the top
+def sounds_of(night, language, number):
+    """{side: its address or None}."""
+    return {side: address_of(night, language, number, side) for side in SIDES}
 
-    path = request.app[CARDS].sound(request.match_info["word"])
-    if path is None:
-        raise web.HTTPNotFound
-    return web.FileResponse(path, headers={"Content-Type": "audio/mp4"})
+
+class CardSound:
+    def __init__(self, night):
+        self._night = night
+
+    async def answer(self, request):
+        """In byte ranges and under the one type that an iPhone plays."""
+        about = request.match_info
+        if not re.fullmatch(r"[0-9]{1,6}", about["number"]):
+            raise web.HTTPNotFound
+        path = self._night.card_sound(about["language"], int(about["number"]), about["side"])
+        if path is None:
+            raise web.HTTPNotFound
+        return web.FileResponse(path, headers={"Content-Type": "audio/mp4"})

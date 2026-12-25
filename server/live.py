@@ -23,13 +23,12 @@ from server.pages import Page, make_theirs
 from server.readers import Readers
 from server.rest import Rest
 from server.rooms import Rooms
-from server.smaran import cards as smaran
+from server.smaran.cards import NONE
 from server.state import state_for, without_time
 
 log = logging.getLogger("server")  # numbers of clubs and people, never a name, a link, a secret or a token
 
 TRY_AGAIN = 1.0  # seconds until a change that could not be written is tried once more
-NO_CARDS = {"has": False, "night": None}
 PRESSES = MOVES | DISCUSSION_MOVES
 
 
@@ -245,15 +244,15 @@ class Live:
         if page.person is None:
             raise Refused("nobody yet")
         getattr(self.cards, t)(page.person, *what)
-        page.cards = ()  # which no answer is: it is told them now, and from now on after every change
+        page.cards = {}  # which no answer is: it is told them now, and from now on after every change
         self._tell_cards(page)
         self._tell_club(page.club, page)
 
     def _tell_cards(self, page):
         cards = self.cards.shown(page.person)
-        if smaran.without_time(cards) != page.cards:
-            page.cards = smaran.without_time(cards)
-            page.tell("cards", cards=cards)
+        if cards != page.cards:
+            page.cards = cards
+            page.tell("cards", **cards)
 
     def _stir(self, page):
         """A press that only her page carries out: "Talk", or the answer once more."""
@@ -302,7 +301,7 @@ class Live:
         for page in [page for page in self.pages if page.club == club.id]:
             ask = self.store.newest_ask(page.person) if page.person else None
             stirred = self.stirs.get(club.id)
-            cards = self.cards.summary(page.person) if page.person else NO_CARDS
+            cards = self.cards.summary(page.person) if page.person else NONE
             talk = self.talks.shown(people, page.person, here, enough)
             state = state_for(
                 club, people, page.person, self.left_out, self.languages, ask and ask.number, stirred, talk, enough, cards,

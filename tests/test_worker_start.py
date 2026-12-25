@@ -77,22 +77,6 @@ def test_a_dispatch_without_a_readable_person_names_nobody(metadata):
     assert person_of(metadata) is None
 
 
-@pytest.mark.parametrize(("option", "made"), [([], []), (["--make-cards"], [5.0])])
-def test_cards_are_made_only_when_the_worker_is_told_so(tmp_path, option, made):
-    """No page shows them, and each costs money."""
-    asked, ran = [], []
-
-    async def maker(db_path, limit, limits):
-        asked.append(limit)
-
-    async def run(server):
-        await asyncio.sleep(0)
-        ran.append(server)
-
-    assert main(["--limit", "5", "--db", str(tmp_path / "club.db"), *option], dict(ENOUGH), run, maker) == 0
-    assert asked == made and len(ran) == 1
-
-
 def test_a_dispatch_names_one_person():
     assert person_of('{"person": 2}') == 2
 
