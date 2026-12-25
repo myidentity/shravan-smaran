@@ -1,5 +1,5 @@
-// The figures of a club, and the voice between the roots that hold what Svaram says. A figure goes with the order in which people came
-// into the club, never with a name, and is the same on every phone. Made from numbers and fixed words only, like `../alone/parts.js`.
+// The figures of a club, and the voice between the roots that hold what Svaram says. Each of a club has their own, for good, and it is
+// the same on every phone; none goes with a name. Made from numbers and fixed words only, like `../alone/parts.js`.
 
 import { coverart, dots, hand, hang, reader, svg } from "../alone/parts.js";
 import { html } from "../html.js";
@@ -65,7 +65,7 @@ const FIGURES = [reader, also(plait, open(60, 67), '#115e62'), also(glasses, bea
   ...[4, 5, 6, 7, 8, 9, 10, 11].map(drawnHere)];
 export const MOST = FIGURES.length;
 
-/** The figure of whoever came as number `colour` (0: who made the club). `how`: "closed" or "up" for the eyes, "phones", "back" for the second
+/** The figure with the number `colour`. `how`: "closed" or "up" for the eyes, "phones", "back" for the second
  * row, "waves", "speaks", "holds" the closed book; a pose that nobody knows does nothing. */
 export function figure(colour, ...how) {
   const drawn = FIGURES[colour % MOST];

@@ -38,7 +38,8 @@ club's link is the last part of its address. They have one look and share all th
 - `js/club.js`: what the page knows, and how sound, microphone and call keep in step with it.
 - `js/together/main.js`: the beginning; `presses.js`: what each button does; `view.js` and `screens/`: one function for each screen; `people.js`: who is
   here, under which name and how far along.
-- `js/together/figures.js`, `faces.js`: the twelve figures. A figure goes with the order in which people came, never with a name.
+- `js/together/figures.js`, `faces.js`: the twelve figures. Each of a club has their own, for good, chosen where the club is started or at its door; none goes with a name.
+- `js/together/door.js` and `screens/guest.js`: the door for whoever is nobody in this club yet: "Who are you?", and what this phone knows of them already.
 - `js/together/reader.js`: lets a club's page use the screens of a question that `alone/screens/` draws.
 - `js/together/talk/`: `model.js` and `told.js`: what Svaram has told the pages; `screens.js`, `board.js`, `bench.js`, `people.js`: how it looks; `presses.js`: its buttons.
 
@@ -48,3 +49,10 @@ club's link is the last part of its address. They have one look and share all th
 - `js/open_evening/main.js`: the beginning; `model.js`: a club's page (`js/club.js`) with what is different here; `turns.js`: the turns of the three, each from its file, and the words
   alone where no sound comes; `presses.js`: what each button does; `view.js` and `screens/`: one function for each screen; `puppets.js`: the drawings; `starts.js`: whether a club can be
   started here.
+
+**Starting a club** (also `/club`)
+
+- `css/starting.css`: how it is read, who comes along, when they meet, the invitation as a letter; and the door of a friend.
+- `js/starting/model.js`: what has been chosen so far, in memory only, and the one press that makes the club; `days.js`: the days and half hours in India's time; `screens.js`: one
+  function for each screen; `presses.js`: what each press and each field does; `drawings.js`: the place that is still free, and the two ways to read.
+- `js/starting/invitation.js`: the sentence and the address that are sent, by the phone's own way or copied; `letter.js`: the letter that stands there where the phone has none.
