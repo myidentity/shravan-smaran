@@ -61,14 +61,15 @@ def test_whoever_reads_in_another_language_now_finds_the_card_whole_in_english(m
     assert (card["question"], card["quote"]) == (ENGLISH["question"], LINES["en"][5])
 
 
-def test_only_the_clock_makes_no_news(made):
+def test_the_clock_alone_makes_no_news(made):
     _, copies = card_in(made.db, set_in(made.db, made.anna), (made.anna,))
     made.cards.got_it(made.anna, copies[made.anna])
     before = made.cards.shown(made.anna)
-    made.clock.now += 1
-    after = made.cards.shown(made.anna)
-    assert after != before and without_time(after) == without_time(before)
-    made.clock.now += 2 * 86_400
+    for seconds in (1, 2 * 86_400):
+        made.clock.now += seconds
+        after = made.cards.shown(made.anna)
+        assert after != before and without_time(after) == without_time(before)
+    made.cards.read_card(made.anna, copies[made.anna], "idea")
     assert without_time(made.cards.shown(made.anna)) != without_time(before)
 
 

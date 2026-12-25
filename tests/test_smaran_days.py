@@ -135,9 +135,12 @@ def test_two_who_hold_the_same_card_have_each_their_own_days(made):
 @pytest.mark.parametrize("place", ["room", "reading", "paused", "asking"])
 def test_cards_are_pressed_at_the_door_and_at_the_nights_end_only(made, place):
     made.store.set_place(made.anna, place)
+    with pytest.raises(Refused):
+        made.cards.cards(made.anna)
     refused(made, "got_it")
     refused(made, "read_card")
     made.store.set_place(made.anna, "ended")
+    made.cards.cards(made.anna)
     made.cards.got_it(made.anna, made.number)
     assert one(made)["state"] == "waiting"
 

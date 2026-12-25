@@ -32,16 +32,15 @@ class Shelf:
 
     def next_set(self):
         """The set that has been wanted for longest, or None. Its try is counted before anything is asked for it."""
-        with self._change():
-            row = self._db.execute(
-                "SELECT id, person, discussion, line, tries + 1 FROM card_sets WHERE state = 'wanted' AND tries < ?"
-                " ORDER BY wanted_at, id LIMIT 1",
-                (MOST_TRIES,),
-            ).fetchone()
-            if row is None:
-                return None
-            wanted = Wanted(*row)
-            self._db.execute("UPDATE card_sets SET tries = ? WHERE id = ?", (wanted.tries, wanted.number))
+        row = self._db.execute(
+            "SELECT id, person, discussion, line, tries + 1 FROM card_sets WHERE state = 'wanted' AND tries < ?"
+            " ORDER BY wanted_at, id LIMIT 1",
+            (MOST_TRIES,),
+        ).fetchone()
+        if row is None:
+            return None
+        wanted = Wanted(*row)
+        self._db.execute("UPDATE card_sets SET tries = ? WHERE id = ?", (wanted.tries, wanted.number))
         return wanted
 
     def languages(self, people):

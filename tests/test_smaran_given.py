@@ -91,3 +91,8 @@ def test_neither_context_reaches_the_other(db, made_night):
     night, discussion = for_a_night(Notebook(db, ANNA), "en", 13, made_night), for_a_discussion(talk, ("en",), made_night)
     assert "zibbledorf" in repr(night) and "plonkwort" in repr(night) and "quagglewump" not in repr(night)
     assert "quagglewump" in repr(discussion) and "zibbledorf" not in repr(discussion) and "plonkwort" not in repr(discussion)
+
+
+@pytest.mark.xfail(reason="worker/notebook.py must have `answered`; until then tests/smaran_stand_ins.py stands in for it")
+def test_the_notebook_itself_knows_every_answered_question():
+    assert Notebook.answered.__module__ == Notebook.__module__

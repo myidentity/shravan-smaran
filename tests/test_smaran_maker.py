@@ -218,3 +218,14 @@ async def test_without_a_key_it_says_so_and_ends_alone(tmp_path, monkeypatch, ca
     monkeypatch.delenv("SARVAM_API_KEY", raising=False)
     await maker.make_cards(tmp_path / "club.db", 5.0)
     assert "could not begin" in caplog.text and not (tmp_path / "club.db").exists()
+
+
+async def test_as_the_worker_starts_it_nothing_is_asked_while_nothing_is_wanted(tmp_path, monkeypatch, caplog):
+    monkeypatch.setenv("SARVAM_API_KEY", "a-made-up-key")
+    monkeypatch.setattr(maker, "LEDGER", tmp_path / "ledger.jsonl")
+    making = asyncio.create_task(maker.make_cards(tmp_path / "club.db", 5.0))
+    await asyncio.sleep(0.2)
+    assert not making.done() and (tmp_path / "club.db").exists() and not (tmp_path / "ledger.jsonl").exists()
+    making.cancel()
+    await asyncio.gather(making, return_exceptions=True)
+    assert making.cancelled() and caplog.text == ""

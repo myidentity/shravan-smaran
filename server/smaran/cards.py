@@ -40,6 +40,10 @@ class Cards:
 
     # The presses. Each looks at the card as it stands now, so one that is sent twice counts once.
 
+    def cards(self, person):
+        """The wish to see them, which changes nothing."""
+        self._must_be_free(person)
+
     def got_it(self, person, card):
         with self.store.change():
             held = self._held(person, card)
@@ -105,12 +109,15 @@ class Cards:
         }
         return {side: there.get(side) for side in SIDES}
 
+    def _must_be_free(self, person):
+        if self.store.person(person).place not in PLACES:
+            raise Refused("not from here")
+
     def _held(self, person, number):
         """Their own copy of this number. The card of somebody else is as if it were not there."""
         if type(number) is not int or not 0 <= number < BIGGEST_NUMBER:
             raise Refused("no number of a card")
-        if self.store.person(person).place not in PLACES:
-            raise Refused("not from here")
+        self._must_be_free(person)
         held = self.store.db.execute("SELECT * FROM held_cards WHERE number = ? AND person = ?", (number, person)).fetchone()
         if held is None:
             raise Refused("no card of theirs")
@@ -130,5 +137,6 @@ class Cards:
 
 
 def without_time(cards):
-    """The cards without what only the clock changes. Two lists that are the same here show the same on a page."""
-    return [card | {"in_ms": 0} for card in cards]
+    """The cards without what the clock alone changes, which a page counts for itself. Whoever has not pressed is told them anew
+    only when this has changed: else a card that waits would be a sign of everything that the worker writes about others."""
+    return [{name: what for name, what in card.items() if name not in ("state", "in_ms")} for card in cards]
