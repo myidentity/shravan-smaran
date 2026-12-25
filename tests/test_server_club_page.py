@@ -106,6 +106,20 @@ async def test_how_far_is_true_also_of_somebody_who_reads_at_her_own_address_rig
         assert (await club.others(her))["Ravi"]["far"] == "ahead", "nor does it go back when she comes to the club again"
 
 
+async def test_who_goes_from_the_clubs_page_to_her_own_book_is_not_here_even_if_she_is_taken_for_somebody_with_a_page(tmp_path, made_night):
+    """The way of "And then?" where they read apart. That her page is on the other road is held by the server's list of pages and by her row, each by itself."""
+    async with at_the_door(tmp_path, made_night) as club:
+        her, other = await club.somebody("Meera", furthest=7), await club.somebody("Ravi", furthest=5)
+        await other.socket.close()
+        own = await club.server.alone()
+        await own.hello(secret=other.secret)
+        assert (await own.press("go_on", way="ear"))["t"] == "ok" and club.store.person(other.id).place == "reading"
+        assert not (await club.others(her))["Ravi"]["here"] and other.id not in club.live.have_a_page()
+        people = club.store.people(1)
+        told = club.live.club_page.shown(club.store.club(1), people, club.store.person(her.id), {one.id for one in people})
+        assert not next(one for one in told["people"] if one["name"] == "Ravi")["here"]
+
+
 def _of(state, name):
     """What the page is told of this one."""
     return next(one for one in state["page"]["people"] if one["name"] == name)
