@@ -8,7 +8,8 @@ NUMBER = 8812734551
 ME = 2
 NAMES = ("Rajesh", "Asha", "Meera", "Nikhil", "Kavya", "Ramesh", "Sana", "Dev", "Venkatalakshmi", "Joseph", "Tara", "")
 
-# The book's screens as they stand where the invitation has its place; the real ones are served as soon as they give it one.
+# The book's screens with a place for the invitation, for as long as those in `page/` are only a beginning.
+A_BEGINNING = "<p>${club.night?.text(club.line)}</p>${invitation(club, say)}"
 BOOK = """
 import { html } from "../../html.js";
 import { levelOf } from "../../alone/fits.js";
@@ -68,7 +69,7 @@ class TalkServer(StandInServer):
 
     async def _book(self, _):
         real = (PAGE / "js/together/screens/book.js").read_text(encoding="utf-8")
-        return web.Response(text=real if "invitation(club, say) ||" in real else BOOK, content_type="text/javascript")
+        return web.Response(text=BOOK if A_BEGINNING in real else real, content_type="text/javascript")
 
     def state(self):
         return {**super().state(), "all_here": self.all_here, "speaks_up": self.speaks_up}

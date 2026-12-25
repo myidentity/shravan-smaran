@@ -107,7 +107,7 @@ def test_when_the_phone_says_no_svaram_is_not_asked(page):
     page.evaluate("phone.answer = 'no'")
     tap(page, "ask_svaram")
     page.wait_for_selector("text=The microphone is off")
-    assert told(page) == [] and has(page, "ask_svaram") and not has(page, "svaram_done")
+    assert told(page) == [] and not has(page, "svaram_done") and not is_open(page)
 
 
 def test_while_the_phone_asks_nobody_is_told_and_done_does_nothing(page):

@@ -13,6 +13,7 @@ from tests.page_browser import settle, until
 from tests.page_server import FIRST
 from tests.page_talk_browser import Phones, into_the_talk, svaram
 from tests.page_talk_server import ME, TalkServer, a_club
+from tests.phone import words_in
 
 LINE = FIRST + 8
 FACT = {
@@ -208,7 +209,7 @@ def no_microphone(server, opens, code):
     page = into_the_talk(server, opens, code, many=4, away=1)
     page.evaluate("phone.answer = 'no'")
     tap(page, "ask_svaram")
-    page.wait_for_selector(".notice:not(:empty)")
+    page.get_by_text(words_in(code)["alone"]["mic_is_off"]).wait_for()
     return page
 
 
