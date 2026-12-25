@@ -13,7 +13,7 @@ TYPED = ("Rajesh", "Amma", "Nikhil", "Meera", "Ravi", "Our family book club", "A
 KANNADA, LATIN = re.compile("[\u0c80-\u0cff]"), re.compile("[A-Za-z]")
 ALL = [(name, code) for name in SCREENS for code in ("en", "kn")]
 
-MAIN = {"which_language": None, "club_is_full": None, "phone_asks": None, "held_back": 698}
+MAIN = {"which_language": None, "club_is_full": None, "talked_enough": None, "phone_asks": None, "held_back": 698}
 ON_THE_BOOK = ("reading", "paused", "asks", "nothing", "thinking", "no_answer", "answer", "asking")
 
 def main_button(name):

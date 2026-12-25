@@ -67,6 +67,7 @@
  "place_in_book": "Night One, line {n}",
  "today": "Today",
  "tomorrow": "Tomorrow",
+ "enough": "The club has talked enough for today. The book still reads.",
  "label": {
   "languages": "Language",
   "change_language": "Language: English. Change it",

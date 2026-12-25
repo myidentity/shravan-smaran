@@ -15,15 +15,9 @@ import pytest
 from server.club import main as make_club
 from server.hour import INDIA
 from server.store import Store
+from tests.server_commands_env import ENV, SECRET
 from tests.server_web import Running
 
-SECRET = "the-secret-of-livekit-that-no-log-may-hold"
-ENV = {
-    "LIVEKIT_URL": "ws://127.0.0.1:9",  # nobody listens there
-    "LIVEKIT_API_KEY": "the-key-of-livekit",
-    "LIVEKIT_API_SECRET": SECRET,
-    "AGENT_NAME": "entry-test",
-}
 SIX = datetime(2027, 3, 14, 18, 0, tzinfo=INDIA).timestamp()
 
 

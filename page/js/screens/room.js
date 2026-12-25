@@ -3,7 +3,7 @@
 import { html } from "../html.js";
 import { cover, hem } from "../pictures.js";
 import { sign } from "../signs.js";
-import { button, face, foot, nameOf } from "./parts.js";
+import { button, enough, face, foot, nameOf } from "./parts.js";
 
 const MOST = 4;
 
@@ -24,7 +24,7 @@ export function room(club, say) {
       <div class="beside">${cover(say("book"), say("label.book"), "low")}
         ${comeLater ? html`<p class="when" data-key="when">${say("come_tonight", { hour })}</p>` : start(club, say, hour)}</div>
     </div>
-    ${foot(club, say, open
+    ${foot(club, say, state.enough ? enough(say) : open
       ? button(club, { press: "stop_talking", icon: "mic_off", word: say("stop"), kind: "go" })
       : button(club, { press: "talk", icon: "mic", word: say("talk"), kind: "go" }))}
   </main>`;

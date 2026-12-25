@@ -23,6 +23,7 @@ class MadeLiveKit:
     def __init__(self):
         self.rooms = {}  # name: the participants in it
         self.asked = []
+        self.not_listed_yet = set()  # the whole list of LiveKit's is some eight seconds old; asked by name, it knows a room at once
         self.agent_joins = True
         self.refuses = False
         self.slowness = 0.01
@@ -44,7 +45,8 @@ class MadeLiveKit:
         return _protobuf(api.ListParticipantsResponse(participants=self.rooms[asked.room]))
 
     def ListRooms(self, asked):
-        return _protobuf(api.ListRoomsResponse(rooms=[api.Room(name=name) for name in self.rooms]))
+        names = [name for name in self.rooms if name in asked.names or (not asked.names and name not in self.not_listed_yet)]
+        return _protobuf(api.ListRoomsResponse(rooms=[api.Room(name=name) for name in names]))
 
     def DeleteRoom(self, asked):
         if self.rooms.pop(asked.room, None) is None:

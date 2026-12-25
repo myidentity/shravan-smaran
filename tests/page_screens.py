@@ -116,6 +116,16 @@ def starting_with_six(club, code):
     club.count = {"by": 1, "left_ms": 3900}
 
 
+def talked_enough(club, code):
+    room(club, code)
+    club.enough = True
+
+
+def paused_talked_enough(club, code):
+    paused(club, code)
+    club.enough = True
+
+
 def club_is_full(club, code):
     club.you = None
     club.refused.add("language")
@@ -261,9 +271,9 @@ SCREENS = {
     one.__name__: one
     for one in (
         which_language, door, door_nobody_here, door_of_the_inviter, her_name, room, room_nobody_here,
-        room_alone_without_an_hour, room_of_the_inviter_alone, room_of_four, room_of_six, club_is_full, he_hears_her,
+        room_alone_without_an_hour, room_of_the_inviter_alone, room_of_four, room_of_six, talked_enough, club_is_full, he_hears_her,
         phone_asks, phone_said_no, starting, starting_with_six, starting_herself, reading, reading_a_long_line, held_back,
-        paused, she_asks, nothing_heard, thinking, no_answer_yet, answer, answer_microphone_off, asking_a_long_line,
+        paused, paused_talked_enough, she_asks, nothing_heard, thinking, no_answer_yet, answer, answer_microphone_off, asking_a_long_line,
     )
 }  # fmt: skip
 

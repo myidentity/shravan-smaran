@@ -166,6 +166,14 @@ button.small {
   background: var(--ground);
 }
 
+/* No call can be had any more today: said where the button was that would open the microphone. */
+.enough {
+  align-self: center;
+  color: var(--soft);
+  font: 700 0.9375rem/1.25 var(--interface);
+  text-align: center;
+}
+
 /* A sentence that comes when a press did not work: it lies over the empty space and moves nothing. */
 .trouble {
   position: absolute;

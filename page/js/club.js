@@ -223,7 +223,9 @@ export class Club {
       if (this.mic.state !== "off" && this.mic.purpose !== purpose) this.closeMic();
       if (!["paused", "asking"].includes(place) || (place === "paused" && this.unanswerable())) this.asking = null;
       this.followBook(place);
-      this.call.want(this.rest.asleep ? null : place === "room" ? "club" : IN_THE_BOOK.includes(place) ? "own" : null);
+      if (this.state.enough && place === "asking") return void this.stopAsking();
+      if (this.state.enough) this.closeMic();
+      this.call.want(this.rest.asleep || this.state.enough ? null : place === "room" ? "club" : IN_THE_BOOK.includes(place) ? "own" : null);
     }
     this.speak();
     this.draw();

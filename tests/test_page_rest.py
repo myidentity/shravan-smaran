@@ -173,3 +173,36 @@ def test_a_press_while_the_line_is_lost_is_told_when_it_is_back(club, phone):
     assert club.stirs == stirs
     club.open = True
     wait_for(page, lambda: club.stirs == stirs + 1, seconds=8)
+
+
+ENOUGH = "The club has talked enough for today. The book still reads."
+
+
+def test_when_the_day_has_had_its_most_the_room_says_so_and_offers_no_talk(club, phone):
+    page = opened(club, phone, "room", RAJESH)
+    press(page, "talk")
+    until(page, "call.published.length")
+    club.tell_state(enough=True)
+    until(page, "!call.room")
+    assert page.evaluate("phone.tracks.every((track) => track.readyState === 'ended')")
+    page.wait_for_selector(f"text={ENOUGH}")
+    assert page.locator("button[data-press=talk]").count() == 0 and page.locator("button[data-press=start]").count() == 1
+    club.tell_state(enough=False)
+    page.wait_for_selector("button[data-press=talk]")
+    until(page, "call.room")
+
+
+def test_the_book_reads_on_without_a_call_and_without_a_question(club, phone):
+    page = opened(club, phone, "paused")
+    press(page, "ask")
+    until(page, "call.published.length")
+    club.tell_state(enough=True)
+    wait_for(page, lambda: club.you["place"] == "paused")
+    until(page, "!call.room")
+    page.wait_for_selector(f"text={ENOUGH}")
+    assert page.locator("button[data-press=ask]").count() == 0
+    live(page)
+    press(page, "go_on")
+    line = club.you["line"]
+    wait_for(page, lambda: club.you["line"] > line)
+    assert page.evaluate("!call.room && phone.tracks.every((track) => track.readyState === 'ended')")

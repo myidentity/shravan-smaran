@@ -76,7 +76,7 @@ not understood, or holds a number that makes no sense, changes nothing and close
 | `leave` | `n` | anywhere but `door` | to `door` |
 | `stir` | | anywhere but `door` | nothing changes for her. She has pressed something, so the calls stay open or may be entered again: see "A call that nobody uses" |
 | `here` | `n` | anywhere, also before `hello` | answers with `ok`. The page asks whether the line is alive: see "A line that dies" |
-| `pass` | `n`, `room`: `"club"` or `"own"` | see "Where a person can be" | answers with `pass`; refuses a room that is not the one of her place, and one that is at rest |
+| `pass` | `n`, `room`: `"club"` or `"own"` | see "Where a person can be" | answers with `pass`; refuses a room that is not the one of her place, one that is at rest, and every one when the day has had its most |
 
 - `card` is a number out of `cards`. The server looks for it among the cards of the person whose connection this is, and nowhere else.
 - `stir` is sent with every press on a button, before what the press itself sends. It has no answer.
@@ -114,6 +114,7 @@ not understood, or holds a number that makes no sense, changes nothing and close
  "people": [{"id": 1, "name": "...", "colour": 0, "inviter": true, "place": "reading", "line": 260}],
  "count": {"by": 1, "left_ms": 4200},
  "stirred": "5c0e9f1a",
+ "enough": false,
  "discussion": {"number": 8812734551, "line": 266, "by": 1, "open_ms": 41000, "invited_ms": 0},
  "may_discuss": false,
  "over": null,
@@ -138,6 +139,8 @@ not understood, or holds a number that makes no sense, changes nothing and close
 - `count` is null unless one runs and she is in the room.
 - `stirred` is null unless she is in the room. It is a random word that becomes another one whenever somebody in the room presses something
   or comes in: a page that had let its call go comes back to it, and hears whoever has just pressed "Talk".
+- `enough`: the calls have had their most of the day (see "A call that nobody uses"). The page closes its microphone, wants no call, and says so where the
+  button for talking was. The book reads on.
 - An empty name is sent empty. Each page writes "Guest" in its own reader's language.
 - Whoever has had no open page for 30 seconds is taken from the `room` to the `door`; whoever is reading or paused keeps their
   place, and is left out of `people` after 2 minutes.
@@ -190,6 +193,10 @@ LiveKit counts the minutes of everybody who is in a room, whether they speak or 
 - **The server** does not rely on it. For each room it counts from the last press, or the last line that began, of anybody in it. After 6 minutes it asks LiveKit whether
   a microphone is open there that somebody else hears, and asks again every minute for as long as one is; else, and after 60 or 30 minutes in any
   case, it closes the room and gives no pass for it until the next press.
+- **Whatever a page does,** the server looks about once a minute who is in the rooms of its clubs. It closes every room in which somebody is although nobody may
+  be: one that is at rest, one of somebody who is at the door, for a pass from before opens a room for two minutes more. And it counts the minutes of everybody in
+  a call, Svaram too, by its own clock into the table `minutes`: 150 a day for a club and 300 for all of them (`--minutes-a-club`, `--minutes-a-day`). Past that the rooms
+  are closed and `enough` is true until five in the morning, Indian time.
 
 In a discussion a sign of life is also a word that Svaram has heard: the worker writes the moment into `discussions.heard_at`, never the words, and tells
 the pages with `heard`. Like an open microphone it holds the call, but not longer than 60 minutes after the last press.

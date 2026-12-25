@@ -14,7 +14,6 @@ import json
 import os
 import signal
 import socket
-import sqlite3
 import subprocess
 import sys
 import time
@@ -22,6 +21,7 @@ from pathlib import Path
 
 from book.ledger import DATA
 from book.sarvam import KEY_NAME, Plain, run_plainly, tell
+from server.minutes import add_most
 from server.settings import DB, PORT, agent_name, keep_files_private, livekit
 
 RUN = DATA / "run"
@@ -129,9 +129,10 @@ def _start(args, env):
         asyncio.run(must_answer(livekit(env)))
     db = args.db or DB
     here = [sys.executable, "-m"]
+    most = ["--minutes-a-day", str(args.minutes_a_day), "--minutes-a-club", str(args.minutes_a_club)]
     start(
         {
-            "server": [*here, "server", "--port", str(args.port), "--db", str(db)],
+            "server": [*here, "server", "--port", str(args.port), "--db", str(db), *most],
             "worker": [*here, "worker", "--limit", str(args.limit), "--db", str(db)],
         },
         RUN,
@@ -141,21 +142,29 @@ def _start(args, env):
     tell(f"It runs at http://127.0.0.1:{args.port}. Make a club: python -m server.club --help")
 
 
+def _is_there(path):
+    try:
+        return path.exists()
+    except PermissionError:  # whoever opens it is told so in a sentence
+        return True
+
+
 def _stop(args, env):
-    db = args.db or _note(RUN)["db"] or DB
+    known = args.db or _note(RUN)["db"]
+    db = known or DB
     ended = stop(RUN)
     tell(f"Ended: {', '.join(ended)}." if ended else "Nothing was running.")
-    if not db.exists():
+    if not known and not db.exists():
         return
     from server.close import close_calls
 
     _write_note(RUN, {}, db)  # until its calls are closed: a second `stop` must know it too
+    if not _is_there(db):
+        raise Plain(f"The store {db} is not there any more, so no call was closed. Give its new place with --db.")
     try:
         closed = asyncio.run(close_calls(livekit(env), db))
     except Plain as problem:
         raise Plain(f"Calls may still be open. {problem} Then run `python run.py stop` again.") from None
-    except sqlite3.DatabaseError:
-        raise Plain(f"{db} is not a store of this app, so no call was closed.") from None
     (RUN / RUNNING).unlink()
     tell(f"Calls closed: {closed}.")
 
@@ -171,6 +180,7 @@ def main(argv=None, env=None):
         if name == "start":
             command.add_argument("--limit", type=float, required=True, help="the rupees the ledger may reach")
             command.add_argument("--port", type=int, default=PORT)
+            add_most(command)
     args = parser.parse_args(argv)
     return run_plainly(lambda: args.does(args, os.environ if env is None else env))
 

@@ -23,8 +23,9 @@ async def test_only_this_stores_rooms_are_closed(made_livekit, tmp_path):
     link, _ = store.make_club("Sunanda", "The well readers", None, 4, time.time())
     store.close()
     not_ours = [club_room("a-club-on-another-machine"), "another-apps-room", "entry-"]
-    for name in [club_room(link), own_room(link, 2), *not_ours]:
+    for name in [club_room(link), own_room(link, 1), *not_ours]:
         made_livekit.rooms[name] = []
+    made_livekit.not_listed_yet = {club_room(link)}  # a call that was opened a moment ago
     assert await close_calls(made_livekit.address, tmp_path / "club.db") == 2
     assert sorted(made_livekit.rooms) == sorted(not_ours)
 
@@ -38,7 +39,7 @@ async def test_a_room_that_empties_itself_meanwhile_stops_nothing(made_livekit, 
     store = Store(tmp_path / "club.db")
     link, _ = store.make_club("Sunanda", "The well readers", None, 4, time.time())
     store.close()
-    made_livekit.rooms = {club_room(link): [], own_room(link, 2): []}
+    made_livekit.rooms = {club_room(link): [], own_room(link, 1): []}
     delete = made_livekit.DeleteRoom
 
     def gone_already(asked):

@@ -69,6 +69,10 @@ The fourth prints two addresses: the club's link, for everybody, and the inviter
 evening only and can be left out. A club holds twelve people. The server listens on this computer only, and a browser gives its microphone only to such an address
 or to one with https: for real phones an https address must stand in front of it.
 
+LiveKit counts the minutes of everybody in a call, and its free plan has 5,000 a month. A call that nobody uses is closed after some minutes, and there is a
+most for each day: 300 minutes for all clubs together and 150 for one. Then nobody can talk or ask until five the next morning in India, and the book still
+reads. Change both where you start it: `run.py start --limit 50 --minutes-a-day 600 --minutes-a-club 200`.
+
 A question to Svaram costs 30 to 70 paise, most of it for the voice.
 
 ### The book

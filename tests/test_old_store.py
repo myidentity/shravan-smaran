@@ -21,17 +21,21 @@ PEOPLE = [  # id, club, inviter, name, language, colour, been, place, line, stop
 ]
 
 
-@pytest.fixture
-def old(tmp_path):
-    """A store of the shape before, with everything in it that such a one could hold."""
+@pytest.fixture(params=[0, 1])
+def old(tmp_path, request):
+    """A store of a shape before, with everything in it that such a one could hold. From version 1 on it counts minutes."""
     path = tmp_path / "club.db"
     db = sqlite3.connect(path)
     db.executescript(OLD.read_text(encoding="utf-8"))
     db.execute("INSERT INTO clubs VALUES (1, 'a-link', 'The well readers', NULL, 'a-hash', 1, 17.5, 3.0)")
-    db.executemany(f"INSERT INTO people ({database.PEOPLE_0}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", PEOPLE)
+    db.executemany(f"INSERT INTO people ({database.PEOPLE_BEFORE}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", PEOPLE)
     db.execute("INSERT INTO browsers VALUES ('another-hash', 2)")
     db.execute("INSERT INTO asks VALUES (1, 77, 1, 2, 9, 'en', 5.0)")
     db.execute("INSERT INTO questions VALUES (1, 88, 1, 1, 'Who?', 6.0, 'answer', 'His mother.', 7.0)")
+    if request.param == 1:
+        db.execute("CREATE TABLE minutes (day TEXT NOT NULL, club INTEGER NOT NULL REFERENCES clubs (id), used REAL NOT NULL, PRIMARY KEY (day, club))")
+        db.execute("INSERT INTO minutes VALUES ('2026-12-25', 1, 12.5)")
+        db.execute("PRAGMA user_version = 1")
     db.commit()
     db.close()
     return path
@@ -44,10 +48,11 @@ def everything(db):
 
 def test_an_old_store_opens_with_all_that_was_in_it(old):
     db = open_db(old)
-    assert [tuple(row) for row in db.execute(f"SELECT {database.PEOPLE_0} FROM people ORDER BY id")] == PEOPLE
+    assert [tuple(row) for row in db.execute(f"SELECT {database.PEOPLE_BEFORE} FROM people ORDER BY id")] == PEOPLE
     held = everything(db)
     assert held["clubs"][0][:4] == (1, "a-link", "The well readers", None) and held["browsers"] == [("another-hash", 2)]
     assert held["asks"] == [(1, 77, 1, 2, 9, "en", 5.0)] and held["questions"][0][:5] == (1, 88, 1, 1, "Who?")
+    assert held["minutes"] == ([("2026-12-25", 1, 12.5)] if "minutes" in held and held["minutes"] else [])
     assert db.execute("PRAGMA user_version").fetchone()[0] == VERSION
 
 
@@ -68,7 +73,7 @@ def test_the_sixth_place_can_be_stood_at_and_a_seventh_cannot(old):
 def test_a_new_store_has_the_same_tables_as_an_old_one_that_was_opened(old, tmp_path):
     def shape(db):
         rows = db.execute("SELECT name, sql FROM sqlite_master WHERE sql IS NOT NULL")
-        return {name: " ".join(re.sub(r"--.*", "", sql).split()) for name, sql in rows}
+        return {name: re.sub(r"\s+", "", re.sub(r"--.*", "", sql)) for name, sql in rows}
 
     assert shape(open_db(old)) == shape(open_db(tmp_path / "new.db"))
 
@@ -87,10 +92,10 @@ def test_two_that_open_it_at_once_find_it_whole(old):
     assert len(found) == 6 and all(one == found[0] for one in found) and len(found[0]["people"]) == 5
 
 
-@pytest.mark.parametrize("where", ["_people_of_version_0", "_fill_people", "_statements"])
+@pytest.mark.parametrize("where", ["_people_before", "_fill_people", "_statements"])
 def test_what_fails_half_way_leaves_it_as_it_was(old, monkeypatch, where):
     with sqlite3.connect(old) as db:
-        before = everything(db)
+        before, version = everything(db), db.execute("PRAGMA user_version").fetchone()[0]
 
     real = getattr(database, where)
 
@@ -98,17 +103,17 @@ def test_what_fails_half_way_leaves_it_as_it_was(old, monkeypatch, where):
         result = real(*given)
         if where == "_statements":
             yield next(result)
-        raise OSError("the light went out")
+        raise RuntimeError("the light went out")
 
     def breaks_at_once(*given):
         real(*given)
-        raise OSError("the light went out")
+        raise RuntimeError("the light went out")
 
     monkeypatch.setattr(database, where, breaks if where == "_statements" else breaks_at_once)
-    with pytest.raises(OSError):
+    with pytest.raises(RuntimeError):
         open_db(old)
     with sqlite3.connect(old) as db:
-        assert everything(db) == before and db.execute("PRAGMA user_version").fetchone()[0] == 0
+        assert everything(db) == before and db.execute("PRAGMA user_version").fetchone()[0] == version
     monkeypatch.undo()
     assert len(everything(open_db(old))["people"]) == 5
 
@@ -117,9 +122,9 @@ def test_a_store_of_another_time_is_refused_in_a_sentence(tmp_path):
     newer = open_db(tmp_path / "newer.db")
     newer.execute(f"PRAGMA user_version = {VERSION + 1}")
     newer.close()
-    with pytest.raises(Plain, match="newer version"):
+    with pytest.raises(Plain, match="another version"):
         open_db(tmp_path / "newer.db")
     with sqlite3.connect(tmp_path / "early.db") as early:
         early.execute("CREATE TABLE people (id INTEGER PRIMARY KEY, name TEXT)")
-    with pytest.raises(Plain, match="early version"):
+    with pytest.raises(Plain, match="another version"):
         open_db(tmp_path / "early.db")

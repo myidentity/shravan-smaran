@@ -71,6 +71,20 @@ class Store:
     def set_count(self, club, by, ends):
         self.db.execute("UPDATE clubs SET count_by = ?, count_ends = ? WHERE id = ?", (by, ends, club))
 
+    # The minutes of the calls
+
+    def add_minutes(self, day, club, minutes):
+        self.db.execute(
+            "INSERT INTO minutes (day, club, used) VALUES (?, ?, ?)"
+            " ON CONFLICT (day, club) DO UPDATE SET used = used + excluded.used",
+            (day, club, minutes),
+        )
+
+    def minutes(self, day, club=None):
+        """Of one club, or of all of them together."""
+        sql = "SELECT total(used) FROM minutes WHERE day = ?" + ("" if club is None else " AND club = ?")
+        return self.db.execute(sql, (day,) if club is None else (day, club)).fetchone()[0]
+
     # People
 
     def person(self, person):
