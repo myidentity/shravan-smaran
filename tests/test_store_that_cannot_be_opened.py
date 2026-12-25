@@ -51,7 +51,7 @@ def test_a_store_of_another_version_is_refused_and_not_touched(earlier):
 
 
 COMMANDS = {
-    "server": ["-m", "server", "--port", "0"],
+    "server": ["-m", "server", "--port", "0", "--limit", "1"],
     "worker": ["-m", "worker", "--limit", "1"],
     "club": ["-m", "server.club", "--inviter", "Asha", "--club", "Readers"],
     "stop": ["run.py", "stop"],

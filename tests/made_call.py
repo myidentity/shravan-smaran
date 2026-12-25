@@ -12,8 +12,10 @@ from aiohttp import web
 
 from server.app import create_app
 from server.db import open_db
+from server.limits import Limits
 from server.live import Times
 from server.settings import club_room, identity, own_room
+from tests.made_written import MadeWritten
 from tests.worker_stand_ins import Loudspeaker, Synthesis, purse_in
 from worker.desk import Desk
 from worker.judge import Judge
@@ -208,10 +210,12 @@ class Svaram:
 
 
 class Running:
-    """The app in a thread of its own; `stop` and `start` are a server that is stopped and started again."""
+    """The app in a thread of its own; `stop` and `start` are a server that is stopped and started again. `make_written(app)` gives
+    what answers in writing; it is called inside the app's loop, at each start."""
 
-    def __init__(self, folder, night, sarvam_for, times=Times(count=2.0)):
+    def __init__(self, folder, night, sarvam_for, times=Times(count=2.0), limits=Limits(), make_written=lambda app: MadeWritten()):
         self.folder, self.night, self.sarvam_for, self.times = folder, night, sarvam_for, times
+        self.limits, self.make_written = limits, make_written
         self.port = 0
         self.start()
 
@@ -228,7 +232,10 @@ class Running:
     async def _run(self, up):
         self.loop, self.over = asyncio.get_running_loop(), asyncio.Event()
         self.call = MadeCall(self.folder, self.night, self.sarvam_for)
-        app = create_app(night=self.night, db_path=self.folder / "club.db", calls=self.call, times=self.times)
+        self.written = self.make_written(self)
+        app = create_app(
+            night=self.night, db_path=self.folder / "club.db", calls=self.call, written=self.written, times=self.times, limits=self.limits
+        )
         app.router.add_get("/made-call", self.call.socket)
         runner = web.AppRunner(app, access_log=None, shutdown_timeout=0.2)
         await runner.setup()

@@ -1,0 +1,63 @@
+"""How much is left, but for the rupees, which `worker/written.py` and the worker count: the minutes of a day, the calls of a moment, and
+how many new people may come from one address. The numbers stand in `limits.py`.
+"""
+
+from collections import deque
+
+from book.day import day_of
+from server.alone import NotNow
+
+A_MINUTE = 60.0
+
+
+class Allowance:
+    def __init__(self, store, clock, limits):
+        self._store, self._clock, self._limits = store, clock, limits
+        self._began = deque()  # (when, from which mark) of whoever has begun to read alone in the last minute
+
+    def day(self):
+        return day_of(self._clock())
+
+    # New people
+
+    def must_take_somebody_new(self, mark):
+        if self._store.from_address(self.day(), mark)[1] >= self._limits.people_a_day:
+            raise NotNow("people_today")
+        while self._began and self._began[0][0] <= self._clock() - A_MINUTE:
+            self._began.popleft()
+        if sum(from_there == mark for _, from_there in self._began) >= self._limits.people_a_minute:
+            raise NotNow("people")
+
+    def somebody_began(self, mark):
+        self._began.append((self._clock(), mark))
+
+    # Minutes
+
+    def count(self, club, person, minutes):
+        """Minutes in a call of this club; `person`: in whose own room, or None for the club's."""
+        self._store.add_minutes(self.day(), club.id, minutes)
+        mark = self._store.mark_of(person) if club.alone else None
+        if mark is not None:
+            self._store.add_address_minutes(self.day(), mark, minutes)
+
+    def minutes_are_over(self, club):
+        """For whoever is in this club, or has it alone."""
+        club, day, limits = self._store.club(club), self.day(), self._limits
+        if self._store.minutes(day) >= limits.minutes_a_day:
+            return True
+        used = self._store.minutes(day, club.id)
+        if not club.alone:
+            return used >= limits.minutes_a_club
+        mark = self._store.mark_of(self._store.people(club.id)[0].id)
+        return used >= limits.minutes_a_person or self._store.from_address(day, mark)[0] >= limits.minutes_an_address
+
+    # Calls
+
+    def must_have_a_call_for(self, person, open_now):
+        """`open_now`: whoever reads alone and has a call open. One person has one room, so a call of hers is counted once."""
+        others = set(open_now) - {person}
+        mark = self._store.mark_of(person)
+        from_there = [other for other in others if self._store.mark_of(other) == mark]
+        limits = self._limits
+        if limits.calls_a_person < 1 or len(from_there) >= limits.calls_an_address or len(others) >= limits.calls_at_once:
+            raise NotNow("calls")

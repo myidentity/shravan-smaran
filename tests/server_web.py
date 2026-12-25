@@ -1,4 +1,4 @@
-"""The whole server on a free port, with stand-ins for LiveKit and for the browser."""
+"""The whole server on a free port, with stand-ins for LiveKit, for the answers in writing and for the browser."""
 
 import asyncio
 import json
@@ -8,9 +8,10 @@ from contextlib import asynccontextmanager
 from aiohttp import ClientSession, web
 
 from server.app import create_app
+from server.limits import Limits
 from server.live import Times
-from server.minutes import Most
 from server.store import Store
+from tests.made_written import MadeWritten
 from tests.server_club import CLUB, INVITER
 
 QUICK = Times(count=0.15, leaves_room=0.15, left_out=0.3)
@@ -110,11 +111,53 @@ class Browser:
         return self.state["you"]["id"]
 
 
+class Alone(Browser):
+    """One page of somebody who reads alone. `state` is the `reader` it was told last."""
+
+    async def next(self):
+        message = await super().next()
+        if message["t"] == "reader":
+            self.state = message
+        return message
+
+    async def hello(self, fresh=True, **what):
+        if self.secret:
+            what.setdefault("secret", self.secret)
+        return await self.press("hello", alone=True, page=self.word, fresh=fresh, **what)
+
+    async def view(self, first, last):
+        await self.send(t="view", first=first, last=last)
+
+    async def ask_in_writing(self, q, text="Who hid it?"):
+        """Its `written`."""
+        assert (await self.press("typed", q=q, text=text))["t"] == "ok"
+        return await self.told_of("written")
+
+    async def told_of(self, t):
+        while (message := await self.next())["t"] != t:
+            pass
+        return message
+
+    async def heard_since(self, count):
+        """Everything told after the first `count` messages, up to the answer of a press that changes nothing."""
+        await self.press("here")
+        return self.told[count:-1]
+
+    @property
+    def you(self):
+        return self.state["you"]
+
+    @property
+    def numbers(self):
+        return self.you["line"], self.you["furthest"]
+
+
 class Running:
     """A server that runs, and the browsers that a test opens on it."""
 
-    def __init__(self, address, link, key, calls, db_path):
+    def __init__(self, address, link, key, calls, db_path, written=None):
         self.address, self.link, self.key, self.calls, self.db_path = address, link, key, calls, db_path
+        self.written = written
         self.http = ClientSession()
         self.app = None
         self.pages = 0
@@ -126,6 +169,22 @@ class Running:
         browser = Browser(socket, self.link, word or f"page-{self.pages}")
         browser.secret = like.secret if like else None
         return browser
+
+    async def alone(self, like=None, word=None, headers=None):
+        """A new page at `/`."""
+        self.pages += 1
+        socket = await self.http.ws_connect(f"{self.address}/ws", headers=headers)
+        page = Alone(socket, None, word or f"page-{self.pages}")
+        page.secret = like.secret if like else None
+        return page
+
+    async def reader(self, way="ear", language="en", **where):
+        """Somebody who has begun to read alone."""
+        page = await self.alone(**where)
+        await page.hello()
+        assert (await page.press("begin", code=language, way=way))["t"] == "ok"
+        page.number = self.stored("SELECT max(id) FROM people")[0][0]
+        return page
 
     async def guest(self, language="en", **what):
         return await (await self.browser()).come(language, **what)
@@ -150,8 +209,9 @@ class Running:
 
 
 @asynccontextmanager
-async def running(tmp_path, night, times=CALM, calls=None, club=None, hour=None, most=Most()):
-    """A server on `tmp_path`'s file. `club`: (link, key) of a club that is there already."""
+async def running(tmp_path, night, times=CALM, calls=None, club=None, hour=None, written=None, **limits):
+    """A server on `tmp_path`'s file. `club`: (link, key) of a club that is there already. `limits`: see `Limits`; and what else
+    `create_app` takes."""
     path = tmp_path / "club.db"
     if club is None:
         store = Store(path)
@@ -161,14 +221,16 @@ async def running(tmp_path, night, times=CALM, calls=None, club=None, hour=None,
     page.mkdir(exist_ok=True)
     (page / "index.html").write_text(INDEX, encoding="utf-8")
     (page / "app.js").write_text("let a", encoding="utf-8")
-    calls = calls or StandInCalls()
-    app = create_app(night=night, db_path=path, calls=calls, times=times, page=page, most=most)
+    calls, written = calls or StandInCalls(), written or MadeWritten()
+    about = {name: limits.pop(name) for name in ("clock", "behind_a_proxy") if name in limits}
+    limits = Limits(**limits)
+    app = create_app(night=night, db_path=path, calls=calls, written=written, times=times, page=page, limits=limits, **about)
     runner = web.AppRunner(app, access_log=None, shutdown_timeout=0.2)
     await runner.setup()
     site = web.TCPSite(runner, "127.0.0.1", 0)
     await site.start()
     port = site._server.sockets[0].getsockname()[1]
-    server = Running(f"http://127.0.0.1:{port}", *club, calls, path)
+    server = Running(f"http://127.0.0.1:{port}", *club, calls, path, written)
     server.app = app
     try:
         yield server

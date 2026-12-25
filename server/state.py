@@ -1,4 +1,4 @@
-"""What one page is told of its club: the whole `state` of `MESSAGES.md`, made for one reader."""
+"""What one page is told: the whole `state` of its club, or the whole `reader` of somebody who reads alone, as in `MESSAGES.md`."""
 
 from server.hour import hour_text
 
@@ -22,6 +22,19 @@ def state_for(club, people, person, left_out, languages, ask, stirred, enough, n
         "stirred": stirred if in_room else None,
         "enough": enough,
     }
+
+
+def reader_for(person, ask, languages, over):
+    """`person`: her row, or None while nobody has begun here. `over`: what is used up for today."""
+    you = person and {
+        "language": person.language,
+        "way": person.way,
+        "place": person.place,
+        "line": person.line,
+        "furthest": person.furthest,
+        "ask": ask,
+    }
+    return {"t": "reader", "languages": languages, "you": you, "over": over}
 
 
 def without_time(state):

@@ -27,7 +27,7 @@ async def test_a_clubs_link_gives_the_page(server):
 @pytest.mark.parametrize(
     "path",
     [
-        "/", "/c/", "/c/nothing", "/c/%FF", "/c/%E0%B2%95", "/page/none.js", "/page/../club.db", "/page/%2e%2e/club.db",
+        "/c", "/c/", "/c/nothing", "/c/%FF", "/c/%E0%B2%95", "/page/none.js", "/page/../club.db", "/page/%2e%2e/club.db",
         "/night/hi.json", "/night/xx.json", "/sound/te.m4a", "/sound/..%2Fen.m4a",
     ],
 )
@@ -38,13 +38,13 @@ async def test_what_is_not_there_is_not_found(server, path):
 
 
 async def test_no_answer_tells_another_site_where_it_was_read(server):
-    for path in (f"/c/{server.link}", "/page/app.js", "/night/en.json", "/sound/en.m4a", "/ws"):
+    for path in ("/", f"/c/{server.link}", "/page/app.js", "/night/en.json", "/sound/en.m4a", "/said/a-long-random-word", "/ws"):
         answer, _ = await fetched(server, path)
         assert answer.headers["Referrer-Policy"] == "no-referrer", path
 
 
 async def test_the_text_is_asked_for_anew_each_time(server):
-    for path in (f"/c/{server.link}", "/page/app.js", "/night/kn.json"):
+    for path in ("/", f"/c/{server.link}", "/page/app.js", "/night/kn.json"):
         answer, _ = await fetched(server, path)
         assert answer.headers["Cache-Control"] == "no-cache", path
 

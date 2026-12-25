@@ -12,10 +12,11 @@ from datetime import datetime
 
 import pytest
 
+from server.__main__ import main as start
 from server.club import main as make_club
 from server.hour import INDIA
 from server.store import Store
-from tests.server_commands_env import ENV, SECRET
+from tests.server_commands_env import ENV, KEY, SECRET
 from tests.server_web import Running
 
 SIX = datetime(2027, 3, 14, 18, 0, tzinfo=INDIA).timestamp()
@@ -69,9 +70,9 @@ def free_port():
 
 
 @asynccontextmanager
-async def program(tmp_path, night, port, env=ENV):
+async def program(tmp_path, night, port, env=ENV, more=("--limit", "1")):
     """The server as a program; its log goes to a file. It is always killed at the end."""
-    argv = [str(night.folder.parent), "--port", str(port), "--db", str(tmp_path / "club.db")]
+    argv = [str(night.folder.parent), "--port", str(port), "--db", str(tmp_path / "club.db"), *more]
     clean = {name: value for name, value in os.environ.items() if name not in ENV}
     with open(tmp_path / "log", "ab") as log:
         process = await asyncio.create_subprocess_exec(
@@ -133,14 +134,55 @@ async def test_killed_in_mid_reading_then_stopped_with_open_pages_and_no_private
     assert "Traceback" not in log
 
 
-@pytest.mark.parametrize("missing", ["LIVEKIT_URL", "LIVEKIT_API_SECRET", "AGENT_NAME"])
-async def test_without_livekits_settings_it_does_not_start(tmp_path, made_night, missing):
+async def test_who_reads_alone_is_where_she_was_after_a_kill_and_the_log_holds_nothing_of_hers(tmp_path, made_night):
+    port, options = free_port(), ("--limit", "1", "--behind-a-proxy", "--people-a-minute", "1")
+    server = Running(f"http://127.0.0.1:{port}", None, None, None, tmp_path / "club.db")
+    here, there = ({"X-Forwarded-For": address} for address in ("198.51.100.7", "203.0.113.5"))
+    async with program(tmp_path, made_night, port, more=options) as process:
+        await answers(port)
+        one = await server.reader("eye", "kn", headers=here)
+        await one.view(4, 7)
+        assert (await one.ask_in_writing(1, "Ravindra?"))["kind"] == "answer"
+        await one.press("ask")
+        own_pass = await one.press("pass", room="own")
+        late = await server.alone(headers=here)
+        await late.hello()
+        assert (await late.press("begin", code="en", way="ear"))["why"] == "people"
+        await server.reader("ear", headers=there)
+        process.send_signal(signal.SIGKILL)
+        await process.wait()
+    async with program(tmp_path, made_night, port, more=options):
+        await answers(port)
+        back = await server.alone(like=one, headers=there)
+        await back.hello()
+        assert back.you == {"language": "kn", "way": "eye", "place": "door", "line": 4, "furthest": 7, "ask": None}
+        await back.press("go_on", way="ear")
+        await back.press("pause")
+        assert (await back.ask_in_writing(1, "Ravindra?"))["q"] == 1
+        assert server.stored("SELECT count(*) FROM asks WHERE typed = 1") == [(1,)]
+    await server.http.close()
+    log = (tmp_path / "log").read_text()
+    assert f"person {one.number}: asking" in log and "Traceback" not in log
+    private = [one.secret, own_pass["token"], SECRET, KEY, "Ravindra", "198.51", "203.0", "mat"]
+    assert [word for word in private if word in log] == []
+
+
+@pytest.mark.parametrize("missing", ["LIVEKIT_URL", "LIVEKIT_API_SECRET", "AGENT_NAME", "SARVAM_API_KEY"])
+async def test_without_its_settings_it_does_not_start(tmp_path, made_night, missing):
     env = {name: value for name, value in ENV.items() if name != missing}
     async with program(tmp_path, made_night, free_port(), env) as process:
         assert await asyncio.wait_for(process.wait(), 20) == 1
     log = (tmp_path / "log").read_text()
     said = [line for line in log.splitlines() if not line.startswith("DEBUG:")]
     assert len(said) == 1 and missing in said[0]
+
+
+@pytest.mark.parametrize("limit", [(), ("--limit", "0"), ("--limit", "much"), ("--limit", "nan")])
+def test_without_a_limit_for_what_it_may_spend_it_does_not_start(tmp_path, made_night, capsys, limit):
+    never = pytest.fail  # what answers in writing is not even made
+    assert start(["--db", str(tmp_path / "club.db"), *limit], env=ENV, night=made_night, written_answers=never) == 1
+    said = capsys.readouterr().err.splitlines()
+    assert len(said) == 1 and "--limit" in said[0] and not (tmp_path / "club.db").exists()
 
 
 async def test_a_port_that_is_taken_is_said_in_one_sentence(tmp_path, made_night):

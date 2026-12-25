@@ -1,4 +1,4 @@
-"""The addresses of the server: the page, the sound, and the web socket."""
+"""The addresses of the server: the page, the sound of the book and of an answer, and the web socket."""
 
 import asyncio
 import json
@@ -7,10 +7,12 @@ from pathlib import Path
 
 from aiohttp import WSCloseCode, WSMsgType, web
 
+from server.addresses import AddressOf
+from server.limits import Limits
 from server.live import Live, Times
 from server.messages import LONGEST, is_word
-from server.minutes import Most
 from server.moves import Moves
+from server.said import Said
 from server.store import Store
 
 PAGE = Path(__file__).parent.parent / "page"
@@ -19,23 +21,28 @@ CLOSING = 1.0  # seconds a page is given to answer that it is being closed
 
 STORE = web.AppKey("store", Store)
 LIVE = web.AppKey("live", Live)
+ADDRESS_OF = web.AppKey("address_of", AddressOf)
 
 
-def create_app(*, night, db_path, calls, times=Times(), page=PAGE, clock=time.time, most=Most()):
-    """The whole server for one night's part. `calls`: LiveKit, or a stand-in. `page`: the folder of the page's files. `most`:
-    the minutes of calls that a day may use up."""
+def create_app(*, night, db_path, calls, written, times=Times(), page=PAGE, clock=time.time, limits=Limits(), behind_a_proxy=False):
+    """The whole server for one night's part. `calls`: LiveKit, or a stand-in. `written`: `worker.written.WrittenAnswers`, or a
+    stand-in. `page`: the folder of the page's files. `limits`: how much may be used up."""
     app = web.Application()
     store = app[STORE] = Store(db_path)
-    live = app[LIVE] = Live(store, Moves(store, night, clock, times.count), calls, clock, times, most)
+    live = app[LIVE] = Live(store, Moves(store, night, clock, times.count), calls, clock, times, limits, written)
+    app[ADDRESS_OF] = AddressOf(behind_a_proxy)
     files = _Files(night, store, Path(page))
+    app.router.add_get("/", files.alone)
     app.router.add_get("/c/{link}", files.club)
     app.router.add_get("/night/{language}.json", files.night)
     app.router.add_get("/sound/{language}.m4a", files.sound)
+    app.router.add_get("/said/{word}", Said(written).answer, allow_head=False)
     app.router.add_get("/ws", _socket)
     app.router.add_static("/page", page)
     app.on_response_prepare.append(_headers)
     app.on_startup.append(lambda app: _run(live.start))
     app.on_shutdown.append(lambda app: _run(live.stop))
+    app.on_cleanup.append(lambda app: written.close())
     app.on_cleanup.append(lambda app: calls.close())
     app.on_cleanup.append(lambda app: _run(store.close))
     return app
@@ -55,6 +62,9 @@ async def _headers(request, response):
 class _Files:
     def __init__(self, night, store, page):
         self._night, self._store, self._page = night, store, page
+
+    async def alone(self, request):
+        return web.FileResponse(self._page / "index.html")
 
     async def club(self, request):
         link = request.match_info["link"]
@@ -92,7 +102,7 @@ async def _socket(request):
     live = request.app[LIVE]
     socket = web.WebSocketResponse(heartbeat=live.times.heartbeat, max_msg_size=LONGEST, timeout=CLOSING)
     await socket.prepare(request)
-    page = live.opened()
+    page = live.opened(request.app[ADDRESS_OF](request))
     writing = asyncio.create_task(_write(socket, page.out, live.times.heartbeat))
     try:
         async for message in socket:
