@@ -4,7 +4,7 @@
 import { Call } from "../call.js";
 import { Microphone } from "../mic.js";
 import { Rest } from "../rest.js";
-import { NO, aloud, field, heard, no, unheard } from "./question.js";
+import { NO, aloud, field, heard, no, noMicrophone } from "./question.js";
 
 export class Talk {
   constructor(reader) {
@@ -176,7 +176,7 @@ export class Talk {
   }
 
   micChanged() {
-    if (this.mic.state === "refused") return void this.leave(unheard());
+    if (this.mic.state === "refused") return void this.leave(noMicrophone());
     if (this.mic.state === "off" && this.reader.place === "asking") this.silence(); // unplugged, or the phone took it
     this.follow();
     this.reader.draw();

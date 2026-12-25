@@ -106,6 +106,7 @@ export class Reader {
     if (!you) return;
     if (this.untold.length === 0 && place !== "reading") this.furthest = you.furthest;
     if (place === "asking" && (you.place !== "asking" || this.over)) this.talk.ended(NO[this.over]);
+    else if (place !== "asking" && you.place === "asking") this.bring(); // a call that came too late
   }
 
   /** What the server could not hear while there was no line. */
@@ -120,15 +121,19 @@ export class Reader {
     if (this.bringing || this.waiting > 0) return;
     this.bringing = true;
     for (let tries = 0; tries < TRIES && this.server.greeted && !this.replaced; tries++) {
+      this.recount();
       const next = nextPress({ place: this.place, way: this.way, line: this.line, code: this.language }, this.you);
       if (!next) break;
-      if (next[0] === "ended") this.server.tell("at", { line: this.line });
       const { why } = await this.server.ask(...next);
       if (why) await new Promise((resolve) => setTimeout(resolve, AGAIN));
     }
     this.bringing = false;
-    if (this.place === "reading" && this.line !== null) this.server.tell("at", { line: this.line });
-    if (this.place === "text") this.untold = this.untold.filter((view) => !this.server.tell("view", view));
+  }
+
+  /** Tells how far she has come meanwhile, in the way that counts where the server has her. */
+  recount() {
+    if (this.you?.place === "reading" && this.line !== null) this.server.tell("at", { line: this.line });
+    if (this.you?.place === "text") this.untold = this.untold.filter((view) => !this.server.tell("view", view));
   }
 
   /** A newer page of hers has taken over: this one falls silent and does not come back by itself. */

@@ -15,7 +15,7 @@ let turns = 0;
 export const aloud = () => ({ how: "aloud", turn: ++turns, kind: null, book: null, sound: null, ...newQuestion() });
 
 /** The phone said no to the microphone. */
-export const unheard = () => ({ how: "mic" });
+export const noMicrophone = () => ({ how: "mic" });
 
 /** What is known after a message of Svaram's. By eye the answer brings the book's line and a sound with it. */
 export function heard(question, message, now) {

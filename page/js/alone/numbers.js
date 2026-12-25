@@ -17,6 +17,8 @@ export function nextPress(here, there) {
   const { place, way, line, code } = here;
   if (place === "asking") return null; // a question that the server does not know of any more is over: see model.js
   if (!there) return place === "door" ? null : ["begin", { code, way }];
+  if (there.language !== code) return there.place === "door" ? ["language", { code }] : ["leave", {}];
+  if (["reading", "paused"].includes(place) && line < there.line) return ["restart", { way }]; // `at` never goes back
   if (there.place === place && (place === "door" || there.way === way)) return null;
   return TO[place](there.place, line);
 }

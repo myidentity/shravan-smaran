@@ -59,6 +59,18 @@ def test_a_fling_to_the_end_counts_for_nothing_until_she_says_so(text, alone):
     until(text, "!document.querySelector('button[data-press=read_far]')")
 
 
+def test_a_press_on_i_have_read_this_far_after_she_has_scrolled_back_does_no_harm(text, alone):
+    text.wait_for_timeout(STILL)
+    scroll_to(text, FIRST + 95)
+    text.wait_for_selector('button[data-press="read_far"]')
+    text.wait_for_timeout(850)
+    text.evaluate("document.querySelector('.page').scrollTop = 0")
+    text.wait_for_timeout(100)
+    text.locator('button[data-press="read_far"]').click()
+    text.wait_for_timeout(100)
+    assert alone.said("read_far") == [] and alone.you["line"] == FIRST and not has(text, "read_far")
+
+
 def test_beside_a_question_asked_from_there_she_can_say_it_too(text, alone):
     text.wait_for_timeout(STILL)
     scroll_to(text, FIRST + 70)

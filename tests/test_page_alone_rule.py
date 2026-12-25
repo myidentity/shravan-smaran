@@ -54,8 +54,13 @@ HERE = {"place": "reading", "way": "ear", "line": FIRST + 3, "code": "en"}
         ({"place": "ended"}, ("reading", "ear"), ["ended", {}]),
         ({"place": "door"}, ("reading", "ear"), ["leave", {}]),
         ({"place": "asking"}, ("paused", "ear"), None),
+        ({"line": FIRST - 1}, ("ended", "ear"), ["restart", {"way": "ear"}]),  # she has begun again, or gone back by eye
+        ({"place": "paused", "line": FIRST - 1}, ("reading", "ear"), ["restart", {"way": "ear"}]),
+        ({"place": "door", "code": "kn"}, ("door", "ear"), ["language", {"code": "kn"}]),
+        ({"code": "kn"}, ("door", "ear"), ["language", {"code": "kn"}]),
+        ({"code": "kn"}, ("reading", "ear"), ["leave", {}]),  # a language is changed at the first screen only
     ],
 )
 def test_what_brings_the_server_to_where_the_page_is(rule, here, there, told):
-    there = there and {"place": there[0], "way": there[1], "line": FIRST, "furthest": FIRST}
+    there = there and {"place": there[0], "way": there[1], "language": "en", "line": FIRST, "furthest": FIRST}
     assert rule("numbers", "nextPress", {**HERE, **here}, there) == told

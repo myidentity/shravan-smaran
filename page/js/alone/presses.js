@@ -52,6 +52,7 @@ export const PRESSES = {
   listen_on: (reader) => goOn(reader, "ear"),
 
   read_far(reader) {
+    if (!reader.ahead) return; // she has gone back meanwhile, and what stands there has counted
     const { first, last } = reader.ahead;
     Object.assign(reader, { ahead: null, line: first, furthest: Math.max(reader.furthest, last) });
     reader.tell("read_far", { first, last });
