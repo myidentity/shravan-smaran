@@ -12,12 +12,12 @@ const presses = (club, say, main) => foot(
 
 export const listening = (club, say) => frame({
   crown: crown({ row: button({ press: "leave", sign: "back", label: say("label.back"), kind: "round" }) }),
-  field: field(html`<p>${club.night?.text(club.line)}</p>${invitation(club, say)}`),
-  wall: presses(club, say, button({ press: club.held ? "listen" : "pause", word: say(club.held ? "tap_to_listen" : "stop"), kind: "main" })),
+  field: field(html`<p>${club.night?.text(club.line)}</p>`),
+  wall: invitation(club, say) || presses(club, say, button({ press: club.held ? "listen" : "pause", word: say(club.held ? "tap_to_listen" : "stop"), kind: "main" })),
 });
 
 export const stopped = (club, say) => frame({
   crown: crown({ row: button({ press: "leave", sign: "back", label: say("label.back"), kind: "round" }) }),
-  field: field(html`<p>${club.night?.text(club.line)}</p>${invitation(club, say)}`),
-  wall: presses(club, say, button({ press: "go_on", word: say("and_then"), kind: "main" })),
+  field: field(html`<p>${club.night?.text(club.line)}</p>`),
+  wall: invitation(club, say) || presses(club, say, button({ press: "go_on", word: say("and_then"), kind: "main" })),
 });
