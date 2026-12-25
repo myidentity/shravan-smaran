@@ -32,7 +32,7 @@ export const PRESSES = {
   },
 
   leave(club) {
-    if (club.asking) club.call.tell({ t: "hush" });
+    club.hush();
     club.silence();
     club.still = true; // if the server does not hear of it, the book must not begin again by itself
     club.call.want(null);
@@ -123,8 +123,8 @@ export const PRESSES = {
 };
 
 /** "And then?": Svaram is silent, the microphone closed, and the book begins in this same tap. */
-function goOn(club) {
-  if (club.asking) club.call.tell({ t: "hush" });
+export function goOn(club) {
+  club.hush();
   club.closeMic();
   club.asking = null;
   club.read(club.line);

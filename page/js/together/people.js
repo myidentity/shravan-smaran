@@ -1,0 +1,82 @@
+// The people of a club on a screen: in which order, under which name, how far along, and what is read out of each.
+
+import { html } from "../html.js";
+import { draw } from "../alone/parts.js";
+import { figure } from "./figures.js";
+
+export const nameOf = (person, say) => person.name.trim() || say("guest");
+
+/** In the order in which they came, so that nobody changes seats. */
+export const inOrder = (people) => [...people].sort((a, b) => a.colour - b.colour || a.id - b.id);
+
+/** Whoever has the book with this reader: listening, stopped, or at its end. */
+export const inTheBook = (club) => inOrder(club.state.people.filter(({ place }) => place !== "room"));
+
+const TILTS = [5, -4, 3, -6, 4, -3, 4, -4];
+/** Heads are never held quite straight, and always in the same way. */
+export const tilt = (k) => `--tilt:${TILTS[k % TILTS.length]}deg`;
+
+/** Everybody in the room, this reader first: {name, colour, language, mic, speaking, label}. */
+export function everybodyHere(club, say) {
+  return [me(club, say), ...inOrder(club.here).map((one) => other(club, one, say))];
+}
+
+function me({ you, mic, call }, say) {
+  const on = mic.state === "open";
+  const label = `${say("you")}, ${tongue(you, say)}. ${say(on ? "label.your_mic_on" : "label.your_mic_off")}`;
+  return { ...you, isMe: true, name: say("you"), tongue: tongue(you, say), mic: on, speaking: on && Boolean(call.speaking), label };
+}
+
+function other({ call }, person, say) {
+  const { mic = false, speaking = false } = call.people.get(`p-${person.id}`) ?? {};
+  const name = nameOf(person, say);
+  const said = say(speaking ? "label.speaking" : mic ? "label.mic_on" : "label.mic_off", { name });
+  return { ...person, name, tongue: tongue(person, say), mic, speaking, label: [said, tongue(person, say)].filter(Boolean).join(", ") };
+}
+
+/** The language somebody reads in, in the words of this reader. */
+const tongue = ({ language }, say) => say("languages")[language] ?? "";
+
+const sign = ({ mic, isMe }) => (mic ? html`<span class="lit">${draw("sign", "mic")}</span>` : isMe && html`<span class="off">${draw("sign", "micoff")}</span>`);
+
+/** A seat on the bench: the figure, or none when it stands in the row behind; under it the name. `quiet`: nobody can speak now. */
+export const seat = (one, k, { how = [], quiet = false, behind = false } = {}) => html`<li data-key="${one.id}" class="${!behind && one.speaking && "speaking"}" style="${tilt(k)}"
+  aria-label="${quiet ? one.name : one.label}">${!behind && figure(one.colour, ...(one.speaking ? ["speaks"] : how))}<b>${!quiet && sign(one)}<span class="its-name">${one.name}</span></b>${
+  !quiet && one.tongue && html`<span>${one.tongue}</span>`}</li>`;
+
+/** So many that their names have no room: every face is to be seen, every second one over the shoulders of the others. */
+export const shoulders = (all, how = () => ["phones"]) => html`<ul class="shoulders listening" aria-hidden="true" data-key="bench">${all.map((one, k) =>
+  html`<li data-key="${one.id}" style="${tilt(k)}">${figure(one.colour, ...how(one, k))}</li>`)}</ul>`;
+
+// ---- how far everybody is
+
+const BESIDE = 1; // so many lines before or after are no distance
+
+export function whereIs({ place, line }, mine) {
+  if (place === "ended") return "finished";
+  if (Math.abs(line - mine) <= BESIDE) return "beside";
+  return line > mine ? "ahead" : "behind";
+}
+
+/** How far everybody is, in words. */
+export const inWords = (club, others, say) => [say("label.places"), others.map((one) =>
+  say("label.place", { name: nameOf(one, say), where: say(whereIs(one, club.line)) })).join("; ")].join(": ");
+
+const STEP = 4.5; // per cent of the bar: a dot is so wide
+const HIGH = 3; // dots, one on the other
+const COLUMNS = Math.floor(100 / STEP);
+
+/** A dot for each, in the colour of their figure, over the place where they are. Of more than three at one place the others stand in the next free column. */
+export function dots({ night }, others) {
+  const taken = new Map();
+  return others.map(({ colour, id, line }) => {
+    const share = (100 * night.start(Math.min(Math.max(line, night.first), night.last))) / night.seconds;
+    const wanted = Math.min(COLUMNS, Math.round(share / STEP));
+    const column = nearest(wanted).find((one) => (taken.get(one) ?? 0) < HIGH);
+    const on = taken.get(column) ?? 0;
+    taken.set(column, on + 1);
+    return html`<i class="place-of" data-key="${id}" style="--where:${(column * STEP).toFixed(1)}%;--of:var(--figure-${colour % 12});--on:${on}"></i>`;
+  });
+}
+
+const nearest = (wanted) => Array.from({ length: COLUMNS + 1 }, (_, k) => k).sort((a, b) => Math.abs(a - wanted) - Math.abs(b - wanted) || a - b);

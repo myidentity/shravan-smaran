@@ -1,13 +1,13 @@
 // The figures of a club, and the voice between the roots that hold what Svaram says. A figure goes with the order in which people came
 // into the club, never with a name, and is the same on every phone. Made from numbers and fixed words only, like `../alone/parts.js`.
 
-import { dots, hand, hang, reader, svg } from "../alone/parts.js";
+import { coverart, dots, hand, hang, reader, svg } from "../alone/parts.js";
 import { html } from "../html.js";
+import { coat, EIGHT, face, INK, talks, wave } from "./faces.js";
 
 // ---- the friends, in the reader's hand. Eyes: "closed", "up"; "phones"; "back": in the second row, behind the wall, no hands; "waves"
-const INK = 'fill="none" stroke="var(--hair)" stroke-linecap="round" stroke-linejoin="round"';
 const friend = (skin, cloth, is, [left, right], body, head, over = '') => svg(is.includes('back') ? '0 0 120 160' : '0 0 120 138',
-  `${is.includes('back') ? `<rect x="14" y="128" width="94" height="32" fill="${cloth}"/>` : ''}${body}<g class="head">${head}</g>${over}${is.includes('back') ? '' : hand(left) + (is.includes('waves') ? '' : hand(right))}`,
+  `${is.includes('back') ? `<rect x="14" y="128" width="94" height="32" fill="${cloth}"/>` : ''}${body}<g class="head">${head}</g>${over}${['back', 'nohands'].some((pose) => is.includes(pose)) ? '' : hand(left) + (is.includes('waves') ? '' : hand(right))}`,
   'person', `style="--skin:${skin}"`);
 const eyes = (x1, x2, y, is) => is.includes('closed') ? `<path d="M${x1 - 4} ${y}q4 3.500 8 0M${x2 - 4} ${y}q4 3.500 8 0" ${INK} stroke-width="2.200"/>`
   : `<g fill="var(--hair)">${dots(is.includes('up') ? [[x1 + 0.5, y - 2.5], [x2 + 0.5, y - 2.5]] : [[x1, y], [x2, y]], 2.3)}</g>`;
@@ -43,11 +43,50 @@ const curls = (...is) => friend('#c68a5c', 'var(--friend-3)', is, [24, 72],
 // ---- the voice between the two roots that hold a board
 const between = () => svg('0 0 200 60', `<g class="roots">${[42, 58, 48, 66, 56, 68, 46, 56].map((long, i) => hang(10.5 + i * 24, long, i)).join('')}</g>`, 'between');
 
-const FIGURES = [reader, plait, glasses, curls];
+// ---- the closed book, held to the chest by whoever's skin it is
+const held = () => `<g transform="translate(36 78) rotate(-3 24 60)"><rect x="1" y="1.500" width="50" height="62" rx="2" fill="var(--leaf-edge)"/><svg width="48" height="64" viewBox="0 0 84 112"><rect width="84" height="112" rx="5" fill="var(--cover)"/>${coverart()}<rect width="6" height="112" fill="#2B1033" opacity=".2"/></svg></g>
+  <g fill="var(--skin)">${[0, 1, 2, 3].map((i) => `<rect x="${i % 3 ? 28 : 30}" y="${101 + i * 6.5}" width="${i % 3 ? 17 : 14}" height="6" rx="3"/><rect x="${i % 3 ? 77 : 78}" y="${98 + i * 6.5}" width="${i % 3 ? 17 : 14}" height="6" rx="3"/>`).join('')}</g>`;
+const over = (drawn, more) => drawn.replace(/<\/svg>$/, `${more}</svg>`);
+
+/** One of the last eight, of the one face. */
+const drawnHere = (n) => (...is) => {
+  const [skin, clothes, behind, front] = EIGHT[n], cloth = `var(--figure-${n})`;
+  return friend(skin, cloth, is, [24, 72], coat(cloth) + clothes + (is.includes('waves') ? wave(`var(--figure-${n}-low, ${cloth})`) : ''),
+    `${behind}${face.neck()}${front(is)}${eyes(52, 68, 54, is)}${is.includes('phones') ? phones(29, 91, 50) : ''}`);
+};
+
+// what the first of the friends had no pose for yet: a mouth that speaks, an arm that waves
+const open = (x, y, r = 9) => `<g class="head"><ellipse cx="${x}" cy="${y + 1}" rx="${r}" ry="4" fill="var(--skin)"/>${talks(x, y)}</g>`;
+const beard = '<g class="head"><path d="M50 65h21v8H50z" fill="var(--hair)"/><path d="M53 66q7.500 2 15 0c0 6-3 8-7.500 8s-7.500-2-7.500-8z" fill="#FFF8EC"/></g>';
+const also = (drawn, speaks, sleeve) => (...is) =>
+  over(drawn(...is), (is.includes('speaks') ? speaks : '') + (sleeve && is.includes('waves') ? wave(sleeve) : ''));
+
+const FIGURES = [reader, also(plait, open(60, 67), '#115e62'), also(glasses, beard, '#3646a6'), also(curls, open(61, 69)),
+  ...[4, 5, 6, 7, 8, 9, 10, 11].map(drawnHere)];
+export const MOST = FIGURES.length;
 
 /** The figure of whoever came as number `colour` (0: who made the club). `how`: "closed" or "up" for the eyes, "phones", "back" for the second
- * row, "waves". */
-export const figure = (colour, ...how) => html([FIGURES[colour % FIGURES.length](...how)]);
+ * row, "waves", "speaks", "holds" the closed book; a pose that nobody knows does nothing. */
+export function figure(colour, ...how) {
+  const drawn = FIGURES[colour % MOST];
+  return html([how.includes('holds') ? over(drawn(...how, 'nohands'), held()) : drawn(...how)]);
+}
+
+/** The place that is kept on the wall for whoever opens the club's address: nobody's face yet. */
+export const keptPlace = () => html([svg('0 0 120 138', '<path class="awaited" d="M14 130.5C13 105 30 95 49 90V80C38 74 34 62 34 48 34 24 46 12 60 12s26 12 26 36c0 14-4 26-15 32v10c19 5 36 15 35 40.5"/>', 'person')]);
+
+/** Who made the club keeps that place: an arm lies along the wall, and the hand pats it now and then. */
+export const keeper = () => html([over(reader('nohands'), `<g class="pats"><path d="M27 113C16 122 8 126-3 129" fill="none" stroke="var(--you-low)" stroke-width="19" stroke-linecap="round"/>
+  <path d="M-6 130h-12" stroke="var(--skin)" stroke-width="12" stroke-linecap="round"/><path d="M-20 126.500h-10M-20 131h-12M-19 135.500h-10" stroke="var(--skin)" stroke-width="5" stroke-linecap="round"/></g>${hand(72)}`)]);
+
+// all twelve on one wall, in three rows: [figure, x, row, tilt]
+const CROWD = [[8, 40, 2, 3], [9, 134, 2, -3], [10, 228, 2, 4], [11, 320, 2, -4], [4, 86, 1, -4], [5, 180, 1, 4], [6, 270, 1, -4], [3, 352, 1, 4],
+  [7, 38, 0, 5], [1, 140, 0, -4], [2, 242, 0, 3], [0, 340, 0, -4]];
+const WIDE = 124;
+/** A club that is full. */
+export const crowd = () => html([svg('0 0 390 268', CROWD.map(([who, x, row, turn]) => FIGURES[who](...(row ? ['back'] : []))
+  .replace(/^<svg class="person"/, `<svg x="${x - WIDE / 2}" y="${268 - WIDE * 1.15 - row * 52}" width="${WIDE}" height="${(WIDE * (row ? 160 : 138)) / 120}" overflow="visible"`)
+  .replace('<g class="head"', `<g style="--tilt:${turn}deg" class="head"`)).join(''), 'crowd')]);
 
 /** The voice between the two roots of a board. */
 export const voiceBetween = () => html([between()]);

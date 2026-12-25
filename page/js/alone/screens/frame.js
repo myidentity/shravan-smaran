@@ -32,8 +32,8 @@ export const pair = (...buttons) => html`<div class="pair" data-key="pair">${but
 export const back = (say, press) => button({ press, sign: "back", label: say("label.back"), kind: "round" });
 export const andThen = (say, kind = "main") => button({ press: "go_on", sign: "play", word: say("and_then"), kind, last: true });
 
-/** Only she sees it: a lock, and the words for whoever has the screen read out. */
-export const lock = (say) => html`<span class="lock" role="img" aria-label="${say("just_you")}">${draw("sign", "lock")}</span>`;
+/** In a club only this reader sees it: a lock, and the words for whoever has the screen read out. Whoever reads alone has nobody to hide it from. */
+export const lock = (reader, say) => reader.inClub && html`<span class="lock" role="img" aria-label="${say("just_you")}">${draw("sign", "lock")}</span>`;
 
 /** The two ways into the book; the one she is in is pressed. */
 export function ways(reader, say) {
@@ -49,7 +49,7 @@ export const book = (say, app, style) => html`<div class="stands" style="${style
 
 const at = ({ night, line }) => (night ? Math.round((100 * night.start(line ?? night.first)) / night.seconds) : 0);
 export const share = (reader) => at(reader) / 100;
-export const along = (reader) => html`<div class="along" style="--at:${at(reader)}%"></div>`;
+export const along = (reader, more = null) => html`<div class="along" style="--at:${at(reader)}%">${more}</div>`;
 
 /** Rounded like the minutes of the whole part on the first screen, or the first line would have more left than there is. At the last
  * line nothing is left. */

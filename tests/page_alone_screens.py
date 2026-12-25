@@ -10,8 +10,8 @@ from pathlib import Path
 from tests.page_alone_browser import scroll_to
 from tests.page_alone_server import AloneServer
 from tests.page_browser import settle
-from tests.page_screens import LONG_LINE
 from tests.page_server import FIRST, a_night
+from tests.page_texts import LONG_LINE
 
 LINE = FIRST + 8
 TEXTS = {

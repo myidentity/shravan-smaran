@@ -6,7 +6,7 @@ import { Club } from "../club.js";
 import { appeared, pressed, tooEarly } from "../guard.js";
 import { put } from "../html.js";
 import { keepFor } from "../keep.js";
-import { phoneLanguage } from "../languages.js";
+import { room } from "../keyboard.js";
 import { hasWords, loadWords, speaker } from "../words.js";
 import { PRESSES } from "./presses.js";
 import { screen } from "./view.js";
@@ -37,14 +37,9 @@ const club = new Club({
 let running = false; // a press of hers is being carried out: what appears now is asked for
 let first = true; // she has just opened the page, and that is asked for too
 
-function language() {
-  const ready = club.state?.languages.ready ?? [];
-  ready.forEach((code) => loadWords(code).catch(() => {}));
-  return club.you?.language ?? club.chosen ?? phoneLanguage(ready);
-}
-
 function draw() {
-  const code = language();
+  const code = club.language;
+  club.languages.forEach((one) => loadWords(one).catch(() => {})); // whoever chooses another one does not wait for it
   if (!hasWords(code)) return void loadWords(code).then(draw, () => setTimeout(draw, 1100));
   const words = speaker(code);
   /** The club's own words; what is said in the same way to somebody alone stands there only. */
@@ -55,6 +50,10 @@ function draw() {
   const focused = document.activeElement;
   fit(() => put(app, screen(club, say, words("app")), (button) => appeared(button, running || first || club.busy !== null)));
   clear(app);
+  const waits = club.busy && [...app.querySelectorAll("button[data-press]")].find(({ dataset }) => club.pressedOn === `${dataset.press} ${dataset.value ?? null}`);
+  if (waits) waits.setAttribute("aria-busy", "true");
+  const spoken = app.querySelector(".follows");
+  if (spoken) spoken.scrollTop = spoken.scrollHeight; // their last words are the ones to see
   if (app.querySelector("button")) first = false;
   if (focused?.matches?.("button") && !focused.isConnected) app.querySelector("button.main")?.focus({ preventScroll: true });
   fillName();
@@ -102,8 +101,14 @@ setInterval(() => {
   shown = now;
 }, LOOK);
 
-const resized = () => (forget(), draw());
+function resized() {
+  club.typing = room() && document.activeElement?.id === "name";
+  forget();
+  draw();
+}
+
 addEventListener("resize", resized);
+window.visualViewport?.addEventListener("resize", resized);
 document.fonts?.addEventListener("loadingdone", resized);
 document.addEventListener("visibilitychange", () => document.hidden || club.connection.check());
 addEventListener("online", () => club.connection.check());

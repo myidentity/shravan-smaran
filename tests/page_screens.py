@@ -9,6 +9,7 @@ from pathlib import Path
 
 from tests.page_browser import settle
 from tests.page_server import FIRST, StandInServer, a_night, somebody
+from tests.page_texts import ANSWER, LONG_LINE, QUESTION
 
 HOUR = {"text": "8:30", "left_ms": 3_000_000}
 SHE, LINE = "Amma", FIRST + 8
@@ -19,17 +20,6 @@ NIKHIL, FARIDA = somebody(3, "Nikhil", 2), somebody(4, "", 3)
 LINES = {
     "en": {LINE - 1: "I love her!", LINE: "From childhood everybody had been fond of her.", LINE + 1: "Bayo!"},
     "kn": {LINE - 1: "ಆವಡಿ!", LINE: "ಬಾಲ್ಯದಿಂದಲೂ ಅವಳು ಎಲ್ಲರಿಗೂ ಇಷ್ಟವಾಗುತ್ತಿದ್ದಳು.", LINE + 1: "ಬಯೋ !"},
-}
-LONG_LINE = {
-    "en": "But we feel no shame in reading bad books, watching bad films, taking snuff, smoking beedis and cigarettes, "
-    "chewing betel nut, or indulging in luxuries.",
-    "kn": "ಆದರೆ ಕೆಟ್ಟ ಪುಸ್ತಕಗಳನ್ನು ಓದುವುದು, ಕೆಟ್ಟ ಸಿನಿಮಾಗಳನ್ನು ನೋಡುವುದು, ತಂಬಾಕು ಎಳೆಯುವುದು, ಬೀಡಿ-ಸಿಗರೇಟು ಸೇದುವುದು, "
-    "ಸುಪಾರಿ ಜಗಿಯುವುದು, ಐಷಾರಾಮದಲ್ಲಿ ತೊಡಗುವುದು ಮಾಡಲು ನಮಗೆ ನಾಚಿಕೆಯಾಗುವುದಿಲ್ಲ.",
-}
-QUESTION = {"en": "What does Bayo mean?", "kn": "ಬಯೋ ಅಂದರೆ ಏನು?"}
-ANSWER = {
-    "en": "Bayo is a fond name for a girl. In Shyam’s mother’s house everybody called her that when she was small.",
-    "kn": "ಬಯೋ ಎಂದರೆ ಹುಡುಗಿಯನ್ನು ಪ್ರೀತಿಯಿಂದ ಕರೆಯುವ ಹೆಸರು. ಶ್ಯಾಮನ ತಾಯಿ ಚಿಕ್ಕವಳಿದ್ದಾಗ ಮನೆಯವರೆಲ್ಲ ಅವಳನ್ನು ಹಾಗೆ ಕರೆಯುತ್ತಿದ್ದರು.",
 }
 
 
