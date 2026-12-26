@@ -34,8 +34,8 @@ function presses(share, say) {
   const { can, used, picture, told } = share;
   const off = !picture;
   const change = button({ press: "change_kept", sign: "pen", word: say.kept("change"), off: !told });
-  const send = button({ press: "send_kept", sign: "give", word: say.kept(can === "file" ? "send" : "send_words"), kind: "main", off: can === "file" ? off : !told });
-  const keep = (kind) => button({ press: "keep_picture", word: say.kept("keep"), kind, off });
+  const send = button({ press: "send_kept", sign: "give", word: say.kept(can === "file" ? "send" : "send_words"), kind: can === "file" ? "main" : "main longer", off: can === "file" ? off : !told });
+  const keep = (kind) => button({ press: "keep_picture", word: say.kept("keep"), kind: kind === "main" ? "main longer" : kind, off });
   const copy = button({ press: "copy_words", sign: "copy", word: say.kept("copy"), off: !told });
   const toTheBook = button({ press: "to_the_book", sign: "book", word: say.cards("back_to_book"), kind: "quiet" });
   const under = { file: [used && toTheBook], words: [keep("plain"), used && toTheBook], none: [copy, toTheBook] }[can].filter(Boolean);
