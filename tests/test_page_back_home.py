@@ -140,6 +140,22 @@ def test_once_more_is_by_ear_or_by_eye_as_she_last_had_it_and_what_she_left_goes
     assert line <= alone.you["line"] <= line + 1 and len(alone.said("restart")) == 1
 
 
+@pytest.mark.parametrize("way", ["ear", "eye"])
+def test_when_she_has_come_to_the_end_again_it_can_be_begun_once_more(alone, opens, way):  # noqa: F811
+    """Also before the server has said so: the line is dead while she reads."""
+    alone.read(page_alone_screens.a_book())
+    alone.be(line=alone.last, furthest=alone.last, way=way, finished=False).hold(*NIGHT, **LATER)
+    page = opens(wait=".phone.home")
+    assert has(page, "go_on")
+    alone.drop(stay_away=True)
+    tap(page, "go_on")
+    page.wait_for_selector(".page" if way == "eye" else ".phone.the-end")
+    page.wait_for_timeout(1300)
+    tap(page, "leave")
+    page.wait_for_selector(".phone.home")
+    assert has(page, "restart") and not has(page, "go_on") and not alone.you["finished"]
+
+
 def test_who_changes_her_language_here_reads_it_all_in_the_other(alone, opens):  # noqa: F811
     page = bring("later_cards", alone, "en", opens)
     tap(page, "language", "kn")
