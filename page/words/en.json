@@ -509,13 +509,12 @@
   "cards_here": "Your cards are here.",
   "book_here": "The book is here.",
   "share": "Share what you kept",
-  "with_others": "With others? Join an evening, or start a club.",
+  "with_others": ["With others?", "Join an evening, or start a club."],
   "not_you": "Not you?",
-  "begin_night": "Begin Night One",
   "somebody_else_reads": "Somebody else reads on this phone. You will not find your place here again.",
   "label": {
-   "nights": "The nights of the book",
-   "done": "finished"
+   "nights": "The nights",
+   "again": "{night}, {part}. {press}"
   }
  },
  "kept": {
@@ -523,23 +522,22 @@
   "from": "{book}, {night}",
   "change": "Change it",
   "send": "Send it",
+  "send_words": "Send the words",
   "keep": "Keep the picture",
   "copy": "Copy the words",
   "sentence": "I finished {night} of “{book}”. This is what I kept from it.",
   "making": "One moment.",
   "is_it_not_there": "Is it not there? Hold your finger on the picture.",
   "copied": "Copied.",
-  "hold_the_words": "This phone did not copy them. Hold the words, and copy them yourself.",
-  "back_to_book": "Back to the book",
+  "hold_the_words": "Hold your finger on the words, and copy them.",
   "no_connection": "No connection just now.",
-  "try_again": "Try again",
   "which": "What stands on it?",
   "three_fit": "Three fit on it. Take one away first.",
   "one_stays": "One stays on it.",
-  "your_name": "Your name",
+  "your_name": "Your first name",
   "label": {
-   "picture": "What you kept, as a picture: {titles}",
-   "words": "The words that go with it"
+   "picture": "The picture: {titles}",
+   "words": "The words to send"
   }
  }
 }

@@ -30,6 +30,8 @@ export function together(text, many) {
 export const foot = (...buttons) => html`<nav class="foot" data-key="foot">${buttons}</nav>`;
 export const pair = (...buttons) => html`<div class="pair" data-key="pair">${buttons}</div>`;
 export const back = (say, press) => button({ press, sign: "back", label: say("label.back"), kind: "round" });
+/** To the picture of what she kept: where the night has a card, whether one waits today or not. */
+export const shareKept = ({ cards }, say, kind = "plain") => cards.any.has && button({ press: "share_kept", sign: "give", word: say.back("share"), kind });
 export const andThen = (say, kind = "main") => button({ press: "go_on", sign: "play", word: say("and_then"), kind, last: true });
 
 /** In a club only this reader sees it: a lock, and the words for whoever has the screen read out. Whoever reads alone has nobody to hide it from. */

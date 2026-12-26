@@ -1,1 +1,58 @@
-/* Coming back (js/back/): the first screen of whoever has finished the night, and the quiet line of a newcomer. Loaded after letters.css. The colours stand in bench.css. */
+/* Coming back: how far she has come, and when in her day the book suits her (6-01). Loaded after letters.css. No colour of its own: every one is a name of bench.css. */
+
+.home .promise-box { padding: 10px 6px 12px; }
+.home .promise-box p { margin-top: 4px; font-size: 18px; line-height: 1.3; }
+
+/* ---- the nights are moons in the sky, each with its name under it. They take what room is left; the words and the presses never give way ---- */
+.home .field { container-type: size; }
+.nights { position: absolute; inset: 40px var(--side) 8px; display: flex; align-items: center; justify-content: center; gap: 20px; --moon-wide: clamp(76px, calc(100cqh - 124px), 146px); }
+.nights li { flex: 0 1 156px; min-width: 0; text-align: center; font-size: 17px; line-height: 1.3; }
+.nights b { display: block; font: var(--head-weight) 20px/1.25 var(--head); }
+.nights li > span { display: block; }
+/* the press lies on the foot of its moon, half of it below; a night without one keeps the same room, so that the names stand on one line */
+.its-moon { position: relative; display: block; width: 100%; min-height: 0; padding: 0 0 26px; border-radius: 40px; white-space: normal; }
+.moon { display: block; width: var(--moon-wide); height: var(--moon-wide); margin: 0 auto; }
+.does { position: absolute; left: 50%; bottom: 4px; translate: -50% 0; display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 132px; height: 44px; padding: 0 16px 0 13px; font-size: 17px; font-weight: 600; white-space: nowrap; color: var(--ink); background: var(--paper); border: 2px solid var(--line); border-radius: 22px; }
+.does.goes-on { padding: 0 13px 0 17px; color: var(--on-open); background: var(--open); border-color: var(--on-open); }
+.does .sign { width: 20px; height: 20px; }
+.was-read { position: absolute; left: calc(50% + var(--moon-wide) * 0.24); top: -3px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--on-open); background: var(--open); box-shadow: inset 0 0 0 2px var(--on-open); }
+.was-read .sign { width: 20px; height: 20px; stroke-width: 3; }
+
+/* ---- when suits you: four, one at most ---- */
+.home h2 { font: 650 20px/1.3 var(--text); }
+:root[lang="kn"] .home h2 { font-size: 19px; line-height: 1.45; }
+.times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.times button { min-width: 0; min-height: 52px; padding: 0 8px; font-size: 17px; border: 2px solid var(--track); }
+.times [aria-pressed="true"] { background: var(--paper-low); border-color: var(--line); box-shadow: inset 0 0 0 1.5px var(--line); }
+.times .chosen { flex: none; width: 28px; height: 28px; margin: 0 -2px 0 -4px; border-radius: 50%; display: grid; place-items: center; background: var(--open); color: var(--on-open); box-shadow: inset 0 0 0 2px var(--on-open); }
+.times .chosen .sign { width: 18px; height: 18px; stroke-width: 3; }
+:root[lang="kn"] .times button { gap: 7px; font-size: 16px; }
+.waits { margin-top: 10px; font-size: 16px; color: var(--ink-soft); }
+
+@media (max-height: 740px) {
+  .home .crown { padding-top: 6px; }
+  .home .promise-box { padding: 9px 6px 3px; }
+  .home .promise-box p { margin-top: 1px; font-size: 17px; }
+  .nights { inset-block: 33px 4px; }
+  .nights b { font-size: 18px; }
+  .nights li { font-size: 16px; line-height: 1.25; }
+  .times { margin-top: 8px; }
+  .times button { min-height: 48px; }
+  .waits { margin-top: 8px; }
+}
+/* the smallest phones: the moons go, and what the press does and whose night it is stays */
+@media (max-height: 620px) {
+  .home .promise-box h1 { font-size: 23px; }
+  .home .promise-box p { font-size: 16px; }
+  .home :is(.moon, .was-read, .waits) { display: none; }
+  .nights { inset-block: 32px 2px; }
+  .its-moon { height: 48px; padding: 0; }
+  .does { bottom: 2px; min-width: 0; }
+  .nights li > span { display: none; }
+}
+@media (max-width: 345px) {
+  .home h2 { font-size: 18px; }
+  .times button { padding: 0 4px; gap: 5px; font-size: 15px; }
+  .times .sign { width: 19px; height: 19px; }
+  .times .chosen { width: 24px; height: 24px; margin: 0; }
+}

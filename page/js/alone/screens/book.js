@@ -4,7 +4,7 @@ import { html } from "../../html.js";
 import { toTheLetters } from "../../letters/read/her_book.js";
 import { pictures } from "../../pictures.js";
 import { levelOf } from "../fits.js";
-import { andThen, back, button, field, foot, notice, pair, place, ways } from "./frame.js";
+import { andThen, back, button, field, foot, notice, pair, place, shareKept, ways } from "./frame.js";
 import { moment, paper, told, voiceOf } from "./sheet.js";
 
 const ask = (say, more = {}) => button({ press: "ask", sign: "mic", word: say("ask"), lit: true, ...more });
@@ -48,13 +48,15 @@ export function kept(reader, say, below = "") {
 export function ended(reader, say) {
   const [over, here] = say("the_end");
   const letters = toTheLetters(reader.cards, say);
+  const share = shareKept(reader, say);
+  const question = ask(say, { lit: false, kind: letters ? "plain" : "main" });
   return paper({
     kind: "the-end",
     row: html`${back(say, "leave")}${voiceOf("stands")}`,
     field: html`${field(html`<h1 class="headline" data-key="over">${over}</h1><p class="answer" data-key="here">${here}</p>`, "asks")}${moment(reader)}`,
     wall: html`${notice(reader, say)}${foot(
       pair(button({ press: "read", word: say("read_myself") }), button({ press: "restart", word: say("from_beginning"), kind: "quiet" })),
-      letters ? pair(ask(say, { lit: false }), letters) : ask(say, { lit: false, kind: "main" }),
+      share ? [pair(share, question), letters] : letters ? pair(question, letters) : question,
     )}`,
   });
 }

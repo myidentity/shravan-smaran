@@ -1,1 +1,118 @@
-/* What she kept (js/kept/): the picture, what she can change on it, and "Send it" on a card's back. Loaded after back.css. The colours stand in bench.css. */
+/* What she kept: the picture that she can send, what she can change on it, and the small presses that lead there (6-02 and 3-02). Loaded last. No colour of its own: every one is a name of bench.css.
+   The picture is a file (js/kept/picture.js); nothing here reaches its inside. */
+
+/* ---- the picture stands on the yellow field, as large as the presses leave it ---- */
+.sending { --field: var(--sunny); color: var(--on-field); }
+.sending .top { flex: none; padding: 10px 16px 0; }
+.picture { flex: 1; min-height: 0; margin: 10px var(--side) 0; container-type: size; display: grid; place-items: center; }
+.picture > * { width: min(100cqw, calc(100cqh * 2 / 3)); height: auto; aspect-ratio: 2 / 3; border-radius: 24px; box-shadow: 0 6px 0 var(--shade); }
+.picture img { display: block; animation: is-made 0.35s ease-out both; }
+@keyframes is-made { from { opacity: 0; transform: scale(0.985); } }
+/* until the file is there: the tree without its cards, in the picture's own light look */
+.being-made { color-scheme: light; position: relative; overflow: hidden; isolation: isolate; }
+.being-made > svg { position: absolute; left: 0; top: 0; display: block; width: 100%; height: auto; }
+.being-made > .person { left: 4%; top: auto; bottom: -1.2%; width: 30.6%; }
+.being-made p { position: absolute; left: 50%; top: 38%; translate: -50% 0; padding: 10px 20px 12px; font: var(--head-weight) 22px/1.3 var(--head); white-space: nowrap; color: var(--leaf-ink); background: var(--on-cover); border-radius: 16px; box-shadow: 0 4px 0 var(--shade); animation: swings 1.8s ease-in-out infinite alternate; }
+
+/* the presses under it: "Change it" and the main one, as drawn; a second row where the phone needs it, or when she has sent it */
+.send-row { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 18px var(--side) calc(20px + env(safe-area-inset-bottom)); }
+.send-row .plain { border-color: currentColor; }
+.send-row .main { min-height: var(--main-high); font-size: 21px; }
+.send-row .pair { gap: 10px; }
+.send-row .pair:first-child .plain { flex: none; min-height: var(--main-high); padding: 0 20px; }
+.send-row .pair .main { flex: 1; min-width: 0; padding: 0 10px; }
+.send-row .pair .main:not(:has(.sign)) { font-size: 19px; } /* "Keep the picture" is longer than "Send it" */
+.send-row .pair + .pair { gap: 8px; }
+.send-row .pair + .pair button { flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 0 8px; gap: 7px; font-size: 16.5px; }
+.send-row .quiet { color: var(--ink); background: var(--paper-low); }
+.send-row [aria-disabled="true"] { opacity: 0.6; cursor: default; }
+.sending .notice { flex: none; margin: 14px var(--side) -6px; font-size: 16px; line-height: 1.3; text-align: center; }
+.sending .notice:empty { display: none; }
+
+/* ---- nothing can be copied: the words, to be held ---- */
+.holds-words { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 26px; padding: 0 var(--side) 24px; }
+.the-words { rotate: -1.2deg; padding: 20px 22px 22px; color: var(--leaf-ink); background: var(--leaf); border-radius: 14px; box-shadow: inset -3px -3px 0 var(--leaf-edge), 0 5px 0 var(--shade); font: 400 24px/1.34 var(--booktype); text-wrap: pretty; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+:root[lang="kn"] .the-words { font-size: 21px; line-height: 1.54; }
+.the-words span { display: block; margin-top: 12px; font: 500 15px/1.35 var(--text); word-break: break-all; }
+
+/* ---- the cards are not to be had ---- */
+.no-cards .row { justify-content: flex-start; }
+.no-cards .wall > .foot { margin-top: 0; }
+
+/* ---- "Change it" ---- */
+.changing .crown .row { justify-content: flex-start; gap: 14px; min-height: 48px; }
+.changing .crown h1 { font-size: 25px; }
+:root[lang="kn"] .changing .crown h1 { position: relative; top: 3px; font-size: 22px; }
+.changing .wall { max-height: calc(var(--seen, 100dvh) - 96px); }
+.changing .wall > .to-choose { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; display: grid; grid-auto-rows: max-content; gap: 8px; }
+.to-choose button { position: relative; justify-content: flex-start; min-width: 0; min-height: 60px; padding: 11px 54px 12px 16px; text-align: left; white-space: normal; border: 2px solid var(--track); border-radius: 20px; }
+.to-choose button:active { transform: none; }
+.its-words { display: block; min-width: 0; }
+.its-words b { display: block; font: var(--head-weight) 20px/1.24 var(--head); text-wrap: balance; }
+.its-words > span { display: block; margin-top: 3px; font: 400 17px/1.3 var(--booktype); text-wrap: pretty; }
+:root[lang="kn"] .to-choose button { padding-top: 14px; } /* its letters stand high in their line */
+:root[lang="kn"] .its-words b { font-size: 18px; line-height: 1.42; }
+:root[lang="kn"] .its-words > span { font-size: 16px; line-height: 1.5; }
+.to-choose .tick { position: absolute; right: 14px; top: 50%; width: 28px; height: 28px; margin-top: -14px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 2px var(--track); }
+.to-choose .tick .sign { display: none; width: 18px; height: 18px; stroke-width: 3; }
+.to-choose [aria-pressed="true"] { background: var(--paper-low); border-color: var(--line); box-shadow: inset 0 0 0 1.5px var(--line); }
+.to-choose [aria-pressed="true"] .tick { background: var(--open); color: var(--on-open); box-shadow: inset 0 0 0 2px var(--on-open); }
+.to-choose [aria-pressed="true"] .tick .sign { display: block; }
+/* she stands there as long as nobody needs the room */
+.changing .lean { left: 34px; --wide: min(150px, calc((100dvh - 664px) * 0.8)); }
+.changing:has(.many) .lean { display: none; }
+/* more than three: one row of each sentence, so that they are seen at once; where they are not, the list scrolls and fades at its foot */
+.changing .wall > .many { padding-bottom: 8px; mask-image: linear-gradient(black calc(100% - 14px), transparent); }
+:root[lang] .many button { padding-block: 7px 8px; }
+.many .its-words b { font-size: 18px; }
+.many .its-words > span { margin-top: 1px; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.signs { position: relative; display: flex; align-items: center; margin-top: 10px; }
+.signs small { position: absolute; left: 17px; font-size: 16px; color: var(--ink-soft); pointer-events: none; }
+.signs input { width: 100%; height: 52px; padding: 0 18px 0 136px; text-align: right; text-overflow: ellipsis; font: 600 19px/1.2 var(--text); color: var(--ink); background: var(--paper-low); border: 2px solid var(--track); border-radius: 18px; }
+.signs input:focus { outline: 3px solid var(--open); outline-offset: 2px; }
+.changing.typed .signs { margin-top: 0; }
+.changing .notice:not(:empty) { margin: 10px 0 0; }
+.changing .foot { margin-top: 12px; }
+
+@media (min-height: 741px) { .sending .picture { margin-inline: 14px; } }
+@media (max-height: 740px) {
+  .changing .lean { display: none; }
+  .sending .top { padding-top: 6px; }
+  .picture { margin-top: 8px; }
+  .send-row { padding-block: 14px 14px; }
+  .sending .notice { margin-top: 10px; }
+  .its-words > span { font-size: 16px; }
+}
+
+/* ================ the small presses that lead there ================ */
+/* a card's back: "Send it" stands beside "Read it to me" */
+.cards .crown:has(.sends) .row { gap: 8px; }
+.cards .crown:has(.sends) .choice:not(.sends) { margin-left: auto; }
+/* a thumb's size, as the one beside it */
+.cards .crown:has(.sends) .choice button { min-height: 48px; padding: 0 13px; gap: 7px; white-space: nowrap; }
+
+/* a newcomer: one quiet line under the presses, over the place it leads to */
+.with-others { width: 100%; min-height: 44px; margin: 6px 0 -6px; padding: 0; font-size: 15.5px; font-weight: 400; line-height: 1.3; color: var(--ink-soft); white-space: normal; text-wrap: balance; }
+.with-others b { font-weight: 650; color: var(--ink); }
+.with-others u { text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+/* she, the book and the lamps give it the room */
+.phone:has(.with-others) { --drawn: 26px; }
+.phone:has(.with-others) .lean { --wide: min(150px, 15.4dvh) !important; }
+.phone:has(.with-others) .stands { --wide: min(118px, 13.4dvh) !important; }
+
+/* a phone that two read on: far from the thumb, as every small way out */
+.not-you { flex: 0 1 auto; min-width: 48px; min-height: 48px; margin-left: auto; padding: 0 2px; font-size: 15px; font-weight: 500; line-height: 1.25; color: var(--on-tree); white-space: normal; text-wrap: balance; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+/* narrow phones, and the smallest */
+@media (max-width: 374px) { .send-row .pair + .pair .sign { display: none; } }
+@media (max-height: 620px) { .with-others { display: none; } } /* Club stands at the foot */
+@media (max-width: 345px) {
+  .send-row .pair:first-child .plain { padding: 0 12px; }
+  .send-row .pair .main:not(:has(.sign)) { font-size: 17px; padding: 0 6px; }
+  .changing .crown h1 { font-size: 22px; }
+  .cards .crown:has(.sends) .choice .sign { display: none; }
+  .row:has(.not-you) { gap: 6px; }
+  .row:has(.not-you) .choice { gap: 6px; }
+  .row:has(.not-you) .choice button { padding: 0 11px; font-size: 16px; }
+  .not-you { font-size: 14px; }
+}
