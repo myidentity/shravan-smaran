@@ -34,8 +34,11 @@ club's link is the last part of its address. They have one look and share all th
 - `css/alone.css`: what longer texts, a real field and a phone's keyboard need.
 - `js/alone/main.js`: the beginning; `model.js`: where she is and what brings the server there; `numbers.js`: her place and her furthest line, by the
   server's own rule; `presses.js`: what each button does; `view.js` and `screens/`: one function for each screen; `go_on.js`: who comes from the club's page goes on at once.
+- `js/alone/books.js`: which book is open, and her place in every other one. Of the first book the page has the words, the cover and the moons itself, and an open first one is `null` everywhere; of another one
+  its night says them (`name`, `writer`, `says`, `called`), and until that has come the shelf does. `say.of` is the `id` of the open book for whoever draws a screen (`main.js`). A night's number never stands
+  alone as a key, for Milestone One is number 1 in every book: the book stands beside it.
 - `js/alone/eyes.js`: which lines stand on the screen, when it has stood still, that she stays at her line, and when the last line has been before her: the panel that
-  then comes neither covers it nor goes again; `fits.js`: a long sentence on a low phone.
+  then comes neither covers it nor goes again; `fits.js`: a long sentence on a low phone, also under "Where were we?".
 - `js/alone/talk.js`: a question aloud; `question.js`: the steps of a question, aloud or in writing; `said.js`: an answer that is said on a press.
 - `js/alone/controls.js`: the phone's own controls; `parts.js`: the drawings.
 
@@ -45,18 +48,20 @@ club's link is the last part of its address. They have one look and share all th
 - `js/shelf/model.js`: the books as the server told them, once for each language in a visit; which of them stands in front; and what she has asked: typed or said, by a number of its own, so that what
   comes of an older request is not shown. After ten seconds it took too long, and nothing is asked again but by a press of hers. All of it is over when she leaves the shelf.
 - `js/shelf/screens.js`: the whole shelf and what may come of an asking, one function for each, and the sheet. Whether a book can be read is what the server says of it (`nights`); no file of the page has the
-  name of a book in it but those of the covers. `presses.js`: its buttons; the book that can be read is pressed as "Book" at the foot.
+  name of a book in it but those of the covers. `presses.js`: its buttons. A book that can be read leads to its own first screen (`open_book`), and from its row in what was found straight into it (`read_book`): both in
+  `js/alone/presses.js`. Where more than one can be read, a moon that waxes says that she is inside one, and the tick in its lamp that she has come to the end of what is here.
 - `js/shelf/page.js`: what a drawing does not do: her words in the field and how high it is, and her place on the shelf, to which the sheet leads back.
 - `js/shelf/recording.js`: what she says, twelve seconds at most, in whatever kind the phone makes; sent once, and kept nowhere. The microphone is that of `js/mic.js`.
-- `js/shelf/covers.js`, `covers_india.js`, `covers_england.js`: a cover for each book, drawn by code, with its title and its writer as large as they have room for.
+- `js/shelf/covers.js`, `covers_india.js`, `covers_england.js`: a cover for each book, drawn by code, with its title and its writer as large as they have room for. It is the same drawing wherever the
+  book stands: on its first screen, beside a sentence of it, on a card, in the hands of who holds it on the picture of what she kept. What the moon of a part shows, for another book than the first, stands with its cover.
 
-**Coming back** (at `/`, for whoever has finished a night)
+**Coming back** (at `/`, for whoever has finished a night). At the end of another book than the first the shelf stands where the letters of a club would: a club has the first one.
 
 - `css/back.css`, `js/back/`: how far she has come, the nights as moons, each as full as she has come in it (`drawings.js`), and when in her day the book suits her. `hour.js`: which of the four, `screens.js`, `presses.js`, `drawings.js`.
 - `css/kept.css`, `js/kept/`: the picture of what she kept from a night, one for each that she has finished, made on the phone and sent by its own way of sending. `model.js`: its cards, the name on it, the file; `picture.js`: how it
   is painted, every place, size and colour; `rows.js`: words in rows on a canvas; `file.js`: the file, and the wait for the letters; `drawings.js`: the parts that are drawn; `sheet.js`: the phone's
   sheet, also for one card from its back; `screens.js`, `presses.js`.
-- What the phone holds at `/` (`js/keep.js`, `HERS`), and no server is told: `hour`, which of the four and the day in India on which she first chose; `chosen`, for each night by its number those of the cards on its picture (a phone that holds one list alone has it from before: it is Night One's);
+- What the phone holds at `/` (`js/keep.js`, `HERS`), and no server is told: `hour`, which of the four and the day in India on which she first chose; `chosen`, for each night by its number those of the cards on its picture, and for a night of another book than the first by that book's `id` and the number (a phone that holds one list alone has it from before: it is Night One's of the first);
   `signed`, the name on it: "" when she has emptied it, nothing when she has never touched it. They go together with `secret`, which says who she is.
 - Two who read on one phone: whoever leaves a club while the book at `/` is somebody else's finds theirs kept beside it (`beside`); "Not you?" on the first screen changes the two over.
 

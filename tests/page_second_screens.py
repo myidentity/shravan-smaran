@@ -148,6 +148,25 @@ def its_card_while_the_first_is_open(server, code):
     return lambda page: (tap(page, "cards"), page.wait_for_selector("[data-press=show]"), page.wait_for_timeout(300))
 
 
+def no_cards_yet(server, code):
+    """She is inside it, and has finished nothing."""
+    server.be(code, line=INSIDE, book=SECOND_BOOK)
+    return lambda page: (tap(page, "cards"), page.wait_for_selector(".resting"))
+
+
+def its_cards_are_done(server, code):
+    _finished(server, code, new=True)
+
+    def go(page):
+        tap(page, "cards")
+        for _ in OF_THE_SECOND:
+            tap(page, "show")
+            tap(page, "remembered")
+        page.wait_for_selector(".resting")
+
+    return go
+
+
 def what_she_kept(server, code):
     _finished(server, code).own_name = "Asha"
     return lambda page: (tap(page, "share_kept"), page.wait_for_selector(".picture img"), page.wait_for_timeout(100))
@@ -193,7 +212,7 @@ READING = {
 }  # fmt: skip
 OF_THE_BOOK = {one.__name__: one for one in (
     its_first_screen, where_were_we, its_lines_do_not_come, reading_to_her, at_its_longest_line, stopped, by_herself, answered, its_end, its_end_by_eye, its_end_by_eye_with_cards, its_moons,
-    its_card, the_back_of_its_card, what_she_kept, what_goes_on_it,
+    its_card, the_back_of_its_card, no_cards_yet, its_cards_are_done, what_she_kept, what_goes_on_it,
 )}  # fmt: skip
 OF_BOTH = {one.__name__: one for one in (
     its_card_while_the_first_is_open, the_shelf_of_a_newcomer, the_shelf_inside_both, the_shelf_when_it_is_finished, found_by_a_newcomer, found_inside_both,
