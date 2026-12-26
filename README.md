@@ -71,7 +71,8 @@ words herself finds them in the text, like plates in a book.
   Then coming back: whoever has finished the night sees how far they have come, says when in their day the book suits them, and sends somebody a picture of what they kept from it
   ([what is on it](#what-you-kept)). It was walked by a script with made-up sheets for sharing, not with a real phone or a messenger.
   Then a part of Night Two, "The lighthouse": 109 lines in English and Kannada, about nine and ten minutes, with twelve watercolours of its own and three cards. Whoever has finished Night One finds it there the same day
-  and presses "Begin"; it answers from both nights, and nothing of the second reaches whoever has not finished the first. Clubs stay with Night One.
+  and presses "Begin"; it answers from both nights, and nothing of the second reaches whoever has not finished the first. Two days of one reader were walked with the real LiveKit and Sarvam, in English and in Kannada, on a browser driven by a script: on the
+  second they went on into Night Two, and a question asked aloud there was answered from its lines, 2.8 and 2.7 seconds after its end. Clubs stay with Night One.
 
 ## Run it
 
