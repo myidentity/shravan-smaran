@@ -8,19 +8,25 @@ const MOST = 1_000_000; // bytes: what every messenger takes
 const SMALLER = 2 / 3; // 720 x 1080, for a file that would be larger
 
 const DRAWINGS = {
-  ground: () => inLight(backdrop(), WIDE, HIGH), plain: () => inLight(backdrop({ boy: false }), WIDE, HIGH), canopy: () => inLight(canopy(), WIDE, 360), her: () => inLight(holding(), 331, 381),
+  ground: (book) => inLight(backdrop({ boy: !book }), WIDE, HIGH), plain: () => inLight(backdrop({ boy: false }), WIDE, HIGH), canopy: () => inLight(canopy(), WIDE, 360),
+  her: (book) => inLight(holding(book), 331, 381),
 };
-let coming = null; // the drawings are made once for a page
+const coming = new Map(); // the drawings are made once for a page and a book
 
-const drawings = () => (coming ??= Promise.all(Object.entries(DRAWINGS).map(async ([name, draw]) => {
+function drawings(book) {
+  if (!coming.has(book)) coming.set(book, drawn(book).catch((problem) => {
+    coming.delete(book); // then it may be tried again
+    throw problem;
+  }));
+  return coming.get(book);
+}
+
+const drawn = async (book) => Object.fromEntries(await Promise.all(Object.entries(DRAWINGS).map(async ([name, draw]) => {
   const image = new Image();
-  image.src = asImage(draw());
+  image.src = asImage(draw(book));
   await image.decode(); // one that is not ready is drawn as nothing, without a word
   return [name, image];
-})).then(Object.fromEntries).catch((problem) => {
-  coming = null; // then it may be tried again
-  throw problem;
-}));
+})));
 
 /** True when every letter of it is there, false when one of the fonts does not come at all. */
 const letters = async (what) => {
@@ -33,7 +39,7 @@ const letters = async (what) => {
 export async function makePicture(what) {
   const asked = letters(what);
   const tooLate = new Promise((resolve) => setTimeout(resolve, WAITS, "too late"));
-  const [images, first] = await Promise.all([drawings(), Promise.race([asked, tooLate])]);
+  const [images, first] = await Promise.all([drawings(what.book), Promise.race([asked, tooLate])]);
   return { blob: png(what, images), later: first === "too late" ? asked : null };
 }
 

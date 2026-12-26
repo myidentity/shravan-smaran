@@ -144,7 +144,7 @@ function theNames(ctx, { name, words, language }, figures, her) {
   if (name) ctx.fillText(inOneRow(ctx, (size) => font(language, "head", size), name, HERS, ends - from), from, foot);
 }
 
-/** `cards`: {title, quote} each; `name`: hers, or "" for none; `words`: {head, under, app: [one, two]}. */
+/** `cards`: {title, quote} each; `name`: hers, or "" for none; `words`: {head, under, app: [one, two]}. `images` are those of its book. */
 export function paint(ctx, what, images) {
   const { words, language } = what;
   const how = plan(what, ctx);
