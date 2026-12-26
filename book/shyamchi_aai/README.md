@@ -99,7 +99,7 @@ voice is (`book/pitch.py`); three semitones between any two were asked for:
 
 | | mother and storyteller | the boy and the storyteller | the boy and his mother |
 |---|---|---|---|
-| English: three lines, and all that they say in Night One | 3.9, and 4.2 | 9.1, and 10.6 | 5.2, and 6.4 |
+| English: three lines, and all their whole lines in Night One | 3.9, and 4.2 | 9.1, and 10.6 | 5.2, and 6.4 |
 | Kannada: the same | 3.5, and 4.0 | 9.1, and 8.6 | 5.6, and 4.5 |
 
 The mother's voice is the higher one. A lower, older one was looked for, and none of the women's voices that were tried stood three semitones below the storyteller's. The voices of the others were chosen by their names and by Sarvam's own samples, and not measured

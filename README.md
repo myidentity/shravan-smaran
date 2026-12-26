@@ -80,8 +80,8 @@ words herself finds them in the text, like plates in a book.
   to nobody who has not reached Milestone One. Both were walked by a script from the first line of the one to the end of the other, with a made-up LiveKit and a made-up Sarvam, not live.
   Then a shelf of 20 books: beside "Shyam's Mother" stand nineteen more that are free and that the app means to read, each with its cover, a sentence and the language it was written in. None of them can be read here yet, and the screen says so.
   And whoever does not know what to read says or types what they are in the mood for, and is shown up to three of them, each with a reason ([the shelf](#the-shelf)).
-  Then a voice for each who speaks in the two milestones, in English and Kannada: the mother, the boy Shyam and seven more. Which line is whose was decided by reading the Marathi with an AI's help. That the voices of the
-  first three can be told apart, and that each new line says its words, was measured by code and heard by a machine, not by a person.
+  Then a voice for each who speaks in the two milestones, in English and Kannada: the mother, the boy Shyam and six more. Which line is whose was decided by reading the Marathi with an AI's help. That the
+  storyteller, the mother and the boy can be told apart, and that each new line says its words, was measured by code and heard by a machine, not by a person.
 
 ## Run it
 
