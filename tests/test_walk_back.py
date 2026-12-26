@@ -1,5 +1,5 @@
-"""Coming back, through the real page and the real server: she reads the night to its end by eye, comes to the first screen of whoever has finished, says when the book suits her, and stands
-there again on the next day. Alone and in a club that writes, in both languages, every step pressed and the page never loaded again: the server's clock and the phone's turn together."""
+"""Coming back, through the real page and the real server: she reads the night to its end by eye, comes to the first screen of whoever has finished, says when the book suits her, changes the
+picture of what she kept and sends it, and stands there again on the next day. Alone and in a club that writes, in both languages, every step pressed and the page never loaded again: the server's clock and the phone's turn together."""
 
 import json
 import sqlite3
@@ -9,6 +9,7 @@ import pytest
 from tests.made_night import FIRST, LAST
 from tests.page_alone_browser import everything, has, scroll_to, seen, tap
 from tests.page_browser import browser, wait_for  # noqa: F401
+from tests.page_kept_browser import PAINTS, TAKES, handed, on_it
 from tests.phone import words_in
 from tests.test_page_back_hour import EVERY_WORD_OUT, chosen, greets, held
 from tests.test_walk_alone import A_DAY, Alone
@@ -26,6 +27,7 @@ def alone(request, tmp_path, made_night, browser, monkeypatch):  # noqa: F811
     with Alone(tmp_path, made_night, browser, request.param) as app:
         app.context.add_init_script(HER_CLOCK.format(ahead=round(app.clock.ahead * 1000)))
         app.context.add_init_script(EVERY_WORD_OUT)
+        app.context.add_init_script(PAINTS + TAKES)
         yield app
 
 
@@ -49,6 +51,33 @@ def reads_to_the_end(page):
         page.wait_for_timeout(1300)
 
 
+def changes_it_and_sends_it(page, app):
+    """From the first screen to the picture, one card less and no name on it, to somebody she knows, and back. Returns all that went out."""
+    title = app.night.cards()[0].title[app.code]
+    tap(page, "share_kept")
+    page.wait_for_selector(".picture img")
+    assert title in " ".join(on_it(page))
+    tap(page, "change_kept")
+    page.wait_for_selector(".to-choose")
+    page.wait_for_timeout(850)
+    page.locator("[data-press=choose_card]").first.click()
+    page.locator("input").fill("")
+    page.locator(".main[data-press=change_done]").click()
+    page.wait_for_selector(".picture img")
+    page.wait_for_timeout(100)
+    stands = " ".join(on_it(page))
+    assert title not in stands and ASHA not in stands
+    app.is_hers(page)
+    tap(page, "send_kept")
+    page.wait_for_selector("[data-press=to_the_book]")
+    sent = handed(page)
+    assert sent["same"] and sent["text"].endswith(f"\n{app.running.address}")
+    app.is_hers(page)
+    tap(page, "to_the_book")
+    page.wait_for_selector(".phone.home")
+    return [stands, sent["text"]]
+
+
 def in_the_store(app):
     with sqlite3.connect(app.folder / "club.db") as db:
         tables = [name for (name,) in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")]
@@ -63,7 +92,7 @@ def her_row(app):
 
 
 @pytest.mark.parametrize("club", [False, True], ids=["alone", "in-a-club-that-writes"])
-def test_she_finishes_says_when_it_suits_her_and_comes_back_the_next_day(alone, club):
+def test_she_finishes_says_when_it_suits_her_sends_what_she_kept_and_comes_back_the_next_day(alone, club):
     page, words = alone.open(), words_in(alone.code)
     back = words["back"]
     if club:
@@ -86,6 +115,8 @@ def test_she_finishes_says_when_it_suits_her_and_comes_back_the_next_day(alone, 
     first = held(page)
     tap(page, "suits", "dinner")
     assert chosen(page) == ["dinner"] and held(page) == {**first, "which": "dinner"} and greets(page) is None
+    sent = changes_it_and_sends_it(page, alone)
+    assert chosen(page) == ["dinner"] and greets(page) is None
 
     # The next day, on the page that has stayed open.
     alone.clock.ahead += A_DAY
@@ -114,6 +145,7 @@ def test_she_finishes_says_when_it_suits_her_and_comes_back_the_next_day(alone, 
     assert seen(page)[0] == line and loaded == [], "she loses no place, and nothing was loaded anew"
 
     # And nobody was told when it suits her.
-    out = page.evaluate("window.out") + in_the_store(alone) + alone.log.lines
+    out = page.evaluate("window.out") + in_the_store(alone) + alone.log.lines + sent
+    assert not [one for one in sent if back["hours"]["dinner"] in one]
     assert not [one for one in out if any(word in one for word in ("dinner", "suits", '"which"', '"hour"'))]
     assert json.loads(page.evaluate("JSON.stringify(Object.keys(localStorage))"))
