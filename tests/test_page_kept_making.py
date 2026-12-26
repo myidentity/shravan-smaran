@@ -146,6 +146,9 @@ def test_without_a_line_there_is_a_press_and_the_arrow_and_with_one_the_picture(
     assert presses(page) == ["leave_kept", "ask_again"] and page.locator(".main").inner_text() == {"en": "Try again", "kn": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ"}[code]
     tap(page, "leave_kept")
     to_the_picture(page, ".no-cards")
+    tap(page, "ask_again")
+    page.wait_for_selector(".being-made", timeout=1000)  # she sees that it is tried
+    page.wait_for_selector(".no-cards")
     alone.silent.clear()
     tap(page, "ask_again")
     page.wait_for_selector(".picture img")

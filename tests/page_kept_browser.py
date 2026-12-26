@@ -33,12 +33,16 @@ PAINTS = """
 })();
 """
 
-# The phone's sheet. It opens only while a tap is being carried out, as an iPhone has it: whoever has awaited anything before comes too late. `window.handed`: what it was given.
+# The phone's sheet. It opens only while a tap is being carried out: whoever has awaited anything before, be it nothing at all, comes too late. An iPhone is a little kinder, and
+# nobody knows by how much. `window.handed`: what it was given.
 A_SHEET = """
 (() => {
   let tap = false;
-  addEventListener("click", () => (tap = true), true);
-  addEventListener("click", () => (tap = false));
+  const real = EventTarget.prototype.addEventListener;
+  EventTarget.prototype.addEventListener = function (name, hear, ...more) {
+    if (name !== "click") return real.call(this, name, hear, ...more);
+    return real.call(this, name, function (event) { tap = true; try { return hear.call(this, event); } finally { tap = false; } }, ...more);
+  };
   window.handed = [];
   const how = "%s", no = (name) => Promise.reject(new DOMException("no", name));
   navigator.share = (what) => {

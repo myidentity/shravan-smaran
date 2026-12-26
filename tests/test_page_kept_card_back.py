@@ -3,7 +3,7 @@ phone has a way to send."""
 
 import pytest
 
-from tests import page_alone_screens
+from tests import page_alone_screens, page_cards_screens
 from tests.page_alone_browser import alone, browser, opens, tap  # noqa: F401
 from tests.page_browser import opener
 from tests.page_cards_server import NIGHT, OWN, HasCards
@@ -38,6 +38,15 @@ def test_a_card_of_the_night_is_sent_from_its_back_as_plain_words(alone, opens, 
     given = handed(page)
     assert given["keys"] == ["text"] and given["tap"] and given["text"] == f"{NIGHT[0]['title'][code]}\n{NIGHT[0]['quote'][code]}\n{alone.address}"
     assert "remembered" in presses(page), "the card stays where it was"
+
+
+def test_by_the_end_of_the_night_it_stands_on_the_back_too_and_not_on_the_question(alone, opens):  # noqa: F811
+    then = page_cards_screens.tonight(alone, "en")
+    page = opens(script=TAKES)
+    then(page)
+    assert "say" in presses(page) and "send_card" not in presses(page)
+    the_back(page)
+    assert "send_card" in presses(page)
 
 
 def test_a_card_of_her_own_question_is_never_sent(alone, opens):  # noqa: F811
