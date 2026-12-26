@@ -45,12 +45,15 @@ def she_starts_it(app, host):
     host.clean()
     host.tap("next")
     host.press("add_name")
-    for name in (GUEST, READER):
-        host.page.wait_for_timeout(850)  # nobody types faster
-        host.page.keyboard.type(name)
-        host.page.keyboard.press("Enter")
+    host.page.wait_for_timeout(850)  # nobody types faster
+    host.page.keyboard.type(GUEST)
+    host.page.locator('button[data-press="add"]').dblclick()
+    assert host.page.locator("#friend-name").count() == 1, "a finger that lands twice adds once, and does not go on"
+    host.page.keyboard.insert_text(READER)  # a phone's keyboard writes a whole word at once
+    host.page.keyboard.press("Enter")
+    assert host.page.locator(".already .its-name").all_inner_texts() == [GUEST, READER], "and it is added at once"
     host.clean()
-    host.press("step_back")
+    host.tap("done")
     host.press("another_figure", 1)
     host.press("our_name")
     host.page.fill("#our-name", "Our street")

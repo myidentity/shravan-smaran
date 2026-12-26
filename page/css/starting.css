@@ -97,9 +97,16 @@ button.plank.long-name b { font-size: 19px; }
 .names-one .typing .main { flex: none; padding: 0 22px; }
 .names-one .ask { text-align: left; }
 .names-one .typing + .notice:not(:empty) { margin: 10px 0 0; }
-.already { display: flex; gap: 6px; position: absolute; right: var(--side); bottom: 12px; }
-.already .face { width: 40px; }
-.already .face::before { background: var(--halo); }
+.names-one .main[hidden], .added[hidden] { display: none; }
+/* who has been added, by name: one row, and what it cannot hold is counted (added.js) */
+.already { display: flex; align-items: center; gap: 14px; margin: 0 2px 13px; white-space: nowrap; overflow: hidden; }
+.added { flex: none; display: flex; align-items: center; gap: 6px; max-width: 45%; }
+.added:only-of-type { max-width: 100%; }
+.added .face { width: 30px; }
+.added .face::before { background: var(--rose); }
+.added b { font-weight: 600; font-size: 17px; }
+.so-many { flex: none; font-style: normal; font-size: 16px; color: var(--ink-soft); }
+.so-many:empty { display: none; }
 
 .its-label { font-size: 16px; color: var(--ink-soft); margin: 0 0 8px 4px; }
 .typed .my-name { margin-top: 0; }

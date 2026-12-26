@@ -48,7 +48,7 @@ def _she_starts_it(app, host):
         host.page.wait_for_timeout(850)
         host.page.keyboard.type(name)
         host.page.keyboard.press("Enter")
-    host.press("step_back")
+    host.tap("done")
     assert host.page.locator("[data-press=when]").count() == 0
     host.page.fill("#her-name", HOST)
     host.clean()

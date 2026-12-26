@@ -57,7 +57,7 @@ class Two:
         asha.page.wait_for_timeout(850)
         asha.page.keyboard.type(MEERA)
         asha.page.keyboard.press("Enter")
-        asha.press("step_back")
+        asha.tap("done")
         asha.page.fill("#her-name", ASHA)
         asha.tap("send")
         asha.page.locator(".to-copy").wait_for()

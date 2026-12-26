@@ -252,6 +252,33 @@ def start_a_name_with_the_keyboard(club, code):
     return lambda page: (_to_the_people(page, 2), _tap(page, "add_name"), page.fill("#friend-name", "Nikhil"), _keyboard(page))
 
 
+def _adding(page, *names, then=""):
+    _start(page)
+    _tap(page, "next")
+    _tap(page, "add_name")
+    for name in names:
+        page.fill("#friend-name", name)
+        page.keyboard.press("Enter")
+    page.fill("#friend-name", then)
+    _keyboard(page)
+
+
+def start_one_added_with_the_keyboard(club, code):
+    return lambda page: _adding(page, "Meera")
+
+
+def start_a_fourth_with_the_keyboard(club, code):
+    return lambda page: _adding(page, *FRIENDS[:3], then="Anu")
+
+
+def start_ten_added_with_the_keyboard(club, code):
+    return lambda page: _adding(page, *FRIENDS[:10])
+
+
+def start_long_names_added_with_the_keyboard(club, code):
+    return lambda page: _adding(page, LONG_NAME, LONG_NAME, LONG_NAME)
+
+
 def start_her_name_with_the_keyboard(club, code):
     return lambda page: (_to_the_people(page, 2), page.locator("#her-name").focus(), _keyboard(page))
 

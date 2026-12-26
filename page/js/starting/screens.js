@@ -7,6 +7,7 @@ import { html } from "../html.js";
 import { figure } from "../together/figures.js";
 import { clock, when } from "../together/hour.js";
 import { tilt } from "../together/people.js";
+import { added, windowOf } from "./added.js";
 import { chooser } from "./chooser.js";
 import { free, way } from "./drawings.js";
 import { letter } from "./letter.js";
@@ -61,7 +62,6 @@ function how(starting, say, app, { line }) {
 // ---- who comes along
 
 const another = html`<i class="another">${draw("sign", "turn")}</i>`;
-const windowOf = (colour) => html`<i class="face">${figure(colour)}</i>`;
 
 /** A press on somebody's figure gives them the next free one. */
 const turns = (inside, whose, name, say) => html`<button type="button" class="its-figure" data-press="another_figure" data-value="${whose}" aria-label="${
@@ -114,17 +114,18 @@ function people(starting, say, _, { line, typing }) {
 
 // ---- a name is typed
 
-/** "Add" keeps the keyboard for the next one; Back is the way out. Who is added already stands small at the right. */
+/** "Add" keeps the keyboard for the next one. With nothing in the field, and somebody added, that is everybody: "Done" leads on. "Add" stays behind it as the same button, so that
+ * it takes a press as soon as there is a name; "Done" is a new one each time, and the second tap of a double one on "Add" does not press it (guard.js). */
 function aName(starting, say) {
   const { friends, typed, typedColour } = starting;
-  const names = friends.map(({ name }) => name).join(", ");
-  const already = friends.length > 0 && html`<div class="already" role="img" aria-label="${say.starting("label.added", { names })}" data-key="already">${friends.slice(-4).map(({ colour }) => windowOf(colour))}</div>`;
+  const empty = !typed.trim(), everybody = empty && friends.length > 0;
   return frame({
     kind: "rosy typed names-one",
     crown: top(starting, say, null),
-    field: field(html`${low}${already}`),
-    wall: html`${lean(turns(figure(typedColour), "typed", typed.trim(), say), "left:30px;--wide:112px;--tilt:-3deg")}<div class="typing" data-key="typing">${
-      nameField("friend-name", "ask", say.starting("first_name"))}${button({ press: "add", word: say.starting("add"), kind: "main", off: !typed.trim() })}</div>`,
+    field: field(low),
+    wall: html`${lean(turns(figure(typedColour), "typed", typed.trim(), say), "left:30px;--wide:112px;--tilt:-3deg")}${added(friends, say)}<div class="typing" data-key="typing">${
+      nameField("friend-name", "ask", say.starting("first_name"))}${button({ press: "add", word: say.starting("add"), kind: "main", off: empty, hidden: everybody })}${
+      everybody && button({ press: "name_done", word: say("done"), kind: "main" })}</div>`,
   });
 }
 

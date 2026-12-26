@@ -18,7 +18,7 @@ SMALLEST = 44  # px: a press here, high and wide; twelve people have to stand on
 FITS_HERE = FITS.replace("width < 48 || height < 48", f"width < {SMALLEST} || height < {SMALLEST}").replace(
     'press.matches("button") && press.innerText', 'press.matches("button:not(:has(.person))") && press.innerText'
 ).replace('!words.matches(".where")', '!words.matches(".where, .taken")')  # a head reaches a little over its round window, and a long name under it ends in dots
-NO_FACE = """() => [...document.querySelectorAll(".face, button.its-figure")].filter((one) => {
+NO_FACE = """() => [...document.querySelectorAll(".face, button.its-figure")].filter((one) => !one.closest("[hidden]")).filter((one) => {
   const { width, height } = one.querySelector(".person").getBoundingClientRect();
   return one.getBoundingClientRect().width < 30 || width < 30 || height < 30;
 }).map((one) => one.outerHTML.slice(0, 80))"""

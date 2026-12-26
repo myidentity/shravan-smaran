@@ -40,7 +40,7 @@ const FIELDS = {
   "friend-name": [({ typed }) => typed, (starting, typed) => starting.change({ typed })],
   "our-name": [({ ourName }) => ourName ?? "", (starting, ourName) => starting.change({ ourName })],
 };
-const DONE = { "friend-name": "add", "our-name": "name_done" }; // what the keyboard's own key does
+const TYPING = ["friend-name", "our-name"]; // here the keyboard's own key does what the main press beside the field shows
 
 /** After each drawing. */
 export function fillFields(app, starting) {
@@ -59,8 +59,7 @@ export function hearFields(app, starting) {
   app.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" || event.isComposing || !(event.target.id in FIELDS)) return;
     event.preventDefault();
-    const press = DONE[event.target.id];
-    if (press) app.querySelector(`button[data-press="${press}"]`)?.click();
+    if (TYPING.includes(event.target.id)) app.querySelector(".typing .main:not([hidden])")?.click();
     else event.target.blur();
   });
 }

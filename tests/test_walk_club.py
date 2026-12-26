@@ -134,7 +134,7 @@ def she_starts_it(club, kind):
         asha.page.wait_for_timeout(850)  # nobody types faster
         asha.page.keyboard.type(name)
         asha.page.keyboard.press("Enter")
-    asha.press("step_back")
+    asha.tap("done")
     asha.press("when")
     asha.press("day", IN_DAYS)
     asha.tap("done")

@@ -13,12 +13,12 @@ export const crown = ({ voice = null, still = false, row, more = null }) =>
 
 export const field = (inside, kind = "") => html`<section class="field ${kind}" data-key="field">${inside}</section>`;
 
-/** `press` is what it does (presses.js); without a word it needs a `label`. `last`: the sign stands behind the word. */
-export function button({ press, value = null, sign = null, word = null, label = null, kind = "plain", lit = false, last = false, off = false }) {
+/** `press` is what it does (presses.js); without a word it needs a `label`. `last`: the sign stands behind the word. `hidden`: it waits, unseen, and stays the same button. */
+export function button({ press, value = null, sign = null, word = null, label = null, kind = "plain", lit = false, last = false, off = false, hidden = false }) {
   const drawn = sign && (lit ? html`<span class="lit">${draw("sign", sign)}</span>` : draw("sign", sign));
   const said = word && html`<span class="word-on">${word}</span>`;
   return html`<button type="button" class="${kind}" data-press="${press}" ${value && html`data-value="${value}"`} ${
-    label && html`aria-label="${label}"`} ${off && html`aria-disabled="true"`}>${last ? [said, drawn] : [drawn, said]}</button>`;
+    label && html`aria-label="${label}"`} ${off && html`aria-disabled="true"`} ${hidden && html`hidden`}>${last ? [said, drawn] : [drawn, said]}</button>`;
 }
 
 /** So many of the last words stay on one row. */
