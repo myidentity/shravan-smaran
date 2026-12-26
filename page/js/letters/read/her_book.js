@@ -43,8 +43,10 @@ export function opensThem(club, comes, { letters, write }) {
 
 // ---- at "/"
 
-/** The press to the letters at a night's end, for whoever's phone is in a club that writes; null for everybody else. `night()`: which night it is that has ended. */
+/** The press to the letters at a night's end, for whoever's phone is in a club that writes; null for everybody else, and at the end of another book than the first: a club has that one.
+ * `night()`: which night it is that has ended. */
 export function toTheLetters({ clubLight, night }, say) {
+  if (say.of) return null;
   const link = clubHere();
   const kept = link === null ? null : keepFor(link);
   if (kept?.get("way") !== "letters") return null;

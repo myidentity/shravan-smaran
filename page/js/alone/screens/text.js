@@ -3,7 +3,7 @@
 import { html } from "../../html.js";
 import { toTheLetters } from "../../letters/read/her_book.js";
 import { plateAt } from "../plates.js";
-import { along, back, button, foot, isDark, minutesLeft, nightOf, notice, pair, partName, seeking, shareKept, ways } from "./frame.js";
+import { along, back, button, foot, isDark, minutesLeft, nightOf, notice, pair, partName, seeking, shareKept, toTheShelf, ways } from "./frame.js";
 import { told, under } from "./question.js";
 import { paper } from "./sheet.js";
 
@@ -32,16 +32,16 @@ export const readFar = (reader, say, kind = "plain") => reader.ahead && button({
  * pressed the first: a finger that lands twice does not ask or send (guard.js). */
 export const besideReadFar = (reader, say, main, kind) => (reader.ahead ? pair(readFar(reader, say, kind), main) : main);
 
-/** Cards have come, or her club writes, or she has finished the night and has something of it to share. */
-const leadsOn = (reader, say) => reader.cards.any.today || toTheLetters(reader.cards, say) !== null || Boolean(reader.hasFinished && reader.cards.any.has);
+/** Cards have come, or her club writes, or it is another book than the first and the shelf waits, or she has finished the night and has something of it to share. */
+const leadsOn = (reader, say) => reader.cards.any.today || toTheLetters(reader.cards, say) !== null || Boolean(say.of) || Boolean(reader.hasFinished && reader.cards.any.has);
 
 /** The last line stands before her eyes, and it leads on from there. */
 function over(reader, say) {
   const { cards } = reader;
-  const letters = toTheLetters(cards, say);
+  const onward = toTheLetters(cards, say) || toTheShelf(say);
   const share = shareKept(reader, say);
-  const see = cards.any.today && button({ press: "cards", sign: "cards", word: say.cards("see"), kind: letters ? "plain" : "main" });
-  return html`<h1 data-key="over">${itsEnd(reader, say)[0]}</h1>${foot(...(share ? [see ? pair(share, see) : share, letters] : [letters && see ? pair(see, letters) : letters || see]))}`;
+  const see = cards.any.today && button({ press: "cards", sign: "cards", word: say.cards("see"), kind: onward ? "plain" : "main" });
+  return html`<h1 data-key="over">${itsEnd(reader, say)[0]}</h1>${foot(...(share ? [see ? pair(share, see) : share, onward] : [onward && see ? pair(see, onward) : onward || see]))}`;
 }
 
 /** "Ask the book" is the main press. Only where her club writes and she has jumped to the last line it is "I have read this far": the letters stand behind it. */
