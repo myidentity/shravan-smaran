@@ -1,5 +1,12 @@
-"""What the translating model is told. Kept apart from the code that sends it, so that it can be read on its own."""
+"""What the translating model is told. Kept apart from the code that sends it, so that it can be read on its own.
 
+What it is told of the first book and of its Marathi stands here, that of the second in `book/prompts_stones.py`: `TOLD` puts each beside its book.
+"""
+
+from dataclasses import dataclass
+
+from book import prompts_stones
+from book.books import FIRST
 from book.languages import LANGUAGES
 
 THE_STORY = (
@@ -142,15 +149,42 @@ WORDS_FOR_ENGLISH = {
 }
 
 
-def _words(marathi_lines, language):
-    here = [f"{word} = {meaning}" for word, meaning in WORDS_FOR_ENGLISH.items() if word in marathi_lines]
+NOT_PLAIN = "A line that is not one plain, whole sentence is wrong: say it anew as a storyteller would.\n"
+
+
+@dataclass(frozen=True)
+class Told:
+    """What the model is told of one book."""
+
+    story: str
+    of_the_night: dict  # {night: more of it}
+    to_mind: str  # in the language it was written in
+    words: dict  # for the English: {a word of the lines: what it means there}
+    not_plain: str  # of a line that somebody doubts
+
+
+TOLD = {
+    FIRST.key: Told(THE_STORY, OF_THE_NIGHT, MARATHI_TO_MIND, WORDS_FOR_ENGLISH, NOT_PLAIN),
+    "hungry_stones": Told(
+        prompts_stones.THE_STORY, prompts_stones.OF_THE_NIGHT, prompts_stones.BENGALI_TO_MIND, prompts_stones.WORDS_FOR_ENGLISH, prompts_stones.NOT_PLAIN
+    ),
+}
+
+
+def _of(book):
+    """(what is told of a book, what its language is called)."""
+    return TOLD[book.key], LANGUAGES[book.original].name
+
+
+def _words(marathi_lines, language, book):
+    here = [f"{word} = {meaning}" for word, meaning in TOLD[book.key].words.items() if word in marathi_lines]
     return f"\nWhat some of the words mean here: {'; '.join(here)}." if here and language == "en" else ""
 
 
-def _names(names, language):
+def _names(names, language, book):
     if not names:
         return ""
-    listed = ", ".join(f"{name.spelled['mr']} = {name.spelled[language]}" for name in names)
+    listed = ", ".join(f"{name.spelled[book.original]} = {name.spelled[language]}" for name in names)
     return f"\nWrite these names exactly so (an ending may follow): {listed}."
 
 
@@ -170,62 +204,63 @@ def row_form(numbers):
     )
 
 
-def translate_task(language, numbers, names, marathi_rows, from_english, night=1):
-    tongue = LANGUAGES[language]
-    given = "You are given each line in Marathi and in a careful English translation: use both. " if from_english else ""
+def translate_task(language, numbers, names, marathi_rows, from_english, night=1, book=FIRST):
+    tongue, (told, original) = LANGUAGES[language], _of(book)
+    given = f"You are given each line in {original} and in a careful English translation: use both. " if from_english else ""
     return (
-        f"You translate a book from Marathi into {tongue.name}. {THE_STORY}{OF_THE_NIGHT.get(night, '')}\n"
-        f"The translation will be read aloud to listeners who know no Marathi. {given}"
-        f"Say what the Marathi line says: all of it, nothing more, nothing milder. Say it as a good storyteller would "
+        f"You translate a book from {original} into {tongue.name}. {told.story}{told.of_the_night.get(night, '')}\n"
+        f"The translation will be read aloud to listeners who know no {original}. {given}"
+        f"Say what the {original} line says: all of it, nothing more, nothing milder. Say it as a good storyteller would "
         f"in simple, natural {tongue.name}: what is meant, not word for word. "
-        f"{MARATHI_TO_MIND}\n"
+        f"{told.to_mind}\n"
         "Every row is a number, a tab and one line. Each line keeps its own number: never move words from one line to "
         "another, never join or split lines, even when a line is a single word.\n"
         f"Write every word in the {tongue.script_name} script, names too."
-        f"{_words(marathi_rows, language)}{_names(names, language)}\n{row_form(numbers)}"
+        f"{_words(marathi_rows, language, book)}{_names(names, language, book)}\n{row_form(numbers)}"
     )
 
 
-def _around(lines):
-    return [f"The Marathi around these lines, only so that you understand; give no row for it:\n{lines}"] if lines else []
+def _around(lines, original):
+    return [f"The {original} around these lines, only so that you understand; give no row for it:\n{lines}"] if lines else []
 
 
-def translate_request(marathi_rows, english_rows, around, faults):
-    parts = _around(around)
-    parts.append(f"Marathi:\n{marathi_rows}")
+def translate_request(marathi_rows, english_rows, around, faults, book=FIRST):
+    _, original = _of(book)
+    parts = _around(around, original)
+    parts.append(f"{original}:\n{marathi_rows}")
     if english_rows:
         parts.append(f"English:\n{english_rows}")
     return "\n\n".join(parts) + _refusals(faults)
 
 
 DOUBTED = (
-    "These lines are doubted: a reader thinks that they do not say what the Marathi says, or that nobody would understand them "
+    "These lines are doubted: a reader thinks that they do not say what the {original} says, or that nobody would understand them "
     "at first hearing. Weigh every word of the "
-    "Marathi, above all each 'not' and each command, and whether it is I, we, he or they who does it, before you decide. "
-    "A line that is not one plain, whole sentence is wrong: say it anew as a storyteller would.\n"
+    "{original}, above all each 'not' and each command, and whether it is I, we, he or they who does it, before you decide. "
 )
 
 
-def second_read_task(language, names, marathi_rows, doubted=False, night=1):
-    tongue = LANGUAGES[language]
+def second_read_task(language, names, marathi_rows, doubted=False, night=1, book=FIRST):
+    tongue, (told, original) = LANGUAGES[language], _of(book)
     return (
-        f"You check a {tongue.name} translation of a Marathi book, line by line, against the Marathi. {THE_STORY}{OF_THE_NIGHT.get(night, '')} "
-        f"{MARATHI_TO_MIND}\n"
-        "Every row is a number, a tab and one line. For each number ask: does the translation say what the Marathi "
-        "line of the SAME number says? A line is wrong if it says something the Marathi does not, leaves out something "
+        f"You check a {tongue.name} translation of a {original} book, line by line, against the {original}. {told.story}{told.of_the_night.get(night, '')} "
+        f"{told.to_mind}\n"
+        f"Every row is a number, a tab and one line. For each number ask: does the translation say what the {original} "
+        f"line of the SAME number says? A line is wrong if it says something the {original} does not, leaves out something "
         "it says, says the opposite, takes a word for another word, has the wrong person speaking or spoken to, the "
         f"wrong gender or number, belongs to another number, or holds words that are not {tongue.name}.\n"
         "A line that is right stays as it is, even if you would word it differently: do not polish, and do not make it "
         "more literal.\n"
-        f"{DOUBTED if doubted else ''}"
+        f"{DOUBTED.format(original=original) + told.not_plain if doubted else ''}"
         "Answer with one row for each WRONG line only: its number, a tab, and the whole line put right in "
         f"{tongue.name}. If no line is wrong, answer with the single word OK. No explanations.\n"
-        f"Write every word in the {tongue.script_name} script, names too.{_words(marathi_rows, language)}{_names(names, language)}"
+        f"Write every word in the {tongue.script_name} script, names too.{_words(marathi_rows, language, book)}{_names(names, language, book)}"
     )
 
 
-def second_read_request(marathi_rows, english_rows, text_rows, language, around, faults):
-    parts = [*_around(around), f"Marathi:\n{marathi_rows}"]
+def second_read_request(marathi_rows, english_rows, text_rows, language, around, faults, book=FIRST):
+    _, original = _of(book)
+    parts = [*_around(around, original), f"{original}:\n{marathi_rows}"]
     if english_rows:
         parts.append(f"English:\n{english_rows}")
     parts.append(f"The {LANGUAGES[language].name} to check:\n{text_rows}")

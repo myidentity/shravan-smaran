@@ -7,7 +7,7 @@ from book.sarvam import Plain
 LINES_IN_A_BATCH = 14
 MOST_GOES_AGAIN = 3
 
-ROW = re.compile(r"^\s*(\d{1,3})(?:\t| {1,4})\s*(.*?)\s*$")
+ROW = re.compile(r"^\s*(\d{1,5})(?:\t| {1,4})\s*(.*?)\s*$")
 
 
 class Refused(Plain):

@@ -3,8 +3,8 @@
     python -m book.record --lang en --part 2                     (sends nothing: shows the count and the cost)
     python -m book.record --lang en --part 2 --yes --limit 40    (sends, and costs)
 
-`--night 2` is for Night Two; Night One if left out. Each line's sound is kept by its number in
-`data/sound/night-01/<language>/`, or `night-02/`, with the words it says beside it. A line that is there is not paid
+`--night 2` is for Night Two; Night One if left out. `--book hungry_stones` is for the second book; the first if left out. Each line's sound is kept by
+its number in `data/sound/night-01/<language>/`, or `night-02/`, or `hungry_stones/night-01/`, with the words it says beside it. A line that is there is not paid
 for again. To make one line anew, delete its .wav and run the command again.
 """
 
@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from book import made
-from book.cut import name_of
+from book.books import chosen
 from book.languages import LANGUAGES
 from book.ledger import DATA, Ledger, add_limit_argument
 from book.night import add_part_arguments, part_in, times_file, write_json
@@ -104,14 +104,15 @@ class Recorder:
 
 
 def _record(args, env, make_client, data):
-    lines = part_in(args.lang, args.part, night=args.night)
+    book, night = chosen(args)
+    lines = part_in(args.lang, args.part, night=night, book=book)
     ledger = Ledger(data / "ledger.jsonl", args.limit)
-    folder = data / "sound" / name_of(args.night)
+    folder = book.kept_in(data, "sound", night)
     todo = Recorder(None, ledger, folder).missing(args.lang, lines)
     characters = sum(len(line) for line in todo.values())
     cost = speech_cost(characters)
     tell(
-        f"Night {args.night}, part {args.part} in {LANGUAGES[args.lang].name}: {len(todo)} lines of {len(lines)} lines to record, "
+        f"{book.called(night)}, part {args.part} in {LANGUAGES[args.lang].name}: {len(todo)} lines of {len(lines)} lines to record, "
         f"{characters} characters, {rupees(cost)} (the ledger holds Rs {ledger.spent():.2f}, the limit is Rs {args.limit:.2f})."
     )
     if not args.yes:
@@ -120,8 +121,8 @@ def _record(args, env, make_client, data):
     ledger.check(cost)
     recorder = Recorder(make_client(env) if todo else None, ledger, folder)
     recorder.record(args.lang, lines)
-    times = recorder.join(args.lang, args.part, lines, times_file(args.lang, args.part, night=args.night))
-    made.refresh(args.night)
+    times = recorder.join(args.lang, args.part, lines, times_file(args.lang, args.part, book.folder, night))
+    made.refresh(night, book=book)
     tell(f"Recorded and joined: {times['seconds'] / 60:.1f} minutes. The ledger holds Rs {ledger.spent():.2f}.")
 
 

@@ -1,34 +1,35 @@
 """One small file for each night that says what is made of it: which part has text and which has sound, in which language.
 
 Whatever offers a language to a reader looks here first. `python -m book.made` writes it anew, with `--night 2` that of
-Night Two; the commands that make text and sound do so by themselves.
+Night Two, with `--book hungry_stones` that of the second book; the commands that make text and sound do so by themselves.
 """
 
 import argparse
 import json
 import sys
 
-from book.cut import FOLDER, name_of
+from book.books import FIRST, add_book_arguments, chosen, name_of
 from book.languages import LANGUAGES
-from book.night import NIGHTS, add_night_argument, lines_in, times_file, write_json
+from book.night import lines_in, times_file, write_json
+from book.sarvam import run_plainly
 
 
-def made_file(night=1):
-    return FOLDER / f"{name_of(night)}.made.json"
+def made_file(night=1, book=FIRST):
+    return book.folder / f"{name_of(night)}.made.json"
 
 
 MADE = made_file()
 
 ABOUT = (
-    "The Marathi is the book's own text. Every other language is a translation made by AI (Sarvam's sarvam-105b) and "
+    "The {original} is the book's own text. Every other language is a translation made by AI (Sarvam's sarvam-105b) and "
     "read again by AI; no reader of the language has checked it. The voice is made by AI (Sarvam's bulbul:v4-flash)."
 )
 
 
-def what_is_made(folder=FOLDER, night=1):
-    languages, its_parts = {}, NIGHTS[night].parts
+def what_is_made(folder=None, night=1, book=FIRST):
+    folder, languages, its_parts = folder or book.folder, {}, book.nights[night].parts
     for language in LANGUAGES.values():
-        lines = lines_in(language.code, folder, night)
+        lines = lines_in(language.code, folder, night, book)
         parts = {}
         for part, numbers in its_parts.items():
             times = times_file(language.code, part, folder, night)
@@ -40,20 +41,26 @@ def what_is_made(folder=FOLDER, night=1):
             }
         languages[language.code] = {"name": language.name, "parts": parts}
     return {
-        "about": ABOUT,
+        "about": ABOUT.format(original=LANGUAGES[book.original].name),
         "parts": {str(part): {"lines": [numbers[0], numbers[-1]]} for part, numbers in its_parts.items()},
         "languages": languages,
     }
 
 
-def refresh(night=1):
-    write_json(made_file(night), what_is_made(night=night))
+def refresh(night=1, book=FIRST):
+    write_json(made_file(night, book), what_is_made(night=night, book=book))
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m book.made", description="Write anew what is made of a night.")
-    add_night_argument(parser)
-    refresh(parser.parse_args(argv).night)
+    add_book_arguments(parser)
+    args = parser.parse_args(argv)
+
+    def write():
+        book, night = chosen(args)
+        refresh(night, book)
+
+    return run_plainly(write)
 
 
 if __name__ == "__main__":

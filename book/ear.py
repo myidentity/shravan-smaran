@@ -4,7 +4,7 @@
     python -m book.ear --lang en --part 2 --yes --limit 40      (sends, and costs)
     python -m book.ear --lang en --part 2 --one-line-late --yes (the counter-check: most must fail)
 
-`--night 2` is for Night Two; Night One if left out.
+`--night 2` is for Night Two; Night One if left out. `--book hungry_stones` is for the second book; the first if left out.
 
 For every odd-numbered line four seconds are cut from the joined file at its start and written down by Sarvam's
 saaras:v4, with the book's names as key terms. A start matches when 0.7 or more of the words heard are found among
@@ -23,10 +23,10 @@ from concurrent.futures import ThreadPoolExecutor
 from difflib import SequenceMatcher
 from pathlib import Path
 
-from book.cut import name_of
+from book.books import chosen
 from book.languages import INDIAN_SCRIPTS, LANGUAGES
 from book.ledger import DATA, Ledger, add_limit_argument
-from book.names import LETTERS, load_names, names_in
+from book.names import LETTERS, load_names, names_file, names_in
 from book.night import add_part_arguments, lines_in, numbers_of, part_in, times_file, write_json
 from book.prices import hearing_cost, rupees
 from book.record import MOST_REQUESTS_A_MINUTE, Pace
@@ -147,13 +147,14 @@ def hear(client, ledger, pace, sound, language, key_terms):
 
 
 def _ear(args, env, make_client, data):
-    lines = part_in(args.lang, args.part, night=args.night)
-    path = times_file(args.lang, args.part, night=args.night)
+    book, night = chosen(args)
+    lines = part_in(args.lang, args.part, night=night, book=book)
+    path = times_file(args.lang, args.part, book.folder, night)
     if not path.exists():
         raise Plain(f"Part {args.part} has no sound in {args.lang} yet: run book.record first.")
     times = json.loads(path.read_text(encoding="utf-8"))
     starts = {int(number): start for number, start in times["starts"].items()}
-    numbers = lines_to_hear(numbers_of(args.part, args.night), args.only)
+    numbers = lines_to_hear(numbers_of(args.part, night, book), args.only)
     if args.one_line_late:
         numbers = [number for number in numbers if number + 1 in lines][:LINES_LATE_CHECK]
     ledger = Ledger(data / "ledger.jsonl", args.limit)
@@ -163,8 +164,8 @@ def _ear(args, env, make_client, data):
         tell("Nothing was sent. Add --yes to send it.")
         return
     ledger.check(cost)
-    whole = decode(data / "sound" / name_of(args.night) / args.lang / f"part-{args.part}.m4a")
-    names = names_in(list(lines), lines_in("mr", night=args.night), load_names())
+    whole = decode(book.kept_in(data, "sound", night) / args.lang / f"part-{args.part}.m4a")
+    names = names_in(list(lines), lines_in(book.original, night=night, book=book), load_names(names_file(book)))
     key_terms = [name.spelled[args.lang] for name in names]
     client, pace = make_client(env), Pace(MOST_REQUESTS_A_MINUTE)
 
@@ -179,7 +180,7 @@ def _ear(args, env, make_client, data):
     for number in numbers:
         words = expected(number, lines, starts, times["seconds"])
         rows.append({"line": number, "score": round(score(heard[number], words), 2), "heard": heard[number]})
-    write_json(data / "ear" / name_of(args.night) / kept_as(args.lang, args.part, args.only, args.one_line_late), rows)
+    write_json(book.kept_in(data, "ear", night) / kept_as(args.lang, args.part, args.only, args.one_line_late), rows)
     missed = [row for row in rows if row["score"] < MATCHES]
     known = [r for r in missed if is_number_miss(r["heard"], expected(r["line"], lines, starts, times["seconds"]))]
     misses = [row for row in missed if row not in known]

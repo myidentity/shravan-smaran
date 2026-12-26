@@ -229,7 +229,7 @@ def test_the_command_makes_the_night_it_is_told_and_writes_no_other(tmp_path, mo
     given, wrote = [], []
 
     class Seen:
-        def __init__(self, client, ledger, marathi, english, names, work, night):
+        def __init__(self, client, ledger, marathi, english, names, work, night, book):
             given.append((min(marathi), work.name, night))
 
         def batch(self, language, numbers):
@@ -237,8 +237,8 @@ def test_the_command_makes_the_night_it_is_told_and_writes_no_other(tmp_path, mo
             return {"lines": {}, "changed": {}, "doubted": {}, "slipped": 0}
 
     monkeypatch.setattr(text, "Maker", Seen)
-    monkeypatch.setattr(text, "write_part", lambda language, part, made, night: wrote.append(("text", night)))
-    monkeypatch.setattr(text.made, "refresh", lambda night: wrote.append(("made", night)))
+    monkeypatch.setattr(text, "write_part", lambda language, part, made, night, book: wrote.append(("text", night)))
+    monkeypatch.setattr(text.made, "refresh", lambda night, book: wrote.append(("made", night)))
     assert text.main(["--lang", "en", *which, "--yes"], env={}, make_client=lambda env: None, data=tmp_path) == 0
     assert given[0] == (355 if night == 2 else 1, f"night-0{night}", night) and min(given[1:]) == first
     assert wrote == [("text", night), ("made", night)]

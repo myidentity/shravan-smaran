@@ -1,16 +1,21 @@
-"""The names of the night, written once in each of the eight scripts: finding them in a line, checking a spelling.
+"""The names of a book, written once in each script: finding them in a line, checking a spelling.
 
-The names are in `shyamchi_aai/names.json`; `book.find_names` made them.
+The names are in `names.json` in the book's folder; `book.find_names` made them. Whoever names no book means the first.
 """
 
 import json
 import re
 from dataclasses import dataclass, field
 
-from book.cut import FOLDER
+from book.books import FIRST
 from book.sarvam import Plain
 
-NAMES_FILE = FOLDER / "names.json"
+
+def names_file(book=FIRST):
+    return book.folder / "names.json"
+
+
+NAMES_FILE = names_file()
 
 LETTERS = r"\w\u0900-\u0963\u0970-\u0dff"  # letters, and the vowel signs that Python does not count as letters
 JOINERS = re.compile("[\u200b-\u200d]")
@@ -22,7 +27,7 @@ FALLS_AWAY = {VIRAMA, ANUSVARA, VISARGA, SIGN_U}
 @dataclass(frozen=True)
 class Name:
     spelled: dict = field(hash=False)  # {"mr": ..., "en": ..., ...}
-    stands_as: tuple = ()  # how the name begins in the Marathi text, where an ending changes it
+    stands_as: tuple = ()  # how the name begins in the text as it was written, where an ending changes it
     not_in: tuple = ()  # lines where the same letters are an ordinary word
     kind: str = ""
 
@@ -36,11 +41,11 @@ def load_names(path=NAMES_FILE):
     ]
 
 
-# Words that Kannada writes the same in every line, as it does the names. They were chosen by hand, because the model had four words for the one aunt,
+# Words that Kannada writes the same in every line of a book, as it does the names. Those of the first were chosen by hand, because the model had four words for the one aunt,
 # and one for the boat and the steamer.
 # They are given and looked for only while a text is made: they are everyday words, and whoever looks for names in an answer must not find them.
 FIXED_WORDS = {
-    "kn": (
+    (FIRST.key, "kn"): (
         Name({"mr": "आत्या", "kn": "ಅತ್ತೆ"}, ("आत्या",)),  # a father's sister
         Name({"mr": "वन्सं", "kn": "ಅತ್ತಿಗೆ"}, ("वन्सं",)),  # a husband's sister
         Name({"mr": "पडाव", "kn": "ದೋಣಿ"}, ("पडाव",), not_in=(407,)),  # the rowing boat; in line 407 somebody is seasick
@@ -50,9 +55,9 @@ FIXED_WORDS = {
 }
 
 
-def names_for(language):
-    """What a text in this language must spell as it is given: the names, and its fixed words."""
-    return [*load_names(), *FIXED_WORDS.get(language, ())]
+def names_for(language, book=FIRST):
+    """What a text in this language must spell as it is given: the book's names, and its fixed words."""
+    return [*load_names(names_file(book)), *FIXED_WORDS.get((book.key, language), ())]
 
 
 def save_names(names, path=NAMES_FILE):
@@ -64,7 +69,7 @@ def save_names(names, path=NAMES_FILE):
 
 
 def found_in(number, line, names):
-    """The names in one Marathi line. A name stands at the start of a word; where two could, the longer one does."""
+    """The names in one line of the text as it was written. A name stands at the start of a word; where two could, the longer one does."""
     forms = sorted(((form, name) for name in names for form in name.stands_as), key=lambda pair: -len(pair[0]))
     if not forms:
         return []
@@ -79,7 +84,7 @@ def lines_of(name, lines, names):
 
 
 def names_in(numbers, lines, names):
-    """The names that stand in these Marathi lines, in the names file's order."""
+    """The names that stand in these lines of it, in the names file's order."""
     found = [name for number in numbers for name in found_in(number, lines[number], names)]
     return [name for name in names if name in found]
 
@@ -106,7 +111,7 @@ def spelling_pattern(name, language):
 
 
 def spelled_wrong(number, text, language, marathi, names):
-    """The first name of the Marathi line that is missing from its translation or spelled otherwise there, or None."""
+    """The first name of the author's line that is missing from its translation or spelled otherwise there, or None."""
     text = JOINERS.sub("", text)
     for name in found_in(number, marathi[number], names):
         if not spelling_pattern(name, language).search(text):
