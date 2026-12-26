@@ -1,0 +1,95 @@
+/* The shelf: boards that hang in the banyan on two cords, with the books standing on them, and the place where one says what one is in the mood for. Loaded last.
+   No colour of its own: every one is a name of bench.css. */
+
+/* ---- the fourth place at the foot ---- */
+.tabs:has([data-press="shelf"]) { gap: 2px; padding-inline: 12px; }
+
+/* ---- all of it is moved by the finger; the tree's edge stays at the top, and the foot at the foot ---- */
+.on-shelf { --field: var(--dusk); }
+.rolls { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.on-shelf .crown { padding-bottom: 6px; }
+.bough .edge { clip-path: inset(-6px 0 -12px); } /* above it the last example stands */
+.bough { position: sticky; top: 0; z-index: 3; height: 9px; margin: -1px 0 43px; background: var(--tree); pointer-events: none; }
+
+/* ---- what are you in the mood for? ---- */
+.on-shelf .crown h1 { position: relative; z-index: 2; padding: 4px 6px 0; font-size: 23px; }
+:root[lang="kn"] .on-shelf .crown h1 { font-size: 21px; }
+.on-shelf .row h1 { flex: 1; padding: 0 0 0 6px; } /* while she speaks an arrow stands beside it */
+.mood { position: relative; z-index: 2; display: flex; align-items: center; gap: 6px; min-height: 60px; margin-top: 8px; padding: 0 6px 0 20px; background: var(--paper); color: var(--ink); border-radius: 30px; }
+.mood textarea { flex: 1; min-width: 0; padding: 0; font: 500 19px/1.26 var(--text); color: inherit; background: none; border: 0; outline: 0; resize: none; caret-color: var(--ink); }
+.mood:focus-within { box-shadow: 0 0 0 3px var(--open); }
+.mood .mic { width: 48px; min-height: 48px; }
+.mood .sends { width: 48px; min-height: 48px; flex: none; background: var(--press); color: var(--on-press); }
+.mood [aria-disabled="true"] { opacity: 0.45; cursor: default; }
+:root[lang="kn"] .mood textarea { font-size: 17px; line-height: 1.42; }
+
+.examples { position: relative; z-index: 2; display: grid; justify-items: start; gap: 6px; margin: 10px 0 2px; }
+.examples button { min-height: 44px; padding: 0 16px; font-size: 16px; font-weight: 500; color: var(--on-tree); border: 1.8px solid color-mix(in srgb, var(--on-tree) 46%, var(--tree)); }
+
+/* ---- the boards ---- */
+.books { --across: 3; --gap: 10px; container-type: inline-size; position: relative; display: grid; grid-template-columns: repeat(var(--across), minmax(0, 1fr)); gap: 14px var(--gap); margin: 0 18px; padding-bottom: 26px; }
+.books li { position: relative; --high: calc((100cqi - (var(--across) - 1) * var(--gap)) / var(--across) * 168 / 128); }
+.books li:nth-child(3n + 1)::before, .books li:nth-child(3n + 1)::after { content: ""; position: absolute; left: -12px; width: calc(300% + 2 * var(--gap) + 24px); }
+.books li:nth-child(3n + 1)::before { top: calc(var(--high) * 164 / 168 - 1px); height: 11px; background: var(--wood); border-radius: 4px; box-shadow: inset 0 -4px 0 var(--wood-low); }
+.books li:nth-child(3n + 1)::after { top: -160px; height: calc(var(--high) + 160px); border: solid var(--cord); border-width: 0 4px; clip-path: inset(0); z-index: -1; }
+.its-book { position: relative; display: block; width: 100%; min-height: 0; border-radius: 6px; white-space: normal; text-align: center; font-size: 14px; font-weight: 500; line-height: 1.24; }
+.stood { display: block; width: 100%; height: auto; overflow: visible; }
+.its-book .word-on { display: block; margin: 14px -6px 0; }
+.its-book .word-on span { display: block; }
+.its-book .waits-for { color: var(--on-field-soft); font-weight: 400; }
+:root[lang="kn"] .its-book { font-size: 13.500px; line-height: 1.36; }
+:root[lang="kn"] .books .word-on { margin-inline: 0; } /* its words are longer: they stand on two rows, or they would run into those beside them */
+
+/* the book that can be read: a root lets a lamp down onto it, as at the foot onto the place one is in */
+.lamp-on { position: absolute; right: -13px; top: -19px; z-index: 1; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; color: var(--on-open); background: var(--open); box-shadow: inset 0 0 0 2px var(--on-open); }
+.lamp-on::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 5px; height: 60px; margin-left: -2.5px; background: var(--root); }
+.lamp-on .sign { width: 20px; height: 20px; margin-left: 1px; }
+.its-book .how-much { font-size: 15.500px; font-weight: 700; }
+
+/* ---- the microphone is open: she is heard where she would have typed ---- */
+.is-heard { padding: 0 7px 0 10px; gap: 14px; background: var(--open); color: var(--on-open); }
+.is-heard .open-now { width: 44px; height: 44px; background: var(--on-tree); color: var(--on-open); }
+.is-heard .open-now::before { border-color: var(--on-open); }
+.is-heard .says { flex: 1; min-width: 0; font-size: 20px; font-weight: 650; }
+.is-heard .done-now { min-height: 46px; padding: 0 18px 0 14px; font-size: 18px; color: var(--on-tree); background: var(--on-open); }
+
+/* ---- above what comes of an asking: the arrow and one press in words, her words in the field, one sentence ---- */
+.on-shelf .choice button { min-height: 48px; }
+.told-you { position: relative; z-index: 2; padding: 12px 6px 6px; font: var(--head-weight) 22px/1.24 var(--head); text-wrap: balance; }
+:root[lang="kn"] .told-you { font-size: 19px; line-height: 1.46; }
+.told-you > span { display: block; }
+.looks { display: flex; align-items: center; gap: 12px; }
+.looks .voice-of { margin: 0; width: 40px; height: 30px; stroke: var(--open); stroke-width: 3.4; }
+
+/* ---- up to three, each with what speaks for it: the reason is larger than all else ---- */
+.three-found { display: grid; margin: 0 18px; padding-bottom: 22px; gap: clamp(12px, calc((100dvh - 664px) * 0.09 + 12px), 28px); --wide: clamp(84px, calc(84px + (100dvh - 664px) * 0.22), 124px); }
+.three-found li { position: relative; }
+.three-found li::before, .three-found li::after { content: ""; position: absolute; left: -12px; right: -12px; }
+.three-found li::before { bottom: 0; height: 10px; background: var(--wood); border-radius: 4px; box-shadow: inset 0 -4px 0 var(--wood-low); }
+.three-found li::after { top: -120px; bottom: 9px; border: solid var(--cord); border-width: 0 4px; z-index: -1; }
+.three-found .its-book { display: flex; align-items: stretch; gap: 22px; padding-bottom: 7px; text-align: left; font-size: 15px; }
+.stands-there { position: relative; flex: none; align-self: flex-end; width: var(--wide); }
+.stands-there .lamp-on { right: -15px; top: -15px; }
+.its-book .why { flex: 1; min-width: 0; margin: 0; align-self: center; padding: 2px 0 8px; }
+.its-book .reason { margin-bottom: 6px; font-size: 18px; line-height: 1.26; text-wrap: pretty; }
+:root[lang="kn"] .its-book .reason { font-size: 16.500px; line-height: 1.42; }
+
+/* ---- the small sheet of one book that is not here ---- */
+.one-book { --field: var(--dusk); --sun: var(--sun-drawn); }
+.one-book .stands { left: 50%; right: auto; --wide: clamp(150px, calc((100dvh - 664px) * 0.4 + 168px), 236px); margin-left: calc(var(--wide) / -2); }
+.one-book .sun { transform-box: fill-box; transform-origin: center; transform: translateY(calc(-26px - (100dvh - 664px) * 0.24)) scale(1.16); }
+.one-book h1 { font-size: 27px; }
+:root[lang="kn"] .one-book h1 { font-size: 24px; }
+.one-book .about { margin-top: 8px; font-size: 19px; line-height: 1.32; text-wrap: pretty; }
+.of-whom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; margin-top: 10px; font-size: 16px; color: var(--ink-soft); }
+.of-whom b { font-weight: 650; color: var(--ink); }
+.of-whom + .of-whom { margin-top: 4px; }
+
+/* ---- a narrow phone: two books on a board ---- */
+@media (max-width: 345px) {
+  .tabs:has([data-press="shelf"]) { padding-inline: 4px; gap: 0; }
+  .books { --across: 2; --gap: 18px; }
+  .books li:nth-child(n)::before, .books li:nth-child(n)::after { content: none; }
+  .books li:nth-child(2n + 1)::before, .books li:nth-child(2n + 1)::after { content: ""; width: calc(200% + var(--gap) + 24px); }
+  .examples button { white-space: normal; text-align: left; }
+}
