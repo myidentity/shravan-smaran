@@ -5,6 +5,7 @@ import hashlib
 import pytest
 
 from book.about import about_at
+from book.books import FIRST
 from book.reading import Night
 from tests.both_nights import PARTS, the_book_of
 from tests.made_second import second_in
@@ -12,7 +13,9 @@ from tests.worker_stand_ins import ANNA, BINA, club_in, notebook_of, press
 from worker.into_language import asked_to_put
 from worker.smaran.given import for_the_part
 from worker.smaran.languages import QUESTION_INTO, TITLE_INTO, words_for
+from worker.smaran.proved import _of_points
 from worker.smaran.read_back import _request_for
+from worker.smaran.written import Card
 from worker.told import sentences, told_to
 
 ENGLISH = "Shyam's mother walks round the banyan tree on the new moon day. Bhaurao calls it a vow."
@@ -65,6 +68,15 @@ def everything(folder, book):
     told["an answer into Kannada"] = repr(asked_to_put(ENGLISH, "kn", sentences(book, "kn")["from_english"]))
     told["the names of the sheet in Kannada"] = repr([about_at(book, 300).names("kn"), about_at(book, 300).with_nights(2, 1).text(("en", "kn"))])
     return told
+
+
+def test_a_point_of_the_first_books_cards_is_checked_with_the_measured_questions():
+    card = Card({}, {}, ({"en": "Shyam hid it."},), 5, "")
+    asked = _of_points(card, [0], FIRST)
+    assert [one["instructions"] for one in asked.values()] == [
+        'A small card about this story says: "Shyam hid it." Do the lines tell this, of the same person or thing?',
+        'Does "Shyam hid it." add a wish, a fear, a reason, a deed or words that no line tells, or give one person\'s to another?',
+    ]
 
 
 def fingerprint(text):

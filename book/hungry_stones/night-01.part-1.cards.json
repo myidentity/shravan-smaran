@@ -1,0 +1,76 @@
+{
+ "cards": [
+  {
+   "number": 10001,
+   "line": 10033,
+   "question": {
+    "en": "How did the stranger react to the clerk's warning?",
+    "kn": "ಗುಮಾಸ್ತನ ಎಚ್ಚರಿಕೆಗೆ ಆ ಅಪರಿಚಿತ ಹೇಗೆ ಪ್ರತಿಕ್ರಿಯಿಸಿದ?"
+   },
+   "title": {
+    "en": "Stranger brushes warning aside",
+    "kn": "ಅಪರಿಚಿತ ಎಚ್ಚರಿಕೆಯನ್ನು ಕಡೆಗಣಿಸಿದ"
+   },
+   "points": [
+    {
+     "en": "The stranger smiled at Karim Khan's repeated warning.",
+     "kn": "ಕರೀಮ್ ಖಾನ್ ಪದೇ ಪದೇ ನೀಡುತ್ತಿದ್ದ ಎಚ್ಚರಿಕೆಗೆ ಆ ಅಪರಿಚಿತ ಮುಗುಳ್ನಕ್ಕ."
+    },
+    {
+     "en": "He brushed the warning aside completely.",
+     "kn": "ಅವನು ಎಚ್ಚರಿಕೆಯನ್ನು ಸಂಪೂರ್ಣವಾಗಿ ಬದಿಗಿಟ್ಟನು."
+    }
+   ],
+   "drawing": "hands",
+   "dropped": false
+  },
+  {
+   "number": 10002,
+   "line": 10034,
+   "question": {
+    "en": "What did the servants agree to do, and what did they refuse?",
+    "kn": "ಸೇವಕರು ಏನು ಮಾಡಲು ಒಪ್ಪಿಕೊಂಡರು, ಮತ್ತು ಯಾವುದನ್ನು ಮಾಡಲು ನಿರಾಕರಿಸಿದರು?"
+   },
+   "title": {
+    "en": "They work until evening time",
+    "kn": "ಅವರು ಸಂಜೆಯವರೆಗೆ ಕೆಲಸ ಮಾಡುತ್ತಾರೆ"
+   },
+   "points": [
+    {
+     "en": "The servants said they would work until evening.",
+     "kn": "ಸೇವಕರು ಸಂಜೆಯವರೆಗೆ ಕೆಲಸ ಮಾಡುವುದಾಗಿ ಹೇಳಿದರು."
+    },
+    {
+     "en": "They refused to remain in the palace at night.",
+     "kn": "ಅವರು ರಾತ್ರಿ ಅರಮನೆಯಲ್ಲಿ ಉಳಿಯಲು ಒಪ್ಪಲಿಲ್ಲ."
+    }
+   ],
+   "drawing": "lamp",
+   "dropped": false
+  },
+  {
+   "number": 10003,
+   "line": 10052,
+   "question": {
+    "en": "What does the stranger see when he hears footsteps?",
+    "kn": "ಹೆಜ್ಜೆ ಸದ್ದು ಕೇಳಿದಾಗ ಆ ಅಪರಿಚಿತನಿಗೆ ಏನು ಕಾಣುತ್ತದೆ?"
+   },
+   "title": {
+    "en": "He turns and sees nobody",
+    "kn": "ಅವನು ತಿರುಗಿ ನೋಡಿದಾಗ ಯಾರೂ ಇರಲಿಲ್ಲ"
+   },
+   "points": [
+    {
+     "en": "The stranger turns round because he hears footsteps on the stairs.",
+     "kn": "ಮೆಟ್ಟಿಲುಗಳ ಮೇಲೆ ಹೆಜ್ಜೆ ಸದ್ದು ಕೇಳಿದ್ದರಿಂದ ಆ ಅಪರಿಚಿತ ತಿರುಗಿ ನೋಡಿದ."
+    },
+    {
+     "en": "He sees that there is no one there.",
+     "kn": "ಅಲ್ಲಿ ಯಾರೂ ಇಲ್ಲದಿರುವುದನ್ನು ಅವನು ನೋಡುತ್ತಾನೆ."
+    }
+   ],
+   "drawing": "path",
+   "dropped": false
+  }
+ ]
+}

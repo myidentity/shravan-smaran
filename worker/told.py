@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from book.about import about_at
 from book.books import FIRST
 from worker.checks import yes_or_no
-from worker.of_a_book import of
+from worker.of_a_book import as_told, of
 
 INSTRUCTION = """\
 You are Svaram, a warm and plain voice that reads a book aloud to one listener. The listener has stopped the book
@@ -172,7 +172,7 @@ class Told:
     def proof_of(self, answer):
         """What the checking model is asked about a finished answer, with the same state."""
         asked = TO_BE_TOLD.format(question=self.question, answer=answer)
-        return {name: yes_or_no(asked + question) for name, question in PROOF.items()}
+        return {name: yes_or_no(asked + question) for name, question in (PROOF | {"adds": f"Does the answer {of(self.book).adds}?"}).items()}
 
     def proof_by_the_sheet(self, answer):
         """(state, questions) for an answer about the book itself: what the sheet tells, and not the lines."""
@@ -185,7 +185,7 @@ class Told:
         numbers = list(self.lines)
         for start in range(0, len(numbers), LINES_AT_ONCE):
             stretch = {f"{number:03}": self.lines[number] for number in numbers[start : start + LINES_AT_ONCE]}
-            state = STATE.format(who=self.who, lines="\n".join(f"{number}\t{words}" for number, words in stretch.items()))
+            state = STATE.format(who=self.who, lines=as_told(self.book, dict(zip(numbers[start:], stretch.values())), lambda number, words: f"{number:03}\t{words}"))
             choice = {"type": "choice", "instructions": asked, "criteria": stretch | {NO_LINE: NO_LINE_TELLS}}
             yield state, {"line": choice}
 
@@ -243,7 +243,7 @@ def sentences(night, language, alone=False):
 
 
 def _lines(night, line, language):
-    return "\n".join(night.up_to(line, language).values())
+    return as_told(night.book_at(line).book, night.up_to(line, language))
 
 
 def _questions(question):

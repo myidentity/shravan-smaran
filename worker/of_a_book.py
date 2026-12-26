@@ -43,7 +43,11 @@ class OfABook:
     once_more: str  # what it is told when it took them for its own
     on_cards: str  # and how a card is to speak of them
     ours: dict  # {language: the words by which it does}
+    rests_on: str = ""  # which lines a card may rest on, {lines}: for a book in which few are short enough to stand on one
     says_quotes: bool = False  # whether the words between quotation marks may be theirs
+    says_i: tuple = ()  # ((a line, who says "I" from there on), ...), in a book where not everywhere the same one does
+    # How the model that checks is asked whether a sentence adds something: 'Does "..." {adds}?'
+    adds: str = "add a wish, a fear, a reason, a deed or words that no line tells, or give one person's to another"
 
 
 OF = {
@@ -68,7 +72,15 @@ Two people say "I" in the lines, one after the other, and the book names neither
 stranger" for the second, whom he meets in the train, never "I" or "you", and never a name for either. The lines are only the beginning of a story: say
 nothing of what may come of it, nor whether what the stranger tells is true. No advice, no praise, nothing about the reader.""",
         ours=THEIR_WORDS,
+        rests_on="""\
+Few lines of this author are short enough to stand on a card. So each of your cards rests on one of the lines that follow, each on another one: it asks for
+what that line tells, and answers from it and from the lines around it. Copy its number whole, all its figures. Take those of which there is something to tell.
+{lines}
+
+Each title is a small sentence that says who does what: "The servants work until evening".""",
         says_quotes=True,
+        says_i=((10001, "The traveller"), (10020, "The stranger")),
+        adds="say something that no line tells, or say of one person what the lines tell of another",
     ),
 }
 
@@ -76,6 +88,17 @@ nothing of what may come of it, nor whether what the stranger tells is true. No 
 def of(book):
     """What is this book's own. `book`: a `book.books.Book`."""
     return OF[book.key]
+
+
+def as_told(book, lines, row=lambda number, words: words):
+    """The lines as a model is given them, each written by `row`; before each stands who says it, in a book where not everywhere the same one says "I". Measured on ten true and ten untrue sentences
+    about the second book: of the true ones the check let 4 stand without that and with the first book's question, and 10 with it and with this book's `adds`; of the untrue ones none either way."""
+
+    def said(number, words):
+        who = next((one for first, one in reversed(of(book).says_i) if number >= first), None)
+        return f"{who}: {words}" if who else words
+
+    return "\n".join(row(number, said(number, words)) for number, words in lines.items())
 
 
 def takes_for_ours(text, language, book=FIRST):

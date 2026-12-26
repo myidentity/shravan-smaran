@@ -5,6 +5,7 @@ import re
 from dataclasses import replace
 
 from worker.checks import check, yes_or_no
+from worker.of_a_book import of
 from worker.smaran.texts import ADDS, ANSWERS, TELLS
 from worker.smaran.written import MOST_POINTS, twice
 
@@ -25,7 +26,7 @@ async def proved(card, given, client, purse, note=lambda why: None):
     if len(asked) < ENOUGH:
         note("no point is left")
         return None
-    looks = await _look(given, client, purse, _of_title(card) | _of_points(card, asked) | _of_card(card, asked))
+    looks = await _look(given, client, purse, _of_title(card) | _of_points(card, asked, given.book) | _of_card(card, asked))
     if (sure := looks["tells_title"].noul) < TOLD:
         note(f"the lines do not tell its title ({sure:.2f})")
         return None
@@ -67,9 +68,9 @@ def _of_title(card):
     return {"tells_title": yes_or_no(TELLS.format(point=card.title["en"]))}
 
 
-def _of_points(card, places):
+def _of_points(card, places, book):
     return {
-        f"{name}_{n}": yes_or_no(text.format(point=card.points[n]["en"]))
+        f"{name}_{n}": yes_or_no(text.format(point=card.points[n]["en"], adds=of(book).adds))
         for n in places
         for name, text in (("tells", TELLS), ("adds", ADDS))
     }
