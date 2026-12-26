@@ -3,6 +3,7 @@
 import secrets
 import sqlite3
 import time
+from contextlib import suppress
 from pathlib import Path
 
 from book.sarvam import Plain
@@ -31,9 +32,10 @@ def open_db(path, may_bring_over=False):
 def _open(path, may_bring_over):
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     Path(path).touch(mode=OWNER_ONLY)
-    for found in (Path(path), *(Path(f"{path}{end}") for end in BESIDE)):
-        if found.exists():
-            found.chmod(OWNER_ONLY)  # one that was there already; those that SQLite makes itself take the mode of the store
+    Path(path).chmod(OWNER_ONLY)  # one that was there already
+    for end in BESIDE:  # those that SQLite makes itself take the mode of the store
+        with suppress(FileNotFoundError):  # there are none, or another program has just closed the store and taken them away
+            Path(f"{path}{end}").chmod(OWNER_ONLY)
     db = sqlite3.connect(path, timeout=WAIT_FOR_THE_OTHER, isolation_level=None)
     db.row_factory = sqlite3.Row
     _write_ahead(db)

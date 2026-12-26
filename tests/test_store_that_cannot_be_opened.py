@@ -114,3 +114,19 @@ def test_programs_that_open_a_new_store_at_the_same_moment_all_get_it(tmp_path):
     ]
     said = [one.communicate(timeout=60)[1].strip().splitlines()[-1:] for one in started]
     assert said == [[]] * 4
+
+
+@pytest.mark.parametrize("beside", ["-wal", "-shm"])
+def test_a_file_beside_the_store_that_another_program_has_just_taken_away_stops_nobody(tmp_path, monkeypatch, beside):
+    """Whoever closes the store last takes both away, also in the moment between another one's look and its next step."""
+    open_db(tmp_path / "club.db").close()
+    (tmp_path / f"club.db{beside}").touch()
+    change = Path.chmod
+
+    def too_late(path, mode):
+        if path.name.endswith(beside):
+            path.unlink()
+        change(path, mode)
+
+    monkeypatch.setattr(Path, "chmod", too_late)
+    open_db(tmp_path / "club.db").close()
