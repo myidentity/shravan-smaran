@@ -120,8 +120,8 @@ def test_it_is_a_picture_of_1080_by_1620_and_of_one_megabyte_at_most(made, code,
 
 def test_a_file_that_would_be_larger_is_made_anew_at_720_by_1080(made):
     """Not one of the real ones is: the canvas is made to give more."""
-    heavy = """() => { const real = HTMLCanvasElement.prototype.toBlob;
-      HTMLCanvasElement.prototype.toBlob = function (take, type) { real.call(this, (blob) => take(new Blob([blob, new Uint8Array(this.width === 1080 ? 1_000_000 : 0)], { type })), type); }; }"""
+    heavy = """() => { const real = HTMLCanvasElement.prototype.toDataURL;
+      HTMLCanvasElement.prototype.toDataURL = function (type) { return real.call(this, type).replace(/=+$/, "") + (this.width === 1080 ? "A".repeat(1_340_000) : ""); }; }"""
     file = made("en", SHORT["en"], "Asha", script=heavy)
     assert (file["wide"], file["high"]) == (720, 1080) and file["bytes"] <= 1_000_000
     first, second = file["painted"]

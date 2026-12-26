@@ -34,13 +34,13 @@ export async function makePicture(what) {
   const asked = letters(what);
   const tooLate = new Promise((resolve) => setTimeout(resolve, WAITS, "too late"));
   const [images, first] = await Promise.all([drawings(), Promise.race([asked, tooLate])]);
-  return { blob: await png(what, images), later: first === "too late" ? asked : null };
+  return { blob: png(what, images), later: first === "too late" ? asked : null };
 }
 
-async function png(what, images) {
-  const large = await drawnAt(1, what, images);
+function png(what, images) {
+  const large = drawnAt(1, what, images);
   if (large && large.size <= MOST) return large;
-  const small = await drawnAt(SMALLER, what, images);
+  const small = drawnAt(SMALLER, what, images);
   if (!small) throw new Error("this phone makes no picture");
   return small;
 }
@@ -50,5 +50,13 @@ function drawnAt(scale, what, images) {
   const ctx = canvas.getContext("2d");
   ctx.scale(scale, scale);
   paint(ctx, what, images);
-  return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+  return asFile(canvas.toDataURL("image/png"));
+}
+
+/** `canvas.toBlob` would give it at once, but Chrome does that only when nothing else goes on, and on a page on which something moves it took seven seconds. Null where the phone has
+ * no room for a canvas: then the address is empty. */
+function asFile(address) {
+  const [kind, inside] = address.split(",");
+  if (!inside) return null;
+  return new Blob([Uint8Array.from(atob(inside), (letter) => letter.charCodeAt(0))], { type: kind.slice("data:".length, kind.indexOf(";")) });
 }
