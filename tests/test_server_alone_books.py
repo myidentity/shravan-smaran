@@ -176,6 +176,14 @@ def test_a_question_goes_with_the_furthest_line_of_the_book_she_has_open(made):
     assert [ask[0] for ask in asks] == [8, 10003, 8] and len({ask[1] for ask in asks}) == 3, "and never in one pause with one about the other"
 
 
+def test_a_question_aloud_in_the_second_book_goes_with_her_line_there(made):
+    reads_to(made, 8)
+    made.moves.go_on(made.id, "eye", None, None, SECOND)
+    made.moves.view(made.id, 10001, 10003)
+    made.moves.ask(made.id)
+    assert made.asks()[-1][0] == 10003, "not with line 8, where she stands in the first book"
+
+
 # Who is nobody yet
 
 
