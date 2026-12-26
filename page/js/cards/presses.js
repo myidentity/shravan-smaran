@@ -15,7 +15,7 @@ export const PRESSES = {
   remembered: ({ cards }) => cards.press("remembered"),
   not_today: ({ cards }) => cards.press("not_today"),
   try_again: ({ cards }) => cards.tryAgain(),
-  send_card: ({ cards }) => sendCard(cards.card), // in the tap itself: the phone opens its sheet at no other time
+  send_card: async ({ cards }) => (await sendCard(cards.card)) || cards.draw(), // asked in the tap itself: the phone opens its sheet at no other time. Refused, the press goes
 };
 
 /** To the screen she came from. */

@@ -31,9 +31,6 @@ export const PRESSES = {
   change_done: there((share) => share.done()),
 };
 
-/** After each drawing. Nothing here has to be put right then. */
-export function showKept() {}
-
 /** Once, for the page: what she types as her name. */
 export function hearKept(app, share) {
   const hear = ({ target, isComposing }) => {

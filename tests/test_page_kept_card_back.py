@@ -133,6 +133,7 @@ def test_after_a_refusal_the_press_on_a_cards_back_is_not_offered_again(alone, o
     the_back(page)
     tap(page, "send_card")
     page.wait_for_timeout(100)
+    assert "send_card" not in presses(page) and "remembered" in presses(page), "it goes at once: a press that does nothing is not left standing"
     tap(page, "front")
     the_back(page)
     assert "send_card" not in presses(page) and "remembered" in presses(page)

@@ -7,7 +7,7 @@ import { put } from "../html.js";
 import { keepFor } from "../keep.js";
 import { room } from "../keyboard.js";
 import { phoneLanguage } from "../languages.js";
-import { hearKept, showKept } from "../kept/presses.js";
+import { hearKept } from "../kept/presses.js";
 import { loadsAnew } from "../made.js";
 import { pictures } from "../pictures.js";
 import { hasWords, loadWords, speaker } from "../words.js";
@@ -71,7 +71,6 @@ function draw() {
   openText();
   fetchPlates(app.querySelector(".page"), reader.night);
   fillField();
-  showKept(app, reader.share);
   controls.show(reader.place, say);
   goOnAtOnce();
 }
