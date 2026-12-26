@@ -65,7 +65,7 @@ def everything(book):
     """Each file that Night Two needs, by its name in the prompt of whoever lays the files."""
     texts, sounds = book.folder, book.sounds.with_name("night-02")
     files = {"the author's text": text_file("mr", texts, 2), "who is who": texts / "night-02.who.txt", "its people": texts / "night-02.people.txt", "what it is called": called_file(texts, 2)}
-    files |= {"its cards": cards_file(1, texts, 2), "the table of its pictures": pictures_file(1, texts, 2), "a picture": texts / "pictures" / "made-up" / "04.webp"}
+    files |= {"its cards": cards_file(1, texts, 2), "the table of its pictures": pictures_file(1, texts, 2), "a picture": texts / "pictures" / "made-up-two" / "04.webp"}
     for code in ("en", "kn"):
         files |= {f"text {code}": text_file(code, texts, 2), f"times {code}": times_file(code, 1, texts, 2), f"sound {code}": sounds / code / "part-1.m4a"}
         files |= {f"card {number} {side} {code}": sound_file(sounds, code, number, side) for number in (11, 12, 13) for side in ("front", "back")}
@@ -92,7 +92,7 @@ def test_a_night_that_lacks_a_line_a_card_or_its_name_in_one_language_is_not_her
         (text_file("kn", texts, 2), lambda text: text.replace("16\t", "99\t")),
         (cards_file(1, texts, 2), lambda text: text.replace('"dropped": false', '"dropped": true', 1)),
         (called_file(texts, 2), lambda _: json.dumps({"en": "The lamp on the hill"})),
-        (pictures_file(1, texts, 2), lambda _: json.dumps({"folder": "made-up", "by_ear": [], "plates": []})),
+        (pictures_file(1, texts, 2), lambda _: json.dumps({"folder": "made-up-two", "by_ear": [], "plates": []})),
     ):
         held = path.read_text(encoding="utf-8")
         assert broken(held) != held

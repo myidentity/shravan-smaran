@@ -3,9 +3,11 @@ alone" in `server/MESSAGES.md` says, also what it does with `view` and what it r
 
 import asyncio
 import json
+from types import SimpleNamespace
 
 from aiohttp import web
 
+from server.nights import may_open, place_in, told
 from tests.page_server import FIRST, PAGE, StandInServer, a_sound
 
 MOST_AT_ONCE = 60  # lines in one view
@@ -34,11 +36,11 @@ class AloneServer(StandInServer):
     # Steering
 
     def be(self, language="en", place="door", way="ear", line=FIRST, furthest=None, finished=None):
-        """This browser is somebody already."""
+        """This browser is somebody already. The night she has open is the one in which `line` stands."""
         furthest = line if furthest is None else furthest
         self.you = {
             "language": language, "way": way, "place": place, "line": line, "furthest": furthest, "ask": None,
-            "finished": furthest >= self.last if finished is None else finished,
+            "finished": furthest >= self.book.of(line).last if finished is None else finished,
         }  # fmt: skip
         return self
 
@@ -72,7 +74,8 @@ class AloneServer(StandInServer):
     # Talking
 
     def state(self):
-        return {"t": "reader", "languages": ["en", "kn"], "you": self.you, "over": self.over, "cards": self.summary(), "club_light": self.club_light}
+        nights = told(self.book, SimpleNamespace(**self.you)) if self.you else []
+        return {"t": "reader", "languages": ["en", "kn"], "you": self.you, "nights": nights, "over": self.over, "cards": self.summary(), "club_light": self.club_light}
 
     async def _take(self, message):
         why = self.why.get(message["t"])
@@ -90,10 +93,22 @@ class AloneServer(StandInServer):
 
     @property
     def last(self):
+        """Of Night One."""
         return self.night["en"]["last"]
 
+    @property
+    def open_now(self):
+        """The night she has open: nothing but `go_on` and `restart` leads out of it."""
+        return self.book.of(self.you["line"])
+
     def _is_line(self, line):
-        return isinstance(line, int) and not isinstance(line, bool) and FIRST <= line <= self.last
+        return isinstance(line, int) and not isinstance(line, bool) and self.open_now.first <= line <= self.open_now.last
+
+    def _wanted(self, message):
+        """The night a press names, or the one she has open; False for one that she may not open."""
+        if message.get("night") is None:
+            return self.open_now
+        return next((night for night in may_open(self.book, self.you["furthest"]) if night is self.book.numbered(message["night"])), False)
 
     def _be(self, places, **changes):
         if not self.you or self.you["place"] not in places:
@@ -107,8 +122,8 @@ class AloneServer(StandInServer):
     def _stand(self, line, furthest):
         """Whoever has come to the last line has finished."""
         self.you = {**self.you, "line": line, "furthest": max(furthest, self.you["furthest"])}
-        if self.you["furthest"] >= self.last:
-            self._finish()
+        if self.you["furthest"] >= self.open_now.last:
+            self._finish(self.open_now.number)
 
     def _on_hello(self, message):
         assert message["alone"] is True and "link" not in message
@@ -132,15 +147,21 @@ class AloneServer(StandInServer):
     def _on_go_on(self, message):
         if not self.you or message["way"] not in ("ear", "eye"):
             return False
+        wanted = self._wanted(message)
+        if not wanted:
+            return False
         if self.you["place"] == "reading":
             self._along(message.get("line"))
+        if wanted is not self.open_now:
+            self.you = {**self.you, "line": place_in(self.book, wanted, SimpleNamespace(**self.you)), "finished": False}
         self.you = {**self.you, "ask": None, "way": message["way"], "place": "reading" if message["way"] == "ear" else "text"}
 
     def _on_restart(self, message):
-        if not self.you:
+        wanted = self.you and self._wanted(message)
+        if not wanted:
             return False
-        self.you = {**self.you, "line": FIRST, "finished": False}
-        return self._on_go_on(message)
+        self.you = {**self.you, "line": wanted.first, "finished": False}
+        return self._on_go_on({**message, "line": None})
 
     def _on_at(self, message):
         if self.you and self.you["place"] == "reading":
@@ -157,7 +178,7 @@ class AloneServer(StandInServer):
 
     def _read_to(self, last):
         """By eye whoever has the last line before her has finished."""
-        if last == self.last:
+        if last == self.open_now.last:
             self.you = {**self.you, "finished": True}
 
     def _on_read_far(self, message):
@@ -173,7 +194,7 @@ class AloneServer(StandInServer):
         return self._be(ANYWHERE, place="text" if self.you["way"] == "eye" else "paused")
 
     def _on_ended(self, _):
-        if not self.you or self.you["line"] != self.last:
+        if not self.you or self.you["line"] != self.open_now.last:
             return False
         return self._be(("reading",), place="ended", finished=True)
 

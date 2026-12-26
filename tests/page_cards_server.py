@@ -1,4 +1,4 @@
-"""What the stand-in server knows of cards, as "The cards" in `server/MESSAGES.md` says: which come today, five at most, what a press does to them, and
+"""What the stand-in server knows of cards, as "The cards" in `server/MESSAGES.md` says: which come today, five that come back at most, what a press does to them, and
 their sound. Whoever has not finished the night is told no word of one. Steered by a test."""
 
 import asyncio
@@ -39,6 +39,30 @@ NIGHT = [
     },
 ]  # fmt: skip
 
+NIGHT_TWO = [
+    {
+        "number": 5510238860, "from": "night", "night": 2, "drawing": "path",
+        "question": {"en": "Who rowed them out?", "kn": "ಅವರನ್ನು ದೋಣಿಯಲ್ಲಿ ಯಾರು ಕರೆದೊಯ್ದರು?"},
+        "title": {"en": "Out at dusk", "kn": "ಸಂಜೆಯ ದೋಣಿ"},
+        "points": [{"en": "Bhika rowed the boat.", "kn": "ಭಿಕಾ ದೋಣಿ ನಡೆಸಿದ."}],
+        "quote": {"en": "Bhika rowed them out at dusk.", "kn": "ಸಂಜೆ ಭಿಕಾ ಅವರನ್ನು ದೋಣಿಯಲ್ಲಿ ಕರೆದೊಯ್ದ."},
+    },
+    {
+        "number": 5510238861, "from": "night", "night": 2, "drawing": "lamp",
+        "question": {"en": "What did the lamp do?", "kn": "ದೀಪ ಏನು ಮಾಡಿತು?"},
+        "title": {"en": "Red, then dark", "kn": "ಕೆಂಪು, ಆಮೇಲೆ ಕತ್ತಲೆ"},
+        "points": [{"en": "The lamp turned red.", "kn": "ದೀಪ ಕೆಂಪಾಯಿತು."}],
+        "quote": {"en": "The lamp turned red, and then dark.", "kn": "ದೀಪ ಕೆಂಪಾಯಿತು, ಆಮೇಲೆ ಆರಿತು."},
+    },
+    {
+        "number": 5510238862, "from": "night", "night": 2, "drawing": "hands",
+        "question": {"en": "What did Shyam’s mother do with the child?", "kn": "ಶ್ಯಾಮನ ತಾಯಿ ಮಗುವನ್ನು ಏನು ಮಾಡಿದಳು?"},
+        "title": {"en": "In her arms", "kn": "ಅವಳ ತೋಳಲ್ಲಿ"},
+        "points": [{"en": "Shyam’s mother took the child in her arms.", "kn": "ಶ್ಯಾಮನ ತಾಯಿ ಮಗುವನ್ನು ಎತ್ತಿಕೊಂಡಳು."}],
+        "quote": {"en": "Mother took it in her arms.", "kn": "ತಾಯಿ ಅದನ್ನು ಎತ್ತಿಕೊಂಡಳು."},
+    },
+]  # fmt: skip
+
 OWN = {
     "number": 7120045518, "from": "own", "drawing": "bird", "asked": {"days": 1, "weekday": 4},
     "question": {"en": "What does Bayo mean?", "kn": "ಬಯೋ ಅಂದರೆ ಏನು?"},
@@ -55,17 +79,21 @@ def own(k=0, **more):
     return {**OWN, "number": OWN["number"] + k, **more}
 
 
+def _night_of(card):
+    return card.get("night", 1)
+
+
 class HasCards:
-    """For a stand-in server: `gives` are the cards for whoever finishes, `hold(...)` what somebody has already."""
+    """For a stand-in server: `gives` are the cards for whoever finishes Night One, `gives_two` for whoever finishes Night Two, `hold(...)` what somebody has already."""
 
     def _begin_cards(self):
-        self.gives = []
-        self.kept, self.own_name = list(NIGHT), None  # what `night_cards` tells
+        self.gives, self.gives_two = [], []
+        self.kept, self.kept_of_two, self.own_name = list(NIGHT), list(NIGHT_TWO), None  # what `night_cards` tells
         self.has_finished = False
         self.from_evening = False  # the night's cards came from an open evening, and her own book has not come to its end
-        self.held = []  # {card, due, rung, new}: hers, in the order in which they come
+        self.held = []  # {card, due, rung, new, given}: hers, in the order in which they come
         self.day = 0
-        self.pressed = {}  # day: how many presses it has had
+        self.pressed = {}  # day: how many presses it has had on cards that came back
         self.aloud = True
         self.counted = []  # (what, number) of every press that counted
         self.tells = False  # this page has asked for its cards
@@ -74,8 +102,9 @@ class HasCards:
     # Steering
 
     def hold(self, *cards, new=False, due=0, rung=0):
+        """`new`: given today, and not pressed yet."""
         self.has_finished = True
-        self.held += [{"card": card, "due": due, "rung": rung, "new": new} for card in cards]
+        self.held += [{"card": card, "due": due, "rung": rung, "new": new, "given": self.day if new else self.day - 1} for card in cards]
         return self
 
     def turn(self, days=1):
@@ -103,14 +132,20 @@ class HasCards:
     def date(self):
         return f"day {self.day}"
 
-    def _finish(self):
-        """She has come to the last line: the first time she is given the cards."""
-        if not self.has_finished:
-            self.hold(*self.gives, new=True, due=self.day)
+    def _finish(self, night=1):
+        """She has come to the last line of a night: the first time she is given its cards."""
+        if not any(_night_of(one["card"]) == night for one in self.held) and not (night == 1 and self.has_finished):
+            self.hold(*(self.gives if night == 1 else self.gives_two), new=True, due=self.day)
+
+    def _is_given_today(self, one):
+        return one["card"]["from"] == "night" and one["given"] == self.day
 
     def _today(self):
+        """First those of a night that she was given today, all of them; behind them those that come back, five a day at most."""
         due = [one for one in self.held if one["due"] <= self.day]
-        return due[: max(0, A_DAY - self.pressed.get(self.day, 0))]
+        given = [one for one in due if self._is_given_today(one)]
+        back = [one for one in due if not self._is_given_today(one)]
+        return given + back[: max(0, A_DAY - self.pressed.get(self.day, 0))]
 
     def summary(self):
         return {"has": self.has_finished and bool(self.held), "today": self.has_finished and bool(self._today())}
@@ -122,7 +157,8 @@ class HasCards:
             told["points"] = [point[code] for point in card["points"]]
         at = f"/said/w{card['number']}/{{}}" if card["from"] == "own" else f"/card-sound/{code}/{card['number'] % 10}/{{}}.m4a"
         told.setdefault("sounds", {side: at.format(side) for side in ("front", "back")})
-        return {**told, "new": one["new"], "back_in": LADDER[one["rung"]]}
+        of_a_night = {"night": _night_of(card), "given": self._is_given_today(one)} if card["from"] == "night" else {}
+        return {**told, **of_a_night, "new": one["new"], "back_in": LADDER[one["rung"]]}
 
     def cards_message(self):
         if not self.has_finished:
@@ -146,12 +182,13 @@ class HasCards:
         self.tells = True
 
     def night_cards(self, message):
-        """`night_cards`, or `sorry`: only at "/", for who has come to the last line, and of the one night there is. `kept`: the cards of the book's file; `own_name`: of her row."""
-        if not self.you or self.you["place"] not in PLACES or self.you["furthest"] < self.last or message.get("night") != 1 or isinstance(message["night"], bool):
+        """`night_cards`, or `sorry`: only at "/", and of a night to whose last line she has come. `kept`, `kept_of_two`: the cards of the book's files; `own_name`: of her row."""
+        night = self.book.numbered(message.get("night"))
+        if not self.you or self.you["place"] not in PLACES or night is None or self.you["furthest"] < night.last:
             return {"t": "sorry", "n": message["n"]}
-        code = self.you["language"]
-        cards = [{"number": k, "title": card["title"][code], "quote": card["quote"][code], "drawing": card["drawing"]} for k, card in enumerate(self.kept, 1)]
-        return {"t": "night_cards", "n": message["n"], "night": 1, "name": self.own_name, "cards": cards}
+        code, first, kept = self.you["language"], *((1, self.kept) if night.number == 1 else (11, self.kept_of_two))
+        cards = [{"number": k, "title": card["title"][code], "quote": card["quote"][code], "drawing": card["drawing"]} for k, card in enumerate(kept, first)]
+        return {"t": "night_cards", "n": message["n"], "night": night.number, "name": self.own_name, "called": night.called.get(code), "cards": cards}
 
     def _pressed_card(self, message):
         """Hers, and of today, shown today; any other is as if it were not there."""
@@ -161,7 +198,7 @@ class HasCards:
 
     def _count(self, message, one, days, rung):
         self.counted.append((message["t"], message["card"]))
-        self.pressed[self.day] = self.pressed.get(self.day, 0) + 1
+        self.pressed[self.day] = self.pressed.get(self.day, 0) + (not self._is_given_today(one))
         one.update(due=self.day + days, rung=rung, new=False)
 
     def _on_remembered(self, message):

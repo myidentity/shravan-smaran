@@ -14,7 +14,7 @@ from pathlib import Path
 
 from aiohttp import web
 
-from tests.made_night import starts_in
+from tests.made_night import CALLED, LATER, LATER_IN_TWO, starts_in
 from tests.made_pictures import files_in, table_for
 from tests.page_call import STAND_IN
 from tests.page_cards_server import HasCards
@@ -26,28 +26,63 @@ IN_THE_BOOK = ("reading", "paused", "asking")
 MAY_TALK = ("room", "reading", "paused")  # where a discussion shows
 
 
+PLAIN = {"en": "Shyam looked for the key.", "kn": "ಶ್ಯಾಮ ಕೀಲಿಯನ್ನು ಹುಡುಕಿದ."}
+PLAIN_IN_TWO = {"en": "Bhika rowed towards the lamp.", "kn": "ಭಿಕಾ ದೀಪದ ಕಡೆಗೆ ದೋಣಿ ನಡೆಸಿದ."}
+
+
 def a_night(lines=30, seconds_a_line=1.0, texts=None, seconds=None):
     """The part of a night in two languages: every line takes the same time, but for the first in Kannada. `seconds`: how long the English is."""
-    texts = texts or {}
-    last = FIRST + lines - 1
-    begins = {code: starts_in(code, lines, seconds_a_line) for code in ("en", "kn")}
+    return _one(1, FIRST, lines, seconds_a_line, texts or {}, seconds)
+
+
+def the_night_after(night, lines=20, seconds_a_line=1.0, texts=None, seconds=None):
+    """Night Two, whose lines go on where those of `night` end. It says other things, has pictures of its own, and its Kannada is later by another number."""
+    return _one(2, night["en"]["last"] + 1, lines, seconds_a_line, texts or {}, seconds)
+
+
+def _one(number, first, lines, seconds_a_line, texts, seconds):
+    last = first + lines - 1
+    later, plain, at = (LATER, PLAIN, "") if number == 1 else (LATER_IN_TWO, PLAIN_IN_TWO, f"{number}/")
+    begins = {code: starts_in(code, lines, seconds_a_line, later) for code in ("en", "kn")}
     more = (seconds or begins["en"][-1]) - begins["en"][-1]
-    table = table_for(FIRST, last)
+    table = table_for(first, last, number)
     pictures = {way: {str(line): f"/picture/{table['folder']}/{name}.webp" for line, name in table[way]} for way in ("by_ear", "plates")}
-    plain = {"en": "Shyam looked for the key.", "kn": "ಶ್ಯಾಮ ಕೀಲಿಯನ್ನು ಹುಡುಕಿದ."}
     return {
         code: {
             "language": code,
-            "first": FIRST,
+            "first": first,
             "last": last,
             "seconds": round(begins[code][-1] + more, 2),
-            "sound": f"/sound/{code}.m4a",
-            "lines": {str(n): texts.get(code, {}).get(n, plain[code]) for n in range(FIRST, last + 1)},
-            "starts": {str(FIRST + k): second for k, second in enumerate(begins[code][:-1])},
+            "sound": f"/sound/{at}{code}.m4a",
+            "lines": {str(n): texts.get(code, {}).get(n, plain[code]) for n in range(first, last + 1)},
+            "starts": {str(first + k): second for k, second in enumerate(begins[code][:-1])},
             "pictures": pictures,
         }
         for code in ("en", "kn")
     }
+
+
+class OneNight:
+    """One of the two for `server/nights.py`, which counts here as it does in the server: what it asks of a night, and nothing else."""
+
+    def __init__(self, number, parts):
+        self.number, self.parts, self.called = number, parts, CALLED if number == 2 else {}
+        self.first, self.last = parts["en"]["first"], parts["en"]["last"]
+
+    def minutes(self, language, line=None):
+        part = self.parts[language]
+        return max(1, int((part["seconds"] - (0 if line is None else part["starts"].get(str(line), 0))) / 60 + 0.5))
+
+
+class Book:
+    def __init__(self, *nights):
+        self.nights = tuple(OneNight(number, parts) for number, parts in enumerate(nights, 1))
+
+    def of(self, line):
+        return next((night for night in reversed(self.nights) if line >= night.first), self.nights[0])
+
+    def numbered(self, number):
+        return next((night for night in self.nights if night.number == number and type(number) is int), None)
 
 
 def a_sound(seconds):
@@ -72,8 +107,10 @@ class StandInServer(HasCards):
     def __init__(self, folder, night=None):
         self._begin_cards()
         self.card_sound_bytes = a_sound(0.4)
+        self.nights_asked = []  # (number, language) of every night that a page has fetched
         self.folder = folder  # of what is served besides the page: a sound for each language, and the pictures
         files_in(folder / "pictures")
+        files_in(folder / "pictures", night=2)
         self.read(night or a_night())
         self.inviter = {"id": 1, "name": "Rajesh", "colour": 0}
         self.name = "Our family book club"
@@ -109,11 +146,16 @@ class StandInServer(HasCards):
 
     # Steering
 
-    def read(self, night):
-        """The night that is read, and for each language a sound as long as its lines."""
-        self.night = night
-        for code, part in night.items():
-            (self.folder / f"{code}.wav").write_bytes(a_sound(part["starts"][str(part["last"])] + 1))
+    def read(self, night, second=True):
+        """The nights that are here, and for each language a sound as long as its lines. `second`: Night Two, or True for a plain one, or None: it is not here."""
+        self.night, self.second = night, the_night_after(night) if second is True else second
+        self.book = Book(*filter(None, (night, self.second)))
+        for number, parts in enumerate(filter(None, (night, self.second)), 1):
+            for code, part in parts.items():
+                self._sound_file(number, code).write_bytes(a_sound(part["starts"][str(part["last"])] + 1))
+
+    def _sound_file(self, number, code):
+        return self.folder / f"{code}.wav" if number == 1 else self.folder / f"{number}-{code}.wav"
 
     def tell_state(self, **changes):
         """Changes something and says so to the page."""
@@ -168,7 +210,9 @@ class StandInServer(HasCards):
         app.router.add_get("/ws", self._socket)
         app.router.add_get("/c/{link}", self._page)
         app.router.add_get("/night/{language}.json", self._night)
+        app.router.add_get("/night/{number}/{language}.json", self._night)
         app.router.add_get("/sound/{language}.m4a", self._sound)
+        app.router.add_get("/sound/{number}/{language}.m4a", self._sound)
         app.router.add_get("/picture/{folder}/{name}.webp", self._picture)
         app.router.add_get("/page/js/livekit.js", self._where_the_library_is)
         app.router.add_get("/stand-in/livekit.js", self._library)
@@ -185,8 +229,16 @@ class StandInServer(HasCards):
     async def _page(self, _):
         return web.FileResponse(PAGE / "together.html")
 
+    def _which(self, request):
+        """As in the server: Night One's address has no number."""
+        number = request.match_info.get("number", "1")
+        night = self.book.numbered(int(number)) if number.isdigit() else None
+        if night is None or (night.number == 1 and "number" in request.match_info):
+            raise web.HTTPNotFound
+        return night
+
     async def _sound(self, request):
-        return web.FileResponse(self.folder / f"{request.match_info['language']}.wav")
+        return web.FileResponse(self._sound_file(self._which(request).number, request.match_info["language"]))
 
     async def _picture(self, request):
         """A test takes one away by deleting its file."""
@@ -196,7 +248,9 @@ class StandInServer(HasCards):
         return web.FileResponse(file, headers={"Content-Type": "image/webp", "Cache-Control": "no-cache"})
 
     async def _night(self, request):
-        return web.json_response(self.night[request.match_info["language"]])
+        night, code = self._which(request), request.match_info["language"]
+        self.nights_asked.append((night.number, code))
+        return web.json_response(night.parts[code])
 
     async def _where_the_library_is(self, _):
         """The page's own module, with the stand-in's address and hash in place of the real ones."""
