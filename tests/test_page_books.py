@@ -118,7 +118,7 @@ def test_a_press_that_was_lost_with_the_line_is_made_good(alone, opens):  # noqa
     alone.drop(stay_away=True)
     presses(page, "open_book", SECOND_BOOK)
     alone.open = True
-    wait_for(page, lambda: alone.you["book"] == SECOND_BOOK, 9000)
+    wait_for(page, lambda: alone.you["book"] == SECOND_BOOK, 9)
     assert alone.elsewhere[FIRST_BOOK]["line"] == 258 and alone.you["place"] == "door"
 
 
@@ -134,7 +134,7 @@ def test_a_page_that_has_a_book_open_which_is_not_here_any_more_opens_the_first_
     alone.read_second(None, None)
     alone.be(line=258)
     alone.drop()
-    wait_for(page, lambda: "ಶ್ಯಾಮ" in is_open(page) or "Shyam" in is_open(page), 9000)
+    wait_for(page, lambda: "ಶ್ಯಾಮ" in is_open(page) or "Shyam" in is_open(page), 9)
     page.wait_for_selector("text=Where were we?")
     assert not any(word in is_open(page) for word in ("Hungry", "Tagore", PLAIN["en"])) and alone.you["line"] == 258 and alone.you["place"] == "door"
 

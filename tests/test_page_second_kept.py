@@ -8,7 +8,7 @@ from tests.page_alone_browser import KEPT, alone, browser, opens, tap  # noqa: F
 from tests.page_alone_server import SECRET
 from tests.page_alone_texts import a_book
 from tests.page_cards_server import NIGHT, OF_THE_SECOND
-from tests.page_kept_browser import PAINTS, TAKES, handed, holds, on_it, painted, to_the_picture
+from tests.page_kept_browser import PAINTS, TAKES, handed, holds, longest, on_it, painted, to_the_picture
 from tests.page_second_book import FIRST_BOOK, SECOND_BOOK
 from tests.page_second_browser import COVERS
 from tests.page_second_screens import MANY, START, made_up
@@ -59,6 +59,23 @@ def test_it_names_its_book_and_has_its_cover(alone, opens, book):  # noqa: F811
     assert page.locator("[data-press=kept_of]").count() == 0, "the other book's is offered where that one is open"
     asked = {name: value for name, value in alone.said("night_cards")[0].items() if name not in ("n", "t")}
     assert asked == ({"night": 1} if book == FIRST_BOOK else {"night": 1, "book": SECOND_BOOK})
+
+
+@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("long", [False, True], ids=["short cards", "the longest cards"])
+def test_its_cover_stands_beside_the_headline_however_long_the_cards_are(alone, opens, code, long):  # noqa: F811
+    """Where they are long she gives way, who holds the book; and no word of the picture runs into the cover, nor does it hang out of the tree's crown."""
+    finished_both(alone, code=code)
+    if long:
+        alone.kept_of_the_second = [{**longest(k), "book": SECOND_BOOK} for k in range(3)]
+    page = to_the_picture(opens(script=PAINTS + TAKES, wait=".phone.home", locale=f"{code}-IN"))
+    all_of_it = painted(page)
+    drawn = [one for one in all_of_it["drawings"] if COVERS["second"] in one["src"]]
+    assert len(drawn) == (1 if long else 2)
+    [cover] = [one for one in drawn if one["x"] > 800]
+    assert cover["x"] + cover["wide"] <= 1080 - 50 and 20 <= cover["y"] and cover["y"] + cover["high"] < 232 and cover["wide"] >= 100
+    head = [one for one in all_of_it["words"] if one["y"] < 232 and one["at"][4:] == [0, 0]]  # those on a card are painted from its middle
+    assert len(head) == 2 and all(one["x"] + one["wide"] <= cover["x"] - 16 for one in head)
 
 
 @pytest.mark.parametrize(("code", "sentence"), [("en", "I reached Milestone One of “The Hungry Stones”. This is what I kept from it."), ("kn", "ನಾನು “ಕ್ಷುಧಿತ ಪಾಷಾಣ” ಪುಸ್ತಕದ ಮೈಲಿಗಲ್ಲು 1 ತಲುಪಿದೆ. ನನ್ನ ನೆನಪಲ್ಲಿ ಉಳಿದದ್ದು ಇದು.")])

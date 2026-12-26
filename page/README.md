@@ -59,7 +59,7 @@ club's link is the last part of its address. They have one look and share all th
 
 - `css/back.css`, `js/back/`: how far she has come, the nights as moons, each as full as she has come in it (`drawings.js`), and when in her day the book suits her. `hour.js`: which of the four, `screens.js`, `presses.js`, `drawings.js`.
 - `css/kept.css`, `js/kept/`: the picture of what she kept from a night, one for each that she has finished, made on the phone and sent by its own way of sending. `model.js`: its cards, the name on it, the file; `picture.js`: how it
-  is painted, every place, size and colour; `rows.js`: words in rows on a canvas; `file.js`: the file, and the wait for the letters; `drawings.js`: the parts that are drawn; `sheet.js`: the phone's
+  is painted, every place, size and colour (another book than the first stands beside the headline); `rows.js`: words in rows on a canvas; `file.js`: the file, and the wait for the letters; `drawings.js`: the parts that are drawn; `sheet.js`: the phone's
   sheet, also for one card from its back; `screens.js`, `presses.js`.
 - What the phone holds at `/` (`js/keep.js`, `HERS`), and no server is told: `hour`, which of the four and the day in India on which she first chose; `chosen`, for each night by its number those of the cards on its picture, and for a night of another book than the first by that book's `id` and the number (a phone that holds one list alone has it from before: it is Night One's of the first);
   `signed`, the name on it: "" when she has emptied it, nothing when she has never touched it. They go together with `secret`, which says who she is.

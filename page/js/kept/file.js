@@ -1,16 +1,17 @@
 // The picture as a file, made on this phone from the page's own letters and drawings. Nothing of it comes to the server.
 
-import { asImage, backdrop, canopy, holding, inLight } from "./drawings.js";
-import { HIGH, WIDE, lettersOf, paint } from "./picture.js";
+import { asImage, backdrop, canopy, holding, inLight, standing } from "./drawings.js";
+import { COVER, HIGH, WIDE, lettersOf, paint } from "./picture.js";
 
 const WAITS = 3000; // milliseconds for the page's letters; then the phone's own are taken
 const MOST = 1_000_000; // bytes: what every messenger takes
 const SMALLER = 2 / 3; // 720 x 1080, for a file that would be larger
 
-const DRAWINGS = {
-  ground: (book) => inLight(backdrop({ boy: !book }), WIDE, HIGH), plain: () => inLight(backdrop({ boy: false }), WIDE, HIGH), canopy: () => inLight(canopy(), WIDE, 360),
-  her: (book) => inLight(holding(book), 331, 381),
-};
+/** `book`: another one than the first, by its `id`, or null. */
+const drawingsOf = (book) => ({
+  ground: inLight(backdrop({ boy: !book }), WIDE, HIGH), plain: inLight(backdrop({ boy: false }), WIDE, HIGH), canopy: inLight(canopy(), WIDE, 360), her: inLight(holding(book), 331, 381),
+  ...(book ? { cover: inLight(standing(book), COVER.wide, COVER.high) } : {}),
+});
 const coming = new Map(); // the drawings are made once for a page and a book
 
 function drawings(book) {
@@ -21,9 +22,9 @@ function drawings(book) {
   return coming.get(book);
 }
 
-const drawn = async (book) => Object.fromEntries(await Promise.all(Object.entries(DRAWINGS).map(async ([name, draw]) => {
+const drawn = async (book) => Object.fromEntries(await Promise.all(Object.entries(drawingsOf(book)).map(async ([name, drawing]) => {
   const image = new Image();
-  image.src = asImage(draw(book));
+  image.src = asImage(drawing);
   await image.decode(); // one that is not ready is drawn as nothing, without a word
   return [name, image];
 })));

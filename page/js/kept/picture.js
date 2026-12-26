@@ -1,6 +1,6 @@
 // The picture of what she kept: 1080 x 1620, always in the light look. Every place, size, colour and font of it stands here, in the picture's own pixels. `plan` says how it
 // stands, `paint` puts it onto a canvas; `file.js` makes a file of it.
-// `images`: the drawings of drawings.js, each decoded: `ground` (backdrop), `plain` (backdrop without the boy), `canopy`, `her` (holding).
+// `images`: the drawings of drawings.js, each decoded: `ground` (backdrop), `plain` (backdrop without the boy), `canopy`, `her` (holding), and for another book than the first `cover` (standing).
 
 import { inOneRow, rowsOf } from "./rows.js";
 
@@ -28,6 +28,8 @@ const TOP = 356, OVER_THE_BOY = 1084, BESIDE_THE_BOY = 1296, TO_THE_NAMES = 1466
 const HERS = { from: 56, to: 36, beside: 404, gap: 40 }; // her name: its letters, where it begins beside the woman with the book, and how far from the app's name it ends
 const FEET = { en: { under: 204, app: [1514, 1580], name: 1580 }, kn: { under: 208, app: [1502, 1578], name: 1578 } }; // on which the letters stand
 const HEAD = { en: 86, kn: 76 };
+/** Another book than the first stands in the tree's crown, beside the headline and its name: she who holds it gives way to long cards. */
+export const COVER = { x: 900, y: 44, wide: 118, high: 149 };
 
 /** The page's own letters. Each has those of the other language behind it: a name may be written in either. */
 const FONTS = {
@@ -153,7 +155,8 @@ export function paint(ctx, what, images) {
   theCards(ctx, placed(how, language));
   ctx.drawImage(images.canopy, 0, 0, WIDE, 360);
   ctx.fillStyle = CREAM;
-  const wide = WIDE - 2 * MARGIN;
+  if (images.cover) ctx.drawImage(images.cover, COVER.x, COVER.y, COVER.wide, COVER.high);
+  const wide = (images.cover ? COVER.x - 24 : WIDE - MARGIN) - MARGIN;
   ctx.fillText(inOneRow(ctx, (size) => font(language, "head", size), words.head, { from: HEAD[language], to: 60 }, wide), MARGIN, 128);
   ctx.fillText(inOneRow(ctx, (size) => font(language, "text", size), words.under, { from: 50, to: 40 }, wide), MARGIN, FEET[language].under);
   theNames(ctx, what, how.figures, images.her);
