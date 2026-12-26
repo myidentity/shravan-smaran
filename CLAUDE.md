@@ -45,6 +45,7 @@ set -a; . ./.env; set +a                         # the keys, see .env.example
 .venv/bin/python -m tests.facts --help           # whom Svaram puts right in a talk, of 60 remarks, and whom it must not, paid
 .venv/bin/python -m tests.gate --help            # what the check makes of 26 questions, paid
 .venv/bin/python -m tests.gate_wide --help       # which of 80 more are answered, paid
+.venv/bin/python -m book.vectors                 # each book of the shelf as numbers: again when a row changes, paid
 .venv/bin/python -m tests.shelf --help           # which books of the shelf come to 40 requests, paid
 .venv/bin/python -m tests.answers --help         # what Svaram answers to 96 questions, most about Shyam's mother, paid
 .venv/bin/python -m tests.about --help           # what it says about the book itself, and what stays closed, 76 questions, paid

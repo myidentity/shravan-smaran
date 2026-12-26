@@ -162,7 +162,7 @@ def chosen_from(answer, rows):
 
 
 def _may_stand(why, book, language, shelf):
-    """What code sees of a sentence: that it is one, in her letters, not too long, and names no other book of the shelf nor what the app says nowhere."""
+    """What code sees of a sentence: that it is one, in her letters, not too long, and names no other book of the shelf, no writer of one, nor what the app says nowhere."""
     if not why or len(why) > LONGEST_WHY or not can_be_spoken(why, language) or SAID_NOWHERE.search(why):
         return False
     own = {name.casefold() for name in _names(book)}
@@ -170,7 +170,7 @@ def _may_stand(why, book, language, shelf):
 
 
 def _names(book):
-    return *book.name.values(), *book.also
+    return *book.name.values(), *book.also, *book.writer.values()
 
 
 async def _looked_at(kit, books, chosen, request, language, shelf, each):
