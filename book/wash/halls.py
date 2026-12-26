@@ -162,7 +162,7 @@ def bath_today():
 def wall_with_a_door(k, colour, brush, edge):
     """One wall of the row, `k` its size: the nearer the larger. What lies behind is seen through its arch."""
     x, foot = 176, 322 + 122 * k
-    door = arch(x, foot, 196 * k, 272 * k)
+    door = arch(x, foot, 196 * k, 216 * k)
     d = f"M-60 {n(foot)}L-60 -40L450 -40L450 {n(foot)}Z{door}"
     even = f'<g filter="url(#dry)" opacity=".55">{path(d, colour, fill_rule="evenodd")}</g>'  # a wall is calmer than a sky
     return (f'<g filter="url(#dry)">{path(d, PAPER, fill_rule="evenodd")}</g>' + even + wash(path(d, colour, fill_rule="evenodd"),
@@ -181,7 +181,7 @@ def rooms_in_the_dark():
         (1,
         "url(#lit_wall)", "wall2", "#ead9c4")):
         b.append(wall_with_a_door(k, colour, brush, edge))
-    b.append(lit(318, 368, 92, 76, .55) + wash(path(blob(r, 316, 440, 80, 16),
+    b.append(lit(318, 368, 92, 74, .55) + wash(path(blob(r, 316, 440, 80, 16),
         "#ffc95a"), "wet4", .8))
     b.append(camp_table(r, 318, 446))
     return picture("".join(b), grad("floor", (0, "#2a2650", .95), (.4, "#57507e", .9), (1, "#8a7c96", .8)) + grad("lit_wall", (0, "#4f4a7e", .95),

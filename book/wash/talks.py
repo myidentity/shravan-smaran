@@ -4,9 +4,8 @@ import math
 
 from book.wash.brush import band, blob, corners, line, n, path, rng
 from book.wash.lights import lamplight, lit, oil_lamp
-from book.wash.paper import grad, ink, keep_white, picture, wash
+from book.wash.paper import PAPER, grad, ink, keep_white, picture, wash
 from book.wash.people import draw
-from book.wash.shore import stars
 from book.wash.travellers import (first_kinsman, listener_from_behind, second_kinsman, sun_hat, the_old_clerk, the_talker, the_talker_facing_us,
     the_young_man)
 
@@ -80,14 +79,17 @@ def station_clock(x, y, hour, minute, size=16):
         + line(way((hour + minute / 60) / 12, size * .52), "#2b1033", 2.2) + line(way(minute / 60, size * .78), "#2b1033", 1.5))
 
 
-def station_window(r, x=22, y=214, w=86, h=104):
+STARS = ((12, 18), (30, 52), (47, 27), (68, 44), (78, 14), (56, 80), (17, 86))  # each by itself: two side by side would look like eyes
+
+
+def station_window(x=22, y=214, w=86, h=104):
     """Bars, and the night behind them."""
+    stars = "".join(f'<circle cx="{x + dx}" cy="{y + dy}" r="{.8 + dx % 3 * .15:.2f}" fill="{PAPER}"/>' for dx, dy in STARS)
     frame, pane = (corners([(x - k, y - k), (x + w + k, y - k), (x + w + k, y + h + k), (x - k, y + h + k)]) for k in (7, 0))
     bars = "".join(f"M{x + w * k / 5:.0f} {y}L{x + w * k / 5:.0f} {y + h}" for k in range(1, 5))
     return (keep_white(frame) + wash(path(frame, "#6a4030"), "cloth3") + keep_white(pane) + wash(path(pane, "#3a4486"), "wall3") + wash(path(pane,
         "#3a4486"), "cloth1", .7)
-        + f'<clipPath id="night"><path d="{pane}"/></clipPath><g clip-path="url(#night)">{stars(r, 14, y + h, ((x, x + w),))}</g>' + ink(bars, frame,
-            w=1.6, op=.8))
+        + stars + ink(bars, frame, w=1.6, op=.8))
 
 
 def waiting_room():
@@ -97,7 +99,7 @@ def waiting_room():
         "#7a4a50"), "wall3", .7)]
     b.append(keep_white(floor) + wash(path(floor, "#7a6078"), "wall2", .9) + ink("M-30 341L420 341M-30 411L420 411", w=.8, op=.5))
     b.append(lit(150, 334, 136, 92, .62))
-    b.append(station_window(r) + station_clock(318, 246, 10, 30) + trunk(338, 376) + roll_of_bedding(344, 347, 60))
+    b.append(station_window() + station_clock(318, 246, 10, 30) + trunk(338, 376) + roll_of_bedding(344, 347, 60))
     b.append(draw(the_talker_facing_us(), 218, 378, 1.22, seed=2))
     top, front = corners([(56, 372), (344, 372), (366, 398), (34, 398)]), corners([(34, 398), (366, 398), (366, 408), (34, 408)])
     b.append(keep_white(top) + wash(path(top, "#b8784a"), "cloth1") + keep_white(front) + wash(path(front, "#7a4436"), "cloth2") + ink(top, front,
@@ -158,8 +160,9 @@ def the_warning():
     b.append(draw(the_old_clerk(), 104, 442, 1.26, -1, seed=2) + writing_desk())
     b.append(wash(path(blob(r, 306, 458, 56, 5), "#6a4a58"), "mid2", .5) + armless_chair(312, 402) + draw(the_young_man(), 312, 400, 1.26, -1,
         seed=1) + draw(sun_hat(), 268, 386, 1.25, -1, seed=3))
-    return picture("".join(b), grad("sunny", (0, "#f0d6a0", 0), (.4, "#efd09a", .5), (1, "#e0b888", .8)) + grad("sky", (0, "#8fc4dc", .8), (1,
-        "#ffe6b8", .8)))
+    # all of it a little higher, so that the panel does not lie over their feet
+    return picture(f'<g transform="translate(0 -10)">{"".join(b)}</g>', grad("sunny", (0, "#f0d6a0", 0), (.4, "#efd09a", .5), (1, "#e0b888", .8))
+        + grad("sky", (0, "#8fc4dc", .8), (1, "#ffe6b8", .8)))
 
 
 def writing_desk():

@@ -152,8 +152,9 @@ def river_through_the_wood():
             crests += line(f"M{n(at - long / 2)} {n(y + .8)}Q{n(at)} {n(y - 1.6 - w * .03)} {n(at + long / 2)} {n(y + .8)}", PAPER, .6 + w * .03)
     b.append(f'<g filter="url(#dry)" opacity=".9">{crests}</g>')
     b.append(rocks(r, [(262, 386, 5), (300, 398, 6), (228, 424, 8), (176, 440, 9), (256, 412, 6), (120, 462, 11), (200, 456, 8)], "#c9bcae"))
-    return picture("".join(b), grad("water", (0, "#9fd0d4", .9), (1, "#5fa4b4", .95)) + grad("dry_hill", (0, "#c98a5a", 1), (.6, "#c9a468", 1), (1,
-        "#b0a460", 1)))
+    # all of it a little lower, so that the hills are seen on a low phone too
+    return picture(f'<g transform="translate(0 20)">{"".join(b)}</g>', grad("water", (0, "#9fd0d4", .9), (1, "#5fa4b4", .95))
+        + grad("dry_hill", (0, "#c98a5a", 1), (.6, "#c9a468", 1), (1, "#b0a460", 1)))
 
 
 # ---- 11. A little before the sun goes down he sits on the lowest step
