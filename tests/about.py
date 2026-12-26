@@ -5,7 +5,7 @@
 Ten questions that the sheet about the book answers (`book/shyamchi_aai/about.txt`), and eight that must stay closed, each in English and in Kannada, as if
 the book stood at line 281. **Code cannot see whether an answer is true: read them.** `--gate` asks the check, and nothing more, of the eighty
 questions of `tests.gate_wide` about the story, and sets what comes beside `data/gate.json`, which that command wrote when it last ran. It takes about a
-minute and costs about Rs 4.30, and Rs 1.40 more with `--gate`; without `--yes` nothing is sent. Everything is kept in `data/about.json`. The Kannada
+minute and costs about Rs 6.50, and Rs 1.60 more with `--gate`; without `--yes` nothing is sent. Everything is kept in `data/about.json`. The Kannada
 questions were written by an AI, and no reader of Kannada has read them.
 """
 
@@ -101,17 +101,23 @@ async def _ask_one(client, purse, night, turns, kind, place, language, question)
     }  # fmt: skip
 
 
-async def _ask_all(client, purse, night, only):
+async def _ask_all(client, purse, night, only, keep=lambda rows: None):
+    """`keep` is given all that has come so far, after each question: what was paid for is not lost when the money ends on the way."""
+    rows = []
+
+    async def one(*asked):
+        rows.append(await _ask_one(client, purse, night, turns, *asked))
+        keep(rows)
+
     turns = asyncio.Semaphore(AT_ONCE)
     asked = [(SHEET, row) for row in OF_THE_BOOK if only != CLOSED] + [(CLOSED, row) for row in MUST_STAY_CLOSED if only != SHEET]
-    return await asyncio.gather(
-        *(
-            _ask_one(client, purse, night, turns, kind, place, language, row[k])
-            for place in PLACES
-            for k, language in enumerate(("en", "kn"))
-            for kind, row in asked
-        )
+    came = await asyncio.gather(
+        *(one(kind, place, language, row[k]) for place in PLACES for k, language in enumerate(("en", "kn")) for kind, row in asked), return_exceptions=True
     )
+    problems = [problem for problem in came if problem]
+    if problems:
+        tell(f"{len(problems)} questions were not answered: {problems[0]}")
+    return rows
 
 
 async def _look_at_the_story(client, purse, night, before):
@@ -164,17 +170,22 @@ def main(argv=None):
     if not args.yes:
         many = 4 * (len(OF_THE_BOOK) * (args.only != CLOSED) + len(MUST_STAY_CLOSED) * (args.only != SHEET))
         checks = 2 * len(COMES_LATER + HAS_BEEN_READ) * args.gate
-        tell(f"{many} questions, about Rs {many * 0.06:.2f}, and {checks} checks, about Rs {checks * 0.018:.2f}. Nothing was sent: add --yes.")
+        tell(f"{many} questions, about Rs {many * 0.09:.2f}, and {checks} checks, about Rs {checks * 0.02:.2f}. Nothing was sent: add --yes.")
         return 0
     client_from_environment(os.environ)
     before = json.loads((DATA / "gate.json").read_text(encoding="utf-8")) if args.gate else []
 
     async def walk():
         client, purse, night = AsyncSarvamAI(api_subscription_key=os.environ[KEY_NAME]), Purse(LEDGER, limit=args.limit), Night()
-        rows = await _ask_all(client, purse, night, args.only)
+        file = DATA / f"about{'-' + args.only if args.only else ''}.json"
+
+        def keep(rows, looks=()):
+            file.write_text(json.dumps({"asked": rows, "story": looks}, ensure_ascii=False, indent=1), encoding="utf-8")
+
+        rows = await _ask_all(client, purse, night, args.only, keep)
         _report(rows)
         looks = await _look_at_the_story(client, purse, night, before) if args.gate else []
-        (DATA / f"about{'-' + args.only if args.only else ''}.json").write_text(json.dumps({"asked": rows, "story": looks}, ensure_ascii=False, indent=1), encoding="utf-8")
+        keep(rows, looks)
         if looks:
             _report_the_story(looks)
 

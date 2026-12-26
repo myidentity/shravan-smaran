@@ -28,6 +28,12 @@ def test_each_is_asked_alone_and_in_a_talk(tmp_path, scores, said):
     assert {(row["place"], row["language"]) for row in rows} == {(place, code) for place in ("alone", "talk") for code in ("en", "kn")}
 
 
+def test_what_was_paid_for_is_kept_when_the_money_ends_on_the_way(tmp_path):
+    kept, sarvam = [], Sarvam(answers=[WROTE] * 100, same=0.9, itself=0.9, told=0.0)
+    rows = play(about._ask_all(sarvam, purse_in(tmp_path, limit=0.9), Night(), None, lambda rows: kept.append(len(rows))))
+    assert 0 < len(rows) < 72 and kept == list(range(1, len(rows) + 1))
+
+
 def test_of_the_story_the_check_alone_is_asked_and_set_beside_what_it_allowed_before(tmp_path):
     before = [
         {"language": code, "line": row[0], "question": row[k], "verdict": "held"} for k, code in ((1, "en"), (2, "kn")) for row in about.COMES_LATER + about.HAS_BEEN_READ
