@@ -40,7 +40,7 @@ def test_who_has_not_finished_sees_who_has_written_and_nothing_of_what(club, pho
     assert presses(page) == ["read_on"] and club.said("letters") == []
 
 
-def test_and_then_leads_to_her_own_book(club, phone):  # noqa: F811
+def test_read_on_leads_to_her_own_book(club, phone):  # noqa: F811
     closed(club, "en")
     assert leads_to(opened(phone), "read_on").startswith("/")
 
@@ -129,12 +129,12 @@ def test_only_who_started_it_can_send_the_invitation_and_free_a_name(club, phone
     page.wait_for_selector(WRITES)
 
 
-def test_without_a_connection_it_says_so_in_the_place_of_the_minutes(club, phone):  # noqa: F811
+def test_without_a_connection_it_says_so_in_a_row_under_the_steps(club, phone):  # noqa: F811
     closed(club, "en")
     page = opened(phone)
     club.drop(stay_away=True)
     page.evaluate("() => { const now = Date.now; Date.now = () => now() + 26000; }")
-    page.wait_for_selector(".meta .seeking")
+    page.wait_for_selector(".way-of-it + .meta .seeking")
     assert page.locator(".seeking").count() == 1 and "Rajesh and Nikhil have written." in headline(page)
 
 

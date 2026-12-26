@@ -16,7 +16,8 @@ from tests.test_page_together_walk_through import CODES, KANNADA, LATIN, NARROW,
 pytestmark = pytest.mark.browser
 
 GROUPS = {
-    "closed": ("closed", "closed_who_started_it", "closed_no_connection", "closed_long_names", "not_begun"),
+    "closed": ("closed", "closed_who_started_it", "closed_no_connection", "closed_long_names"),
+    "to_be_read": ("not_begun", "not_begun_who_started_it", "closed_not_begun_who_started_it", "begun_nobody_has_written"),
     "of_twelve": ("closed_of_twelve", "twelve_who_started_it", "closed_of_twelve_who_started_it"),
     "finished": ("nobody_has_written", "nobody_has_written_who_started_it", "they_have_written", "she_and_another", "only_she"),
     "letters": ("one_letter", "three_letters", "twelve_letters", "twelve_letters_the_last", "a_long_letter", "letters_no_connection"),
@@ -71,6 +72,12 @@ def look(name, code, club, phone):  # noqa: F811
 @CODES
 @group(*GROUPS["closed"])
 def test_closed(name, code, club, phone):  # noqa: F811
+    look(name, code, club, phone)
+
+
+@CODES
+@group(*GROUPS["to_be_read"])
+def test_to_be_read(name, code, club, phone):  # noqa: F811
     look(name, code, club, phone)
 
 

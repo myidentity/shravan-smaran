@@ -30,7 +30,8 @@ club's link is the last part of its address. They have one look and share all th
 - `css/alone.css`: what longer texts, a real field and a phone's keyboard need.
 - `js/alone/main.js`: the beginning; `model.js`: where she is and what brings the server there; `numbers.js`: her place and her furthest line, by the
   server's own rule; `presses.js`: what each button does; `view.js` and `screens/`: one function for each screen; `go_on.js`: who comes from the club's page goes on at once.
-- `js/alone/eyes.js`: which lines stand on the screen, when it has stood still, and that she stays at her line; `fits.js`: a long sentence on a low phone.
+- `js/alone/eyes.js`: which lines stand on the screen, when it has stood still, that she stays at her line, and when the last line has been before her: the panel that
+  then comes neither covers it nor goes again; `fits.js`: a long sentence on a low phone.
 - `js/alone/talk.js`: a question aloud; `question.js`: the steps of a question, aloud or in writing; `said.js`: an answer that is said on a press.
 - `js/alone/controls.js`: the phone's own controls; `parts.js`: the drawings.
 
@@ -47,7 +48,7 @@ club's link is the last part of its address. They have one look and share all th
 
 - `css/evening.css`: the way in, who is here, the book for all, the end; `css/talk.css`: the talk and the invitation to it.
 - `js/club.js`: what the page knows; `js/in_step.js`: how sound, microphone and call keep in step with it.
-- `js/letters/model.js`: what the people of a club wrote to each other, as this page knows it, and the letter she is writing; `read/`, `write/`: their screens; `drawings.js`: the closed and the open letter. `js/leaving/`: the one question before somebody leaves a club.
+- `js/letters/model.js`: what the people of a club wrote to each other, as this page knows it, and the letter she is writing; `read/`, `write/`: their screens (`read/steps.js`: the three steps on the club's page, of which one is hers now); `drawings.js`: the closed and the open letter. `js/leaving/`: the one question before somebody leaves a club.
 - `js/together/main.js`: the beginning; `presses.js`: what each button does; `view.js` and `screens/`: one function for each screen; `people.js`: who is
   here, under which name and how far along.
 - `js/together/figures.js`, `faces.js`: the twelve figures. Each of a club has their own, for good, chosen where the club is started or at its door; none goes with a name.

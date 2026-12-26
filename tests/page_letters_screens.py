@@ -8,6 +8,7 @@ from pathlib import Path
 
 from tests.page_club_screens import FOUR, TWELVE, of_the_club, stands
 from tests.page_letters_server import LettersServer
+from tests.page_server import FIRST
 from tests.page_together_browser import NAMES
 from tests.page_together_screens import LONG_NAME, LONGEST_CLUB, YOU, _dark, _tap, pictures
 
@@ -46,8 +47,23 @@ def closed_who_started_it(club, code):
     theirs(club, 2, SHY, code)
 
 
-def not_begun(club, code):
-    at_the_page(club, code, [of_the_club(k, "not_begun") for k in (0, 2, 3)], mine="not_begun")
+def not_begun(club, code, **more):
+    at_the_page(club, code, [of_the_club(k, "not_begun") for k in (0, 2, 3)], mine="not_begun", **more)
+    club.you["line"] = FIRST
+
+
+def not_begun_who_started_it(club, code):
+    not_begun(club, code, started=True)
+
+
+def closed_not_begun_who_started_it(club, code):
+    at_the_page(club, code, mine="not_begun", started=True)
+    club.you["line"] = FIRST
+    theirs(club, 2, SHY, code)
+
+
+def begun_nobody_has_written(club, code):
+    at_the_page(club, code, mine="begun", started=True)
 
 
 def nobody_has_written(club, code):

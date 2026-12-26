@@ -111,7 +111,7 @@ def waits_for_the_page(phone):
 
 
 def finishes_the_night(phone, word):
-    """Read to her, from "And then?" on the club's page to the night's end, and from there to the letters."""
+    """Read to her, from "Read Night One" on the club's page to the night's end, and from there to the letters."""
     phone.press("read_on")
     hears_it_to_its_end(phone)
     assert phone.page.locator("[data-press=to_letters]").inner_text() == phone.words["letters"][word]

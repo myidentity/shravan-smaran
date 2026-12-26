@@ -3,7 +3,7 @@
 // `server/MESSAGES.md`, `state.page`.
 
 import { draw } from "../../alone/parts.js";
-import { along, button, field, foot, frame, minutesLeft, pair, seeking, together } from "../../alone/screens/frame.js";
+import { along, button, field, foot, frame, minutesLeft, pair, together } from "../../alone/screens/frame.js";
 import { places } from "../../cards/foot.js";
 import { html } from "../../html.js";
 import { writingClub } from "../../letters/read/club_page.js";
@@ -98,17 +98,16 @@ function bench(club, say, people, mine) {
   })}</ul>`;
 }
 
-/** Five and more, and in a club that writes always: how far each of them is, is seen as a dot on the bar and read out in words. `seeks`: a connection that is looked for
- * says so in the place of the minutes. */
-export function everybody(club, say, people, mine, { kind = "", part = say("part"), seeks = false } = {}) {
+/** Five and more, and in a club that writes always: how far each of them is, is seen as a dot on the bar and read out in words. `below`: what stands under the bar in the
+ * place of the part's name and what is left of it. */
+export function everybody(club, say, people, mine, { kind = "", below = null } = {}) {
   const window = (one, dot) => html`<i class="face">${figure(one.colour)}${dot && html`<i class="of-figure" style="--of:var(--figure-${one.colour % 12})"></i>`}</i>`;
   const words = [say("label.places"), people.map((one) => say("label.place", { name: nameOf(one, say), where: how(one, say) })).join("; ")].join(": ");
   const line = mine === "finished" ? club.night?.last : club.you.line;
-  const minutes = seeks && club.connection.isDark ? seeking(say) : html`<span data-key="left">${left(club, say, mine)}</span>`;
   return html`<ul class="everybody ${kind}" data-key="bench"><li data-key="${club.you.id}">${window(club.you)}<span class="its-name">${say("you")}</span></li>${people.map((one) =>
     html`<li data-key="${one.id}">${canBeFreed(club, one) ? press(one, say, "", window(one, true)) : window(one, true)}<span class="its-name">${nameOf(one, say)}</span></li>`)}</ul>
     <div class="progress crowded-bar" style="--high:${club.night ? highest(club, people) : 1}" role="img" aria-label="${words}" data-key="progress">${along({ night: club.night, line }, club.night && dots(club, people))}</div>
-    <p class="meta" data-key="meta"><b>${part}</b>${minutes}</p>`;
+    ${below ?? html`<p class="meta" data-key="meta"><b>${say("part")}</b><span data-key="left">${left(club, say, mine)}</span></p>`}`;
 }
 
 // ---- one thing to do

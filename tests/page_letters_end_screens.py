@@ -10,6 +10,10 @@ from tests.page_alone_photographs import photograph
 from tests.page_alone_screens import LINE, _tap, a_book
 from tests.page_browser import settle
 from tests.page_cards_server import NIGHT
+from tests.page_server import FIRST
+
+PUT = """(under) => { const page = document.querySelector(".page"), last = [...page.querySelectorAll("[data-line]")].at(-1);
+  page.scrollTop -= page.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom - under; }"""
 
 
 def of_a_club(way="letters", wrote=False):
@@ -44,7 +48,37 @@ def the_end_by_eye(server, code):
     return lambda page: (_tap(page, "go_on"), page.wait_for_selector(".wall [data-press=to_letters]"))
 
 
-SCREENS = {one.__name__: one for one in (the_light, the_end_they_have_written, the_end_nobody_has, the_end_by_ear, the_end_by_eye)}
+def the_end_come_to_by_eye(server, code):
+    """She has read on, and the last line has just come up."""
+    server.be(code, line=server.last - 14, way="eye", finished=False)
+
+    def go(page):
+        _tap(page, "go_on")
+        page.wait_for_selector(".page")
+        for under in (-40, 10):  # px of the page under the last line
+            page.wait_for_timeout(1150)
+            page.evaluate(PUT, under)
+        page.wait_for_selector(".wall [data-press=to_letters]")
+
+    return go
+
+
+def jumped_to_the_end(server, code):
+    server.be(code, line=FIRST, way="eye", finished=False)
+
+    def go(page):
+        _tap(page, "go_on")
+        page.wait_for_selector(".page")
+        page.wait_for_timeout(1150)
+        page.evaluate("document.querySelector('.page').scrollTo(0, 1e6)")
+        page.wait_for_selector(".wall [data-press=read_far]")
+
+    return go
+
+
+SCREENS = {one.__name__: one for one in (
+    the_light, the_end_they_have_written, the_end_nobody_has, the_end_by_ear, the_end_by_eye, the_end_come_to_by_eye, jumped_to_the_end,
+)}  # fmt: skip
 
 
 def bring(name, server, code, opens, **phone):

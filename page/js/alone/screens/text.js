@@ -41,13 +41,19 @@ function over(reader, say) {
   return html`<h1 data-key="over">${say("the_end")[0]}</h1>${foot(...(share ? [see ? pair(share, see) : share, letters] : [letters && see ? pair(see, letters) : letters || see]))}`;
 }
 
+/** "Ask the book" is the main press. Only where her club writes and she has jumped to the last line it is "I have read this far": the letters stand behind it. */
+function onward(reader, say) {
+  const leads = reader.ahead && reader.isAtTheLastLine && toTheLetters(reader.cards, say);
+  return foot(besideReadFar(reader, say, button({ press: "ask", sign: "mic", word: say("ask"), kind: leads ? "plain" : "main" }), leads ? "main" : "plain"));
+}
+
 export const text = (reader, say) => paper({
-  kind: "paged",
+  kind: reader.isAtTheLastLine ? "paged at-the-last-line" : "paged", // what it is for: eyes.js
   row: html`${back(say, "leave")}${ways(reader, say)}`,
   field: page(reader, say),
   wall: reader.isAtTheEnd && leadsOn(reader, say) ? over(reader, say) : html`<div class="progress" data-key="progress">${along(reader)}${isDark(reader) ? seeking(say) : html`<span data-key="left">${minutesLeft(reader, say)}</span>`}</div>
     ${notice(reader, say, { dark: false })}
-    ${foot(besideReadFar(reader, say, button({ press: "ask", sign: "mic", word: say("ask"), kind: "main" })))}`,
+    ${onward(reader, say)}`,
 });
 
 /** By eye the answer stands under the text, and the text stays where it was. */

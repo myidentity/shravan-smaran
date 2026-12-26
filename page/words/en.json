@@ -435,6 +435,8 @@
    "You have written.",
    "They read it when they finish."
   ],
+  "read_on": "Read on",
+  "step": { "read": "Read {night}", "theirs": "Read what they wrote" },
   "see_theirs": "See what they wrote",
   "see_yours": "See what you wrote",
   "write": "Write to them",
@@ -477,6 +479,8 @@
    "club_is_new": "Club, somebody has written",
    "room_left": "How much still fits",
    "who_wrote": "Who has written",
+   "steps": "The way",
+   "done": "{step}, done",
    "what_they_wrote": "What they wrote"
   }
  },

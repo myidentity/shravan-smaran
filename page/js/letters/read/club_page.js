@@ -2,13 +2,15 @@
 // nowhere to come in. What the server says of it: `state.page.nights`, server/MESSAGES.md. Before she has finished it says who has written, and nothing else.
 
 import { draw } from "../../alone/parts.js";
-import { button, field, foot, frame, notice, pair } from "../../alone/screens/frame.js";
+import { button, field, foot, frame, minutesLeft, notice, pair, seeking } from "../../alone/screens/frame.js";
 import { places } from "../../cards/foot.js";
 import { html } from "../../html.js";
 import { nameOf } from "../../together/people.js";
 import { asReader } from "../../together/reader.js";
-import { everybody, known, nameAndWayOut, readOn } from "../../together/screens/club_page.js";
+import { everybody, known, nameAndWayOut } from "../../together/screens/club_page.js";
+import { wholeMinutes } from "../../together/screens/parts.js";
 import { closedLetter, letterToCome, openLetter } from "../drawings.js";
+import { steps } from "./steps.js";
 
 const NAMED = 4; // so many letters have room for a name under them; of more only their stamps are seen
 const MOST_HUNG = 12; // as many as a club has people. More have written only where some have left it since: their letters are found when they are opened
@@ -23,8 +25,9 @@ export function writingClub(club, say) {
     kind: ["our-club rosy writes", club.you.inviter && "led", people.length > FEW && "crowd-of-it"].filter(Boolean).join(" "),
     crown: crown(club, say, head),
     field: field(html`${!hung && draw("view", "low", "bare")}<ol class="of-nights" data-key="nights">${hung ?? html`<li data-key="none"><ul class="hang-letters"><li data-key="none">${letterToCome(isFree)}</li></ul></li>`}</ol>`),
-    wall: html`${everybody(club, say, people, mine, { kind: people.length <= FEW ? "one-row" : "", part: say("night"), seeks: true })}${
-      opens && html`<p class="opens" data-key="opens">${say.letters("it_opens")}</p>`}${notice(asReader(club), say, { dark: false })}${send && isShort ? foot(pair(send, main)) : foot(send, main)}`,
+    wall: html`${everybody(club, say, people, mine, { kind: people.length <= FEW ? "one-row" : "", below: theWay(club, say) })}${
+      club.connection.isDark ? html`<p class="meta" data-key="meta">${seeking(say)}</p>` : opens && html`<p class="opens" data-key="opens">${say.letters("it_opens")}</p>`}${
+      notice(asReader(club), say, { dark: false })}${send && isShort ? foot(pair(send, main)) : foot(send, main)}`,
     tabs: places(club.cards, say, "club"),
   });
 }
@@ -34,15 +37,27 @@ function now(club, say) {
   const { nights = [], mine } = known(club);
   const night = nights.at(-1);
   const see = (key) => button({ press: "letters", value: night.night, sign: "next", word: say.letters(key), kind: "main", last: true });
-  const onward = { main: readOn(say), isShort: true };
+  const begun = stands(club) !== "not_begun";
+  // "Read Night One" is too long to stand beside the invitation; where somebody has written, the sentence that it is closed gives its room for that
+  const onward = { main: button({ press: "read_on", sign: "play", word: begun ? say.letters("read_on") : say.letters("step.read", { night: say("night") }), kind: "main", last: true }), isShort: begun };
   if (night?.wrote.length) {
     const about = { head: [whoWrote(night.wrote, say)], hung: nights.map((one) => ofANight(one, club, say)) };
-    return night.open ? { ...about, main: see("see_theirs") } : { ...about, opens: true, ...onward };
+    return night.open ? { ...about, main: see("see_theirs") } : { ...about, opens: begun || !club.you.inviter, ...onward };
   }
   if (night?.you && night.open) return { head: say.letters("only_you"), hung: nights.map((one) => ofANight(one, club, say)), main: see("see_yours") };
   const write = { isFree: "pen", main: button({ press: "write", sign: "pen", word: say.letters("write"), kind: "main" }) };
-  if (club.replaced) return { head: [afterNight(say)], ...(club.page?.mine === "finished" ? write : onward) }; // it is told nothing of the others any more
+  if (club.replaced) return { head: [afterNight(say)], ...(stands(club) === "finished" ? write : onward) }; // it is told nothing of the others any more
   return mine === "finished" ? { head: say.letters("nobody"), ...write } : { head: [say.letters("finish_first")], ...onward };
+}
+
+/** Where she is in the night. A page that a newer one has replaced is told nothing more: there she stands where she stood. */
+const stands = (club) => (club.replaced ? club.page?.mine : known(club).mine);
+
+/** The three steps, and which of them is hers. */
+function theWay(club, say) {
+  const night = known(club).nights?.at(-1);
+  const left = stands(club) === "not_begun" ? wholeMinutes(club.night, say) : minutesLeft({ night: club.night, line: club.you.line }, say);
+  return steps({ hasRead: stands(club) === "finished", left, hasWritten: Boolean(night?.you), theirs: Boolean(night?.wrote.length) }, say);
 }
 
 export const afterNight = (say) => say.letters("after_night", { night: say("night") });

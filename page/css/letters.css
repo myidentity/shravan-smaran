@@ -147,3 +147,31 @@
   .of-many-names { --window: 34px; row-gap: 3px; }
   .friend-door.names-one:not(.typed):has(.long-name) .lean { --wide: 68px !important; } /* the headline has a row more, too */
 }
+
+/* ================ the three steps of a club that writes ================ */
+.way-of-it { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 0 12px; margin-top: 13px; font-size: 15px; font-weight: 500; line-height: 1.25; color: var(--ink-soft); }
+.way-of-it li { display: flex; align-items: flex-start; gap: 6px; min-width: 0; }
+.way-of-it i { flex: none; display: grid; place-items: center; width: 22px; height: 22px; margin-top: -1px; border: 1.8px solid currentColor; border-radius: 50%; font: 600 14px/1 var(--text); }
+.way-of-it .past { color: var(--ink); }
+.way-of-it .past i { border-color: transparent; }
+.way-of-it .sign { width: 19px; height: 19px; stroke-width: 2.8; }
+.way-of-it [aria-current] { font-weight: 700; color: var(--ink); }
+.way-of-it [aria-current] i { color: var(--on-open); background: var(--open); border-color: var(--on-open); font-weight: 700; }
+.way-of-it small { display: block; font-size: 14px; font-weight: 500; }
+@media (max-width: 374px) {
+  .way-of-it { grid-template-columns: minmax(0, max-content) minmax(0, 0.8fr) minmax(0, 1fr); gap: 0 8px; font-size: 14px; }
+  .way-of-it li { gap: 4px; }
+  .way-of-it i { width: 20px; height: 20px; font-size: 13px; }
+  .way-of-it small { font-size: 13px; }
+}
+@media (max-width: 345px) { .way-of-it { grid-template-columns: 1.1fr 0.9fr 1fr; gap: 0 4px; } .way-of-it li { gap: 3px; } }
+/* the headline gives the steps their room: on a small phone where many are in the club, and on the smallest always */
+@media (max-height: 650px) {
+  .phone.writes.crowd-of-it .promise-box .promise { font-size: 22px; }
+  .crowd-of-it .way-of-it { margin-top: 9px; }
+}
+@media (max-height: 600px) {
+  .phone.writes .promise-box .promise { font-size: 20px; }
+  .writes .way-of-it { margin-top: 10px; }
+  .writes .opens { font-size: 15px; margin-top: 5px; }
+}
