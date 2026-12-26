@@ -68,7 +68,7 @@ const lastLines = ({ night, line }) => [line - 1, line].filter(night.has).map((n
 export function again(reader, say, app) {
   const other = reader.way === "eye" ? ["listen_on", "read_to_me"] : ["read", "read_myself"];
   return frame({
-    kind: "sunny",
+    kind: "sunny in-mid-night",
     crown: crown({ voice: "open", still: true, row: top(reader, say, app) }),
     field: field(draw("view")),
     wall: html`${lean(draw("reader", "waves"), "left:26px;--wide:min(146px, 19dvh);--tilt:-3deg")}
