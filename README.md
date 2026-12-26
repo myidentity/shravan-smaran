@@ -5,7 +5,7 @@
 A book that reads to you, shows you each moment, and answers when you are lost. Alone, or with people you know, each in your own language.
 
 People do not stop reading because books got worse. There is no time, the mind wanders, the thread is lost, nobody reads with them, and a week later
-it is forgotten. Shravan Smaran answers each of these, with one book:
+it is forgotten. Shravan Smaran answers each of these, with one book so far, and a shelf of nineteen more that it means to read:
 
 - **It reads to you** while your hands are busy, or you read the words yourself. "And then?" ("ಆಮೇಲೆ?" in Kannada) brings you back into the story,
   and tomorrow you go on from where you stopped.
@@ -30,6 +30,8 @@ These three are the heart of the app. **All three work: the first for somebody w
    unless it is asked.
 3. **Smaran.** Small cards, so that the book stays. Whoever has reached a milestone gets three of the part before it. A card asks, you try to remember and turn it over: "I forgot"
    brings it back tomorrow, "I remembered" after 3 days, then after 7, 16 and 35. From the next day on what you asked the book comes back too.
+
+**Nothing to read?** Under "Shelf" stand twenty books. Say what you are in the mood for, in your own words, and up to three of them come forward, each with a reason. One of the twenty can be read here so far. [How it finds them](#the-shelf).
 
 **Nobody to read with?** Under "Club" there is an evening that is always open. The book reads the end of Milestone One to you and to Leela, Arun and Dev, and then you talk. **The app plays all
 three; they are not real people,** and every screen that shows one of them says so. [What they are](#the-open-evening).
@@ -76,6 +78,7 @@ words herself finds them in the text, like plates in a book.
   Then clubs in both: a club that reads together goes on to Milestone Two when everybody in its room has reached Milestone One; one that never meets writes after each, and what was written after Milestone Two is told
   to nobody who has not reached Milestone One. Both were walked by a script from the first line of the one to the end of the other, with a made-up LiveKit and a made-up Sarvam, not live.
   Then a shelf of 20 books: beside "Shyam's Mother" stand nineteen more that are free and that the app means to read, each with its cover, a sentence and the language it was written in. None of them can be read here yet, and the screen says so.
+  And whoever does not know what to read says or types what they are in the mood for, and is shown up to three of them, each with a reason ([the shelf](#the-shelf)).
 
 ## Run it
 
@@ -154,9 +157,23 @@ with one sentence on when to set it. Three things must not go wrong:
 
 - The book up to the furthest sentence you have come to, over both milestones, and nothing after it: also none of the names that only Milestone Two brings, while you have not begun it. In a club: up to the sentence where you are. In a talk: as far as whoever is least far, over both.
 - A few facts about the book and its writer, and what this app is: [one short sheet](book/shyamchi_aai/about.txt), and nothing that a model remembers of them. What the sheet does not have, it says it does not know.
+- The shelf: of each of its books the name, the writer, the language and one sentence, and which of them can be read here. That stands on the same sheet, and code writes it from the shelf's own file.
 - What a word, a custom or a place is, from general knowledge.
 
-It never tells what comes later in the book.
+It never tells what comes later in the book, and never says that another book can be read here or when one comes: code looks for that in every answer, because the model that checks let it by once.
+
+## The shelf
+
+Twenty books: sixteen were written in ten languages of India, four in English. **Only "Shyam's Mother" can be read here.** The other nineteen are books that this app means to read; no text of theirs is in this repository, and nobody can say when
+one of them comes. Each is free: its writer died in 1965 or earlier, or it is ancient. [book/shelf.json](book/shelf.json) says of each why it is, and where its text stands in the language it was written in, with the page's revision and the day it was looked at.
+The covers are drawn by code.
+
+**Say what you are in the mood for,** or type it: "A love story with a ghost in it". What you ask becomes numbers (`embeddinggemma-2`), and so has each book once; the five that lie nearest are given to `sarvam-105b-conversations`, which takes up to three and says of each in one sentence why.
+Then `sarvam-prism` looks at each: is this book of the kind that was asked for, and is the sentence true by what the shelf's file says of it? A book that is not of the kind is left out; a sentence that is not true gives way to the file's own. What is not on the shelf cannot
+be shown, because the page draws a book by its key in that file and never by words that a model wrote. If nothing suits, the shelf says so. What is asked in another language than English is put into English first: asked in Kannada as it was, the ghost story lay thirteenth of twenty.
+
+How well, by `python -m tests.shelf`: twenty requests in each language, written before any was tried. Ten of ten that one book suits brought it, in English and in Kannada; six of six that several suit brought two or more of them; four of four that nothing here suits brought nothing. An asking took half a second in the middle and cost one to two paise.
+These are the numbers of the third run: what the first two showed was mended, so the same forty requests have helped to make it, and others may do less well. An AI wrote the Kannada ones, and no reader of Kannada has read them or the sentences that came.
 
 ## The open evening
 
@@ -222,6 +239,7 @@ reads, by ear and by eye. Each number is an option of `run.py start`:
 | Rupees at Sarvam | 8 `--rupees-a-person` | 20 `--rupees-an-address` | 40 `--rupees-a-day`, the last 10 for asking in writing `--rupees-for-typing`; a club 15 `--rupees-a-club`; one visit 3 `--rupees-a-visit`, all of them 15 `--rupees-for-visits` |
 | Questions in writing under way | 1 `--typed-a-person` | 3 `--typed-an-address` | 5 requests at Sarvam `--requests-at-once`, 20 people in line `--typed-in-turn` |
 | New people | | 10 a minute `--people-a-minute`, 200 a day `--people-a-day` | |
+| Rupees at Sarvam for asking the shelf | 1 `--rupees-for-shelf-a-person`, by the address where nobody has begun a book yet | 3 `--rupees-for-shelf-an-address` | 5 `--rupees-for-shelf`, inside the 40 |
 | Letters | 20 sent a day `--letters-a-person`; Re 1 for other languages `--rupees-for-letters-a-person` | | a club Rs 3 for other languages `--rupees-for-letters-a-club`; used up, a letter is still sent, and read in its writer's own words |
 
 The address somebody comes from is never stored or logged. What is kept is a mark made from it with a random key, and the key is thrown away when the day turns.
@@ -247,6 +265,7 @@ They send nothing to Sarvam or LiveKit and cost nothing. Some drive a real brows
 `python -m tests.evening --help` does an evening of a club with the real LiveKit and Sarvam, and measures it. It costs about two rupees.
 `python -m tests.open_evening --help` does one visit to the open evening in the same way, for about a rupee and a half.
 `python -m tests.alone_day --help` does two days of one person alone in the same way, the second with the server's clock a day ahead, also for about two rupees.
+`python -m tests.shelf --help` asks the shelf forty times, for about sixty paise, and `python -m tests.about --help` asks Svaram about the book, and with `--only shelf` about the shelf.
 `python -m tests.two_letters --help` lets two people of a club that writes send each other a letter, in English and Kannada, for a few paise; it prints no word of a letter and deletes its store.
 
 ## Which file uses which Sarvam product
@@ -266,10 +285,12 @@ They send nothing to Sarvam or LiveKit and cost nothing. Some drive a real brows
 | `worker/smaran/` | `sarvam-105b-conversations`, `sarvam-prism`, `sarvam-105b`, `bulbul:v4-flash` | writes the cards of a milestone, checks each point, puts them into Kannada, reads that back, and says them. `own.py` there asks again, in writing, what you had asked aloud |
 | `worker/discussion/facts.py` | `sarvam-prism`, `sarvam-105b-conversations` | in a talk: is this a fact of the story, does the book have it otherwise, and by which line? The other puts what was said into English for it |
 | `worker/discussion/answers.py` | the same two | answers what is asked in a talk, in the language of each who is there |
+| `book/vectors.py` | `embeddinggemma-2` | each book of the shelf as numbers, once |
+| `worker/suits.py`, for `worker/shelf.py` | `embeddinggemma-2`, `sarvam-105b-conversations`, `sarvam-prism` | which books of the shelf lie near what somebody is in the mood for; which of them suit, and why; whether that is so. `sarvam-105b-conversations` puts what was asked into English for it |
 | `worker/letters.py`, `worker/letter.py` | `sarvam-105b-conversations` | puts a letter of somebody in a club into another reader's language; no model checks it |
 | `worker/open_evening/` | `sarvam-105b-conversations`, `sarvam-prism`, `sarvam-105b`, `bulbul:v4-flash` | what the three say at the open evening, once: into Kannada, back again, through the check of a talk, and said aloud |
 
-They go through Sarvam's own `sarvamai` kit and, for the live ear and voice, LiveKit's Sarvam plugin. The prices are in
+They go through Sarvam's own `sarvamai` kit and, for the live ear and voice, LiveKit's Sarvam plugin; the kit has no word for `embeddinggemma-2` yet, which is asked at its address. The prices are in
 `book/prices.py`, and every rupee is counted by `book/ledger.py` before it is spent.
 
 ## What stays private
@@ -283,11 +304,13 @@ also to who comes into the club later;** through the app's server it goes to Sar
 wrote it and in each of those languages; taken back, its words are deleted there in every language, and only that you wrote one that day is kept. If you leave the club, your place, your questions and your cards stay with you, and what you wrote stays with the club, under your name, and nobody can take it back.
 A question of yours comes back to your own page, as a card, and to nobody else's. **What is said in a talk is heard by everybody in it.** While your microphone is open there,
 it goes to Sarvam too, and what you said is kept in the same file, in English, with your number beside it, so that Svaram knows what the talk is about. What
-is said before the book begins, or between two talks, goes only to the others: Svaram is not there. An open evening, with what you said in it, is deleted after its day. No sound is kept. Who runs the app can open the file, no other user of that machine can. How each message
+is said before the book begins, or between two talks, goes only to the others: Svaram is not there. An open evening, with what you said in it, is deleted after its day. **What you ask the shelf is kept nowhere:** it goes through the app's server to Sarvam and back, and stands in no table and no log. No sound is kept. Who runs the app can open the file, no other user of that machine can. How each message
 travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page loads its letters from Google Fonts, so Google sees that a browser opened it.
 
 ## What does not work yet
 
+- **Nineteen of the twenty books on the shelf cannot be read here.** What stands on their covers was drawn from what an AI knows of them; of the books in Indian languages nobody who has read them has looked at it, or at the sentences.
+- Asked about the shelf in Kannada, Svaram is not always right: of ten questions seven were answered well, one was answered beside the point, one ended in "please ask me again", and once it said that there is no book in Kannada, though one stands there. In English nine of ten were right.
 - No cards from what a club talked about. No list of all your cards, and no reminder: they wait in the app until you open it. Milestone Three is not here yet, and the first screen says so. Whoever read alone and was in a club before clubs could be started on the page is still two
   people to the app, each with cards of their own; who starts a club or comes into one now stays one person, with their place, their questions and their cards.
 - **A card can be wrong.** The three of each milestone were read against the lines in English, by the AI that builds this app and by no person; what the checks had let through held one untrue point ("women would laugh at

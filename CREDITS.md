@@ -51,7 +51,7 @@ earlier, or because they are ancient; each text lies, in the language it was wri
 
 - **[Sarvam AI](https://www.sarvam.ai)**: the voice is `bulbul:v4-flash` (speaker `aparna_en_companion`), the
   translation is `sarvam-105b`, `saaras:v4` listens to a question and checks the recordings,
-  `sarvam-105b-conversations` writes Svaram's answers, and `sarvam-prism` judges them. They are called through Sarvam's
+  `sarvam-105b-conversations` writes Svaram's answers, `sarvam-prism` judges them, and `embeddinggemma-2` finds the books of the shelf that lie near a request. They are called through Sarvam's
   own Python kit, [`sarvamai`](https://pypi.org/project/sarvamai/), and, live, through LiveKit's
   [Sarvam plugin](https://pypi.org/project/livekit-plugins-sarvam/).
 - **[LiveKit](https://livekit.io)** (Apache 2.0): the calls. Its Python packages `livekit`, `livekit-api` and

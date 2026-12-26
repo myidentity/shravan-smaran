@@ -10,7 +10,7 @@ under the sentence. The README says what does not exist yet.
 
 ## The folders
 
-- `book/`: the texts, the names, and the scripts that make text and sound. Every call to Sarvam here goes through
+- `book/`: the texts, the names, the shelf of books (`shelf.json`), and the scripts that make text and sound. Every call to Sarvam here goes through
   `book/sarvam.py`; every price is in `book/prices.py`, with the date it was read; every rupee goes through
   `book/ledger.py`. How the book is made, in order: `book/shyamchi_aai/README.md`. `book/wash/` paints the pictures; `book/pictures.py` reads at
   which line each comes.
@@ -45,6 +45,7 @@ set -a; . ./.env; set +a                         # the keys, see .env.example
 .venv/bin/python -m tests.facts --help           # whom Svaram puts right in a talk, of 60 remarks, and whom it must not, paid
 .venv/bin/python -m tests.gate --help            # what the check makes of 26 questions, paid
 .venv/bin/python -m tests.gate_wide --help       # which of 80 more are answered, paid
+.venv/bin/python -m tests.shelf --help           # which books of the shelf come to 40 requests, paid
 .venv/bin/python -m tests.answers --help         # what Svaram answers to 96 questions, most about Shyam's mother, paid
 .venv/bin/python -m tests.about --help           # what it says about the book itself, and what stays closed, 76 questions, paid
 .venv/bin/python -m tests.written --help         # and to 24 in writing, with the book's sentence under each, paid
