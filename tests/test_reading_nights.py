@@ -10,6 +10,7 @@ from book.night import text_file, times_file
 from book.one_night import called_file
 from book.pictures import pictures_file
 from book.reading import Night
+from tests.both_nights import the_book_of
 from tests.made_night import CALLED, FIRST, LAST, LINES, LINES_OF_TWO, TWO_FIRST, TWO_LAST, night_in
 
 
@@ -52,6 +53,19 @@ def test_who_is_who_goes_to_nobody_who_has_not_begun_the_night(made_night):
     assert made_night.names_somebody("Bhika came.", "en", TWO_FIRST) and not made_night.names_somebody("Bhika came.", "en", LAST) and not made_night.names_somebody("Bhika came.", "en")
 
 
+@pytest.mark.parametrize(
+    ("text", "language", "names"),
+    [
+        ("Ram asked him.", "en", True), ("It was Ram’s question.", "en", True), ("ಆಗ ರಾಮ ಕೇಳಿದನು.", "kn", True), ("ರಾಮನ ಪ್ರಶ್ನೆ ಅದು.", "kn", True), ("“ರಾಮ” ಎಂದರೆ?", "kn", True), ("SHYAM’S mother", "en", True),
+        ("The Ramayana is an old poem.", "en", False), ("They walked up the ramp.", "en", False), ("A rampart is a wall.", "en", False), ("ಅವರು ಆರಾಮವಾಗಿದ್ದಾರೆ.", "kn", False), ("ಅದು ವಿರಾಮದ ಸಮಯ.", "kn", False),
+    ],
+)  # fmt: skip
+def test_a_name_inside_another_word_names_nobody(tmp_path, text, language, names):
+    """Ram comes in Night Two, and his three letters stand in many words: an answer about a custom would want a proof by the lines, which do not have it, and would not be said."""
+    book = the_book_of(2, tmp_path)
+    assert book.names_somebody(text, language, 400) == names
+
+
 def test_the_minutes_of_a_night_and_what_is_left_of_it(made_night):
     two = made_night.numbered(2)
     assert two.seconds("en") == 8.0 and two.seconds("kn") == 10.5 and two.minutes("en") == 1, "never none"
@@ -62,7 +76,7 @@ def test_the_minutes_of_a_night_and_what_is_left_of_it(made_night):
 
 
 def everything(book):
-    """Each file that Night Two needs, by its name in the prompt of whoever lays the files."""
+    """Each file that Night Two needs, by what it is."""
     texts, sounds = book.folder, book.sounds.with_name("night-02")
     files = {"the author's text": text_file("mr", texts, 2), "who is who": texts / "night-02.who.txt", "its people": texts / "night-02.people.txt", "what it is called": called_file(texts, 2)}
     files |= {"its cards": cards_file(1, texts, 2), "the table of its pictures": pictures_file(1, texts, 2), "a picture": texts / "pictures" / "made-up-two" / "04.webp"}

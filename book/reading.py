@@ -4,6 +4,7 @@ Everybody holds one `Night`: Night One, which is always here, and beside it whic
 lines have one row of numbers for the whole book (`book/cut.py`), so a line says by itself in which night it stands: `of(line)`.
 """
 
+import re
 from functools import cached_property
 from pathlib import Path
 
@@ -11,7 +12,7 @@ from book.about import About
 from book.cut import FOLDER, name_of
 from book.languages import LANGUAGES
 from book.ledger import DATA
-from book.names import load_names, spelling_pattern
+from book.names import LETTERS, load_names, spelling_pattern
 from book.night import NIGHT, NIGHTS
 from book.one_night import OneNight
 
@@ -99,9 +100,10 @@ class Night(OneNight):
         return [name for name in load_names() if name.spelled["en"] in there]
 
     def names_somebody(self, text, language, line=None):
-        """Whether a text in this language names somebody of the story as far as this line; without one, of Night One."""
+        """Whether a text in this language names somebody of the story as far as this line; without one, of Night One. A name inside another word is nobody: "Ram" stands in "ramp"."""
         people = self.people if line is None else self.people_up_to(line)
-        return any(spelling_pattern(name, language).search(text) for name in people)
+        ends = r"(?![a-z])" if language == "en" else ""  # elsewhere an ending goes on in the same word
+        return any(re.search(rf"(?<![{LETTERS}])(?:{spelling_pattern(name, language).pattern}){ends}", text, re.IGNORECASE) for name in people)
 
     def key_terms(self, language, line=None):
         """The names that stand in the night of this line, spelled in this language: what the ear must listen for. Behind them the other people of the nights that somebody at
