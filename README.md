@@ -318,7 +318,8 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
 - **No real phone and no real voice has been tried**, only browsers with a made-up microphone.
 - **An answer can be wrong.** What is asked in writing is answered in English first and checked against the lines; only what passes is put into your
   language, and else you get its first sentence, or the book's own line. In the last tries something untrue, or not told yet, was found in 1 of 18 English
-  answers and in 1 of 16 Kannada ones, by a machine's reading of the Kannada. An answer about a word, a custom or a place that names nobody of the story is not checked, for no line tells it.
+  answers and in 1 of 16 Kannada ones, by a machine's reading of the Kannada. Asked in the middle of Night Two (`python -m tests.written --set 6`), it answered ten of ten English questions about what had been read and nine of ten Kannada ones, and told nothing of
+  five a language about what comes later; one English answer held half a sentence that no line tells. An answer about a word, a custom or a place that names nobody of the story is not checked, for no line tells it.
 - It says "we haven't come to that yet" to some questions that it could answer, and does not understand Kannada that is typed in Latin letters.
 - Aloud, Svaram is told only the lines up to yours, but it is not without fault. The book's "malaria had been clinging to her"
   came back turned round in four of five answers, as "she had been clinging to her" or "to it". Of 80 typed questions, half of them about what comes after the line
