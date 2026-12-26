@@ -5,6 +5,7 @@ import re
 
 import pytest
 
+from tests.page_server import PAGE
 from tests.test_words_alone import KANNADA, LATIN, said, shape, words_of
 from tests.test_words_evening import MORE
 from tests.test_words_together import NEVER
@@ -47,3 +48,18 @@ def test_what_goes_with_the_picture_names_the_book_and_the_night_as_the_page_doe
     assert filled == "I finished Night One of “Shyam’s Mother”. This is what I kept from it."
     kannada = words_of("kn")
     assert {"{night}", "{book}"} <= set(re.findall(r"\{\w+\}", kannada["kept"]["sentence"]))
+
+
+@pytest.mark.parametrize("block", BLOCKS)
+def test_every_word_of_theirs_that_a_screen_asks_for_is_there(block):
+    asked = {key for file in (PAGE / "js").rglob("*.js") for key in re.findall(rf'say\.{block}\(\s*"([\w.]+)"', file.read_text(encoding="utf-8"))}
+    for code in ("en", "kn"):
+        words = words_of(code)[block]
+        assert not [key for key in asked if _find(words, key) is None], code
+    assert block != "back" or {"finished", "share", "not_you"} <= asked
+
+
+def _find(words, key):
+    for name in key.split("."):
+        words = words.get(name) if isinstance(words, dict) else None
+    return words
