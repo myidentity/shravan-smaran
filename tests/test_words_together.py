@@ -24,7 +24,7 @@ def test_both_languages_have_the_same_words_and_only_their_own_letters():
     english, kannada = words_of("en")["together"], words_of("kn")["together"]
     assert shape(english) == shape(kannada)
     assert not [one for one in said(english) if KANNADA.search(one)]
-    assert not [one for one in said(kannada) if set(LATIN.findall(one)) - {"n", "name", "where", "clock", "number", "part"}]
+    assert not [one for one in said(kannada) if set(LATIN.findall(one)) - {"n", "name", "where", "clock", "number", "part", "night"}]
 
 
 @pytest.mark.parametrize("code", ["en", "kn"])
@@ -37,3 +37,12 @@ def test_there_is_a_sentence_for_every_number_of_people(code):
 def test_every_reason_for_which_a_talk_ends_has_a_sentence(code):
     """The reasons of `server/schema.sql`, table `discussions`."""
     assert set(words_of(code)["together"]["over"]) == {"one_left", "nobody_came", "quiet", "too_long"}
+
+
+@pytest.mark.parametrize(("code", "nights"), [("en", ["Night One", "Night Two", "Night Three"]), ("kn", ["ರಾತ್ರಿ 1", "ರಾತ್ರಿ 2", "ರಾತ್ರಿ 3"])])
+def test_no_sentence_has_a_night_of_its_own_and_the_one_about_somebody_who_is_not_so_far_takes_it(code, nights):
+    """It is put in where the sentence is said: a club reads more than one."""
+    words = words_of(code)
+    assert words["alone"]["nights"] == nights
+    assert not [one for one in said(words["together"]) if [night for night in nights if night in one]]
+    assert words["together"]["not_everybody"].count("{night}") == 1

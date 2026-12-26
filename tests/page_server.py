@@ -14,15 +14,17 @@ from pathlib import Path
 
 from aiohttp import web
 
+from server.nights import told_in_a_club
+from server.state import where
 from tests.made_night import CALLED, LATER, LATER_IN_TWO, starts_in
 from tests.made_pictures import files_in, table_for
 from tests.page_call import STAND_IN
 from tests.page_cards_server import HasCards
+from tests.page_club_nights import IN_THE_BOOK, HasNights
 
 PAGE = Path(__file__).parent.parent / "page"
 LINK = "k7Qm2x"
 FIRST = 252
-IN_THE_BOOK = ("reading", "paused", "asking")
 MAY_TALK = ("room", "reading", "paused")  # where a discussion shows
 
 
@@ -103,9 +105,10 @@ def somebody(id, name, colour, place="room", line=FIRST, inviter=False, language
     return {"id": id, "name": name, "language": language, "colour": colour, "inviter": inviter, "place": place, "line": line}
 
 
-class StandInServer(HasCards):
+class StandInServer(HasCards, HasNights):
     def __init__(self, folder, night=None):
         self._begin_cards()
+        self._begin_nights()
         self.card_sound_bytes = a_sound(0.4)
         self.nights_asked = []  # (number, language) of every night that a page has fetched
         self.folder = folder  # of what is served besides the page: a sound for each language, and the pictures
@@ -298,12 +301,13 @@ class StandInServer(HasCards):
             "t": "state",
             "languages": {"ready": ["en", "kn"], "not_yet": ["mr", "hi", "ta", "te", "bn", "gu"]},
             "club": {"name": self.name, "kind": self.kind, "hour": self.hour, "inviter": self.inviter},
-            "you": self.you,
+            "you": self.you and {**self.you, "line": self._her_line()},
             "inside": bool(here),
-            "people": [] if place == "door" else self.people,
+            "people": [] if place == "door" else [{**one, **where(self._row(one), self._club_night(), place == "room")} for one in self.people],
             "count": self.count if place == "room" else None,
             "stirred": self.stirred if place == "room" else None,
-            "discussion": self.discussion if place in MAY_TALK else None,
+            "night": told_in_a_club(self.book, self._club_night(), self._row(self.you)) if self._club_night() else None,
+            "discussion": self._talk() if place in MAY_TALK else None,
             "may_discuss": self.may_discuss and place in MAY_TALK,
             "over": self.over if place == "room" else None,
             "cards": self.summary(),
@@ -346,7 +350,7 @@ class StandInServer(HasCards):
             return False
         line = message.get("line")
         self.you = {**self.you, "ask": None, **changes}
-        if isinstance(line, int) and self.you["line"] <= line <= self.night["en"]["last"]:
+        if isinstance(line, int) and self.you["line"] <= line <= self.book.of(self.you["line"]).last:
             self.you["line"] = line
 
     def _on_hello(self, message):
@@ -375,7 +379,7 @@ class StandInServer(HasCards):
             self.becomes = [{"t": "who", "secret": "s3cret"}]
 
     def _on_come_in(self, message):
-        first = {"line": FIRST} if self.you and self.you["place"] == "ended" else {}
+        first = {"line": self.book.of(self.you["line"]).first} if self.you and self.you["place"] == "ended" else {}
         return self._change({}, ["door", "ended"], place="room", name=message.get("name", self.you["name"]), **first)
 
     def _on_start(self, _):
@@ -387,7 +391,7 @@ class StandInServer(HasCards):
     def _begin(self):
         if self.count:
             self.count = None
-            self._change({}, ["room"], place="reading", in_book=True)
+            self._change({}, ["room"], place="reading", in_book=True, line=self._where_all_begin())
             asyncio.ensure_future(self._push())
 
     def _on_wait(self, _):
@@ -407,11 +411,13 @@ class StandInServer(HasCards):
         return self._change(message, IN_THE_BOOK, place="asking", ask=self.asks)
 
     def _on_ended(self, _):
-        if self.you["line"] != self.night["en"]["last"]:
+        night = self.book.of(self.you["line"])
+        if self.you["line"] != night.last:
             return False
         if self._change({}, ["reading"], place="ended", in_book=False) is False:
             return False
-        self._finish()
+        self.has_reached(night.last, self.you["id"])
+        self._finish(night.number)
 
     def _on_leave(self, _):
         self.over, self.tells = None, False

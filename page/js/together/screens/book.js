@@ -24,7 +24,7 @@ export function listening(club, say) {
   const presses = held
     ? foot(button({ press: "listen", sign: "play", word: say("tap_to_listen"), kind: "main big" }))
     : html`<nav class="foot ${mine && forMe && "talks"}" data-key="foot">${mine}${forMe}${stop}</nav>`;
-  return book(club, say, { others, voice: held ? "stands" : "heard", words: told, presses });
+  return book(club, say, { others, voice: held || !club.night ? "stands" : "heard", words: told, presses });
 }
 
 export function stopped(club, say) {
