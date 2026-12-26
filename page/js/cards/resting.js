@@ -14,10 +14,10 @@ const ONE = ["--at:51%;--low:96px;--slow:3.4s"];
 const TO_COME = ["--at:19%;--low:70px;--slow:3.4s", "--at:51%;--low:104px;--slow:2.9s", "--at:82%;--low:58px;--slow:3.8s"];
 
 const tree = (small) => html`<ul class="in-tree" aria-hidden="true" data-key="tree">${small}</ul>`;
-const pictures = (words, lit) => tree(words.map((word, k) => html`<li style="${[ONE, TWO, THREE][words.length - 1][k]}">${scene(word, lit)}</li>`));
+const pictures = (cards, lit) => tree(cards.map(({ drawing, book }, k) => html`<li style="${[ONE, TWO, THREE][cards.length - 1][k]}">${scene(drawing, lit, book)}</li>`));
 const kept = (places) => tree(places.map((at) => html`<li class="to-come" style="${at}"></li>`));
 /** They sleep in the tree. Always the same two: nobody can tell how many wait. */
-const asleep = () => pictures(["bird", "lamp"], false);
+const asleep = () => pictures([{ drawing: "bird" }, { drawing: "lamp" }], false);
 
 function resting({ cards, say, app, head, under = null, small, person, at, wall }) {
   return frame({
