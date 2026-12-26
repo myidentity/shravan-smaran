@@ -11,13 +11,9 @@ from book.wash.room import shadow
 
 
 # ---- 01. The ring at the ashram, night coming on
-def ashram():
-    r, b = rng(3), []
-    b.append(wash(path(blob(r, 90, 150, 190, 62), "#7f8fc4"), "wet1", .85)
-        + wash(path(blob(r, 320, 120, 150, 60), "#9a86c4"), "wet2", .8)
-        + wash(path(blob(r, 200, 260, 250, 44), "#e8b48a"), "wet3", .7))
-    b.append(wash(path(band(r, lambda x: 296 - 14 * math.sin(x / 62 + 1), 340, wob=2), "#7a78a8"), "mid1", .6))
-    # a few huts of the village, one window lit; trees
+def village(r):
+    """A few huts, one window of each lit, and trees; before them the ground they sit on."""
+    b = [wash(path(band(r, lambda x: 296 - 14 * math.sin(x / 62 + 1), 340, wob=2), "#7a78a8"), "mid1", .6)]
     for x, y, s in ((60, 318, 1.2), (118, 322, .8), (352, 318, 1.1)):
         roof = f"M{x - 26 * s} {y}L{x - 13 * s} {y - 19 * s}L{x + 14 * s} {y - 19 * s}L{x + 26 * s} {y}Z"
         wall = f"M{x - 20 * s} {y}L{x + 20 * s} {y}L{x + 20 * s} {y + 15 * s}L{x - 20 * s} {y + 15 * s}Z"
@@ -30,26 +26,39 @@ def ashram():
     b.append(wash(path(band(r, 336, 470, wob=2), "url(#ground)"), "big2", .95))
     b.append(wash(path(blob(r, 195, 388, 150, 40), "#ffcf6a"), "wet4", 1)
         + wash(path(blob(r, 195, 396, 80, 22), "#ffb84d"), "wet3", .7))
-    # those across from us; Shyam in the middle, speaking
-    white = "#fdf6e8"
-    far = [(68, 384, .74, white, "#6f8fb0", "cap"), (122, 372, .74, white, None, "elder"),
-        (195, 368, .86, "#fbe9c8", "#d98a3a", "man"), (268, 372, .74, white, "#8aa06a", "moustache"),
-        (322, 384, .74, white, None, "cap")]
-    skins = ["#9a6038", "#8f5634", "#a5673d", "#b9774a", "#8f5634"]
-    for i, (x, y, s, c, sh, who) in enumerate(far):
-        b.append(shadow(r, x, y, 30 * s, 5) + draw(seat_front(c, sh, who, skins[i], "open" if i == 2 else "down", "open"
-                    if i == 2 else ""), x, y, s, seed=i + 2))
-    # the lamp on the ground between them
+    return "".join(b)
+
+
+WHITE = "#fdf6e8"
+ACROSS = ((68, 384, .74, WHITE, "#6f8fb0", "cap"), (122, 372, .74, WHITE, None, "elder"),
+    (195, 368, .86, "#fbe9c8", "#d98a3a", "man"), (268, 372, .74, WHITE, "#8aa06a", "moustache"),
+    (322, 384, .74, WHITE, None, "cap"))  # Shyam is the one in the middle
+NEAR_US = ((26, 424, 1.02, "#f6ead2", "#7a8ab8", "man"), (98, 448, 1.12, WHITE, None, "cap"),
+    (290, 448, 1.12, "#f6ead2", "#b8604a", "man"), (364, 424, 1.02, WHITE, "#6f9a8a", "cap"))
+SKINS = ("#9a6038", "#8f5634", "#a5673d", "#b9774a", "#8f5634")
+
+
+def ring_lamp():
+    """The lamp on the ground between them."""
     flame = path("M16 -8C10 -16 16 -23 17 -31C23 -23 25 -14 16 -8Z", "#ff9d2e")
     flame += path("M16 -9C13 -14 16 -18 17 -22C20 -17 20 -13 16 -9Z", "#fff3c4")
-    b.append(f'<g transform="translate(195 406) scale(1.25)">'
+    return (f'<g transform="translate(195 406) scale(1.25)">'
         + draw([("thing", closed("-19,-9 -8,-7 8,-7 22,-11 18,-2 9,4 -9,4 -16,0"), "#a8503a")])
         + f'<g filter="url(#skin1)">{flame}</g></g>')
-    # and those with their backs to us
-    near = [(26, 424, 1.02, "#f6ead2", "#7a8ab8", "man"), (98, 448, 1.12, white, None, "cap"),
-        (290, 448, 1.12, "#f6ead2", "#b8604a", "man"), (364, 424, 1.02, white, "#6f9a8a", "cap")]
-    for i, (x, y, s, c, sh, who) in enumerate(near):
-        b.append(shadow(r, x, y, 40 * s, 7, op=.6) + draw(seat_back(c, sh, who, skins[i]), x, y, s, seed=i))
+
+
+def ashram():
+    r, b = rng(3), []
+    b.append(wash(path(blob(r, 90, 150, 190, 62), "#7f8fc4"), "wet1", .85)
+        + wash(path(blob(r, 320, 120, 150, 60), "#9a86c4"), "wet2", .8)
+        + wash(path(blob(r, 200, 260, 250, 44), "#e8b48a"), "wet3", .7))
+    b.append(village(r))
+    for i, (x, y, s, c, sh, who) in enumerate(ACROSS):
+        b.append(shadow(r, x, y, 30 * s, 5) + draw(seat_front(c, sh, who, SKINS[i], "open" if i == 2 else "down", "open"
+                    if i == 2 else ""), x, y, s, seed=i + 2))
+    b.append(ring_lamp())
+    for i, (x, y, s, c, sh, who) in enumerate(NEAR_US):
+        b.append(shadow(r, x, y, 40 * s, 7, op=.6) + draw(seat_back(c, sh, who, SKINS[i]), x, y, s, seed=i))
     return picture("".join(b), grad("ground", (0, "#8a7aa0", .75), (.4, "#c9a27a", .6), (1, "#d9b48a", 0)))
 
 
