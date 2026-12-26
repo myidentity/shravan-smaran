@@ -21,7 +21,7 @@ const BANYAN = `<path d="M0 92c36-12 84-12 120 0v30H0z" fill="var(--ground)"/><p
   <g fill="var(--fig)">${dots([[38, 62], [57, 64], [94, 60]], 3)}</g>`;
 /** The red light turns on its hill over the sea. */
 const LIGHTHOUSE = `<g fill="var(--fig)" opacity=".55"><path d="M58 29 0 6v36z"/><path d="M62 29 120 12v34z"/></g><path d="M0 84c12-5 20 4 32 0s20-4 32 0 20 4 32 0 16-3 24 0v38H0z" fill="var(--ground)"/>
-  <path d="M26 92c4-19 18-28 34-28s30 9 34 28c-20 5-48 5-68 0z" fill="var(--bark)"/><path d="M51 68 54.500 37h11L69 68z" fill="var(--tree)"/><path d="M52.900 50h14.200l1 9H51.900z" fill="var(--glow)"/>
+  <path d="M26 92c4-19 18-28 34-28s30 9 34 28c-20 5-48 5-68 0z" fill="var(--bark)"/><path d="M51 68 54.500 37h11L69 68z" fill="var(--tree)"/><path d="M52.900 50h14.200l1 9H51.900z" fill="var(--fig)"/>
   <rect x="49.500" y="34" width="21" height="4.500" rx="2" fill="var(--tree)"/><rect x="54" y="23" width="12" height="11" fill="var(--cover)"/><path d="M51 23.500 60 13l9 10.500z" fill="var(--tree)"/>`;
 /** By the number of the night; one without a picture of its own has a plain moon. */
 const TOLD = { 1: BANYAN, 2: LIGHTHOUSE };
