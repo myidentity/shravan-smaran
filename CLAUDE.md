@@ -10,9 +10,10 @@ under the sentence. The README says what does not exist yet.
 
 ## The folders
 
-- `book/`: the texts, the names, the shelf of books (`shelf.json`), and the scripts that make text and sound. Every call to Sarvam here goes through
+- `book/`: the texts, the names, the shelf of books (`shelf.json`), and the scripts that make text and sound. **`book/books.py` is the one table of the books that can be read here:** a line, and
+  a card, says its book by its number (the first has 1 to 9999, the second begins at 10001), and whatever is asked with a line is answered by that book alone (`book/reading.py`). Every call to Sarvam here goes through
   `book/sarvam.py`; every price is in `book/prices.py`, with the date it was read; every rupee goes through
-  `book/ledger.py`. How the book is made, in order: `book/shyamchi_aai/README.md`. `book/wash/` paints the pictures; `book/pictures.py` reads at
+  `book/ledger.py`. How a book is made, in order: `book/shyamchi_aai/README.md`. `book/wash/` paints the pictures; `book/pictures.py` reads at
   which line each comes.
 - `server/`: the page's server, the web socket, the store. `server/MESSAGES.md` is the agreement between page, server and
   worker: change it first, then the code.
@@ -21,11 +22,11 @@ under the sentence. The README says what does not exist yet.
 - `page/`: what the browser gets: plain HTML, CSS and modules, no build step. All words in `page/words/`, one file a language. Two looks: the bench
   (`css/bench.css`) and, wherever the book itself is read, its own sheet (`css/sheet.css`). Every colour is named in `bench.css`.
 - `deploy/`: how it runs on a machine; every option of the two programs is explained there, and a test looks that none is missing.
-- `tests/`: the tests. `made_night.py` is a book of two nights, of ten lines and of eight, with made-up pictures (`made_pictures.py`), `real_night.py` the book's own lines
+- `tests/`: the tests. `made_night.py` is a book of two nights, of ten lines and of eight, with made-up pictures (`made_pictures.py`), `made_second.py` a second book of six lines beside it, `real_night.py` the book's own lines
   and pictures with a made-up sound, `stand_in.py` and `worker_stand_ins.py` stand in for Sarvam,
   `made_call.py` for LiveKit, `phone.py` is a pretend phone.
 
-`server/`, `worker/`, `page/` and `book/shyamchi_aai/` have a README that says what each file is for.
+`server/`, `worker/`, `page/` and each book's folder have a README that says what each file is for.
 
 ## Run and test
 

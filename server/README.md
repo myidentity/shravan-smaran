@@ -36,6 +36,7 @@ link, for everybody, and the inviter's own.
 | `evenings.py`, `evening_moves.py` | the open evening in the store: when one can be begun, how it is made and deleted; what becomes of it until it is over |
 | `open_evening.py` | the page of the open evening: whose it is, from "Join now" to the night's end, and the clock that ends a talk in which nothing is said |
 | `alone.py` | what somebody who reads alone can do, and her two numbers |
+| `places.py` | somebody's place in each book, and which book they have open at `/`: the ONLY file that reads or writes the table `places` and `people.book`. A place is written by its line, and the line says the book |
 | `nights.py` | how far somebody is in each night, and which they may open; and the night of a club, which goes by who is in its room |
 | `readers.py` | the pages of those who read alone; it hands what they type to `worker/written.py`, and the answer back |
 | `evenings.py`, `open_evening.py` | the open evening: when one can be begun, how it is made, over and deleted; and how it goes, from "Join now" to the night's end |
@@ -48,7 +49,7 @@ link, for everybody, and the inviter's own.
 | `limits.py`, `allowance.py` | every number that may be used up, with its option; what is left of minutes, calls and new people |
 | `addresses.py` | where a page comes from, as a mark that nobody can turn back into an address |
 | `smaran/` | somebody's cards: which come today and what a press does (`cards.py`), when a card comes back (`days.py`), what a page is told of them (`telling.py`), the address of a night's card's voice (`sound.py`). What somebody asked comes from `worker/smaran/own.py` |
-| `app.py` | the addresses. It also hands out the book's pictures, which lie beside the texts in `book/shyamchi_aai/pictures/` and not under `page/` |
+| `app.py` | the addresses. It also hands out the book's pictures, which lie beside the texts of each book (`book/shyamchi_aai/pictures/`, `book/hungry_stones/pictures/`) and not under `page/` |
 | `starting.py`, `door_moves.py` | starting a club on the page, and coming into one at its door: who is told what; and each in the store, whole or not at all |
 | `leaving.py` | leaving a club, in the store and on every page: what stays hers, what stays theirs, and who starts things after her |
 | `figures.py` | which figure somebody has on every page: one for each of a club, for good |
