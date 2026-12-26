@@ -132,8 +132,8 @@ def request_for(sound, language, key_terms):
     }
 
 
-def hear(client, ledger, pace, sound, language, key_terms):
-    cost = hearing_cost(SECONDS)
+def hear(client, ledger, pace, sound, language, key_terms, seconds=SECONDS):
+    cost = hearing_cost(seconds)
     with ledger.hold("ear", MODEL, cost) as entry:
         pace.wait()
         request = request_for(sound, language, key_terms)
@@ -142,7 +142,7 @@ def hear(client, ledger, pace, sound, language, key_terms):
             time.sleep,
             waits=PATIENT,
         )
-        entry.settle(f"{SECONDS:.0f} seconds, {language}", cost)
+        entry.settle(f"{seconds:.0f} seconds, {language}", cost)
     return answer.transcript or ""
 
 
