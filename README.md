@@ -5,7 +5,7 @@
 A book that reads to you, shows you each moment, and answers when you are lost. Alone, or with people you know, each in your own language.
 
 People do not stop reading because books got worse. There is no time, the mind wanders, the thread is lost, nobody reads with them, and a week later
-it is forgotten. Shravan Smaran answers each of these, with one book so far, and a shelf of nineteen more that it means to read:
+it is forgotten. Shravan Smaran answers each of these, with two books so far, and a shelf of eighteen more that it means to read:
 
 - **It reads to you** while your hands are busy, or you read the words yourself. "And then?" ("ಆಮೇಲೆ?" in Kannada) brings you back into the story,
   and tomorrow you go on from where you stopped.
@@ -31,7 +31,7 @@ These three are the heart of the app. **All three work: the first for somebody w
 3. **Smaran.** Small cards, so that the book stays. Whoever has reached a milestone gets three of the part before it. A card asks, you try to remember and turn it over: "I forgot"
    brings it back tomorrow, "I remembered" after 3 days, then after 7, 16 and 35. From the next day on what you asked the book comes back too.
 
-**Nothing to read?** Under "Shelf" stand twenty books. Say what you are in the mood for, in your own words, and up to three of them come forward, each with a reason. One of the twenty can be read here so far. [How it finds them](#the-shelf).
+**Nothing to read?** Under "Shelf" stand twenty books. Say what you are in the mood for, in your own words, and up to three of them come forward, each with a reason. Two of the twenty can be read here so far. [How it finds them](#the-shelf).
 
 **Nobody to read with?** Under "Club" there is an evening that is always open. The book reads the end of Milestone One to you and to Leela, Arun and Dev, and then you talk. **The app plays all
 three; they are not real people,** and every screen that shows one of them says so. [What they are](#the-open-evening).
@@ -105,7 +105,7 @@ The languages are `mr` Marathi, `en` English, `kn` Kannada, `hi` Hindi, `ta` Tam
 You need [FFmpeg](https://ffmpeg.org), and a [LiveKit](https://livekit.io) project (the free plan is enough) for whatever is asked or said aloud.
 Fill in `.env` after [.env.example](.env.example). The sound is not in git: the second command makes it, for English, from the text
 that is here. It costs about Rs 9; without `--yes` it only says so. For Kannada the same with `--lang kn`. The third makes the voices of its three cards, for about Rs 3: without them the shelf says of this book too that it is not here yet. The fourth to the sixth make Milestone Two (`--night 2`: in code and files a part is a night), for about Rs 29: it is in the app only when all of its sound is
-there, in both languages, its cards' voices too; without them everything is as with one milestone.
+there, in both languages, its cards' voices too; without them everything is as with one milestone. The last three before the start make the sound of "The Hungry Stones", for about Rs 25: without all of it the shelf says that it is not here yet.
 
 ```bash
 set -a; . ./.env; set +a
@@ -114,6 +114,9 @@ set -a; . ./.env; set +a
 .venv/bin/python -m book.record --lang en --night 2 --part 1 --yes
 .venv/bin/python -m book.record --lang kn --night 2 --part 1 --yes
 .venv/bin/python -m worker.smaran.night --night 2 --sounds --limit 50 --yes
+.venv/bin/python -m book.record --book hungry_stones --lang en --part 1 --yes
+.venv/bin/python -m book.record --book hungry_stones --lang kn --part 1 --yes
+.venv/bin/python -m worker.smaran.night --book hungry_stones --sounds --limit 50 --yes
 .venv/bin/python run.py start --limit 50        # the server and Svaram; at most Rs 50 in all
 .venv/bin/python run.py stop
 ```
@@ -156,8 +159,8 @@ with one sentence on when to set it. Three things must not go wrong:
 
 ### What Svaram knows
 
-- The book up to the furthest sentence you have come to, over both milestones, and nothing after it: also none of the names that only Milestone Two brings, while you have not begun it. In a club: up to the sentence where you are. In a talk: as far as whoever is least far, over both.
-- A few facts about the book and its writer, and what this app is: [one short sheet](book/shyamchi_aai/about.txt), and nothing that a model remembers of them. What the sheet does not have, it says it does not know.
+- The book that is open, up to the furthest sentence you have come to in it, and nothing after it, nor a line of the other book: also none of the names that only Milestone Two brings, while you have not begun it. In a club: up to the sentence where you are. In a talk: as far as whoever is least far, over both.
+- A few facts about the book and its writer, and what this app is: one short sheet a book ([the first's](book/shyamchi_aai/about.txt), [the second's](book/hungry_stones/about.txt)), and nothing that a model remembers of them. What the sheet does not have, it says it does not know.
 - The shelf: of each of its books the name, the writer, the language and one sentence, and which of them can be read here. That stands on the same sheet, written by code from the shelf's own file, and is given to the model only when somebody asks for other books or names one: with it before the story, one question about the story was answered from the wrong sentence.
 - What a word, a custom or a place is, from general knowledge.
 
@@ -165,9 +168,12 @@ It never tells what comes later in the book, and never says that another book ca
 
 ## The shelf
 
-Twenty books: sixteen were written in ten languages of India, four in English. **Only "Shyam's Mother" can be read here.** The other nineteen are books that this app means to read; no text of theirs is in this repository, and nobody can say when
+Twenty books: sixteen were written in ten languages of India, four in English. **Two can be read here: "Shyam's Mother", and the first part of "The Hungry Stones".** The other eighteen are books that this app means to read; no text of theirs is in this repository, and nobody can say when
 one of them comes. Each is free: its writer died in 1965 or earlier, or it is ancient. [book/shelf.json](book/shelf.json) says of each why it is, and where its text stands in the language it was written in, with the page's revision and the day it was looked at.
 The covers are drawn by code.
+
+**Each book keeps your place for itself.** Open the other one, read in it, finish it: in the first you are where you left it, and its cards come on their days. `/` opens the book you had open last. A question is answered from the book that is open, and from
+no line of the other. The second book is for whoever reads alone: clubs, talks, letters and the open evening are of "Shyam's Mother".
 
 **Say what you are in the mood for,** or type it: "A love story with a ghost in it". What you ask becomes numbers (`embeddinggemma-2`), and so has each book once; the five that lie nearest are given to `sarvam-105b-conversations`, which takes up to three and says of each in one sentence why.
 Then `sarvam-prism` looks at each: is this book of the kind that was asked for, and is the sentence true by what the shelf's file says of it? A book that is not of the kind is left out; a sentence that is not true gives way to the file's own. What is not on the shelf cannot
@@ -216,7 +222,7 @@ Whoever is sent the address sees the app's name, one sentence and a picture of t
 
 ### The cards
 
-The three cards of a milestone are part of the book, the same for everybody, in one file each that is here in git ([Milestone One's](book/shyamchi_aai/night-01.part-2.cards.json), [Milestone Two's](book/shyamchi_aai/night-02.part-1.cards.json)). `python -m worker.smaran.night`,
+The three cards of a milestone are part of the book, the same for everybody, in one file each that is here in git ([Milestone One's](book/shyamchi_aai/night-01.part-2.cards.json), [Milestone Two's](book/shyamchi_aai/night-02.part-1.cards.json), [those of "The Hungry Stones"](book/hungry_stones/night-01.part-1.cards.json)). `python -m worker.smaran.night`,
 with `--night 2` for the second, made them once. A model writes six in English from the lines, another looks at each point (do the lines tell it, does it add anything), what passes is put into Kannada, and a
 machine puts the Kannada back into English. Then each English card is read against the lines, and dropped if it is not so, or not good; no word is changed by hand. The AI that builds
 this app, Claude, has done this reading, and no person yet. Of the last 42 that were written for Milestone One ten came through, and seven of those were dropped in the reading; of 72 for Milestone Two nine, and six of those were dropped. The command is not needed to run the app. Their voice is not in git; this makes it, for about Rs 3 a milestone:
@@ -224,6 +230,7 @@ this app, Claude, has done this reading, and no person yet. Of the last 42 that 
 ```bash
 .venv/bin/python -m worker.smaran.night --sounds --limit 50 --yes
 .venv/bin/python -m worker.smaran.night --night 2 --sounds --limit 50 --yes
+.venv/bin/python -m worker.smaran.night --book hungry_stones --sounds --limit 50 --yes
 ```
 
 Without it Milestone One's cards are there, and cannot be heard. A card of your own question is read aloud like an answer, at the price of one.
@@ -249,7 +256,7 @@ LiveKit's free plan has 5,000 minutes a month, and counts everybody in a call.
 ### The book
 
 The book has commands of its own, in the order they are run in
-[book/shyamchi_aai](book/shyamchi_aai/README.md). They need [FFmpeg](https://ffmpeg.org) on the machine. Seven lines of
+[book/shyamchi_aai](book/shyamchi_aai/README.md); with `--book hungry_stones` they make [the second book](book/hungry_stones/README.md). They need [FFmpeg](https://ffmpeg.org) on the machine. Seven lines of
 the night in English, then in Kannada, are in [sample.m4a](book/shyamchi_aai/sample.m4a); all other sound is made by
 the commands and stays out of git.
 
@@ -310,9 +317,9 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
 
 ## What does not work yet
 
-- **Nineteen of the twenty books on the shelf cannot be read here,** so most of what the shelf brings when you ask it cannot be opened either; under each stands that it is not here yet. What stands on their covers was drawn from what an AI knows of them; of the books in Indian languages nobody who has read them has looked at it, or at the sentences.
+- **Eighteen of the twenty books on the shelf cannot be read here,** so most of what the shelf brings when you ask it cannot be opened either; under each stands that it is not here yet. What stands on their covers was drawn from what an AI knows of them; of the books in Indian languages nobody who has read them has looked at it, or at the sentences.
 - Asked about the shelf in Kannada, Svaram is not always right: of ten questions seven were answered well, one was answered beside the point, one ended in "please ask me again", and once it said that there is no book in Kannada, though one stands there. In English nine of ten were right.
-- No cards from what a club talked about. No list of all your cards, and no reminder: they wait in the app until you open it. Milestone Three is not here yet, and the first screen says so. Whoever read alone and was in a club before clubs could be started on the page is still two
+- No cards from what a club talked about. No list of all your cards, and no reminder: they wait in the app until you open it. Milestone Three of "Shyam's Mother" is not here yet, nor Milestone Two of "The Hungry Stones", and the first screen says so. Whoever read alone and was in a club before clubs could be started on the page is still two
   people to the app, each with cards of their own; who starts a club or comes into one now stays one person, with their place, their questions and their cards.
 - **A card can be wrong.** The three of each milestone were read against the lines in English, by the AI that builds this app and by no person; what the checks had let through held one untrue point ("women would laugh at
   his mother": they would laugh at him). A card of your own question is read by nobody. It shows only an answer that was checked against the lines, one given aloud is asked again in writing for
@@ -338,7 +345,9 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
 - What it says then is never its own: "The book has it this way:" and the book's sentence, in which Shyam says "I" and "my mother".
 - When Sarvam refuses a check, Svaram stays silent. A remark costs three checks, and one more before something is put right that was not said in English. In a measure Sarvam
   refused every check after 200 within about half a minute: that is some 65 remarks, more than one talk makes, but all talks of the app share it.
-- Of the book's 42 nights a part of two can be read, in English and Kannada: the second half of Night One, about six minutes, and the second half of Night Two, about nine. The half of Night Two before it is not told. The app calls each of these two parts a milestone. **Only they have pictures,** ten and twelve of them. Their faces are
+- **Of "The Hungry Stones" only the first part can be read,** in English and Kannada: 52 lines, seven minutes and eight. No club can read it, nobody can talk or write about it here, and it is in none of the other six languages. Its text was put into both by Sarvam's model from the Bengali; seven lines
+  were put right by the AI that wrote this code ([which](book/hungry_stones/README.md)). No reader of Bengali or of Kannada has read any of it, and nobody has listened to it from beginning to end. What its twelve pictures add is made up.
+- Of the 42 nights of "Shyam's Mother" a part of two can be read, in English and Kannada: the second half of Night One, about six minutes, and the second half of Night Two, about nine. The half of Night Two before it is not told. The app calls each of these two parts a milestone. **Only they and the part of "The Hungry Stones" have pictures,** ten and twelve of them, and twelve. Their faces are
   much alike: the mother and the aunt of Milestone Two share one, and are told apart by the colour of the sari. What the pictures add to the book's lines ([all of it](book/wash/README.md)) is made up,
   and nobody who knows a Konkan house or harbour of 1900 has looked at them. There is no picture on a card, on the first screen or in a talk.
 - Where you stopped is kept for the browser you read in. Another phone begins anew. When the book suits you, which cards stand on your picture and the name on it are kept in that browser only.
