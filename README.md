@@ -104,12 +104,13 @@ The languages are `mr` Marathi, `en` English, `kn` Kannada, `hi` Hindi, `ta` Tam
 
 You need [FFmpeg](https://ffmpeg.org), and a [LiveKit](https://livekit.io) project (the free plan is enough) for whatever is asked or said aloud.
 Fill in `.env` after [.env.example](.env.example). The sound is not in git: the second command makes it, for English, from the text
-that is here. It costs about Rs 9; without `--yes` it only says so. For Kannada the same with `--lang kn`. The third to the fifth make Milestone Two (`--night 2`: in code and files a part is a night), for about Rs 29: it is in the app only when all of its sound is
+that is here. It costs about Rs 9; without `--yes` it only says so. For Kannada the same with `--lang kn`. The third makes the voices of its three cards, for about Rs 3: without them the shelf says of this book too that it is not here yet. The fourth to the sixth make Milestone Two (`--night 2`: in code and files a part is a night), for about Rs 29: it is in the app only when all of its sound is
 there, in both languages, its cards' voices too; without them everything is as with one milestone.
 
 ```bash
 set -a; . ./.env; set +a
 .venv/bin/python -m book.record --lang en --part 2 --yes
+.venv/bin/python -m worker.smaran.night --sounds --limit 50 --yes
 .venv/bin/python -m book.record --lang en --night 2 --part 1 --yes
 .venv/bin/python -m book.record --lang kn --night 2 --part 1 --yes
 .venv/bin/python -m worker.smaran.night --night 2 --sounds --limit 50 --yes

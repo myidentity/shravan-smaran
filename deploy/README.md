@@ -42,10 +42,11 @@ The files here hold made-up places: `example.org`, the user `app`, `/home/app`. 
    at its start which nights are here, and which file one lacks. The server and the worker look once, when they start: copy the sound first, then start both.
 
    The pictures need nothing: the ten files of Night One and the twelve of Night Two (`book/shyamchi_aai/pictures/`, 2.5 MB together) and the page's paper come
-   with the code.
+   with the code. So do the books of the shelf and their vectors (`book/shelf.json`, `book/shelf_vectors.json`): asking the shelf wants the key, and nothing else.
 
    The voice of Night One's three cards is made in the same way, once for all languages that have their sound: six files a language beside the part's,
-   `card-<number>-front.m4a` and `card-<number>-back.m4a` for the cards 9, 1 and 8 of this book. Without them the cards are there, and "Read it to me" is not.
+   `card-<number>-front.m4a` and `card-<number>-back.m4a` for the cards 9, 1 and 8 of this book. Without them the cards are there, "Read it to me" is not, and the
+   shelf of books says that this book is not here yet: it counts as here when everything of its first night is.
 
    ```bash
    .venv/bin/python -m worker.smaran.night --sounds --limit 50 --yes
