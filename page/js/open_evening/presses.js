@@ -1,5 +1,6 @@
 // What the buttons of the open evening do, beside those of `../presses.js`. What must happen in the tap itself (the microphone, the first sound) stands before any await.
 
+import { clubAddress } from "../keep.js";
 import { goOn, PRESSES as OF_A_CLUB } from "../presses.js";
 import { PRESSES as OF_STARTING } from "../starting/presses.js";
 import { PRESSES as OF_THE_TALK } from "../together/talk/presses.js";
@@ -23,6 +24,7 @@ export const PRESSES = {
     return evening.joinNow();
   },
 
+  to_her_club: () => location.assign(clubAddress()),
   start_a_club: (evening) => evening.startAClub(),
 
   /** "Not yet": the count is hers alone. */

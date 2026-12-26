@@ -94,6 +94,12 @@ export function clubAddress() {
   return link === null ? "/club" : `/c/${encodeURIComponent(link)}`;
 }
 
+/** This phone's club, if whoever has the book at "/" is somebody in it: two may read here. Else null. */
+export function herClub() {
+  const link = clubHere();
+  return link !== null && keepFor(link).get("secret") === keepFor(ALONE).get("secret") ? link : null;
+}
+
 const beside = () => [read(BESIDE)].flat().filter((one) => one.secret);
 
 function write(place, what) {

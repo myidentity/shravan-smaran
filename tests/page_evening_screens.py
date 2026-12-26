@@ -13,12 +13,14 @@ from tests.page_evening_browser import Phones, into_the_talk, says, tap
 from tests.page_evening_server import FROM, IDS, EveningServer
 from tests.page_server import a_sound
 from tests.page_talk_screens import LONGEST, THIS_WAY
+from tests.page_together_screens import LONGEST_CLUB
 
 ME = 1
 ENDLESS = 30.0
 DEV, LEELA = 3, 1
 ANSWER = {"en": ["He was ashamed of going round the tree.", "He thought that the others would laugh at him."],
           "kn": ["ಮರವನ್ನು ಸುತ್ತಲು ಅವನಿಗೆ ನಾಚಿಕೆಯಾಯಿತು.", "ಬೇರೆಯವರು ತನ್ನನ್ನು ನೋಡಿ ನಗುತ್ತಾರೆ ಎಂದು ಅವನು ಅಂದುಕೊಂಡ."]}  # fmt: skip
+HELD, HER_CLUB = "her-club", {"en": "Sunday readers", "kn": "ಭಾನುವಾರದ ಓದುಗರು"}
 NO_LINE = "window.WebSocket = class { constructor() { this.readyState = 0; } close() {} send() {} };"
 
 
@@ -30,6 +32,11 @@ def speaks(server, page, number):
     """This turn is heard, and goes on for long."""
     says(page, "turn", number=number)
     page.wait_for_selector(".speaking .of-wood")
+
+
+def holds(link=HELD, secret="hers"):
+    """What a phone keeps that has been in a club."""
+    return f"localStorage.setItem('club:{link}', JSON.stringify({{ secret: '{secret}', been: true }}));"
 
 
 # Each takes the server, what opens a phone, and the language, and gives back the page.
@@ -59,6 +66,21 @@ def a_press_that_did_not_work(server, opens, code):
 def over_for_today(server, opens, code):
     server.visit["over"] = True
     return opens(code)
+
+
+def in_a_club_already(server, opens, code):
+    server.visit |= {"you": {"language": code}, "club": {"name": HER_CLUB[code]}}
+    return opens(code, starts=True, known="hers", script=holds())
+
+
+def in_a_club_with_a_long_name(server, opens, code):
+    server.visit |= {"you": {"language": code}, "club": {"name": LONGEST_CLUB[code]}}
+    return opens(code, starts=True, known="hers", script=holds())
+
+
+def over_for_today_and_in_a_club(server, opens, code):
+    server.visit["over"] = True
+    return in_a_club_already(server, opens, code)
 
 
 def not_yet_known(server, opens, code):

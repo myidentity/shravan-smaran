@@ -71,6 +71,8 @@ club's link is the last part of its address. They have one look and share all th
   alone where no sound comes; `presses.js`: what each button does; `view.js` and `screens/`: one function for each screen; `puppets.js`: the drawings; `starts.js`: whether a club can be
   started here.
 
+Whoever opens `/club` by its address and is in a club already finds one quiet line there that leads to it (`herClub` in `js/keep.js`: only where this phone can open it).
+
 **Starting a club** (also `/club`)
 
 - `css/starting.css`: how it is read, who comes along, when they meet, the invitation as a letter; and the door of a friend.
