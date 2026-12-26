@@ -12,6 +12,7 @@ from tests.page_alone_presses import PAPER, WITH_CARDS
 from tests.page_alone_screens import SCREENS, TYPED, bring
 from tests.page_browser import LOW, PHONE, SMALL
 from tests.page_cards_screens import SCREENS as OF_THE_CARDS
+from tests.phone import words_in
 
 pytestmark = pytest.mark.browser
 
@@ -62,6 +63,7 @@ CODES = pytest.mark.parametrize("code", ["en", "kn"])
 def look(name, code, alone, opens):
     page = bring(name, alone, code, opens, size=PHONE)
     said = but_for_the_third_place(everything(page), code).replace(TYPED[code], "").replace("English", "").replace("ಕನ್ನಡ", "").replace("Allow", "")
+    said = said.replace(words_in(code)["back"]["waits"], "")  # it is the book that waits, for nobody has to
     assert {"en": KANNADA, "kn": LATIN}[code].search(said) is None, said
     assert not re.search(rf"\b({NOT_FOR_HER})\b", said, re.IGNORECASE), said
     assert not re.search(NOT_FOR_HER_KN, said), said

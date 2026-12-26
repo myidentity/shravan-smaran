@@ -27,19 +27,26 @@ def the_light(server, code):
     server.club_light = True
 
 
-def the_end_they_have_written(server, code):
-    server.be(code, line=server.last).hold(*NIGHT)
-    server.club_light = True
-
-
 def the_end_nobody_has(server, code):
-    server.be(code, line=server.last).hold(*NIGHT)
+    """By ear, with something of the night to share: the presses stand in three rows."""
+    server.be(code, line=server.last, finished=False).hold(*NIGHT, due=3)
+    return _hears_the_last_line
+
+
+def the_end_they_have_written(server, code):
+    server.club_light = True
+    return the_end_nobody_has(server, code)
 
 
 def the_end_by_ear(server, code):
     server.be(code, line=server.last, finished=False)
     server.club_light = True
-    return lambda page: (_tap(page, "go_on"), page.wait_for_selector(".phone.the-end"))
+    return _hears_the_last_line
+
+
+def _hears_the_last_line(page):
+    _tap(page, "go_on")
+    page.wait_for_selector(".phone.the-end")
 
 
 def the_end_by_eye(server, code):
