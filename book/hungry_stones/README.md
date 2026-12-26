@@ -19,6 +19,7 @@ checked them, and there are mistakes in them. The voice is made by AI too.**
 | `night-01.who.txt` | who says "I" in the lines, for the models |
 | `night-01.people.txt` | who lives in the story, by the names of `names.json`, one on a line |
 | `night-01.called.json` | what the app calls the part |
+| `night-01.part-1.cards.json` | the three cards of the part, their numbers from 10001 on |
 | `night-01.made.json` | which part has text and which has sound, in which language |
 
 The files are called as those of the first book, so a part of a book is a "night" here too. **A line says its book by its number:** the first book keeps 1 to
@@ -93,6 +94,13 @@ There will be other mistakes that nobody has seen. The AI doubts these lines and
 respect here), 10024 and 10046 (the word for the steps to the river also means hills), 10029 (the feet strike the stone, where their tread is meant) and 10041
 (the stomach is left out); in English 10002 (it does not say who took him for that), 10010 ("no claim to science", for "no knowledge of it") and 10048 ("the nearer
 hill", for "the hills near by").
+
+## The three cards
+
+`python -m worker.smaran.night --book hungry_stones` makes them, as those of the first book: a model writes six in English from the lines, each is proved against them, put into Kannada and read back. Only 14 of the 52
+lines are short enough to stand on a card in every language, so the writer is told which. Four makings gave one card, a thin one; the fourth broke off when Sarvam refused more requests. Three cards of the fourth had been proved and fell by nothing but
+their title; they went on from its record with a title asked for anew (`--titles RECORD`), through every check again: these are the three, on lines 10033, 10034 and 10052. No word of them was changed by hand. The AI that
+wrote this code read them against the Bengali, and no person has. The title of the second, "They work until evening time", says the half that is not the point: the better one was too long for a card in Kannada.
 
 ## The sheet of facts
 
