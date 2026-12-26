@@ -23,6 +23,7 @@ class HasShelf:
         self.brings_after = 0.05
         self.asked_now = None  # the number of the asking that is under way: a newer one, typed or spoken, takes its place, and nothing is told of it
         self.hears = "a ghost, please"  # what is heard in a recording; None: no words come
+        self.hears_after = 0.0
         self.words_out = set()  # each good for one recording
         self.recordings = []  # (what the phone says that it is, its bytes)
 
@@ -78,6 +79,7 @@ class HasShelf:
         if len(sound) > MOST_BYTES:
             return web.Response(status=413)
         self.recordings.append((request.headers.get("Content-Type"), sound))
+        await asyncio.sleep(self.hears_after)
         return web.Response(status=503) if self.hears is None else web.Response(text=json.dumps({"text": self.hears}), content_type="application/json")
 
 

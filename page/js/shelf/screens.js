@@ -43,7 +43,8 @@ const boards = (reader, say) => html`<ul class="books" aria-label="${say.shelf("
 // ---- the place where one asks
 
 const arrow = (say, does) => button({ press: does, sign: "back", label: say("label.back"), kind: "round" });
-const sentence = (words, more = null) => html`<p class="told-you" role="status" data-key="told"><span>${words}</span>${more && html`<span>${more}</span>`}</p>`;
+const title = (words) => html`<h1 tabindex="-1" data-head data-key="head">${words}</h1>`;
+const sentence = (words, more = null) => html`<p class="told-you" role="status" tabindex="-1" data-head data-key="told"><span>${words}</span>${more && html`<span>${more}</span>`}</p>`;
 const examples = ({ shelf }) => html`<div class="examples" data-key="examples">${shelf.told.examples.map((one, k) => button({ press: "example", value: k + 1, word: one, kind: "" }))}</div>`;
 
 /** Her words are put into the field by the page (`page.js`): a drawing never touches them. */
@@ -62,8 +63,8 @@ const whole = (reader, say, head, below) => html`<main class="phone on-shelf"><d
 const out = (say, does) => html`<div class="row" data-key="row">${arrow(say, "whole_shelf")}<div class="choice" data-key="does">${button(does)}</div></div>`;
 
 function all(reader, say) {
-  if (!reader.shelf.canBeAsked) return whole(reader, say, html`<h1 data-key="head">${say.shelf("whole")}</h1>`, boards(reader, say));
-  return whole(reader, say, html`<h1 data-key="head">${say.shelf("mood")}</h1>${asks(reader, say)}${examples(reader)}`, boards(reader, say));
+  if (!reader.shelf.canBeAsked) return whole(reader, say, title(say.shelf("whole")), boards(reader, say));
+  return whole(reader, say, html`${title(say.shelf("mood"))}${asks(reader, say)}${examples(reader)}`, boards(reader, say));
 }
 
 const didNotCome = (reader, say) => whole(reader, say, html`${sentence(say.shelf("did_not_come"))}<div class="choice" data-key="does">${button({ press: "shelf_again", sign: "again", word: say.cards("try_again") })}</div>`, null);
@@ -74,16 +75,16 @@ function hears(reader, say) {
   const words = isOpen ? say("hears_you") : phoneAsks && say("press_allow");
   const bar = html`<div class="mood is-heard ${!isOpen && "not-yet"}" data-key="hears" role="status"><span class="open-now">${draw("sign", "mic")}</span><span class="says">${words}</span>${
     button({ press: "done_speaking", sign: "done", word: say("done"), kind: "done-now", off: !isOpen })}</div>`;
-  return whole(reader, say, html`<div class="row" data-key="row">${arrow(say, "whole_shelf")}<h1 data-key="head">${say.shelf("mood")}</h1></div>${bar}${examples(reader)}`, boards(reader, say));
+  return whole(reader, say, html`<div class="row" data-key="row">${arrow(say, "whole_shelf")}${title(say.shelf("mood"))}</div>${bar}${examples(reader)}`, boards(reader, say));
 }
 
-const looks = (reader, say) => whole(reader, say, html`${out(say, { press: "whole_shelf", sign: "stop", word: say("stop") })}${asks(reader, say)}<p class="told-you looks" role="status" data-key="told">${
+const looks = (reader, say) => whole(reader, say, html`${out(say, { press: "whole_shelf", sign: "stop", word: say("stop") })}${asks(reader, say)}<p class="told-you looks" role="status" tabindex="-1" data-head data-key="told">${
   draw("voiceOf", "thinks")}<span>${say.shelf("looks")}</span></p>`, boards(reader, say));
 
 /** Up to three, each with what speaks for it. */
 function found(reader, say) {
   const one = ({ book, why }) => press(book, say, html`<span class="stands-there">${standing(book, reader)}${lamp(book)}</span><span class="why word-on"><span class="reason">${why}</span>${under(book, say)}</span>`, why);
-  return whole(reader, say, html`${out(say, { press: "whole_shelf", word: say.shelf("whole") })}${asks(reader, say)}`, html`<ul class="three-found" data-key="found">${reader.shelf.found.map(one)}</ul>`);
+  return whole(reader, say, html`${out(say, { press: "whole_shelf", word: say.shelf("whole") })}${asks(reader, say)}`, html`<ul class="three-found" aria-label="${say.shelf("label.books")}" data-key="found">${reader.shelf.found.map(one)}</ul>`);
 }
 
 /** A sentence over the whole shelf. `does`: the press in words. Where nothing can be asked any more there is no field. */

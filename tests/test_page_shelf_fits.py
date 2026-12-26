@@ -88,6 +88,16 @@ def test_it_fits_on_every_phone_in_one_language_and_says_nothing_that_it_must_no
     assert not [one for one in pieces if re.search(r"\b20[2-9]\d\b", one)], "nobody can say when"
 
 
+@pytest.mark.parametrize("name", ["words_at_length", "nothing_suits"])
+def test_with_the_phones_keyboard_open_the_whole_field_is_seen(alone, opens, name):  # noqa: F811
+    page = bring(name, alone, "kn", opens, SCREENS, size=(390, 664))
+    page.locator(".mood textarea").focus()
+    page.evaluate("document.documentElement.style.setProperty('--seen', '394px')")
+    page.wait_for_timeout(100)
+    field, foot = page.locator(".mood").bounding_box(), page.locator(".tabs").bounding_box()
+    assert foot["y"] + foot["height"] == 394 and field["y"] >= 0 and field["y"] + field["height"] < foot["y"]
+
+
 @pytest.mark.parametrize("name", [screen.__name__ for screen in ASKING] + list(SHEETS))
 def test_each_of_them_has_the_arrow_and_one_press_in_words(alone, opens, name):  # noqa: F811
     page = bring(name, alone, "en", opens, SCREENS)

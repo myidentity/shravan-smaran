@@ -67,6 +67,19 @@ def test_whatever_leads_away_closes_the_microphone_and_nothing_is_sent(alone, sh
         assert has(shelf, "example") and shelf.locator(".books li").count() == 20 and is_left_by_the_next(shelf)
 
 
+def test_words_that_come_after_the_arrow_are_not_asked(alone, shelf):  # noqa: F811
+    alone.hears_after = 1.5
+    speaks(shelf)
+    shelf.wait_for_timeout(900)
+    shelf.locator("[data-press=done_speaking]").click()
+    wait_for(shelf, lambda: alone.recordings)
+    assert shelf.locator(".told-you").inner_text() == "Looking along the shelf"
+    shelf.wait_for_timeout(850)
+    shelf.locator("button.round").click()
+    shelf.wait_for_timeout(1500)
+    assert alone.said("ask_shelf") == [] and shelf.locator("textarea").input_value() == "" and has(shelf, "example")
+
+
 def test_after_twelve_seconds_it_ends_by_itself_and_is_sent(alone, opens):  # noqa: F811
     page = opens(clock=True)
     page.clock.run_for(900)

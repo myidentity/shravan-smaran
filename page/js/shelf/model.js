@@ -171,7 +171,6 @@ export class Shelf {
   /** She has said it, or the longest time is over. Her words come into the field, and are asked like typed ones. */
   async done() {
     const { q, recording, word } = this;
-    if (!recording) return;
     const sound = recording.end();
     this.mic.close();
     Object.assign(this, { recording: null, phase: "looks", words: "", since: Date.now() });

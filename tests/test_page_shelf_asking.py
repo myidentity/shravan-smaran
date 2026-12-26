@@ -144,6 +144,13 @@ def test_while_it_looks_her_words_stay_and_the_press_takes_no_second_one(alone, 
     assert has(shelf, "whole_shelf") and shelf.locator("button.round").count() == 1 and not has(shelf, "example")
 
 
+def test_where_the_press_goes_the_sentence_is_what_a_screen_reader_stands_at(alone, shelf):  # noqa: F811
+    alone.brings = None
+    shelf.locator("[data-press=example]").first.click()
+    shelf.wait_for_selector(".looks")
+    assert shelf.evaluate("document.activeElement.innerText.trim()") == "Looking along the shelf"
+
+
 @pytest.mark.parametrize("way", ["arrow", "stop", "key"])
 def test_the_arrow_the_stop_and_the_phones_key_end_it_and_what_comes_later_is_not_shown(alone, shelf, way):  # noqa: F811
     alone.brings = None
