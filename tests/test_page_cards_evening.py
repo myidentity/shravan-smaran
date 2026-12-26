@@ -76,8 +76,8 @@ def test_one_line_before_the_end_there_is_no_card_by_eye(alone, opens):
     settle(page)
     page.evaluate(
         """(line) => { const page = document.querySelector(".page"), next = page.querySelector(`[data-line="${line}"]`);
-        page.scrollTop -= page.getBoundingClientRect().bottom - 26 - next.getBoundingClientRect().bottom + 6; }""",
-        FIRST + 39,
+        page.scrollTop -= page.getBoundingClientRect().bottom - next.getBoundingClientRect().bottom + 6; }""",
+        FIRST + 39,  # its lower edge is 6 px under that of the text; where the text only fades, the last line counts
     )
     page.wait_for_timeout(STILL)
     assert alone.said("view")[-1]["last"] == FIRST + 38, "the last line but one is the last on the screen"

@@ -83,8 +83,10 @@ def test_without_cards_the_letters_stand_there_all_the_same(alone, opens):  # no
     assert page.locator(".wall button").evaluate_all("all => all.map((one) => one.dataset.press)") == ["restart", "to_letters"]
 
 
-def test_right_after_the_last_line_that_was_read_to_her(alone, opens):  # noqa: F811
-    page = bring("the_end", alone, "en", lambda **more: opens(script=of_a_club(), **more))
+@pytest.mark.parametrize("size", [PHONE, LOW])
+def test_right_after_the_last_line_that_was_read_to_her(alone, opens, size):  # noqa: F811
+    page = bring("the_end", alone, "en", lambda **more: opens(script=of_a_club(), size=size, **more))
+    assert page.locator("[data-press=to_letters]").evaluate("one => one.getBoundingClientRect().bottom < innerHeight") and alone.you["finished"]
     assert page.locator(".wall button").evaluate_all("all => all.map((one) => one.dataset.press)") == ["read", "restart", "ask", "to_letters"]
     assert page.locator(".main").inner_text() == "Write to them"
 
@@ -114,7 +116,7 @@ def test_the_end_with_letters_fits(alone, opens, code, size, wrote):  # noqa: F8
 
 
 @pytest.mark.parametrize("code", ["en", "kn"])
-@pytest.mark.parametrize("name", ["the_end_by_ear", "the_end_by_eye"])
+@pytest.mark.parametrize("name", ["the_end_by_ear", "the_end_by_eye", "the_end_come_to_by_eye", "jumped_to_the_end"])
 def test_the_end_on_the_books_sheet_fits_with_one_press_more(alone, opens, name, code):  # noqa: F811
     page = page_letters_end_screens.bring(name, alone, code, opens)
     for wide, high in (PHONE, LOW, SMALL):

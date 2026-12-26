@@ -10,7 +10,7 @@ from tests.test_words_evening import MORE
 from tests.test_words_together import NEVER
 
 NOT_OF_LETTERS = "message messages post posts chat thread translate translated translation original link price consent soon"
-BRACES = {"name", "names", "night", "language", "a", "b", "c", "n", "x", "y"}
+BRACES = {"name", "names", "night", "language", "a", "b", "c", "n", "x", "y", "step"}
 
 
 @pytest.mark.parametrize("code", ["en", "kn"])
