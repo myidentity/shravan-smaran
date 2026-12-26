@@ -33,6 +33,14 @@ club's link is the last part of its address. They have one look and share all th
 - `js/alone/talk.js`: a question aloud; `question.js`: the steps of a question, aloud or in writing; `said.js`: an answer that is said on a press.
 - `js/alone/controls.js`: the phone's own controls; `parts.js`: the drawings.
 
+**Coming back** (at `/`, for whoever has finished the night)
+
+- `css/back.css`, `js/back/`: how far she has come, the nights as moons, and when in her day the book suits her. `hour.js`: which of the four, `screens.js`, `presses.js`, `drawings.js`.
+- `css/kept.css`, `js/kept/`: the picture of what she kept from the night, made on the phone and sent by its own way of sending. `model.js`: its cards, the name on it, the file; `drawings.js`: the parts
+  that are drawn; `sheet.js`: the phone's sheet, also for one card from its back; `screens.js`, `presses.js`.
+- What the phone holds at `/` (`js/keep.js`, `HERS`), and no server is told: `hour`, which of the four and the day in India on which she first chose; `chosen`, the numbers of the cards on the picture;
+  `signed`, the name on it: "" when she has emptied it, nothing when she has never touched it. They go together with `secret`, which says who she is.
+
 **A club**
 
 - `css/evening.css`: the way in, who is here, the book for all, the end; `css/talk.css`: the talk and the invitation to it.
