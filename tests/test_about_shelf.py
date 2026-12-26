@@ -209,6 +209,15 @@ def test_no_answer_that_promises_another_book_is_said_even_if_the_check_lets_it_
     assert in_a_talk(tmp_path, made_night, said, 0.99, question).texts == AS_IT_IS
 
 
+def test_in_a_talk_too_nobody_is_told_that_a_book_which_is_here_is_not(tmp_path, made_night, monkeypatch):
+    monkeypatch.setattr("book.about.can_be_read", lambda night: {"shyamchi_aai": 2, "hungry_stones": 1})
+    question = "What is The Hungry Stones about?"
+    for said, tells in (("A tax collector moves into an old palace.", True), ("It cannot be read here yet.", False)):
+        folder = tmp_path / str(tells)
+        folder.mkdir()
+        assert (said in repr(in_a_talk(folder, made_night, said, 0.99, question))) is tells
+
+
 def test_of_an_answer_that_promises_something_later_on_its_first_sentence_may_stand(tmp_path, made_night):
     said = "Godaan is on the shelf of this app. It can be read here. Nobody can say when the others on the shelf can come."
     assert answered(tmp_path, made_night, said, 0.99, "Can I read Godaan here?") == ("answer", "Godaan is on the shelf of this app.")

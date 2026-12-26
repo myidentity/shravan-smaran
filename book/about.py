@@ -167,6 +167,10 @@ class About:
         named = [name for book in load_shelf().books if book.id in self._readable for name in book.name.values()]
         return other_books.promises(question, text, named, self._key)
 
+    def is_wrong_about_the_shelf(self, question, text):
+        """That, or that a book which is here cannot be read here. The model that checks has let both by."""
+        return self.promises(question, text) or other_books.denies(question, text, self._readable, self._key)
+
     def instead(self, question, language):
         """What is true of the one book that is not here which this question names, in the app's own words, for where no answer of a model holds. None where it names none, or several."""
         named = [book for book in other_books.named_in(question, self._key) if book.id not in self._readable]

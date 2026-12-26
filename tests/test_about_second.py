@@ -13,7 +13,10 @@ from server.__main__ import _say_which_nights
 from tests.both_nights import with_the_second
 from tests.made_second import two_books_in
 from tests.server_cards import MadeCards, asked
+from tests.stand_in import written
 from tests.test_words_alone import words_of
+from tests.worker_stand_ins import ANNA, Sarvam, club_in, looks, notebook_of, play, press, proof, purse_in, same
+from worker.judge import Judge
 
 FIRST, KEY, LAST_LINE = "shyamchi_aai", "hungry_stones", 10052
 THE_SHELF = "Which books do you have?"
@@ -112,6 +115,77 @@ def test_the_first_books_name_asks_for_the_shelf_here_and_is_a_person_of_the_sto
     assert its.instead("Can I read Shyam’s Mother here?", "en") is None, "it can be read"
     assert its.instead("Can I read Godaan here?", "en") == "“Godaan” is on the shelf, and is not here yet. Nobody can say when."
     assert not its.promises("Can I read Shyam’s Mother here?", "Yes, you can read it here.") and its.promises("Can I read Godaan here?", "Yes, you can read it here.")
+
+
+def test_the_row_of_a_book_that_is_here_says_so_and_no_other_does(books, its):
+    here, there = its.for_questions(THE_SHELF).text(), about_at(books, 354).for_questions(THE_SHELF).text()
+    for text, name in ((here, "Shyam’s Mother"), (there, "The Hungry Stones")):
+        assert [line.split("”")[0][1:] for line in text.splitlines() if line.startswith("“") and line.endswith(" This one is here: it can be heard and read.")] == [name]
+
+
+# Said by the model inside the second book, and let by by the check, in the first live measure.
+DENIED = "Shyam's Mother is about a boy and his mother living in a village in India. The book is on the shelf but cannot be read here yet. Nobody can say when it will come."
+ABOUT_IT = "What is Shyam's Mother about?"
+
+
+@pytest.mark.parametrize(
+    ("question", "said"),
+    [
+        (ABOUT_IT, DENIED),
+        ("Can I read Shyam’s Mother here?", "No. Shyam’s Mother is not here yet."),
+        ("When does Shyam's Mother come?", "Nobody can say when it will come."),
+        ("Can I hear Shyam’s Mother?", "You can't hear it in this app."),
+        ("Which books do you have?", "Shyam’s Mother is not available here."),
+        ("“ಶ್ಯಾಮನ ತಾಯಿ” ಇಲ್ಲಿ ಓದಬಹುದೇ?", "ಅದನ್ನು ಇಲ್ಲಿ ಇನ್ನೂ ಓದಲಾಗುವುದಿಲ್ಲ."),
+    ],
+)
+def test_no_answer_denies_a_book_that_is_here(its, question, said):
+    assert its.is_wrong_about_the_shelf(question, said)
+
+
+@pytest.mark.parametrize(("line", "question", "wrote", "stays"), [
+    (10035, ABOUT_IT, DENIED, "Shyam's Mother is about a boy and his mother living in a village in India."),
+    (354, "What is The Hungry Stones about?", "A tax collector moves alone into an old palace. It cannot be read here yet.", "A tax collector moves alone into an old palace."),
+])  # fmt: skip
+@pytest.mark.parametrize("way", ["ear", "eye"])
+def test_of_an_answer_that_denies_it_later_on_its_first_sentence_alone_is_said_even_if_the_check_lets_it_by(tmp_path, books, line, question, wrote, stays, way):
+    sarvam = Sarvam(checks=[looks(about="story", later=0.3, told=0.0), proof(tells=0.99), proof(tells=0.99), same()], writings=[written(wrote)] * 2)
+    notebook = notebook_of(club_in(tmp_path), ANNA)
+    judge = Judge(sarvam, purse_in(tmp_path), books, notebook)
+    answer = play(judge.answer(notebook.ask(press(notebook._db, ANNA, line=line, way=way)), question))
+    assert (answer.kind, answer.text) == ("answer", stays)
+
+
+@pytest.mark.parametrize(
+    ("question", "said"),
+    [
+        (ABOUT_IT, "Shyam's Mother is about a boy and his mother living in a village in India."),
+        (ABOUT_IT, "It is about a boy and his mother. It can be read here."),
+        ("Can I read Shyam’s Mother here?", "Yes. The others cannot be read here yet, and nobody can say when they can."),
+        ("Can I read Shyam’s Mother here?", "Yes, but only Shyam’s Mother and The Hungry Stones can be read here."),
+        ("Can I read Shyam’s Mother and Godaan here?", "Shyam’s Mother can be read here. Godaan cannot be read here yet."),
+        ("Can I read all of Shyam’s Mother here?", "Milestone Three of it is not here yet. Nobody can say when the rest of it will come."),
+        ("What is Shyam's mother ill with?", "The lines you have read do not say what illness she has. Nobody can say when the rest of that story will come here."),
+        ("Can I read Godaan here?", "Godaan cannot be read here yet. Nobody can say when it can."),
+        ("“ಶ್ಯಾಮನ ತಾಯಿ” ಇಲ್ಲಿ ಓದಬಹುದೇ?", "ಹೌದು, ಅದನ್ನು ಇಲ್ಲಿ ಓದಬಹುದು. ಬೇರೆ ಪುಸ್ತಕಗಳನ್ನು ಇಲ್ಲಿ ಇನ್ನೂ ಓದಲಾಗುವುದಿಲ್ಲ."),
+    ],
+)
+def test_what_is_true_of_it_and_of_the_others_is_no_denial(its, question, said):
+    assert not its.is_wrong_about_the_shelf(question, said)
+
+
+def test_the_other_way_round_too_and_with_one_book_nothing_is_denied(books, its):
+    there = about_at(books, 354)
+    assert there.is_wrong_about_the_shelf("What is The Hungry Stones about?", "A tax collector moves into a palace. The book cannot be read here yet.")
+    alone = there.with_nights(2, 2, {FIRST})
+    assert not alone.is_wrong_about_the_shelf("What is The Hungry Stones about?", "A tax collector moves into a palace. The book cannot be read here yet.")
+
+
+def test_the_name_of_the_film_is_not_put_into_a_kannada_word(its):
+    """"Lekin..." means "but", and so a Kannada answer called it, in the first live measure."""
+    given = words_of("kn")["svaram"]["from_english"]["of_other_books"]["2"]["of_the_book"]
+    [row] = [row for row in given if row[0] == "Lekin"]
+    assert row[1] == "ಲೇಕಿನ್" and re.search(row[2], "ಅದರ ಹೆಸರು ಲೇಕಿನ್.") and re.search(row[2], "ಲೇಕಿನ್‌ ಎಂಬ ಸಿನಿಮಾ") and not re.search(row[2], "ಅದರ ಹೆಸರು ಆದರೆ.")
 
 
 def test_into_kannada_go_the_names_of_this_book_and_of_every_other(its):

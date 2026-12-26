@@ -89,7 +89,7 @@ def test_every_model_is_told_of_the_first_book_what_it_was_told_before_there_was
 
 
 def test_who_asks_for_the_shelf_is_told_as_before_while_no_second_book_is_here(tmp_path):
-    """With one here the shelf says that both can be read, and only that differs."""
+    """With one here the shelf says that both can be read, and so does the other one's row, and only that differs."""
     question, told = "Which other books do you have?", {}
     first = the_book_of(2, tmp_path / "book")
     beside = Night(folder=first.folder, sounds=first.sounds, part=PARTS[1], beside=(second_in(tmp_path / "beside"),))
@@ -102,4 +102,6 @@ def test_who_asks_for_the_shelf_is_told_as_before_while_no_second_book_is_here(t
             given = told_to(notebook.ask(press(notebook._db, person, line=300, way=way)), question, book, notebook)
             told[name] += [given.to_write, given.about, given.proof_by_the_sheet("Godaan.")]
     assert fingerprint(repr(told["alone"])) == "3c72f47471e074a0"
-    assert repr(told["both"]).replace("“Shyam’s Mother” and “The Hungry Stones” can be heard", "Only “Shyam’s Mother” can be heard") == repr(told["alone"])
+    both = repr(told["both"]).replace("“Shyam’s Mother” and “The Hungry Stones” can be heard", "Only “Shyam’s Mother” can be heard")
+    says_so = " This one is here: it can be heard and read."
+    assert says_so in both and both.replace(says_so, "") == repr(told["alone"])

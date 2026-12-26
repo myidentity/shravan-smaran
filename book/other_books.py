@@ -16,6 +16,7 @@ HAS = "This app has a shelf of {many} books. {readable} can be heard and read he
 AND_OTHERS = ", of the other books on its shelf"
 KNOWN = "Of the others it knows only what stands in these lines:"
 A_ROW = "“{name}” by {writer}, written in {tongue}: {says}"
+IS_READ_HERE = " This one is here: it can be heard and read."  # behind the row of such a one: with the first sentence alone a model said of one that it cannot be read here
 SO_WRITTEN = "In {language} these are written so: {names}."
 # Behind everything else that the model is given, for such a question alone: with 281 lines of the story between the sheet and the question it was taken for one about the story.
 ASKED = """
@@ -37,6 +38,11 @@ IS_HERE = re.compile(
     r"\b(?:can|could|may)\b[^.]*\b(?:read|hear|heard|listen\w*|enjoy\w*)\b|\b(?:is|are) (?:here|available|ready)\b|\bsoon\b|\bwill (?:be|come|arrive)\b|\bcomes\b"
     r"|(?:ಓದ|ಕೇಳ)(?:ಬಹುದ|ಲು ಸಾಧ್ಯ)|ಇಲ್ಲಿದೆ|ಬರುತ್ತದೆ|ಬರಲಿದೆ|ಬೇಗ", re.IGNORECASE)  # fmt: skip
 IS_NOT = re.compile(r"\b(?:not|cannot|nobody|only|no|never)\b|n't\b|ಇಲ್ಲ(?!ಿ)|ಮಾತ್ರ|ಲಾಗದ|ಲಾಗುವುದಿಲ್ಲ|ಯಾರ(?:ೂ|ಿಗೂ)", re.IGNORECASE)
+# And that a book is not here, said of one that is. Of its later parts, and of the others, that is true.
+NOT_HERE = re.compile(
+    r"\b(?:cannot|can't|can not|could not)\b[^.]*\b(?:read|hear|heard|listen\w*)\b|\b(?:is|are)(?: not|n't)\b[^.]*\b(?:here|available|ready)\b|\bnobody (?:can say|knows) when\b"
+    r"|(?:ಓದ|ಕೇಳ)ಲ(?:ಾಗುವುದಿಲ್ಲ|ಾಗದು|ು (?:ಸಾಧ್ಯವಿಲ್ಲ|ಆಗುವುದಿಲ್ಲ))|ಇಲ್ಲಿ (?:ಇನ್ನೂ )?ಇಲ್ಲ|ಇನ್ನೂ (?:ಬಂದಿಲ್ಲ|ಇಲ್ಲ)|ಯಾವಾಗ[^.]*ಯಾರ(?:ೂ|ಿಗೂ)", re.IGNORECASE)  # fmt: skip
+OF_THE_REST = re.compile(r"\b(?:others?|rest|parts?|milestones?|nights?)\b|ಬೇರೆ|ಇತರ|ಉಳಿದ|ಮೈಲ|ರಾತ್ರಿ|ಭಾಗ", re.IGNORECASE)
 YES = re.compile(r"^\W*(?:yes\b|ಹೌದು)", re.IGNORECASE)
 ASKS_IF_HERE = re.compile(r"\bhere\b|\bcan (?:i|we)\b|ಇಲ್ಲಿ|ಬಹುದ", re.IGNORECASE)
 SENTENCE = re.compile(r"(?<=[.!?;])\s+")
@@ -57,7 +63,7 @@ def told(readable, key=FIRST.key):
     """The paragraph. `readable`: the ids of the books that can be read here."""
     named = [f"“{book.name[ENGLISH]}”" for book in load_shelf().books if book.id in readable]
     can = f"Only {named[0]}" if len(named) == 1 else f"{', '.join(named[:-1])} and {named[-1]}"
-    rows = [A_ROW.format(name=book.name[ENGLISH], writer=book.writer[ENGLISH], tongue=book.tongue[ENGLISH], says=book.says[ENGLISH]) for book in _others(key)]
+    rows = [A_ROW.format(name=book.name[ENGLISH], writer=book.writer[ENGLISH], tongue=book.tongue[ENGLISH], says=book.says[ENGLISH]) + (IS_READ_HERE if book.id in readable else "") for book in _others(key)]
     return "\n".join([HAS.format(many=len(rows) + 1, readable=can), KNOWN, *rows])
 
 
@@ -101,6 +107,21 @@ def promises(question, text, readable, key=FIRST.key):
         return True
     sentences = (one for one in SENTENCE.split(text.replace("’", "'")) if not any(name.replace("’", "'") in one for name in readable))
     return any(IS_HERE.search(one) and not IS_NOT.search(one) for one in sentences)
+
+
+def denies(question, text, readable, key=FIRST.key):
+    """The other way round: whether an answer says of a book that can be read here that it cannot, or that nobody knows when it comes. `readable`: the ids of those that are here."""
+    asked_for = named_in(question, key)
+    here = [book for book in asked_for or named_in(text, key) if book.id in readable]
+    if not here:
+        return False
+    one_alone = len(here) == len(asked_for or here)  # else "it" may be the one that is not here
+
+    def is_of_it(sentence):
+        named = named_in(sentence, key)
+        return all(book.id in readable for book in named) and bool(named or one_alone) and not OF_THE_REST.search(sentence)
+
+    return any(NOT_HERE.search(one) and is_of_it(one) for one in SENTENCE.split(text.replace("’", "'")))
 
 
 def _is_kannada(text):

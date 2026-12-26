@@ -200,7 +200,7 @@ class Judge:
     async def _by_the_sheet(self, told, text, about):
         """The answer about the book itself as far as the sheet has it: whole, or its first sentence, or None."""
         for one in dict.fromkeys((text, first_sentence(text))):
-            if about.promises(told.question, one):
+            if about.is_wrong_about_the_shelf(told.question, one):
                 continue
             looks = await asyncio.shield(self._begin(self._check(*told.proof_by_the_sheet(one)), CHECK_SILENT))
             if holds(looks):

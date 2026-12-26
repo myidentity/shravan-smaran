@@ -102,7 +102,7 @@ class Answers:
         """The answer about the book itself as far as the sheet has it: whole, or its first sentence where every language has more than one, or None."""
         firsts = {code: first_sentence(text) for code, text in texts.items()}
         for some in (texts, firsts) if all(firsts[code] != texts[code] for code in texts) else (texts,):
-            if not here.about.promises(question, some["en"]) and holds(await self.requests.check(*here.proof_by_the_sheet(question, some["en"]))):
+            if not here.about.is_wrong_about_the_shelf(question, some["en"]) and holds(await self.requests.check(*here.proof_by_the_sheet(question, some["en"]))):
                 return some
         return None
 
