@@ -27,8 +27,8 @@ function pick(club) {
   if (club.full) return full;
   if (!state) return awaited;
   if (club.you && club.cards.isOpen) return itsCards;
-  if (!club.you && !club.isInviter) return guest;
-  if (!club.you || (place === "door" && !club.isKnown)) return wayIn; // who has only chosen a language has not been in, and may still write a name
+  if (!club.you) return guest;
+  if (place === "door" && !club.isKnown) return wayIn; // who has only chosen a language has not been in, and may still write a name
   if (place === "door") return BESIDE_THE_PAGE[club.aside?.what] ?? clubPage;
   if (place === "ended") return ended;
   if (place === "room" && state.count) return count;

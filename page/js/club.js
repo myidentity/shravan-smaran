@@ -111,11 +111,6 @@ export class Club extends InStep {
     return this.seen.get(identity) ?? { id, name: "", colour: id, inviter: false, place: "door" };
   }
 
-  /** The inviter's own address, or the inviter themselves. */
-  get isInviter() {
-    return Boolean(this.you ? this.you.inviter : this.inviter);
-  }
-
   get languages() {
     return this.state?.languages.ready ?? READY;
   }

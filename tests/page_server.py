@@ -61,6 +61,9 @@ def a_sound(seconds):
     return held.getvalue()
 
 
+LIVING_KEY = "only-his"  # of who started the club, in the address; any other opens nothing
+
+
 def somebody(id, name, colour, place="room", line=FIRST, inviter=False, language="en"):
     return {"id": id, "name": name, "language": language, "colour": colour, "inviter": inviter, "place": place, "line": line}
 
@@ -294,6 +297,9 @@ class StandInServer(HasCards):
 
     def _on_hello(self, message):
         self.tells = False
+        if message.get("inviter") == LIVING_KEY and self.you is None:  # as the server does: whoever started the club is known by it, and this browser gets a secret of its own
+            self.be(None, name=self.inviter["name"], inviter=True)
+            self.becomes = [{"t": "who", "secret": "s3cret"}]
         if self.you and message["fresh"] and self.you["place"] in ("reading", "asking"):
             self.you = {**self.you, "place": "paused", "ask": None}
 

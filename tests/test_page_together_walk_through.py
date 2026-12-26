@@ -68,7 +68,7 @@ def group(*names):
 # Each group is a test of its own, so that none takes long.
 GROUPS = {
     "the_way_in": ("door", "door_nobody_here", "door_with_a_name", "door_typing", "door_long_names", "door_of_guests"),
-    "the_way_in_again": ("door_of_the_inviter", "door_that_does_not_open", "club_is_full", "no_such_club"),
+    "the_way_in_again": ("door_that_does_not_open", "club_is_full", "no_such_club"),
     "who_is_here": ("here_alone", "here_two", "here_three", "here_four", "here_five", "here_eight", "here_twelve"),
     "who_speaks": ("here_four_who_talk", "here_twelve_who_talk", "here_long_names_and_guests", "here_when_asked", "here_phone_asks", "here_no_microphone"),
     "who_is_here_later": ("here_in_the_middle_of_the_book", "here_after_a_talk", "here_talked_enough", "here_no_connection"),

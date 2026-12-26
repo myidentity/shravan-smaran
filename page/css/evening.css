@@ -13,7 +13,6 @@
 /* ---- the wall: your place on the left, and under it your name ---- */
 .door .bench { margin: 0; gap: 8px; align-items: flex-start; }
 .door .bench li:first-child { flex-grow: 1.55; }
-.door .bench.even-seats li:first-child { flex-grow: 1; }
 .door .bench li { min-height: 52px; }
 .door .bench li b { overflow: hidden; text-overflow: ellipsis; }
 .door .person .awaited { fill: var(--kept); stroke: var(--kept-edge); stroke-width: 2.6; stroke-dasharray: 1 6.5; stroke-linecap: round; transition: fill 0.3s; }

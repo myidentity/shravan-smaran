@@ -57,11 +57,6 @@ def door_typing(club, code):
     ), page.fill("#name", YOU))  # fmt: skip
 
 
-def door_of_the_inviter(club, code):
-    club.you, club.secret = None, "only-his"
-    club.people = [friend(2)]
-
-
 def door_long_names(club, code):
     club.you, club.name = None, LONGEST_CLUB[code]
     club.inviter = {**club.inviter, "name": LONG_NAME}

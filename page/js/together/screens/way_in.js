@@ -5,7 +5,7 @@ import { html } from "../../html.js";
 import { draw } from "../../alone/parts.js";
 import { button, crown, field, foot, frame, isDark, notice, seeking } from "../../alone/screens/frame.js";
 import { NAMES } from "../../languages.js";
-import { crowd, figure, keeper, keptPlace } from "../figures.js";
+import { crowd, keeper, keptPlace } from "../figures.js";
 import { meets, when } from "../hour.js";
 import { nameOf, tilt } from "../people.js";
 import { wrong } from "../reader.js";
@@ -33,13 +33,12 @@ const head = (sentence, under, kind) => html`${draw("leaves")}<div class="promis
 /** Whose address this is. */
 function headline(club, say) {
   const { club: { name, inviter } } = club.state;
-  return head(club.isInviter ? name : say("invited", { name: nameOf(inviter, say) }), club.isInviter ? say("your_club") : name, "place");
+  return head(say("invited", { name: nameOf(inviter, say) }), name, "place");
 }
 
 export function wayIn(club, say, app) {
-  const { state, you } = club;
+  const { state } = club;
   const hour = meets(club);
-  const asksName = !club.isKnown && !club.isInviter;
   const named = club.name.trim() !== "";
   const hangs = (state.club.name + state.club.inviter.name).length <= WORDY && !club.typing;
   return frame({
@@ -47,7 +46,7 @@ export function wayIn(club, say, app) {
     crown: crown({ voice: "open", still: true, row: row(club, say, app), more: !club.typing && headline(club, say) }),
     field: field(html`${draw("view")}${hour && hangs && html`<p class="plank" data-key="hour"><b>${when(say, hour)}</b></p>`}`, hour && hangs ? "timed" : ""),
     wall: html`${!state.inside && !club.typing && stands(say, "--wide:min(116px, 14.5dvh);right:26px")}
-      <ul class="bench ${!asksName && "even-seats"}" data-key="bench">${asksName ? kept(say) : mine(you ?? { colour: 0 }, say)}${beside(club, say)}</ul>
+      <ul class="bench" data-key="bench">${kept(say)}${beside(club, say)}</ul>
       ${!club.typing && theBook(club, say, !hangs && hour)}${notice(asLine(club), say)}${foot(button({ press: "come_in", word: say("come_in"), kind: "main" }))}`,
   });
 }
@@ -56,12 +55,10 @@ export function wayIn(club, say, app) {
 const kept = (say) => html`<li data-key="mine">${keptPlace()}<input id="name" class="your-name" type="text" maxlength="40" autocomplete="given-name" enterkeyhint="go" aria-label="${
   say("your_name")}" placeholder="${say("your_name")}"></li>`;
 
-const mine = ({ colour }, say) => html`<li data-key="mine" style="${tilt(0)}">${figure(colour)}<b><span class="its-name">${say("you")}</span></b></li>`;
-
 /** Who invites keeps the place beside theirs, once anybody is there. Who exactly is there, a door is not told. */
-function beside({ state, isInviter }, say) {
+function beside({ state }, say) {
   if (!state.inside) return html`<li class="first" data-key="nobody">${say("nobody_yet")}</li>`;
-  return !isInviter && html`<li data-key="keeper" style="${tilt(1)}">${keeper()}<b><span class="its-name">${nameOf(state.club.inviter, say)}</span></b></li>`;
+  return html`<li data-key="keeper" style="${tilt(1)}">${keeper()}<b><span class="its-name">${nameOf(state.club.inviter, say)}</span></b></li>`;
 }
 
 const theBook = (club, say, hour = null) => html`<div class="this-book" data-key="book">${draw("cover")}<p><b>${say("book")}</b><span>${say("writer")}</span><br><span data-key="minutes">${

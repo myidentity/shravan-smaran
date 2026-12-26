@@ -83,18 +83,6 @@ def test_who_was_here_finds_the_clubs_page_and_is_asked_nothing(club, phone):
     assert club.said("language") == [] and "name" not in club.said("come_in")[0]
 
 
-def test_the_inviters_secret_leaves_the_address_and_one_press_leads_in(club, phone):
-    page = phone(secret="only-his")
-    assert "#" not in page.url
-    assert club.said("hello")[0]["inviter"] == "only-his"
-    assert heading(page) == "Our family book club" and "invited you" not in words(page), "nobody invites themselves"
-    assert page.locator("#name").count() == 0
-    live(page)
-    press(page, "come_in")
-    page.wait_for_selector("main.gather")
-    assert club.you["inviter"] and club.you["name"] == "Rajesh" and "name" not in club.said("come_in")[0]
-
-
 def test_a_browser_that_has_become_somebody_says_so_when_it_comes_again(club, phone):
     page = phone()
     comes_in(page, club)
@@ -170,9 +158,10 @@ def test_when_the_hour_comes_the_door_says_that_they_meet_now_before_the_server_
     assert page.locator("button[data-press=be]").bounding_box() == where
 
 
-def test_so_does_the_board_at_the_address_of_whoever_started_the_club(club, phone):
+def test_so_does_the_board_at_the_door_of_whoever_has_no_name_yet(club, phone):
     club.hour = {**MEETS, "left_ms": 1500}
-    page = phone(secret="only-his")
+    club.be("en")
+    page = phone()
     until(page, "document.querySelector('.plank')?.innerText !== 'Tonight at 8:30 pm'")
     assert page.locator(".plank").all_inner_texts() == ["We are meeting now."]
 
@@ -185,8 +174,9 @@ def test_three_hours_later_no_hour_stands_at_the_door(club, phone):
 
 
 def test_the_door_changes_when_somebody_is_inside_and_the_press_stays_the_same_one(club, phone):
-    """That of who started the club, at their own address: the only one that says it."""
-    page = phone(secret="only-his")
+    """That of whoever has only chosen a language: the only one that says it."""
+    club.be("en")
+    page = phone()
     assert "Nobody is here yet" in words(page)
     button = page.locator("button[data-press=come_in]").element_handle()
     club.tell_state(people=friends(1))
