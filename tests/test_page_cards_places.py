@@ -47,24 +47,21 @@ def test_whoever_has_finished_is_not_asked_where_they_were(alone, opens, way):
     alone.be("en", line=alone.last - (way == "eye") * 3, furthest=alone.last, way=way).hold(*NIGHT)
     page = opens()
     page.wait_for_selector("text=You finished Night One.")
-    words = page.locator(".phone").inner_text()
-    assert "Where were we?" not in words and "minute" not in words and not has(page, "go_on")
-    assert page.locator(".wall button").all_inner_texts() == ["From the beginning", "See the cards"]
+    assert _is_not_asked(page) and has(page, "restart") and not has(page, "go_on")
     tap(page, "cards")
     page.wait_for_selector(".keep")
     tap(page, "book")
+    page.wait_for_selector("text=You finished Night One.")
     tap(page, "restart")
     page.wait_for_selector(".page" if way == "eye" else ".sheet")
     tap(page, "leave")
-    page.wait_for_selector("text=Where were we?" if way == "eye" else ".phone:not(.sheet)")
-    assert not alone.you["finished"] and has(page, "go_on")
-
-
-def test_without_a_card_from_the_beginning_is_all_that_is_left(alone, opens):
-    alone.be("en", line=alone.last)
-    page = opens()
     page.wait_for_selector("text=You finished Night One.")
-    assert page.locator(".wall button").all_inner_texts() == ["From the beginning"] and has(page, "restart")
+    assert _is_not_asked(page) and not alone.you["finished"] and has(page, "go_on"), "nor inside a second reading, which has its place"
+
+
+def _is_not_asked(page):
+    words = page.locator(".phone").inner_text()
+    return "Where were we?" not in words and "minute" not in words
 
 
 def test_book_leads_back_to_the_first_screen(alone, opens):

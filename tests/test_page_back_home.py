@@ -155,7 +155,7 @@ def test_who_changes_her_language_here_reads_it_all_in_the_other(alone, opens): 
 
 def test_without_a_card_there_is_nothing_to_share(alone, opens):  # noqa: F811
     page = bring("no_card", alone, "en", opens)
-    assert page.locator(".wall [data-press]").evaluate_all(PRESSES) == ["suits"] * 4 and page.locator(".main").count() == 0
+    assert page.locator(".wall [data-press]").evaluate_all(PRESSES) == ["suits"] * 4 and page.locator(".main").count() == 0 and has(page, "restart")
     assert "Share" not in everything(page)
 
 
