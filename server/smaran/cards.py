@@ -34,7 +34,8 @@ class _Held:
 
 
 class Cards:
-    """`night`: the book, as `book/reading.py` has it; what is asked of it without a number is Night One's. `own`: a `worker.smaran.own.Own` on the same store. `written`: a `worker.written.WrittenAnswers`, or a stand-in."""
+    """`night`: the book, as `book/reading.py` has it; what is asked of it without a number is Night One's. `own`: a `worker.smaran.own.Own` on
+    the same store. `written`: a `worker.written.WrittenAnswers`, or a stand-in."""
 
     def __init__(self, store, night, clock, own, written):
         self.store, self.night, self.clock, self.own, self.written = store, night, clock, own, written

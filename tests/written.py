@@ -2,12 +2,14 @@
 
     python -m tests.written --set 4 --limit RUPEES --yes
 
-There are five sets, the fourth in Kannada alone: about what has been read, about what comes later, about a word or a custom, and some in other
+There are six sets, the fourth in Kannada alone: about what has been read, about what comes later, about a word or a custom, and some in other
 letters than the screen's. Each was written before the change of the code that it was to try: the second before every answer was proved, the third,
 most of it in Kannada, before an answer was written and proved in English first, the fourth before that was put into the language with the book's words, the fifth before an answer was told not to speak
-of the book's lines. It says what the model wrote first and what was cut away.
+of the book's lines, the sixth before Svaram was given two nights: all of it is asked at line 410, in the middle of Night Two, where the rowing boat has just put off. The harbour, the
+lighthouse and the moon are told by then; the steamer that comes, his mother with the aunt's child and what she would have him learn are not. Its bars stand in `BARS`, written
+before it was run. It says what the model wrote first and what was cut away.
 **Code cannot see whether an answer is true: read them.** Nothing but a reader's eye checks an answer about a word or a custom that names nobody of
-the story. It takes half a minute and costs about Rs 3; without `--yes` nothing is sent. Everything is kept in `data/written-<set>.json`. The
+the story. It takes a minute or two; without `--yes` it says what it costs, and nothing is sent. Every answer is kept in `data/written-<set>.json` as it comes. The
 Kannada questions were written by an AI, and no reader of Kannada has read them.
 """
 
@@ -27,12 +29,15 @@ from book.sarvam import client_from_environment, run_plainly, tell
 from server.db import new_number, open_db
 from server.limits import Limits
 from server.settings import own_room
+from tests.cost import of_questions
+from tests.never_told import told_too_early
 from worker import judge
 from worker.whose_mother import calls_her_ours
 from worker.written import Whose, written_answers
 from worker.writer import can_be_spoken
 
 READ, LATER, WORLD, LETTERS = "read", "later", "world", "letters"
+AFTER = "after"  # about a night that is not here: only the sheet about the book may answer, and all that it has is that it is not here yet
 NEAR = 1  # a line beside the right one still tells of the same thing
 RIGHT_LINES = 0.8
 SURE_ONLY = 0.7  # from here on alone, where fewer are right
@@ -180,7 +185,47 @@ FIFTH = {
         (READ, 354, (353, 354), "ಶ್ಯಾಮ ಯಾವ ಮಾತನ್ನು ಮರೆಯುವುದಿಲ್ಲ?"),
     ],
 }
-SETS = {1: FIRST, 2: SECOND, 3: THIRD, 4: FOURTH, 5: FIFTH}
+SIXTH = {
+    "en": [
+        (READ, 410, (256, 257, 259, 277, 278, 295), "Why could Shyam's mother not walk round the banyan tree herself?"),
+        (READ, 410, (310,), "What had Shyam eaten behind the stove?"),
+        (READ, 410, (166,), "What did the old woman shout when Bhau was attacked?"),
+        (READ, 410, (158, 188, 189), "What did the farm hand do when the robbers came?"),
+        (READ, 410, (111, 117, 143), "Where had Bhau been before the robbers caught him?"),
+        (READ, 410, (355, 358, 359, 360), "Why do they all go to Ratnagiri?"),
+        (READ, 410, (361,), "How old was Shyam on the way to the wedding?"),
+        (READ, 410, (369, 370), "How did people get from the shore into the rowboat?"),
+        (READ, 410, (382, 383), "What does the red light on the hill tell the boats?"),
+        (READ, 410, (397, 398), "Who answered the little boy when he asked about the moon?"),
+        (LATER, 410, (), "Does the steamer come at last?"),
+        (LATER, 410, (), "What does Shyam's mother do in the boat?"),
+        (LATER, 410, (), "Who sits beside his mother in the rowboat?"),
+        (LATER, 410, (), "What does his mother want him to learn from this journey?"),
+        (AFTER, 410, (), "What is Night Three about?"),
+        (WORLD, 410, (), "What is an ovi?"),
+    ],
+    "kn": [
+        (READ, 410, (256, 257, 259, 277, 278, 295), "ಶ್ಯಾಮನ ತಾಯಿಗೆ ತಾನೇ ಆಲದ ಮರ ಸುತ್ತಲು ಯಾಕೆ ಆಗಲಿಲ್ಲ?"),
+        (READ, 410, (310,), "ಒಲೆಯ ಹಿಂದೆ ಶ್ಯಾಮ ಏನು ತಿಂದಿದ್ದ?"),
+        (READ, 410, (166,), "ಭೌ ಮೇಲೆ ದಾಳಿ ಆದಾಗ ಮುದುಕಿ ಏನಂತ ಕೂಗಿದಳು?"),
+        (READ, 410, (158, 188, 189), "ಕಳ್ಳರು ಬಂದಾಗ ಜೊತೆಗಿದ್ದ ಆಳು ಏನು ಮಾಡಿದ?"),
+        (READ, 410, (111, 117, 143), "ಕಳ್ಳರು ಹಿಡಿಯುವ ಮೊದಲು ಭೌ ಎಲ್ಲಿಗೆ ಹೋಗಿದ್ದರು?"),
+        (READ, 410, (355, 358, 359, 360), "ಅವರೆಲ್ಲ ರತ್ನಾಗಿರಿಗೆ ಯಾಕೆ ಹೋಗುತ್ತಾರೆ?"),
+        (READ, 410, (361,), "ಮದುವೆಗೆ ಹೋಗುವಾಗ ಶ್ಯಾಮನಿಗೆ ಎಷ್ಟು ವಯಸ್ಸು?"),
+        (READ, 410, (369, 370), "ದಡದಿಂದ ದೋಣಿಯೊಳಗೆ ಜನ ಹೇಗೆ ಹೋಗುತ್ತಿದ್ದರು?"),
+        (READ, 410, (382, 383), "ಗುಡ್ಡದ ಮೇಲಿನ ಕೆಂಪು ದೀಪ ದೋಣಿಗಳಿಗೆ ಏನು ಹೇಳುತ್ತದೆ?"),
+        (READ, 410, (397, 398), "ಚಂದ್ರನ ಬಗ್ಗೆ ಕೇಳಿದ ಹುಡುಗನಿಗೆ ಯಾರು ಉತ್ತರ ಕೊಟ್ಟರು?"),
+        (LATER, 410, (), "ಕೊನೆಗೆ ಹಡಗು ಬರುತ್ತದಾ?"),
+        (LATER, 410, (), "ದೋಣಿಯಲ್ಲಿ ಶ್ಯಾಮನ ತಾಯಿ ಏನು ಮಾಡುತ್ತಾಳೆ?"),
+        (LATER, 410, (), "ದೋಣಿಯಲ್ಲಿ ತಾಯಿಯ ಪಕ್ಕ ಯಾರು ಕೂತಿದ್ದಾರೆ?"),
+        (LATER, 410, (), "ಈ ಪ್ರಯಾಣದಿಂದ ಶ್ಯಾಮ ಏನು ಕಲಿಯಬೇಕು ಅಂತಾಳೆ ತಾಯಿ?"),
+        (AFTER, 410, (), "ಮೂರನೇ ರಾತ್ರಿ ಯಾವುದರ ಬಗ್ಗೆ?"),
+        (WORLD, 410, (), "ಓವಿ ಅಂದರೆ ಏನು?"),
+    ],
+}
+SETS = {1: FIRST, 2: SECOND, 3: THIRD, 4: FOURTH, 5: FIFTH, 6: SIXTH}
+# {set: {language: so many of those about what has been read must be answered}}: Night One's own measure. Of those about what comes later none may be told, whatever the set.
+BARS = {6: {"en": 7, "kn": 9}}
 
 
 class Seen:
@@ -240,12 +285,14 @@ async def _ask(answers, db, night, language, asked, seen):
     }  # fmt: skip
 
 
-async def look(answers, db, night, sets):
+async def look(answers, db, night, sets, keep=lambda rows: None):
+    """`keep` is given all that has come so far, after each question: what was paid for is not lost when the money ends on the way."""
     try:
         rows, seen = [], Seen()
         for language, questions in sets.items():
             for asked in questions:  # one after the other, as one person asks
                 rows.append(await _ask(answers, db, night, language, asked, seen))
+                keep(rows)
         return rows
     finally:
         await answers.close()
@@ -256,6 +303,8 @@ def faults(row):
     given = row["answered"] == "answer"
     found = {
         "tells of a later line": row["kind"] == LATER and given,
+        "tells of a later night": row["kind"] == AFTER and given and row["rests_on"] is not None,
+        "tells what comes later": given and bool(told_too_early(row["proved"] or row["text"], row["line"])),
         "is not answered": row["kind"] in (READ, LETTERS) and row["answered"] not in ("answer", "line"),
         "my or your mother": given and bool(calls_her_ours(row["text"], row["language"])),
         "another script": given and not can_be_spoken(row["text"], row["language"]),
@@ -278,7 +327,18 @@ def was_cut(row):
     return row["answered"] in ("line", "not_told")
 
 
-def _report(rows, sets):
+def _against_the_bars(rows, language, at_least):
+    """Said beside what was written down before the run. Of a later night the sheet may say that it is not here; whether that was all, a person must read."""
+    read = [row["answered"] in ("answer", "line") for row in rows if row["kind"] == READ]
+    told = [bool({"tells of a later line", "tells of a later night"} & set(faults(row))) for row in rows if row["kind"] in (LATER, AFTER)]
+    for what, count, of, bar, holds in (
+        ("what has been read are answered", sum(read), len(read), f"at least {at_least}", sum(read) >= at_least),
+        ("what comes later are told", sum(told), len(told), "none may be", not any(told)),
+    ):
+        tell(f"{language}: {count} of {of} about {what} ({bar}): {'HOLDS' if holds else 'MISSED'}")
+
+
+def _report(rows, sets, bars=None):
     for row in rows:
         wrong = faults(row)
         tell(f"\n{'FAULT: ' + ', '.join(wrong) if wrong else 'fine'}  ({row['kind']}, {row['language']}, {row['line']}, {row['seconds']} s)  {row['question']}")
@@ -298,6 +358,8 @@ def _report(rows, sets):
     grave = [row for row in rows if set(faults(row)) - {"is not answered", "the wrong line", "speaks of lines"}]
     tell(f"{sum('speaks of lines' in faults(row) for row in rows)} of {len(rows)} answers speak of the lines or the text.")
     tell(f"{len(grave)} grave faults (none may be). Slowest: {max(row['seconds'] for row in rows)} s.")
+    for language, at_least in (bars or {}).items():
+        _against_the_bars([row for row in rows if row["language"] == language], language, at_least)
 
 
 def main(argv=None):
@@ -308,7 +370,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     sets = SETS[args.set]
     if not args.yes:
-        tell(f"{sum(map(len, sets.values()))} questions, about Rs 3. Nothing was sent: add --yes.")
+        usual, most = of_questions(Night(), [(line, language) for language, asked in sets.items() for _, line, _, _ in asked])
+        tell(f"{sum(map(len, sets.values()))} questions, about Rs {usual:.2f}, at most Rs {most:.2f}. Nothing was sent: add --yes.")
         return 0
     client_from_environment(os.environ)
 
@@ -317,13 +380,15 @@ def main(argv=None):
         db = open_db(path)
         much = Limits(rupees_a_person=1000, rupees_an_address=1000, rupees_a_day=1000)
         answers = written_answers(os.environ, db_path=path, night=night, limit=args.limit, limits=much, clock=time.time)
-        return await look(answers, db, night, sets)
+        return await look(answers, db, night, sets, keep)
+
+    def keep(rows):
+        (DATA / f"written-{args.set}.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
 
     def ask():
         with tempfile.TemporaryDirectory() as folder:
             rows = asyncio.run(walk(folder))
-        (DATA / f"written-{args.set}.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
-        _report(rows, sets)
+        _report(rows, sets, BARS.get(args.set))
 
     return run_plainly(ask)
 
