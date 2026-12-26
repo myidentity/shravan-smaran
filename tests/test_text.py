@@ -105,6 +105,16 @@ def test_every_word_of_the_word_list_stands_in_the_book_and_those_of_night_two_n
     assert [word for word in words[: -len(of_two)] if word not in one] == []
 
 
+def test_every_language_is_told_who_and_what_there_is_in_the_night_it_is_given(tmp_path):
+    """Kannada has a word for a father's sister and another for a mother's: "aunt" alone gave four words for one woman."""
+    for night, stands in ((1, False), (2, True)):
+        client = StandIn([written("1\tಇದು ಸಾಲು ಒಂದು."), written("OK")])
+        ledger = Ledger(tmp_path / "ledger.jsonl", 5)
+        maker = text.Maker(client, ledger, MARATHI, ENGLISH, NAMES, tmp_path / str(night), lambda seconds: None, night=night)
+        maker.batch("kn", [1])
+        assert [("his father's sister" in said(call)) for call in client.calls] == [stands, stands]
+
+
 def test_the_second_read_changes_only_the_lines_it_names_and_they_are_kept_as_they_were(tmp_path):
     maker, client = book(tmp_path, [written(rows({n: ENGLISH[n] for n in FOUR})), written("3\tIt is line three.")])
     batch = maker.batch("en", FOUR)
@@ -203,6 +213,37 @@ def test_without_yes_nothing_is_sent_and_the_count_and_cost_are_shown(tmp_path, 
     assert "103 lines" in shown.err and "Rs " in shown.err and "Nothing was sent" in shown.err
 
 
+@pytest.mark.parametrize(
+    ("more", "says", "cost"),
+    [([], "103 lines in 8 batches", "3.1200"), (["--anew", "300", "340"], "2 lines in 1 batches", "0.3900"), (["--doubt", "300", "301", "340"], "3 lines in 2 batches", "0.7800")],
+)
+def test_the_cost_that_is_shown_is_that_of_the_lines_that_are_asked_for(tmp_path, capsys, more, says, cost):
+    """And the ledger is asked for no more: with the cost of a whole part before it, a run for six lines was refused at its limit."""
+    assert text.main(["--lang", "en", "--part", "2", *more], env={}, make_client=never_called, data=tmp_path) == 0
+    shown = capsys.readouterr().err
+    assert says in shown and f"about Rs {cost}" in shown
+
+
+@pytest.mark.parametrize(("which", "night", "first"), [(["--part", "2"], 1, 252), (["--night", "2", "--part", "1"], 2, 355)])
+def test_the_command_makes_the_night_it_is_told_and_writes_no_other(tmp_path, monkeypatch, which, night, first):
+    given, wrote = [], []
+
+    class Seen:
+        def __init__(self, client, ledger, marathi, english, names, work, night):
+            given.append((min(marathi), work.name, night))
+
+        def batch(self, language, numbers):
+            given.append(numbers[0])
+            return {"lines": {}, "changed": {}, "doubted": {}, "slipped": 0}
+
+    monkeypatch.setattr(text, "Maker", Seen)
+    monkeypatch.setattr(text, "write_part", lambda language, part, made, night: wrote.append(("text", night)))
+    monkeypatch.setattr(text.made, "refresh", lambda night: wrote.append(("made", night)))
+    assert text.main(["--lang", "en", *which, "--yes"], env={}, make_client=lambda env: None, data=tmp_path) == 0
+    assert given[0] == (355 if night == 2 else 1, f"night-0{night}", night) and min(given[1:]) == first
+    assert wrote == [("text", night), ("made", night)]
+
+
 def test_doubted_lines_are_read_again_alone_and_the_first_text_is_still_remembered(tmp_path):
     right = {n: ENGLISH[n] for n in FOUR}
     maker, client = book(tmp_path, [written(rows(right)), written("3\tIt is line three.")])
@@ -223,6 +264,41 @@ def test_a_doubted_line_that_the_model_finds_right_stays(tmp_path):
     maker, client = book(tmp_path, [written(rows(right)), written("OK"), written("OK")])
     maker.batch("en", FOUR)
     assert maker.read_again("en", FOUR, [2])["lines"] == right
+
+
+def test_lines_of_several_batches_are_made_anew_in_one_request_each_for_the_text_and_the_second_read(tmp_path):
+    """The model thinks as long over two lines as over fourteen, and what it thinks is what it costs."""
+    two = [FOUR, [5, 6, 7, 8]]
+    right = {n: ENGLISH[n] for numbers in two for n in numbers}
+    maker, client = book(tmp_path, [written(rows({n: right[n] for n in two[0]})), written("3\tIt is line three."), written(rows({n: right[n] for n in two[1]})), written("OK")])
+    for numbers in two:
+        maker.batch("en", numbers)
+    again, client = book(tmp_path, [written("3\tHere is the third.\n6\tHere is the sixth."), written("6\tThe sixth is here.")])
+    one, other = again.make_anew("en", two, [3, 6])
+    assert one["lines"] == {**{n: right[n] for n in FOUR}, 3: "Here is the third."} and one["changed"] == {}
+    assert other["lines"][6] == "The sixth is here." and other["changed"] == {6: ["Here is the sixth.", "The sixth is here."]}
+    assert len(client.calls) == 2 and all("3\tओळ 3" in said(call) and "6\tओळ 6" in said(call) and "2\tओळ 2" not in said(call) for call in client.calls)
+    kept, client = book(tmp_path, [])
+    assert [kept.batch("en", numbers) for numbers in two] == [one, other]
+
+
+def test_a_line_that_no_longer_passes_goes_into_the_same_request_as_those_that_are_made_anew(tmp_path):
+    two = [FOUR, [5, 6, 7, 8]]
+    right = {n: ENGLISH[n] for numbers in two for n in numbers}
+    maker, client = book(tmp_path, [answer for numbers in two for answer in (written(rows({n: right[n] for n in numbers})), written("OK"))])
+    for numbers in two:
+        maker.batch("en", numbers)
+    path = tmp_path / "work" / "en" / "005-008.json"
+    path.write_text(path.read_text(encoding="utf-8").replace("This is line 7.", "This is লাইন 7."), encoding="utf-8")
+    again, client = book(tmp_path, [written("1\tHere is the first.\n7\tHere is the seventh."), written("OK")])
+    one, other = again.make_anew("en", two, [1])
+    assert len(client.calls) == 2 and one["lines"][1] == "Here is the first." and other["lines"][7] == "Here is the seventh."
+
+
+def test_lines_that_stand_apart_are_each_given_with_the_lines_around_them(tmp_path):
+    maker, client = book(tmp_path, [])
+    around = maker._around([10, 25])
+    assert MARATHI[9] in around and MARATHI[24] in around and MARATHI[15] in around and MARATHI[17] not in around and MARATHI[25] not in around
 
 
 def test_a_second_read_that_was_cut_off_goes_on_in_halves(tmp_path):

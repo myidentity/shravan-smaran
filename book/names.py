@@ -36,6 +36,25 @@ def load_names(path=NAMES_FILE):
     ]
 
 
+# Words that Kannada writes the same in every line, as it does the names. They were chosen by hand, because the model had four words for the one aunt,
+# and one for the boat and the steamer.
+# They are given and looked for only while a text is made: they are everyday words, and whoever looks for names in an answer must not find them.
+FIXED_WORDS = {
+    "kn": (
+        Name({"mr": "आत्या", "kn": "ಅತ್ತೆ"}, ("आत्या",)),  # a father's sister
+        Name({"mr": "वन्सं", "kn": "ಅತ್ತಿಗೆ"}, ("वन्सं",)),  # a husband's sister
+        Name({"mr": "पडाव", "kn": "ದೋಣಿ"}, ("पडाव",), not_in=(407,)),  # the rowing boat; in line 407 somebody is seasick
+        Name({"mr": "बोट", "kn": "ಹಡಗು"}, ("बोट",)),  # the steamer
+        Name({"mr": "ओवी", "kn": "ಓವಿ"}, ("ओवी", "ओव्या")),  # the women's verse
+    )
+}
+
+
+def names_for(language):
+    """What a text in this language must spell as it is given: the names, and its fixed words."""
+    return [*load_names(), *FIXED_WORDS.get(language, ())]
+
+
 def save_names(names, path=NAMES_FILE):
     rows = [
         {"kind": n.kind, "spelled": n.spelled, "stands_as": list(n.stands_as)} | ({"not_in": list(n.not_in)} if n.not_in else {})

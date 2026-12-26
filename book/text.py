@@ -3,6 +3,7 @@
     python -m book.text --lang en --part 2                     (sends nothing: shows the count and the cost)
     python -m book.text --lang en --part 2 --yes --limit 20    (sends, and costs)
     python -m book.text --lang en --part 2 --doubt 300 --yes   (has the model read a doubted line once more)
+    python -m book.text --lang en --part 2 --anew 300 --yes    (has it make a line anew that the second read leaves as it was)
 
 `--night 2` is for Night Two; Night One if left out.
 
@@ -28,7 +29,7 @@ from book.checks import fault_in
 from book.cut import FOLDER, name_of
 from book.languages import LANGUAGES
 from book.ledger import DATA, Ledger, add_limit_argument
-from book.names import load_names, names_in
+from book.names import names_for, names_in
 from book.night import add_part_arguments, lines_in, numbers_of, part_in, second_read_file, text_file, write_json, write_lines
 from book.prices import rupees, sarvam_105b_cost
 from book.rows import MOST_GOES_AGAIN, as_rows, ask_until_good, batches, judge, rows_in
@@ -50,32 +51,54 @@ USUAL_TOKENS_IN, USUAL_TOKENS_OUT = 4000, 14000
 class Maker:
     """Makes the batches of one night. `english` is empty while the English itself is being made."""
 
-    def __init__(self, client, ledger, marathi, english, names, work, sleep=time.sleep):
-        self.client, self.ledger, self.sleep = client, ledger, sleep
+    def __init__(self, client, ledger, marathi, english, names, work, sleep=time.sleep, night=1):
+        self.client, self.ledger, self.sleep, self.night = client, ledger, sleep, night
         self.marathi, self.english, self.names = marathi, english, names
         self.work = Path(work)
 
     def batch(self, language, numbers):
         """One batch, first text and second read; from `data/` when it is there and made from the same lines."""
-        path = self._file(language, numbers)
-        made_from = self._made_from(language, numbers)
-        if path.exists():
-            kept = _with_numbers(json.loads(path.read_text(encoding="utf-8")))
-            if kept["made_from"] == made_from:
-                return self._judged_again(language, numbers, kept)
-        batch = self._make(language, numbers) | {"made_from": made_from}
-        write_json(path, batch)
+        if kept := self._kept(language, numbers):
+            return self._judged_again(language, numbers, kept)
+        batch = self._make(language, numbers) | {"made_from": self._made_from(language, numbers)}
+        write_json(self._file(language, numbers), batch)
         return batch
+
+    def _kept(self, language, numbers):
+        """The batch as it is kept in `data/`, or None where there is none that was made from the same lines."""
+        path = self._file(language, numbers)
+        kept = _with_numbers(json.loads(path.read_text(encoding="utf-8"))) if path.exists() else None
+        return kept if kept and kept["made_from"] == self._made_from(language, numbers) else None
 
     def _judged_again(self, language, numbers, batch):
         """A kept batch; lines that do not pass the checks as they are now are made again, alone."""
+        refused = self._refused(language, batch)
+        return self._with(language, numbers, batch, self._from_the_start(language, refused)) if refused else batch
+
+    def _refused(self, language, batch):
         fault_of = self._fault_of(language)
-        refused = [number for number, line in batch["lines"].items() if fault_of(number, line)]
-        if not refused:
-            return batch
-        first = self._first_text(language, refused)
-        changes, doubted = self._second_read(language, refused, first)
-        changed = {number: pair for number, pair in batch["changed"].items() if number not in refused}
+        return [number for number, line in batch["lines"].items() if fault_of(number, line)]
+
+    def make_anew(self, language, todo, lines):
+        """The batches of `todo`, some lines of theirs made from the start, and with them those that no longer pass. Whichever batches these stand in,
+        one request makes their first text and one gives it the second read: the model thinks as long over two lines as over fourteen."""
+        kept = [batch for numbers in todo if (batch := self._kept(language, numbers))]
+        lines = {number for batch in kept for number in (*self._refused(language, batch), *lines) if number in batch["lines"]}
+        for some in batches(sorted(lines)):
+            made_new = self._from_the_start(language, some)
+            for numbers in todo:
+                if set(some) & set(numbers):
+                    self._with(language, numbers, self._kept(language, numbers), made_new)
+        return [self.batch(language, numbers) for numbers in todo]
+
+    def _from_the_start(self, language, lines):
+        first = self._first_text(language, lines)
+        return (first, *self._second_read(language, lines, first))
+
+    def _with(self, language, numbers, batch, made_new):
+        """The batch with those of the new lines that are its own."""
+        first, changes, doubted = ({n: line for n, line in some.items() if n in batch["lines"]} for some in made_new)
+        changed = {number: pair for number, pair in batch["changed"].items() if number not in first}
         changed |= {number: [first[number], line] for number, line in changes.items()}
         batch = {**batch, "lines": batch["lines"] | first | changes, "changed": changed, "doubted": doubted}
         write_json(self._file(language, numbers), batch)
@@ -116,6 +139,7 @@ class Maker:
                     names_in(todo, self.marathi, self.names),
                     as_rows(self.marathi, todo),
                     from_english=self._uses_english(language),
+                    night=self.night,
                 ),
                 prompts.translate_request(
                     as_rows(self.marathi, todo),
@@ -158,7 +182,7 @@ class Maker:
     def _ask_second_read(self, language, todo, text, faults, doubted):
         names, marathi_rows = names_in(todo, self.marathi, self.names), as_rows(self.marathi, todo)
         return self._chat(
-            prompts.second_read_task(language, names, marathi_rows, doubted),
+            prompts.second_read_task(language, names, marathi_rows, doubted, self.night),
             prompts.second_read_request(
                 marathi_rows,
                 self._english_rows(language, todo),
@@ -172,9 +196,8 @@ class Maker:
 
     def _around(self, numbers):
         """The Marathi just before and just after these lines, so that the model knows who is speaking to whom."""
-        first, last = numbers[0], numbers[-1]
-        around = [*range(first - LINES_AROUND, first), *range(last + 1, last + 1 + LINES_AROUND)]
-        return "\n".join(self.marathi[number] for number in around if number in self.marathi)
+        near = {here for number in numbers for here in range(number - LINES_AROUND, number + LINES_AROUND + 1)}
+        return "\n".join(self.marathi[number] for number in sorted(near - set(numbers)) if number in self.marathi)
 
     def _fault_of(self, language):
         return lambda number, line: fault_in(number, line, language, self.marathi, self.names)
@@ -249,19 +272,29 @@ def _arguments(argv):
     parser.add_argument("--lang", required=True, choices=[code for code in LANGUAGES if code != "mr"])
     add_part_arguments(parser)
     parser.add_argument("--doubt", type=int, nargs="+", default=[], help="have these lines read once more")
+    parser.add_argument("--anew", type=int, nargs="+", default=[], help="have these lines made anew, each with its second read")
     add_limit_argument(parser)
     return parser.parse_args(argv)
 
 
+def _asked_for(args, todo):
+    """How many lines a run is about, and in how many batches they are sent."""
+    if args.anew:
+        return len(args.anew), len(batches(args.anew))
+    if args.doubt:
+        return len(args.doubt), sum(not set(args.doubt).isdisjoint(numbers) for numbers in todo)
+    return sum(map(len, todo)), len(todo)
+
+
 def _text(args, env, make_client, data):
-    numbers = numbers_of(args.part, args.night)
     english = part_in("en", args.part, night=args.night) if args.lang != "en" else {}
-    names = load_names()
-    todo = batches(numbers)
-    usual = len(todo) * sarvam_105b_cost(USUAL_TOKENS_IN, USUAL_TOKENS_OUT)
+    names = names_for(args.lang)
+    todo = batches(numbers_of(args.part, args.night))
+    lines, sent = _asked_for(args, todo)
+    usual = sent * sarvam_105b_cost(USUAL_TOKENS_IN, USUAL_TOKENS_OUT)
     ledger = Ledger(data / "ledger.jsonl", args.limit)
     tell(
-        f"Night {args.night}, part {args.part} into {LANGUAGES[args.lang].name}: {len(numbers)} lines in {len(todo)} batches, "
+        f"Night {args.night}, part {args.part} into {LANGUAGES[args.lang].name}: {lines} lines in {sent} batches, "
         f"each made and then read again by {MODEL}: about {rupees(usual)} "
         f"(the ledger holds Rs {ledger.spent():.2f}, the limit is Rs {args.limit:.2f})."
     )
@@ -269,13 +302,15 @@ def _text(args, env, make_client, data):
         tell("Nothing was sent. Add --yes to send it.")
         return
     ledger.check(usual)
-    maker = Maker(make_client(env), ledger, lines_in("mr", night=args.night), english, names, data / "text" / name_of(args.night))
+    maker = Maker(make_client(env), ledger, lines_in("mr", night=args.night), english, names, data / "text" / name_of(args.night), night=args.night)
     before = ledger.spent()
 
     def make(numbers):
         doubted = [number for number in numbers if number in args.doubt]
         return maker.read_again(args.lang, numbers, doubted) if doubted else maker.batch(args.lang, numbers)
 
+    if args.anew:
+        maker.make_anew(args.lang, todo, args.anew)
     with ThreadPoolExecutor(BATCHES_AT_ONCE) as pool:
         batch_list = list(pool.map(make, todo))
     write_part(args.lang, args.part, batch_list, night=args.night)

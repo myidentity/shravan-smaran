@@ -73,3 +73,10 @@ def test_a_line_whose_words_are_the_same_in_both_languages_stands_by_its_number(
     savitri = Name({"mr": "सावित्री", "kn": "ಸಾವಿತ್ರಿ"}, stands_as=("सावित्री",))
     assert fault_in(1, "ಸಾವಿತ್ರಿ ವ್ರತ", "kn", title, [savitri]) is None
     assert "Marathi" in fault_in(2, "ಸಾವಿತ್ರಿ ವ್ರತ", "kn", title, [savitri])
+
+
+def test_a_letter_that_carries_two_vowel_signs_is_refused():
+    """Such a letter is no letter: the page shows it with a dotted circle. ಯಾರೋೊಬ್ಬರ came so in five words of Night Two and had passed."""
+    assert "vowel" in fault(2, "ಯಾರೋೊಬ್ಬರ ಪ್ರಾರ್ಥನೆ ಮುಗಿಯಿತು.", "kn")
+    assert fault(2, "ಯಾರೋ ಒಬ್ಬರ ಪ್ರಾರ್ಥನೆ ಮುಗಿಯಿತು.", "kn") is None
+    assert fault(2, "ಅವರ ಜ\u0ccaತ\u0cc6ಗೆ ಪ್ರಾರ್ಥನೆ ಮುಗಿಯಿತು.", "kn") is None and fault(2, "ಜ\u0cc6\u0cc2ತೆಗೆ ಪ್ರಾರ್ಥನೆ ಮುಗಿಯಿತು.", "kn") is None  # one sign, written as two

@@ -7,7 +7,7 @@ import pytest
 
 from book.checks import fault_in
 from book.languages import LANGUAGES
-from book.names import JOINERS, NAMES_FILE, found_in, lines_of, load_names, spelling_pattern
+from book.names import JOINERS, NAMES_FILE, found_in, lines_of, load_names, names_for, spelling_pattern
 from book.night import NIGHTS, lines_in
 
 NAMES = load_names()
@@ -66,4 +66,4 @@ def test_the_port_is_no_harness_and_the_sister_no_name():
 @pytest.mark.parametrize("language", [code for code in LANGUAGES if code != "mr"])
 def test_every_line_that_is_made_passes_every_check(language, night):
     marathi, lines = lines_in("mr", night=night), lines_in(language, night=night)
-    assert {number: fault for number, line in lines.items() if (fault := fault_in(number, line, language, marathi, NAMES))} == {}
+    assert {number: fault for number, line in lines.items() if (fault := fault_in(number, line, language, marathi, names_for(language)))} == {}
