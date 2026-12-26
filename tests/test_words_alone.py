@@ -46,4 +46,4 @@ def test_both_languages_have_the_same_words_and_only_their_own_letters():
     english, kannada = words_of("en")["alone"], words_of("kn")["alone"]
     assert shape(english) == shape(kannada)
     assert not [one for one in said(english) if KANNADA.search(one)]
-    assert not [one for one in said(kannada) if set(LATIN.findall(one)) - {"n", "night", "Allow"}]
+    assert not [one for one in said(kannada) if set(LATIN.findall(one)) - {"n", "night", "book", "writer", "Allow"}]

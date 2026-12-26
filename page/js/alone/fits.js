@@ -40,11 +40,18 @@ function overflows(field) {
   const card = field.querySelector(".runs, .turned .text");
   if (card) return card.scrollHeight > card.clientHeight + 1;
   if (field.closest(".sheet")) return crowdsThePicture(field);
+  if (field.closest(".in-mid-night")) return isTooHigh(field.closest(".phone"));
   const boxes = [...field.children].map((each) => each.getBoundingClientRect());
   if (!boxes.length) return false;
   const heads = [...document.querySelectorAll(LEANS)].map((each) => each.getBoundingClientRect()).filter(({ height }) => height > 0);
   const low = heads.length ? Math.min(...heads.map(({ top }) => top)) : field.getBoundingClientRect().bottom;
   return boxes[0].top < rootsEnd() || boxes.at(-1).bottom > low;
+}
+
+/** "Where were we?": the wall has grown into the tree, or has pushed the places at the foot off the phone. */
+function isTooHigh(phone) {
+  const wall = phone.querySelector(".wall").getBoundingClientRect().top, edge = phone.querySelector(".crown .edge").getBoundingClientRect().bottom;
+  return wall < edge - 8 || phone.lastElementChild.getBoundingClientRect().bottom > innerHeight + 1;
 }
 
 /** On the book's sheet the words leave the picture its room: as much of it is seen above the panel as the sheet of styles wishes

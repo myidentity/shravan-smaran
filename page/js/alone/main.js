@@ -53,7 +53,8 @@ function draw() {
   const code = reader.language;
   if (!hasWords(code)) return void loadWords(code).then(draw, () => setTimeout(draw, 1100));
   const words = speaker(code);
-  const say = (key, values) => reader.books.word(key) ?? words(`alone.${key}`, values);
+  const say = (key, values) => reader.books.word(key, words) ?? words(`alone.${key}`, values);
+  say.of = reader.books.open; // whose words those of the book are: null for the first one
   say.cards = (key, values) => words(`cards.${key}`, values);
   say.letters = (key, values) => words(`letters.${key}`, values);
   say.back = (key, values) => words(`back.${key}`, values);

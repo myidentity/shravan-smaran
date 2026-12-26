@@ -56,7 +56,7 @@ export class Reader {
     this.cards = new Cards({
       line: this.server, ask: (t, more) => this.server.ask(t, more), place: () => this.place, there: () => this.you?.place,
       comeBack: () => this.replaced && this.comeBack(), draw: () => this.draw(), nobody: () => !this.you && !this.kept.get("secret"),
-      night: () => this.open.number,
+      night: () => this.open.number, book: () => this.books.open, nameOf: (id) => this.books.nameOf(id),
     });
     this.cards.hasShelf = true;
     this.shelf = new Shelf({
@@ -64,7 +64,7 @@ export class Reader {
     });
     this.hour = new Hour(kept);
     this.share = new Share({
-      line: this.server, ask: (t, more) => this.server.ask(t, more), kept, draw: () => this.draw(),
+      line: this.server, ask: (t, more) => this.server.ask(t, more), kept, draw: () => this.draw(), book: () => this.books.open,
       finished: () => this.rows.filter((row) => this.stageOf(row) === "finished").map(({ number }) => number),
     });
   }
@@ -84,6 +84,12 @@ export class Reader {
   /** The row of the night that she has open: the one in which her place stands. */
   get open() {
     return this.rows.filter(({ first }) => this.line >= first).at(-1) ?? this.rows[0] ?? NIGHT_ONE;
+  }
+
+  /** The night after the one she has open, where she stands at the last line of that one: "And then?" from the shelf leads into it. Else null. */
+  get after() {
+    const next = this.rows[this.rows.indexOf(this.open) + 1];
+    return next && this.line >= next.first - 1 ? next : null;
   }
 
   /** Its lines and its sound. Any other night is fetched only when she opens it, and none while only the server knows which book she had open. */
@@ -187,7 +193,7 @@ export class Reader {
     if (first && this.server.fresh && you && this.place === "door") this.books.turnTo(you.book); // what she had open last
     if (this.here || !you) this.rows = rows;
     if (first && this.server.fresh && this.here) this.adopt(you);
-    else if (this.here && this.furthest === null) Object.assign(this, { line: you.line, furthest: you.furthest }); // opened here, and only now said
+    else if (this.here && this.furthest === null) this.stand(you); // opened here, and only now said
     if (first && !you && this.kept.get("secret")) forgetHer(this.kept); // the server knows nobody by it any more
     if (this.here && this.anew === !you.finished) this.anew = null; // it knows it too now
     if (first) setTimeout(() => this.catchUp()); // after this hello is over
@@ -195,6 +201,12 @@ export class Reader {
     this.cards.clubLight = Boolean(isLit);
     this.cards.hear(cards);
     this.follow();
+  }
+
+  /** Her place in a book that this page has opened without knowing it. Straight from the shelf she does not hear the last line of a night once more: see `after`. */
+  stand({ line, furthest }) {
+    Object.assign(this, { line, furthest });
+    if (this.place !== "door" && this.after) this.turnTo(this.after);
   }
 
   /** What the server keeps for her, on a page that has just been opened, or is hers again. */

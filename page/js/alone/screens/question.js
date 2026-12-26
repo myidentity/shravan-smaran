@@ -4,6 +4,7 @@
 
 import { mayAskAgain, stillNoAnswer } from "../../asking.js";
 import { html } from "../../html.js";
+import { small } from "../../shelf/covers.js";
 import { draw } from "../parts.js";
 import { LETTERS } from "../question.js";
 import { andThen, back, button, field, foot, lock, notice } from "./frame.js";
@@ -79,7 +80,7 @@ const writtenAnswer = ({ kind, answer }) =>
 
 /** The book's own line under an answer, on a leaf with its cover. */
 const rests = ({ book }, say) => book && html`<blockquote class="book rests" aria-label="${say("from_the_book")}" data-key="rests">${
-  draw("cover")}<div class="leaf"><p>${book}</p></div></blockquote>`;
+  small(say.of)}<div class="leaf"><p>${book}</p></div></blockquote>`;
 
 /** The question and what the book says to it. Whatever is too long for the phone is scrolled here (`runsOn`); the question, whether the answer is heard now,
  * and the presses stay. */

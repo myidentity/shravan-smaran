@@ -5,9 +5,12 @@ import { clubHere, isShared } from "../../keep.js";
 import { NAMES } from "../../languages.js";
 import { places } from "../../cards/foot.js";
 import { draw } from "../parts.js";
+import { levelOf } from "../fits.js";
 import { andThen, book, button, crown, field, foot, frame, isDark, lean, minutesLeft, nightOf, notice, pair, partName, seeking, together } from "./frame.js";
 
 const STAY = { en: 3, kn: 2 }; // words at the end of the promise that a row does not break
+const SHE = "min(164px, 20dvh)", ITS_COVER = "min(122px, 16.5dvh)";
+const ON_A_LOW_PHONE = ["min(164px, calc(32dvh - 106px))", "min(122px, calc(16.6dvh - 18px))"]; // where what the book is has two rows: another book than the first, in Kannada
 
 /** The app's name on two rows. In English each word has beside it what it means. */
 function name(reader, say, app) {
@@ -27,17 +30,18 @@ export const top = (reader, say, app) => html`${name(reader, say, app)}${notYou(
 
 const minutes = ({ night }, say) => night && (night.minutes() === 1 ? say("minute") : say("minutes", { n: night.minutes() }));
 
-/** The server has not said yet where she was. */
+/** The server has not said yet where she was, or the lines of a book have not come. From another book she can go back to the shelf. */
 export const awaited = (reader, say, app) => frame({
   kind: "sunny awaited",
   crown: crown({ voice: "open", still: true, row: name(reader, say, app) }),
   field: field(draw("view")),
   wall: html`<p class="meta" data-key="meta">${isDark(reader) && seeking(say)}</p>`,
+  tabs: reader.books.hasTurned && places(reader.cards, say, "book"),
 });
 
-/** For whoever is in no club: that one can read with others, over the place it leads to. */
+/** For whoever is in no club: that one can read with others, over the place it leads to. Not over another book than the first, which is the one that is read with others. */
 function withOthers(say) {
-  if (clubHere() !== null) return null;
+  if (say.of || clubHere() !== null) return null;
   const [others, come] = say.back("with_others");
   return html`<button type="button" class="with-others" data-press="club" data-key="others"><span><b>${others}</b>&#32;<u>${come}</u></span></button>`;
 }
@@ -45,12 +49,13 @@ function withOthers(say) {
 export function first(reader, say, app) {
   const [ask, answer] = say("promise");
   const promise = html`${draw("leaves")}<div class="promise-box"><h1 class="promise">${ask}<br>${together(answer, STAY[reader.language])}</h1><p>${say("promise_more")}</p></div>`;
+  const [she, its] = say.of && reader.language === "kn" ? ON_A_LOW_PHONE : [SHE, ITS_COVER];
   return frame({
     kind: "rosy",
     crown: crown({ voice: "open", row: top(reader, say, app), more: promise }),
     field: field(draw("view")),
-    wall: html`${lean(draw("reader", "chin", "closed", "phones"), "left:30px;--wide:min(164px, 20dvh);--tilt:9deg")}
-      ${book(say, app, "--wide:min(122px, 16.5dvh);right:40px")}
+    wall: html`${lean(draw("reader", "chin", "closed", "phones"), `left:30px;--wide:${she};--tilt:9deg`)}
+      ${book(say, app, `--wide:${its};right:40px`)}
       ${!reader.notice && html`<p class="about" data-key="about">${say("about")}</p>`}
       <p class="meta" data-key="meta"><b>${nightOf(reader, say)}</b><span>${partName(reader, say)}</span><span>${minutes(reader, say)}</span></p>
       ${notice(reader, say)}
@@ -62,18 +67,20 @@ export function first(reader, say, app) {
   });
 }
 
-/** The last two lines she had come to, in the book's own words: never one after her place. */
-const lastLines = ({ night, line }) => [line - 1, line].filter(night.has).map((n) => html`<p class="own-words" data-key="${n}">${night.text(n)}</p>`);
+const SMALLER = ["", "", "smaller", "small", "smallest"]; // by what has had room (fits.js)
+/** The last two lines she had come to, in the book's own words: never one after her place. Where both have no room her own stands alone, and then in smaller letters. */
+const lastLines = ({ night, line }, level) => (level === 0 ? [line - 1, line] : [line]).filter(night.has).map((n) => html`<p class="own-words ${SMALLER[level]}" data-key="${n}">${night.text(n)}</p>`);
 
 export function again(reader, say, app) {
   const other = reader.way === "eye" ? ["listen_on", "read_to_me"] : ["read", "read_myself"];
+  const key = `again ${reader.language} ${reader.line} ${innerWidth} ${innerHeight}`, level = levelOf(key);
   return frame({
     kind: "sunny in-mid-night",
     crown: crown({ voice: "open", still: true, row: top(reader, say, app) }),
-    field: field(draw("view")),
+    field: html`<section class="field" data-fits="${key}" data-key="field">${draw("view")}</section>`,
     wall: html`${lean(draw("reader", "waves"), "left:26px;--wide:min(146px, 19dvh);--tilt:-3deg")}
       ${book(say, app, "--wide:112px;right:44px")}
-      <h1 data-key="were">${say("where_were_we")}</h1>${lastLines(reader)}
+      <h1 data-key="were">${say("where_were_we")}</h1>${lastLines(reader, level)}
       <p class="meta" data-key="meta"><b>${nightOf(reader, say)}</b>${isDark(reader) ? seeking(say) : html`<span data-key="left">${minutesLeft(reader, say)}</span>`}</p>
       ${notice(reader, say, { dark: false })}
       ${foot(
