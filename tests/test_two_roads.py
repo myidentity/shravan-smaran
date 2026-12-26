@@ -153,7 +153,9 @@ def test_together_begins_at_one_line_for_all_and_nobodys_furthest_goes_back(made
         assert (row.place, row.line, row.furthest) == ("reading", line, max(furthest, line))
 
 
-def test_who_hears_a_part_once_more_with_the_others_counts_as_in_the_middle_when_they_begin_again(made):
+def test_who_hears_a_part_once_more_with_the_others_counts_as_in_the_middle_when_they_begin_again(tmp_path, one_night):
+    """Where one night is here. With two of them: `test_server_club_nights.py`."""
+    made = Made(tmp_path / "one.db", one_night)
     one, two = made.friend(), made.friend()
     for person in (one, two):
         made.store.set_numbers(person, FIRST, LAST)
