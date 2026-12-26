@@ -10,7 +10,7 @@ from book.about import about_at
 from book.books import BOOKS
 from book.reading import WORDS, Night
 from book.shelf import load_shelf
-from tests.both_nights import the_book_of
+from tests.both_nights import the_book_of, with_the_second
 from tests.never_told import ITS_OWN, LISTS, NEVER_TOLD_OF_THE_STONES, NOT_BEFORE_IN_THE_STONES, told_of_another, told_too_early
 from worker.of_a_book import OF
 from worker.told import INSTRUCTION
@@ -127,8 +127,8 @@ def test_what_the_shelf_says_and_what_another_book_may_truly_tell_is_not_caught(
 # What the app itself says of it
 
 
-def test_nothing_of_either_list_and_nothing_of_the_other_book_stands_on_its_sheet(first, second):
-    beside = Night(folder=first.folder, sounds=first.sounds, part=2, beside=(second,))
+def test_nothing_of_either_list_and_nothing_of_the_other_book_stands_on_its_sheet(tmp_path, second):
+    beside = with_the_second(tmp_path)  # as everybody holds it
     for book in (second, beside):
         for line in (10000, 10001, LAST_LINE):
             sheet = about_at(book, line).for_questions("Who is he?").text(("en", "kn"))  # without the shelf, on which other books may be of ghosts and of love

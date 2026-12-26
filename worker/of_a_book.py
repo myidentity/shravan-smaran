@@ -45,7 +45,7 @@ class OfABook:
     ours: dict  # {language: the words by which it does}
     rests_on: str = ""  # which lines a card may rest on, {lines}: for a book in which few are short enough to stand on one
     says_quotes: bool = False  # whether the words between quotation marks may be theirs
-    says_i: tuple = ()  # ((a line, who says "I" from there on), ...), in a book where not everywhere the same one does
+    says_i: tuple = ()  # ((a line, {language: who says "I" from there on}), ...), in a book where not everywhere the same one does
     # How the model that checks is asked whether a sentence adds something: 'Does "..." {adds}?'
     adds: str = "add a wish, a fear, a reason, a deed or words that no line tells, or give one person's to another"
 
@@ -77,9 +77,9 @@ Few lines of this author are short enough to stand on a card. So each of your ca
 what that line tells, and answers from it and from the lines around it. Copy its number whole, all its figures. Take those of which there is something to tell.
 {lines}
 
-Each title is a small sentence that says who does what: "The servants work until evening".""",
+Each title is a small sentence that says who does what: "The boy hides a key".""",
         says_quotes=True,
-        says_i=((10001, "The traveller"), (10020, "The stranger")),
+        says_i=((10001, {"en": "The traveller", "kn": "ಪ್ರಯಾಣಿಕ"}), (10020, {"en": "The stranger", "kn": "ಅಪರಿಚಿತ"})),
         adds="say something that no line tells, or say of one person what the lines tell of another",
     ),
 }
@@ -90,13 +90,14 @@ def of(book):
     return OF[book.key]
 
 
-def as_told(book, lines, row=lambda number, words: words):
-    """The lines as a model is given them, each written by `row`; before each stands who says it, in a book where not everywhere the same one says "I". Measured on ten true and ten untrue sentences
-    about the second book: of the true ones the check let 4 stand without that and with the first book's question, and 10 with it and with this book's `adds`; of the untrue ones none either way."""
+def as_told(book, lines, row=lambda number, words: words, language="en"):
+    """The lines, which are in this language, as a model is given them, each written by `row`; before each stands who says it, in a book where not everywhere the same one says "I". Measured on
+    ten true and ten untrue sentences about the second book: of the true ones the check let 4 stand where each was named once and it was asked as of the first book, and 10 with his name before every
+    line and this book's `adds`; of the untrue ones none either way."""
 
     def said(number, words):
         who = next((one for first, one in reversed(of(book).says_i) if number >= first), None)
-        return f"{who}: {words}" if who else words
+        return f"{who.get(language, who['en'])}: {words}" if who else words
 
     return "\n".join(row(number, said(number, words)) for number, words in lines.items())
 

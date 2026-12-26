@@ -72,7 +72,7 @@ def test_whether_an_answer_speaks_of_this_book_as_a_book(its, text, language, is
     assert its.is_spoken_of(text, language) == is_it
 
 
-@pytest.mark.parametrize("question", ["Who wrote this book?", "Is Milestone Two here?", "How many milestones are there?", "Who is the author?", "ಎರಡನೇ ಮೈಲಿಗಲ್ಲು ಇದೆಯೇ?", "ಎಷ್ಟು ಮೈಲಿಗಲ್ಲುಗಳಿವೆ?", "ನೀವು ಯಾರು?", "Was Tagore ever in Barich?"])
+@pytest.mark.parametrize("question", ["Who wrote this book?", "Is Milestone Two here?", "How many milestones are there?", "Who is the author?", "ಎರಡನೇ ಮೈಲಿಗಲ್ಲು ಇದೆಯೇ?", "ಎಷ್ಟು ಮೈಲಿಗಲ್ಲುಗಳಿವೆ?", "ನೀವು ಯಾರು?", "Was Tagore ever in Barich?", "What is milestone 20 about?"])
 def test_what_asks_for_the_book_goes_to_the_sheet(its, question):
     assert its.is_asked_of(question)
 

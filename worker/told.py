@@ -243,7 +243,7 @@ def sentences(night, language, alone=False):
 
 
 def _lines(night, line, language):
-    return as_told(night.book_at(line).book, night.up_to(line, language))
+    return as_told(night.book_at(line).book, night.up_to(line, language), language=language)
 
 
 def _questions(question):

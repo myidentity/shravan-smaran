@@ -13,6 +13,7 @@ from tests.made_second import SECOND_LINES, second_in
 from tests.never_told import told_of_another, told_too_early
 from tests.server_club import Clock
 from tests.stand_in import written
+from tests.worker_discussion_kit import here_with
 from tests.worker_stand_ins import ANNA, BINA, Sarvam, club_in, looks, notebook_of, play, press, proof, purse_in, same, stands_on
 from worker import visit
 from worker.in_writing import as_told
@@ -77,6 +78,8 @@ def test_who_tells_a_line_stands_before_it_in_the_book_where_two_people_say_i_an
     assert [row.split(":")[0] for row in rows if row] == ["The traveller"] * 19 + ["The stranger"] * 2 and rows[18] == "The traveller: That night I did not sleep anymore."
     [(state, questions)] = told.rests_on("He left his job.")
     assert "\n10020\tThe stranger: Because of a difference of opinion" in state and questions["line"]["criteria"]["10020"].startswith("Because of a difference")
+    kannada, _ = everything_given(tmp_path / "3", books, 10021, BINA, "ear")
+    assert "\nಪ್ರಯಾಣಿಕ: ಆ ರಾತ್ರಿ ನನಗೆ ಮತ್ತೆ ನಿದ್ದೆ ಬರಲಿಲ್ಲ.\nಅಪರಿಚಿತ: ರಾಜ್ಯ ಆಡಳಿತದ" in kannada.to_write[0]["content"] and "The stranger: " not in kannada.to_write[0]["content"], "in the letters of the answer"
     assert "Does the answer say something that no line tells, or say of one person what the lines tell of another?" in told.proof_of("He left.")["adds"]["instructions"]
     first, _ = everything_given(tmp_path / "1", books, 252, ANNA, "ear")
     assert first.state.split("The lines:\n")[1].splitlines()[251] == books.lines("en")[252]
@@ -88,6 +91,14 @@ def test_who_asks_for_the_shelf_is_told_of_the_other_book_what_the_shelf_says_an
     for given in (told.to_write[0]["content"], told.about):
         assert other in given and own not in given and "“Shyam’s Mother” and “The Hungry Stones” can be heard and read here." in given
     assert told_of_another(everything, line) == []
+
+
+@pytest.mark.parametrize("line", [354, ONES_LAST])
+def test_a_clubs_talk_is_given_nothing_of_the_second_book_whoever_has_it_open_at_home(books, line):
+    """A talk stands at a line of the first book, and everything in it goes by that."""
+    here = here_with(books, line=line)
+    everything = repr((here.answer("Why does he do it?", ("en", "kn")), here.question("Why?"), here.whole_night("He did."), here.lines_read("He did."), here.proof_by_the_sheet("Why?", "So."), here.into_english("ಅವನು", "kn")))
+    assert OF_THE_STONES.findall(everything) == [] and told_of_another(everything, line) == [] and "Shyam" in everything
 
 
 # One pause, and never two books in it
@@ -177,7 +188,8 @@ def test_an_answer_about_the_book_itself_is_put_into_kannada_by_that_books_own_n
     sarvam = Sarvam(checks=[looks(itself=0.9), proof(), same()], writings=[written("Rabindranath Tagore wrote The Hungry Stones."), written(said)])
     assert ask(sarvam, 10004, "Who wrote this book?", BINA, "eye")[:2] == ("answer", said)
     into = sarvam.asked_to_write[1]["messages"][0]["content"]
-    assert "Rabindranath Tagore = ರವೀಂದ್ರನಾಥ ಟ್ಯಾಗೋರ್" in into and "ಸಾನೆ" not in into and "ಶ್ಯಾಮ" not in into
+    assert "Rabindranath Tagore = ರವೀಂದ್ರನಾಥ ಟ್ಯಾಗೋರ್" in into and "The Hungry Stones = “ಕ್ಷುಧಿತ ಪಾಷಾಣ” ಪುಸ್ತಕ" in into, "it is said to be a book, as the one that is read"
+    assert "ಸಾನೆ" not in into and "ಶ್ಯಾಮ" not in into
 
 
 def test_what_shyams_mother_is_ill_with_is_told_to_nobody_who_has_the_second_book_open(ask):
