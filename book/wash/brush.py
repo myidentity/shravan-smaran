@@ -70,6 +70,11 @@ def line(d, colour, width, **a):
     return path(d, stroke=colour, stroke_width=n(width), stroke_linecap="round", stroke_linejoin="round", **a)
 
 
+def corners(points):
+    """A shape with straight sides."""
+    return "M" + "L".join(f"{n(x)} {n(y)}" for x, y in points) + "Z"
+
+
 def pts(t):
     """The points of a shape as they are written down here: "x,y x,y x,y"."""
     return [tuple(float(v) for v in p.split(",")) for p in t.split()]

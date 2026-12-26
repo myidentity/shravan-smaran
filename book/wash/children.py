@@ -74,6 +74,24 @@ def boy_crouching():
         ("skin", closed("17,-64 23,-66 26,-62 22,-58 17,-59"), BOY)]
 
 
+def boy_from_behind():
+    """Sitting, his back to us, the tuft of hair on his neck."""
+    return [("cloth", closed("-26,-4 -28,-14 -16,-22 0,-24 16,-22 28,-14 26,-4 12,2 -12,2"), DHOTI), ("skin", limb("0,-58 0,-68", 8, 8), BOY),
+        ("cloth", closed("-16,-12 -17,-34 -17,-48 -10,-58 0,-60 10,-58 17,-48 17,-34 16,-12 0,-8"), SHIRT),
+        ("shade", closed("-16,-12 -17,-34 -17,-48 -10,-57 -8,-34 -7,-10"), SHADE, .35), ("fold", open_line("4,-22 2,-38 5,-52"), "#b39aa6", .9),
+        at(0, -78, 1.02, head("back", "boy", skin=BOY))]
+
+
+def boy_astride():
+    """On somebody's shoulders, which are at 0, 0; both hands before him, looking to the right."""
+    return [("skin", limb("-2,-6 12,-2 14,22", 7.5, 5), BOY), ("skin", limb("14,22 20,24", 4.6, 3.4), BOY),
+        ("cloth", closed("-13,-2 -14,-14 -4,-19 8,-16 16,-6 14,4 4,3 -6,4"), DHOTI), ("edge", open_line("16,-5 15,4 8,4"), HEM, 1.5),
+        ("cloth", closed("-10,-12 -12,-30 -9,-44 -1,-50 7,-47 10,-34 9,-13 0,-10"), SHIRT), ("shade",
+        closed("-10,-12 -12,-30 -9,-44 -4,-49 -5,-30 -3,-12"), SHADE, .35),
+        ("skin", limb("1,-48 3,-57", 7, 6.5), BOY), at(5, -65, .98, head("side", "boy", eyes="open", mouth="smile", skin=BOY)),
+        ("skin", limb("0,-40 10,-28 17,-17", 6, 4.4), BOY), ("cloth", closed("-5,-46 4,-47 9,-37 5,-30 -4,-32"), SHIRT)]
+
+
 def boy_at_feet():
     """Down on his knees and elbows, his forehead on her feet; the head is at the right."""
     return [("skin", limb("-30,-5 -48,-4 -62,-3", 8, 5), BOY),

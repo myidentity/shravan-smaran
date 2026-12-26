@@ -59,9 +59,9 @@ def one_knee_up(sari, border, dark):
 SEATS = {"knees aside": knees_aside, "cross-legged": cross_legged, "one knee up": one_knee_up}
 
 
-def mother_sitting(arm="reach", bend=0, seat="knees aside", c=MOTHER, skin="#a4683f", eyes="down", mouth="smile", hand="48,-68", far=None):
+def mother_sitting(arm="reach", bend=0, seat="knees aside", c=MOTHER, skin="#a4683f", eyes="down", mouth="smile", hand="48,-68", far=None, veil=()):
     """On her mat, turned to the right. `seat`: how her legs lie. `arm`: reach (to a hand in front of her), weep (the end of her sari at her eyes), down (to `hand`, wherever
-    that lies: on a head, in her lap). `far` is where her other hand lies, if it is seen."""
+    that lies: on a head, in her lap). `far` is where her other hand lies, if it is seen. `veil`: what lies over her head."""
     sari, border, blouse = c["sari"], c["border"], c["blouse"]
     dark = mix(sari, HAIR, .5)
     legs = SEATS[seat](sari, border, dark)
@@ -73,7 +73,7 @@ def mother_sitting(arm="reach", bend=0, seat="knees aside", c=MOTHER, skin="#a46
         ("fold", open_line("-28,-98 -28,-70 -20,-40"), dark, 1)]
     back = [("skin", limb(f"2,-90 22,-72 {far}", 10, 7.5), skin),
         ("cloth", closed("-4,-102 8,-100 18,-84 14,-74 4,-74 -4,-86"), blouse), bangles(f"22,-72 {far}")] if far else []
-    top = [at(-1, -132, 1.42, head("side", "mother", eyes=eyes, mouth=mouth, skin=skin), 1, 8 + bend * .5)]
+    top = [at(-1, -132, 1.42, head("side", "mother", eyes=eyes, mouth=mouth, skin=skin) + list(veil), 1, 8 + bend * .5)]
     sleeve = ("cloth", closed("-20,-104 -9,-106 1,-92 3,-80 -8,-74 -17,-84"), blouse)
     if arm == "reach":
         arms = [("skin", limb(f"-8,-88 14,-64 {hand}", 11, 7.5), skin), sleeve, ("edge", open_line("-8,-75 3,-81"), border, 2),
@@ -107,3 +107,16 @@ def mother_standing(eyes="down", mouth="", c=MOTHER, skin=ARM):
         ("edge", open_line("-13,-68 -2,-78 6,-90"), border, 2.2), ("skin", limb("-12,-80 -20,-68 -28,-80", 6, 4.5), skin),
         ("cloth", limb("-10,-85 -15,-76", 9, 8), blouse), ("skin", limb("13,-80 17,-66 6,-60", 6, 4.5), skin),
         at(-1, -104, .92, head("front", "mother", eyes, mouth, skin), 1, 8)]
+
+
+def mother_from_behind(c=MOTHER, skin=ARM):
+    """Sitting, her back to us: the end of her sari over one shoulder, her hair in its knot."""
+    sari, border = c["sari"], c["border"]
+    dark = mix(sari, HAIR, .5)
+    return [("cloth", closed("-32,-4 -34,-16 -20,-24 0,-26 20,-24 34,-16 32,-4 14,2 -14,2"), sari), ("skin", limb("0,-62 0,-74", 8.5, 8), skin),
+        ("cloth", closed("-18,-14 -20,-36 -20,-52 -12,-62 0,-64 12,-62 20,-52 20,-36 18,-14 0,-10"), c["blouse"]),
+        ("cloth", closed("-19,-14 -21,-36 -20,-54 -12,-63 0,-65 10,-62 8,-46 12,-28 16,-12 0,-8"), sari), ("edge",
+        open_line("9,-62 8,-46 12,-28 16,-13"), border, 2.6),
+        ("shade", closed("-19,-14 -21,-36 -20,-54 -13,-62 -12,-36 -9,-10"), HAIR, .3), ("fold", open_line("-3,-60 -4,-38 0,-14"), dark, 1), ("fold",
+        open_line("4,-58 2,-40 8,-16"), dark, .9),
+        at(0, -84, 1.05, head("back", "mother", skin=skin))]
