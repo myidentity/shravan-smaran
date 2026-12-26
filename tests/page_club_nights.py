@@ -20,7 +20,7 @@ class HasNights:
         self.reached |= {one: max(line, self.reached.get(one, 0)) for one in people}
         return self
 
-    def _row(self, one):
+    def _in_store(self, one):
         """Somebody as the store has them. Who stands at the first line of all in the room or at the door has heard nothing yet."""
         has_begun = one["line"] > self.book.nights[0].first or one["place"] not in ("room", "door")
         furthest = max(one["line"] if has_begun else self.book.nights[0].first - 1, self.reached.get(one["id"], 0))
@@ -28,17 +28,17 @@ class HasNights:
 
     def _club_night(self):
         """The one that the club is in for this reader."""
-        return self.you and night_for(self.book, self._row(self.you), [self._row(one) for one in (self.you, *self.people)])
+        return self.you and night_for(self.book, self._in_store(self.you), [self._in_store(one) for one in (self.you, *self.people)])
 
     def _her_line(self):
-        return her_line(self.book, self.kind, self._club_night(), self._row(self.you))
+        return her_line(self.book, self.kind, self._club_night(), self._in_store(self.you))
 
     def _talk(self):
         """How far it goes is told to nobody further than they may open."""
-        return self.discussion and {**self.discussion, "line": min(self.discussion["line"], told_no_further(self.book, self._row(self.you)))}
+        return self.discussion and {**self.discussion, "line": min(self.discussion["line"], told_no_further(self.book, self._in_store(self.you)))}
 
     def _where_all_begin(self):
         """The line at which the book begins for all of the room when the count is over."""
-        there = [self._row(one) for one in (self.you, *self.people) if one["place"] == "room"]
+        there = [self._in_store(one) for one in (self.you, *self.people) if one["place"] == "room"]
         night = night_of_the_room(self.book, there) if self._club_night() else self.book.nights[0]
         return min((place_in(self.book, night, one) for one in there if in_the_middle(self.book, night, one)), default=night.first)

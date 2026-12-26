@@ -109,6 +109,16 @@ def test_whoever_stopped_in_the_middle_is_told_no_night_in_a_count_that_may_lead
     assert page.locator('[data-key="night"]').count() == 0 and "Night" not in words(page)
 
 
+# The markup, but for the address of a made-up picture, and for the order in which an element was given its attributes: that goes by whether it stood there before.
+AS_DRAWN = """() => {
+  const app = document.getElementById("app").cloneNode(true);
+  for (const node of app.querySelectorAll("*")) {
+    const given = [...node.attributes].map(({ name, value }) => [name, value]).sort(([a], [b]) => (a < b ? -1 : 1));
+    for (const [name] of given) node.removeAttribute(name);
+    for (const [name, value] of given) node.setAttribute(name, value);
+  }
+  return app.innerHTML.replace(/blob:[^"]*/g, "");
+}"""
 OF_ONE = ("here_two", "here_four", "here_twelve", "here_in_the_middle_of_the_book", "counting_two", "book_four", "stopped_with_friends", "the_end_with_friends")
 
 
@@ -122,7 +132,7 @@ def test_with_one_night_here_every_screen_is_what_it_is_while_nobody_has_finishe
         page = bring(name, club, "en", phone, SCREENS)
         club.read = read
         page.wait_for_timeout(200)
-        drawn.append(page.evaluate("document.getElementById('app').innerHTML.replace(/blob:[^\"]*/g, '')"))
+        drawn.append(page.evaluate(AS_DRAWN))
     assert drawn[0] == drawn[1]
     assert asked_for_two(club) == [] and not [one for one in ("Night Two", CALLED["en"], NOT_YET["en"]) if one in drawn[0]]
 
