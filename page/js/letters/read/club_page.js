@@ -26,10 +26,11 @@ export function writingClub(club, say) {
   const { main, plain = null, isShort = false } = whatToDo(club, about, shown[0].night, say);
   const send = club.you.inviter && button({ press: "invite", sign: "give", word: say.starting("send") });
   const beside = plain && send ? ofWords(send, plain) : plain || send;
+  const isPlain = shown.length === 1 && shown[0].night === standing(club).night; // else each night has its name beside its letters, and no sun behind that
   return frame({
     kind: ["our-club rosy writes", club.you.inviter && "led", people.length > FEW && "crowd-of-it", plain && "two-things"].filter(Boolean).join(" "),
     crown: crown(club, say, head),
-    field: field(html`${shown.every(({ row }) => !row) && draw("view", "low", "bare")}${inTheTree(club, shown, say)}`),
+    field: field(html`${isPlain && !shown[0].row && draw("view", "low", "bare")}${inTheTree(club, shown, isPlain, say)}`),
     wall: html`${everybody(club, say, people, mine, { kind: people.length <= FEW ? "one-row" : "", below: theWay(club, about, say) })}${
       club.connection.isDark ? html`<p class="meta" data-key="meta">${seeking(say)}</p>` : opens && html`<p class="opens" data-key="opens">${say.letters("it_opens")}</p>`}${
       notice(asReader(club), say, { dark: false })}${send && !plain && isShort ? foot(pair(send, main)) : foot(beside, main)}`,
@@ -109,8 +110,7 @@ function whoWrote(people, say) {
 
 // ---- the letters in the tree: a list of nights. Of several the newest is seen first, and a move of the finger brings the one before it
 
-function inTheTree(club, shown, say) {
-  const isPlain = shown.length === 1 && shown[0].night === standing(club).night; // then no name of a night stands over them
+function inTheTree(club, shown, isPlain, say) {
   return html`<ol class="of-nights ${!isPlain && "named"} ${shown.length > 1 && "several"}" data-key="nights">${shown.map(({ night, row, pen }) => (row ? ofANight(row, club, say) : toCome(night, pen, say)))}</ol>`;
 }
 
