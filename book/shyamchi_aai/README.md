@@ -17,10 +17,10 @@ reader of the language has checked it, and there are mistakes in it. The voice i
 | `names.json` | each name spelled in the eight scripts, one spelling for all nights |
 | `about.txt` | what Svaram knows of the book itself, its writer and this app, and all that it knows of them (`book/about.py`); nothing of what happens after Night One |
 | `night-01.<language>.tsv` | the lines in that language, with the same numbers |
-| `night-01.<language>.second-read.tsv` | the lines the second read put right: as they were, as they are |
+| `night-01.<language>.second-read.tsv` | the lines the second read put right: as they were, as they are, and by whom where it was not Sarvam's model |
 | `night-01.<language>.part-<n>.times.json` | the second at which each line starts in that part's sound file |
 | `night-01.part-2.cards.json` | the cards of part two: every one that stood, also those that were dropped in the reading. The first three that were not dropped are given |
-| `night-01.part-2.pictures.json` | at which line each picture of part two comes |
+| `night-01.part-2.pictures.json`, `night-02.part-1.pictures.json` | at which line each picture of the part comes |
 | `night-02.called.json` | what the app calls the part of Night Two |
 | `night-01.who.txt`, `night-02.who.txt` | who is who in the lines of the night, for the models |
 | `night-01.people.txt`, `night-02.people.txt` | who lives in the story, by the names of `names.json` |
@@ -37,9 +37,9 @@ page's end. It is one part, number 1, lines 355 to 463. The 111 sentences before
 `source/night-02.wikitext` as Wikibooks gave them, and in no file of lines: no model is given them. Which sentences are
 taken stands in one place, `TAKEN` in `book/cut.py`; the parts of each night stand in `NIGHTS` in `book/night.py`.
 
-Part two of Night One has pictures, in `pictures/night-01/`, and one table for all languages says where they come. `by_ear` holds
-sixteen rows of a line and a picture: each picture stands from its line until the next row's. `plates` holds the nine
-that stand in the text for whoever reads by eye, each once, right after its line. `book/pictures.py` reads the table and
+Part two of Night One has ten pictures, in `pictures/night-01/`, Night Two twelve, in `pictures/night-02/`, and one table a night, for all languages, says where they come. `by_ear` holds
+rows of a line and a picture, sixteen and seventeen: each picture stands from its line until the next row's. `plates` holds those
+that stand in the text for whoever reads by eye, nine and twelve, each once, right after its line. `book/pictures.py` reads the table and
 refuses one that is wrong, the server hands it to the page with the lines, and no model is told of it. Part one has no
 table, and so no pictures.
 
@@ -58,14 +58,14 @@ These are the commands for Night One. With `--night 2` each does the same for Ni
 .venv/bin/python -m book.text --lang en --part 2            # English first; every other language leans on it
 .venv/bin/python -m book.text --lang kn --part 2
 .venv/bin/python -m book.record --lang kn --part 2          # one recording a line, joined into one .m4a in data/
-.venv/bin/python -m book.ear --lang kn --part 2             # hears every other line at the second it should start
+.venv/bin/python -m book.ear --lang kn --part 2             # hears every other line at the second it should start; --only 300 302: these
 ```
 
 The last six cost, and send nothing until you add `--yes`. One ledger in `data/` counts every rupee; a command stops
 before the sum passes its `--limit`. The sound stays in `data/`, outside git.
 
 A line that says something else than the Marathi goes back to the model: `--doubt 300` has it read once more, `--anew 300`
-has it made from the start. No line is written by hand.
+has it made from the start. No line is written by hand, but for [six of Night Two](#six-lines-of-night-two-that-were-put-right-by-hand).
 
 **What was chosen by hand.** One spelling: the model wrote the port of Night Two as Harne, and it was changed to Harnai, as
 it is called in English. The meanings of some old or rare words, which the model is told for the English
@@ -92,21 +92,25 @@ of Night One cut one line late on purpose, 16 of 20 starts failed, so the check 
 was cut again: what was heard at each start was held against the line before it, and 49 of 54 failed in English, 50 of 54
 in Kannada. The check says nothing about whether a translation is right, and no person has listened from beginning to end.
 
-## What is known to be wrong in Night Two
+## Six lines of Night Two that were put right by hand
 
-The part lasts 8 minutes 57 seconds in English and 10 minutes 11 in Kannada. Six lines of the Kannada are wrong, were not
-put right, and are read aloud so:
+The part lasts 8 minutes 57 seconds in English and 10 minutes 8 in Kannada. In six lines of the Kannada the paid passes left something that the Marathi does not say, or a
+word that is none. **These six, and no others, were put right by hand, by the AI that wrote this code and not by Sarvam's model,** and recorded anew:
 
-| Line | What is wrong |
-|---|---|
-| 379 | the palms do something to their heads "like their heads", where they sway them again and again |
-| 400 | a word that is none, where the sea brings ornaments |
-| 406 | a word that is none, where somebody's luggage is left behind |
-| 415 | the aunt is counted as a thing is, not as a person |
-| 452 | the mother gives her child "near the cart", where she gives it to the servant |
-| 460 | the mother calls Shyam "love", not as a mother calls her child |
+| Line | What had been wrong | What it says now |
+|---|---|---|
+| 379 | the palms do something to their heads "like their heads" | they sway their heads again and again |
+| 400 | a word that is none, where the sea brings ornaments | ornaments, to put on its child |
+| 406 | a word that is none, where somebody's luggage is left behind | somebody's |
+| 415 | the aunt was counted as a thing is | as a person is |
+| 452 | the mother gives her child "near the cart" | she gives it into the servant's hands |
+| 460 | the mother calls Shyam "love" | "child", as in Night One |
 
-There will be others that nobody has seen: no reader of Kannada has read it.
+`night-02.kn.second-read.tsv` holds each as the model gave it and as it is, and a test finds a seventh. The machine's ear heard the beginning of all six, and of the last
+line, where they should be. Whoever makes this text anew (`book.text --anew`) loses them.
+
+There will be other mistakes that nobody has seen: no reader of Kannada has read it. The AI doubts these Kannada lines and left them as they are: 376, 383, 393, 407, 412, 418, 422, 437,
+441, 447 and 459; and in English 369 to 371 (one boat, where the Marathi has several), 383, 432 and 452 ("the aunt" for "my aunt").
 
 ## Licence
 

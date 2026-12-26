@@ -1,5 +1,6 @@
 """Night Two as it is made: its texts, its sound, and each check of the book on a batch of its own lines that is known to be bad."""
 
+import hashlib
 import json
 
 import pytest
@@ -16,7 +17,7 @@ from tests.stand_in import StandIn, written
 NUMBERS = numbers_of(1, night=2)
 MARATHI = lines_in("mr", night=2)
 MADE_IN = ("en", "kn")
-MEASURED = {"en": 537, "kn": 611}  # seconds of the part: 8 minutes 57, three seconds under nine minutes, and 10 minutes 11
+MEASURED = {"en": 537, "kn": 608}  # seconds of the part: 8 minutes 57, three seconds under nine minutes, and 10 minutes 8
 
 
 @pytest.mark.parametrize("language", MADE_IN)
@@ -48,11 +49,35 @@ def test_the_small_file_says_what_is_there():
     assert [code for code, one in said["languages"].items() if one["parts"]["1"]["text"]] == ["mr", *MADE_IN]
 
 
+def put_right(language):
+    """The rows of the second-read file: [the line's number, as it was, as it is, and by whom where it was not Sarvam's model]."""
+    rows = [row.split("\t") for row in second_read_file(language, night=2).read_text(encoding="utf-8").splitlines()[1:]]
+    return [[int(number), *more] for number, *more in rows]
+
+
 @pytest.mark.parametrize("language", MADE_IN)
 def test_what_the_second_read_changed_stands_in_the_text(language):
-    rows = [row.split("\t") for row in second_read_file(language, night=2).read_text(encoding="utf-8").splitlines()[1:]]
-    lines = lines_in(language, night=2)
-    assert rows and [number for number, was, now in rows if lines[int(number)] != now or was == now] == []
+    rows, lines = put_right(language), lines_in(language, night=2)
+    last = {number: now for number, _, now, *_ in rows}  # a line that was put right twice has two rows
+    assert rows and [number for number, was, now, *_ in rows if was == now] == [] and all(lines[number] == now for number, now in last.items())
+
+
+BY_HAND = [379, 400, 406, 415, 452, 460]  # the six Kannada lines that no paid pass put right
+AS_SARVAM_LEFT_IT = "d2fd6e82314e658047179c1cd3ca629ace5e6764fafe43b89fc75dfb557bbe40"  # the whole Kannada text after the last paid pass
+
+
+def test_six_kannada_lines_and_no_seventh_were_put_right_by_hand():
+    """Taken back, they give the text to the letter as Sarvam's model left it."""
+    by_hand = {number: (was, now) for number, was, now, *by in put_right("kn") if by and by[0].startswith("hand")}
+    lines = lines_in("kn", night=2)
+    before = "".join(f"{number}\t{by_hand[number][0] if number in by_hand else line}\n" for number, line in lines.items())
+    assert sorted(by_hand) == BY_HAND and all(lines[number] == now != was for number, (was, now) in by_hand.items())
+    assert hashlib.sha256(before.encode("utf-8")).hexdigest() == AS_SARVAM_LEFT_IT
+    assert not [row for row in put_right("en") if len(row) > 3], "in English none was"
+
+
+def test_a_line_put_right_by_hand_passes_every_check_of_the_book():
+    assert [fault_in(number, lines_in("kn", night=2)[number], "kn", MARATHI, names_for("kn")) for number in BY_HAND] == [None] * 6
 
 
 def test_who_is_who_names_only_whom_the_part_names():

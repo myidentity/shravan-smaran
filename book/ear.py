@@ -105,8 +105,17 @@ def is_number_miss(heard, words):
     return any(c.isdigit() for c in heard) != any(c.isdigit() for word in words for c in word)
 
 
-def lines_to_hear(numbers):
-    return [number for number in numbers if number % 2]
+def lines_to_hear(numbers, only=None):
+    """Every other line of a part; or only these, as after some lines were recorded anew."""
+    if only and (strange := sorted(set(only) - set(numbers))):
+        raise Plain(f"Line {strange[0]} is not in this part.")
+    return sorted(set(only)) if only else [number for number in numbers if number % 2]
+
+
+def kept_as(language, part, only=None, late=False):
+    """The name of the file in `data/` that says what was heard."""
+    which = f".lines-{'-'.join(map(str, only))}" if only else ".one-line-late" if late else ""
+    return f"{language}.part-{part}{which}.json"
 
 
 def too_many(misses):
@@ -144,7 +153,7 @@ def _ear(args, env, make_client, data):
         raise Plain(f"Part {args.part} has no sound in {args.lang} yet: run book.record first.")
     times = json.loads(path.read_text(encoding="utf-8"))
     starts = {int(number): start for number, start in times["starts"].items()}
-    numbers = lines_to_hear(numbers_of(args.part, args.night))
+    numbers = lines_to_hear(numbers_of(args.part, args.night), args.only)
     if args.one_line_late:
         numbers = [number for number in numbers if number + 1 in lines][:LINES_LATE_CHECK]
     ledger = Ledger(data / "ledger.jsonl", args.limit)
@@ -170,8 +179,7 @@ def _ear(args, env, make_client, data):
     for number in numbers:
         words = expected(number, lines, starts, times["seconds"])
         rows.append({"line": number, "score": round(score(heard[number], words), 2), "heard": heard[number]})
-    kept = f"{args.lang}.part-{args.part}{'.one-line-late' if args.one_line_late else ''}.json"
-    write_json(data / "ear" / name_of(args.night) / kept, rows)
+    write_json(data / "ear" / name_of(args.night) / kept_as(args.lang, args.part, args.only, args.one_line_late), rows)
     missed = [row for row in rows if row["score"] < MATCHES]
     known = [r for r in missed if is_number_miss(r["heard"], expected(r["line"], lines, starts, times["seconds"]))]
     misses = [row for row in missed if row not in known]
@@ -187,7 +195,9 @@ def main(argv=None, env=None, make_client=client_from_environment, data=DATA):
     parser = argparse.ArgumentParser(prog="python -m book.ear", description="Hear whether every line starts in its place.")
     parser.add_argument("--lang", required=True, choices=list(LANGUAGES))
     add_part_arguments(parser)
-    parser.add_argument("--one-line-late", action="store_true", help="cut every start one line late: most must fail")
+    which = parser.add_mutually_exclusive_group()
+    which.add_argument("--one-line-late", action="store_true", help="cut every start one line late: most must fail")
+    which.add_argument("--only", type=int, nargs="+", metavar="LINE", help="these lines, where some were recorded anew")
     add_limit_argument(parser)
     args = parser.parse_args(argv)
     env = os.environ if env is None else env

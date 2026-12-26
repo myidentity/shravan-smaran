@@ -1,6 +1,7 @@
 import pytest
 
 from book import ear
+from book.sarvam import Plain
 
 LINES = {
     1: "The prayer in the ashram was over and all the friends sat around him.",
@@ -52,6 +53,17 @@ def test_the_names_are_given_to_the_ear_in_the_languages_script():
 
 def test_every_odd_line_is_heard():
     assert ear.lines_to_hear(range(252, 262)) == [253, 255, 257, 259, 261]
+
+
+def test_some_lines_alone_can_be_heard_and_none_that_is_not_there():
+    assert ear.lines_to_hear(range(252, 262), [260, 253]) == [253, 260]
+    with pytest.raises(Plain, match="262"):
+        ear.lines_to_hear(range(252, 262), [260, 262])
+
+
+def test_what_some_lines_alone_gave_does_not_take_the_place_of_what_all_gave():
+    assert ear.kept_as("kn", 1) == "kn.part-1.json" and ear.kept_as("kn", 1, late=True) == "kn.part-1.one-line-late.json"
+    assert ear.kept_as("kn", 1, only=[379, 400]) == "kn.part-1.lines-379-400.json"
 
 
 def test_more_than_three_misses_stop_the_part():
