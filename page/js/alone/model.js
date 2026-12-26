@@ -86,8 +86,9 @@ export class Reader {
     return this.rows.filter(({ first }) => this.line >= first).at(-1) ?? this.rows[0] ?? NIGHT_ONE;
   }
 
-  /** Its lines and its sound. Any other night is fetched only when she opens it. */
+  /** Its lines and its sound. Any other night is fetched only when she opens it, and none while only the server knows which book she had open. */
   get night() {
+    if (this.isAwaited) return null;
     return this.nights.get(this.language, this.open.number, this.books.open);
   }
 
