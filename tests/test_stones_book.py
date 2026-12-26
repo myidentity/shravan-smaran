@@ -85,6 +85,11 @@ def test_these_lines_and_no_other_were_put_right_by_hand(language):
     assert hashlib.sha256(before.encode("utf-8")).hexdigest() == AS_SARVAM_LEFT_IT[language]
 
 
+def test_the_readme_names_every_line_that_was_put_right_by_hand():
+    said = " ".join((BOOK.folder / "README.md").read_text(encoding="utf-8").split())
+    assert all(f"| {number} |" in said for numbers in BY_HAND.values() for number in numbers) and "No reader of Bengali or of Kannada has read them" in said
+
+
 def test_enough_lines_are_short_enough_to_stand_on_a_card():
     """Ninety letters have room there, in both languages."""
     english, kannada = (lines_in(language, book=BOOK) for language in MADE_IN)
