@@ -1,8 +1,10 @@
 import json
+from dataclasses import replace
 
 import pytest
 
 from book import find_names
+from book.books import BOOKS, FIRST
 from book.languages import LANGUAGES
 from book.ledger import Ledger
 from book.names import Name, load_names, save_names
@@ -135,10 +137,9 @@ def the_book(tmp_path, monkeypatch):
     listed, names = tmp_path / "names.mr.tsv", tmp_path / "names.json"
     listed.write_text(f"{HEAD}श्याम\tperson\t\t\nभाऊ\tperson\t\t31\nबयो\tperson\t\t\n", encoding="utf-8")
     names.write_text(json.dumps(OLD, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    monkeypatch.setattr(find_names, "LISTED", listed)
-    monkeypatch.setattr(find_names, "NAMES_FILE", names)
-    monkeypatch.setattr(find_names, "lines_in", lambda language, night: nights[night])
-    monkeypatch.setattr(find_names, "lines_of_the_book", lambda language: nights[1] | nights[2])
+    monkeypatch.setitem(BOOKS, FIRST.key, replace(FIRST, folder=tmp_path))
+    monkeypatch.setattr(find_names, "lines_in", lambda language, night, book: nights[night])
+    monkeypatch.setattr(find_names, "lines_of_the_book", lambda language, book: nights[1] | nights[2])
     return names
 
 
@@ -172,7 +173,7 @@ def test_a_name_may_stand_in_any_night_whichever_is_named(tmp_path, the_book, ca
 
 
 def test_where_every_name_is_spelled_nothing_is_asked_for(tmp_path, the_book, capsys):
-    find_names.LISTED.write_text(f"{HEAD}श्याम\tperson\t\t\nभाऊ\tperson\t\t31\n", encoding="utf-8")
+    (tmp_path / "names.mr.tsv").write_text(f"{HEAD}श्याम\tperson\t\t\nभाऊ\tperson\t\t31\n", encoding="utf-8")
     before = the_book.read_bytes()
     code, client = spelling_run(tmp_path, "--yes")
     assert code == 0 and client.calls == [] and the_book.read_bytes() == before
@@ -181,7 +182,7 @@ def test_where_every_name_is_spelled_nothing_is_asked_for(tmp_path, the_book, ca
 
 def test_a_name_that_the_file_has_must_stay_in_the_list(tmp_path, the_book, capsys):
     """Dropped from the list by mistake it would be dropped from the file."""
-    find_names.LISTED.write_text(f"{HEAD}श्याम\tperson\t\t\nबयो\tperson\t\t\n", encoding="utf-8")
+    (tmp_path / "names.mr.tsv").write_text(f"{HEAD}श्याम\tperson\t\t\nबयो\tperson\t\t\n", encoding="utf-8")
     before = the_book.read_bytes()
     code, client = spelling_run(tmp_path, "--yes")
     assert code == 1 and client.calls == [] and the_book.read_bytes() == before and "भाऊ" in capsys.readouterr().err

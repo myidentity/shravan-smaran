@@ -35,7 +35,7 @@ that", and is a story by itself.
 **Of Night Two only a part is here:** sentences 112 to 220 of its page, from Ram's question about the wedding to the
 page's end. It is one part, number 1, lines 355 to 463. The 111 sentences before it, the page's title among them, are in
 `source/night-02.wikitext` as Wikibooks gave them, and in no file of lines: no model is given them. Which sentences are
-taken stands in one place, `TAKEN` in `book/cut.py`; the parts of each night stand in `NIGHTS` in `book/night.py`.
+taken stands in one place, the table of the books in `book/books.py`, and so do the parts of each night.
 
 Part two of Night One has ten pictures, in `pictures/night-01/`, Night Two twelve, in `pictures/night-02/`, and one table a night, for all languages, says where they come. `by_ear` holds
 rows of a line and a picture, sixteen and seventeen: each picture stands from its line until the next row's. `plates` holds those

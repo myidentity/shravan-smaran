@@ -1,7 +1,8 @@
-"""Fetch a book's pages from Marathi Wikibooks, as they are, through MediaWiki's own API. Free.
+"""Fetch a book's pages, as they are, through MediaWiki's own API: the first book's from Marathi Wikibooks, the second's from Bengali Wikisource. Free.
 
-    python -m book.fetch               (Night One)
+    python -m book.fetch                         (Night One)
     python -m book.fetch --night 2
+    python -m book.fetch --book hungry_stones    (all pages of the printing, in one request)
 
 One request a page, 1.5 seconds apart: Wikimedia refuses bursts. What comes is written down untouched, with the
 page's revision number and date; no hand edits it afterwards. What is kept of the other nights stays, and so does the
@@ -16,7 +17,8 @@ import time
 
 import httpx
 
-from book.cut import FOLDER, name_of
+from book.books import BOOKS, FIRST, name_of
+from book.printed import file_of
 from book.sarvam import Plain, run_plainly, tell
 
 API = "https://mr.wikibooks.org/w/api.php"
@@ -32,20 +34,25 @@ LISTED = re.compile(r"^\*\s*\[\[(?P<page>[^\]|]+)\|(?P<label>[^\]]+)\]\]", re.MU
 
 def get_page(title):
     """One page's newest revision, as MediaWiki's API gives it."""
+    return get_pages(API, [title], "Wikibooks")
+
+
+def get_pages(api, titles, site="Wikisource"):
+    """The newest revision of up to fifty pages, in one request."""
     question = {
         "action": "query",
         "prop": "revisions",
         "rvprop": "ids|timestamp|content",
         "rvslots": "main",
-        "titles": title,
+        "titles": "|".join(titles),
         "format": "json",
         "formatversion": "2",
     }
     try:
-        answer = httpx.get(API, params=question, headers={"User-Agent": CLIENT_NAME}, timeout=30)
+        answer = httpx.get(api, params=question, headers={"User-Agent": CLIENT_NAME}, timeout=30)
         answer.raise_for_status()
     except httpx.HTTPError as problem:
-        raise Plain(f"Wikibooks did not give the page {title} ({type(problem).__name__}).") from None
+        raise Plain(f"{site} did not give the page {titles[0]} ({type(problem).__name__}).") from None
     return answer.json()
 
 
@@ -62,6 +69,11 @@ def _read(answer, title):
     page = answer["query"]["pages"][0]
     if "revisions" not in page:
         raise Plain(f"Wikibooks has no page named {title}.")
+    return _in(page)
+
+
+def _in(page):
+    """What a page says, and which page and revision it is."""
     revision = page["revisions"][0]
     about = {"page": page["title"], "revision": revision["revid"], "revision_date": revision["timestamp"]}
     return revision["slots"]["main"]["content"], about
@@ -94,13 +106,33 @@ def fetch_book(title, nights, folder, get=get_page, sleep=time.sleep):
     return fetched
 
 
+def fetch_printing(book, get=get_pages):
+    """Write every page of a printing into the book's `source/`, and the page that puts them together. All of them, or none. Says the same of each."""
+    printed = book.printed
+    titles = {number: printed.page.format(str(number).translate(str.maketrans("0123456789", printed.digits))) for number in printed.pages}
+    there = {page["title"]: page for page in get(printed.api, [printed.title, *titles.values()])["query"]["pages"] if "revisions" in page}
+    if missing := [title for title in (printed.title, *titles.values()) if title not in there]:
+        raise Plain(f"Wikisource has no page named {missing[0]}.")
+    fetched = {}
+    for name, title in {"title": printed.title, **titles}.items():
+        text, fetched[str(name)] = _in(there[title])
+        file = file_of(book.folder, name)
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(text, encoding="utf-8")
+    _write_json(book.folder / "source" / "pages.json", fetched)
+    return fetched
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="python -m book.fetch", description="Fetch Shyamchi Aai from Wikibooks.")
+    parser = argparse.ArgumentParser(prog="python -m book.fetch", description="Fetch a book from Wikibooks or Wikisource.")
+    parser.add_argument("--book", default=FIRST.key, choices=list(BOOKS), help=f"which book; {FIRST.key} if left out")
     parser.add_argument("--night", type=int, action="append", help="which night (may be repeated); night 1 if left out")
     args = parser.parse_args(argv)
 
     def fetch():
-        for name, page in fetch_book(BOOK, nights=args.night or [1], folder=FOLDER).items():
+        book = BOOKS[args.book]
+        got = fetch_printing(book) if book.printed else fetch_book(BOOK, nights=args.night or [1], folder=book.folder)
+        for name, page in got.items():
             tell(f"{name}: {page['page']}, revision {page['revision']} of {page['revision_date']}")
 
     return run_plainly(fetch)

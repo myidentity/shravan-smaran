@@ -4,6 +4,7 @@ import re
 import unicodedata
 from difflib import SequenceMatcher
 
+from book.books import book_of
 from book.languages import LANGUAGES, foreign_letter, has_own_letter
 from book.names import JOINERS, LETTERS, spelled_wrong, spelling_pattern
 
@@ -41,11 +42,11 @@ def _likeness(one, other):
     return SequenceMatcher(None, one, other, autojunk=False).ratio()
 
 
-def looks_respelled(text, marathi, language, names=()):
-    """Whether `text` is only the Marathi line in other letters. Words that are names are left out of the measure."""
+def looks_respelled(text, marathi, language, names=(), original="mr"):
+    """Whether `text` is only the author's line in other letters. Words that are names are left out of the measure."""
     in_text = [w for w in WORD.findall(text) if not any(spelling_pattern(n, language).search(w) for n in names)]
     in_marathi = [w for w in WORD.findall(marathi) if not any(w.startswith(form) for n in names for form in n.stands_as)]
-    ours, theirs = (in_devanagari("".join(words), language) for words in (in_text, in_marathi))
+    ours, theirs = in_devanagari("".join(in_text), language), in_devanagari("".join(in_marathi), original)
     if language == "ta":
         ours, theirs = ours.translate(AS_TAMIL_WRITES), theirs.translate(AS_TAMIL_WRITES)
     return bool(ours and theirs) and _likeness(ours, theirs) >= MOST_ALIKE[language]
@@ -72,8 +73,9 @@ def two_vowel_signs(text, language):
 
 
 def fault_in(number, text, language, marathi, names):
-    """What is wrong with the translation of one line, as a sentence the model can be told, or None."""
-    tongue = LANGUAGES[language]
+    """What is wrong with the translation of one line, as a sentence the model can be told, or None. `marathi`: the lines as they were written, which in
+    another book is not Marathi; the line's number says in which."""
+    tongue, original = LANGUAGES[language], book_of(number).original
     if not text.strip():
         return "the line was empty"
     foreign = foreign_letter(text, tongue)
@@ -87,10 +89,10 @@ def fault_in(number, text, language, marathi, names):
         return "a letter in it carried two vowel signs"
     wrong = spelled_wrong(number, text, language, marathi, names)
     if wrong is not None:
-        return f"the name {wrong.spelled['mr']} must stand in it, written {wrong.spelled[language]}"
+        return f"the name {wrong.spelled[original]} must stand in it, written {wrong.spelled[language]}"
     if language != "en" and (language, number) not in REALLY_SO:
         here = [name for name in names if any(form in marathi[number] for form in name.stands_as)]
         word = everyday_marathi_word(text, language) if language in ("hi", "gu", "bn") else None
-        if word is not None or looks_respelled(text, marathi[number], language, here):
-            return f"it was Marathi in {tongue.script_name} letters, not {tongue.name}; translate it into {tongue.name}"
+        if word is not None or looks_respelled(text, marathi[number], language, here, original):
+            return f"it was {LANGUAGES[original].name} in {tongue.script_name} letters, not {tongue.name}; translate it into {tongue.name}"
     return None

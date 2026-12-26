@@ -112,6 +112,6 @@ def test_the_command_cuts_the_night_it_is_told_and_writes_nothing_that_differs(m
         assert main(night) == 0 and says in capsys.readouterr().err
     other = tmp_path / "night-02.mr.tsv"
     other.write_text("355\tanother line\n", encoding="utf-8")
-    monkeypatch.setattr("book.cut.frozen_file", lambda night: other)
+    monkeypatch.setattr("book.cut.frozen_file", lambda night, book: other)
     assert main(["--night", "2"]) == 1 and "frozen" in capsys.readouterr().err
     assert other.read_text(encoding="utf-8") == "355\tanother line\n"

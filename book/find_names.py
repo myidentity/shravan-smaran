@@ -1,10 +1,12 @@
-"""Find the names of a night and spell each in the eight scripts; the result is `names.json`, one file for the whole book.
+"""Find the names of a night and spell each in every script of the book; the result is `names.json`, one file for the whole book.
 
     python -m book.find_names --find  --yes    a model lists the names it sees in Night One (`--night 2`: in Night Two); prints them
     python -m book.find_names --spell --yes    a model spells each name of `names.mr.tsv` that `names.json` does not have yet
 
+`--book hungry_stones` is for the second book, whose list is `names.bn.tsv`; the first if left out.
+
 Both cost; without --yes they send nothing and show the count and the cost. Between the two steps the list is looked
-over against the Marathi text and kept in `names.mr.tsv`: names that were missed go in, ordinary words go out. It
+over against the text and kept in `names.mr.tsv`: names that were missed go in, ordinary words go out. It
 also says how a name stands in the text where an ending changes it, and in which lines the same letters are an
 ordinary word. A spelling is not changed by hand (one was, and the README beside the names says which): code refuses one
 in another script or with other consonants, and the model is asked again. What is spelled in `names.json` stays as it
@@ -21,21 +23,19 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 
+from book.books import FIRST, add_book_arguments, chosen
 from book.checks import AS_TAMIL_WRITES, in_devanagari
-from book.cut import FOLDER
 from book.languages import LANGUAGES, foreign_letter, has_own_letter
 from book.ledger import DATA, Ledger, add_limit_argument
-from book.names import LETTERS, NAMES_FILE, Name, load_names, save_names
-from book.night import add_night_argument, lines_in, lines_of_the_book, write_json
+from book.names import LETTERS, Name, load_names, names_file, save_names
+from book.night import lines_in, lines_of_the_book, write_json
 from book.prices import rupees, sarvam_105b_cost
 from book.prompts import row_form
 from book.rows import MOST_GOES_AGAIN, Refused, as_rows, ask_until_good, batches
 from book.sarvam import Plain, client_from_environment, run_plainly, tell
 from book.text import MODEL, NOT_THINKING, THINKING, chat
 
-LISTED = FOLDER / "names.mr.tsv"
-
-SCRIPTS = [code for code in LANGUAGES if code != "mr"]
+SCRIPTS = list(FIRST.into)
 KINDS = "person, god, place, custom, festival, community, office, book"
 LINES_AT_ONCE = 30
 NAMES_AT_ONCE = 20
@@ -43,22 +43,37 @@ REQUESTS_AT_ONCE = 6
 MOST_LETTERS_CHANGED = 2  # an ending can change the last letters of a name
 USUAL_TOKENS_IN, USUAL_TOKENS_OUT = 1000, 300  # one request, for the estimate
 
-FIND = (
-    "You are given numbered lines of a Marathi book. List every proper name in them, and every word for a custom, "
-    f"a community or an office that a translator would keep and not translate. Kinds: {KINDS}. "
-    "Leave out ordinary words. One row for each name and nothing else: the name in Marathi in its basic form, "
-    "without any ending, then a tab, then its kind."
-)
+
+def list_of(book=FIRST):
+    """The looked-over list of a book's names, in the language it was written in."""
+    return book.folder / f"names.{book.original}.tsv"
 
 
-def spell_task(language, numbers):
-    tongue = LANGUAGES[language]
+def find_task(book=FIRST):
+    original = LANGUAGES[book.original].name
+    return (
+        f"You are given numbered lines of a {original} book. List every proper name in them, and every word for a custom, "
+        f"a community or an office that a translator would keep and not translate. Kinds: {KINDS}. "
+        f"Leave out ordinary words. One row for each name and nothing else: the name in {original} in its basic form, "
+        "without any ending, then a tab, then its kind."
+    )
+
+
+# What a model takes for a word and not for a name, in the language of the book.
+TAKEN_FOR_A_WORD = {
+    FIRST.key: "भाऊ is what a man is called, not 'brother'",
+    "hungry_stones": "শুস্তা is what a river is called; মামুদ is Mahmud, a king, and জুনাগড় the city of Junagadh",
+}
+
+
+def spell_task(language, numbers, book=FIRST):
+    tongue, original = LANGUAGES[language], LANGUAGES[book.original].name
     plain = " Write it as English books about India do (Rao, not Rav), in plain letters without accents, the first a capital." if language == "en" else ""
     return (
-        f"You are given names from a Marathi book, each with its number. Write each in {tongue.name}, in the "
-        f"{tongue.script_name} script, so that a reader of {tongue.name} says it as it is said in Marathi. "
-        "Every one is a name here, also where the same letters are an ordinary word: भाऊ is what a man is called, not "
-        f"'brother'. Never translate a name.{plain} A row is the number, a tab and the name. {row_form(numbers)}"
+        f"You are given names from a {original} book, each with its number. Write each in {tongue.name}, in the "
+        f"{tongue.script_name} script, so that a reader of {tongue.name} says it as it is said in {original}. "
+        f"Every one is a name here, also where the same letters are an ordinary word: {TAKEN_FOR_A_WORD[book.key]}. "
+        f"Never translate a name.{plain} A row is the number, a tab and the name. {row_form(numbers)}"
     )
 
 
@@ -68,8 +83,8 @@ def _stands_in(name, lines):
     return re.search(f"(?<![{LETTERS}]){re.escape(name[:least])}", "\n".join(lines.values())) is not None
 
 
-def listed(path, lines):
-    """The looked-over list, as Names that are spelled in Marathi only so far."""
+def listed(path, lines, original="mr"):
+    """The looked-over list, as Names that are spelled only as the book has them so far."""
     names = []
     for row in path.read_text(encoding="utf-8").splitlines()[1:]:
         name, kind, forms, not_in = (cell.strip() for cell in row.split("\t"))
@@ -77,7 +92,7 @@ def listed(path, lines):
         for form in stands_as:
             if not re.search(f"(?<![{LETTERS}]){re.escape(form)}", "\n".join(lines.values())):
                 raise Plain(f"{form} is in {path.name} but begins no word of the text.")
-        names.append(Name({"mr": name}, stands_as, tuple(int(n) for n in not_in.split(",") if n), kind))
+        names.append(Name({original: name}, stands_as, tuple(int(n) for n in not_in.split(",") if n), kind))
     return names
 
 
@@ -102,6 +117,11 @@ ENDS_IN_A_BARE_CONSONANT = re.compile("[^\u094d][क-ह]$")
 GNYA, WAYS_TO_SAY_IT = "ज्ञ", ("द्न", "ज्न", "ग")  # Dnyanoba, as Marathi says it; Jnanoba; Gyanoba
 
 
+# Bengali spells some names in its own way: a ড় for the last letter of Junagadh, জ for the z of the Nizam, and no h in Mahmud. A letter written twice is one.
+def _loosely(consonants):
+    return re.sub(r"(.)\1+", r"\1", re.sub("[जबभह]", "", consonants.replace("ढ", "ड")))
+
+
 def _same_in_english(name, spelling):
     """Whether an English spelling has the name's consonants; an N more or less before another consonant may be."""
     ours = "".join(letter for letter in spelling.lower().replace("m", "n") if letter in "kgcjtdnpbrls")
@@ -124,26 +144,28 @@ def _consonants(word, language, flap="ड"):
     return "".join(CONSONANTS_COMPARED.findall(letters))
 
 
-def spelling_fault(name, spelling, language):
-    """What is wrong with one spelling of a Marathi name, or None."""
-    tongue = LANGUAGES[language]
+def spelling_fault(name, spelling, language, original="mr"):
+    """What is wrong with one spelling of a name, or None. `original`: the language in which `name` is written."""
+    tongue, asked, loosely = LANGUAGES[language], name, _loosely if original == "bn" else str
+    if original == "bn":
+        name = in_devanagari(name, original).replace("ँ", "ं")
     latin = language != "en" and any(letter.isascii() and letter.isalpha() for letter in spelling)
     if latin or foreign_letter(spelling, tongue) or not has_own_letter(spelling, tongue):
         return f"it must be written in the {tongue.script_name} script and no other"
     if language == "en":
-        if not _same_in_english(name, spelling):
-            return f"{spelling} does not have the consonants of {name}"
+        if not _same_in_english(name, spelling.lower().replace("z", "j") if original == "bn" else spelling):
+            return f"{spelling} does not have the consonants of {asked}"
         if "aa" in spelling.lower() or (ENDS_IN_A_BARE_CONSONANT.search(name) and spelling.endswith("a")):
             return f"{spelling} has an A too many"
     else:
-        if _consonants(name, language) not in (_consonants(spelling, language, flap) for flap in "डर"):
-            return f"{spelling} does not have the consonants of {name}"
+        if loosely(_consonants(name, language)) not in (loosely(_consonants(spelling, language, flap)) for flap in "डर"):
+            return f"{spelling} does not have the consonants of {asked}"
     return None
 
 
 class Finder:
-    def __init__(self, client, ledger, lines, work, sleep=time.sleep, at_once=REQUESTS_AT_ONCE):
-        self.client, self.ledger, self.lines, self.sleep, self.at_once = client, ledger, lines, sleep, at_once
+    def __init__(self, client, ledger, lines, work, sleep=time.sleep, at_once=REQUESTS_AT_ONCE, book=FIRST):
+        self.client, self.ledger, self.lines, self.sleep, self.at_once, self.book = client, ledger, lines, sleep, at_once, book
         self.work = Path(work)
 
     def _chat(self, task, request, thinking=NOT_THINKING):
@@ -155,7 +177,7 @@ class Finder:
 
     def _found_in(self, numbers):
         for _ in range(1 + MOST_GOES_AGAIN):
-            answer = self._chat(FIND, as_rows(self.lines, numbers))
+            answer = self._chat(find_task(self.book), as_rows(self.lines, numbers))
             if answer is not None:
                 return answer
         raise Plain(f"The names of lines {numbers[0]} to {numbers[-1]} were not found: each answer was cut off.")
@@ -173,19 +195,20 @@ class Finder:
     def spell(self, names):
         """The names, spelled in every language, one language at a time."""
         numbered = dict(enumerate(names, start=1))
-        asked = {number: name.spelled["mr"] for number, name in numbered.items()}
+        original = self.book.original
+        asked = {number: name.spelled[original] for number, name in numbered.items()}
 
         def spelled(language):
             def fault_of(number, spelling):
-                return spelling_fault(numbered[number].spelled["mr"], spelling, language)
+                return spelling_fault(asked[number], spelling, language, original)
 
             def ask_for(todo, faults):
                 request = as_rows(asked, todo) + _why(faults)
-                return self._chat(spell_task(language, todo), request, THINKING if faults else NOT_THINKING)
+                return self._chat(spell_task(language, todo, self.book), request, THINKING if faults else NOT_THINKING)
 
             path = self.work / f"{language}.json"  # what is spelled already is kept, and not paid for again
             kept = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-            kept = {name: spelling for name, spelling in kept.items() if not spelling_fault(name, spelling, language)}
+            kept = {name: spelling for name, spelling in kept.items() if not spelling_fault(name, spelling, language, original)}
             for numbers in batches([n for n in numbered if asked[n] not in kept], NAMES_AT_ONCE):
                 try:
                     made, refused = ask_until_good(ask_for, numbers, fault_of), None
@@ -197,10 +220,10 @@ class Finder:
                     raise refused
             return {number: kept[asked[number]] for number in numbered}
 
-        by_language = dict(zip(SCRIPTS, self._all(spelled, SCRIPTS)))
+        by_language = dict(zip(self.book.into, self._all(spelled, self.book.into)))
         return [
             Name(
-                name.spelled | {language: by_language[language][number] for language in SCRIPTS},
+                name.spelled | {language: by_language[language][number] for language in self.book.into},
                 name.stands_as,
                 name.not_in,
                 name.kind,
@@ -213,13 +236,13 @@ def _why(faults):
     return "".join(f"\n(Your last answer for {number} was refused: {fault}.)" for number, fault in faults.items())
 
 
-def _with_what_is_spelled(names, kept):
+def _with_what_is_spelled(names, kept, book):
     """The list's names, those of the names file with their spellings; refused if one of these is not in the list, or it would be lost."""
-    spelled = {name.spelled["mr"]: name.spelled for name in kept}
-    lost = [mr for mr in spelled if mr not in {name.spelled["mr"] for name in names}]
+    spelled = {name.spelled[book.original]: name.spelled for name in kept}
+    lost = [name for name in spelled if name not in {name.spelled[book.original] for name in names}]
     if lost:
-        raise Plain(f"{', '.join(lost)} is in {NAMES_FILE.name} but not in {LISTED.name}: put it back into the list.")
-    return [replace(name, spelled=spelled.get(name.spelled["mr"], name.spelled)) for name in names]
+        raise Plain(f"{', '.join(lost)} is in {names_file(book).name} but not in {list_of(book).name}: put it back into the list.")
+    return [replace(name, spelled=spelled.get(name.spelled[book.original], name.spelled)) for name in names]
 
 
 def _find(lines, start):
@@ -229,20 +252,21 @@ def _find(lines, start):
             print(f"{name}\t{kind}")
 
 
-def _spell(start):
-    lines = lines_of_the_book("mr")
-    names = _with_what_is_spelled(listed(LISTED, lines), load_names(NAMES_FILE) if NAMES_FILE.exists() else [])
+def _spell(start, book):
+    lines, file, original = lines_of_the_book(book.original, book=book), names_file(book), book.original
+    names = _with_what_is_spelled(listed(list_of(book), lines, original), load_names(file) if file.exists() else [], book)
     new = [name for name in names if len(name.spelled) == 1]
     if not new:
-        tell(f"Every name of {LISTED.name} is spelled already. Nothing was sent.")
+        tell(f"Every name of {list_of(book).name} is spelled already. Nothing was sent.")
         return
-    if finder := start(len(SCRIPTS) * len(batches(new, NAMES_AT_ONCE)), f"spelling {len(new)} names", lines):
-        made = {name.spelled["mr"]: name for name in finder.spell(new)}
-        save_names([made.get(name.spelled["mr"], name) for name in names], NAMES_FILE)
-        tell(f"{NAMES_FILE.name}: {len(names)} names, {len(new)} of them new.")
+    if finder := start(len(book.into) * len(batches(new, NAMES_AT_ONCE)), f"spelling {len(new)} names", lines):
+        made = {name.spelled[original]: name for name in finder.spell(new)}
+        save_names([made.get(name.spelled[original], name) for name in names], file)
+        tell(f"{file.name}: {len(names)} names, {len(new)} of them new.")
 
 
 def _find_names(args, env, make_client, data):
+    book, night = chosen(args)
     ledger = Ledger(data / "ledger.jsonl", args.limit)
     before = ledger.spent()
 
@@ -254,9 +278,9 @@ def _find_names(args, env, make_client, data):
             tell("Nothing was sent. Add --yes to send it.")
             return None
         ledger.check(usual)
-        return Finder(make_client(env), ledger, lines, data / "names")
+        return Finder(make_client(env), ledger, lines, book.kept_in(data, "names"), book=book)
 
-    _find(lines_in("mr", night=args.night), start) if args.find else _spell(start)
+    _find(lines_in(book.original, night=night, book=book), start) if args.find else _spell(start, book)
     if args.yes:
         tell(f"This run cost Rs {ledger.spent() - before:.2f}.")
 
@@ -265,8 +289,8 @@ def main(argv=None, env=None, make_client=client_from_environment, data=DATA):
     parser = argparse.ArgumentParser(prog="python -m book.find_names", description="Find and spell the names of the book.")
     step = parser.add_mutually_exclusive_group(required=True)
     step.add_argument("--find", action="store_true", help="list the names a model sees in the text")
-    step.add_argument("--spell", action="store_true", help=f"spell the names of {LISTED.name} that {NAMES_FILE.name} does not have yet, in every language")
-    add_night_argument(parser)
+    step.add_argument("--spell", action="store_true", help="spell the names of the looked-over list that names.json does not have yet, in every language")
+    add_book_arguments(parser)
     add_limit_argument(parser)
     args = parser.parse_args(argv)
     env = os.environ if env is None else env

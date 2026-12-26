@@ -85,7 +85,7 @@ def test_a_command_is_told_plainly_that_a_night_has_no_such_part(tmp_path, capsy
 
 def test_the_names_are_looked_for_in_the_lines_of_the_night(tmp_path, capsys, monkeypatch):
     asked = []
-    monkeypatch.setattr(find_names, "lines_in", lambda language, night: asked.append(night) or {n: "श्याम" for n in NIGHTS[night].lines})
+    monkeypatch.setattr(find_names, "lines_in", lambda language, night, book: asked.append(night) or {n: "श्याम" for n in NIGHTS[night].lines})
     for which, lines in (([], 354), (["--night", "2"], 109)):
         assert find_names.main(["--find", *which], env={}, make_client=never_called, data=tmp_path) == 0
         assert f"the names in {lines} lines" in capsys.readouterr().err
