@@ -4,6 +4,7 @@ import { button, crown, field, foot, frame, isDark, pair, seeking } from "../alo
 import { levelOf } from "../alone/fits.js";
 import { draw } from "../alone/parts.js";
 import { html } from "../html.js";
+import { canSendCard } from "../kept/sheet.js";
 import { scene } from "./drawings.js";
 import { places } from "./foot.js";
 import { away, done, noneYet, notToday } from "./resting.js";
@@ -30,9 +31,10 @@ function pick(cards) {
 const kind = (cards) => (cards.isReading ? "sunny cards saying" : "sunny cards");
 const voice = (cards) => ({ voice: "wide", still: !cards.sound.isHeard });
 
-/** A side without a sound has no press for it. */
+/** A side without a sound has no press for it. The other side of a card of the book can be sent, where this phone has a way to. */
 const top = (cards, say, side, out) => html`${button({ press: out, sign: "back", label: say("label.back"), kind: "round" })}${
-  cards.address(cards.card, side) && html`<div class="choice" data-key="say">${toggle(cards, say.cards("read_it"))}</div>`}`;
+  cards.address(cards.card, side) && html`<div class="choice" data-key="say">${toggle(cards, say.cards("read_it"))}</div>`}${
+  side === "back" && canSendCard(cards.card) && html`<div class="choice sends" data-key="sends">${button({ press: "send_card", sign: "give", word: say.cards("send") })}</div>`}`;
 
 const toggle = (cards, word, kind = "") => html`<button type="button" class="${kind}" data-press="say" aria-pressed="${String(cards.isReading)}">${draw("sign", "ear")}<span class="word-on">${word}</span></button>`;
 
