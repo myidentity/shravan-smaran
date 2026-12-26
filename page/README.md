@@ -37,7 +37,7 @@ club's link is the last part of its address. They have one look and share all th
 
 - `css/evening.css`: the way in, who is here, the book for all, the end; `css/talk.css`: the talk and the invitation to it.
 - `js/club.js`: what the page knows; `js/in_step.js`: how sound, microphone and call keep in step with it.
-- `js/letters/model.js`: what the people of a club wrote to each other, as this page knows it, and the letter she is writing; `read/`, `write/`: their screens; `drawings.js`: the closed and the open letter. `js/leaving/`: the one question before somebody leaves a club.
+- `js/letters/model.js`: what the people of a club wrote to each other, as this page knows it, and the letter she is writing; `read/`, `write/`: their screens (`read/steps.js`: the three steps on the club's page, of which one is hers now); `drawings.js`: the closed and the open letter. `js/leaving/`: the one question before somebody leaves a club.
 - `js/together/main.js`: the beginning; `presses.js`: what each button does; `view.js` and `screens/`: one function for each screen; `people.js`: who is
   here, under which name and how far along.
 - `js/together/figures.js`, `faces.js`: the twelve figures. Each of a club has their own, for good, chosen where the club is started or at its door; none goes with a name.
