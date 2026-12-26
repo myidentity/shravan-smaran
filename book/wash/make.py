@@ -1,4 +1,4 @@
-"""Which function draws which picture of which night, and how a drawing becomes a file.
+"""Which function draws which picture of which night of which book, and how a drawing becomes a file.
 
 The drawing is a piece of SVG; the browser that Playwright brings lays the washes on, and Pillow writes what it shows as WebP.
 """
@@ -9,14 +9,18 @@ from contextlib import contextmanager
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
-from book.cut import FOLDER, name_of
+from book.books import FIRST, name_of
 from book.wash.aboard import crying, give_him_to_me, nursing, two_mothers
+from book.wash.barich import alone_at_the_foot_of_the_hills, nobody_on_the_stair, servants_leave
 from book.wash.coast import carried, carts, many_moons, palms, red_lamp, steamer_far_out
 from book.wash.evenings import ring_by_night, she_tells_it
+from book.wash.halls import bath_long_ago, bath_today, rooms_in_the_dark
 from book.wash.indoors import at_her_feet, hand_on_his_head, hands, ill, stove, weeping
 from book.wash.outdoors import ashram, horses, laughed_at, tree
 from book.wash.paper import HIGH, TILE, WIDE, bare_paper
+from book.wash.shusta import on_the_lowest_step, river_through_the_wood, the_train
 from book.wash.stroke import HIGH as LONG, WIDE as BROAD, stroke
+from book.wash.talks import in_the_compartment, the_warning, waiting_room
 
 NIGHT_ONE = {
     "01": ("the ring at the ashram, Shyam speaking", ashram),
@@ -44,9 +48,24 @@ NIGHT_TWO = {
     "11": ("she nurses the aunt's child, and he is quiet", nursing),
     "12": ("at home, years later: she tells it to Shyam", she_tells_it),
 }
-PICTURES = {1: NIGHT_ONE, 2: NIGHT_TWO}
+THE_WHITE_PALACE = {
+    "01": ("the train on the plain, by day", the_train),
+    "02": ("in the train: the stranger talks, two listen", in_the_compartment),
+    "03": ("the waiting room at half past ten at night", waiting_room),
+    "04": ("the river Shusta winds down through a great wood", river_through_the_wood),
+    "05": ("the white palace, alone over its stair", alone_at_the_foot_of_the_hills),
+    "06": ("the bath as it was, two hundred and fifty years ago", bath_long_ago),
+    "07": ("the same bath now, dry and empty", bath_today),
+    "08": ("the old clerk of the office warns him", the_warning),
+    "09": ("the servants go down the stair before it is night", servants_leave),
+    "10": ("empty rooms one behind the other, and his lamp", rooms_in_the_dark),
+    "11": ("he sits in a long chair on the lowest step", on_the_lowest_step),
+    "12": ("the whole stair, and nobody", nobody_on_the_stair),
+}
+PICTURES = {1: NIGHT_ONE, 2: NIGHT_TWO}  # the first book's, by night
+OF_EVERY_BOOK = {FIRST.key: PICTURES, "hungry_stones": {1: THE_WHITE_PALACE}}
 PAPER, STROKE = "paper", "stroke"  # what the page itself needs: the sheet, and the stroke beside a sentence
-PAGE = FOLDER.parent.parent / "page" / "css"
+PAGE = FIRST.folder.parent.parent / "page" / "css"
 SHARP, STROKE_SHARP = 2, 3  # pixels of the file for each px of the drawing
 QUALITY, PAGE_QUALITY = 84, 80
 PATIENCE = 180_000  # milliseconds: a slow machine needs a while for the washes
@@ -78,21 +97,21 @@ def as_webp(image, quality=QUALITY):
     return out.getvalue()
 
 
-def where(night):
+def where(night, book=FIRST):
     """The folder of a night's pictures."""
-    return FOLDER / "pictures" / name_of(night)
+    return book.folder / "pictures" / name_of(night)
 
 
-def file_of(name, night=1):
+def file_of(name, night=1, book=FIRST):
     """Where the app reads it."""
-    return PAGE / f"{name}.webp" if name in (PAPER, STROKE) else where(night) / f"{name}.webp"
+    return PAGE / f"{name}.webp" if name in (PAPER, STROKE) else where(night, book) / f"{name}.webp"
 
 
-def made(browser, name, night=1):
+def made(browser, name, night=1, book=FIRST):
     """The bytes of one picture's file, or of one of the two things the page needs."""
     if name == STROKE:
         return as_webp(painted(browser, stroke(), BROAD, LONG, STROKE_SHARP), PAGE_QUALITY)
     if name == PAPER:  # one tile out of the middle of nine, so that it joins itself
         sheet, edge = painted(browser, bare_paper(), 3 * TILE, 3 * TILE), TILE * SHARP
         return as_webp(sheet.crop((edge, edge, 2 * edge, 2 * edge)).convert("RGB"), PAGE_QUALITY)
-    return as_webp(painted(browser, PICTURES[night][name][1]()).convert("RGB"))
+    return as_webp(painted(browser, OF_EVERY_BOOK[book.key][night][name][1]()).convert("RGB"))
