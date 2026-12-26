@@ -22,7 +22,7 @@ from tests.made_pictures import SIZE, pictures_file, table_for
 KEY, NUMBER = "hungry_stones", 2
 SECOND_FIRST, SECOND_LAST, SECOND_PART = 10001, 10006, 1
 LATER_IN_SECOND = {"kn": 3.5}
-COLOURS_OF_THE_SECOND = {"01": (250, 120, 200), "02": (130, 20, 130), "03": (20, 200, 200)}  # so short a part has three
+COLOURS_OF_THE_SECOND = {"01": (250, 120, 200), "02": (130, 20, 130), "03": (20, 200, 200), "04": (90, 90, 90)}
 SECOND_LINES = {
     "bn": {
         10001: "ট্রেন আসিতে দেরি ছিল।", 10002: "সে একা একটি শাদা বাড়িতে থাকিত।", 10003: "করিম খাঁ বলিল, ওখানে রাত্রে থাকিবেন না।",
@@ -91,10 +91,15 @@ def _cards_in(texts, sounds):
 
 def _pictures_in(texts):
     write_json(pictures_file(SECOND_PART, texts), table_for(SECOND_FIRST, SECOND_LAST))  # the folder has the same name as Night One's of the first book
-    there = texts / "pictures" / table_for(SECOND_FIRST, SECOND_LAST)["folder"]
-    there.mkdir(parents=True)
-    for name, colour in COLOURS_OF_THE_SECOND.items():
-        Image.new("RGB", SIZE, colour).save(there / f"{name}.webp", lossless=True)
+    colours_in(texts / "pictures", ("01", "02", "03"))  # so short a part has three
+
+
+def colours_in(folder, names=tuple(COLOURS_OF_THE_SECOND)):
+    """Its pictures, each of one colour. Their folder is called as the first book's is."""
+    there = folder / table_for(SECOND_FIRST, SECOND_LAST)["folder"]
+    there.mkdir(parents=True, exist_ok=True)
+    for name in names:
+        Image.new("RGB", SIZE, COLOURS_OF_THE_SECOND[name]).save(there / f"{name}.webp", lossless=True)
 
 
 def two_books_in(folder, nights=2):

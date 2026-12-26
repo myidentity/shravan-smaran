@@ -5,6 +5,9 @@ import asyncio
 
 from aiohttp import web
 
+from tests.made_second import SECOND_CARDS, SECOND_LINES
+
+FIRST_BOOK = "shyamchi_aai"
 PLACES = ("door", "ended", "text")
 LADDER = (3, 7, 16, 35)
 A_DAY = 5
@@ -63,6 +66,15 @@ NIGHT_TWO = [
     },
 ]  # fmt: skip
 
+OF_THE_SECOND = [
+    {
+        **card, "number": 5510238890 + k, "from": "night", "book": "hungry_stones", "quote": {code: SECOND_LINES[code][card["line"]] for code in ("en", "kn")},
+    }
+    for k, card in enumerate({name: value for name, value in card.items() if name != "dropped"} for card in SECOND_CARDS)
+]  # fmt: skip
+for _card in OF_THE_SECOND:
+    del _card["line"]
+
 OWN = {
     "number": 7120045518, "from": "own", "drawing": "bird", "asked": {"days": 1, "weekday": 4},
     "question": {"en": "What does Bayo mean?", "kn": "ಬಯೋ ಅಂದರೆ ಏನು?"},
@@ -83,12 +95,17 @@ def _night_of(card):
     return card.get("night", 1)
 
 
+def _book_of(card):
+    return card.get("book", FIRST_BOOK)
+
+
 class HasCards:
-    """For a stand-in server: `gives` are the cards for whoever finishes Night One, `gives_two` for whoever finishes Night Two, `hold(...)` what somebody has already."""
+    """For a stand-in server: `gives` are the cards for whoever finishes Night One, `gives_two` for whoever finishes Night Two, `gives_second` for the second book's part, `hold(...)` what somebody has
+    already."""
 
     def _begin_cards(self):
-        self.gives, self.gives_two = [], []
-        self.kept, self.kept_of_two, self.own_name = list(NIGHT), list(NIGHT_TWO), None  # what `night_cards` tells
+        self.gives, self.gives_two, self.gives_second = [], [], []
+        self.kept, self.kept_of_two, self.kept_of_the_second, self.own_name = list(NIGHT), list(NIGHT_TWO), list(OF_THE_SECOND), None  # what `night_cards` tells
         self.has_finished = False
         self.from_evening = False  # the night's cards came from an open evening, and her own book has not come to its end
         self.held = []  # {card, due, rung, new, given}: hers, in the order in which they come
@@ -132,10 +149,16 @@ class HasCards:
     def date(self):
         return f"day {self.day}"
 
-    def _finish(self, night=1):
+    def _finish(self, night=1, book=FIRST_BOOK):
         """She has come to the last line of a night: the first time she is given its cards."""
-        if not any(_night_of(one["card"]) == night for one in self.held) and not (night == 1 and self.has_finished):
-            self.hold(*(self.gives if night == 1 else self.gives_two), new=True, due=self.day)
+        is_first = (book, night) == (FIRST_BOOK, 1)
+        if any((_book_of(one["card"]), _night_of(one["card"])) == (book, night) for one in self.held) or (is_first and self.has_finished and not self._has_only_others()):
+            return
+        self.hold(*(self.gives_second if book != FIRST_BOOK else self.gives if night == 1 else self.gives_two), new=True, due=self.day)
+
+    def _has_only_others(self):
+        """What she has is of another book than the first."""
+        return bool(self.held) and all(_book_of(one["card"]) != FIRST_BOOK for one in self.held)
 
     def _is_given_today(self, one):
         return one["card"]["from"] == "night" and one["given"] == self.day
@@ -158,7 +181,7 @@ class HasCards:
         at = f"/said/w{card['number']}/{{}}" if card["from"] == "own" else f"/card-sound/{code}/{card['number'] % 10}/{{}}.m4a"
         told.setdefault("sounds", {side: at.format(side) for side in ("front", "back")})
         of_a_night = {"night": _night_of(card), "given": self._is_given_today(one)} if card["from"] == "night" else {}
-        return {**told, **of_a_night, "new": one["new"], "back_in": LADDER[one["rung"]]}
+        return {**told, "book": _book_of(card), **of_a_night, "new": one["new"], "back_in": LADDER[one["rung"]]}
 
     def cards_message(self):
         if not self.has_finished:
@@ -183,12 +206,14 @@ class HasCards:
 
     def night_cards(self, message):
         """`night_cards`, or `sorry`: only at "/", and of a night to whose last line she has come. `kept`, `kept_of_two`: the cards of the book's files; `own_name`: of her row."""
-        night = self.book.numbered(message.get("night"))
-        if not self.you or self.you["place"] not in PLACES or night is None or self.you["furthest"] < night.last:
+        name = message.get("book") or FIRST_BOOK
+        book = self.books_here().get(name) if isinstance(name, str) else None
+        night = book and book.numbered(message.get("night"))
+        if not self.you or self.you["place"] not in PLACES or night is None or self._reached(name) < night.last:
             return {"t": "sorry", "n": message["n"]}
-        code, first, kept = self.you["language"], *((1, self.kept) if night.number == 1 else (11, self.kept_of_two))
+        code, first, kept = self.you["language"], *((10001, self.kept_of_the_second) if name != FIRST_BOOK else (1, self.kept) if night.number == 1 else (11, self.kept_of_two))
         cards = [{"number": k, "title": card["title"][code], "quote": card["quote"][code], "drawing": card["drawing"]} for k, card in enumerate(kept, first)]
-        return {"t": "night_cards", "n": message["n"], "night": night.number, "name": self.own_name, "called": night.called.get(code), "cards": cards}
+        return {"t": "night_cards", "n": message["n"], "book": name, "night": night.number, "name": self.own_name, "called": night.called.get(code), "cards": cards}
 
     def _pressed_card(self, message):
         """Hers, and of today, shown today; any other is as if it were not there."""

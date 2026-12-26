@@ -32,13 +32,13 @@ class HasShelf:
         app.router.add_post("/shelf/heard/{word}", self._heard)
 
     async def _shelf(self, request):
-        """The real shelf, with as many nights of the first book as are here."""
+        """The real shelf, with as many nights of each book as are here."""
         code = request.match_info["language"]
         self.shelves_asked.append(code)
         if self.shelf_is_away:
             return web.Response(status=503)
-        shelf = load_shelf()
-        return web.json_response({**shelf.told(code, {shelf.books[0].id: len(self.book.nights)}), "asks": self.shelf_asks})
+        here = {name: len(book.nights) for name, book in self.books_here().items()}
+        return web.json_response({**load_shelf().told(code, here), "asks": self.shelf_asks})
 
     async def _take_of_the_shelf(self, message):
         """The answer, and nothing else is told: she may be nobody, and stays it."""
