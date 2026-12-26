@@ -35,7 +35,7 @@ link, for everybody, and the inviter's own.
 | `whose_page.py`, `watching.py` | two parts of `live.py`: whose page an open one is, and by which road they come; the count, people who have gone, and what else changes without a press |
 | `evenings.py`, `evening_moves.py` | the open evening in the store: when one can be begun, how it is made and deleted; what becomes of it until it is over |
 | `open_evening.py` | the page of the open evening: whose it is, from "Join now" to the night's end, and the clock that ends a talk in which nothing is said |
-| `alone.py` | what somebody who reads alone can do, and her two numbers |
+| `alone.py`, `nights.py` | what somebody who reads alone can do, and her two numbers; how far she is in each night, and which she may open |
 | `readers.py` | the pages of those who read alone; it hands what they type to `worker/written.py`, and the answer back |
 | `evenings.py`, `open_evening.py` | the open evening: when one can be begun, how it is made, over and deleted; and how it goes, from "Join now" to the night's end |
 | `her_call.py` | the call of somebody who reads alone: open only while she asks aloud |

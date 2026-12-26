@@ -28,15 +28,15 @@ These three are the heart of the app. **All three work: the first for somebody w
 2. **A club with no homework.** People you know, by an invitation you send yourself. Nobody prepares anything. People bring a memory or an opinion. When someone has a
    fact of the story wrong, Svaram is to put it right for everyone, with the book's own line, and otherwise stay quiet
    unless it is asked.
-3. **Smaran.** Small cards, so that the book stays. Whoever has finished the night gets three of it. A card asks, you try to remember and turn it over: "I forgot"
+3. **Smaran.** Small cards, so that the book stays. Whoever has finished a night gets three of it. A card asks, you try to remember and turn it over: "I forgot"
    brings it back tomorrow, "I remembered" after 3 days, then after 7, 16 and 35. From the next day on what you asked the book comes back too.
 
-**Nobody to read with?** Under "Club" there is an evening that is always open. The book reads the end of the night to you and to Leela, Arun and Dev, and then you talk. **The app plays all
+**Nobody to read with?** Under "Club" there is an evening that is always open. The book reads the end of Night One to you and to Leela, Arun and Dev, and then you talk. **The app plays all
 three; they are not real people,** and every screen that shows one of them says so. [What they are](#the-open-evening).
 
 Wherever the book is read, the story leads: one sheet of pale paper, the sentence that is being read as the largest thing on it, and under it the
-picture of its moment. Ten watercolours stand for the part that can be read, and change at sixteen places of it; whoever reads the words herself finds
-them in the text, like plates in a book.
+picture of its moment. Ten watercolours stand for what can be read of Night One and twelve for what can be read of Night Two, and change at sixteen and at seventeen places; whoever reads the
+words herself finds them in the text, like plates in a book.
 
 ## Built so far
 
@@ -70,6 +70,8 @@ them in the text, like plates in a book.
   each cost less than half a paisa.
   Then coming back: whoever has finished the night sees how far they have come, says when in their day the book suits them, and sends somebody a picture of what they kept from it
   ([what is on it](#what-you-kept)). It was walked by a script with made-up sheets for sharing, not with a real phone or a messenger.
+  Then a part of Night Two, "The lighthouse": 109 lines in English and Kannada, about nine and ten minutes, with twelve watercolours of its own and three cards. Whoever has finished Night One finds it there the same day
+  and presses "Begin"; it answers from both nights, and nothing of the second reaches whoever has not finished the first. Clubs stay with Night One.
 
 ## Run it
 
@@ -95,11 +97,15 @@ The languages are `mr` Marathi, `en` English, `kn` Kannada, `hi` Hindi, `ta` Tam
 
 You need [FFmpeg](https://ffmpeg.org), and a [LiveKit](https://livekit.io) project (the free plan is enough) for whatever is asked or said aloud.
 Fill in `.env` after [.env.example](.env.example). The sound is not in git: the second command makes it, for English, from the text
-that is here. It costs about Rs 9; without `--yes` it only says so. For Kannada the same with `--lang kn`.
+that is here. It costs about Rs 9; without `--yes` it only says so. For Kannada the same with `--lang kn`. The third to the fifth make Night Two, for about Rs 29: it is in the app only when all of its sound is
+there, in both languages, its cards' voices too; without them everything is as with one night.
 
 ```bash
 set -a; . ./.env; set +a
 .venv/bin/python -m book.record --lang en --part 2 --yes
+.venv/bin/python -m book.record --lang en --night 2 --part 1 --yes
+.venv/bin/python -m book.record --lang kn --night 2 --part 1 --yes
+.venv/bin/python -m worker.smaran.night --night 2 --sounds --limit 50 --yes
 .venv/bin/python run.py start --limit 50        # the server and Svaram; at most Rs 50 in all
 .venv/bin/python run.py stop
 ```
@@ -142,7 +148,7 @@ with one sentence on when to set it. Three things must not go wrong:
 
 ### What Svaram knows
 
-- The night up to the sentence where you are, and nothing after it. In a talk: as far as whoever is least far.
+- The book up to the furthest sentence you have come to, over both nights, and nothing after it: also none of the names that only Night Two brings, while you have not begun it. In a club: Night One up to the sentence where you are. In a talk: as far as whoever is least far, and never beyond Night One.
 - A few facts about the book and its writer, and what this app is: [one short sheet](book/shyamchi_aai/about.txt), and nothing that a model remembers of them. What the sheet does not have, it says it does not know.
 - What a word, a custom or a place is, from general knowledge.
 
@@ -157,7 +163,7 @@ Leela, Arun and Dev are string puppets on the screen. What they say was made onc
 Svaram catches it every time: ten times out of ten in English, and ten out of ten in Kannada, before a voice was made for it. **Of forty other wrong facts it caught [sixteen](#what-does-not-work-yet).** So the evening shows
 what happens when a fact slips and Svaram notices. It does not show how often it notices.
 
-An evening is yours alone: no two visitors ever meet, and it is deleted after the day on which it was held. At its end you have the night's three cards, though your own book has not moved.
+An evening is yours alone: no two visitors ever meet, and it is deleted after the day on which it was held. At its end you have Night One's three cards, though your own book has not moved.
 `python -m worker.open_evening` made the turns: it puts the English into Kannada, back into English by a machine, and holds each against the check of a talk. No reader has read the Kannada.
 
 One whole visit was tried with the real LiveKit and Sarvam, in English, on a browser driven by a script, not yet with a real phone: Svaram began to put the wrong fact right 1.2 seconds
@@ -176,7 +182,7 @@ what does not come right is tried again later, three times a day at most, and un
 
 ### What you kept
 
-Whoever has finished the night finds it on the first screen, with a tick, and "Share what you kept". That is one picture, made on your phone and nowhere else: one to three of the night's cards, each with its
+Whoever has finished a night finds it on the first screen, with a tick, and "Share what you kept". That is one picture a night, made on your phone and nowhere else: one to three of that night's cards, each with its
 headline and the book's own sentence, and your first name if you want it there. What you see is the file that is sent. **Nothing else can come onto it:** no question you asked, no letter, no name of a club or
 a friend, and no club's address; with it goes one sentence and the address of the app's first page. The server is told that the picture was opened, and nothing of what becomes of it. A card of the book can also be
 sent from its back, as plain words: its headline, the book's sentence and the same address. A card of your own question cannot.
@@ -188,16 +194,17 @@ Whoever is sent the address sees the app's name, one sentence and a picture of t
 
 ### The cards
 
-The three cards of the night are part of the book, the same for everybody, in [one file](book/shyamchi_aai/night-01.part-2.cards.json) that is here in git. `python -m worker.smaran.night`
-made them once. A model writes six in English from the lines, another looks at each point (do the lines tell it, does it add anything), what passes is put into Kannada, and a
+The three cards of a night are part of the book, the same for everybody, in one file a night that is here in git ([Night One's](book/shyamchi_aai/night-01.part-2.cards.json), [Night Two's](book/shyamchi_aai/night-02.part-1.cards.json)). `python -m worker.smaran.night`,
+with `--night 2` for the second, made them once. A model writes six in English from the lines, another looks at each point (do the lines tell it, does it add anything), what passes is put into Kannada, and a
 machine puts the Kannada back into English. Then each English card is read against the lines, and dropped if it is not so, or not good; no word is changed by hand. The AI that builds
-this app, Claude, has done this reading, and no person yet. Of the last 42 that were written ten came through, and seven of those were dropped in the reading. The command is not needed to run the app. Their voice is not in git; this makes it, for about Rs 2.70:
+this app, Claude, has done this reading, and no person yet. Of the last 42 that were written for Night One ten came through, and seven of those were dropped in the reading; of 72 for Night Two nine, and six of those were dropped. The command is not needed to run the app. Their voice is not in git; this makes it, for about Rs 3 a night:
 
 ```bash
 .venv/bin/python -m worker.smaran.night --sounds --limit 50 --yes
+.venv/bin/python -m worker.smaran.night --night 2 --sounds --limit 50 --yes
 ```
 
-Without it the cards are there, and cannot be heard. A card of your own question is read aloud like an answer, at the price of one.
+Without it Night One's cards are there, and cannot be heard. A card of your own question is read aloud like an answer, at the price of one.
 
 ### What a day may use up
 
@@ -277,7 +284,7 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
 
 ## What does not work yet
 
-- No cards from what a club talked about. No list of all your cards, and no reminder: they wait in the app until you open it. Night Two is not here yet, and the first screen says so. Whoever read alone and was in a club before clubs could be started on the page is still two
+- No cards from what a club talked about. No list of all your cards, and no reminder: they wait in the app until you open it. Night Three is not here yet, and the first screen says so. Whoever read alone and was in a club before clubs could be started on the page is still two
   people to the app, each with cards of their own; who starts a club or comes into one now stays one person, with their place, their questions and their cards.
 - **A card can be wrong.** The three of the night were read against the lines in English, by the AI that builds this app and by no person; what the checks had let through held one untrue point ("women would laugh at
   his mother": they would laugh at him). A card of your own question is read by nobody. It shows only an answer that was checked against the lines, one given aloud is asked again in writing for
@@ -286,6 +293,9 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
   question later, the card shows the typed answer and the spoken one is never asked again.
 - `--only-the-book-in` does not reach the cards.
 - No settings, no choosing of a text size or a speed.
+- **A club reads Night One only,** also when everybody in it has finished it: it hears that night once more, its letters are those after Night One, and its page does not tell who is in Night Two. The open evening reads the end of Night One.
+- The addresses of Night Two's lines, sound and pictures are open to whoever types them, as Night One's later lines are. The app itself neither shows nor tells anything of them before their time.
+- A half-way place in a second reading is kept for the night you opened last only.
 - In a club that reads together nobody reads by eye or asks in writing yet. A phone is in one club at a time; whoever wants another leaves it first. She who started a club on the page has no
   address of her own: on another phone she cannot be the one who started it again. Starting a club, its invitation, its door and its letters were tried with browsers driven by a script and a made-up
   sheet for sharing, not with a real phone or a messenger's own browser. The club's page takes the day from the phone's clock: a phone whose clock is wrong offers wrong days, and the
@@ -299,9 +309,9 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
 - What it says then is never its own: "The book has it this way:" and the book's sentence, in which Shyam says "I" and "my mother".
 - When Sarvam refuses a check, Svaram stays silent. A remark costs three checks, and one more before something is put right that was not said in English. In a measure Sarvam
   refused every check after 200 within about half a minute: that is some 65 remarks, more than one talk makes, but all talks of the app share it.
-- Only the second part of Night One can be read, about six minutes, in English and Kannada. **Only this part has pictures,** ten of them. Their faces are
-  much alike. What they add to the book's lines (a wet cloth on her brow, slates, shawls and caps, a tall brass lamp, Krishna's pennant) is made up,
-  and nobody who knows a Konkan house of 1900 has looked at them. There is no picture on a card, on the first screen or in a talk.
+- Of the book's 42 nights a part of two can be read, in English and Kannada: the second half of Night One, about six minutes, and the second half of Night Two, about nine. The half of Night Two before it is not told. **Only these parts have pictures,** ten and twelve of them. Their faces are
+  much alike: the mother and the aunt of Night Two share one, and are told apart by the colour of the sari. What the pictures add to the book's lines ([all of it](book/wash/README.md)) is made up,
+  and nobody who knows a Konkan house or harbour of 1900 has looked at them. There is no picture on a card, on the first screen or in a talk.
 - Where you stopped is kept for the browser you read in. Another phone begins anew. When the book suits you, which cards stand on your picture and the name on it are kept in that browser only.
 - **No real phone's way of sharing, and no real messenger, has been tried with the picture.** Where a phone's sheet takes no file, only the words are sent, and the picture can be kept.
 - The phone's own back key does what the arrow on the screen does, and leaves the app only from a screen without one. That was tried in a browser on a computer, not with a real phone's key.

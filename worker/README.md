@@ -43,7 +43,7 @@ says to the page and to the store: [server/MESSAGES.md](../server/MESSAGES.md).
 | `handover.py` | what was said in a discussion, in English; kept for the cards of a talk, which do not exist yet |
 | `smaran/` | the cards of a night, below |
 
-The cards of a night, in `smaran/`. All but `own.py` is one command, `python -m worker.smaran.night`, which is run once for a part of the book; nobody who
+The cards of a night, in `smaran/`. Their numbers go on from one night to the next. All but `own.py` is one command, `python -m worker.smaran.night`, which is run once for a part of the book, with `--night 2` for the second night; nobody who
 uses the app makes a card, and nothing in it takes a person or a store:
 
 | File | What for |
