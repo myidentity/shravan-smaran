@@ -98,8 +98,9 @@ async def test_the_books_come_in_the_models_order_three_at_most(scene):
 
 
 async def test_a_book_that_the_model_was_not_given_is_not_brought_nor_one_twice(scene):
-    one = scene(chose(("alice", "A girl falls."), ("harry_potter", "Magic."), ("gitanjali", QUIET), ("gitanjali", "Again.")), checks=[held(gitanjali=0.9, alice=0.9, harry_potter=0.9)])
-    assert [book.id for book in await one.asks()] == ["gitanjali"], "alice stands on the shelf, but it was not among the five"
+    one = scene(chose(("alice", "A girl in a strange land."), ("gitanjali", QUIET), ("gitanjali", "Again.")), checks=[held(gitanjali=0.9, alice=0.9)])
+    assert [(book.id, book.why) for book in await one.asks()] == [("gitanjali", QUIET)], "alice stands on the shelf, but it was not among the five"
+    assert await scene(chose(("harry_potter", "Magic."))).asks("Harry Potter") == []
 
 
 async def test_nothing_suits(scene):

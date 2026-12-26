@@ -35,7 +35,7 @@ class Wire:
     def __init__(self, says=None, goes_wrong=(), later=0.0):
         self.says, self.goes_wrong, self.later = says or {}, list(goes_wrong), later
         self.asked = []  # the texts of each request
-        self.under_way = 0
+        self.under_way = self.too_many = 0
         self.transport = httpx.MockTransport(self._answer)
 
     def way(self):
@@ -50,6 +50,7 @@ class Wire:
         assert all(text.startswith((A_BOOK, A_REQUEST)) for text in body["input"])
         self.asked.append(body["input"])
         if self.under_way == AT_ONCE:
+            self.too_many += 1
             return httpx.Response(429, json={"error": {"message": "Rate limit exceeded"}})
         self.under_way += 1
         try:

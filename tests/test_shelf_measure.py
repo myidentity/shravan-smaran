@@ -1,13 +1,16 @@
 """The counting of `tests/shelf.py`, on answers that are made up, and that it sends nothing without `--yes`."""
 
+from types import SimpleNamespace
+
 import pytest
 
+from book.sarvam import Plain
 from book.vectors import A_REQUEST
 from tests import shelf
-from tests.shelf import AS_IT_IS, IN_ENGLISH, bars, is_right, measure_near, measure_one, measure_whole, near_costs, near_counts
+from tests.shelf import AS_IT_IS, IN_ENGLISH, bars, is_right, measure_heard, measure_near, measure_one, measure_whole, near_costs, near_counts
 from tests.shelf_requests import REQUESTS
-from tests.shelf_stand_ins import HERE, Wire, beside, chose, held
-from tests.stand_in import written
+from tests.shelf_stand_ins import HERE, AtTheShelf, Wire, beside, chose, held
+from tests.stand_in import refused, written
 from tests.worker_stand_ins import Sarvam, purse_in
 from worker.suits import Kit
 
@@ -127,6 +130,23 @@ async def test_one_asking_says_what_each_request_cost_and_takes_words_of_ones_ow
     await measure_one(kit, ("en",), "A girl and a rabbit", kept.extend)
     said = capsys.readouterr().err
     assert kept[0]["request"] == "A girl and a rabbit" and all(f"{product}: " in said for product in ("embeddinggemma-2", "sarvam-105b-conversations", "sarvam-prism"))
+
+
+async def test_recordings_of_each_kind_are_heard_and_one_that_is_not_taken_is_told(tmp_path, capsys):
+    files, kept = [tmp_path / f"one.{kind}" for kind in ("webm", "m4a", "ogg")], []
+    for file in files:
+        file.write_bytes(b"a sound")
+    kit = Kit(AtTheShelf(hearings=[SimpleNamespace(transcript="Rain"), refused(400)]), None, purse_in(tmp_path))
+    await measure_heard(kit, ("en",), files, kept.extend)
+    assert [row["kind"] for row in kept] == ["audio/webm", "audio/mp4", "audio/ogg"] and [row["words"][:9] for row in kept] == ["Rain", "NOT TAKEN", "Quiet poe"]
+    with pytest.raises(Plain, match="notes.txt"):
+        await measure_heard(kit, ("en",), [tmp_path / "notes.txt"], kept.extend)
+
+
+@pytest.mark.parametrize("wrong", [["--only", "heard"], ["--only", "one", "one.webm"]])
+def test_recordings_are_given_to_what_hears_them_and_to_nothing_else(wrong):
+    with pytest.raises(SystemExit):
+        shelf.main(["--limit", "1", *wrong])
 
 
 @pytest.mark.parametrize("only", ["near", "one", "whole"])

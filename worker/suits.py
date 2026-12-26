@@ -90,8 +90,8 @@ async def find(kit, shelf, vectors, text, language, each=as_it_goes):
     chosen = chosen_from(await each(_choose(kit, rows, text, english, language)), rows)
     if not chosen:
         return []
-    of_that_kind, stand = await _looked_at(kit, rows, chosen, english or text, language, shelf, each)
-    return [Brought(one, chosen[one], None) if one in stand else Brought(one, rows[one].says[language], chosen[one]) for one in of_that_kind]
+    of_that_kind, stand = await _looked_at(kit, on_the_shelf, chosen, english or text, language, shelf, each)
+    return [Brought(one, chosen[one], None) if one in stand else Brought(one, on_the_shelf[one].says[language], chosen[one]) for one in of_that_kind]
 
 
 def is_english(text, language):
@@ -173,15 +173,15 @@ def _names(book):
     return *book.name.values(), *book.also
 
 
-async def _looked_at(kit, rows, chosen, request, language, shelf, each):
+async def _looked_at(kit, books, chosen, request, language, shelf, each):
     """(the ids of the books that are of the kind she asks for, the ids of those whose sentence stands), by one request to the checking model. `chosen`: {id: its sentence}; `request`: in English.
     When it cannot be asked every book stays, and no sentence of a model's."""
-    fine = [one for one, why in chosen.items() if _may_stand(why, rows[one], language, shelf)]
+    fine = [one for one, why in chosen.items() if _may_stand(why, books[one], language, shelf)]
     request = json.dumps(request, ensure_ascii=False)
-    questions = {f"kind_{one}": yes_or_no(OF_THAT_KIND.format(request=request, name=rows[one].name["en"])) for one in chosen}
-    questions |= {f"why_{one}": yes_or_no(HOLDS.format(name=rows[one].name["en"], language=LANGUAGES[language].name, why=chosen[one])) for one in fine}
+    questions = {f"kind_{one}": yes_or_no(OF_THAT_KIND.format(request=request, name=books[one].name["en"])) for one in chosen}
+    questions |= {f"why_{one}": yes_or_no(HOLDS.format(name=books[one].name["en"], language=LANGUAGES[language].name, why=chosen[one])) for one in fine}
     try:
-        answers = await each(check(kit.client, kit.purse, _state([rows[one] for one in chosen], language), questions))
+        answers = await each(check(kit.client, kit.purse, _state([books[one] for one in chosen], language), questions))
         return [one for one in chosen if answers[f"kind_{one}"].noul >= OF_ITS_KIND], [one for one in fine if answers[f"why_{one}"].noul >= SAYS_NO_MORE]
     except TimeoutError:
         raise  # the time of the whole asking is over

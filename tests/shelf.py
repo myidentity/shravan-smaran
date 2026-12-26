@@ -1,10 +1,12 @@
 """Asking the shelf, measured with the real models: which books come to the forty requests of `shelf_requests.py`, and what stands under them.
 
     python -m tests.shelf --limit RUPEES --yes --only near|one|whole [--lang kn]
+    python -m tests.shelf --limit RUPEES --yes --only heard --lang en RECORDING ...
 
 - `--only near`: for the ten requests that one named book suits, whether that book is among the five that lie nearest: for the request as it is, and for the Kannada one put into English first.
 - `--only one`: one asking, with what each of its requests cost and how long it took. `--text "..."` asks something of your own.
 - `--only whole`: all forty, and beside what came the bars that were set before any was tried.
+- `--only heard`: recordings (`.webm`, `.m4a`, `.ogg`), and the words that come of each.
 
 Without `--yes` it says what it would cost, and nothing is sent. Every answer is kept in `data/rig/`. **Code cannot see whether a sentence is true or tells an end: read them.** The Kannada
 requests were written by an AI, and no reader of Kannada has read them.
@@ -19,19 +21,21 @@ import sys
 import time
 from contextlib import contextmanager
 from functools import partial
+from pathlib import Path
 
 from sarvamai import AsyncSarvamAI
 
 from book.ledger import DATA, LEDGER
-from book.prices import conversations_cost, vectors_cost
-from book.sarvam import KEY_NAME, client_from_environment, run_plainly, tell
+from book.prices import conversations_cost, hearing_cost, vectors_cost
+from book.sarvam import KEY_NAME, Plain, client_from_environment, run_plainly, tell
 from book.shelf import load_shelf
 from book.vectors import Vectors, load_vectors
 from tests.shelf_requests import NOTHING, ONE, REQUESTS, SOME
 from worker.asking import NotTaken, Purse
+from worker.shelf_ear import KINDS, LONGEST_SPOKEN, written_down
 from worker.suits import NEAREST, Kit, by_nearness, find, put_into_english
 
-NEAR, WHOLE = "near", "whole"
+NEAR, WHOLE, HEARD = "near", "whole", "heard"
 AS_IT_IS, IN_ENGLISH = "as it is", "put into English"
 AT_ONCE = 2  # askings, each with one request under way. With four at once Sarvam refused four of forty, twice each
 ONCE_MORE_AFTER = 5.0  # seconds: one that Sarvam did not take is asked anew, so that all come; only the second time is counted
@@ -220,7 +224,29 @@ async def measure_whole(kit, languages, keep):
     report_bars(rows, languages)
 
 
-def what_it_costs(only, languages):
+# Heard
+
+
+async def measure_heard(kit, languages, files, keep):
+    shelf, rows = load_shelf(), []
+    for file in files:
+        kind = next((kind for kind, name in KINDS.items() if Path(name).suffix == file.suffix), None)
+        if kind is None:
+            raise Plain(f"{file.name} is none of the kinds that a phone gives.")
+        for language in languages:
+            began = time.monotonic()
+            try:
+                words = await written_down(kit.client.speech_to_text.transcribe, kit.purse, file.read_bytes(), kind, language, shelf)
+            except Plain as problem:
+                words = f"NOT TAKEN: {problem}"
+            rows.append({"file": file.name, "kind": kind, "language": language, "words": words, "ms": _since(began)})
+            tell(f"{file.name}, {kind}, {language}: {words!r}  {rows[-1]['ms']} ms")
+    keep(rows)
+
+
+def what_it_costs(only, languages, files=()):
+    if only == HEARD:
+        return len(files) * len(languages) * hearing_cost(LONGEST_SPOKEN)
     if only == NEAR:
         return near_costs(languages)
     return sum(AN_ASKING_TAKES[language] for language in languages) * (len(REQUESTS) if only == WHOLE else 1)
@@ -230,13 +256,16 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m tests.shelf", description=__doc__.splitlines()[0])
     parser.add_argument("--limit", type=float, required=True, help="the rupees the ledger may reach")
     parser.add_argument("--yes", action="store_true", help="really ask")
-    parser.add_argument("--only", choices=(NEAR, ONE, WHOLE), required=True)
+    parser.add_argument("--only", choices=(NEAR, ONE, WHOLE, HEARD), required=True)
     parser.add_argument("--lang", choices=LANGUAGES, help="one language alone; both if left out")
     parser.add_argument("--text", help="with --only one: what is asked, in place of the first example")
+    parser.add_argument("files", nargs="*", type=Path, help="with --only heard: the recordings")
     args = parser.parse_args(argv)
+    if bool(args.files) != (args.only == HEARD):
+        parser.error("--only heard takes recordings, and nothing else does")
     languages = (args.lang,) if args.lang else LANGUAGES
     if not args.yes:
-        tell(f"About Rs {what_it_costs(args.only, languages):.3f}. Nothing was sent: add --yes.")
+        tell(f"About Rs {what_it_costs(args.only, languages, args.files):.3f}. Nothing was sent: add --yes.")
         return 0
 
     async def measure():
@@ -246,6 +275,7 @@ def main(argv=None):
                 NEAR: lambda keep: measure_near(kit, languages, keep),
                 ONE: lambda keep: measure_one(kit, languages, args.text, keep),
                 WHOLE: lambda keep: measure_whole(kit, languages, keep),
+                HEARD: lambda keep: measure_heard(kit, languages, args.files, keep),
             }[args.only](lambda rows: _keep(args.only, rows))
         finally:
             await kit.way.close()
