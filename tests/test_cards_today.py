@@ -2,6 +2,7 @@
 
 import pytest
 
+from book.one_night import OneNight
 from server.moves import Refused
 from server.smaran.days import A_DAY
 from tests.made_night import LAST, LINES
@@ -55,7 +56,7 @@ def test_a_second_hearing_gives_nothing_new_also_after_the_cards_have_gone_away(
 
 
 def test_a_night_without_cards_gives_nothing_and_says_no_word_of_them(made, monkeypatch):
-    monkeypatch.setattr(type(made.night), "cards", lambda night: [])
+    monkeypatch.setattr(OneNight, "cards", lambda night: [])
     made.finish()
     made.ask("Who hid the key?")
     made.finish()
@@ -68,7 +69,7 @@ def test_a_card_is_told_whole_and_in_the_language_of_whoever_reads(made):
     told, kannada = made.shown()["cards"][0], made.shown(other)["cards"][0]
     number = told.pop("number")
     assert told == {
-        "from": "night", "new": True, "drawing": "lamp", "question": "Where did Shyam hide the key?", "title": "A hidden key",
+        "from": "night", "night": 1, "given": True, "new": True, "drawing": "lamp", "question": "Where did Shyam hide the key?", "title": "A hidden key",
         "points": ["Shyam hid the key under the mat.", "Shyam’s mother saw that the mat had moved."], "quote": LINES["en"][5], "back_in": 3,
         "sounds": {"front": "/card-sound/en/1/front.m4a", "back": None},
     }  # fmt: skip
