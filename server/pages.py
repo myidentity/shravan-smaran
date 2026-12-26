@@ -14,6 +14,7 @@ class Page:
         self.out = asyncio.Queue()
         self.address = address
         self.road = CLUB  # which address its hello came from
+        self.at_the_shelf = None  # what it has under way there (server/shelf.py), whoever it is
         self.free()
 
     def free(self):

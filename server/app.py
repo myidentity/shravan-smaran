@@ -49,6 +49,7 @@ def create_app(*, night, db_path, calls, written, times=Times(), page=PAGE, cloc
     app.router.add_get("/evening/{language}.json", files.evening)
     app.router.add_get("/evening-sound/{language}/{number}.m4a", files.turn)
     app.router.add_get("/shelf/{language}.json", files.shelf)
+    app.router.add_post("/shelf/heard/{word}", live.alone.shelf.heard)
     app.router.add_get("/night/{language}.json", files.night)
     app.router.add_get("/night/{number}/{language}.json", files.night)
     app.router.add_get("/sound/{language}.m4a", files.sound)

@@ -12,7 +12,7 @@ from book.ledger import Ledger
 from book.prices import vectors_cost
 from book.sarvam import NotBilled, Plain, ask
 from book.shelf import load_shelf
-from book.vectors import load_vectors, nearest, words_of
+from book.vectors import load_vectors, nearest
 from tests.shelf_stand_ins import KEY, Wire, direction
 
 

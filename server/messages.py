@@ -67,8 +67,10 @@ EVENING_MOVES = {
     "enough": (),
     "start_club": ("code", "kind", "name", "her", "friends", "hour"),
 }
+# Asking the shelf at `/`, by anybody (server/shelf.py).
+SHELF_MOVES = ("ask_shelf", "hear_shelf")
 WITHOUT_ANSWER = ("at", "view", "stir", "letters_shut")
-KNOWN = {"hello", "here", "pass", "stir", "begin", "typed", *MOVES, *DISCUSSION_MOVES, *CARD_MOVES, *MOVES_ALONE, *EVENING_MOVES, *DOOR_MOVES, *LETTER_MOVES, "leave_club", KEPT}
+KNOWN = {"hello", "here", "pass", "stir", "begin", "typed", *MOVES, *DISCUSSION_MOVES, *CARD_MOVES, *MOVES_ALONE, *EVENING_MOVES, *DOOR_MOVES, *LETTER_MOVES, *SHELF_MOVES, "leave_club", KEPT}
 
 
 def understood(text):

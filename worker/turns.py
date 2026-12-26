@@ -88,14 +88,16 @@ class Turn:
     def client(self, client):
         """Sarvam's client, with a place for each of its requests."""
         return SimpleNamespace(
-            decisions=SimpleNamespace(create=self._counted(client.decisions.create)),
-            chat=SimpleNamespace(completions=self._counted(client.chat.completions)),
+            decisions=SimpleNamespace(create=self.counted(client.decisions.create)),
+            chat=SimpleNamespace(completions=self.counted(client.chat.completions)),
         )
 
-    def _counted(self, call):
-        async def one(**request):
+    def counted(self, call):
+        """The same call, with a place for each request that it makes."""
+
+        async def one(*given, **request):
             async with self._a_place():
-                return await call(**request)
+                return await call(*given, **request)
 
         return one
 

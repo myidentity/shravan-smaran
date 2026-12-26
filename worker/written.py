@@ -12,6 +12,7 @@ from sarvamai import AsyncSarvamAI
 
 from book.ledger import LEDGER
 from book.sarvam import KEY_NAME, client_from_environment
+from book.vectors import Vectors
 from server.db import open_db
 from worker.asking import OutOfMoney, Purse, limit_of
 from worker.in_writing import answer_in_writing, as_told, without_an_answer
@@ -20,6 +21,7 @@ from worker.letters import LetterRoad
 from worker.notebook import Notebook, answer_at
 from worker.quiet_log import keep_words_out
 from worker.said import Sounds
+from worker.shelf import Asking
 from worker.smaran.own import Again, read_aloud
 from worker.spending import Spending, Whose, most_of_a_question
 from worker.turns import Turns
@@ -41,10 +43,10 @@ class _Question:
 
 
 class WrittenAnswers:
-    """`client` is Sarvam's kit, `limits` a `server.limits.Limits`, `synthesize` Svaram's voice, Sarvam's if none is given. Everything is used
-    inside one running loop."""
+    """`client` is Sarvam's kit, `limits` a `server.limits.Limits`, `synthesize` Svaram's voice, Sarvam's if none is given; `way`: a
+    `book.vectors.Vectors`, without which nobody can ask the shelf. Everything is used inside one running loop."""
 
-    def __init__(self, *, db_path, night, client, purse, limits, clock, synthesize=None):
+    def __init__(self, *, db_path, night, client, purse, limits, clock, synthesize=None, way=None):
         self._db, self._night, self._client, self._limits = open_db(db_path), night, client, limits
         self._spending = Spending(purse, limits, clock, most_of_a_question(night))
         self._synthesis = synthesize or SarvamVoice()
@@ -52,6 +54,7 @@ class WrittenAnswers:
         self._turns = Turns(limits.requests_at_once)
         # The road of letters into other languages. It stands here because it shares this line of requests, and there is one of it: it counts its own seconds.
         self.letters = LetterRoad(client, self._turns, self._spending, night)
+        self.shelf = way and Asking(client, way, self._turns, self._spending, limits.typed_in_turn)  # it too shares the line, and nothing else of this
         self._under_way = {}  # {the number of its press: _Question}
         self._judges, self._tasks = set(), set()
         self._nobody_types = asyncio.Event()  # no question in writing is under way
@@ -167,9 +170,10 @@ class WrittenAnswers:
         tasks = list(self._tasks)
         for task in tasks:
             task.cancel()
+        shelf = [self.shelf.close()] if self.shelf else []
         voice = [self._synthesis.close()] if isinstance(self._synthesis, SarvamVoice) else []
         judges = [judge.close() for judge in self._judges]
-        await asyncio.gather(*tasks, *judges, self._again.close(), self._sounds.close(), *voice, return_exceptions=True)
+        await asyncio.gather(*tasks, *judges, self._again.close(), self._sounds.close(), *shelf, *voice, return_exceptions=True)
         self._db.close()
 
 
@@ -189,5 +193,5 @@ def written_answers(env, *, db_path, night, limit, limits, clock):
     key = env[KEY_NAME].strip()
     return WrittenAnswers(
         db_path=db_path, night=night, client=AsyncSarvamAI(api_subscription_key=key), purse=Purse(LEDGER, limit=limit), limits=limits,
-        clock=clock, synthesize=SarvamVoice(key=key),
+        clock=clock, synthesize=SarvamVoice(key=key), way=Vectors(key),
     )

@@ -7,7 +7,8 @@ fails on its way stays at its most, because Sarvam may have done the work. When 
 A row that a person's question made also says `day` (`book/day.py`), `whose` it was and from which `mark`; no other row has a day. One that was asked or
 said in a club says which `club`, and in an open evening `visits` too. A letter that was put into another language says
 `letters`, the sum of whoever pays for it, and `letters_club`, that of their club; its `club` is there to be read and is not
-added up: letters never use up what a club may ask and say.
+added up: letters never use up what a club may ask and say. What was asked of the shelf says `shelf`, with `shelf_person` and `shelf_address`, and counts in no sum of what
+somebody asks Svaram.
 """
 
 import fcntl
@@ -28,7 +29,8 @@ LEDGER = DATA / "ledger.jsonl"
 OWNER_ONLY, EVERYBODY_ELSE = 0o600, 0o077  # file modes: what was spent is nobody else's on the machine
 USUAL_LIMIT = 20.0  # rupees, over everything the ledger holds; give --limit for more
 ON_ITS_WAY = "on its way"  # the amount of a request that is not settled
-QUESTIONS, LETTERS = ("whose", "mark", "club", "visits"), ("letters", "letters_club")  # the sums of a day that a row counts in, beside everybody's
+# The sums of a day that a row counts in, beside everybody's.
+QUESTIONS, LETTERS, SHELF = ("whose", "mark", "club", "visits"), ("letters", "letters_club"), ("shelf", "shelf_person", "shelf_address")
 JUST_SENT = 60.0  # seconds after which the answer to a request will not come any more
 
 
@@ -92,7 +94,7 @@ class Sums:
 
     def of(self, day=None, **one):
         """Rupees of everything; or of a day's questions; or of those of `whose`, `mark`, `club` or `visits` among them, or of the
-        letters of `letters` or `letters_club`. A request that is not settled counts at the most it can cost."""
+        letters of `letters` or `letters_club`, or of the shelf's. A request that is not settled counts at the most it can cost."""
         return self._sums.get(_name(day, **one), 0.0)
 
     def settled(self, day=None, **one):
@@ -110,7 +112,7 @@ def _sums_of(row):
     day = row.get("day")
     names = [_name(None)]
     if day:
-        kinds = LETTERS if row.get("letters") else QUESTIONS
+        kinds = LETTERS if row.get("letters") else SHELF if row.get("shelf") else QUESTIONS
         names += [_name(day), *(_name(day, **{kind: row[kind]}) for kind in kinds if row.get(kind))]
     return names
 

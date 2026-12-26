@@ -35,6 +35,9 @@ class Limits:
     letters_a_person: int = 20
     rupees_for_letters_a_person: float = 1.0
     rupees_for_letters_a_club: float = 3.0
+    rupees_for_shelf_a_person: float = 1.0
+    rupees_for_shelf_an_address: float = 3.0
+    rupees_for_shelf: float = 5.0
     only_the_book_in: str = ""
     only_when_asked_in: str = ""  # a language in which one harmless remark is corrected in the measure (`tests/facts.py`) belongs here
 
@@ -77,6 +80,9 @@ WHAT = {
     "letters_a_person": "letters that one person of a club may send in a day, those taken back counted",
     "rupees_for_letters_a_person": "rupees at Sarvam for putting letters into other languages, for one person in a day; used up, a letter is read in its writer's own words",
     "rupees_for_letters_a_club": "the same for one club",
+    "rupees_for_shelf_a_person": "rupees at Sarvam that asking the shelf for a book may cost for one person in a day; whoever is nobody yet counts as one person with all such from their address",
+    "rupees_for_shelf_an_address": "the same for one address",
+    "rupees_for_shelf": "the same for everybody; it is a part of the rupees of the day, and stops before those that are kept for asking in writing",
     "only_the_book_in": "languages, like kn or kn,mr, in which an answer in writing is the book's own line and nothing that a model wrote",
     "only_when_asked_in": "languages in which Svaram puts nobody right by itself in a talk: what is said in them is written down and not checked",
 }
