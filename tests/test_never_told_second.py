@@ -151,6 +151,6 @@ def test_nor_do_the_shelf_svarams_own_sentences_its_parts_name_and_what_the_mode
     row = next(book for book in load_shelf().books if book.id == KEY)
     own = OF[KEY]
     said = [row.says["en"], second.nights[0].called["en"], second.nights[0].who, own.people, own.once_more, own.on_cards, INSTRUCTION, json.dumps(json.loads((WORDS / "en.json").read_text(encoding="utf-8"))["svaram"], ensure_ascii=False)]
-    said.append(json.dumps(json.loads((WORDS / "kn.json").read_text(encoding="utf-8"))["svaram"]["from_english"]["of_other_books"][KEY]["examples"]))
+    said.append(json.dumps(json.loads((WORDS / "kn.json").read_text(encoding="utf-8"))["svaram"]["from_english"]["of_other_books"]["2"]["examples"]))
     for text in said:
         assert told_too_early(text, LAST_LINE) == [], text[:80]

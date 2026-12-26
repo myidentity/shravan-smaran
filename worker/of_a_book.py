@@ -110,6 +110,7 @@ def takes_for_ours(text, language, book=FIRST):
 
 
 def from_english(words, book=FIRST):
-    """Of the words file's `svaram` what whoever puts an answer about this book into the language is given: some of the book's words, and examples."""
+    """Of the words file's `svaram` what whoever puts an answer about this book into the language is given: some of the book's words, and examples. Another book has its own
+    under its number: no file of the page names one."""
     given = words["from_english"]
-    return given if book.key == FIRST.key else given["of_other_books"][book.key]
+    return given if book.key == FIRST.key else given["of_other_books"][str(book.number)]
