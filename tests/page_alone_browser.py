@@ -107,9 +107,10 @@ def heard_of(server, *kinds):
 
 
 def but_for_the_third_place(said, code):
-    """What `everything` gives, without the name of the third place at the foot: the one word about others that somebody who reads alone is told."""
-    foot = json.loads((PAGE / "words" / f"{code}.json").read_text(encoding="utf-8"))["cards"]
-    for one in (foot["label"]["tabs"], foot["tab_club"]):
+    """What `everything` gives, without what somebody who reads alone is told of others: the name of the third place at the foot, and a newcomer's one line over it."""
+    words = json.loads((PAGE / "words" / f"{code}.json").read_text(encoding="utf-8"))
+    foot = words["cards"]
+    for one in (foot["label"]["tabs"], foot["tab_club"], " ".join(words["back"]["with_others"])):
         said = "\n".join(line for line in said.split("\n") if line.strip() != one)
     return said
 

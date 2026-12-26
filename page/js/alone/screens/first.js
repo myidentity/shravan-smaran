@@ -1,7 +1,7 @@
 // The first screen: what this is, for whoever has never been here, and where she was, for whoever comes back.
 
 import { html } from "../../html.js";
-import { isShared } from "../../keep.js";
+import { clubHere, isShared } from "../../keep.js";
 import { NAMES } from "../../languages.js";
 import { places } from "../../cards/foot.js";
 import { draw } from "../parts.js";
@@ -35,6 +35,13 @@ export const awaited = (reader, say, app) => frame({
   wall: html`<p class="meta" data-key="meta">${isDark(reader) && seeking(say)}</p>`,
 });
 
+/** For whoever is in no club: that one can read with others, over the place it leads to. */
+function withOthers(say) {
+  if (clubHere() !== null) return null;
+  const [others, come] = say.back("with_others");
+  return html`<button type="button" class="with-others" data-press="club" data-key="others"><span><b>${others}</b>&#32;<u>${come}</u></span></button>`;
+}
+
 export function first(reader, say, app) {
   const [ask, answer] = say("promise");
   const promise = html`${draw("leaves")}<div class="promise-box"><h1 class="promise">${ask}<br>${together(answer, STAY[reader.language])}</h1><p>${say("promise_more")}</p></div>`;
@@ -50,7 +57,7 @@ export function first(reader, say, app) {
       ${foot(
         button({ press: "begin", value: "eye", sign: "book", word: say("read_myself") }),
         button({ press: "begin", value: "ear", sign: "play", word: say("read_to_me"), kind: "main" }),
-      )}`,
+      )}${withOthers(say)}`,
     tabs: places(reader.cards, say, "book"),
   });
 }

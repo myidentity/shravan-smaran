@@ -7,6 +7,7 @@ import pytest
 
 from tests import page_alone_screens
 from tests.page_alone_browser import alone, opens, tap  # noqa: F401
+from tests.page_browser import LOW, PHONE, settle
 from tests.page_together_browser import browser, club, live, phone, until, wait_for, words  # noqa: F401
 
 pytestmark = pytest.mark.browser
@@ -91,3 +92,37 @@ def test_on_a_phone_of_one_it_is_not_there(alone, opens):  # noqa: F811
     page = opens()
     page.wait_for_selector("button[data-press=go_on]")
     assert page.locator("button[data-press=not_you]").count() == 0
+
+
+OTHERS = "button.with-others[data-press=club]"
+
+
+def test_a_newcomer_reads_that_there_are_others_and_the_line_leads_where_club_leads(alone, opens):  # noqa: F811
+    page = opens(wait="[data-press=begin]")
+    assert page.locator(OTHERS).inner_text().replace("\n", " ") == "With others? Join an evening, or start a club."
+    assert page.locator(".wall .foot [data-press]").evaluate_all("all => all.map((one) => one.dataset.press)") == ["begin", "begin"], "the two ways into the book stay as they are"
+    with page.expect_navigation():
+        page.wait_for_timeout(850)
+        page.locator(OTHERS).click()
+    assert page.evaluate("location.pathname") == "/club"
+
+
+def test_who_is_in_a_club_already_does_not_read_it(alone, opens):  # noqa: F811
+    page = opens(wait="[data-press=begin]", script="""localStorage.setItem("club:abc", '{"secret": "hers"}')""")
+    assert page.locator(OTHERS).count() == 0
+
+
+def test_nor_does_who_has_begun(alone, opens):  # noqa: F811
+    alone.be(line=page_alone_screens.LINE)
+    page = opens()
+    page.wait_for_selector("button[data-press=go_on]")
+    assert page.locator(OTHERS).count() == 0
+
+
+@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("size", [PHONE, LOW])
+def test_she_and_the_book_give_the_line_room_and_do_not_go(alone, opens, code, size):  # noqa: F811
+    page = opens(size=size, locale=f"{code}-IN", wait="[data-press=begin]")
+    settle(page)
+    for one in (".lean", ".stands"):
+        assert page.locator(one).evaluate("one => one.getBoundingClientRect().height") > 80, one
