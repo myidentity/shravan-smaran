@@ -74,7 +74,7 @@ words herself finds them in the text, like plates in a book.
   and presses "Begin"; it answers from both nights, and nothing of the second reaches whoever has not finished the first. Two days of one reader were walked with the real LiveKit and Sarvam, in English and in Kannada, on a browser driven by a script: on the
   second they went on into Night Two, and a question asked aloud there was answered from its lines, 2.8 and 2.7 seconds after its end.
   Then clubs in both nights: a club that reads together reads Night Two when everybody in its room has finished Night One; one that never meets writes after each night, and what was written after Night Two is told
-  to nobody who has not finished Night One.
+  to nobody who has not finished Night One. Both were walked by a script from the first line of the one night to the end of the other, with a made-up LiveKit and a made-up Sarvam, not live.
 
 ## Run it
 
