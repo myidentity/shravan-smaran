@@ -51,13 +51,15 @@ function toCome({ rows }, say) {
 const nights = (reader, say) =>
   html`<ul class="nights ${reader.rows.length > 1 && "many"}" aria-label="${say.back("label.nights")}" data-key="nights">${reader.rows.map((row) => aNight(row, reader, say))}${toCome(reader, say)}</ul>`;
 
-/** "Begin" is the main press where a night waits that she has not begun; else it is what she kept. */
+/** The main press belongs to a night that she has not heard to its end: "Begin", or "And then?" where she is half-way in it while she hears an earlier one again. Else it is what she kept. */
 function presses(reader, say) {
-  const next = reader.rows.find((row) => reader.stageOf(row) === "not_begun");
+  const next = reader.rows.find((row) => reader.stageOf(row) !== "finished");
   if (!next) return shareKept(reader, say, "main");
-  const begin = button({ press: "go_on", value: next === reader.open ? null : next.number, sign: "play", word: say.back("begin"), kind: "main", last: true });
+  const isWaiting = reader.stageOf(next) === "not_begun", word = isWaiting ? say.back("begin") : say("and_then");
+  const label = isWaiting ? null : `${nightName(say, next.number)}. ${word}`; // two moons say "And then?" there
+  const onward = button({ press: "go_on", value: next === reader.open ? null : next.number, sign: "play", word, label, kind: "main", last: true });
   const share = shareKept(reader, say);
-  return share ? pair(share, begin) : begin;
+  return share ? pair(share, onward) : onward;
 }
 
 /** One at most; the same press takes it off. */

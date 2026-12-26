@@ -48,7 +48,7 @@ WAITS = {**TWO, "time": "9 minutes", "moon": "young", "ticked": False, "press": 
 @pytest.mark.parametrize(("line", "furthest", "says", "one", "second", "main"), [
     (None, None, "You finished Night One.", AGAIN, WAITS, "Begin"),
     (lambda first, last: LINE, lambda first, last: first - 1, "You finished Night One.", ON, WAITS, "Begin"),
-    (lambda first, last: LINE, lambda first, last: first + 20, "You finished Night One.", ON, {**TWO, **ON, "time": "6 minutes left", "moon": "waxing", "ticked": False}, "Share what you kept"),
+    (lambda first, last: LINE, lambda first, last: first + 20, "You finished Night One.", ON, {**TWO, **ON, "time": "6 minutes left", "moon": "waxing", "ticked": False}, "And then?"),
     (lambda first, last: last, None, "You finished Night Two.", AGAIN, {**TWO, **AGAIN, "time": None, "moon": "full", "ticked": True}, "Share what you kept"),
     (lambda first, last: first + 8, lambda first, last: last, "You finished Night Two.", AGAIN, {**TWO, **ON, "time": None, "moon": "full", "ticked": True}, "Share what you kept"),
     (lambda first, last: LINE, lambda first, last: last, "You finished Night Two.", ON, {**TWO, **AGAIN, "time": None, "moon": "full", "ticked": True}, "Share what you kept"),
@@ -132,6 +132,18 @@ def test_once_more_of_night_one_while_two_is_half_way_keeps_the_place_in_two(alo
     tap(page, "leave")
     page.wait_for_selector(".phone.home")
     assert moons(page)[1]["time"] == "6 minutes left" and alone.you["furthest"] == first + 20
+
+
+def test_half_way_in_two_the_main_press_goes_on_there_also_while_one_is_heard_once_more(alone, opens):  # noqa: F811
+    """What she has never heard comes before what she hears again; and it says to whoever has the screen read out which night it goes on with."""
+    stands(alone, lambda first, last: LINE, lambda first, last: first + 20)
+    page = opens(wait=".phone.home")
+    main = page.locator(".main")
+    assert main.get_attribute("aria-label") == "Night Two. And then?" and page.locator(".pair [data-press=share_kept]").count() == 1
+    page.wait_for_timeout(850)
+    main.click()
+    wait_for(page, lambda: alone.you["place"] == "reading")
+    assert alone.said("go_on")[0]["night"] == 2 and alone.you["line"] == two(alone)[0] + 20
 
 
 @pytest.mark.parametrize("way", ["ear", "eye"])
