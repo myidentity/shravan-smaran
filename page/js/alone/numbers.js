@@ -12,12 +12,16 @@ export function look({ line, furthest }, first, last) {
 }
 
 /** The next press that has to be told so that the server is where this page is, or null when it is there, or cannot be brought.
- * `here`: {place, way, line, code, night} of this page; `there`: the server's `you`, and the night that is open there. */
+ * `here`: {place, way, line, code, night, book} of this page; `there`: the server's `you`, and the night that is open there. */
 export function nextPress(here, there) {
-  const { place, way, line, code, night } = here;
+  const { place, way, line, code, night, book } = here;
   if (place === "asking") return null; // a question that the server does not know of any more is over: see model.js
-  if (!there) return place === "door" ? null : ["begin", { code, way }];
+  if (!there) return place === "door" ? null : ["begin", { code, way, ...(book ? { book } : {}) }];
   if (there.language !== code) return there.place === "door" ? ["language", { code }] : ["leave", {}];
+  if (book !== there.book) {
+    if (place !== "door") return ["go_on", { way: place === "text" ? "eye" : "ear", book, night }];
+    return there.place === "door" ? ["open_book", { book }] : ["leave", {}]; // it is opened from the first screen alone
+  }
   if (place !== "door" && night !== there.night) return ["go_on", { way: place === "text" ? "eye" : "ear", night }]; // nothing else leads into another night
   if (["reading", "paused"].includes(place) && line < there.line) return ["restart", { way }]; // `at` never goes back
   if (there.place === place && (place === "door" || there.way === way)) return null;

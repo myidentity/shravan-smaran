@@ -8,6 +8,7 @@ import { Share } from "../kept/model.js";
 import { Nights } from "../night.js";
 import { Shelf } from "../shelf/model.js";
 import { Book } from "../sound.js";
+import { Books } from "./books.js";
 import { Line } from "./line.js";
 import { look, nextPress } from "./numbers.js";
 import { NO, field, no, sending, taken, written } from "./question.js";
@@ -24,6 +25,8 @@ export class Reader {
     Object.assign(this, { kept, draw, language });
     this.languages = ["en", "kn"];
     this.you = null; // what the server last said of her
+    this.books = new Books(this); // which one is open. `rows`, `line`, `furthest` and `anew` below are of that one
+    this.fromClub = false; // a press in her club has led here
     this.rows = []; // what the server last said of the nights that she may open, each with the language in which it said it (`reader.nights`)
     this.over = null; // what is used up today
     this.place = "door"; // where she is, as this page shows it
@@ -68,10 +71,15 @@ export class Reader {
 
   hello(page) {
     const secret = this.kept.get("secret");
-    return secret ? { alone: true, page, secret } : { alone: true, page };
+    return { alone: true, page, ...(secret ? { secret } : {}), ...(this.fromClub ? { from_club: true } : {}) };
   }
 
   // Reading the model
+
+  /** What the server last said of her, if it was of the book that is open here: her two numbers there are of one book. */
+  get here() {
+    return this.you && this.books.named(this.you.book) === this.books.open ? this.you : null;
+  }
 
   /** The row of the night that she has open: the one in which her place stands. */
   get open() {
@@ -80,22 +88,22 @@ export class Reader {
 
   /** Its lines and its sound. Any other night is fetched only when she opens it. */
   get night() {
-    return this.nights.get(this.language, this.open.number);
+    return this.nights.get(this.language, this.open.number, this.books.open);
   }
 
   /** Its lines have not come for a while: there is nothing to read, and the screen says why. */
   get isLate() {
-    return this.nights.isLate(this.language, this.open.number);
+    return this.nights.isLate(this.language, this.open.number, this.books.open);
   }
 
-  /** The furthest line she has come to in the whole book: by what the server last said, or by this page, whichever is further. */
+  /** The furthest line she has come to in the whole of the open book: by what the server last said, or by this page, whichever is further. */
   get reached() {
-    return Math.max(this.you?.furthest ?? 0, this.furthest ?? 0);
+    return Math.max(this.here?.furthest ?? 0, this.furthest ?? 0);
   }
 
   /** How far she is in a night: "not_begun", "inside" or "finished". By its last line where this page knows it, else by what the server last said. */
   stageOf({ number, first, stage }) {
-    const last = this.nights.known(this.language, number)?.last;
+    const last = this.nights.known(this.language, number, this.books.open)?.last;
     if (last ? this.reached >= last : stage === "finished") return "finished";
     if (this.reached < first) return "not_begun";
     return "inside";
@@ -123,17 +131,17 @@ export class Reader {
 
   /** She has come to some line of the book. */
   get hasBegun() {
-    return Boolean(this.you && this.night) && this.reached >= this.rows[0].first;
+    return Boolean(this.here && this.night) && this.reached >= this.rows[0].first;
   }
 
   /** She is in the night she has open for the first time: there is something to go on from. */
   get isUnderWay() {
-    return Boolean(this.you && this.night) && this.stageOf(this.open) === "inside";
+    return Boolean(this.here && this.night) && this.stageOf(this.open) === "inside";
   }
 
   /** She has come to the last line of the night she has open, once and for all. */
   get hasFinished() {
-    return Boolean(this.you && this.night) && this.stageOf(this.open) === "finished";
+    return Boolean(this.here && this.night) && this.stageOf(this.open) === "finished";
   }
 
   /** She has finished the night she has open, has begun it anew, and has not come to its end again: there is a place to go on from. */
@@ -171,12 +179,16 @@ export class Reader {
     this.draw();
   }
 
-  takeReader({ languages, you, nights = [], over, cards, club_light: isLit }) {
-    const first = !this.server.greeted;
-    Object.assign(this, { languages, you, over, rows: nights.map((row) => ({ ...row, language: you?.language })) });
-    if (first && this.server.fresh && you) this.adopt(you);
+  takeReader({ languages, you, books, nights = [], over, cards, club_light: isLit }) {
+    const first = !this.server.greeted, rows = nights.map((row) => ({ ...row, language: you?.language }));
+    Object.assign(this, { languages, you, over, fromClub: false });
+    this.books.take({ books, you, rows });
+    if (first && this.server.fresh && you && this.place === "door") this.books.turnTo(you.book); // what she had open last
+    if (this.here || !you) this.rows = rows;
+    if (first && this.server.fresh && this.here) this.adopt(you);
+    else if (this.here && this.furthest === null) Object.assign(this, { line: you.line, furthest: you.furthest }); // opened here, and only now said
     if (first && !you && this.kept.get("secret")) forgetHer(this.kept); // the server knows nobody by it any more
-    if (you && this.anew === !you.finished) this.anew = null; // it knows it too now
+    if (this.here && this.anew === !you.finished) this.anew = null; // it knows it too now
     if (first) setTimeout(() => this.catchUp()); // after this hello is over
     else if (this.waiting === 0 && !this.bringing) this.compare();
     this.cards.clubLight = Boolean(isLit);
@@ -195,7 +207,7 @@ export class Reader {
   compare() {
     const { you, place } = this;
     if (!you) return;
-    if (this.untold.length === 0 && place !== "reading") this.furthest = you.furthest;
+    if (this.here && this.untold.length === 0 && place !== "reading") this.furthest = you.furthest;
     if (place === "asking" && (you.place !== "asking" || this.over)) this.talk.ended(NO[this.over]);
     else if (place !== "asking" && you.place === "asking") this.bring(); // a call that came too late
   }
@@ -214,8 +226,9 @@ export class Reader {
     this.bringing = true;
     for (let tries = 0; tries < TRIES && this.server.greeted && !this.replaced; tries++) {
       this.recount();
-      const there = this.you && { ...this.you, night: this.rows.filter(({ first }) => this.you.line >= first).at(-1)?.number };
-      const next = nextPress({ place: this.place, way: this.way, line: this.line, code: this.language, night: this.open.number }, there);
+      const { first: id, open } = this.books;
+      const there = this.you && { ...this.you, night: this.here ? this.rows.filter(({ first }) => this.you.line >= first).at(-1)?.number : null };
+      const next = nextPress({ place: this.place, way: this.way, line: this.line, code: this.language, night: this.open.number, book: open ?? (this.you ? this.you.book && id : undefined) }, there);
       if (!next) break;
       const { why } = await this.server.ask(...next);
       if (why) await new Promise((resolve) => setTimeout(resolve, AGAIN));
@@ -225,8 +238,8 @@ export class Reader {
 
   /** Tells how far she has come meanwhile, in the way that counts where the server has her. */
   recount() {
-    if (this.you?.place === "reading" && this.line !== null) this.server.tell("at", { line: this.line });
-    if (this.you?.place === "text") this.untold = this.untold.filter((view) => !this.server.tell("view", view));
+    if (this.here?.place === "reading" && this.line !== null) this.server.tell("at", { line: this.line });
+    if (this.here?.place === "text") this.untold = this.untold.filter((view) => !this.server.tell("view", view));
   }
 
   /** A newer page of hers has taken over: this one falls silent and does not come back by itself. */
@@ -259,8 +272,9 @@ export class Reader {
 
   follow() {
     this.book.use(this.night);
-    if (this.night && this.line === null && this.place !== "door") this.beginAt(this.night.first);
+    if (this.night && this.line === null && this.place !== "door" && !this.books.isPlaceAwaited) this.beginAt(this.night.first);
     if (this.place === "reading" && !this.book.playing && !this.book.finished) this.read(this.line);
+    if (this.place === "text" && this.opening === null && this.last === null && this.line !== null && this.night) this.opening = this.line; // a text that was opened before anybody knew where
     this.talk.follow();
     this.draw();
   }
@@ -277,7 +291,7 @@ export class Reader {
 
   /** The book is read from the beginning of a line, and on. In the tap itself where the phone asks for one. */
   read(line) {
-    if (!this.night) return this.book.wake();
+    if (!this.night || this.books.isPlaceAwaited) return this.book.wake();
     this.line = line ?? this.night.first;
     Object.assign(this, { held: false, listened: null, sounding: null });
     this.book.play(this.line);

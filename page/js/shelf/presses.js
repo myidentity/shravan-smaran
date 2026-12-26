@@ -3,7 +3,7 @@
 export const PRESSES = {
   shelf_again: ({ shelf }) => shelf.open(),
 
-  // A book that is not here; one that is, is pressed as "Book" at the foot
+  // A book that is not here; what one that is does, stands in `alone/presses.js`
   one_book: ({ shelf }, id) => shelf.show(id),
   back_to_shelf: ({ shelf }) => shelf.show(null),
 

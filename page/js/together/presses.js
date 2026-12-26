@@ -1,6 +1,7 @@
 // What the buttons of the evening do, beside those of `../presses.js`. What must happen in the tap itself (the microphone, the first sound) stands before any await.
 
 import { leaveThem, PRESSES as OF_THE_CARDS } from "../cards/presses.js";
+import { FROM_CLUB } from "../keep.js";
 import { goOn, PRESSES as OF_A_CLUB } from "../presses.js";
 import { PRESSES as OF_LEAVING } from "../leaving/presses.js";
 import { PRESSES as OF_READING_LETTERS } from "../letters/read/presses.js";
@@ -17,7 +18,7 @@ const OF_THE_EVENING = {
   },
 
   // The other places at the foot: her own book is on another page
-  book: () => location.assign("/"),
+  book: () => location.assign(`/${FROM_CLUB}`),
   club: leaveThem,
 
   // The way in
@@ -48,7 +49,7 @@ const OF_THE_EVENING = {
     if (atTheEnd && !club.state.discussion && club.state.may_discuss) await OF_THE_TALK.discuss(club); // "Talk with the others"
   },
 
-  read_alone: () => location.assign("/"),
+  read_alone: () => location.assign(`/${FROM_CLUB}`),
 
   // The night's end
   enough: (club) => OF_A_CLUB.leave(club),

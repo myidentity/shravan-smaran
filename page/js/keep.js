@@ -88,6 +88,11 @@ export function isNobody(kept) {
   kept.set("been", undefined);
 }
 
+// What a press in a club puts after "/" when it leads to her own book. No secret, and in no log: a browser keeps what stands after # to itself. A club has the first book, so that one is
+// open then, whichever she had open last (`alone/go_on.js`).
+export const FROM_CLUB = "#from-club";
+export const GO_ON = "#go-on"; // and it goes on at once, in the way she used last
+
 /** Where "Club" leads: to this phone's club, or to where there is an open evening and a club can be started. */
 export function clubAddress() {
   const link = clubHere();

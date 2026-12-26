@@ -1,11 +1,10 @@
 // What the buttons of the club's page do, and those behind it (`screens/aside.js`). `club.aside`: which of these stands there now, null for the page itself.
 
+import { GO_ON } from "../keep.js";
 import { comingSunday, fitting, inIndia } from "../starting/days.js";
 import { copy, invite } from "../starting/invitation.js";
 import { speaker } from "../words.js";
 import { meets } from "./hour.js";
-
-const HER_BOOK = "/#go-on"; // no secret: her own page goes on at once, in the way she used last
 
 /** What goes into an invitation: her own first name, the club's name and its link, nobody else's name. */
 function invitation(club) {
@@ -24,7 +23,7 @@ function chosenFirst(club) {
 }
 
 export const PRESSES = {
-  read_on: () => location.assign(HER_BOOK),
+  read_on: () => location.assign(`/${GO_ON}`),
 
   /** The page itself again. */
   our_page: (club) => club.change({ aside: null, trouble: false }),

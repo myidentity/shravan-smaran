@@ -24,6 +24,23 @@ export const PRESSES = {
   to_letters: (_, night) => goToTheLetters(night),
   not_you: () => (changeOver(), location.reload()), // as whoever opens this phone's own book
 
+  // Two books
+  /** A book on the shelf that can be read: its own first screen. */
+  open_book(reader, id) {
+    const isAnother = turnTo(reader, id);
+    if (isAnother && reader.you) reader.tell("open_book", { book: id });
+    reader.follow();
+  },
+
+  /** Straight into it, by ear or by eye as she read last. Whoever has never read here chooses that on its first screen. */
+  read_book(reader, id) {
+    if (!reader.you) return PRESSES.open_book(reader, id);
+    const isAnother = turnTo(reader, id);
+    close(reader);
+    into(reader, reader.way ?? "ear");
+    reader.tell("go_on", { way: reader.way, ...(isAnother ? { book: id } : {}) });
+  },
+
   // The first screen
   language(reader, code) {
     reader.change({ language: code });
@@ -35,7 +52,7 @@ export const PRESSES = {
     if (reader.you) return goOn(reader, way);
     if (reader.night) reader.beginAt(reader.night.first);
     into(reader, way);
-    const why = await reader.tell("begin", { code: reader.language, way });
+    const why = await reader.tell("begin", { code: reader.language, way, ...reader.books.beside });
     if (!why || why === "here") return;
     reader.quiet();
     reader.change({ place: "door", way: null, line: null, furthest: null, question: null, notice: SAYS[why] ?? "one_moment" });
@@ -136,6 +153,14 @@ export const PRESSES = {
 };
 
 const SAYS = { people: "one_moment", people_today: "come_tomorrow" };
+
+/** Off the shelf, and with this book open. Says whether it is another than before. */
+function turnTo(reader, id) {
+  reader.books.first ??= reader.shelf.told?.books[0]?.id ?? null;
+  reader.shelf.close();
+  reader.cards.close();
+  return reader.books.turnTo(id);
+}
 
 /** Whatever belongs to a question is over. */
 function close(reader) {

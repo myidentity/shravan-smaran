@@ -31,10 +31,10 @@ const here = ({ nights }, say) => (nights === 1 ? say.shelf("night") : nights ? 
 const under = (book, say) => html`<span class="written">${written(book, say)}</span><span class="${book.nights ? "how-much" : "waits-for"}">${here(book, say)}</span>`;
 const lamp = ({ nights }) => nights && html`<i class="lamp-on">${draw("sign", "play")}</i>`;
 
-/** A book and all that is said of it, as one press. One that can be read leads where "Book" at the foot does, any other to its small sheet. */
+/** A book and all that is said of it, as one press. One that can be read leads to its own first screen, any other to its small sheet. */
 function press(book, say, inside, why = null) {
   const said = [book.name, book.writer, why, written(book, say), here(book, say)].filter(Boolean).map((one) => one.replace(/[.\s]+$/, "")).join(". ");
-  return html`<li data-key="${book.id}"><button type="button" class="its-book" data-press="${book.nights ? "book" : "one_book"}" data-value="${book.id}" aria-label="${said}">${inside}</button></li>`;
+  return html`<li data-key="${book.id}"><button type="button" class="its-book" data-press="${book.nights ? "open_book" : "one_book"}" data-value="${book.id}" aria-label="${said}">${inside}</button></li>`;
 }
 
 const boards = (reader, say) => html`<ul class="books" aria-label="${say.shelf("label.books")}" data-key="books">${reader.shelf.told.books.map((book) =>
