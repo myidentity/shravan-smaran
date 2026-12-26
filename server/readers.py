@@ -8,14 +8,16 @@ import logging
 import sqlite3
 
 from server.alone import NotNow
-from server.messages import CARD_MOVES, KEPT, MOVES_ALONE, WITHOUT_ANSWER, is_word
+from server.messages import CARD_MOVES, KEPT, MOVES_ALONE, SHELF_MOVES, WITHOUT_ANSWER, is_word
 from server.moves import Refused
 from server.nights import told as told_of_nights
 from server.pages import OWN, make_theirs
 from server.settings import club_room, own_room
+from server.shelf import ShelfRoad
 from server.smaran import telling
 from server.smaran.cards import NONE
 from server.state import reader_for
+from worker.spending import AtTheShelf
 from worker.written import Whose
 
 log = logging.getLogger("server")
@@ -32,6 +34,7 @@ class Readers:
         self.store, self.moves, self.cards, self.calls, self.her_calls, self.rooms = store, moves, cards, calls, her_calls, rooms
         self.allowance, self.addresses, self.written, self.ask_livekit = allowance, addresses, written, ask_livekit
         self.comes_by, self.club_light = comes_by, club_light
+        self.shelf = ShelfRoad(getattr(written, "shelf", None), moves.ready)  # a stand-in for the answers in writing may have none
         self.page_of = {}  # person: their one page
 
     def start(self):
@@ -73,6 +76,8 @@ class Readers:
             self._begin(page, message.get("code"), message.get("way"))
         elif t == "stir":
             self.her_calls.pressed(page.person)
+        elif t in SHELF_MOVES:
+            return self._at_the_shelf(page, t, message)
         elif t != "here":
             if page.person is None:
                 raise Refused("nobody yet")
@@ -220,6 +225,14 @@ class Readers:
             self._tell(page)  # it has cost something
         except sqlite3.Error as problem:
             log.error("person %s is not told what is left: %s", person, type(problem).__name__)
+
+    # Asking the shelf. It is no question about the book: nobody has to be somebody for it, and nothing of it is written
+
+    def _at_the_shelf(self, page, t, message):
+        if t == "ask_shelf":
+            _must_be_typed(message.get("text"))
+        room = page.person and own_room(self.store.home_of(page.person).link, page.person)
+        return self.shelf.take(page, message, AtTheShelf(room, self.addresses.mark(page.address)))
 
     # What is left, and telling
 

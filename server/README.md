@@ -41,6 +41,7 @@ link, for everybody, and the inviter's own.
 | `evenings.py`, `open_evening.py` | the open evening: when one can be begun, how it is made, over and deleted; and how it goes, from "Join now" to the night's end |
 | `her_call.py` | the call of somebody who reads alone: open only while she asks aloud |
 | `said.py` | the sound of an answer in writing, at its address |
+| `shelf.py` | asking the shelf, by anybody at `/`: between a page and `worker/shelf.py`; and the address of a recording, which is held in memory alone |
 | `calls.py` | LiveKit: passes, sending the worker, closing a room |
 | `rest.py` | closing a call that nobody uses |
 | `minutes.py`, `rooms.py` | counting the minutes of calls, and nobody in a room where nobody may be; which rooms are looked for |
