@@ -191,6 +191,7 @@ export class Reader {
     Object.assign(this, { languages, you, over, fromClub: false });
     this.books.take({ books, you, rows });
     if (first && this.server.fresh && you && this.place === "door" && this.waiting === 0) this.books.turnTo(you.book); // what she had open last, unless a press of hers is just opening another
+    if (you && !this.books.isHere) this.books.goBackTo(you.book);
     if (this.here || !you) this.rows = rows;
     if (first && this.server.fresh && this.here) this.adopt(you);
     else if (this.here && this.furthest === null) this.stand(you); // opened here, and only now said

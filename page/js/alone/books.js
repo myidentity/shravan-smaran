@@ -48,6 +48,18 @@ export class Books {
     return Boolean(you) && line === null && this.all.find(({ id }) => this.named(id) === this.open)?.stage !== "not_begun";
   }
 
+  /** Whether the open one can be read here, by what the server last said. */
+  get isHere() {
+    return !this.open || this.all.some(({ id }) => id === this.open);
+  }
+
+  /** The one that she has open on this page is not here any more: the first screen of the one that the server has open for her. */
+  goBackTo(id) {
+    this.reader.quiet();
+    Object.assign(this.reader, { place: "door", question: null });
+    this.turnTo(id);
+  }
+
   /** How far she is in a book, by what the server last said, or null: she is nobody yet, or it is not here. */
   stageOf = (id) => this.all.find((book) => book.id === id)?.stage ?? null;
 
