@@ -38,6 +38,31 @@ def test_nothing_that_comes_later_stands_on_it_and_not_how_the_writer_died():
 
 
 @pytest.mark.parametrize(
+    "text",
+    [
+        "The family goes from being well off into debt and poverty.", "The mother falls ill and dies.",
+        "Chapter titles after Night One give events away (a sister's wedding, Shyam's swimming, the mother's last illness, last wishes, ashes, memorial rite), so never read out the contents list.",
+        "a sister's wedding", "Shyam's swimming", "the mother's last illness", "last wishes", "ashes", "memorial rite",
+        "Not a story event, but keep it away too: sources say the writer took his own life.",
+        "In the end the mother falls ill and dies.", "His mother falls ill, and she dies.", "Shyam loses his mother.", "At the end of the book his mother is dead.",
+    ],
+)  # fmt: skip
+def test_each_of_these_is_caught_wherever_it_stands(text):
+    assert told_too_early(text), text
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "died in 1950", "Its writer, Pandurang Sadashiv Sane, was born in 1899 and died in 1950.", "Sane Guruji, who wrote of his mother, died in 1950.",
+        "He wrote this book about his mother and died in 1950.", "My mother was ill with malaria.", "Shyam tells of his mother. Its writer died in 1950.",
+    ],
+)  # fmt: skip
+def test_what_may_be_said_is_not_caught(text):
+    assert told_too_early(text) == []
+
+
+@pytest.mark.parametrize(
     ("text", "language", "is_it"),
     [
         ("Sane Guruji wrote it in jail.", "en", True), ("This book was made into a film.", "en", True), ("Its writer was a teacher.", "en", True),
