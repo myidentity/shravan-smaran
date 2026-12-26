@@ -169,9 +169,9 @@ not understood, or holds a number that makes no sense, changes nothing and close
   finished though a later one is here, because somebody there has not: "Not everybody has heard Night One yet." It says nothing of who. It is told anew when somebody comes or goes, also while the count runs: what counts is who is
   there when it is over.
 - `you.line` is her place in `night`: her line where it stands in it; else, in the middle of it, her furthest line; else its first. The `line` of `people` is kept within the same night: whoever stands before it is at its first line, whoever
-  stands behind it at its last.
+  stands behind it at its last. To who has the book open, somebody who is with the book in a later night is told of as `ended`, just as somebody who has finished hers; to who stands in the room their place stays `reading` or `paused`.
 - `you.in_book`: she has begun the book and not finished it, so "And then?" may lead her there from the room.
-- `discussion` is null unless one is open and she is in the room, reading or paused. `line` is how far it goes (it changes as people come and go), `by` who asked for it, `open_ms` for how
+- `discussion` is null unless one is open and she is in the room, reading or paused. `line` is how far it goes (it changes as people come and go), told to nobody further than the end of the newest night that they may open, `by` who asked for it, `open_ms` for how
   long it has been open. Who is in the room is in it. `invited_ms` is what is left of an invitation to her: 0 when she has put it away, when its 30
   seconds are over, when she was asking Svaram as it opened, and in the room.
 - `may_discuss`: somebody else of the club has a page open, and she (while she reads) or somebody in the room (while she is there) has begun the book,

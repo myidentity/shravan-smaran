@@ -72,7 +72,9 @@ words herself finds them in the text, like plates in a book.
   ([what is on it](#what-you-kept)). It was walked by a script with made-up sheets for sharing, not with a real phone or a messenger.
   Then a part of Night Two, "The lighthouse": 109 lines in English and Kannada, about nine and ten minutes, with twelve watercolours of its own and three cards. Whoever has finished Night One finds it there the same day
   and presses "Begin"; it answers from both nights, and nothing of the second reaches whoever has not finished the first. Two days of one reader were walked with the real LiveKit and Sarvam, in English and in Kannada, on a browser driven by a script: on the
-  second they went on into Night Two, and a question asked aloud there was answered from its lines, 2.8 and 2.7 seconds after its end. Clubs stay with Night One.
+  second they went on into Night Two, and a question asked aloud there was answered from its lines, 2.8 and 2.7 seconds after its end.
+  Then clubs in both nights: a club that reads together reads Night Two when everybody in its room has finished Night One; one that never meets writes after each night, and what was written after Night Two is told
+  to nobody who has not finished Night One.
 
 ## Run it
 
@@ -149,7 +151,7 @@ with one sentence on when to set it. Three things must not go wrong:
 
 ### What Svaram knows
 
-- The book up to the furthest sentence you have come to, over both nights, and nothing after it: also none of the names that only Night Two brings, while you have not begun it. In a club: Night One up to the sentence where you are. In a talk: as far as whoever is least far, and never beyond Night One.
+- The book up to the furthest sentence you have come to, over both nights, and nothing after it: also none of the names that only Night Two brings, while you have not begun it. In a club: up to the sentence where you are. In a talk: as far as whoever is least far, over both nights.
 - A few facts about the book and its writer, and what this app is: [one short sheet](book/shyamchi_aai/about.txt), and nothing that a model remembers of them. What the sheet does not have, it says it does not know.
 - What a word, a custom or a place is, from general knowledge.
 
@@ -173,7 +175,7 @@ after its last word, with the book's own sentence on the screen, nothing was sai
 ### Letters
 
 A club that never finds one hour together reads apart and writes: after a night each can write a few lines to the others, and each reads them in the language they read the book in.
-**A letter is closed for whoever has not finished that night,** so that nobody spoils it for them: they are told who has written, and nothing else. Whoever wrote one can take it back; nobody can change one.
+**A letter is closed for whoever has not finished that night,** so that nobody spoils it for them: they are told who has written, and nothing else; and whoever has not finished Night One is not told that there are letters after Night Two. Whoever wrote one can take it back; nobody can change one.
 
 A letter in another language is put into the reader's by `sarvam-105b-conversations`, with a task of its own ([worker/letter.py](worker/letter.py)); it is given the letter, the story's names that stand in it and the
 first names of the club that stand in it, and nothing else. **The writer's own words always stand open under it,** because the road is not safe: sixty short letters, as people of a club might write them
@@ -294,7 +296,8 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
   question later, the card shows the typed answer and the spoken one is never asked again.
 - `--only-the-book-in` does not reach the cards.
 - No settings, no choosing of a text size or a speed.
-- **A club reads Night One only,** also when everybody in it has finished it: it hears that night once more, its letters are those after Night One, and its page does not tell who is in Night Two. The open evening reads the end of Night One.
+- **A club that reads together reads the first night that somebody in its room has not finished.** So one new person brings everybody back to Night One, and the room says that not everybody has heard it yet, not who. The open evening
+  reads the end of Night One. A letter after Night Two that was written before a later one after Night One which you have seen does not light the lamp at "Club" when you come to it; it stands there all the same.
 - The addresses of Night Two's lines, sound and pictures are open to whoever types them, as Night One's later lines are. The app itself neither shows nor tells anything of them before their time.
 - A half-way place in a second reading is kept for the night you opened last only.
 - In a club that reads together nobody reads by eye or asks in writing yet. A phone is in one club at a time; whoever wants another leaves it first. She who started a club on the page has no
