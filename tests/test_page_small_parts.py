@@ -40,7 +40,7 @@ def test_the_library_is_one_fixed_version_with_its_hash():
 
 
 COLOURS = "bench.css", "older.css"  # the second once more, for older browsers
-DRAWINGS = ("alone/parts.js", "cards/drawings.js", "together/figures.js", "together/faces.js", "open_evening/puppets.js", "kept/drawings.js", "kept/picture.js")
+DRAWINGS = ("alone/parts.js", "cards/drawings.js", "together/figures.js", "together/faces.js", "open_evening/puppets.js", "kept/drawings.js", "kept/picture.js", "shelf/covers.js", "shelf/covers_india.js", "shelf/covers_england.js")
 
 
 def test_the_picture_that_is_sent_has_the_colours_of_the_light_look():
