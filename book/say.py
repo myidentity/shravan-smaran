@@ -19,19 +19,19 @@ from book.prices import PRICES_READ_ON, SPEECH_RS_PER_1000_CHARACTERS, rupees, s
 from book.sarvam import NO_RETRIES_BY_THE_KIT, ONCE_MORE, Plain, ask, client_from_environment, run_plainly, tell
 
 MODEL = "bulbul:v4-flash"
-VOICE = "aparna_en_companion"  # Svaram's voice, in every language
+VOICE = "aparna_en_companion"  # Svaram's voice, in every language, and the storyteller's
 SAMPLE_RATE = 24000
 CODEC = "wav"
 MOST_CHARACTERS = 2500  # Sarvam's limit for one request
 
 
-def request_for(text, language):
+def request_for(text, language, voice=VOICE):
     """What is sent to Sarvam to have `text` spoken."""
     return {
         "text": text,
         "language_code": language.sarvam_code,
         "model": MODEL,
-        "speaker": VOICE,
+        "speaker": voice,
         "speech_sample_rate": SAMPLE_RATE,
         "output_audio_codec": CODEC,
     }
