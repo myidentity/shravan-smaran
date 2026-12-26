@@ -66,8 +66,13 @@ export class Reader {
   }
 
   /** By eye: the last line stands on her screen, or she has scrolled past it. */
-  get isAtTheEnd() {
+  get isAtTheLastLine() {
     return Boolean(this.night) && this.last === this.night.last;
+  }
+
+  /** And it has counted: who only looks ahead has not finished the night, here as on the server. */
+  get isAtTheEnd() {
+    return this.isAtTheLastLine && this.furthest >= this.night.last;
   }
 
   /** She has come to some line: there is something to go on from. */

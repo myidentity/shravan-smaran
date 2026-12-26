@@ -29,7 +29,8 @@ club's link is the last part of its address. They have one look and share all th
 - `css/alone.css`: what longer texts, a real field and a phone's keyboard need.
 - `js/alone/main.js`: the beginning; `model.js`: where she is and what brings the server there; `numbers.js`: her place and her furthest line, by the
   server's own rule; `presses.js`: what each button does; `view.js` and `screens/`: one function for each screen; `go_on.js`: who comes from the club's page goes on at once.
-- `js/alone/eyes.js`: which lines stand on the screen, when it has stood still, and that she stays at her line; `fits.js`: a long sentence on a low phone.
+- `js/alone/eyes.js`: which lines stand on the screen, when it has stood still, that she stays at her line, and when the last line has been before her: the panel that
+  then comes neither covers it nor goes again; `fits.js`: a long sentence on a low phone.
 - `js/alone/talk.js`: a question aloud; `question.js`: the steps of a question, aloud or in writing; `said.js`: an answer that is said on a press.
 - `js/alone/controls.js`: the phone's own controls; `parts.js`: the drawings.
 
