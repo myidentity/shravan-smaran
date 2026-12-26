@@ -74,9 +74,4 @@ export class Books {
     if (!(key in ITS_WORDS)) return null;
     return this.known?.[ITS_WORDS[key]] ?? "";
   }
-
-  /** What a book is called that is not the open one: null for that one, whose every screen says it, and until the shelf has come. */
-  nameOf(id) {
-    return this.named(id) === this.open ? null : this.reader.shelf.nameOf(id);
-  }
 }

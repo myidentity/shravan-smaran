@@ -56,7 +56,7 @@ export class Reader {
     this.cards = new Cards({
       line: this.server, ask: (t, more) => this.server.ask(t, more), place: () => this.place, there: () => this.you?.place,
       comeBack: () => this.replaced && this.comeBack(), draw: () => this.draw(), nobody: () => !this.you && !this.kept.get("secret"),
-      night: () => this.open.number, book: () => this.books.open, nameOf: (id) => this.books.nameOf(id),
+      night: () => this.open.number, book: () => this.books.open, nameOf: (id) => this.shelf.nameOf(id),
     });
     this.cards.hasShelf = true;
     this.shelf = new Shelf({

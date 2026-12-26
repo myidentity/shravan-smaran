@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from book.books import BOOKS
+from book.cards import cards_file, load_cards
 from book.night import lines_in
 from book.one_night import called_file
 from book.pictures import load_pictures, pictures_file
@@ -37,13 +38,22 @@ def the_book_itself(server):
     pictures = {way: {str(line): f"{AT}/picture/{table.folder}/{name}.webp" for line, name in rows.items()} for way, rows in (("by_ear", table.by_ear), ("plates", table.plates))}
     parts = a_night_of_the_second(lines=MANY, seconds_a_line=A_LINE, texts=texts)
     server.read_second({code: {**part, "called": called[code], "pictures": pictures} for code, part in parts.items()}, a_sound)
+    server.its_cards = _its_cards(book, texts) or OF_THE_SECOND
     there = server.folder / "second" / "pictures" / table.folder
     if not there.exists():
         there.symlink_to(book.folder / "pictures" / table.folder)
 
 
+def _its_cards(book, texts):
+    """The cards of the part as the server tells them, where they have been made."""
+    cards = [card for card in load_cards(cards_file(1, book.folder)) if not card.dropped]
+    return [{"number": 5510238890 + k, "from": "night", "book": SECOND_BOOK, "drawing": card.drawing, "question": card.question, "title": card.title, "points": card.points,
+             "quote": {code: texts[code][card.line] for code in texts}} for k, card in enumerate(cards)]  # fmt: skip
+
+
 def made_up(server):
     """As long, of plain sentences."""
+    server.its_cards = OF_THE_SECOND
     server.read_second(a_night_of_the_second(lines=MANY, seconds_a_line=A_LINE), a_sound)
 
 
@@ -54,7 +64,7 @@ def _in(server, code, line=INSIDE, way="ear", finished=None, furthest=None):
 
 def _finished(server, code, way="ear", finished=None, **how):
     """She has come to its last line, and has its three cards."""
-    return _in(server, code, START + MANY - 1, way, finished).hold(*OF_THE_SECOND, **(how or LATER))
+    return _in(server, code, START + MANY - 1, way, finished).hold(*server.its_cards, **(how or LATER))
 
 
 # Each takes the server and the language, says how things stand, and gives back what is left to do on the page.
@@ -144,7 +154,7 @@ def the_back_of_its_card(server, code):
 
 
 def its_card_while_the_first_is_open(server, code):
-    server.be(code, line=258).been(SECOND_BOOK, START + MANY - 1, finished=True).hold(*OF_THE_SECOND, new=True)
+    server.be(code, line=258).been(SECOND_BOOK, START + MANY - 1, finished=True).hold(*server.its_cards, new=True)
     return lambda page: (tap(page, "cards"), page.wait_for_selector("[data-press=show]"), page.wait_for_timeout(300))
 
 
@@ -159,7 +169,7 @@ def its_cards_are_done(server, code):
 
     def go(page):
         tap(page, "cards")
-        for _ in OF_THE_SECOND:
+        for _ in server.its_cards:
             tap(page, "show")
             tap(page, "remembered")
         page.wait_for_selector(".resting")
@@ -169,6 +179,7 @@ def its_cards_are_done(server, code):
 
 def what_she_kept(server, code):
     _finished(server, code).own_name = "Asha"
+    server.kept_of_the_second = list(server.its_cards)
     return lambda page: (tap(page, "share_kept"), page.wait_for_selector(".picture img"), page.wait_for_timeout(100))
 
 

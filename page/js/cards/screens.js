@@ -83,18 +83,22 @@ function hung(cards, side, inside) {
 const question = (cards, say) => hung(cards, "front", html`${
   cards.card.from === "own" && html`<p class="yours" data-key="when">${when(cards.card.asked, say)}</p>`}<h1 data-key="question">${cards.card.question}</h1>`);
 
-/** Whose night it was: that of the open book is said as everywhere, that of another one with its book's name. An open evening has the first book. */
-function reached({ told, card, nameOf }, say) {
-  const night = nightName(say, card.night), book = nameOf(card.book);
+/** Whose night it was: that of the open book is said as everywhere, that of another one with its book's name, and without that name nothing, or it would be taken for the open one's. An open
+ * evening has the first book. */
+function reached(cards, say) {
+  const { told, card } = cards, night = nightName(say, card.night);
   if (told.evening && !another(card.book)) return say.cards("from_the_evening");
-  return book ? say.cards("finished_of", { night, book }) : say.cards("finished_night", { night });
+  if (another(card.book) === cards.book()) return say.cards("finished_night", { night });
+  const book = cards.nameOf(card.book);
+  return book && say.cards("finished_of", { night, book });
 }
 
 /** A card at the end of the night. */
 function tonight(cards, say) {
   const { coming, isFirst } = cards;
+  const whose = isFirst && reached(cards, say);
   const about = isFirst
-    ? html`<b>${reached(cards, say)}</b> ${say.cards("so_that_it_stays")[coming.length - 1]}`
+    ? html`${whose && html`<b>${whose}</b>&#32;`}${say.cards("so_that_it_stays")[coming.length - 1]}`
     : html`<b>${say.cards(cards.isLast ? "the_last" : "the_next")}</b>`;
   return frame({
     kind: kind(cards),

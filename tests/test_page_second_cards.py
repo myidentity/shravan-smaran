@@ -84,14 +84,27 @@ def test_a_card_whose_picture_is_a_book_shows_its_own_and_so_it_hangs_in_the_tre
     assert page.locator(".in-tree").inner_html().count("M22 98C18 76") == 0, "with its light on it lies open, and has no cover"
 
 
-def test_where_the_shelf_does_not_come_the_sentence_is_true_without_the_name(alone, opens):  # noqa: F811
-    """And it is not asked for again and again."""
+def test_where_the_shelf_does_not_come_nothing_is_said_of_a_milestone(alone, opens):  # noqa: F811
+    """It would be taken for one of the book that is open. And the shelf is not asked for again and again."""
     alone.shelf_is_away = True
     alone.be(line=258).been(SECOND_BOOK, 10020).hold(*OF_THE_SECOND, new=True)
     page = opens()
     to_the_cards(page)
     page.wait_for_timeout(1500)
-    assert page.locator(".about").inner_text() == f"You reached Milestone One. {THREE}" and alone.shelves_asked == ["en"]
+    assert page.locator(".about").inner_text() == THREE and alone.shelves_asked == ["en"]
+
+
+def test_on_a_clubs_page_new_ones_of_the_second_book_are_not_said_to_be_of_the_clubs_milestone(browser, tmp_path):  # noqa: F811
+    server, opened = TogetherServer(tmp_path), []
+    try:
+        stands(server.hold(*OF_THE_SECOND, new=True), "en")
+        page = opener(browser, server, opened)(wait="main.our-club")
+        to_the_cards(page)
+        assert page.locator(".about").inner_text() == THREE
+    finally:
+        for context in opened:
+            context.close()
+        server.stop()
 
 
 def test_on_a_clubs_page_a_card_of_the_second_book_has_its_own_cover(browser, tmp_path):  # noqa: F811
