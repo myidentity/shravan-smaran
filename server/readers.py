@@ -10,6 +10,7 @@ import sqlite3
 from server.alone import NotNow
 from server.messages import CARD_MOVES, KEPT, MOVES_ALONE, WITHOUT_ANSWER, is_word
 from server.moves import Refused
+from server.nights import told as told_of_nights
 from server.pages import OWN, make_theirs
 from server.settings import club_room, own_room
 from server.smaran import telling
@@ -239,7 +240,8 @@ class Readers:
         ask = self.store.newest_ask(her.id) if her and her.place == "asking" else None
         cards = self.cards.summary(her.id) if her else NONE
         finished = her is not None and self.moves.has_finished(her)
-        reader = reader_for(her, finished, ask and ask.number, self.moves.ready, her and self._over(her, page), cards, her is not None and self.club_light(her.id))
+        nights = told_of_nights(self.moves.night, her) if her else []
+        reader = reader_for(her, finished, nights, ask and ask.number, self.moves.ready, her and self._over(her, page), cards, her is not None and self.club_light(her.id))
         if pressed or reader != page.shows:
             page.shows = reader
             page.tell(**reader)

@@ -93,7 +93,7 @@ def test_a_view_that_cannot_be_changes_nothing(made, view):
 
 @pytest.mark.parametrize(("lines", "counts"), [(60, True), (61, False)])
 def test_no_screen_holds_more_than_sixty_lines(made, monkeypatch, lines, counts):
-    monkeypatch.setattr(made.night, "starts", lambda language: dict.fromkeys(range(4, 200), 0.0))
+    monkeypatch.setattr(made.night.nights[0], "starts", lambda language: dict.fromkeys(range(4, 200), 0.0))
     for press in (made.moves.view, made.moves.read_far):
         stand(made, "text", 4, 4)
         if counts:

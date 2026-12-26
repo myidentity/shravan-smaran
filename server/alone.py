@@ -2,11 +2,12 @@
 change of the store, made whole or not at all, and one that is not allowed from the place where she is raises `Refused`.
 
 Two numbers go with her. `line` is her place, where the book goes on. `furthest` never goes back, and it alone decides what a
-question may be told.
+question may be told. The night she has open is the one in which `line` stands, and only `go_on` and `restart` lead into another (`nights.py`).
 """
 
 from server.messages import is_count
 from server.moves import Refused
+from server.nights import FINISHED, may_open, place_in, stage
 
 GOES_ON = {"ear": "reading", "eye": "text"}  # where the book is hers, by the way she reads
 BACK = {"ear": "paused", "eye": "text"}  # where she is when she asks aloud no more
@@ -61,21 +62,38 @@ class AloneMoves:
 
     # With the book
 
-    def go_on(self, person, way, line=None):
+    def go_on(self, person, way, line=None, night=None):
+        """`night`: the number of another night than the one she has open. One that she has not begun begins with this press ("Begin")."""
         _must_be_a_way(way)
         with self.store.change():
             found = self._from(person, "door", *WITH_THE_BOOK)
             self._keep_marked(found, line)
+            if night is not None:
+                self._open(self.store.person(person), self._that_she_may_open(found, night))
             self._to_the_book(found, way)
 
-    def restart(self, person, way):
-        """From the beginning: her place, and not what she has reached."""
+    def _open(self, her, night):
+        if night is self.night.of(her.line):
+            return
+        self.store.set_place_in_book(her.id, place_in(self.night, night, her))
+        self.store.set_in_book(her.id, True)
+
+    def restart(self, person, way, night=None):
+        """From the beginning, of the night she has open or of another: her place, and not what she has reached."""
         _must_be_a_way(way)
         with self.store.change():
             found = self._from(person, "door", *WITH_THE_BOOK)
-            self.store.set_numbers(person, self.night.first, found.furthest)
+            wanted = self.night.of(found.line) if night is None else self._that_she_may_open(found, night)
+            self.store.set_place_in_book(person, wanted.first)
             self.store.set_in_book(person, True)
             self._to_the_book(found, way)
+
+    def _that_she_may_open(self, her, number):
+        """No press leads into a night while the one before it is not finished, whoever sends it."""
+        wanted = next((night for night in may_open(self.night, her.furthest) if night is self.night.numbered(number)), None)
+        if wanted is None:
+            raise Refused("no night that is open for her")
+        return wanted
 
     def at(self, person, line):
         with self.store.change():
@@ -104,14 +122,15 @@ class AloneMoves:
 
     def ended(self, person):
         with self.store.change():
-            if self._from(person, "reading").line != self.night.last:
+            found = self._from(person, "reading")
+            if found.line != self.night.of(found.line).last:
                 raise Refused("the book is not at its last line")
             self.store.set_place(person, "ended")
             self.store.set_in_book(person, False)
 
     def has_finished(self, her):
-        """She has come to the last line, and has not begun anew since."""
-        return her.furthest >= self.night.last and not her.in_book
+        """She has come to the last line of the night she has open, and has not begun it anew since."""
+        return stage(self.night.of(her.line), her.furthest) == FINISHED and not her.in_book
 
     def leave(self, person):
         with self.store.change():
@@ -148,7 +167,7 @@ class AloneMoves:
     def _has_read(self, person, first, last):
         """By eye the end is no place of its own: whoever has the last line before her has finished."""
         self.store.set_numbers(person, first, last)
-        if last == self.night.last:
+        if last == self.night.of(last).last:
             self.store.set_in_book(person, False)
 
     def _from(self, person, *places):
@@ -170,14 +189,14 @@ class AloneMoves:
         self.store.set_place(before.id, GOES_ON[way])
 
     def _keep_marked(self, her, line):
-        """The line marked on her screen while the book is read to her: both numbers go along. Says whether it can be one."""
-        if her.place != "reading" or type(line) is not int or line < her.line or line not in self.night.starts(her.language):
+        """The line marked on her screen while the book is read to her: both numbers go along. Says whether it can be one: of the night she has open."""
+        if her.place != "reading" or type(line) is not int or line < her.line or line not in self.night.of(her.line).starts(her.language):
             return False
         self.store.set_numbers(her.id, line, line)
         return True
 
     def _must_be_a_view(self, her, first, last):
-        lines = self.night.starts(her.language)
+        lines = self.night.of(her.line).starts(her.language)
         if not (type(first) is type(last) is int and first in lines and last in lines and 0 <= last - first < MOST_IN_VIEW):
             raise Refused("no screen shows this")
 

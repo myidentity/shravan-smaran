@@ -48,7 +48,9 @@ def create_app(*, night, db_path, calls, written, times=Times(), page=PAGE, cloc
     app.router.add_get("/evening/{language}.json", files.evening)
     app.router.add_get("/evening-sound/{language}/{number}.m4a", files.turn)
     app.router.add_get("/night/{language}.json", files.night)
+    app.router.add_get("/night/{number}/{language}.json", files.night)
     app.router.add_get("/sound/{language}.m4a", files.sound)
+    app.router.add_get("/sound/{number}/{language}.m4a", files.sound)
     app.router.add_get("/picture/{folder}/{name}.webp", files.picture)
     for address in ("/said/{word}", "/said/{word}/{side}"):
         app.router.add_get(address, Said(written).answer, allow_head=False)
@@ -122,7 +124,8 @@ class _Files:
         return web.FileResponse(path, headers={"Content-Type": "audio/mp4"})
 
     async def night(self, request):
-        language, night = self._ready(request), self._night
+        language, night = self._ready(request), self._which(request)
+        at = "" if night.number == 1 else f"{night.number}/"
         lines, starts = night.lines(language), night.starts(language)
         return web.json_response(
             {
@@ -130,22 +133,24 @@ class _Files:
                 "first": night.first,
                 "last": night.last,
                 "seconds": night.seconds(language),
-                "sound": f"/sound/{language}.m4a",
+                "sound": f"/sound/{at}{language}.m4a",
                 "lines": {number: lines[number] for number in starts if number in lines},
                 "starts": starts,
-                "pictures": self._pictures(),
+                "pictures": _pictures(night),
             }
         )
 
     async def sound(self, request):
         """In byte ranges, which `FileResponse` does by itself. An iPhone plays it under this type only."""
-        return web.FileResponse(self._night.sound(self._ready(request)), headers={"Content-Type": "audio/mp4"})
+        return web.FileResponse(self._which(request).sound(self._ready(request)), headers={"Content-Type": "audio/mp4"})
 
-    def _pictures(self):
-        """The night's table, with the address of each picture."""
-        table = self._night.pictures()
-        rows = {"by_ear": table.by_ear, "plates": table.plates}
-        return {way: {line: f"/picture/{table.folder}/{name}.webp" for line, name in there.items()} for way, there in rows.items()}
+    def _which(self, request):
+        """The night of this address: Night One's has no number, and none of its own stands beside it."""
+        number = request.match_info.get("number", "1")
+        night = self._night.numbered(int(number)) if number.isascii() and number.isdigit() and len(number) < 4 else None
+        if night is None or (night.number == 1 and "number" in request.match_info):
+            raise web.HTTPNotFound
+        return night
 
     async def picture(self, request):
         """`FileResponse` answers a browser that has it already with "not changed". Python before 3.13 does not know the type."""
@@ -159,6 +164,13 @@ class _Files:
         if language not in self._night.ready():
             raise web.HTTPNotFound
         return language
+
+
+def _pictures(night):
+    """The night's table, with the address of each picture."""
+    table = night.pictures()
+    rows = {"by_ear": table.by_ear, "plates": table.plates}
+    return {way: {line: f"/picture/{table.folder}/{name}.webp" for line, name in there.items()} for way, there in rows.items()}
 
 
 async def _socket(request):
