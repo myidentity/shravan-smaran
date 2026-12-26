@@ -4,13 +4,15 @@ knows of a private question. The names of the people stand in it only as those w
 
 from dataclasses import dataclass
 
+from book.about import about_at
 from book.languages import LANGUAGES
 from worker.checks import MOST_CHOICES, yes_or_no
 from worker.discussion import texts
 from worker.discussion.names import story_names
 from worker.handover import FACT
+from worker.not_met import not_met
 from worker.told import (
-    ABOUT, ITSELF, ITSELF_NO, ITSELF_YES, KINDS, LATER, LATER_NO, LATER_YES, ONCE_MORE, PROOF, SHEET, STATE, TO_BE_TOLD, TOLD, TOLD_NO, TOLD_YES, proof_by_the_sheet, sentences,
+    ABOUT, ITSELF, ITSELF_NO, ITSELF_YES, KINDS, LATER, LATER_NO, LATER_YES, ONCE_MORE, PROOF, SHEET, STATE, TO_BE_TOLD, TOLD, TOLD_NO, TOLD_YES, WITHOUT_IT, proof_by_the_sheet, sentences,
 )  # fmt: skip
 
 SVARAM, NO_NAME = "Svaram", "A guest"
@@ -22,6 +24,7 @@ YES_OR_NO, CHOICE = "yes or no", "choice"  # two ways to ask whether a remark te
 CLAIM, KIND, A_FACT = "claim", "kind", "fact"  # the question of each way, and the kind that goes on
 NO_LINE_SETTLES = "no line settles it"
 MOST_LETTERS = 200  # of a line, where one is chosen out of many
+THE_SAME_ROWS = "the same languages and the same rows"
 
 
 @dataclass(frozen=True)
@@ -32,7 +35,7 @@ class Here:
     who: str
     line: int  # how far this discussion goes
     read: str  # the lines up to the discussion's, in English, with their numbers
-    whole: str  # the whole night's: only for the checks of a remark, never for a model that writes
+    whole: str  # up to the end of the night in which it stands, and never into the next: only for the checks of a remark, never for a model that writes
     talk: str
     put_right: tuple  # ((what was said, the first sentence it was put right with), ...)
     asker: str = ASKS_WITHOUT_A_NAME  # how whoever asks is called in the talk
@@ -40,14 +43,14 @@ class Here:
     # A remark.
 
     def into_english(self, heard, language):
-        return _ask(texts.INTO_ENGLISH.format(language=LANGUAGES[language].name, who=self.who, names=_names(), heard=heard))
+        return _ask(texts.INTO_ENGLISH.format(language=LANGUAGES[language].name, who=self.who, names=self._names(), heard=heard))
 
     def claim(self, remark, way):
         """Whether it tells a fact of the story: asked with yes or no, or as what kind of remark it is."""
         questions = {CLAIM: yes_or_no(texts.CLAIM.format(remark=remark), texts.CLAIM_YES, texts.CLAIM_NO)}
         if way == CHOICE:
             questions = {KIND: {"type": "choice", "instructions": texts.KIND.format(remark=remark), "criteria": texts.KINDS}}
-        return f"Who is who: {self.who}\nNames in the story: {_names()}\n", questions
+        return f"Who is who: {self.who}\nNames in the story: {self._names()}\n", questions
 
     def lines_read(self, remark):
         questions = {"wrong": yes_or_no(texts.WRONG.format(remark=remark))}
@@ -77,7 +80,7 @@ class Here:
     # The answer.
 
     def answer(self, question, languages):
-        about = self.night.about.text(languages)
+        about = self.about.text(languages)
         instruction = texts.ANSWER.format(
             languages=_named(languages), who=self.who, about=about, lines=self.read, talk=self.talk, asker=self.asker
         )
@@ -98,13 +101,25 @@ class Here:
 
     def proof_by_the_sheet(self, question, answer):
         """The same for an answer about the book itself: by the sheet, and not by the lines."""
-        return SHEET.format(about=self.night.about.text()), proof_by_the_sheet(question, answer)
+        return SHEET.format(about=self.about.text()), proof_by_the_sheet(question, answer)
 
     @staticmethod
     def once_more(asked, written, said):
         """The messages that ask for a text again. `said`: the words in it that make somebody's mother ours."""
-        fault = ONCE_MORE.format(said=said, language="the same languages and the same rows")
-        return [*asked, {"role": "assistant", "content": written}, {"role": "user", "content": fault}]
+        return _again(asked, written, ONCE_MORE.format(said=said, language=THE_SAME_ROWS))
+
+    @staticmethod
+    def without(asked, written, name):
+        """The same where a name stands in it that this talk has not come to."""
+        return _again(asked, written, WITHOUT_IT.format(said=name, language=THE_SAME_ROWS))
+
+    @property
+    def about(self):
+        """The sheet about the book itself, and which questions and answers must keep to it."""
+        return about_at(self.night, self.line)
+
+    def _names(self):
+        return ", ".join(story_names(not_met(self.night, self.line)))
 
     def _state(self, lines):
         return STATE.format(who=self.who, lines=lines)
@@ -116,10 +131,10 @@ def told_here(talk, names, night, asks=None):
     asker = ASKS.format(name=names[asks]) if names.get(asks) else ASKS_WITHOUT_A_NAME
     return Here(
         night=night,
-        who=night.who,
+        who=night.who_up_to(talk.line),
         line=talk.line,
         read=_lines(night, talk.line),
-        whole=_lines(night, night.last),
+        whole=_lines(night, night.of(talk.line).last),
         talk="\n".join(_row(one, names | {asks: asker} if asks else names) for one in talk.said) or NOTHING_YET,
         put_right=_put_right(talk),
         asker=asker,
@@ -142,12 +157,12 @@ def _put_right(talk):
     return tuple((remarks[fact.about], fact.english.splitlines()[0]) for fact in facts)
 
 
-def _names():
-    return ", ".join(story_names())
-
-
 def _named(languages):
     return ", ".join(f"{code} ({LANGUAGES[code].name})" for code in languages)
+
+
+def _again(asked, written, fault):
+    return [*asked, {"role": "assistant", "content": written}, {"role": "user", "content": fault}]
 
 
 def _ask(text):

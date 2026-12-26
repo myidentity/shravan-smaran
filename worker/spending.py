@@ -41,10 +41,12 @@ def of_a_talk(room, evening=False):
 
 
 def most_of_a_question(night):
-    """The rupees that a question can need at one moment: its writing and its check, both with every line of the night."""
+    """The rupees that a question can need at one moment: its writing and its check, both with every line of the book that is here. `night`: the book, not one of its nights:
+    whoever has come to the end of the last one is given all of it."""
+    last = night.nights[-1].last
 
     def given(language):
-        return BESIDE_THE_LINES + size(*night.up_to(night.last, language).values())
+        return BESIDE_THE_LINES + size(*night.up_to(last, language).values())
 
     writing = max((conversations_cost(given(language), MOST_TOKENS_OUT) for language in night.ready()), default=0.0)
     return writing + prism_cost(given("en"))

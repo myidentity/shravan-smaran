@@ -12,6 +12,8 @@ from book.day import day_of
 from book.ledger import Ledger
 from server.limits import Limits
 from server.settings import club_room
+from tests.both_nights import the_book_of
+from tests.made_night import night_in
 from tests.worker_stand_ins import ANNA, BINA, LINK, Sarvam, club_in, notebook_of, press, purse_in
 from worker.asking import OutOfMoney
 from worker.checks import check
@@ -175,10 +177,12 @@ def test_a_question_that_is_under_way_does_not_say_that_the_day_is_over(till):
     assert one.spending.over(HERS) is None
 
 
-def test_what_a_question_can_need_is_reckoned_from_the_longest_text_of_the_night(tmp_path, made_night):
+@pytest.mark.parametrize("nights", [1, 2])
+def test_what_a_question_can_need_is_reckoned_from_the_longest_text_up_to_the_last_line_that_is_here(tmp_path, nights):
+    made_night = night_in(tmp_path / "book", nights=nights)
     db = club_in(tmp_path)
     notebook, purse = notebook_of(db, BINA), purse_in(tmp_path)
-    told = told_to(notebook.ask(press(db, BINA, line=made_night.last, way="eye")), "ಅದು ಎಲ್ಲಿದೆ?", made_night, notebook)
+    told = told_to(notebook.ask(press(db, BINA, line={1: 13, 2: 21}[nights], way="eye")), "ಅದು ಎಲ್ಲಿದೆ?", made_night, notebook)
 
     async def ask():
         await asyncio.gather(write(Sarvam(), purse, told.to_write), check(Sarvam(), purse, told.state, told.questions))
@@ -187,6 +191,12 @@ def test_what_a_question_can_need_is_reckoned_from_the_longest_text_of_the_night
     first_rows = {row["request"]: row for row in reversed([json.loads(row) for row in purse.path.read_text().splitlines()])}
     at_once = sum(row["rupees"] for row in first_rows.values())
     assert at_once <= most_of_a_question(made_night) < 2 * at_once
+
+
+def test_with_night_two_here_a_question_can_need_more_than_with_night_one_alone(tmp_path):
+    """Else whoever has come to its end begins one for which the day's last rupees are not enough."""
+    one, both = (most_of_a_question(the_book_of(nights, tmp_path / str(nights))) for nights in (1, 2))
+    assert one < both < 2 * one
 
 
 def test_whose_it_is_comes_from_the_store(tmp_path):

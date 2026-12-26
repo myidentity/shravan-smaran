@@ -40,6 +40,7 @@ says to the page and to the store: [server/MESSAGES.md](../server/MESSAGES.md).
 | `quiet_log.py` | nobody's words in a log, the server's included |
 | `checks.py` | one request to the model that checks, for all its questions |
 | `whose_mother.py` | finds "my mother" and "your mother" in a finished answer |
+| `not_met.py` | the names that stand only in a night which somebody has not begun: no model is given them for her, and an answer that names one is not said to her |
 | `handover.py` | what was said in a discussion, in English; kept for the cards of a talk, which do not exist yet |
 | `smaran/` | the cards of a night, below |
 

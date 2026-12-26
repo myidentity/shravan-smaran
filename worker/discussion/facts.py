@@ -11,6 +11,7 @@ from worker.discussion.memory import is_a_memory
 from worker.discussion.names import everyday_words, put_names_right, story_names
 from worker.discussion.requests import all_of
 from worker.discussion.told import A_FACT, BEFORE, CHOICE, CLAIM, KIND, LINE, NO_LINE, YES_OR_NO
+from worker.not_met import not_met
 from worker.writer import can_be_spoken
 
 log = logging.getLogger(__name__)
@@ -71,14 +72,23 @@ def puts_right(looks, up_to, way):
 class Facts:
     def __init__(self, requests, night):
         self.requests, self.night = requests, night
-        self._names = story_names()
-        self._everyday = everyday_words(night.lines("en").values())
+        self._everyday = {}  # {the last line of a night: the words that the book writes small up to there}
+
+    def _names(self, here):
+        """Those that this talk has come to: another one is put right to nobody, and in what somebody tells of their own life it is no name of the story."""
+        return story_names(not_met(self.night, here.line))
+
+    def _everyday_words(self, here):
+        last = self.night.of(here.line).last
+        if last not in self._everyday:
+            self._everyday[last] = everyday_words(self.night.up_to(last, "en").values())
+        return self._everyday[last]
 
     async def into_english(self, here, heard, language, people=()):
         """What was heard, in English. `people`: the names of those who talk, which are no misheard names of the story."""
         if language != "en":
             heard = await self._english_of(here, heard, language)
-        return put_names_right(heard, self._names, self._everyday, people)
+        return put_names_right(heard, self._names(here), self._everyday_words(here), people)
 
     async def _english_of(self, here, heard, language):
         asked = here.into_english(heard, language)
@@ -104,7 +114,7 @@ class Facts:
     async def looks(self, here, remark, heard, language, ways):
         """The three checks of a remark, and the one more that what was not said in English needs before it is put right. None for a memory:
         that is never put right, and nothing is asked. `ways`: how to ask for a fact of the story; the measure asks in both."""
-        if is_a_memory(remark, self._names):
+        if is_a_memory(remark, self._names(here)):
             return None
         looks = await self._first_looks(here, remark, ways)
         if language == "en" or not any(puts_right(looks, here.line, way) for way in ways):

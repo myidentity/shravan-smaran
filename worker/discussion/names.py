@@ -15,9 +15,9 @@ AN_ARTICLE = re.compile(r"\b(?:a|an|the)\s+$", re.IGNORECASE)
 A_BEGINNING = re.compile(r"(?:^|[.!?:]\s*|[\"“])$")
 
 
-def story_names():
-    """The people and places of the book, in English spelling."""
-    return [name.spelled["en"] for name in load_names() if name.kind in IN_THE_STORY]
+def story_names(but=()):
+    """The people and places of the book, in English spelling. `but`: without these, which somebody has not met yet (`worker/not_met.py`)."""
+    return [name.spelled["en"] for name in load_names() if name.kind in IN_THE_STORY and name not in but]
 
 
 def everyday_words(lines):

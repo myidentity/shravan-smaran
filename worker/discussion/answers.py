@@ -11,6 +11,7 @@ from worker.discussion.rows import NOT_TOLD as SAYS_NOT_TOLD
 from worker.discussion.rows import PRIVATE as SAYS_PRIVATE
 from worker.discussion.rows import answer_in
 from worker.judge import ANSWER, HELD, ITSELF, LATER, NO_CHECK, NOT_KNOWN, NOT_TOLD, THE_BOOK, THE_WORLD, TO_PROVE, decide, holds
+from worker.not_met import named_too_early, names_a_stranger
 from worker.whose_mother import calls_her_ours
 from worker.writer import first_sentence
 
@@ -55,19 +56,19 @@ class Answers:
     async def _decided(self, here, question, languages, asked, checking, writing):
         looks = await checking
         kind = decide_here(looks["later"].noul, looks["told"].noul, looks["about"].probabilities)
-        if kind not in (PRIVATE, SAID) and (looks["itself"].noul >= ITSELF or self.night.about.is_asked_of(question)):
+        if kind not in (PRIVATE, SAID) and (looks["itself"].noul >= ITSELF or here.about.is_asked_of(question)):
             kind = THE_BOOK
         if kind in (HELD, NOT_TOLD) and await _says_private(writing, languages):
             return PRIVATE, None
         if kind in (PRIVATE, HELD, NOT_TOLD):
             return kind, None
         written = await writing
-        texts = answer_in(written, languages)
-        ours = None if kind == SAID and _somebody_said_so(here) else _ours(texts)
-        if ours or len(texts) < len(languages):
-            again = here.once_more(asked, written, ours) if ours else asked
+        texts, may_quote = answer_in(written, languages), kind == SAID and _somebody_said_so(here)
+        ours, early = None if may_quote else _ours(texts), self._too_early(here, question, texts)
+        if ours or early or len(texts) < len(languages):
+            again = here.once_more(asked, written, ours) if ours else here.without(asked, written, early) if early else asked
             texts = answer_in(await self.requests.write(again, len(languages)), languages)
-            if ours and _ours(texts):
+            if (not may_quote and _ours(texts)) or self._too_early(here, question, texts):
                 return NOT_TOLD, None
         if len(texts) < len(languages):
             return NO_CHECK, None
@@ -75,13 +76,23 @@ class Answers:
         if texts["en"] in (SAYS_NOT_TOLD, SAYS_NOT_KNOWN, SAYS_PRIVATE):
             fixed = {SAYS_NOT_TOLD: NOT_TOLD, SAYS_NOT_KNOWN: unknown, SAYS_PRIVATE: PRIVATE}[texts["en"]]
             return (unknown if kind == THE_BOOK and fixed == NOT_TOLD else fixed), None
-        if kind == THE_BOOK or (kind != SAID and self.night.about.is_spoken_of(texts["en"], "en")):
+        if kind == THE_BOOK or (kind != SAID and here.about.is_spoken_of(texts["en"], "en")):
             texts = await self._by_the_sheet(here, question, texts)
             return (ANSWER, texts) if texts else (unknown, None)
-        about_the_story = kind == TO_PROVE or (kind == THE_WORLD and self.night.names_somebody(texts["en"], "en"))
-        if about_the_story and not await self._proved(here, question, texts["en"]):
+        if self._must_be_proved(here, kind, texts["en"]) and not await self._proved(here, question, texts["en"]):
             return NOT_TOLD, None
         return ANSWER, texts
+
+    def _too_early(self, here, question, texts):
+        """A name in it, in whichever language, that this talk has not come to and that nobody has said in it, or None."""
+        said = f"{here.talk}\n{question}"
+        return next((name for code, text in texts.items() if (name := named_too_early(self.night, here.line, text, code, said))), None)
+
+    def _must_be_proved(self, here, kind, english):
+        """What was said here is told from the talk. Else of somebody who comes only in a later night the lines must tell it, whoever brought the name."""
+        if kind != SAID and names_a_stranger(self.night, here.line, english, "en"):
+            return True
+        return kind == TO_PROVE or (kind == THE_WORLD and self.night.names_somebody(english, "en", here.line))
 
     async def _proved(self, here, question, answer):
         return holds(await self.requests.check(*here.proof_of_answer(question, answer)))

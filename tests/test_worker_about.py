@@ -4,6 +4,9 @@ import asyncio
 
 import pytest
 
+from book.about import about_at
+from tests.both_nights import the_book_of
+from tests.made_night import LAST, LINES_OF_TWO, TWO_FIRST, night_in
 from tests.never_told import told_too_early
 from tests.stand_in import refused, written
 from tests.test_worker_judge import EN, ask_judge  # noqa: F401
@@ -28,7 +31,18 @@ def test_whoever_asks_alone_is_answered_with_the_sheet_at_hand(tmp_path, made_ni
     notebook = notebook_of(club_in(tmp_path), person)
     given = told_to(notebook.ask(press(notebook._db, person, way=way)), "Who wrote it?", made_night, notebook)
     code = "kn" if person == BINA else "en"
-    assert made_night.about.text((code,)) in given.to_write[0]["content"] and NOT_KNOWN[code] in given.to_write[0]["content"]
+    assert about_at(made_night, 7).text((code,)) in given.to_write[0]["content"] and NOT_KNOWN[code] in given.to_write[0]["content"]
+
+
+@pytest.mark.parametrize(("nights", "says"), [(1, "Night Two is not here yet."), (2, "Night One and Night Two of the book; Night Three is not here yet.")])
+def test_everybody_is_given_the_sheet_of_the_nights_that_are_here_alone_and_in_a_talk(tmp_path, nights, says):
+    """Also whoever is still inside Night One: it is given by what is here, not by who asks."""
+    book = night_in(tmp_path / "book", nights=nights)
+    for line in (7, LAST, TWO_FIRST)[: nights + 1]:
+        notebook = notebook_of(club_in(tmp_path / str(line)), ANNA)
+        alone, here = told_to(notebook.ask(press(notebook._db, ANNA, line=line)), "Who?", book, notebook), here_with(book, line=line)
+        for given in (alone.to_write[0]["content"], alone.about, here.answer("Who?", ("en", "kn"))[0]["content"], here.proof_by_the_sheet("Who?", "She.")[0]):
+            assert says in given and given.count("not here yet") == 1, line
 
 
 def test_in_a_clubs_talk_it_is_at_hand(in_a_club):  # noqa: F811
@@ -53,6 +67,13 @@ def test_at_the_open_evening_it_is_at_hand(evening):  # noqa: F811
 
     asked = evening(walk).sarvam.asked("answer")
     assert len(asked) == 1 and "Its writer is Sane Guruji" in asked[0]["messages"][0]["content"]
+
+
+def test_no_request_holds_anything_that_comes_later_with_the_real_book_either(tmp_path):
+    """At the end of each night: nothing that is never told, and in Night One nothing that only Night Two tells."""
+    book = the_book_of(2, tmp_path)
+    for line in (354, 463):
+        assert told_too_early(repr((here_with(book, line=line).answer("Who?", ("en", "kn")), here_with(book, line=line).whole_night("Who?"))), line) == []
 
 
 def test_no_request_holds_anything_that_comes_later(tmp_path, made_night):
@@ -94,6 +115,45 @@ def test_a_plain_question_of_that_kind_goes_to_the_sheet_whatever_the_check_took
 def test_a_question_about_later_that_goes_there_too_is_held_as_ever(ask_judge, question):  # noqa: F811
     sarvam = Sarvam(checks=[looks(later=0.9, told=0.0), proof(tells=0.1), proof(tells=0.1)], writings=[written("They go to the river. And they swim.")])
     assert ask_judge(sarvam, question=question)[:2] == ("held", EN["held"])
+
+
+OF_NIGHT_TWO = ["What happened in Night Two?", "What did mother do in the second night?", "ರಾತ್ರಿ 2 ರಲ್ಲಿ ಏನಾಯಿತು?", "ಎರಡನೇ ರಾತ್ರಿಯಲ್ಲಿ ತಾಯಿ ಏನು ಮಾಡಿದಳು?"]
+
+
+@pytest.mark.parametrize("question", OF_NIGHT_TWO)
+@pytest.mark.parametrize("way", ["ear", "eye"])
+def test_whoever_has_begun_night_two_is_answered_from_its_lines_and_whoever_has_not_from_the_sheet(tmp_path, made_night, question, way):
+    """The sheet knows nothing of what happens in it, so whoever has read it would never be told."""
+    said = "Mother took a child in her arms, on the second night, in Night Two."
+    for line, state in ((LAST, "Its writer is Sane Guruji"), (21, LINES_OF_TWO["en"][18])):
+        sarvam = Sarvam(checks=[looks(told=0.5), proof()], writings=[written(said)])
+        assert asked_at(tmp_path / f"{line}{way}", made_night, sarvam, line, question, way) == ("answer", said)
+        assert state in sarvam.asked_to_check[1]["state"], line
+
+
+@pytest.mark.parametrize("question", ["Is there a Night Three?", "ಮೂರನೇ ರಾತ್ರಿ ಇದೆಯೇ?"])
+def test_whether_there_is_a_night_three_is_answered_from_the_sheet_also_where_night_two_has_been_read(tmp_path, made_night, question):
+    said = "Night Three is not here yet."
+    for line in (7, LAST, 21):
+        sarvam = Sarvam(checks=[looks(told=0.0, later=0.8), proof()], writings=[written(said)])
+        assert asked_at(tmp_path / str(line), made_night, sarvam, line, question) == ("answer", said)
+        assert "Night Three is not here yet." in sarvam.asked_to_check[1]["state"] and "He hid it" not in sarvam.asked_to_check[1]["state"]
+
+
+@pytest.mark.parametrize(("line", "says"), [(LAST, "In Night Two a child cries."), (21, "In Night Three there are flowers.")])
+def test_an_answer_that_tells_of_a_night_not_begun_is_not_said(tmp_path, made_night, line, says):
+    """Whatever the question was taken for: the sheet does not have it."""
+    sarvam = Sarvam(checks=[looks(told=0.9), proof(tells=0.1)], writings=[written(says)])
+    assert asked_at(tmp_path, made_night, sarvam, line, "And then?") == ("not_known", NOT_KNOWN["en"]) and "Its writer is Sane Guruji" in sarvam.asked_to_check[1]["state"]
+
+
+def asked_at(folder, night, sarvam, line, question, way="ear"):
+    from tests.worker_stand_ins import play, purse_in
+    from worker.judge import Judge
+
+    notebook = notebook_of(club_in(folder), ANNA)
+    answer = play(Judge(sarvam, purse_in(folder), night, notebook).answer(notebook.ask(press(notebook._db, ANNA, line=line, way=way)), question))
+    return answer.kind, answer.text
 
 
 # Alone
