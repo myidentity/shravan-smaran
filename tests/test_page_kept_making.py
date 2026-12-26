@@ -89,6 +89,11 @@ def test_an_older_picture_is_neither_shown_nor_sent_after_a_change(alone, opens)
     assert handed(page)["same"]
 
 
+def test_it_does_not_wait_for_a_moment_in_which_the_phone_has_nothing_to_do(alone, opens):  # noqa: F811
+    """Chrome gives a canvas's `toBlob` only the time that is left over: here none ever is."""
+    the_picture(alone, opens, script=TAKES + "HTMLCanvasElement.prototype.toBlob = () => {};")
+
+
 def letters_that_wait():
     """Google's pieces of a font do not come until `let()`; all else does."""
     held, state = [], {"open": False}

@@ -53,8 +53,8 @@ function drawnAt(scale, what, images) {
   return asFile(canvas.toDataURL("image/png"));
 }
 
-/** `canvas.toBlob` would give it at once, but Chrome does that only when nothing else goes on, and on a page on which something moves it took seven seconds. Null where the phone has
- * no room for a canvas: then the address is empty. */
+/** `canvas.toBlob` would give it at once, but Chrome makes that one only in the time that is left over from everything else: measured, that was between 15 milliseconds and nearly seven
+ * seconds. Null where the phone has no room for a canvas: then the address is empty. */
 function asFile(address) {
   const [kind, inside] = address.split(",");
   if (!inside) return null;
