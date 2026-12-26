@@ -297,8 +297,7 @@ class StandInServer(HasCards):
 
     def _on_hello(self, message):
         self.tells = False
-        if message.get("inviter") == LIVING_KEY and self.you is None:  # as the server does: whoever started the club is known by it, and this browser gets a secret of its own
-            self.be(None, name=self.inviter["name"], inviter=True)
+        if message.get("inviter") == LIVING_KEY and not message.get("secret"):  # as the server does: a secret of its own, and who they are only once they have a language
             self.becomes = [{"t": "who", "secret": "s3cret"}]
         if self.you and message["fresh"] and self.you["place"] in ("reading", "asking"):
             self.you = {**self.you, "place": "paused", "ask": None}

@@ -139,6 +139,15 @@ async def test_the_inviters_address_makes_any_browser_the_inviter(tmp_path, made
         assert server.stored("SELECT count(*) FROM browsers WHERE person = 1") == [(2,)]
 
 
+async def test_a_living_key_brings_a_secret_before_anything_else_and_a_dead_one_none(tmp_path, made_night):
+    """By this a page knows, before anybody has a language, whether its key still opens something (`page/js/club.js`, `isInviter`)."""
+    async with running(tmp_path, made_night) as server:
+        for key, kinds in ((server.key, ["who", "state", "ok"]), ("a-key-that-opens-nothing", ["state", "ok"])):
+            browser = await server.browser()
+            await browser.hello(inviter=key)
+            assert [message["t"] for message in browser.told] == kinds and browser.state["you"] is None
+
+
 async def test_the_numbers_of_her_presses_tell_nothing_of_what_others_asked(tmp_path, made_night):
     async with running(tmp_path, made_night) as server:
         one, two = await server.guest(), await server.guest()

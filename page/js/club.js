@@ -111,6 +111,12 @@ export class Club extends InStep {
     return this.seen.get(identity) ?? { id, name: "", colour: id, inviter: false, place: "door" };
   }
 
+  /** Whether they started the club. The server says who somebody is only once it knows their language; until then the key in their address says it, if it opens anything: a living
+   * one has brought this browser a secret of its own (`who`, before the first `state`), one that opens nothing any more brings none. */
+  get isInviter() {
+    return Boolean(this.you ? this.you.inviter : this.inviter && this.kept.get("secret"));
+  }
+
   get languages() {
     return this.state?.languages.ready ?? READY;
   }

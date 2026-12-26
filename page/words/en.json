@@ -103,6 +103,7 @@
  },
  "together": {
   "invited": "{name} has invited you",
+  "your_club": "Your club",
   "hour": {
    "now": "We are meeting now.",
    "tonight": "Tonight at {clock}",

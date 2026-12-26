@@ -20,11 +20,10 @@ def test_a_key_that_opens_nothing_any_more_makes_nobody_who_started_the_club(clu
     assert "#" not in page.url and page.locator("button[data-press=come_in]").count() == 0
 
 
-def test_a_living_key_leads_to_the_clubs_page_and_brings_this_browser_its_own_secret(club, phone):  # noqa: F811
-    page = phone(secret="only-his", wait="main.our-club")
+def test_a_living_key_brings_this_browser_its_own_secret_and_stands_for_who_started_it(club, phone):  # noqa: F811
+    page = phone(secret="only-his", wait="main button[data-press=come_in]")
     assert club.said("hello")[0]["inviter"] == "only-his" and "#" not in page.url
-    until(page, "localStorage.getItem('club:' + location.pathname.split('/')[2])?.includes('s3cret')")
-    assert page.locator("button[data-press=invite]").count() == 1
+    assert "Your club" in words(page) and "would like to read" not in words(page)
     held = json.loads(page.evaluate("localStorage.getItem('club:' + location.pathname.split('/')[2])"))
     assert held["secret"] == "s3cret"
 
