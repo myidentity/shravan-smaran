@@ -125,7 +125,7 @@ def at_her_breast():
         ("shade", closed("134,350 144,352 150,372 146,394 138,394 134,376"), HAIR, .25), ("edge",
         open_line("150,330 162,344 167.5,362 162,380 152,394"), border, 2.8),
         ("fold", open_line("143,332 152,350 152,374"), dark, 1), ("fold", open_line("138,336 144,360 143,384"), dark, .9),
-        ("skin", limb("178,374 170,372 163,374", 5.4, 4.6), CHILD), ("skin", closed("164,370 158,369.5 155,373 158,377 164,377"), CHILD),
+        ("skin", limb("181,377 171,373 160,376", 5.6, 4), CHILD),
         # her arm round him
         ("skin", limb("130,348 144,390 190,399", 12, 8.5), ARM), ("cloth", closed("118,330 131,328 142,342 145,356 133,364 122,352"),
             MOTHER["blouse"]),
@@ -136,7 +136,7 @@ def at_her_breast():
 def nursing():
     r = rng(61)
     b = boat(r, crowd()[:2] + crowd()[5:], (212, 262, 17), 5)
-    b.append(draw(rower(hands="44,-50"), 378, 408, .84, -1, seed=3) + draw(boy_kneeling("30,-34", 10, "smile", "open"), 196, 412, .84, -1, seed=2))
+    b.append(draw(rower(hands="44,-50"), 378, 408, .84, -1, seed=3) + draw(boy_kneeling("30,-34", 10, "smile", "open"), 200, 397, .84, -1, seed=2))
     b.append(draw(servant(), 40, 432, 1, seed=4) + his_mother(13, (170, 392)) + draw(at_her_breast(), seed=2))
     b.append(his_aunt(8, (262, 398), eyes="down", mouth="smile"))
     b.append(water_before(r, (372, 452)) + oar(341, 366, 374, 458))
