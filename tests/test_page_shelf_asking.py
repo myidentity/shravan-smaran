@@ -174,7 +174,7 @@ def test_who_looks_at_a_book_meanwhile_finds_the_answer_when_she_comes_back(alon
     alone.brings = None
     says(shelf, "a ghost")
     shelf.wait_for_selector(".looks")
-    shelf.locator('[data-value="hungry_stones"]').click()
+    shelf.locator('[data-value="gitanjali"]').click()
     shelf.wait_for_selector(".one-book")
     alone.say(found(alone.said("ask_shelf")[0]["q"], books=[GHOST]))
     shelf.wait_for_timeout(850)
@@ -186,14 +186,21 @@ def test_who_looks_at_a_book_meanwhile_finds_the_answer_when_she_comes_back(alon
 # What comes of it
 
 
+@pytest.mark.parametrize("here", [["shyamchi_aai"], ["shyamchi_aai", "hungry_stones"]], ids=["one can be read", "two can be read"])
 @pytest.mark.parametrize("names", [["hungry_stones"], ["panchatantra", "gitanjali"], ["shyamchi_aai", "hungry_stones", "gitanjali"]], ids=["one", "two", "three"])
-def test_the_books_that_were_found_stand_there_in_their_order_each_with_what_speaks_for_it(alone, shelf, names):  # noqa: F811
+def test_the_books_that_were_found_stand_there_in_their_order_each_with_what_speaks_for_it(alone, opens, names, here):  # noqa: F811
+    if len(here) == 1:
+        alone.read_second(None, None)
+    shelf = opens()
+    to_the_shelf(shelf)
     alone.brings = {"how": "found", "books": [{"id": name, "why": f"Because of {name}."} for name in names]}
     says(shelf, "a ghost")
     shelf.wait_for_selector(".three-found")
     assert shown(shelf) == names and shelf.locator(".reason").all_inner_texts() == [f"Because of {name}." for name in names]
     presses = shelf.evaluate("[...document.querySelectorAll('.three-found .its-book')].map((one) => one.dataset.press)")
-    assert presses == ["book" if name == "shyamchi_aai" else "one_book" for name in names]
+    assert presses == ["open_book" if name in here else "one_book" for name in names]
+    begins = shelf.locator("[data-press=read_book]").evaluate_all("all => all.map((one) => one.dataset.value)")
+    assert begins == ([name for name in names if name in here] if len(here) > 1 else []), "straight into one of two: where one alone can be read, it stands behind Book"
     assert shelf.locator(".books").count() == 0 and shelf.locator("textarea").input_value() == "a ghost"
     assert shelf.locator(".its-book").first.get_attribute("aria-label").count(f"Because of {names[0]}. Written in ") == 1
     assert shelf.locator(".choice button").inner_text() == "The whole shelf"
@@ -204,6 +211,8 @@ def test_the_books_that_were_found_stand_there_in_their_order_each_with_what_spe
 @pytest.mark.parametrize("size", [(390, 844), (390, 664)], ids=["844", "664"])
 @pytest.mark.parametrize("code", ["en", "kn"])
 def test_three_of_them_are_seen_whole_at_once(alone, opens, code, size):  # noqa: F811
+    """One of them can be read. With two: `test_page_second_shelf.py`."""
+    alone.read_second(None, None)
     alone.brings = books(code, "shyamchi_aai", "hungry_stones", "gitanjali")
     page = opens(size=size, locale=f"{code}-IN")
     settle(page)

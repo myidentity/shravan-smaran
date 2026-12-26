@@ -30,9 +30,10 @@ FITS = """() => {
     if (width < %d || height < %d) faults.push(`${name(press)} is small: ${width} x ${height}`);
     if (left < 6 || right > wide - 6 || (!moves && (top < 0 || bottom > high))) faults.push(`${name(press)} is cut off`);
     if (!press.matches(".its-book") && press.scrollWidth > press.clientWidth + 1) faults.push(`${name(press)} is too narrow for what stands in it`);
-    for (const other of presses) if (other !== press && moves === rolls?.contains(other) && over(box(press), box(other))) faults.push(`${name(press)} over ${name(other)}`);
+    for (const other of presses) if (other !== press && moves === rolls?.contains(other) && !liesOnIts(press, other) && over(box(press), box(other))) faults.push(`${name(press)} over ${name(other)}`);
     if (!(press.getAttribute("aria-label") || press.innerText).trim()) faults.push(`nothing is read out of ${name(press)}`);
   }
+  function liesOnIts(one, two) { return one.parentElement === two.parentElement && [one, two].some((each) => each.matches(".begins")); } // straight into the book of the same row
   const texts = all(".crown h1, .told-you > span, .says, .examples .word-on, .choice .word-on, .books .word-on > span, .three-found .reason, .three-found .why > span, .wall h1, .wall .about, .of-whom > *, .wall .main .word-on");
   if (texts.length === 0) faults.push("no words");
   const drawnAt = (words) => { // from the first letter to the last; as high as its rows are

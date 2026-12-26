@@ -69,7 +69,7 @@ def test_from_the_first_screen_along_the_shelf_and_into_the_book(alone):
 
     tap(page, "shelf")
     page.wait_for_selector(".books li")
-    assert page.locator(".books li").count() == len(shelf.books) and page.locator(".its-book[data-press=book] .how-much").all_inner_texts() == [words["shelf"]["nights"].format(n=2)]
+    assert page.locator(".books li").count() == len(shelf.books) and page.locator(".its-book[data-press=open_book] .how-much").all_inner_texts() == [words["shelf"]["nights"].format(n=2)]
     alone.is_hers(page)
 
     tap(page, "example", "1")
@@ -89,7 +89,7 @@ def test_from_the_first_screen_along_the_shelf_and_into_the_book(alone):
     tap(page, "whole_shelf")
     page.wait_for_selector(".books li")
     page.wait_for_timeout(850)
-    page.locator(".its-book[data-press=book]").click()
+    page.locator(".its-book[data-press=open_book]").click()
     page.wait_for_selector("[data-press=begin]")
     assert page.locator("#app").inner_text() == first_screen
     assert alone.her is None and "begin" not in alone.asked.passed, "none of it makes her a person"

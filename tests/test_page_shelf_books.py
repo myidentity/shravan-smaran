@@ -44,13 +44,25 @@ def test_every_book_stands_there_in_the_order_of_the_file_and_six_are_seen_whole
 
 @CODES
 def test_the_one_that_can_be_read_says_how_many_milestones_are_here_and_every_other_that_it_is_not(alone, opens, code):  # noqa: F811
+    alone.read_second(None, None)
     page = opens(locale=f"{code}-IN")
     to_the_shelf(page)
     first, *others = on_it(page)
     language = {"en": ["Written in Marathi", "2 milestones"], "kn": ["ಮರಾಠಿಯಲ್ಲಿ ಬರೆದದ್ದು", "2 ಮೈಲಿಗಲ್ಲುಗಳು"]}[code]
-    assert first == ["shyamchi_aai", "book", language]
+    assert first == ["shyamchi_aai", "open_book", language]
     assert {press for _, press, _ in others} == {"one_book"} and {said[1] for _, _, said in others} == {UNDER[code]}
     assert page.locator(".lamp-on").count() == 1 and page.locator(".its-book:has(.lamp-on)").get_attribute("data-value") == "shyamchi_aai"
+
+
+@CODES
+def test_so_it_is_with_two_that_can_be_read(alone, opens, code):  # noqa: F811
+    page = opens(locale=f"{code}-IN")
+    to_the_shelf(page)
+    first, second, *others = on_it(page)
+    assert (first[:2], second[:2]) == (["shyamchi_aai", "open_book"], ["hungry_stones", "open_book"])
+    assert second[2] == {"en": ["Written in Bengali", "1 milestone"], "kn": ["ಬಂಗಾಳಿಯಲ್ಲಿ ಬರೆದದ್ದು", "1 ಮೈಲಿಗಲ್ಲು"]}[code]
+    assert {press for _, press, _ in others} == {"one_book"} and {said[1] for _, _, said in others} == {UNDER[code]}
+    assert page.locator(".its-book:has(.lamp-on)").evaluate_all("all => all.map((one) => one.dataset.value)") == ["shyamchi_aai", "hungry_stones"]
 
 
 @CODES
@@ -68,13 +80,19 @@ def test_what_can_be_read_is_what_the_server_says_and_nothing_else(alone, opens)
     page.route("**/shelf/en.json", lambda route: route.fulfill(content_type="application/json", body=json.dumps({**told, "asks": True})))
     to_the_shelf(page)
     presses = {name: (press, said[1]) for name, press, said in on_it(page)}
-    assert presses["godaan"] == ("book", "3 milestones") and presses["shyamchi_aai"] == ("one_book", "is not here yet")
+    assert presses["godaan"] == ("open_book", "3 milestones") and presses["shyamchi_aai"] == ("one_book", "is not here yet")
 
 
 def test_no_file_of_the_page_but_those_of_the_covers_has_the_name_of_a_book_in_it():
     names = re.compile("|".join(book.id for book in load_shelf().books if book.id not in ("alice",)))  # "alice" is a word that may stand anywhere
     files = [path for path in PAGE.rglob("*") if path.suffix in (".js", ".css", ".html", ".json") and not path.name.startswith("covers")]
-    assert len(files) > 100 and [path.name for path in files if names.search(path.read_text(encoding="utf-8"))] == []
+    assert len(files) > 100 and [path.name for path in files if names.search(_as_the_page_has_it(path))] == []
+
+
+def _as_the_page_has_it(path):
+    """Of the words not the block `svaram`: that is what a model is given, book by book, and no page shows it."""
+    text = path.read_text(encoding="utf-8")
+    return json.dumps({name: block for name, block in json.loads(text).items() if name != "svaram"}, ensure_ascii=False) if path.parent.name == "words" else text
 
 
 def test_all_that_stands_on_a_book_and_under_it_is_read_out(alone, opens):  # noqa: F811
@@ -85,15 +103,19 @@ def test_all_that_stands_on_a_book_and_under_it_is_read_out(alone, opens):  # no
     assert page.locator('[data-value="time_machine"]').get_attribute("aria-label") == "The Time Machine. H. G. Wells. Written in English. is not here yet"
 
 
-def test_the_book_that_can_be_read_leads_where_book_at_the_foot_does(alone, opens):  # noqa: F811
+@pytest.mark.parametrize("two", [False, True], ids=["one can be read", "two can be read"])
+def test_the_book_that_she_has_open_leads_where_book_at_the_foot_does(alone, opens, two):  # noqa: F811
+    """And another one to its own first screen: `test_page_books.py`."""
+    if not two:
+        alone.read_second(None, None)
     alone.be(line=FIRST + 8)
     page = opens()
-    for press in (".its-book[data-press=book]", ".tabs [data-press=book]"):
+    for press in ('.its-book[data-press=open_book][data-value="shyamchi_aai"]', ".tabs [data-press=book]"):
         to_the_shelf(page)
         page.wait_for_timeout(850)
         page.locator(press).click()
         page.wait_for_selector("text=Where were we?")
-    assert alone.said("go_on") == alone.said("restart") == [], "to the screen she came from, and not into the book"
+    assert alone.said("go_on") == alone.said("restart") == alone.said("open_book") == [], "to the screen she came from, and not into the book"
 
 
 @CODES
