@@ -182,7 +182,7 @@ def test_what_a_question_can_need_is_reckoned_from_the_longest_text_up_to_the_la
     made_night = night_in(tmp_path / "book", nights=nights)
     db = club_in(tmp_path)
     notebook, purse = notebook_of(db, BINA), purse_in(tmp_path)
-    told = told_to(notebook.ask(press(db, BINA, line={1: 13, 2: 21}[nights], way="eye")), "ಅದು ಎಲ್ಲಿದೆ?", made_night, notebook)
+    told = told_to(notebook.ask(press(db, BINA, line={1: 13, 2: 21}[nights], way="eye")), "ನಿಮ್ಮಲ್ಲಿ ಯಾವ ಪುಸ್ತಕಗಳಿವೆ?", made_night, notebook)  # one that asks for the shelf: its books stand before the lines then
 
     async def ask():
         await asyncio.gather(write(Sarvam(), purse, told.to_write), check(Sarvam(), purse, told.state, told.questions))
