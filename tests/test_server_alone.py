@@ -12,9 +12,9 @@ from server.store import Store
 from tests.made_night import FIRST, LAST
 from tests.server_web import ALONE, running
 
-WHOLE = {"t", "languages", "you", "nights", "over", "cards", "club_light"}
+WHOLE = {"t", "languages", "you", "books", "nights", "over", "cards", "club_light"}
 NO_CARDS = {"has": False, "today": False}
-HERS = {"language", "way", "place", "line", "furthest", "finished", "ask"}
+HERS = {"language", "way", "place", "book", "line", "furthest", "finished", "ask"}
 
 
 async def test_the_bare_address_gives_the_page_and_opening_it_makes_nothing(tmp_path, made_night):
@@ -24,7 +24,7 @@ async def test_the_bare_address_gives_the_page_and_opening_it_makes_nothing(tmp_
         before = server.stored("SELECT (SELECT count(*) FROM people), (SELECT count(*) FROM clubs), (SELECT count(*) FROM seen)")
         page = await server.alone()
         assert (await page.hello())["t"] == "ok"
-        assert page.state == {"t": "reader", "languages": ["en", "kn"], "you": None, "nights": [], "over": None, "cards": NO_CARDS, "club_light": False}
+        assert page.state == {"t": "reader", "languages": ["en", "kn"], "you": None, "books": [], "nights": [], "over": None, "cards": NO_CARDS, "club_light": False}
         for press in ("go_on", "ask", "typed", "leave", "pass", "come_in", "start", "restart", "discuss", "join", "cards", "not_today"):
             assert (await page.press(press, way="ear", q=1, text="Who?", room="own"))["t"] == "sorry"
         assert server.stored("SELECT (SELECT count(*) FROM people), (SELECT count(*) FROM clubs), (SELECT count(*) FROM seen)") == before
@@ -38,7 +38,7 @@ async def test_her_first_press_makes_her_a_person(tmp_path, made_night, way, pla
         assert (await page.press("begin", code="kn", way="nose"))["t"] == "sorry" and page.secret is None
         assert (await page.press("begin", code="kn", way=way))["t"] == "ok"
         assert [message["t"] for message in page.told[-3:]] == ["who", "reader", "ok"] and len(page.secret) > 30
-        assert page.you == {"language": "kn", "way": way, "place": place, "line": FIRST, "furthest": FIRST - 1, "finished": False, "ask": None}
+        assert page.you == {"language": "kn", "way": way, "place": place, "book": "shyamchi_aai", "line": FIRST, "furthest": FIRST - 1, "finished": False, "ask": None}
         assert (await page.press("begin", code="kn", way=way))["t"] == "sorry", "she is somebody already"
         assert server.calls.done == [], "no call opens with the book"
 
@@ -93,7 +93,7 @@ async def test_a_page_that_changes_from_a_club_to_the_bare_address_leaves_its_pe
         guest, other = await server.guest(), await server.guest()
         await other.until(lambda state: state["people"])
         assert (await guest.press("hello", alone=True, page="a-page", fresh=True))["t"] == "ok"
-        assert guest.told[-2] == {"t": "reader", "languages": ["en", "kn"], "you": None, "nights": [], "over": None, "cards": NO_CARDS, "club_light": False}
+        assert guest.told[-2] == {"t": "reader", "languages": ["en", "kn"], "you": None, "books": [], "nights": [], "over": None, "cards": NO_CARDS, "club_light": False}
         await other.until(lambda state: state["people"] == [])
 
 
@@ -161,7 +161,7 @@ async def test_another_server_knows_her_by_her_browser(tmp_path, made_night):
     async with running(tmp_path, made_night, club=(server.link, server.key)) as again:
         back = await again.alone(like=one)
         await back.hello()
-        assert back.you == {"language": "kn", "way": "eye", "place": "door", "line": 4, "furthest": 8, "finished": False, "ask": None}
+        assert back.you == {"language": "kn", "way": "eye", "place": "door", "book": "shyamchi_aai", "line": 4, "furthest": 8, "finished": False, "ask": None}
         await back.press("language", code="en")
         assert (back.you["language"], *back.numbers) == ("en", 4, 8)
 

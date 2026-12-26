@@ -1,10 +1,15 @@
-"""How far somebody is in each night of the book, by their furthest line alone: `MESSAGES.md`, "The nights"."""
+"""How far somebody is in each night of a book, by their furthest line in it alone: `MESSAGES.md`, "The nights". `book`: the one that `her.line` is of, a `book.reading.Night`."""
 
 NOT_BEGUN, INSIDE, FINISHED = "not_begun", "inside", "finished"
 
 
 def stage(night, furthest):
     return FINISHED if furthest >= night.last else NOT_BEGUN if furthest < night.first else INSIDE
+
+
+def stage_of_the_book(book, furthest):
+    """The same of a whole book, all of its nights that are here."""
+    return FINISHED if furthest >= book.nights[-1].last else NOT_BEGUN if furthest < book.nights[0].first else INSIDE
 
 
 def may_open(book, furthest):

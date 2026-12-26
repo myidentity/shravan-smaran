@@ -36,8 +36,9 @@ CARD_MOVES = {
 # The moves of whoever reads alone.
 MOVES_ALONE = {
     "language": ("code",),
-    "go_on": ("way", "line", "night"),
-    "restart": ("way", "night"),
+    "open_book": ("book",),
+    "go_on": ("way", "line", "night", "book"),
+    "restart": ("way", "night", "book"),
     "at": ("line",),
     "view": ("first", "last"),
     "read_far": ("first", "last"),

@@ -158,7 +158,7 @@ async def test_who_reads_alone_is_where_she_was_after_a_kill_and_the_log_holds_n
         await answers(port)
         back = await server.alone(like=one, headers=there)
         await back.hello()
-        assert back.you == {"language": "kn", "way": "eye", "place": "door", "line": 4, "furthest": 7, "finished": False, "ask": None}
+        assert back.you == {"language": "kn", "way": "eye", "place": "door", "book": "shyamchi_aai", "line": 4, "furthest": 7, "finished": False, "ask": None}
         await back.press("go_on", way="ear")
         await back.press("pause")
         assert (await back.ask_in_writing(1, "Ravindra?"))["q"] == 1

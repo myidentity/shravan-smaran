@@ -37,10 +37,10 @@ class Store(Counted):
             raise
 
     def one(self, sql, *values):
-        return _Row.of(self.db.execute(sql, values).fetchone())
+        return Row.of(self.db.execute(sql, values).fetchone())
 
     def all(self, sql, *values):
-        return [_Row.of(row) for row in self.db.execute(sql, values)]
+        return [Row.of(row) for row in self.db.execute(sql, values)]
 
     def write(self, sql, *values):
         return self.db.execute(sql, values)
@@ -234,14 +234,17 @@ class Store(Counted):
         self.db.execute("DELETE FROM my_cards WHERE person = ? AND question IS NOT NULL", (person,))
 
     def free_name(self, person):
-        """No browser has it any more, and it waits at the door. Their place, how far they have come, their figure and the night's cards stay. Inside a change, and
+        """No browser has it any more, and it waits at the door. Their place in the first book, how far they have come in it, their figure and the night's cards stay; a place in
+        another book is not the club's, and whoever takes the name begins that book anew. Inside a change, and
         after what they asked has been deleted (`worker/notebook.py`), for that hangs on the presses. `been`: the row is never taken for a name
         that nobody has had."""
         self.db.execute("DELETE FROM asks WHERE person = ?", (person,))
         self.db.execute("DELETE FROM browsers WHERE person = ?", (person,))
+        self.db.execute("DELETE FROM places WHERE person = ?", (person,))
         self.db.execute("UPDATE seen SET heard_at = NULL, mark = NULL WHERE person = ?", (person,))
         self.db.execute(
-            "UPDATE people SET named = 1, been = 1, page = NULL, place = 'door', stop = stop + 1, in_book = 0, own_road = 0 WHERE id = ?", (person,)
+            "UPDATE people SET named = 1, been = 1, page = NULL, place = 'door', stop = stop + 1, in_book = 0, own_road = 0, book = 1 WHERE id = ?",
+            (person,),
         )
 
     # People
@@ -348,14 +351,14 @@ class Store(Counted):
 
     # Presses on "Ask a question": that there was one, and at which line. Never what was said.
 
-    def add_ask(self, person, now, typed=None):
+    def add_ask(self, person, now, typed=None, line=None):
         """A press, with the line, the language and the stop as they stand in the store at this moment. Who has their own book open is told
-        what stands up to their furthest line. `typed`: the page's own number for a press that asks in writing."""
+        what stands up to their furthest line; `line` is that of the book they have open, where it is another than the first. `typed`: the page's own number for a press that asks in writing."""
         self.db.execute(
             "INSERT INTO asks (number, person, stop, line, language, pressed_at, way, typed)"
-            " SELECT ?, people.id, stop, CASE WHEN alone OR own_road THEN furthest ELSE line END, language, ?, coalesce(way, 'ear'), ?"
+            " SELECT ?, people.id, stop, coalesce(?, CASE WHEN alone OR own_road THEN furthest ELSE line END), language, ?, coalesce(way, 'ear'), ?"
             " FROM people JOIN clubs ON clubs.id = people.club WHERE people.id = ?",
-            (new_number(), now, typed, person),
+            (new_number(), line, now, typed, person),
         )
 
     def typed_ask(self, person, typed):
@@ -365,7 +368,7 @@ class Store(Counted):
         return self.one("SELECT * FROM asks WHERE person = ? ORDER BY id DESC LIMIT 1", person)
 
 
-class _Row(dict):
+class Row(dict):
     """A row as it was when it was read; its columns are read as `row.name`. Nobody changes one."""
 
     __getattr__ = dict.__getitem__
