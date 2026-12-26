@@ -13,6 +13,9 @@ function names(readers, say) {
   return say.letters("names.more", { a, b, n: say.letters("so_many")[all.length - NAMED] });
 }
 
+/** Whether what she writes is still closed for somebody: it opens when they finish the night. `people`: all the others of the club; whoever comes along later has the night before them, too. */
+export const readsLater = (people) => !people.length || people.some(({ far }) => far !== "finished");
+
 /** `mine`: the language of this page. */
 export function whoReads(readers, mine, say) {
   if (!readers.length) return say.letters("read_by.nobody_yet");

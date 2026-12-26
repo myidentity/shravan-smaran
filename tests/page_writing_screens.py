@@ -94,6 +94,13 @@ def write_to_twelve(club, code):
     return _writes(club, code, readers=[reader(name, ("en", "kn")[k % 2]) for k, name in enumerate(NAMES)])
 
 
+def write_all_have_finished(club, code):
+    then = _writes(club, code)
+    people = [{"id": k + 41, "name": name, "colour": k + 1, "inviter": False, "in": True, "here": False, "far": "finished", "line": FINISHED, "language": OTHER[code]} for k, name in enumerate(NAMES[:2])]
+    club.page = {**club.page, "people": people}
+    return then
+
+
 def write_to_long_names(club, code):
     return _writes(club, code, _long(code, 500), readers=[reader(LONG_NAME, OTHER[code]), reader(LONG_NAME[::-1], code)])
 

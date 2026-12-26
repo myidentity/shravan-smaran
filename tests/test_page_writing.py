@@ -60,6 +60,32 @@ def test_it_is_said_who_will_read_it_and_in_which_language(club, writes, readers
     assert page.locator(".read-by").inner_text() == sentence and YOU not in words(page)
 
 
+def somebody(name, far, **more):
+    return {"id": len(name) + 40, "name": name, "colour": 1, "inviter": False, "in": True, "here": False, "far": far, "line": 281, "language": "kn", **more}
+
+
+@pytest.mark.parametrize(
+    ("people", "stands"),
+    [
+        ([somebody("Meera", "finished"), somebody("Nikhil", "behind")], True),
+        ([somebody("Meera", "finished"), somebody("Nikhil", "not_begun", **{"in": False})], True),  # a name that was given, and nobody has come under it yet
+        ([], True),  # whoever comes along has the night before them
+        ([somebody("Meera", "finished"), somebody("Nikhil", "finished")], False),
+    ],
+    ids=["one reads still", "one has not come", "nobody yet", "all have finished"],
+)
+def test_that_it_is_closed_for_them_until_they_finish_is_said_while_somebody_has_not(club, writes, people, stands):
+    club.page = {**club.page, "people": people}
+    page = writes()
+    assert ("They read it when they finish." in words(page)) == stands
+    if stands and people:
+        page.keyboard.type("So")
+        club.page = {**club.page, "people": [{**one, "far": "finished"} for one in people]}
+        club.tell_state()
+        page.wait_for_selector(".read-when", state="detached")
+        assert page.input_value(FIELD) == "So", "the last of them has finished meanwhile"
+
+
 def test_whoever_comes_along_meanwhile_stands_in_the_sentence_at_once(club, writes):
     page = writes()
     page.keyboard.type("So")

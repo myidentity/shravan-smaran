@@ -70,6 +70,7 @@ def _she_writes(guest, hers):
     guest.page.locator(FIELD).wait_for()
     language = letters["in_language"][hers]
     guest.page.locator(".read-by", has_text=letters["read_by"]["all_in_one"].format(names=HOST, language=language)).wait_for()
+    assert letters["when_they_finish"] in guest.shown[1], "she who started it has not begun the night"
     guest.page.locator(FIELD).click()
     guest.page.keyboard.insert_text(WORDS[guest.language])
     guest.clean()

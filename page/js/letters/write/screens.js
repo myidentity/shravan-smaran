@@ -1,9 +1,9 @@
-// Writing a letter (5-03): a field, who will read it, and "Send".
+// Writing a letter (5-03): a field, who will read it and when, and "Send".
 
 import { back, button, crown, field, foot, frame } from "../../alone/screens/frame.js";
 import { html } from "../../html.js";
 import { figure } from "../../together/figures.js";
-import { whoReads } from "./readers.js";
+import { readsLater, whoReads } from "./readers.js";
 
 /** Near the end only, and never as a number. */
 const stillFits = ({ full }, say) => html`<div class="still-fits" data-key="fits"><i role="img" aria-label="${say.letters("label.room_left")}" style="--full:${Math.round(100 * full)}%"></i><span role="status">${
@@ -24,7 +24,8 @@ export function writing(club, say) {
     crown: crown({ row: html`${back(say, "write_back")}<h1 class="where" data-key="where">${say.letters("after_night", { night: say("night") })}</h1>` }),
     field: field(html`<div class="letter" data-key="letter">${figure(club.you.colour)}<p class="from">${say.letters("you")}</p><textarea id="letter" aria-label="${say.letters("your_words")}" ${
       letters.sending && html`readonly`}>\n${letters.draft}</textarea>${letters.isNearlyFull && stillFits(letters, say)}</div>`),
-    wall: html`<p class="read-by" data-key="read-by">${letters.told && whoReads(letters.told.readers, club.language, say)}</p><p class="notice" role="status" data-key="notice">${key && say.letters(key)}</p>${
+    wall: html`<p class="read-by" data-key="read-by">${letters.told && whoReads(letters.told.readers, club.language, say)}</p>${
+      readsLater(club.state.page?.people ?? []) && html`<p class="read-when" data-key="read-when">${say.letters("when_they_finish")}</p>`}<p class="notice" role="status" data-key="notice">${key && say.letters(key)}</p>${
       foot(button({ press: "letter_send", sign: "send", word: say.letters("send"), kind: "main", off: !letters.canSend }))}`,
   });
 }

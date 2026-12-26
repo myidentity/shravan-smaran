@@ -452,6 +452,7 @@
   "is_full": "No more words fit.",
   "all_today": "That is all for today.",
   "not_sent": "It was not sent. Your words are still here.",
+  "when_they_finish": "They read it when they finish.",
   "read_by": {
    "all_in_one": "{names} will read it in {language}.",
    "in_yours": "{names} will read it.",
