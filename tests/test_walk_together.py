@@ -12,7 +12,7 @@ from server.live import Times
 from tests.club_phone import ClubPhone
 from tests.made_call import LIBRARY, running
 from tests.made_club_svaram import ClubSvaram
-from tests.made_night import FIRST, LINES
+from tests.made_night import LINES, TWO_FIRST
 from tests.phone import of_night
 from tests.stand_in import written
 from tests.walk import FONTS, Lines
@@ -229,7 +229,7 @@ def back_to_the_book_and_to_the_end(evening):
         phone.sees(of_night(phone.word("the_end")[0], phone.words))
     evening.clean()
     friend.tap("talk_with_others")
-    friend.wait_until(lambda: friend.place() == "room" and friend.state()["you"]["line"] == FIRST, why="with the others again")
+    friend.wait_until(lambda: friend.place() == "room" and friend.state()["you"]["line"] == TWO_FIRST, why="with the others again, and the next night is theirs")
     friend.tap("label.back")
     friend.wait_until(lambda: friend.place() == "door", why="out")
 

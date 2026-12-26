@@ -1,9 +1,8 @@
 // After the last line: the last picture stays, and over it that the night is over.
 
 import { html } from "../../html.js";
-import { button, foot, notice, pair } from "../../alone/screens/frame.js";
+import { button, foot, nightOf, notice, pair } from "../../alone/screens/frame.js";
 import { moment, paper } from "../../alone/screens/sheet.js";
-import { nightName } from "../../night.js";
 import { inOrder, who } from "../people.js";
 import { asReader } from "../reader.js";
 import { enough, onPaper } from "./parts.js";
@@ -12,7 +11,7 @@ export function ended(club, say) {
   const { state } = club;
   const reader = asReader(club);
   const others = inOrder(state.people);
-  const [over, here] = say("the_end", { night: nightName(say) });
+  const [over, here] = say("the_end", { night: nightOf(reader, say) });
   const talk = others.length > 0 && !state.enough;
   const see = club.cards.any.today; // the talk stays the main press: somebody may wait for it
   const out = button({ press: "enough", word: say("enough_today"), kind: talk || see ? "quiet" : "main" });

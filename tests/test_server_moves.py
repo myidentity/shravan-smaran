@@ -177,7 +177,9 @@ def test_from_the_nights_end_the_next_start_begins_at_the_first_line_again(made,
     refused(made.moves.go_on, guest)
 
 
-def test_the_furthest_line_never_goes_back(made):
+def test_the_furthest_line_never_goes_back(tmp_path, one_night):
+    """Where one night is here they hear it once more. With two of them: `test_server_club_nights.py`."""
+    made = MadeClub(tmp_path / "one.db", one_night)
     guest = made.guest()
     assert made.person(guest).furthest == FIRST - 1, "who has not begun stands before the first line"
     made.read()

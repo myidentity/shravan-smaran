@@ -2,7 +2,7 @@
 
 import { html } from "../../html.js";
 import { draw } from "../../alone/parts.js";
-import { back, button, isDark, minutesLeft, notice, seeking } from "../../alone/screens/frame.js";
+import { back, button, isDark, minutesLeft, nightOf, notice, partName, seeking } from "../../alone/screens/frame.js";
 import { voiceOf } from "../../alone/screens/sheet.js";
 import { asReader } from "../reader.js";
 
@@ -14,11 +14,20 @@ export const onPaper = (club, say, voice) => html`${back(say, "leave")}${voiceOf
 
 export const wholeMinutes = (night, say) => night && (night.minutes() === 1 ? say("minute") : say("minutes", { n: night.minutes() }));
 
-/** The part's name, and what is left of it, or that the connection is being looked for. */
+/** A later night by its name and what its part is called; of Night One the part's name says it. */
+export function nameOfNight(reader, say) {
+  const part = partName(reader, say);
+  return (reader.open?.number ?? 1) === 1 ? part : [nightOf(reader, say), part].filter(Boolean).join(" · ");
+}
+
+/** The room is in a night that this reader has finished, because somebody there has not: what they are told of it, or null. Nobody is named. */
+export const waits = (club, say) => (club.state.night?.waits ? say("not_everybody", { night: nightOf(asReader(club), say) }) : null);
+
+/** The part's name, and what is left of it, or that the connection is being looked for. `whole`: before it begins, the night's name too, and all its minutes. */
 export function meta(club, say, { whole = false } = {}) {
   const reader = asReader(club);
   const left = whole ? wholeMinutes(club.night, say) : minutesLeft(reader, say);
-  return html`<p class="meta" data-key="meta"><b>${say("part")}</b>${isDark(reader) ? seeking(say) : html`<span data-key="left">${left}</span>`}</p>`;
+  return html`<p class="meta" data-key="meta"><b>${(whole ? nameOfNight : partName)(reader, say)}</b>${isDark(reader) ? seeking(say) : html`<span data-key="left">${left}</span>`}</p>`;
 }
 
 /** What is wrong now, above the presses; that the connection is being looked for has its sign. */

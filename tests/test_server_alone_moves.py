@@ -265,8 +265,8 @@ def test_a_day_a_week_and_a_new_server_take_nothing_from_her(made):
         made.moves.go_on(made.id, "eye")
 
 
-def test_the_furthest_line_of_somebody_in_a_club_goes_along_too(tmp_path, made_night):
-    club = MadeClub(tmp_path / "club.db", made_night)
+def test_the_furthest_line_of_somebody_in_a_club_goes_along_too(tmp_path, one_night):
+    club = MadeClub(tmp_path / "club.db", one_night)
     one = club.reader(line=LAST)
     assert club.person(one).furthest == LAST
     club.moves.ended(one)

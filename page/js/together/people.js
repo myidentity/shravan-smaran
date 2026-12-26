@@ -71,17 +71,18 @@ export const CROWDED = 3; // so many others may have their dots one on the other
 
 const BESIDE = 1; // so many lines before or after are no distance
 
-export function whereIs({ place, line }, mine) {
-  if (place === "ended") return "finished";
+/** `last`: the last line of this reader's night, where it is known. Whoever has come to the end of an earlier one stands at the first line of this, and is behind. */
+export function whereIs({ place, line }, mine, last = 0) {
+  if (place === "ended" && line >= last) return "finished";
   if (Math.abs(line - mine) <= BESIDE) return "beside";
   return line > mine ? "ahead" : "behind";
 }
 
-export const isAhead = (one, mine) => ["ahead", "finished"].includes(whereIs(one, mine));
+export const isAhead = (one, mine, last) => ["ahead", "finished"].includes(whereIs(one, mine, last));
 
 /** How far everybody is, in words. */
 export const inWords = (club, others, say) => [say("label.places"), others.map((one) =>
-  say("label.place", { name: nameOf(one, say), where: say(whereIs(one, club.line)) })).join("; ")].join(": ");
+  say("label.place", { name: nameOf(one, say), where: say(whereIs(one, club.line, club.night?.last)) })).join("; ")].join(": ");
 
 const STEP = 4.5; // per cent of the bar: a dot is so wide
 const HIGH = 3; // dots, one on the other

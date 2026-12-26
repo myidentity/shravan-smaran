@@ -77,7 +77,7 @@ export function notice(reader, say, { dark = true, more = null } = {}) {
 
 /** What the part is called that she has open: of Night One the page knows it, of a later one the server tells it, in the language in which it told. */
 export const partName = ({ open, language }, say) => ((open?.number ?? 1) === 1 ? say("part") : open.language === language ? open.called : "");
-/** And the night. In a club it is Night One. */
+/** And the night. */
 export const nightOf = ({ open }, say) => nightName(say, open?.number);
 
 /** Where she is: how far along, the part's name, the minutes left, or that the connection is being looked for. */

@@ -324,7 +324,7 @@ class Live(WhosePage, Watching):
             talk = self.talks.shown(people, page.person, here, enough)
             state = state_for(
                 club, people, page.person, self.left_out, self.languages, ask and ask.number, stirred, talk, enough, cards,
-                self.silent_in, spent, now, self.moves.night.last,
+                self.silent_in, spent, now, self.moves.night,
             )
             if way_of(club) == EVENING:
                 state |= self.open_evening.shown(club, people, page.person, state)

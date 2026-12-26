@@ -3,7 +3,7 @@
 
 /** `inClub`: a padlock stands where only this reader sees something, and there is no typing. */
 export function asReader(club) {
-  const { asking, connection, mic, night, you } = club;
+  const { asking, connection, isLate, mic, night, state, you } = club;
   return {
     inClub: true,
     language: you.language,
@@ -12,6 +12,8 @@ export function asReader(club) {
     line: club.line,
     question: asking && { ...asking, how: "aloud", book: null, sound: null },
     night,
+    isLate,
+    open: state.night && { ...state.night, language: you.language }, // the server says what a later night is called in the language they read in
     notice: wrong(club),
     over: null,
     server: connection,

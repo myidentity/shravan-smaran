@@ -8,7 +8,7 @@ export class InStep {
 
   /** Brings sound, microphone and call to where the server says she is. While a press waits, that press leads. */
   follow() {
-    if (this.you) this.book.use(this.nights.get(this.you.language));
+    if (this.you) this.book.use(this.nights.get(this.you.language, this.nightNumber));
     if (this.waiting === 0 && this.you && !this.replaced) {
       const { place } = this.you;
       const purpose = place === "room" ? "talk" : place === "asking" ? "ask" : null;
@@ -58,10 +58,10 @@ export class InStep {
     this.telling = false;
   }
 
-  /** From the beginning of a line, and on. */
+  /** From the beginning of a line, and on. While the lines of its night have not come nothing is heard: the sound that is there is that of the night before. */
   read(line) {
     Object.assign(this, { line, still: false, held: false });
-    this.book.play(line);
+    if (this.nights.known(this.you.language, this.nightNumber)) this.book.play(line);
   }
 
   /** The open microphone goes to the room it was opened for, as soon as that room and its name are known. */

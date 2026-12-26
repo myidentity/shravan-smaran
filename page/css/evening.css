@@ -91,6 +91,10 @@
 .where { min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .seats .bench li > span { display: block; }
 .steep .bench li > span, .promise-box p:empty { display: none; } /* three steps: the languages are only read out */
+.for-others { margin-top: 16px; font-size: 18px; font-weight: 600; line-height: 1.3; text-wrap: balance; } /* the night that is read is another one's */
+:root[lang="kn"] .for-others { font-size: 17px; line-height: 1.5; }
+.steep:has(.for-others, .meta):has(.note, [data-press="discuss"]) { --seat: min(84px, 62px + (100dvh - 664px) * 0.25); } /* three steps, and two things to say under them */
+.few.counting:has([data-key="night"]) .counted { top: calc(34px + max(0px, 100dvh - 664px) * 0.12); width: calc(138px + (100dvh - 664px) * 0.2); font-size: calc(94px + (100dvh - 664px) * 0.12); }
 .crowded .bench .person, .crowded .shoulders .person, .crowded .second-row, .crowded .risers { display: none; } /* fits.js */
 
 /* ---- a phone that is lower still ---- */
@@ -98,6 +102,7 @@
   .many { --seat: 62px; }
   .gather:not(.many, .few) { --seat: 96px; }
   :root[lang="kn"] .steep.gather .crown h1 { font-size: 22px; }
+  .few.counting:has([data-key="night"]) .counted { top: 35px; width: 106px; font-size: 74px; }
   .door { --seat: 108px; }
   .door .plank { --hang: 4px; }
   .timed ~ .wall .stands { display: none; } /* the book gives way to the hour */
@@ -112,4 +117,6 @@
   .door .plank b { font-size: 18px; }
   .gather .crown h1, :root[lang="en"] .steep.gather .crown h1 { font-size: 22px; }
   .many { --seat: 56px; }
+  .steep:has(.for-others, .meta):has(.note, [data-press="discuss"]) { --seat: 46px; }
+  .few.counting:has([data-key="night"]) { --seat: 112px; }
 }

@@ -18,7 +18,7 @@ export function invitation(club, say) {
   const who = club.whoIs(`p-${discussion.by}`);
   const others = inTheBook(club);
   const mine = Math.max(club.line ?? 0, club.you.line);
-  const areAhead = discussion.line > mine && others.every((one) => isAhead(one, mine)); // as the dots on the bar under it say
+  const areAhead = discussion.line > mine && others.every((one) => isAhead(one, mine, club.night?.last)); // as the dots on the bar under it say
   return html`<div class="asks-you" role="dialog" aria-labelledby="wants" data-key="invitation"><div class="caller"><i class="face">${figure(who.colour)}</i><div>
     <h1 id="wants">${say("wants_to_talk", { name: nameOf(who, say) })}</h1><p class="about" role="status">${
     say(club.trouble ? "did_not_work" : areAhead ? "ahead_of_you" : "book_waits")}</p></div></div>
@@ -30,11 +30,11 @@ export function invitation(club, say) {
 const LEFT_ALONE = ["one_left", "nobody_came"];
 
 /** In the club's room: why the talk ended that this reader was in; that nobody is here only for as long as it is so. Whoever has begun the book finds
- * "Stop and talk" among the presses there; whoever has not may begin a new talk from here. */
-export function whyOver(club, say) {
+ * "Stop and talk" among the presses there; whoever has not may begin a new talk from here. `briefly`: only that press, where the sentence has no room. */
+export function whyOver(club, say, { briefly = false } = {}) {
   const { over, may_discuss: may } = club.state;
   if (!over || (LEFT_ALONE.includes(over) && club.here.length > 0)) return null;
-  return html`<p class="note" role="status" data-key="over">${say(`over.${over}`)}</p>
+  return html`${!briefly && html`<p class="note" role="status" data-key="over">${say(`over.${over}`)}</p>`}
     ${may && !club.you.in_book && club.state.club.kind !== "apart" && button({ press: "discuss", word: say("stop_and_talk") })}`;
 }
 

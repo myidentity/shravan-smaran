@@ -89,6 +89,10 @@ class EveningServer(TalkServer):
         else:
             await self._send(self.state())
 
+    def _club_night(self):
+        """It is Night One's end that an evening reads, and its page is told of no night."""
+        return None
+
     def state(self):
         you = self.you
         three = [

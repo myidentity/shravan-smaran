@@ -14,8 +14,9 @@ from tests.made_night import FIRST, LAST
 from tests.server_web import CALM, PATIENCE, QUICK, StandInCalls, running
 
 
-async def test_two_guests_walk_from_the_door_to_the_last_line_and_start_again(tmp_path, made_night):
-    async with running(tmp_path, made_night) as server:
+@pytest.mark.parametrize(("book", "starts_again_at"), [("one_night", FIRST), ("made_night", 14)])  # with Night Two here it is that one now
+async def test_two_guests_walk_from_the_door_to_the_last_line_and_start_again(tmp_path, request, book, starts_again_at):
+    async with running(tmp_path, request.getfixturevalue(book)) as server:
         one, two = await server.guest("en", name="Asha"), await server.guest("kn", name="Ravi")
         assert (await one.press("start"))["t"] == "ok"
         assert one.state["count"]["by"] == one.id and 0 < one.state["count"]["left_ms"] <= 150
@@ -33,10 +34,10 @@ async def test_two_guests_walk_from_the_door_to_the_last_line_and_start_again(tm
         await server.called("close", one.id)
         assert (await one.press("pass", room="club"))["t"] == (await one.press("pass", room="own"))["t"] == "sorry"
         await one.press("come_in")
-        assert (one.state["you"]["place"], one.state["you"]["line"]) == ("room", FIRST)
+        assert (one.state["you"]["place"], one.state["you"]["line"]) == ("room", starts_again_at)
         await one.press("start")
         await one.until_place("reading")
-        assert one.state["you"]["line"] == FIRST
+        assert one.state["you"]["line"] == starts_again_at
         assert two.state["you"]["place"] == "reading"
 
 

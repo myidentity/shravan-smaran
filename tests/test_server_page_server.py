@@ -67,3 +67,4 @@ async def test_it_says_what_the_real_one_says_and_no_more(page, tmp_path, made_n
         assert await page.press("wait") == "ok"
         assert set(guest.state) == set(page.state) and set(guest.state["you"]) == set(page.state["you"])
         assert set(guest.state["people"][0]) == set(page.state["people"][0])
+        assert guest.state["night"] == page.state["night"] == {"number": 1, "called": None, "waits": False}

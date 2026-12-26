@@ -63,7 +63,7 @@ export class Club extends InStep {
     this.connection = new Line({ address, hello: () => this.hello(link, page), hear: (message) => this.take(message) });
     this.cards = new Cards({
       line: this.connection, ask: (t, more) => this.connection.ask(t, more), place: () => this.place, there: () => this.you?.place,
-      comeBack: () => this.replaced && this.comeBack(), draw: () => this.draw(),
+      comeBack: () => this.replaced && this.comeBack(), draw: () => this.draw(), night: () => this.nightNumber,
     });
   }
 
@@ -127,8 +127,19 @@ export class Club extends InStep {
     return pressed ?? this.you?.language ?? phoneLanguage(this.languages);
   }
 
+  /** The number of the night that the club is in for this reader, as the server says it; on the club's page that of the one they have come to. */
+  get nightNumber() {
+    return this.state?.night?.number ?? this.state?.page?.night ?? 1;
+  }
+
+  /** Its lines and its sound. A later one is fetched only once the server has said that the room, or their book, is in it. */
   get night() {
-    return this.nights.get(this.language);
+    return this.nights.get(this.language, this.nightNumber);
+  }
+
+  /** Its lines have not come for a while: there is nothing to read, and the screen says why. */
+  get isLate() {
+    return this.nights.isLate(this.language, this.nightNumber);
   }
 
   /** What is left of a time the server gave with its last word, in milliseconds. */

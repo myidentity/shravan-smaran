@@ -7,7 +7,8 @@ person is raises `Refused` and changes nothing.
 from server.discussions import Discussions
 from server.figures import figure_for
 from server.names import clean_name
-from server.ways import APART, LETTERS, way_of
+from server.nights import in_the_middle, night_of_the_room, place_in
+from server.ways import APART, EVENING, LETTERS, way_of
 
 READING_PLACES = ("reading", "paused", "asking")  # these have the person's own call room
 MOST_PEOPLE = 12  # in one club, the inviter among them
@@ -26,7 +27,7 @@ class Full(Refused):
 class Moves:
     def __init__(self, store, night, clock, count_seconds, invitation_seconds=30.0):
         self.store, self.night, self.clock, self.count_seconds = store, night, clock, count_seconds
-        self.discussions = Discussions(store, clock, invitation_seconds, night.last)
+        self.discussions = Discussions(store, clock, invitation_seconds)
         self.ready, self.not_yet = night.ready(), night.not_yet()
 
     # Who somebody is
@@ -113,13 +114,13 @@ class Moves:
             self.store.set_count(self._from(person, "room").club, None, None)
 
     def end_count(self, club):
-        """The count is over: the book begins for everybody in the room, at ONE line. Gives them; nobody if it is not over."""
+        """The count is over: the book begins for everybody who is in the room now, at ONE line of one night. Gives them; nobody if it is not over."""
         with self.store.change():
-            ends = self.store.club(club).count_ends
-            if ends is None or self.clock() < ends:
+            found = self.store.club(club)
+            if found.count_ends is None or self.clock() < found.count_ends:
                 return []
             taken = self.store.in_room(club)
-            line = self._line_for_all([self.store.person(person) for person in taken])
+            line = self._line_for_all(found, [self.store.person(person) for person in taken])
             for person in taken:
                 self.store.set_place_in_book(person, line)
                 self._read_on(person)
@@ -156,8 +157,8 @@ class Moves:
     def ended(self, person):
         with self.store.change():
             found = self._from(person, "reading")
-            if found.line != self.night.last:
-                raise Refused("the book is not at its last line")
+            if found.line != self.night.of(found.line).last:
+                raise Refused("the night is not at its last line")
             self.store.set_place(person, "ended")
             self.store.set_finished(person)
 
@@ -199,11 +200,11 @@ class Moves:
             self.store.set_count(club, None, None)
         self.discussions.follow(club)
 
-    def _line_for_all(self, people):
-        """Where the book begins for all of them: with whoever is least far of those who are in the middle of the night. Who has finished it hears a part once more, and
-        who has not begun comes in there. With nobody in the middle it begins at the beginning."""
-        in_the_middle = [one.line for one in people if one.in_book or self.night.first <= one.furthest < self.night.last]
-        return min(in_the_middle, default=self.night.first)
+    def _line_for_all(self, club, people):
+        """Where the book begins for all of them: in the night of the room, with whoever is least far of those who are in the middle of it. Who has finished it hears a part once
+        more, and who has not begun it comes in there. With nobody in the middle it begins at the beginning. An open evening reads the end of Night One, whatever its visitor has read."""
+        night = self.night.nights[0] if way_of(club) == EVENING else night_of_the_room(self.night, people)
+        return min((place_in(self.night, night, one) for one in people if in_the_middle(self.night, night, one)), default=night.first)
 
     def _read_on(self, person):
         self.store.set_place(person, "reading")
@@ -239,8 +240,8 @@ class Moves:
             raise Refused("not one of the languages")
 
     def _keep_line(self, person, line):
-        """Keeps a line of the part that is not before the one they are at; says whether it was one."""
-        if type(line) is not int or line < person.line or line not in self.night.starts(person.language):
+        """Keeps a line of the night in which theirs stands, and none before it: no night runs on into the next. Says whether it was one."""
+        if type(line) is not int or line < person.line or line not in self.night.of(person.line).starts(person.language):
             return False
         self.store.set_line(person.id, line)
         self.store.set_begun(person.id)

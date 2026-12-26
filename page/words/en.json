@@ -145,6 +145,7 @@
   "nothing_to_prepare": "Nobody had to read anything before.",
   "speaks_up": "Svaram knows the book, and speaks up only when a fact slips.",
   "speaks_when_asked": "Svaram knows the book. Ask, and it answers.",
+  "not_everybody": "Not everybody has heard {night} yet.",
   "start_book": "Start the book",
   "starts": "{name} starts the book",
   "you_start": "You start the book",
