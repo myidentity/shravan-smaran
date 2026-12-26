@@ -12,6 +12,7 @@ import unicodedata
 from collections import deque
 from dataclasses import dataclass, replace
 
+from book.about import about_at
 from book.books import number_at
 from book.cards import SIDES
 from server.smaran.days import today as day_of
@@ -75,7 +76,7 @@ class Own:
 
     def _asked(self, person):
         """What they asked, but for the shelf of books: which of them is here is another thing tomorrow, and nothing to remember a story by."""
-        return [one for one in Notebook(self._db, person).for_cards() if not self._night.about.is_of_the_shelf(one.question)]
+        return [one for one in Notebook(self._db, person).for_cards() if not about_at(self._night, one.asked_at).is_of_the_shelf(one.question)]
 
     def _on_card(self, one):
         return _on_card(one, self._night)

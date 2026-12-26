@@ -11,8 +11,9 @@ from worker.discussion import texts
 from worker.discussion.names import story_names
 from worker.handover import FACT
 from worker.not_met import not_met
+from worker.of_a_book import ONCE_MORE
 from worker.told import (
-    ABOUT, ITSELF, ITSELF_NO, ITSELF_YES, KINDS, LATER, LATER_NO, LATER_YES, ONCE_MORE, PROOF, SHEET, STATE, TO_BE_TOLD, TOLD, TOLD_NO, TOLD_YES, WITHOUT_IT, proof_by_the_sheet, sentences,
+    ABOUT, ITSELF, ITSELF_NO, ITSELF_YES, KINDS, LATER, LATER_NO, LATER_YES, PROOF, SHEET, STATE, TO_BE_TOLD, TOLD, TOLD_NO, TOLD_YES, WITHOUT_IT, proof_by_the_sheet, sentences,
 )  # fmt: skip
 
 SVARAM, NO_NAME = "Svaram", "A guest"

@@ -1,12 +1,14 @@
 """What Svaram knows of the books on the shelf beside the one that is read: a paragraph of the sheet (`book/about.py`), made of the rows of `shelf.json`; the words by which a question or an
-answer shows that it speaks of them; and how they are written in another language. Of the first book the sheet itself tells, and nothing here takes "Shyam's mother" for its name.
+answer shows that it speaks of them; and how they are written in another language. `key` is everywhere that of the book which is read: of it the sheet itself tells, and nothing here takes
+"Shyam's mother" for a book's name while Shyam's story is read.
 """
 
 import re
 from functools import lru_cache
 
+from book.books import BOOKS, FIRST
 from book.languages import LANGUAGES
-from book.names import JOINERS, load_names, spelling_pattern, stem
+from book.names import JOINERS, load_names, names_file, spelling_pattern, stem
 from book.shelf import load_shelf
 
 ENGLISH, KANNADA = "en", "kn"
@@ -41,52 +43,58 @@ SENTENCE = re.compile(r"(?<=[.!?;])\s+")
 
 
 @lru_cache
-def _others():
-    return load_shelf().books[1:]
+def _others(key):
+    return tuple(book for book in load_shelf().books if book.id != key)
 
 
-def told(readable):
+def called(key, language):
+    """The name and the writer of the book of this key, as the shelf has them."""
+    row = next(book for book in load_shelf().books if book.id == key)
+    return {"book": row.name[language], "writer": row.writer[language]}
+
+
+def told(readable, key=FIRST.key):
     """The paragraph. `readable`: the ids of the books that can be read here."""
     named = [f"“{book.name[ENGLISH]}”" for book in load_shelf().books if book.id in readable]
     can = f"Only {named[0]}" if len(named) == 1 else f"{', '.join(named[:-1])} and {named[-1]}"
-    rows = [A_ROW.format(name=book.name[ENGLISH], writer=book.writer[ENGLISH], tongue=book.tongue[ENGLISH], says=book.says[ENGLISH]) for book in _others()]
+    rows = [A_ROW.format(name=book.name[ENGLISH], writer=book.writer[ENGLISH], tongue=book.tongue[ENGLISH], says=book.says[ENGLISH]) for book in _others(key)]
     return "\n".join([HAS.format(many=len(rows) + 1, readable=can), KNOWN, *rows])
 
 
-def written_in(language):
+def written_in(language, key=FIRST.key):
     """How the others are called in this language, one after the other."""
-    names = (f"“{book.name[ENGLISH]}” is “{book.name[language]}” by {book.writer[language]}" for book in _others())
+    names = (f"“{book.name[ENGLISH]}” is “{book.name[language]}” by {book.writer[language]}" for book in _others(key))
     return SO_WRITTEN.format(language=LANGUAGES[language].name, names="; ".join(names))
 
 
-def named_in(text):
+def named_in(text, key=FIRST.key):
     """Those of them that stand in this text by their names, in whichever way these are written."""
     text = JOINERS.sub("", text).replace("’", "'")
-    return [book for book, pattern in _names() if pattern.search(text)]
+    return [book for book, pattern in _names(key) if pattern.search(text)]
 
 
-def names_one(text):
-    return bool(named_in(text))
+def names_one(text, key=FIRST.key):
+    return bool(named_in(text, key))
 
 
-def asks_for_books(question):
-    return ASKS_FOR_BOOKS.search(question) is not None or names_one(question)
+def asks_for_books(question, key=FIRST.key):
+    return ASKS_FOR_BOOKS.search(question) is not None or names_one(question, key)
 
 
 @lru_cache
-def _names():
+def _names(key):
     """[(a book, every name and other spelling of it)]. In Kannada an ending goes on in the same word; in English a name ends where a word does."""
 
     def pattern(name):
         return re.escape(_kannada_stem(name)) if _is_kannada(name) else rf"\b{re.escape(name)}\b"
 
-    return [(book, re.compile("|".join(pattern(one.replace("’", "'")) for one in (*book.name.values(), *book.also)), re.IGNORECASE)) for book in _others()]
+    return [(book, re.compile("|".join(pattern(one.replace("’", "'")) for one in (*book.name.values(), *book.also)), re.IGNORECASE)) for book in _others(key)]
 
 
-def promises(question, text, readable):
+def promises(question, text, readable, key=FIRST.key):
     """Whether an answer to a question about a book that is not here says that it can be read here, or that it comes. The model that checks let one by: the sheet does speak of a book that can.
     `readable`: how the books are called that are here."""
-    about_another = [book for book in named_in(question) or named_in(text) if not set(book.name.values()) & set(readable)]
+    about_another = [book for book in named_in(question, key) or named_in(text, key) if not set(book.name.values()) & set(readable)]
     if not about_another:
         return False
     if YES.search(text) and ASKS_IF_HERE.search(question):
@@ -104,9 +112,9 @@ def _kannada_stem(text):
     return " ".join([*before, stem(last, KANNADA)])
 
 
-def spelled(language):
+def spelled(language, key=FIRST.key):
     """[(the name in English, the same in this language, how it is found there)] of each book and each writer: for whoever puts an answer into the language."""
-    pairs = {(said[ENGLISH].split("’")[0], said[language]) for book in _others() for said in (book.name, book.writer)}
+    pairs = {(said[ENGLISH].split("’")[0], said[language]) for book in _others(key) for said in (book.name, book.writer)}
     return [[english, theirs, _found_by(theirs, language)] for english, theirs in sorted(pairs)]
 
 
@@ -115,13 +123,14 @@ def _found_by(theirs, language):
     return re.sub("[\u200b-\u200d]", "[\u200b-\u200d]?", stem(theirs.split()[-1], language))
 
 
-def without_their_names(text, language):
+def without_their_names(text, language, key=FIRST.key):
     """The text without those words of their names and writers in which a name of the story is found as well: Govardhanram, in Kannada, ends as Ram does, and Ramanbhai begins so."""
-    return _alike(language).sub(" ", text)
+    return _alike(language, key).sub(" ", text)
 
 
 @lru_cache
-def _alike(language):
-    words = {word for book in _others() for said in (book.name[language], book.writer[language]) for word in said.split()}
-    alike = [stem(word, language) for word in words if any(spelling_pattern(name, language).search(word) and name.spelled[language] != word for name in load_names())]
+def _alike(language, key):
+    names = load_names(names_file(BOOKS[key]))
+    words = {word for book in _others(key) for said in (book.name[language], book.writer[language]) for word in said.split()}
+    alike = [stem(word, language) for word in words if any(spelling_pattern(name, language).search(word) and name.spelled[language] != word for name in names)]
     return re.compile("|".join(map(re.escape, alike)) or r"(?!)")

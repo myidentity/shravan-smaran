@@ -39,7 +39,7 @@ def without_an_answer(night, notebook, ask, question):
 
 def as_told(night, ask, answered):
     """What the page is told of an answer that stands in the store. The line's words are the book's own, in her language."""
-    book = night.lines(ask.language).get(answered.rests_on)
+    book = night.line(ask.language, answered.rests_on)
     return {"kind": answered.kind, "text": answered.text, "book": book, "sound": answered.sound}
 
 

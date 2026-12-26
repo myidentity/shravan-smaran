@@ -3,6 +3,7 @@
 import time
 from dataclasses import dataclass
 
+from book.books import A_BOOKS_LINES, number_at
 from server.db import new_number
 from server.settings import club_room, own_room
 from worker.spending import Whose
@@ -54,6 +55,7 @@ class ForACard:
     asked_at: int  # the furthest line of the asker then: it says of which book they asked
 
 
+OF_THE_BOOK = f"asks.line / {A_BOOKS_LINES} + 1 = ?"  # the press was made in the book of this number: `book.books.number_at`
 IN_WRITING = "(asks.way = 'eye' OR asks.typed IS NOT NULL)"  # as `Ask.in_writing`
 
 
@@ -152,11 +154,11 @@ class Notebook:
 
     def exchanges(self, ask):
         """[(question, answer, the number of the book's line under it or None)] of the pause that this press belongs to, and of no
-        other. An empty answer means: the line was the whole of it."""
-        sql = """SELECT heard, answer, rests_on FROM questions JOIN asks ON asks.id = questions.ask
-                 WHERE questions.person = ? AND asks.person = ? AND asks.stop = ? AND kind IS NOT NULL
+        other, nor of another book: whoever opens one ends the pause, and this looks once more. An empty answer means: the line was the whole of it."""
+        sql = f"""SELECT heard, answer, rests_on FROM questions JOIN asks ON asks.id = questions.ask
+                 WHERE questions.person = ? AND asks.person = ? AND asks.stop = ? AND {OF_THE_BOOK} AND kind IS NOT NULL
                  ORDER BY questions.id"""
-        return [tuple(row) for row in self._db.execute(sql, (self._person, self._person, ask.stop))]
+        return [tuple(row) for row in self._db.execute(sql, (self._person, self._person, ask.stop, number_at(ask.line)))]
 
     # For the cards of what they asked
 
@@ -193,6 +195,6 @@ class Notebook:
         """As `exchanges`, for a question that is asked once more: what stood before it in its pause, and of that only what was proved."""
         sql = f"""SELECT heard, CASE WHEN {IN_WRITING} THEN answer ELSE again_text END, CASE WHEN {IN_WRITING} THEN rests_on ELSE again_line END
                   FROM questions JOIN asks ON asks.id = questions.ask
-                  WHERE questions.person = ? AND asks.stop = ? AND kind IN ('answer', 'line') AND ({IN_WRITING} OR again IN ('answer', 'line'))
+                  WHERE questions.person = ? AND asks.stop = ? AND {OF_THE_BOOK} AND kind IN ('answer', 'line') AND ({IN_WRITING} OR again IN ('answer', 'line'))
                   AND questions.id < (SELECT id FROM questions WHERE number = ?) ORDER BY questions.id"""
-        return [tuple(row) for row in self._db.execute(sql, (self._person, ask.stop, question))]
+        return [tuple(row) for row in self._db.execute(sql, (self._person, ask.stop, number_at(ask.line), question))]

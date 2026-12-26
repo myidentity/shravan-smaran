@@ -6,7 +6,9 @@ import json
 from dataclasses import dataclass
 
 from book.about import about_at
+from book.books import FIRST
 from worker.checks import yes_or_no
+from worker.of_a_book import of
 
 INSTRUCTION = """\
 You are Svaram, a warm and plain voice that reads a book aloud to one listener. The listener has stopped the book
@@ -15,8 +17,7 @@ brackets. Answer in {language}, every word in its own script, whatever language 
 sentences at most, forty words in all. Do not praise the question and do not ask one back.
 
 Who is who: {who}
-The people of the story belong to the story: name them ("Shyam's mother"). Never say "your mother" or "my mother"
-of somebody in the book.
+{people}
 
 What happens in the story, and what anybody in it does, says, wants or feels, you know only from the lines below.
 First find the line that tells what is asked, and see who speaks in it and to whom. Answer from that line, in simple
@@ -131,10 +132,6 @@ NO_LINE, NO_LINE_TELLS = "none", "no single line tells it, or it needs none: wha
 LINES_AT_ONCE = 250  # a choice holds 255 at most
 
 
-ONCE_MORE = (
-    'You wrote "{said}". Nobody in the book is your own mother, nor the listener\'s: she is Shyam\'s mother. Write the same '
-    "answer once more, in {language}, and call her Shyam's mother. Write only the answer."
-)
 WITHOUT_IT = (
     'You wrote "{said}". The book has not come to that name yet. Write the same answer once more, in {language}, without it and '
     "without anything that you know of it. Write only the answer."
@@ -154,10 +151,11 @@ class Told:
     who: str
     lines: dict  # {number: line in English} of everything that may be told
     about: str = ""  # what is known of the book itself, for the model that checks
+    book: object = FIRST  # the one they are asked of (`book/books.py`)
 
     def once_more(self, answer, said):
-        """The messages that ask for the answer again. `said`: the words in it that make somebody's mother ours."""
-        return self._again(answer, ONCE_MORE.format(said=said, language=self.language))
+        """The messages that ask for the answer again. `said`: the words in it that make somebody of the book ours."""
+        return self._again(answer, of(self.book).once_more.format(said=said, language=self.language))
 
     def without(self, answer, name):
         """The same where a name stands in it that the book has not come to."""
@@ -198,12 +196,13 @@ def proof_by_the_sheet(question, answer):
 
 
 def told_to(ask, question, night, notebook):
-    """The one function that takes a person: `ask` is their press, `notebook` holds what is theirs and nothing else."""
-    words, who, exchanges = sentences(night, ask.language, notebook.reads_alone()), night.who_up_to(ask.line), notebook.exchanges(ask)
+    """The one function that takes a person: `ask` is their press, `notebook` holds what is theirs and nothing else. Everything goes by the press's line, which says its book."""
+    book, words, who, exchanges = night.book_at(ask.line).book, sentences(night, ask.language, notebook.reads_alone()), night.who_up_to(ask.line), notebook.exchanges(ask)
     about = about_at(night, ask.line).for_questions(question, *(earlier for earlier, _, _ in exchanges))
     instruction = (_in_writing() if ask.in_writing else INSTRUCTION).format(
         language=words["language"],
         who=who,
+        people=of(book).people,
         not_told=words["not_told"],
         not_heard=words["not_heard"],
         not_known=words["not_known"],
@@ -219,7 +218,7 @@ def told_to(ask, question, night, notebook):
     state = STATE.format(who=who, lines=_lines(night, ask.line, "en"))
     return Told(
         question, messages, state, _questions(question), words["language"], ask.language, who, night.up_to(ask.line, "en"),
-        SHEET.format(others=about.others, about=about.text()),
+        SHEET.format(others=about.others, about=about.text()), book,
     )  # fmt: skip
 
 
