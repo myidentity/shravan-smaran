@@ -84,7 +84,7 @@ class Readers:
             if t == "pass":
                 return self._pass(page, message.get("room"))
             if t == KEPT:
-                return {"t": KEPT, **self.cards.kept(page.person, message.get("night"))}
+                return {"t": KEPT, **self.cards.kept(page.person, message.get("night"), message.get("book"))}
             if t == "typed":
                 self._typed(page, message.get("q"), message.get("text"))
             elif t in CARD_MOVES:

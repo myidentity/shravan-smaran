@@ -51,6 +51,7 @@ class ForACard:
     again_text: str | None
     again_line: int | None
     card_word: str | None
+    asked_at: int  # the furthest line of the asker then: it says of which book they asked
 
 
 IN_WRITING = "(asks.way = 'eye' OR asks.typed IS NOT NULL)"  # as `Ask.in_writing`
@@ -161,7 +162,7 @@ class Notebook:
 
     def for_cards(self):
         """Every question of theirs that got an answer, or the book's line for one, in the order they were asked."""
-        sql = f"""SELECT questions.number, heard, answer, rests_on, language, pressed_at, NOT {IN_WRITING}, again, again_text, again_line, card_word
+        sql = f"""SELECT questions.number, heard, answer, rests_on, language, pressed_at, NOT {IN_WRITING}, again, again_text, again_line, card_word, asks.line
                   FROM questions JOIN asks ON asks.id = questions.ask
                   WHERE questions.person = ? AND kind IN ('answer', 'line') ORDER BY questions.id"""
         return [ForACard(*row) for row in self._db.execute(sql, (self._person,))]

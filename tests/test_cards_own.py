@@ -56,7 +56,7 @@ def test_what_was_answered_in_writing_comes_the_day_after_with_its_answer_and_th
     (card,) = own(made)
     word = stored_question(made.store.db, number).card_word
     assert card == {
-        "number": card["number"], "from": "own", "new": True, "drawing": "bird", "asked": {"days": 1, "weekday": 4}, "question": WHERE,
+        "number": card["number"], "from": "own", "book": "shyamchi_aai", "new": True, "drawing": "bird", "asked": {"days": 1, "weekday": 4}, "question": WHERE,
         "answer": "Under the mat.", "quote": LINES["en"][5], "back_in": 3, "sounds": {side: f"/said/{word}/{side}" for side in SIDES},
     }  # fmt: skip
     assert len(word) > 40 and card["number"] != number, "nothing that a page is told finds the question in the store"

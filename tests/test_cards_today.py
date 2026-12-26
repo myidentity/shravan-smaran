@@ -69,7 +69,7 @@ def test_a_card_is_told_whole_and_in_the_language_of_whoever_reads(made):
     told, kannada = made.shown()["cards"][0], made.shown(other)["cards"][0]
     number = told.pop("number")
     assert told == {
-        "from": "night", "night": 1, "given": True, "new": True, "drawing": "lamp", "question": "Where did Shyam hide the key?", "title": "A hidden key",
+        "from": "night", "book": "shyamchi_aai", "night": 1, "given": True, "new": True, "drawing": "lamp", "question": "Where did Shyam hide the key?", "title": "A hidden key",
         "points": ["Shyam hid the key under the mat.", "Shyam’s mother saw that the mat had moved."], "quote": LINES["en"][5], "back_in": 3,
         "sounds": {"front": "/card-sound/en/1/front.m4a", "back": None},
     }  # fmt: skip

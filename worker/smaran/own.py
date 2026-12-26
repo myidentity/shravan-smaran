@@ -12,6 +12,7 @@ import unicodedata
 from collections import deque
 from dataclasses import dataclass, replace
 
+from book.books import number_at
 from book.cards import SIDES
 from server.smaran.days import today as day_of
 from worker.asking import OutOfMoney
@@ -36,6 +37,7 @@ class OwnCard:
     answer: str  # empty: the book's sentence is the whole answer
     quote: str | None
     word: str | None  # of its sound
+    book: str  # the `id` of the book of which they asked
 
 
 class Own:
@@ -88,8 +90,9 @@ class Own:
             language=shown.language,
             question=shown.question,
             answer=answer,
-            quote=self._night.lines(shown.language).get(line),
+            quote=self._night.line(shown.language, line),
             word=shown.card_word,
+            book=self._night.book_at(shown.asked_at).book.key,
         )
 
 
@@ -173,14 +176,14 @@ def _on_card(one, night):
     if one.aloud and one.again not in (ANSWER, LINE):
         return None
     answer, line = (one.again_text, one.again_line) if one.aloud else (one.answer, one.line)
-    line = line if line is None or line >= night.first else None
+    line = line if line is None or line >= night.book_at(line).first else None
     return (answer, line) if answer or line is not None else None
 
 
 def _words(one):
-    """By which two questions are the same: the language, and the words without spaces, marks and capitals."""
+    """By which two questions are the same: the book, the language, and the words without spaces, marks and capitals."""
     plain = unicodedata.normalize("NFKC", one.question).casefold()
-    return one.language, "".join(letter for letter in plain if unicodedata.category(letter)[0] in "LMN") or plain
+    return number_at(one.asked_at), one.language, "".join(letter for letter in plain if unicodedata.category(letter)[0] in "LMN") or plain
 
 
 def read_aloud(db, night, word, side):
@@ -193,4 +196,4 @@ def read_aloud(db, night, word, side):
     if side == "front":
         return person, one.question, one.language
     answer, line = _on_card(one, night)
-    return person, " ".join(text for text in (answer, night.lines(one.language).get(line)) if text), one.language
+    return person, " ".join(text for text in (answer, night.line(one.language, line)) if text), one.language

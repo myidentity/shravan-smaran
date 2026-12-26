@@ -28,7 +28,7 @@ async def test_the_nights_cards_as_the_books_file_has_them_in_her_language(tmp_p
         given = made_night.cards()
         assert (told["t"], told["night"], told["name"]) == ("night_cards", 1, None) and 1 <= len(given) <= 3
         assert told["cards"] == [{"number": card.number, "title": card.title[language], "quote": LINES[language][card.line], "drawing": card.drawing} for card in given]
-        assert set(told) == {"t", "n", "night", "called", "cards", "name"} and told["called"] is None, "of Night One the page knows it itself"
+        assert set(told) == {"t", "n", "book", "night", "called", "cards", "name"} and told["called"] is None, "of Night One the page knows it itself"
 
 
 async def test_it_writes_nothing(tmp_path, made_night):

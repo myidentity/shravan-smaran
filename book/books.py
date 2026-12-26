@@ -80,7 +80,7 @@ class Book:
     @property
     def number(self):
         """1 for the first, 2 for the second: what the store and the messages call it."""
-        return self.line // A_BOOKS_LINES + 1
+        return number_at(self.line)
 
     def called(self, night):
         """How a command calls one of its nights. The first book's go without its name."""
@@ -131,6 +131,11 @@ BOOKS = {
     )
 }
 FIRST = BOOKS["shyamchi_aai"]
+
+
+def number_at(number):
+    """The number of the book that a line, or a card, of this number is of: 10000 says the second already."""
+    return number // A_BOOKS_LINES + 1
 
 
 def book_of(line):

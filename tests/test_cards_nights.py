@@ -206,7 +206,7 @@ def test_every_night_that_she_has_finished_has_what_she_kept_with_what_it_is_cal
     assert finished.cards.kept(finished.her, 1) == one
     two = finished.cards.kept(finished.her, 2)
     assert two == {
-        "night": 2, "called": CALLED["en"], "name": one["name"],
+        "book": "shyamchi_aai", "night": 2, "called": CALLED["en"], "name": one["name"],
         "cards": [
             {"number": 11, "title": "Out at dusk", "quote": LINES_OF_TWO["en"][15], "drawing": "path"}, {"number": 12, "title": "Red, then dark", "quote": LINES_OF_TWO["en"][16], "drawing": "lamp"},
             {"number": 13, "title": "In her arms", "quote": LINES_OF_TWO["en"][18], "drawing": "hands"},
