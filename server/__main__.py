@@ -60,14 +60,20 @@ async def _in_the_loop(make_written, args, limits, about):
 
 
 def _say_which_nights(night):
-    """To every reader a night of which one file is missing is as if there were none: whoever runs the server is told of it."""
+    """To every reader a night of which one file is missing is as if there were none, and so is another book: whoever runs the server is told of it."""
     if not night.ready():
         return tell("No language has its sound on this machine yet, so nobody can choose one.")
     here = [str(one.number) for one in night.nights]
     tell(f"The nights that are here: {' and '.join(here)}.")
     if after := next((number for number in NIGHTS if number > len(here)), None):
-        gone = night.in_the_making(after).missing(night.ready())
-        tell(f"Night {after} is not here: {len(gone)} of its files {'is' if len(gone) == 1 else 'are'} missing, the first is {gone[0]}.")
+        tell(f"Night {after} {_is_not_here(night.in_the_making(after).missing(night.ready()))}")
+    for book in night.beside:
+        gone = book.nights[0].missing(night.ready())
+        tell(f"The book {book.book.key} {_is_not_here(gone) if gone else f'is here too: {len(book.nights)} of its nights.'}")
+
+
+def _is_not_here(gone):
+    return f"is not here: {len(gone)} of its files {'is' if len(gone) == 1 else 'are'} missing, the first is {gone[0]}."
 
 
 def _serve(args, env, night, times, written_answers, clock):

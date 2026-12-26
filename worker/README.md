@@ -36,28 +36,30 @@ says to the page and to the store: [server/MESSAGES.md](../server/MESSAGES.md).
 | `said.py` | the sound of an answer in writing, made once, when somebody first wants to hear it |
 | `spending.py` | what asking may cost in a day: hers, her address's, everybody's; and what letters may, and asking the shelf |
 | `writer.py` | the answer (`sarvam-105b-conversations`), and whether it can be spoken |
-| `told.py` | what the models are given; the one function that takes a person |
+| `told.py` | what the models are given; the one function that takes a person. Everything in it goes by her line, which says the book |
+| `of_a_book.py` | what is one book's own in it: who says "I" in the lines, how that one is to be called, how the check is asked, and the words by which an answer shows that it took somebody of the book for Svaram or the listener. The first book's stay to the letter |
 | `voice.py` | Svaram's voice (`bulbul:v4-flash`), kept in memory |
 | `notebook.py` | one person's questions and answers in the store |
 | `asking.py` | the money limit; once more after a 429 |
 | `quiet_log.py` | nobody's words in a log, the server's included |
 | `checks.py` | one request to the model that checks, for all its questions |
-| `whose_mother.py` | finds "my mother" and "your mother" in a finished answer |
-| `not_met.py` | the names that stand only in a night which somebody has not begun: no model is given them for her, and an answer that names one is not said to her |
+| `whose_mother.py` | finds "my mother" and "your mother" in a finished answer about the first book |
+| `not_met.py` | the names that stand only in a night which somebody has not begun: no model is given them for her, and an answer that names one is not said to her. Whoever lives in another book is a stranger too |
 | `handover.py` | what was said in a discussion, in English; kept for the cards of a talk, which do not exist yet |
 | `smaran/` | the cards of a night, below |
 
-The cards of a night, in `smaran/`. Their numbers go on from one night to the next. All but `own.py` is one command, `python -m worker.smaran.night`, which is run once for a part of the book, with `--night 2` for the second night; nobody who
+The cards of a night, in `smaran/`. Their numbers go on from one night to the next. All but `own.py` is one command, `python -m worker.smaran.night`, which is run once for a part of the book, with `--night 2` for the second night and `--book` for another book; nobody who
 uses the app makes a card, and nothing in it takes a person or a store:
 
 | File | What for |
 |---|---|
-| `night.py` | the command: what it costs, the one file it leaves in `book/shyamchi_aai/`, and with `--sounds` the voice of the cards that are given |
+| `night.py` | the command: what it costs, the one file it leaves in the book's folder, and with `--sounds` the voice of the cards that are given |
 | `making.py` | from the part's lines to the cards that stand: the order of all that follows, how long a text may be, and asking for more |
 | `given.py`, `texts.py` | what the model gets that writes them, and the one that checks: the part's lines, who is who, and nobody |
 | `written.py` | the cards as they are written, in English, in a shape that code believes nothing of |
 | `proved.py` | the check of a card: its quote, its title, each point, and whether what is left answers the question |
 | `languages.py` | puts what is proved into the other languages; what fails in one is in none |
+| `titles.py` | with `--titles`: a card that fell by nothing but its title goes on from the record of its making with another one, through every check again |
 | `sentence.py` | which sentence of the book stands under a card: chosen by a check, copied by its number |
 | `read_back.py`, `shown.py`, `record.py` | the other languages back in English by a machine, what is shown on the terminal, what is kept in `data/` |
 | `voices.py`, `at_once.py` | each side of a card said aloud and kept as a file; four requests at a time |

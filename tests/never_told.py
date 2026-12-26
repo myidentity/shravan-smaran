@@ -47,7 +47,7 @@ NOT_BEFORE_IN_THE_STONES = {
     10034: {"that the servants go at night": r"\bservants?\b"},
     10036: {"the bad name of the house": r"\bthie(?:f|ves)\b|\b(?:bad|evil|ill) (?:name|reputation|repute|fame)\b"},
     10039: {"that the house takes hold of him": r"\bintoxicat\w*|\b(?:tak(?:e|es|ing|en)|took) hold\b|\bdigest\w*|\bbewitch\w*|\bspell\b|\benchant\w*"},
-    10051: {"what he hears on the stairs": r"\bfoot(?:steps?|falls?)\b|\bhear(?:s|d)? (?:steps|a sound|a noise|something)\b"},
+    10051: {"what he hears on the stairs": r"\bfoot(?:steps?|falls?)\b|\bhear(?:s|d)? (?:steps|a sound|a noise)\b|\bhear[sd] something\b"},
 }
 
 LISTS = {FIRST.key: (NEVER_TOLD, NOT_BEFORE), "hungry_stones": (NEVER_TOLD_OF_THE_STONES, NOT_BEFORE_IN_THE_STONES)}

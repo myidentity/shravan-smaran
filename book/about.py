@@ -38,7 +38,14 @@ class OfABook:
 BOOKS = {
     "shyamchi_aai": OfABook({"en": "Shyamchi|Sane|Guruji|Gokhale|Atre", "kn": "ಶ್ಯಾಮ್?\u200c?ಚಿ|ಸಾನೆ|ಗೋಖಲೆ|ಅತ್ರೆ"}, has_nights=True, parts=42),
     # One story without parts of its own: more milestones than anybody will ask for.
-    "hungry_stones": OfABook({"en": "Kshudhita|Khudito|Pashan|Hungry Stones|Tagore|Thakur|Rabindranath|Galpa|Sadhana", "kn": "ಕ್ಷುಧಿತ|ಪಾಷಾಣ|ಟ್ಯಾಗೋರ|ಟಾಗೋರ|ಠಾಕೂರ|ಠಾಕುರ|ರವೀಂದ್ರ|ರಬೀಂದ್ರ|ಸಾಧನಾ"}, has_nights=False, parts=20),
+    "hungry_stones": OfABook(
+        {
+            "en": "Kshudhita|Khudito|Pashan|Hungry Stones|Tagore|Thakur|Rabindranath|Galpa|Galpaguchchha|Sadhana|Nobel|Shahibaug|Ahmedabad|Sabarmati|Panna Lal|Tapan|Sinha|Lekin|Gulzar",
+            "kn": "ಕ್ಷುಧಿತ|ಪಾಷಾಣ|ಟ್ಯಾಗೋರ|ಟಾಗೋರ|ಠಾಕೂರ|ಠಾಕುರ|ರವೀಂದ್ರ|ರಬೀಂದ್ರ|ಗಲ್ಪ|ಸಾಧನಾ|ನೊಬೆಲ|ಅಹಮದಾಬಾದ|ಅಹ್ಮದಾಬಾದ|ಸಾಬರಮತಿ|ಸಬರಮತಿ|ತಪನ್ ಸಿನ್ಹಾ|ಗುಲ್ಜಾರ",
+        },
+        has_nights=False,
+        parts=20,
+    ),
 }
 # Words by which a text shows that it speaks of this very book as a book, or of its writer. None of them stands in the lines of the book.
 OF_THIS_BOOK = r"(?i:\b(?:this|the) book\b[^.]*\b(?:wrote|written|published|translated|film)\b|\b(?:the|its|this book[’']s) (?:author|writer)\b)"
@@ -188,6 +195,6 @@ def _with_any_ending(name):
 
 def about_at(night, line):
     """What is known of the book as a book where somebody stands at this line. The sheet goes by the nights that are here, and is the same for everybody; what a question
-    or an answer may say of a night beside it goes by the line. The book that somebody has open can be read, whatever else is here. `night`: the book, as `book/reading.py` has it."""
+    or an answer may say of a night beside it goes by the line. The first book can always be read, and so can the one that somebody has open, whatever else is here. `night`: the book, as `book/reading.py` has it."""
     book = night.book_at(line)
-    return book.about.of_the_book(book.book.key).with_nights(len(book.nights), night.of(line).number, {book.book.key, *can_be_read(night)})
+    return book.about.of_the_book(book.book.key).with_nights(len(book.nights), night.of(line).number, {night.book.key, book.book.key, *can_be_read(night)})

@@ -1,5 +1,7 @@
-"""The book's own two nights, with empty files where the sound would lie: so Night Two is here also where nobody has made or fetched the sound, and nothing of it is copied."""
+"""The book's own two nights, with empty files where the sound would lie: so Night Two is here also where nobody has made or fetched the sound, and nothing of it is copied. And the same with
+the real second book beside it."""
 
+from book.books import BOOKS
 from book.cards import SIDES, sound_file
 from book.cut import FOLDER
 from book.reading import Night
@@ -23,3 +25,17 @@ def the_book_of(nights, folder):
             file.parent.mkdir(parents=True, exist_ok=True)
             file.touch()
     return book
+
+
+def with_the_second(folder, nights=2):
+    """The real first book, with so many nights, and the real second one beside it."""
+    first, real, sounds = the_book_of(nights, folder), BOOKS["hungry_stones"], folder / "sound" / "hungry_stones" / "night-01"
+    files = [sounds / code / "part-1.m4a" for code in HEARD_IN]
+    files += [sound_file(sounds, code, card, side) for code in HEARD_IN for card in (10001, 10002, 10003) for side in SIDES]
+    for file in files:
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.touch()
+    second = Night(folder=real.folder, sounds=sounds, part=1, book=real)
+    both = Night(folder=first.folder, sounds=first.sounds, part=PARTS[1], beside=(second,))
+    assert both.books == (both, second), "a file of the second book is missing"
+    return both
