@@ -43,6 +43,7 @@ says to the page and to the store: [server/MESSAGES.md](../server/MESSAGES.md).
 | `asking.py` | the money limit; once more after a 429 |
 | `quiet_log.py` | nobody's words in a log, the server's included |
 | `checks.py` | one request to the model that checks, for all its questions |
+| `kept_back.py` | of which book of the shelf no more is said than its kind, its writer and its row's own sentence, whatever a model writes when somebody asks the shelf |
 | `whose_mother.py` | finds "my mother" and "your mother" in a finished answer about the first book |
 | `not_met.py` | the names that stand only in a night which somebody has not begun: no model is given them for her, and an answer that names one is not said to her. Whoever lives in another book is a stranger too |
 | `handover.py` | what was said in a discussion, in English; kept for the cards of a talk, which do not exist yet |

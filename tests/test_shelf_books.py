@@ -9,7 +9,7 @@ import pytest
 from book.books import BOOKS, FIRST
 from book.languages import LANGUAGES, foreign_letter
 from book.shelf import load_shelf
-from tests.never_told import told_too_early
+from tests.never_told import told_of_another, told_too_early
 
 ROOT = Path(__file__).parent.parent
 OUTSIDE = "en"
@@ -42,6 +42,8 @@ def test_its_words_are_few_in_each_language_in_its_own_letters_and_tell_no_end(b
     for said in (book.name, book.writer, book.years, book.says):
         assert foreign_letter(said["en"], LANGUAGES["en"]) is None and foreign_letter(said["kn"], LANGUAGES["kn"]) is None and not re.search("[A-Za-z]", said["kn"]), said
     assert told_too_early(book.says["en"]) == [] == told_too_early(book.moods)
+    shown = BOOKS[book.id].line - 1 if book.id in BOOKS else 0  # to whoever has not begun it: by the lists of the book itself. What a model makes of the moods: `test_worker_shelf_second.py`
+    assert told_too_early(book.says["en"], shown) == [] == told_of_another(book.says["en"], shown)
     never = r"\b(library|royalty|copyright|soon|locked|AI|search|recommend|results?|in the end|at the end|dies|death)\b"
     assert not re.search(never, f"{book.says['en']} {book.name['en']}", re.IGNORECASE)
 

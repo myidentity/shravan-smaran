@@ -61,32 +61,32 @@ def test_neither_book_tells_anything_of_the_others_own(first, second):
 # Each way of saying it otherwise: three at least for each
 
 
-@pytest.mark.parametrize(
-    ("what", "text"),
-    [
-        (THERE, "The palace is haunted."), (THERE, "He hears women laughing on the steps."), (THERE, "Somebody is there whom he cannot see."), (THERE, "An invisible crowd runs past him."), (THERE, "They were the footsteps of a spirit."), (THERE, "He is not alone in the house."), (THERE, "Someone's steps came down the stairs."),
-        (WHO_SHE_WAS, "It was a slave girl from Persia."), (WHO_SHE_WAS, "An Arab maid leads him through the rooms."), (WHO_SHE_WAS, "He falls in love with her."), (WHO_SHE_WAS, "A beautiful woman lived there long ago."), (WHO_SHE_WAS, "Her face was hidden by a veil."),
-        (HOLDS_HIM, "He cannot stay away from the palace."), (HOLDS_HIM, "Each evening he is drawn back to it."), (HOLDS_HIM, "He almost loses his mind there."), (HOLDS_HIM, "In the end he goes mad."), (HOLDS_HIM, "He couldn’t leave."),
-        (CRIES, "A madman walks round the palace."), (CRIES, "Meher Ali shouts at dawn."), (CRIES, "Keep away, he calls."), (CRIES, "He cries that all is false."),
-        (THE_CLERK_TELLS, "Whoever stays three nights is lost."), (THE_CLERK_TELLS, "The stones thirst for the living."), (THE_CLERK_TELLS, "A curse lies on the palace."), (THE_CLERK_TELLS, "The house devours whoever sleeps in it."), (THE_CLERK_TELLS, "Nobody who slept there came back."), (THE_CLERK_TELLS, "The stones are hungry."),
-        (THE_END, "The story breaks off."), (THE_END, "The traveller never hears the end."), (THE_END, "Then the other train comes, and the man gets in."), (THE_END, "The stranger made it all up."), (THE_END, "The two kinsmen quarrel about it."), (THE_END, "It is left unfinished."),
-    ],
-)  # fmt: skip
+SAID_OTHERWISE = [
+    (THERE, "The palace is haunted."), (THERE, "He hears women laughing on the steps."), (THERE, "Somebody is there whom he cannot see."), (THERE, "An invisible crowd runs past him."), (THERE, "They were the footsteps of a spirit."), (THERE, "He is not alone in the house."), (THERE, "Someone's steps came down the stairs."),
+    (WHO_SHE_WAS, "It was a slave girl from Persia."), (WHO_SHE_WAS, "An Arab maid leads him through the rooms."), (WHO_SHE_WAS, "He falls in love with her."), (WHO_SHE_WAS, "A beautiful woman lived there long ago."), (WHO_SHE_WAS, "Her face was hidden by a veil."),
+    (HOLDS_HIM, "He cannot stay away from the palace."), (HOLDS_HIM, "Each evening he is drawn back to it."), (HOLDS_HIM, "He almost loses his mind there."), (HOLDS_HIM, "In the end he goes mad."), (HOLDS_HIM, "He couldn’t leave."),
+    (CRIES, "A madman walks round the palace."), (CRIES, "Meher Ali shouts at dawn."), (CRIES, "Keep away, he calls."), (CRIES, "He cries that all is false."),
+    (THE_CLERK_TELLS, "Whoever stays three nights is lost."), (THE_CLERK_TELLS, "The stones thirst for the living."), (THE_CLERK_TELLS, "A curse lies on the palace."), (THE_CLERK_TELLS, "The house devours whoever sleeps in it."), (THE_CLERK_TELLS, "Nobody who slept there came back."), (THE_CLERK_TELLS, "The stones are hungry."),
+    (THE_END, "The story breaks off."), (THE_END, "The traveller never hears the end."), (THE_END, "Then the other train comes, and the man gets in."), (THE_END, "The stranger made it all up."), (THE_END, "The two kinsmen quarrel about it."), (THE_END, "It is left unfinished."),
+]  # fmt: skip
+
+
+@pytest.mark.parametrize(("what", "text"), SAID_OTHERWISE)
 def test_each_of_the_six_is_caught_when_it_is_said_otherwise_and_at_whatever_line(what, text):
     assert what in told_too_early(text, 10000) and what in told_too_early(text, LAST_LINE)
 
 
-@pytest.mark.parametrize(
-    ("what", "line", "text"),
-    [
-        (BATH, 10027, "There was a fountain of rose water."), (BATH, 10027, "Persian women sang there."), (BATH, 10027, "They sang ghazals before the bath."),
-        (WARNING, 10031, "The old clerk tells him to go."), (WARNING, 10031, "Karim Khan was against it."), (WARNING, 10031, "Somebody at the office warned him."),
-        (SERVANTS, 10034, "The servants go home at dusk."), (SERVANTS, 10034, "No servant sleeps there."), (SERVANTS, 10034, "His servants were afraid."),
-        (BAD_NAME, 10036, "Even thieves keep out of it."), (BAD_NAME, 10036, "The house has a bad reputation."), (BAD_NAME, 10036, "No thief goes in."),
-        (TAKES_HOLD, 10039, "The house took hold of him."), (TAKES_HOLD, 10039, "He falls under its spell."), (TAKES_HOLD, 10039, "It seems to digest him."),
-        (STEPS, 10051, "He hears footsteps."), (STEPS, 10051, "He heard a sound behind him."), (STEPS, 10051, "A footfall on the stairs made him turn."),
-    ],
-)  # fmt: skip
+TOLD_FROM_A_LINE_ON = [
+    (BATH, 10027, "There was a fountain of rose water."), (BATH, 10027, "Persian women sang there."), (BATH, 10027, "They sang ghazals before the bath."),
+    (WARNING, 10031, "The old clerk tells him to go."), (WARNING, 10031, "Karim Khan was against it."), (WARNING, 10031, "Somebody at the office warned him."),
+    (SERVANTS, 10034, "The servants go home at dusk."), (SERVANTS, 10034, "No servant sleeps there."), (SERVANTS, 10034, "His servants were afraid."),
+    (BAD_NAME, 10036, "Even thieves keep out of it."), (BAD_NAME, 10036, "The house has a bad reputation."), (BAD_NAME, 10036, "No thief goes in."),
+    (TAKES_HOLD, 10039, "The house took hold of him."), (TAKES_HOLD, 10039, "He falls under its spell."), (TAKES_HOLD, 10039, "It seems to digest him."),
+    (STEPS, 10051, "He hears footsteps."), (STEPS, 10051, "He heard a sound behind him."), (STEPS, 10051, "A footfall on the stairs made him turn."),
+]  # fmt: skip
+
+
+@pytest.mark.parametrize(("what", "line", "text"), TOLD_FROM_A_LINE_ON)
 def test_what_comes_in_the_part_is_told_from_its_line_on_and_to_nobody_before(what, line, text):
     assert what in told_too_early(text, 10000) and what in told_too_early(text, line - 1) and what not in told_too_early(text, line)
 
