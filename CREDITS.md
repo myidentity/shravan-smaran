@@ -3,9 +3,10 @@
 ## The book
 
 - ***Shyamchi Aai*** ("Shyam's Mother") by **Sane Guruji** (Pandurang Sadashiv Sane), written in Marathi in 1933. The
-  text of its first night comes from [Marathi Wikibooks](https://mr.wikibooks.org/wiki/श्यामची_आई): the contents page,
-  revision 36402, and [Night One](https://mr.wikibooks.org/wiki/श्यामची_आई/रात्र_पहिली), revision 36416, both of
-  6 September 2026, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+  text of its first night, and of a part of its second, comes from [Marathi Wikibooks](https://mr.wikibooks.org/wiki/श्यामची_आई):
+  the contents page, revision 36402, [Night One](https://mr.wikibooks.org/wiki/श्यामची_आई/रात्र_पहिली), revision 36416,
+  and [Night Two](https://mr.wikibooks.org/wiki/श्यामची_आई/रात्र_दुसरी), revision 36414, all of 6 September 2026, under
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - The translations in `book/shyamchi_aai/` are made from that text by AI and are offered under the same licence,
   CC BY-SA 4.0. The MIT licence is for the code, the pictures and the programs that paint them.
 - **No reader of these languages has checked the translations, and there are mistakes in them.** They are not the
@@ -13,7 +14,7 @@
 
 ## The pictures
 
-- The ten watercolours of Night One (`book/shyamchi_aai/pictures/`), the paper and the brush stroke of the page are this repo's own work, and so are
+- The ten watercolours of Night One and the twelve of Night Two (`book/shyamchi_aai/pictures/`), the paper and the brush stroke of the page are this repo's own work, and so are
   the programs that paint them (`book/wash/`): all under the repo's licence, like the code. They are drawn by code that an AI wrote. No
   picture-making model was used, and no picture of anybody else's.
 - **What they add to the book's lines is made up:** the wet cloth on her brow, the slates, the shawls and caps in the ring, the tall brass lamp,
