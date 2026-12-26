@@ -125,12 +125,12 @@ const pedlar = () => `<circle cx="42" cy="66" r="27" fill="${CREAM}" opacity=".5
   <path d="M62 80l4 2" stroke="#A5673D" stroke-width="2.600" stroke-linecap="round"/><path d="M61 92c0-8 3-12 7-12s7 4 7 12z" fill="#CC2B56"/><path d="M65 91v3M71 91v3" stroke="#A5673D" stroke-width="2.600" stroke-linecap="round"/><circle cx="68" cy="75" r="5.500" fill="${NIGHT}"/><path d="M72 77c4 0 5 4 3 7" stroke="${NIGHT}" stroke-width="2.600" fill="none" stroke-linecap="round"/><circle cx="73" cy="77.500" r="1.700" fill="${SUN}"/>`;
 
 /** The train comes: it is new, and he finds a grand old word for it. */
-const engine = () => `<path d="M-20 91h124v43H-20z" fill="#2B1033"/><g transform="translate(4.200 10) scale(.86)"><g fill="${CREAM}">${dots([[57, 50, 5], [66, 48, 7.500], [76, 52, 8], [87, 48, 8.500]])}</g>
+const engine = () => `<path d="M-20 91h124v43H-20z" fill="#2B1033"/><g transform="translate(4.200 7.500) scale(.86)"><g fill="${CREAM}">${dots([[57, 50, 5], [66, 48, 7.500], [76, 52, 8], [87, 48, 8.500]])}</g>
   <path d="M20 89 12 99M64 89l8 10" stroke="#C99A4E" stroke-width="2.600"/><path d="M37 44h10l2 12H35z" fill="${NIGHT}"/><path d="M34 42h16v4H34z" fill="${SUN}"/><path d="M18 60h48v24H18z" fill="${PLUM}"/><circle cx="42" cy="70" r="18" fill="${NIGHT}"/><circle cx="42" cy="70" r="14" fill="${PLUM}"/><circle cx="42" cy="70" r="14" fill="none" stroke="${SUN}" stroke-width="1.800"/>
   <circle cx="42" cy="66" r="6.500" fill="${SUN}"/><circle cx="42" cy="66" r="3.300" fill="${CREAM}"/><g fill="${SUN}">${dots([[31.500, 74], [36, 80], [48, 80], [52.500, 74]], 1.4)}</g><path d="M14 83h56v6H14z" fill="#CC2B56"/><g fill="#C99A4E">${dots([[22, 86], [62, 86]], 4)}</g><path d="M28 89h28l6 8H22z" fill="#8E1B3C"/><path d="M34 89l-3 8M42 89v8M50 89l3 8" stroke="${NIGHT}" stroke-width="1.600"/></g>`;
 
 export const INDIA = {
-  hungry_stones: { ground: "#54439A", drawn: palace() },
+  hungry_stones: { ground: "#6449AE", drawn: palace() },
   gitanjali: { ground: "#17777C", drawn: boat() },
   godaan: { ground: "#F2A51F", ink: NIGHT, drawn: cow() },
   panchatantra: { ground: "#FFC94D", ink: NIGHT, drawn: riders() },

@@ -14,7 +14,7 @@ const STANDING = { shyamchi_aai: coverart([63, 20]) }; // with its title over it
 export const has = (id) => Object.hasOwn(COVERS, id);
 
 const boards = (id, drawn) => `<rect x="-60" y="-60" width="204" height="232" fill="${COVERS[id].ground}"/>${drawn}`;
-const NEARER = "translate(-1.700 -13) scale(1.040)"; // where no title stands over it the thing is in the middle
+const NEARER = "translate(-4.200 -20) scale(1.100)"; // where no title stands over it the thing is larger, and in the middle
 /** The inside of a cover of 84 by 112, without a word on it; null for a book that has none. */
 export const art = (id) => (has(id) ? boards(id, id in STANDING ? COVERS[id].drawn : `<g transform="${NEARER}">${COVERS[id].drawn}</g>`) : null);
 
@@ -37,7 +37,7 @@ const WIDE = {
   ...pairs("ಅ88 ಆ87 ಇ75 ಈ93 ಉ125 ಊ162 ಎ79 ಏ79 ಐ81 ಒ79 ಓ79 ಔ87 ಕ61 ಖ84 ಗ65 ಘ92 ಙ79 ಚ82 ಛ82 ಜ79 ಝ132 ಞ99 ಟ79 ಠ67 ಡ78 ಢ78 ಣ86 ತ62 ಥ78 ದ78 ಧ78 ನ74 ಪ80 ಫ80 ಬ81 ಭ81 ಮ113 ಯ129 ರ66 ಲ76 ವ80 ಶ68 ಷ81 ಸ74 ಹ82 ಳ72"),
   ...pairs("ಾ45 ಿ2 ೀ45 ು35 ೂ71 ೃ11 ೆ2 ೇ45 ೈ10 ೊ71 ೋ116 ೌ45 ಂ60 ್35 \u200c0 \u200d0"),
 };
-const WORTH = 1.1; // so much larger do the letters have to become for one row more
+const WORTH = 1.08; // so much larger do the letters have to become for one row more
 const SPACE = 25, UNKNOWN = 90, UNDER = 11, AFTER_R = 58; // hundredths: a letter that hangs under the one before it, and one with the sign of an R behind it
 const wide = (row) => [...row].reduce((sum, letter, k, all) => {
   if (letter === " ") return sum + SPACE;

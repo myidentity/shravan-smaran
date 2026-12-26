@@ -16,7 +16,7 @@
 :root[lang="kn"] .on-shelf .crown h1 { font-size: 21px; }
 .on-shelf .row h1 { flex: 1; padding: 0 0 0 6px; } /* while she speaks an arrow stands beside it */
 .mood { position: relative; z-index: 2; display: flex; align-items: center; gap: 6px; min-height: 60px; margin-top: 8px; padding: 0 6px 0 20px; background: var(--paper); color: var(--ink); border-radius: 30px; }
-.mood textarea { flex: 1; min-width: 0; padding: 0; font: 500 19px/1.26 var(--text); color: inherit; background: none; border: 0; outline: 0; resize: none; caret-color: var(--ink); }
+.mood textarea { flex: 1; min-width: 0; padding: 0; font: 500 19px/1.26 var(--text); color: inherit; background: none; border: 0; outline: 0; resize: none; caret-color: var(--ink); field-sizing: content; max-height: 3.900em; } /* one row, and as many as three when she writes more */
 .mood:focus-within { box-shadow: 0 0 0 3px var(--open); }
 .mood .mic { width: 48px; min-height: 48px; }
 .mood .sends { width: 48px; min-height: 48px; flex: none; background: var(--press); color: var(--on-press); }
@@ -92,4 +92,9 @@
   .books li:nth-child(n)::before, .books li:nth-child(n)::after { content: none; }
   .books li:nth-child(2n + 1)::before, .books li:nth-child(2n + 1)::after { content: ""; width: calc(200% + var(--gap) + 24px); }
   .examples button { white-space: normal; text-align: left; }
+  .one-book .stands { --wide: 116px; }
+  .is-heard { gap: 8px; }
+  .is-heard .says { font-size: 18px; }
+  .is-heard .done-now { padding: 0 16px; }
+  .is-heard .done-now .sign { display: none; }
 }
