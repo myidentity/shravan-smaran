@@ -255,6 +255,14 @@ def _with_numbers(batch):
     return {key: {int(n): v for n, v in value.items()} if isinstance(value, dict) else value for key, value in batch.items()}
 
 
+DANDA, ENDS_WITH_A_DANDA = "।", ("bn", "hi")
+
+
+def with_its_own_stop(line, language, original):
+    """Bengali ends a sentence with a danda, and a model that has just read it sometimes writes one in a language that has a full stop."""
+    return line.replace(DANDA, ".") if original == "bn" and language not in ENDS_WITH_A_DANDA else line
+
+
 def write_part(language, part, batch_list, folder=None, night=1, book=FIRST):
     """Put the batches of one part into the language's file, and the changed lines into the second read's file."""
     folder = folder or book.folder
@@ -265,8 +273,8 @@ def write_part(language, part, batch_list, folder=None, night=1, book=FIRST):
         rows = (row.split("\t") for row in path.read_text(encoding="utf-8").splitlines()[1:])
         changes = {int(number): (was, now) for number, was, now in rows if int(number) not in numbers}
     for batch in batch_list:
-        lines |= batch["lines"]
-        changes |= {number: tuple(pair) for number, pair in batch["changed"].items()}
+        lines |= {number: with_its_own_stop(line, language, book.original) for number, line in batch["lines"].items()}
+        changes |= {number: tuple(with_its_own_stop(line, language, book.original) for line in pair) for number, pair in batch["changed"].items()}
     write_lines(text_file(language, folder, night), lines)
     rows = "".join(f"{number}\t{was}\t{now}\n" for number, (was, now) in sorted(changes.items()))
     path.write_text("line\tas it was\tas it is\n" + rows, encoding="utf-8")

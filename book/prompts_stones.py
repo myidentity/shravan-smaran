@@ -20,7 +20,8 @@ BENGALI_TO_MIND = (
     "a row is a part of a sentence and stays one: it goes on from the row before it or into the row after it, ends with the mark that the Bengali row ends "
     "with, and begins with a small letter where the language has small letters and the sentence goes on. "
     "Bengali does not say whether it is he or she, and it often leaves out who does a thing: work it out from the rows around it. "
-    "It speaks of ONE respected person with special forms: that is 'he', never 'they'. "
+    "It speaks of ONE respected person with special forms: that is 'he', never 'they'; where the language you write has such forms, the stranger in the train "
+    "and the other kinsman are given them in every row. The Bengali full stop is '।': write the full stop of your own language. "
     "The first rows are dry and amused, the later ones quiet. Add nothing that is not said: no thrill, no fear, no explanation. "
     "One row quotes Shakespeare in English, a little wrong, as the man himself says it: in an English translation those words stay letter for letter as they "
     "are; in any other language they are put into that language and its script."
@@ -49,7 +50,7 @@ WORDS_FOR_ENGLISH = {
     "পার্সি বয়েৎ": "Persian couplets",
     "অধিকার না থাকাতে": "as we ourselves knew nothing of science, the Vedas or Persian",
     "ভক্তি উত্তরোত্তর": "our reverence for him grew and grew",
-    "এমন কি": "even: my kinsman even came to believe firmly",
+    "এমন কি": "it belongs to the kinsman: 'my theosophist kinsman even came to believe ...'",
     "থিয়সফিষ্ট্": "theosophist",
     "সহযাত্রী": "fellow traveller",
     "অলৌকিক": "supernatural",
@@ -84,11 +85,12 @@ WORDS_FOR_ENGLISH = {
     "নিভৃত": "secluded",
     "মর্ম্মরখচিত": "inlaid with marble",
     "পদপল্লব": "their soft bare feet",
+    "জলাশয়ের": "of the pool in that bathing hall, not of a lake",
     "কেশ মুক্ত": "letting down their hair",
     "সেতার কোলে": "with a sitar in the lap",
     "দ্রাক্ষাবনের গজ্": "ghazals of the vineyards",
     "শুভ্র চরণের": "of white feet: their pretty tread on the white stone is heard no more",
-    "আমাদের মত": "of somebody like me",
+    "আমাদের মত": "like me: 'the home of a lonely collector of duty like me'",
     "সঙ্গিনীহীন": "with no woman beside him",
     "মাশুল-কালেক্টর": "collector of duty",
     "নিষেধ করিয়াছিল": "had warned me again and again not to live in this palace",
