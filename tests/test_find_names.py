@@ -1,6 +1,9 @@
+import json
+
 import pytest
 
 from book import find_names
+from book.languages import LANGUAGES
 from book.ledger import Ledger
 from book.names import Name, load_names, save_names
 from book.sarvam import Plain
@@ -116,3 +119,93 @@ def test_without_yes_nothing_is_sent(tmp_path, capsys):
     code = find_names.main(["--find"], env={}, make_client=never_called, data=tmp_path)
     shown = capsys.readouterr()
     assert code == 0 and "Nothing was sent" in shown.err and "Rs " in shown.err
+
+
+HEAD = "name\tkind\tstands as\tnot in\n"
+OLD = [  # as Night One's names stand in the file, down to a spelling that nobody would give today
+    {"kind": "person", "spelled": {"mr": "श्याम", "en": "Shyaam", "kn": "ಶ್ಯಾಮ್"}, "stands_as": ["श्याम"]},
+    {"kind": "person", "spelled": {"mr": "भाऊ", "en": "Bhau", "kn": "ಭೌ"}, "stands_as": ["भाऊ"], "not_in": [31]},
+]
+
+
+@pytest.fixture
+def the_book(tmp_path, monkeypatch):
+    """A book of two nights whose names file holds two names already; its list holds a third, which stands in Night Two only."""
+    nights = {1: {1: "श्यामने भाऊंना विचारले."}, 2: {2: "बयो आली."}}
+    listed, names = tmp_path / "names.mr.tsv", tmp_path / "names.json"
+    listed.write_text(f"{HEAD}श्याम\tperson\t\t\nभाऊ\tperson\t\t31\nबयो\tperson\t\t\n", encoding="utf-8")
+    names.write_text(json.dumps(OLD, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    monkeypatch.setattr(find_names, "LISTED", listed)
+    monkeypatch.setattr(find_names, "NAMES_FILE", names)
+    monkeypatch.setattr(find_names, "lines_in", lambda language, night: nights[night])
+    monkeypatch.setattr(find_names, "lines_of_the_book", lambda language: nights[1] | nights[2])
+    return names
+
+
+class SpellsBayo(StandIn):
+    """Seven languages are asked at once, in no order: each gets the name in its own letters."""
+
+    def _answer(self, **request):
+        self.calls.append(request)
+        (code,) = (code for code in SPELLED if f"Write each in {LANGUAGES[code].name}," in request["messages"][0]["content"])
+        return written("1\t" + SPELLED[code].splitlines()[1].split("\t")[1])
+
+
+def spelling_run(tmp_path, *more):
+    client = SpellsBayo([])
+    return find_names.main(["--spell", *more], env={}, make_client=lambda env: client, data=tmp_path), client
+
+
+def test_only_a_name_that_the_file_does_not_have_is_asked_for_and_the_old_rows_stay_byte_for_byte(tmp_path, the_book):
+    before = the_book.read_text(encoding="utf-8")
+    code, client = spelling_run(tmp_path, "--yes")
+    after = the_book.read_text(encoding="utf-8")
+    assert code == 0 and len(client.calls) == 7
+    assert not any(old in message["content"] for call in client.calls for message in call["messages"][1:] for old in ("श्याम", "भाऊ"))
+    assert after.startswith(before.removesuffix("\n]\n")) and [row["spelled"]["mr"] for row in json.loads(after)] == ["श्याम", "भाऊ", "बयो"]
+
+
+def test_a_name_may_stand_in_any_night_whichever_is_named(tmp_path, the_book, capsys):
+    for night in ("1", "2"):
+        code, _ = spelling_run(tmp_path, "--night", night)
+        assert code == 0 and "spelling 1 names: about 7 requests" in capsys.readouterr().err
+
+
+def test_where_every_name_is_spelled_nothing_is_asked_for(tmp_path, the_book, capsys):
+    find_names.LISTED.write_text(f"{HEAD}श्याम\tperson\t\t\nभाऊ\tperson\t\t31\n", encoding="utf-8")
+    before = the_book.read_bytes()
+    code, client = spelling_run(tmp_path, "--yes")
+    assert code == 0 and client.calls == [] and the_book.read_bytes() == before
+    assert "Nothing was sent" in capsys.readouterr().err
+
+
+def test_a_name_that_the_file_has_must_stay_in_the_list(tmp_path, the_book, capsys):
+    """Dropped from the list by mistake it would be dropped from the file."""
+    find_names.LISTED.write_text(f"{HEAD}श्याम\tperson\t\t\nबयो\tperson\t\t\n", encoding="utf-8")
+    before = the_book.read_bytes()
+    code, client = spelling_run(tmp_path, "--yes")
+    assert code == 1 and client.calls == [] and the_book.read_bytes() == before and "भाऊ" in capsys.readouterr().err
+
+
+def test_the_letter_of_dnyanoba_is_written_as_it_is_said():
+    """ज्ञ is said dny in Marathi, and gy, jn or ny elsewhere: each is the name, another consonant is not."""
+    fault = find_names.spelling_fault
+    assert [fault("ज्ञानोबा", spelling, "en") for spelling in ("Dnyanoba", "Jnanoba", "Gyanoba")] == [None] * 3
+    assert fault("ज्ञानोबा", "Kanoba", "en") and fault("ज्ञानोबा", "Dnyanota", "en")
+    assert fault("ज्ञानोबा", "ஞானோபா", "ta") is None and fault("ज्ञानोबा", "ಜ್ಞಾನೋಬಾ", "kn") is None and fault("ज्ञानोबा", "ಕಾನೋಬಾ", "kn")
+
+
+def test_tamil_writes_one_letter_for_c_and_for_s():
+    """சந்திரசேன is how Tamil writes Chandrasen; it was refused four times, because its second ச stands for an S."""
+    fault = find_names.spelling_fault
+    assert fault("चंद्रसेन", "சந்திரசேன", "ta") is None and fault("चंद्रसेन", "சந்திரதேன", "ta")
+
+
+def test_every_spelling_in_the_book_passes():
+    wrong = [
+        (name.spelled["mr"], language, fault)
+        for name in load_names()
+        for language in find_names.SCRIPTS
+        if (fault := find_names.spelling_fault(name.spelled["mr"], name.spelled[language], language))
+    ]
+    assert wrong == []

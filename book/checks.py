@@ -1,6 +1,7 @@
 """What code can see is wrong with one translated line. It cannot see a wrong meaning: the second read is for that."""
 
 import re
+import unicodedata
 from difflib import SequenceMatcher
 
 from book.languages import LANGUAGES, foreign_letter, has_own_letter
@@ -57,6 +58,19 @@ def everyday_marathi_word(text, language):
     return None
 
 
+VOWEL_SIGNS = "[%s-%s]"  # the vowel signs of a script, AA to AU: the same places in every Indian script's block
+FIRST_SIGN, LAST_SIGN = 0x3E, 0x4C
+
+
+def two_vowel_signs(text, language):
+    """Whether a letter carries two vowel signs, which is no letter in any script. Two that Unicode writes as one are one."""
+    script = LANGUAGES[language].script
+    if not script:
+        return False
+    sign = VOWEL_SIGNS % (chr(script.start + FIRST_SIGN), chr(script.start + LAST_SIGN))
+    return re.search(sign * 2, unicodedata.normalize("NFC", text)) is not None
+
+
 def fault_in(number, text, language, marathi, names):
     """What is wrong with the translation of one line, as a sentence the model can be told, or None."""
     tongue = LANGUAGES[language]
@@ -69,6 +83,8 @@ def fault_in(number, text, language, marathi, names):
         return f"it held a letter of another script ({foreign}); write every word in the {tongue.script_name} script"
     if not has_own_letter(text, tongue):
         return f"it held no word in the {tongue.script_name} script"
+    if two_vowel_signs(text, language):
+        return "a letter in it carried two vowel signs"
     wrong = spelled_wrong(number, text, language, marathi, names)
     if wrong is not None:
         return f"the name {wrong.spelled['mr']} must stand in it, written {wrong.spelled[language]}"

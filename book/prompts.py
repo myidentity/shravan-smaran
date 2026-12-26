@@ -8,6 +8,14 @@ THE_STORY = (
     "He speaks of his father as Bhau."
 )
 
+# Of a night whose lines do not say it plainly enough for every language: who is who, and what is what. It is told as part of the story, in English and
+# without a word of any other language: a list of words leaks into the lines.
+OF_THE_NIGHT = {
+    2: " Here he tells how, as a boy of six or seven, he went with his whole family to the wedding of Akka, his elder sister: by bullock cart to "
+    "the shore, then in a rowing boat out to the steamer, a big ship. The aunt in these lines is his father's sister, so she and his mother "
+    "are sisters-in-law. She and his mother each have a baby who still drinks at the breast."
+}
+
 MARATHI_TO_MIND = (
     "Marathi often leaves out who does a thing: work out from the lines around it who speaks to whom, and about whom. "
     "It speaks of ONE respected person, such as the father, in the plural: that is 'he', never 'they'. "
@@ -60,6 +68,77 @@ WORDS_FOR_ENGLISH = {
     "चालतील": "will do, will count",
     "मोठा झाला": "became great",
     "आणता झाला": "brought (an old form)",
+    # and in the lines of Night Two
+    "अक्का": "Akka, Shyam's elder sister; whoever hears this line has not heard of her: say 'your elder sister Akka'",
+    "लग्नाचे": "of the wedding (the day itself, so not 'marriage')",
+    "मुद्दयाशी गाठ": "goes straight to the point; रामची आपली is 'Ram, as always', and no 'you and I'",
+    "जमले एकदाचे": "a match was found at last; the wedding itself came later",
+    "लग्न रत्नागिरीस": "लग्न is the wedding",
+    "पाऊणशे": "seventy-five",
+    "धक्का": "a jetty, where a ship can lie",
+    "बोटीची फार वाईट स्थिती": "going by steamer was very hard",
+    "बोटीजवळ": "to the steamer",
+    "बोट दूर": "बोट is the steamer",
+    "बोट बंदरात": "बोट is the steamer",
+    "पडाव": "a rowing boat that takes people from the shore out to the steamer, which cannot come close",
+    "उभे असत": "there were several of them: the rowing boats stood",
+    "पडाव लागतो": "gets seasick",
+    "पडाव लागावयास": "for the rowing boat to lie alongside the steamer",
+    "तांडेल": "the boatman who leads the crew",
+    "खलाशी": "the sailors",
+    "देखाचा": "the view",
+    "ओव्या": "ovis, the verses that women make and sing at their work",
+    "ओवी": "an ovi, a verse that women sing at their work",
+    "अभंगाचा": "of an abhang, a song of the saints",
+    "अभंग, ओव्या": "abhangs, the songs of the saints, and ovis",
+    "दुहेरी": "twice over",
+    "चंद्र काढिला": "they drove out the Moon: King Chandrasen is meant, whose name begins with the moon",
+    "बाहेर काढला, असे ही ओवी": "drove him out, so this ovi tells",
+    "माना सारख्या": "सारख्या is 'again and again' here, not 'like'",
+    "येथे खडक आहेत": "this is what the light tells the ships, without a word: 'There are rocks here'",
+    "तो गलबतास": "तो is 'it', the light, and no man",
+    "जितके पाठान्तर": "they know more by heart than we educated people do",
+    "सुशिक्षितांस इंग्रजी": "the educated know: 'they', not 'we'",
+    "त्यांची वचने": "the verses of the English poets: those the educated people know by heart",
+    "माडाची": "of the coconut palm",
+    "भवसागरातील": "in the ocean of worldly life",
+    "साधका": "those who seek God",
+    "असावा, समुद्राला": "असावा and यावी paint a picture: 'when the moon is in the sky and ...'",
+    "प्रेमाची भरती": "the high tide of love",
+    "आपल्या गोजिरवाण्या": "of its own lovely child: the sea's",
+    "हो समुद्रमंथनाच्या": "हो is 'yes' here, the answer to a question; the churning of the ocean is an old story",
+    "आपल्या मुलाच्या अंगाखांद्यावर": "on its own child, the sea's, not ours: for the moon to wear",
+    "परभारे": "by himself, before Shyam could answer",
+    "उलटी येते": "vomits",
+    "तो उसळतो": "he flares up in anger",
+    "जोरसे": "harder! (a call to pull harder at the oars)",
+    "खेचाखेच": "a crush, people packed close together",
+    "चुबुक चुबुक": "lapping",
+    "अंगावरच्या मुलाला": "the child who was still at her breast",
+    "अंगावर पिणारे": "still at the breast",
+    "वरचे दूध": "other milk, not a mother's",
+    "वरच्या दुधाने": "with other milk, not a mother's",
+    "बाळाला बाळसे": "makes the baby round and healthy",
+    "आत्या": "my aunt, my father's sister",
+    "चावतोस काय असा": "why do you bite so?",
+    "राहीना": "would not be quieted",
+    "मेल्यासारखे": "as if they could die of shame",
+    "झालं काय काटर्याला": "what has the brat got to cry about?",
+    "वास्तविक": "in truth",
+    "अत्यंत वाण": "the greatest want of it",
+    "दीनको दयालू": "a verse in Hindi: there is no other giver so kind to the poor",
+    "च्यावच्याव": "chattering",
+    "तमासगीर": "people who only look on, as at a show",
+    "ती आत्याला": "she said to my aunt",
+    "वन्सं": "a wife's respectful word for her husband's sister: 'sister' when she speaks to her, 'her sister-in-law' when it is told",
+    "गडयाजवळ": "to the servant",
+    "हसू खेळू लागला": "began to laugh and to play",
+    "आईच्या अंगावर प्याला": "drank at my mother's breast",
+    "मुलासही रडवी": "would let even her own child cry (she does not make him cry)",
+    "परमधन्यता": "a deep feeling of being blessed",
+    "एकादे वेळेस": "now and then",
+    "जवळ असेल ते": "whatever one has, not what lies near",
+    "कोणीही कोडकौतुक करील": "anybody will make much of his own child; he alone is great who does so for another's child too, and with as much love",
 }
 
 
@@ -91,11 +170,11 @@ def row_form(numbers):
     )
 
 
-def translate_task(language, numbers, names, marathi_rows, from_english):
+def translate_task(language, numbers, names, marathi_rows, from_english, night=1):
     tongue = LANGUAGES[language]
     given = "You are given each line in Marathi and in a careful English translation: use both. " if from_english else ""
     return (
-        f"You translate a book from Marathi into {tongue.name}. {THE_STORY}\n"
+        f"You translate a book from Marathi into {tongue.name}. {THE_STORY}{OF_THE_NIGHT.get(night, '')}\n"
         f"The translation will be read aloud to listeners who know no Marathi. {given}"
         f"Say what the Marathi line says: all of it, nothing more, nothing milder. Say it as a good storyteller would "
         f"in simple, natural {tongue.name}: what is meant, not word for word. "
@@ -120,15 +199,17 @@ def translate_request(marathi_rows, english_rows, around, faults):
 
 
 DOUBTED = (
-    "These lines are doubted: a reader thinks that they do not say what the Marathi says. Weigh every word of the "
-    "Marathi, above all each 'not' and each command, and whether it is I, we, he or they who does it, before you decide.\n"
+    "These lines are doubted: a reader thinks that they do not say what the Marathi says, or that nobody would understand them "
+    "at first hearing. Weigh every word of the "
+    "Marathi, above all each 'not' and each command, and whether it is I, we, he or they who does it, before you decide. "
+    "A line that is not one plain, whole sentence is wrong: say it anew as a storyteller would.\n"
 )
 
 
-def second_read_task(language, names, marathi_rows, doubted=False):
+def second_read_task(language, names, marathi_rows, doubted=False, night=1):
     tongue = LANGUAGES[language]
     return (
-        f"You check a {tongue.name} translation of a Marathi book, line by line, against the Marathi. {THE_STORY} "
+        f"You check a {tongue.name} translation of a Marathi book, line by line, against the Marathi. {THE_STORY}{OF_THE_NIGHT.get(night, '')} "
         f"{MARATHI_TO_MIND}\n"
         "Every row is a number, a tab and one line. For each number ask: does the translation say what the Marathi "
         "line of the SAME number says? A line is wrong if it says something the Marathi does not, leaves out something "
