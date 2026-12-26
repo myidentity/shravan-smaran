@@ -2,6 +2,7 @@
 the other."""
 
 import json
+import re
 
 import pytest
 
@@ -41,7 +42,7 @@ async def test_a_night_of_the_second_book_stands_at_an_address_that_says_the_boo
         assert (told["name"], told["writer"], told["says"]) == (row.name[code], row.writer[code], row.says[code])
         assert (told["first"], told["last"], told["seconds"]) == (SECOND_FIRST, SECOND_LAST, {"en": 6.0, "kn": 9.5}[code])
         assert told["lines"] == {str(n): text for n, text in SECOND_LINES[code].items()} and list(told["starts"]) == [str(n) for n in range(10001, 10007)]
-        assert told["sound"] == f"/book/{SECOND}/sound/1/{code}.m4a"
+        assert re.fullmatch(rf"/book/{SECOND}/sound/1/{code}\.m4a\?v=[0-9a-f]{{12}}", told["sound"])
         assert set(told["pictures"]["by_ear"].values()) == {f"/book/{SECOND}/picture/made-up/{name}.webp" for name in ("01", "02", "03")}
 
 

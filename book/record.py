@@ -6,13 +6,18 @@
 `--night 2` is for Night Two; Night One if left out. `--book hungry_stones` is for the second book; the first if left out. Each line's sound is kept by
 its number in `data/sound/night-01/<language>/`, or `night-02/`, or `hungry_stones/night-01/`, with the words it says beside it. A line that is there is not paid
 for again. To make one line anew, delete its .wav and run the command again.
+
+Who speaks a line says the part's table (`book/speaks.py`), and in which voice the book's `voices.json`. Beside a line that somebody else than the storyteller
+speaks, all of it or a piece, a third file says which voice says what: `260.voices.json`. A line without it was read by the storyteller, whole.
 """
 
 import argparse
+import json
 import os
 import sys
 import threading
 import time
+from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -20,14 +25,17 @@ from book import made
 from book.books import chosen
 from book.languages import LANGUAGES
 from book.ledger import DATA, Ledger, add_limit_argument
-from book.night import add_part_arguments, part_in, times_file, write_json
+from book.night import add_part_arguments, lines_in, numbers_of, part_in, times_file, write_json
 from book.prices import rupees, speech_cost
 from book.sarvam import PATIENT, Plain, client_from_environment, run_plainly, tell
-from book.say import MODEL, request_for, speak
-from book.sound import RATE, join, samples_in, to_m4a, trimmed
+from book.say import MODEL, VOICE, request_for, speak
+from book.sound import RATE, join, samples_in, to_m4a, trimmed, wav
+from book.speaks import load_speaks, read_by, speaks_file
+from book.voices import load_voices
 
 MOST_REQUESTS_A_MINUTE = 90
 LINES_AT_ONCE = 6
+BREATH_SECONDS = 0.15  # between two voices inside one line
 
 
 class Pace:
@@ -55,43 +63,50 @@ class Recorder:
 
     def _files(self, language, number):
         line = self.folder / language / f"{number:03d}"
-        return line.with_suffix(".wav"), line.with_suffix(".txt")
+        return line.with_suffix(".wav"), line.with_suffix(".txt"), line.with_suffix(".voices.json")
 
-    def missing(self, language, lines):
-        """The lines that have no sound yet, or a sound that says other words than the text does now."""
+    def missing(self, language, lines, read=None):
+        """The lines that have no sound yet, or one that says other words than the text does now, or in other voices than the table does.
+        `read`: {number: [(voice, words), ...]}, as `read_by` gives it; the storyteller reads every line that is not in it."""
 
         def is_there(number):
-            sound, words = self._files(language, number)
-            return sound.exists() and words.exists() and words.read_text(encoding="utf-8") == lines[number]
+            sound, words, voices = self._files(language, number)
+            if not (sound.exists() and words.exists() and words.read_text(encoding="utf-8") == lines[number]):
+                return False
+            by = json.loads(voices.read_text(encoding="utf-8")) if voices.exists() else _alone(lines[number])
+            return [tuple(piece) for piece in by] == _pieces(number, lines, read)
 
         return {number: line for number, line in lines.items() if not is_there(number)}
 
-    def record(self, language, lines):
-        todo = self.missing(language, lines)
+    def record(self, language, lines, read=None):
+        todo = self.missing(language, lines, read)
         (self.folder / language).mkdir(parents=True, exist_ok=True)
         with ThreadPoolExecutor(self.at_once) as pool:
-            for _ in pool.map(lambda number: self._record_line(language, number, todo[number]), todo):
+            for _ in pool.map(lambda number: self._record_line(language, number, todo[number], _pieces(number, lines, read)), todo):
                 pass
 
-    def _record_line(self, language, number, text):
-        cost = speech_cost(len(text))
+    def _record_line(self, language, number, text, pieces):
+        said = [self._say(words, voice, language, number) for voice, words in pieces]
+        sound = said[0] if len(said) == 1 else wav(join([_cut(one, language, number) for one in said], BREATH_SECONDS)[0])
+        file, words, voices = self._files(language, number)
+        file.write_bytes(sound)
+        if pieces == _alone(text):
+            voices.unlink(missing_ok=True)
+        else:
+            voices.write_text(json.dumps(pieces, ensure_ascii=False) + "\n", encoding="utf-8")
+        words.write_text(text, encoding="utf-8")
+
+    def _say(self, words, voice, language, number):
+        cost = speech_cost(len(words))
         with self.ledger.hold("record", MODEL, cost) as entry:
             self.pace.wait()
-            sound = speak(self.client, request_for(text, LANGUAGES[language]), self.sleep, waits=PATIENT)
-            entry.settle(f"{len(text)} characters, {language} line {number}", cost)
-        file, words = self._files(language, number)
-        file.write_bytes(sound)
-        words.write_text(text, encoding="utf-8")
+            sound = speak(self.client, request_for(words, LANGUAGES[language], voice), self.sleep, waits=PATIENT)
+            entry.settle(f"{len(words)} characters, {language} line {number}, {voice}", cost)
+        return sound
 
     def join(self, language, part, lines, times_path):
         """One .m4a of the part, and a file with the second at which each line starts."""
-        pieces = []
-        for number in lines:
-            try:
-                pieces.append(trimmed(samples_in(self._files(language, number)[0].read_bytes())))
-            except ValueError:
-                raise Plain(f"The sound of line {number} in {language} is only silence: delete it and record again.") from None
-        whole, starts = join(pieces)
+        whole, starts = join([_cut(self._files(language, number)[0].read_bytes(), language, number) for number in lines])
         to_m4a(whole, self.folder / language / f"part-{part}.m4a")
         times = {
             "language": language,
@@ -103,24 +118,59 @@ class Recorder:
         return times
 
 
+def _alone(line):
+    """A line as the storyteller reads it."""
+    return [(VOICE, line)]
+
+
+def _pieces(number, lines, read):
+    return [tuple(piece) for piece in (read or {}).get(number) or _alone(lines[number])]
+
+
+def _cut(sound, language, number):
+    """Its samples without the silence around them."""
+    try:
+        return trimmed(samples_in(sound))
+    except ValueError:
+        raise Plain(f"The sound of line {number} in {language} is only silence: delete it and record again.") from None
+
+
+def voices_of(book, night, part, language, lines):
+    """{number: [(voice, words), ...]} of a part, its table held against the text in every language that there is."""
+    voices = load_voices(book)
+    texts = {code: lines_in(code, night=night, book=book) for code in LANGUAGES}
+    speaks = load_speaks(speaks_file(part, book.folder, night), numbers_of(part, night, book), voices, texts)
+    return read_by(speaks, language, lines, voices)
+
+
+def _tell_who_says_how_much(todo, read):
+    by = defaultdict(list)
+    for voice, words in [piece for number in todo for piece in read[number]]:
+        by[voice].append(len(words))
+    for voice, long in by.items():
+        tell(f"  {voice}: {len(long)} pieces, {sum(long)} characters")
+
+
 def _record(args, env, make_client, data):
     book, night = chosen(args)
     lines = part_in(args.lang, args.part, night=night, book=book)
     ledger = Ledger(data / "ledger.jsonl", args.limit)
     folder = book.kept_in(data, "sound", night)
-    todo = Recorder(None, ledger, folder).missing(args.lang, lines)
-    characters = sum(len(line) for line in todo.values())
+    read = voices_of(book, night, args.part, args.lang, lines)
+    todo = Recorder(None, ledger, folder).missing(args.lang, lines, read)
+    characters = sum(len(words) for number in todo for _, words in read[number])
     cost = speech_cost(characters)
     tell(
         f"{book.called(night)}, part {args.part} in {LANGUAGES[args.lang].name}: {len(todo)} lines of {len(lines)} lines to record, "
         f"{characters} characters, {rupees(cost)} (the ledger holds Rs {ledger.spent():.2f}, the limit is Rs {args.limit:.2f})."
     )
+    _tell_who_says_how_much(todo, read)
     if not args.yes:
         tell("Nothing was sent. Add --yes to send it.")
         return
     ledger.check(cost)
     recorder = Recorder(make_client(env) if todo else None, ledger, folder)
-    recorder.record(args.lang, lines)
+    recorder.record(args.lang, lines, read)
     times = recorder.join(args.lang, args.part, lines, times_file(args.lang, args.part, book.folder, night))
     made.refresh(night, book=book)
     tell(f"Recorded and joined: {times['seconds'] / 60:.1f} minutes. The ledger holds Rs {ledger.spent():.2f}.")

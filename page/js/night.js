@@ -77,9 +77,7 @@ export class Nights {
     this.asked.add(at);
     setTimeout(() => this.there.has(at) || this.late.has(at) || (this.late.add(at), this.came()), LATE);
     try {
-      const answer = await fetch(at);
-      if (!answer.ok) throw new Error(`no night at ${at}`);
-      this.there.set(at, new Night(await answer.json()));
+      this.there.set(at, await this.read(at));
       this.late.delete(at);
       this.came();
     } catch {
@@ -88,5 +86,22 @@ export class Nights {
         this.came();
       }, AGAIN);
     }
+  }
+
+  async read(at) {
+    const answer = await fetch(at);
+    if (!answer.ok) throw new Error(`no night at ${at}`);
+    const night = new Night(await answer.json());
+    night.lost = () => this.renew(at, night);
+    return night;
+  }
+
+  /** The sound of this night cannot be had. If the part was recorded anew, its sound has another address by now and its lines begin at other seconds: then both take the
+   * place of the old, together, and whoever was listening goes on at her line. Else everything stays as it is. */
+  async renew(at, old) {
+    const night = await this.read(at).catch(() => null);
+    if (!night || night.sound === old.sound || this.there.get(at) !== old) return;
+    this.there.set(at, night);
+    this.came();
   }
 }

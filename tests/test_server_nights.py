@@ -3,6 +3,7 @@
 import json
 
 import pytest
+from yarl import URL
 
 from tests.made_night import CALLED, LINES_OF_TWO, night_in
 from tests.made_cards import CARDS_OF_TWO
@@ -23,8 +24,8 @@ async def got(server, address):
 async def test_each_night_has_its_own_address_and_says_its_own_lines_and_seconds(tmp_path, made_night, language):
     async with running(tmp_path, made_night) as server:
         one, two = [json.loads((await got(server, address))[2]) for address in (f"/night/{language}.json", f"/night/2/{language}.json")]
-        assert (one["first"], one["last"], one["sound"]) == (4, 13, f"/sound/{language}.m4a")
-        assert (two["first"], two["last"], two["sound"], two["seconds"]) == (14, 21, f"/sound/2/{language}.m4a", {"en": 8.0, "kn": 10.5}[language])
+        assert (one["first"], one["last"], URL(one["sound"]).path) == (4, 13, f"/sound/{language}.m4a")
+        assert (two["first"], two["last"], URL(two["sound"]).path, two["seconds"]) == (14, 21, f"/sound/2/{language}.m4a", {"en": 8.0, "kn": 10.5}[language])
         assert two["lines"] == {str(line): text for line, text in LINES_OF_TWO[language].items()} and set(two["starts"]) == set(two["lines"])
         assert min(map(int, two["pictures"]["by_ear"])) == 14 and set(one) == set(two)
         assert not {*one["lines"]} & {*two["lines"]}

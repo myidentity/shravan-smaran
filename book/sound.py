@@ -51,9 +51,9 @@ def trimmed(samples):
     return samples[max(first - KEPT_BEFORE * WINDOW, 0) : last + (1 + KEPT_AFTER) * WINDOW]
 
 
-def join(lines):
-    """All lines in one, with the gap between them, and the second at which each starts: the lengths added up."""
-    gap = array("h", bytes(2 * round(GAP_SECONDS * RATE)))
+def join(lines, seconds=GAP_SECONDS):
+    """All lines in one, with a gap of so many `seconds` between them, and the second at which each starts: the lengths added up."""
+    gap = array("h", bytes(2 * round(seconds * RATE)))
     whole, starts = array("h"), []
     for line in lines:
         if whole:

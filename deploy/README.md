@@ -40,6 +40,7 @@ The files here hold made-up places: `example.org`, the user `app`, `/home/app`. 
 
    **Night Two is in the app only when all of this lies there for English and Kannada.** If one file is missing nobody hears that there is a Night Two, and everything else goes on as before. The server says
    at its start which nights are here, and which file one lacks. The server and the worker look once, when they start: copy the sound first, then start both.
+   A part that was recorded anew has new times, and those come with the code: stop both, bring the code and its sound, and start both. A page that lay open meanwhile asks for the new ones by itself.
 
    The second book the same, into `data/sound/hungry_stones/night-01/<language>/part-1.m4a`, and the voices of its three cards beside it, twelve files, of the cards 10001 to 10003:
 

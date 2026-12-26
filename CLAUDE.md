@@ -14,7 +14,7 @@ under the sentence. The README says what does not exist yet.
   a card, says its book by its number (the first has 1 to 9999, the second begins at 10001), and whatever is asked with a line is answered by that book alone (`book/reading.py`). Every call to Sarvam here goes through
   `book/sarvam.py`; every price is in `book/prices.py`, with the date it was read; every rupee goes through
   `book/ledger.py`. How a book is made, in order: `book/shyamchi_aai/README.md`. `book/wash/` paints the pictures; `book/pictures.py` reads at
-  which line each comes.
+  which line each comes. Who speaks each line of a part, and in which voice: `book/speaks.py`, `book/voices.py`.
 - `server/`: the page's server, the web socket, the store. `server/MESSAGES.md` is the agreement between page, server and
   worker: change it first, then the code.
 - `worker/`: Svaram, in a private room and in writing; `worker/discussion/`: in a club's talk. `told.py` holds the one function that builds what a model is
@@ -47,6 +47,8 @@ set -a; . ./.env; set +a                         # the keys, see .env.example
 .venv/bin/python -m tests.facts --help           # whom Svaram puts right in a talk, of 60 remarks, and whom it must not, paid
 .venv/bin/python -m tests.gate --help            # what the check makes of 26 questions, paid
 .venv/bin/python -m tests.gate_wide --help       # which of 80 more are answered, paid
+.venv/bin/python -m book.apart --help            # whether the voices of a part can be told apart, before it is recorded, paid
+.venv/bin/python -m book.heard --help            # whether each line of another voice than the storyteller's says its words, paid
 .venv/bin/python -m book.vectors                 # each book of the shelf as numbers: again when a row changes, paid
 .venv/bin/python -m tests.shelf --help           # which books of the shelf come to 40 requests, paid
 .venv/bin/python -m tests.answers --help         # what Svaram answers to 96 questions, most about Shyam's mother, paid
@@ -74,6 +76,8 @@ These hold for all code here, also for the parts that are still to come.
 8. **One language on a screen**, the reader's, also in what is read out by a screen reader.
 9. **A test is red before its code.** Each promise the app makes has a test that goes red when the promise is broken.
    No test calls a paid service.
+10. **A voice for each who speaks.** Whatever is recorded for a book has its `speaks` table and a voice for each character in the book's `voices.json` before its sound is made
+    (`book/shyamchi_aai/README.md`, "Who speaks, and in which voice"). `book.apart` first, then `book.record`, then `book.heard`.
 
 ## Style
 

@@ -1,0 +1,24 @@
+{
+ "355": "ram",
+ "386": "villager",
+ "395": "boy",
+ "397": "namdev",
+ "413": {
+  "en": [["teller", "The rowers were saying,"], ["rowers", "\"Well done, harder!\""], ["teller", "and there was a crush in the boat."]],
+  "kn": [["rowers", "'ಬಹಳ ಒಳ್ಳೆಯದು, ಇನ್ನೂ ಜೋರಾಗಿ'"], ["teller", "ಎಂದು ದೋಣಿ ನಡೆಸುವವರು ಹೇಳುತ್ತಿದ್ದರು, ದೋಣಿಯಲ್ಲಿ ತುಂಬಾ ನೂಕಾಟವಿತ್ತು."]]
+ },
+ "430": "aunt",
+ "431": "aunt",
+ "452": {
+  "en": [["teller", "My mother gave her child to the servant and she said to the aunt,"], ["mother", "\"Sister, give him to me.\""]],
+  "kn": [["teller", "ನನ್ನ ತಾಯಿ ತನ್ನ ಮಗುವನ್ನು ಸೇವಕನ ಕೈಗೆ ಕೊಟ್ಟಳು ಮತ್ತು ಅವಳು ಅತ್ತೆಗೆ ಹೇಳಿದಳು,"], ["mother", "'ಅತ್ತಿಗೆ, ಅವನನ್ನು ನನ್ನ ಬಳಿ ಕೊಡು.'"]]
+ },
+ "453": "mother",
+ "460": {
+  "en": [["teller", "My mother would tell that story now and then and say,"], ["mother", "\"Shyam, dear, give whatever one has to another.\""]],
+  "kn": [["teller", "ನನ್ನ ತಾಯಿ ಆ ಕಥೆಯನ್ನು ಆಗಾಗ್ಗೆ ಹೇಳುತ್ತಿದ್ದಳು ಮತ್ತು ಹೀಗೆ ಎನ್ನುತ್ತಿದ್ದಳು,"], ["mother", "\"ಶ್ಯಾಮ್, ಮಗು, ತನ್ನ ಬಳಿ ಇರುವುದನ್ನು ಇನ್ನೊಬ್ಬರಿಗೆ ನೀಡಬೇಕು.\""]]
+ },
+ "461": "mother",
+ "462": "mother",
+ "463": "mother"
+}

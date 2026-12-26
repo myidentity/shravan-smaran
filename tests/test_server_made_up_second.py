@@ -67,7 +67,8 @@ async def test_its_night_and_its_pictures_stand_at_the_same_addresses_and_say_th
             for address in (real.address, stand_in.address):
                 async with real.http.get(f"{address}/book/{SECOND_BOOK}/night/1/{code}.json") as answer:
                     both.append(await answer.json())
-            assert both[0] == both[1] and len(both[0]["lines"]) == LINES
+            both[0]["sound"], word = both[0]["sound"].split("?v=")  # made of the file's bytes: the stand-in's files are never made anew, so its address has none
+            assert word and both[0] == both[1] and len(both[0]["lines"]) == LINES
         picture = both[0]["pictures"]["by_ear"]["10001"]
         bodies = []
         for address in (real.address, stand_in.address):

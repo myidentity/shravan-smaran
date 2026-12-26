@@ -9,6 +9,7 @@ it is forgotten. Shravan Smaran answers each of these, with two books so far, an
 
 - **It reads to you** while your hands are busy, or you read the words yourself. "And then?" ("ಆಮೇಲೆ?" in Kannada) brings you back into the story,
   and tomorrow you go on from where you stopped.
+  The storyteller, the mother and the boy Shyam each have a voice of their own ([whose is which](book/shyamchi_aai/README.md#who-speaks-and-in-which-voice)).
 - **It shows you each moment.** Under the sentence that is being read stands a watercolour of it, so that your eyes have somewhere to rest. The
   pictures are our own, drawn for this book by code.
 - **It answers** when you are lost, in your own language, and never tells you what comes next.
@@ -79,6 +80,8 @@ words herself finds them in the text, like plates in a book.
   to nobody who has not reached Milestone One. Both were walked by a script from the first line of the one to the end of the other, with a made-up LiveKit and a made-up Sarvam, not live.
   Then a shelf of 20 books: beside "Shyam's Mother" stand nineteen more that are free and that the app means to read, each with its cover, a sentence and the language it was written in. None of them can be read here yet, and the screen says so.
   And whoever does not know what to read says or types what they are in the mood for, and is shown up to three of them, each with a reason ([the shelf](#the-shelf)).
+  Then a voice for each who speaks in the two milestones, in English and Kannada: the mother, the boy Shyam and six more. Which line is whose was decided by reading the Marathi with an AI's help. That the
+  storyteller, the mother and the boy can be told apart, and that each new line says its words, was measured by code and heard by a machine, not by a person.
 
 ## Run it
 
@@ -280,10 +283,11 @@ They send nothing to Sarvam or LiveKit and cost nothing. Some drive a real brows
 
 | File | Product | What for |
 |---|---|---|
-| `book/say.py`, `book/record.py` | `bulbul:v4-flash` | says a sentence, and every line of the book, in Svaram's voice |
+| `book/say.py`, `book/record.py` | `bulbul:v4-flash` | says a sentence in Svaram's voice, and every line of the book: the storyteller's in that voice, and what somebody in the story says in theirs |
 | `book/translate.py`, `book/text.py` | `sarvam-105b` | puts a sentence, and the book, into another language, and reads its own work again |
 | `book/find_names.py` | `sarvam-105b` | finds the book's names and spells each in eight scripts |
-| `book/ear.py` | `saaras:v4` | hears whether a line starts at its second, for every other line |
+| `book/ear.py`, `book/heard.py` | `saaras:v4` | hears whether a line starts at its second, for every other line; and whether each line of another voice than the storyteller's says all its words |
+| `book/apart.py` | `bulbul:v4-flash`, `saaras:v4` | lets the voices of a part say the same three lines, to measure whether they can be told apart |
 | `worker/ear.py` | `saaras:v4`, live | hears a question, only while that person's microphone is open |
 | `worker/judge.py` | `sarvam-prism` | is this about what comes later, do the lines tell it, does the answer keep to them? |
 | `worker/writer.py` | `sarvam-105b-conversations` | writes Svaram's answer |
@@ -366,6 +370,8 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
 - The translations and the Kannada words on the buttons are made by a machine. **No reader of these languages has checked them, and there
   are mistakes in them.** Six Kannada lines of Milestone Two were put right by hand, by the AI that wrote this code and not by Sarvam's model
   ([which](book/shyamchi_aai/README.md)). Nobody has listened to the recordings from beginning to end.
+- **Who speaks each line was decided by an AI that read the Marathi, and no reader of Marathi or Kannada has checked it.** All voices are made by AI, and nobody had heard them side by side before they were put in. In the six other
+  languages in which the second half of Night One is recorded, and in the first half of Night One everywhere, one voice reads everything.
 
 ## Where things are
 

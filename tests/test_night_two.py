@@ -18,7 +18,7 @@ from tests.stand_in import StandIn, written
 NUMBERS = numbers_of(1, night=2)
 MARATHI = lines_in("mr", night=2)
 MADE_IN = ("en", "kn")
-MEASURED = {"en": 537, "kn": 608}  # seconds of the part: 8 minutes 57, three seconds under nine minutes, and 10 minutes 8
+MEASURED = {"en": 531, "kn": 603}  # seconds of the part, since each who speaks in it has a voice: 8 minutes 51, and 10 minutes 3
 
 
 @pytest.mark.parametrize("language", MADE_IN)

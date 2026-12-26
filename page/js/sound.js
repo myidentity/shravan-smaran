@@ -20,6 +20,7 @@ export class Book {
     this.audio.addEventListener("loadedmetadata", () => this.seek());
     this.audio.addEventListener("timeupdate", () => this.look());
     this.audio.addEventListener("ended", () => this.end());
+    this.audio.addEventListener("error", () => this.night?.lost());
   }
 
   /** In the first tap that leads in: later the book may begin on somebody else's press. */
