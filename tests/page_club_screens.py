@@ -140,9 +140,9 @@ def apart_finished(club, code):
 # ---- the room of those who read apart, and their talk
 
 
-def _in_the_room(club, code, *others, **more):
+def _in_the_room(club, code, *others, page=apart, **more):
     """By the press on the club's page, as people come there."""
-    apart(club, code)
+    page(club, code)
     for name, value in more.items():
         setattr(club, name, value)
     return lambda page: (_tap(page, "come_in"), club.tell_state(people=list(others)))
@@ -163,8 +163,18 @@ def apart_alone_again(club, code):
     return lambda page: (go(page), club.tell_state(over=None))
 
 
+def apart_alone_not_begun(club, code):
+    go = _in_the_room(club, code, page=apart_not_begun)
+    return lambda page: (go(page), page.wait_for_selector(".not-here"))
+
+
+def apart_after_a_talk_not_begun(club, code):
+    go = _in_the_room(club, code, friend(0), friend(2), page=apart_not_begun, may_discuss=True, over="quiet")
+    return lambda page: (go(page), page.wait_for_selector(".gather"))
+
+
 def apart_before_anybody_has_begun(club, code):
-    go = _in_the_room(club, code, friend(0))
+    go = _in_the_room(club, code, friend(0), page=apart_not_begun)
     return lambda page: (go(page), page.wait_for_selector(".gather"))
 
 

@@ -2,7 +2,7 @@
 
 import pytest
 
-from tests.page_club_screens import apart, apart_after_a_talk, apart_finished, apart_talk
+from tests.page_club_screens import apart, apart_after_a_talk, apart_after_a_talk_not_begun, apart_alone_not_begun, apart_before_anybody_has_begun, apart_finished, apart_talk
 from tests.page_together_browser import browser, club, friend, phone, until, wait_for, words  # noqa: F401
 from tests.page_together_screens import TALK
 from tests.test_page_club_page import presses, tap
@@ -81,6 +81,28 @@ def test_after_a_talk_a_press_begins_the_next(club, phone):
     tap(page, "discuss")
     page.wait_for_selector(".talk")
     assert len(club.said("discuss")) == 1
+
+
+READS = {"en": ("Read Night One", "And then?"), "kn": ("ರಾತ್ರಿ 1 ಓದಿ", "ಆಮೇಲೆ?")}
+
+
+@pytest.mark.parametrize("make", [apart_alone_not_begun, apart_before_anybody_has_begun, apart_after_a_talk_not_begun])
+@pytest.mark.parametrize("code", ["en", "kn"])
+def test_who_has_not_begun_is_asked_to_read_the_night_and_not_what_comes_then(club, phone, make, code):
+    """The same words as on the club's page: "And then?" is for who stands in the middle of it."""
+    go = make(club, code)
+    page = phone(wait="main.our-club", locale=f"{code}-IN")
+    go(page)
+    reads, then = READS[code]
+    assert page.locator("[data-press=read_on]").inner_text() == reads and then not in words(page)
+
+
+@pytest.mark.parametrize("code", ["en", "kn"])
+def test_who_has_begun_goes_on_from_the_room(club, phone, code):
+    go = apart_after_a_talk(club, code)
+    page = phone(wait="main.our-club", locale=f"{code}-IN")
+    go(page)
+    assert page.locator("[data-press=read_on]").inner_text() == READS[code][1]
 
 
 def test_two_of_whom_none_has_begun_can_speak_and_go_on_reading(club, phone):

@@ -7,7 +7,7 @@ import { html } from "../../html.js";
 import { figure } from "../figures.js";
 import { nameOf, tilt } from "../people.js";
 import { askSvaram, doneAsking, hearThem, microphone, talk } from "../talk/screens.js";
-import { readOn } from "./club_page.js";
+import { besideHerBook, toHerBook } from "./club_page.js";
 import { enough, top, wrongNow } from "./parts.js";
 
 const KEPT = 3; // places beside this reader's on the wall
@@ -15,8 +15,7 @@ const KEPT = 3; // places beside this reader's on the wall
 /** Somebody who may still come: a place kept free on the wall. */
 const free = html([svg("0 0 120 138", '<path class="kept-free" d="M14 138v-8c-1-26 16-36 36-40-8-7-12-20-12-37 0-22 9-34 23-34s23 12 23 34c0 17-4 30-12 37 20 4 37 14 36 40v8"/>', "person")]);
 
-/** What the part left of the story leads to: nothing, once it is finished. */
-const onward = (club, say, kind) => club.page?.mine !== "finished" && readOn(say, kind);
+const onward = (club, say, kind) => toHerBook(club.page?.mine, say, kind);
 
 /** Whoever has seen somebody here is not the first, and their talk does not begin once more by itself. */
 function headline(club, say) {
@@ -44,7 +43,7 @@ export function presses(club, say) {
   const begin = may && button({ press: "discuss", sign: "people", word: say("talk"), kind: "main" });
   const mic = !isEnough && (!begin || club.mic.state !== "off") && microphone(club, say);
   const on = onward(club, say, begin ? "plain" : "main");
-  return html`${isEnough && enough(say)}${begin ? foot(mic && on ? pair(mic, on) : mic || on, begin) : foot(mic, on)}`;
+  return html`${isEnough && enough(say)}${begin ? foot(mic && on ? besideHerBook(club.page?.mine, mic, on) : mic || on, begin) : foot(mic, on)}`;
 }
 
 // ---- the talk
