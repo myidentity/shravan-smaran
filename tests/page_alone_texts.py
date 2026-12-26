@@ -1,6 +1,6 @@
 """What stands on the screens of somebody who reads alone: a book that is made of the first lines of the real one, questions and their answers."""
 
-from tests.page_server import FIRST, a_night
+from tests.page_server import FIRST, a_night, the_night_after
 from tests.page_texts import LONG_LINE
 
 LINE = FIRST + 8
@@ -11,6 +11,15 @@ TEXTS = {
     "kn": ["ಸಾವಿತ್ರಿ ವ್ರತವು ಪ್ರಾರಂಭವಾಗಲಿತ್ತು.", "ನನ್ನ ತಾಯಿ ಮಲೇರಿಯಾದಿಂದ ಬಳಲುತ್ತಿದ್ದಳು.", "ಮಲೇರಿಯಾ ಅವಳನ್ನು ನಿರಂತರವಾಗಿ ಕಾಡುತ್ತಿತ್ತು.",
            "ಈ ವ್ರತದಲ್ಲಿ ಮೂರು ದಿನಗಳ ಕಾಲ ಆ ವಟವೃಕ್ಷಕ್ಕೆ 108 ಪ್ರದಕ್ಷಿಣೆಗಳನ್ನು ಹಾಕಬೇಕಾಗುತ್ತದೆ.", "ತಾಯಿ ಸ್ವಲ್ಪ ನಡೆದರೂ ತಲೆತಿರುಗಿ ಬೀಳುತ್ತಿದ್ದಳು.",
            "ತಾಯಿ ‘ಶ್ಯಾಮ್’ ಎಂದು ಕೂಗಿದಳು.", "ನಾನು ತಾಯಿಯ ಬಳಿಗೆ ಹೋಗಿ, ‘ಏನು ತಾಯಿ?’ ಎಂದು ಕೇಳಿದೆ."],
+}  # fmt: skip
+TEXTS_OF_TWO = {
+    "en": ["Then what happened to your elder sister Akka’s wedding?", "Ram asked.",
+           "Well then, listen, after much wandering around, a match was found at last.", "We all had to go from Palgad to Ratnagiri.",
+           "I must have been six or seven years old then.", "Fifty to seventy-five people from the village and our household set out.",
+           "The bullock carts reached Harnai port."],
+    "kn": ["“ಹಾಗಾದರೆ ಅಕ್ಕನ ಮದುವೆಗೆ ಏನಾಯಿತು?”", "ರಾಮ ಕೇಳಿದನು.", "ಸರಿ, ಕೇಳು, ಬಹಳ ಅಲೆದಾಡಿದ ಮೇಲೆ ಕೊನೆಗೂ ಒಂದು ಸಂಬಂಧ ನಿಶ್ಚಯವಾಯಿತು.",
+           "ನಾವು ಎಲ್ಲರೂ ಪಾಳಗಡ್‌ನಿಂದ ರತ್ನಾಗಿರಿಗೆ ಹೋಗಬೇಕಾಗಿತ್ತು.", "ನಾನು ಆಗ ಆರು-ಏಳು ವರ್ಷದವನಿದ್ದೆ.", "ಊರಿನ ಮತ್ತು ಮನೆಯ ಐವತ್ತರಿಂದ ಎಪ್ಪತ್ತೈದು ಜನರು ಹೊರಟರು.",
+           "ಎತ್ತಿನ ಗಾಡಿಗಳು ಹರ್ಣೆ ಬಂದರನ್ನು ತಲುಪಿದವು."],
 }  # fmt: skip
 ALOUD = {"en": "What does Bayo mean?", "kn": "ಬಯೋ ಅಂದರೆ ಏನು?"}
 ALOUD_ANSWER = {
@@ -31,6 +40,14 @@ def a_book(long=False):
         if long:
             texts[code][LINE] = LONG_LINE[code]
     return a_night(lines=60, seconds_a_line=6.3, texts=texts, seconds=378)
+
+
+def a_second():
+    """Night Two after it: nine minutes on the screens, and ten in Kannada."""
+    book = a_book()
+    first = book["en"]["last"] + 1
+    texts = {code: {first + k: lines[k % len(lines)] for k in range(60)} for code, lines in TEXTS_OF_TWO.items()}
+    return the_night_after(book, lines=60, seconds_a_line=8.9, texts=texts, seconds=555)
 
 
 def so_long(code, letters):

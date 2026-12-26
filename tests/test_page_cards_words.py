@@ -9,6 +9,7 @@ from tests.page_server import PAGE
 from tests.phone import words_in
 
 CARDS = PAGE / "js" / "cards"
+CALLS = r"say\.cards\(((?:[^()]|\([^()]*\))*)\)"  # with what is put into the sentence
 
 
 def there(words, key):
@@ -23,7 +24,7 @@ def asked(pattern):
 
 @pytest.mark.parametrize("code", ["en", "kn"])
 def test_every_word_of_the_cards_is_there(code):
-    keys = asked(r"say\.cards\(([^()]*)\)") | set(re.findall(r'"((?:read|no|aloud)_\w+)"', (CARDS / "screens.js").read_text(encoding="utf-8")))
+    keys = asked(CALLS) | set(re.findall(r'"((?:read|no|aloud)_\w+)"', (CARDS / "screens.js").read_text(encoding="utf-8")))
     assert len(keys) > 25
     assert {key for key in keys if not there(words_in(code)["cards"], key)} == set()
 
@@ -36,7 +37,7 @@ def test_what_they_share_with_the_pages_is_there(code):
 
 
 def test_no_sentence_stands_in_the_block_that_no_screen_shows():
-    keys = asked(r"say\.cards\(([^()]*)\)") | {"read_it", "read_both", "read_them", "aloud_over", "no_sound"}
+    keys = asked(CALLS) | {"read_it", "read_both", "read_them", "aloud_over", "no_sound"}
     words = words_in("en")["cards"]
     whole = {key for key in words if key not in ("asked", "label")} | {f"asked.{key}" for key in words["asked"]} | {f"label.{key}" for key in words["label"]}
     assert whole - keys == set()

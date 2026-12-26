@@ -18,6 +18,27 @@
 .was-read { position: absolute; left: calc(50% + var(--moon-wide) * 0.24); top: -3px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--on-open); background: var(--open); box-shadow: inset 0 0 0 2px var(--on-open); }
 .was-read .sign { width: 20px; height: 20px; stroke-width: 3; }
 
+/* two nights and more: the newest one's moon is the larger, in the middle, and all of them stand on one line with their names under it */
+.nights.many { inset-inline: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 0 4px; align-content: center; align-items: start; --under: 23px; --moon: clamp(60px, calc(100cqh - 103px - var(--under)), 132px); --small: calc(var(--moon) * 0.78); }
+.many li { --moon-wide: var(--small); font-size: 16px; line-height: 1.25; text-wrap: balance; }
+.many .newest { --moon-wide: var(--moon); }
+.many b { font-size: 18px; }
+.many .newest b { font-size: 20px; }
+.many .its-moon { display: grid; align-items: end; height: calc(var(--moon) + var(--under)); padding-bottom: var(--under); }
+:root[lang="kn"] .nights.many { --under: 28px; } /* its letters stand high in their line */
+.many .does { bottom: calc(var(--under) - 23px); min-width: 0; height: 38px; padding: 0 12px; font-size: 15px; }
+.many .does .sign { display: none; }
+.many .newest .does { height: 44px; padding: 0 15px 0 12px; font-size: 17px; }
+.many .newest .goes-on { padding: 0 12px 0 16px; }
+.many .newest .does .sign { display: block; }
+.many .was-read { top: calc(var(--moon) - var(--moon-wide) - 4px); }
+.many li:not(.newest) .was-read { width: 28px; height: 28px; }
+
+/* "Begin" is the main press: what stands beside it has two rows and gives it the room */
+.home .pair .plain { flex: none; width: 156px; padding: 0 8px 0 14px; gap: 8px; font-size: 16px; line-height: 1.2; white-space: normal; text-align: left; text-wrap: balance; }
+:root[lang="kn"] .home .pair .plain { font-size: 15px; line-height: 1.4; }
+.home .pair .main { flex: 1; font-size: 21px; }
+
 /* ---- when suits you: four, one at most ---- */
 .home h2 { font: 650 20px/1.3 var(--text); }
 :root[lang="kn"] .home h2 { font-size: 19px; line-height: 1.45; }
@@ -39,7 +60,7 @@
   .times { margin-top: 8px; }
   .times button { min-height: 48px; }
   .waits { margin-top: 8px; }
-  .home:has(.notice:not(:empty)) .waits { display: none; } /* what is wrong now stands in its place, or the moons would have none */
+  .home:is(:has(.notice:not(:empty)), :has(.many)) .waits { display: none; } /* what is wrong now stands in its place, or the moons would have none; and three moons need it */
 }
 /* a little lower still: the sentence that greets her keeps its row, and what stands under the four gives it; where something is wrong, that is said first */
 @media (max-height: 655px) {
@@ -51,9 +72,26 @@
   .home .promise-box p { font-size: 16px; }
   .home :is(.moon, .was-read, .waits) { display: none; }
   .nights { inset-block: 32px 2px; }
-  .its-moon { height: 48px; padding: 0; }
+  .its-moon, .many .its-moon { height: 48px; padding: 0; }
   .does { bottom: 2px; min-width: 0; }
-  .nights li > span { display: none; }
+  .nights li > .part { display: none; } /* how long it is, and that one is not here yet, has room beside three */
+  .many li { font-size: 15px; }
+  .many b, .many .newest b { font-size: 16px; }
+  .many .does, .many .newest .does { bottom: 2px; height: 40px; padding: 0 12px; font-size: 15px; }
+  .many .newest .does .sign { display: none; }
+}
+@media (max-width: 374px) {
+  .many b, .many .newest b { font-size: 17px; }
+  .many .newest .does { padding: 0 10px; gap: 5px; font-size: 16px; }
+}
+@media (max-width: 345px) {
+  .nights.many { inset-inline: 8px; }
+  .many li { font-size: 15px; }
+  .many b, .many .newest b { font-size: 15.5px; }
+  .many .newest .does .sign { display: none; }
+  .home .pair .plain { width: 116px; padding: 0 6px 0 14px; }
+  .home .pair .plain .sign { display: none; }
+  .home .pair .main { font-size: 19px; }
 }
 @media (max-width: 345px) {
   .home .promise-box h1 { font-size: 23px; }

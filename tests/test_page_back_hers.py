@@ -48,7 +48,7 @@ def presses(page):
 
 @pytest.mark.parametrize("way", ["ear", "eye"])
 def test_inside_a_second_reading_she_has_still_finished_and_goes_on_where_she_was(alone, opens, way):  # noqa: F811
-    alone.read(page_alone_screens.a_book())
+    alone.read(page_alone_screens.a_book(), None)
     alone.be(line=page_alone_screens.LINE, furthest=alone.last, way=way, finished=False).hold(*NIGHT, due=3)
     page = opens(wait=".phone.home")
     assert "go_on" in presses(page) and "restart" not in presses(page)
@@ -58,8 +58,8 @@ def test_inside_a_second_reading_she_has_still_finished_and_goes_on_where_she_wa
 
 
 def test_once_more_begins_at_the_beginning_and_what_was_begun_is_gone_on_with(alone, opens):  # noqa: F811
-    """Without a word of the server in between: the page knows by itself that she has begun anew."""
-    alone.read(page_alone_screens.a_book())
+    """Without a word of the server in between: the page knows by itself that she has begun anew. With Night Two beside it: `test_page_back_nights.py`."""
+    alone.read(page_alone_screens.a_book(), None)
     alone.be(line=alone.last, way="eye").hold(*NIGHT, due=3)
     page = opens(wait=".phone.home")
     assert "restart" in presses(page) and "go_on" not in presses(page)

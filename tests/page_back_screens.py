@@ -1,4 +1,5 @@
-"""The first screen of whoever has finished the night, and how a page is brought to it: for the tests, and for the pictures.
+"""The first screen of whoever has finished a night, and how a page is brought to it: for the tests, and for the pictures. Those of `OF_TWO` are of a book in which Night Two is
+here, all others of one that has Night One alone.
 
     PICTURES=1 python -m tests.page_back_screens <folder> [a part of a name, or =name ...]
 """
@@ -8,12 +9,14 @@ import sys
 import time
 from pathlib import Path
 
+from tests.page_alone_book import called_as_in_the_book
 from tests.page_alone_browser import KEPT
 from tests.page_alone_photographs import photograph
 from tests.page_alone_screens import LINE, a_book
 from tests.page_alone_server import SECRET
+from tests.page_alone_texts import a_second
 from tests.page_browser import settle
-from tests.page_cards_server import NIGHT
+from tests.page_cards_server import NIGHT, NIGHT_TWO
 from tests.page_letters_end_screens import of_a_club
 
 HALF_AN_HOUR, INDIA_AHEAD, OF_A_DAY = 1800, 11, 48  # seconds; half hours
@@ -88,23 +91,90 @@ def did_not_work(server, code):
     return two_on_this_phone(server, code), lambda page: (server.drop(stay_away=True), page.wait_for_timeout(300), _silent(page))
 
 
+# ---- with Night Two
+
+
+def two_waits(server, code):
+    """She has finished Night One, and not begun Two."""
+    none_chosen(server, code)
+
+
+def two_waits_the_day_after(server, code):
+    return later_cards(server, code)
+
+
+def two_waits_while_one_is_heard_again(server, code):
+    return second_reading(server, code)
+
+
+def in_two(server, code):
+    first, _ = _two(server)
+    server.be(code, line=first + 8).hold(*NIGHT, **LATER)
+
+
+def half_way_in_two_and_one_once_more(server, code):
+    first, _ = _two(server)
+    server.be(code, line=LINE, furthest=first + 20, finished=False).hold(*NIGHT, **LATER)
+    return {"hour": chose("sleep")}
+
+
+def finished_two(server, code):
+    _, last = _two(server)
+    server.be(code, line=last).hold(*NIGHT, *NIGHT_TWO, **LATER)
+    return {"hour": chose("sleep")}
+
+
+def finished_two_the_day_after(server, code):
+    _, last = _two(server)
+    server.be(code, line=last).hold(*NIGHT, *NIGHT_TWO)
+    server.club_light = True
+    return {"hour": chose("dinner", 1), "club": "letters"}
+
+
+def two_once_more(server, code):
+    first, last = _two(server)
+    server.be(code, line=first + 8, furthest=last, finished=False).hold(*NIGHT, *NIGHT_TWO, **LATER)
+
+
+def one_once_more_after_two(server, code):
+    _, last = _two(server)
+    server.be(code, line=LINE, furthest=last, finished=False).hold(*NIGHT, *NIGHT_TWO, **LATER)
+
+
+def two_waits_and_it_did_not_work(server, code):
+    return did_not_work(server, code)
+
+
+def _two(server):
+    night = server.book.numbered(2)
+    return night.first, night.last
+
+
 def _silent(page):
     """Nothing has come from the server for so long that the page says it is looking for the connection."""
     page.evaluate("() => { const now = Date.now; Date.now = () => now() + 26000; }")
     page.wait_for_selector(".home .notice:not(:empty)")
 
 
-SCREENS = {one.__name__: one for one in (
+OF_ONE = {one.__name__: one for one in (
     none_chosen, one_chosen, both_lights, second_reading, later_cards, later_book, no_card, two_on_this_phone, two_in_mid_night, did_not_work,
 )}  # fmt: skip
+OF_TWO = {one.__name__: one for one in (
+    two_waits, two_waits_the_day_after, two_waits_while_one_is_heard_again, in_two, half_way_in_two_and_one_once_more, finished_two, finished_two_the_day_after, two_once_more,
+    one_once_more_after_two, two_waits_and_it_did_not_work,
+)}  # fmt: skip
+SCREENS = {**OF_ONE, **OF_TWO}
+IN_MID_NIGHT = ("two_in_mid_night", "in_two")
 
 
 def bring(name, server, code, opens, **phone):
-    server.read(a_book())
+    server.read(a_book(), a_second() if name in OF_TWO else None)
+    if name in OF_TWO:
+        called_as_in_the_book(server)  # what the book calls it is what has to have room
     held = SCREENS[name](server, code)
     held, then = held if isinstance(held, tuple) else (held, None)
     page = opens(locale=f"{code}-IN", known=False, script=on_this_phone(**(held or {})), **phone)
-    page.wait_for_selector(".phone.sunny [data-press=go_on]" if name == "two_in_mid_night" else ".phone.home")
+    page.wait_for_selector(".phone.in-mid-night [data-press=go_on]" if name in IN_MID_NIGHT else ".phone.home")
     settle(page)
     if then:
         then(page)

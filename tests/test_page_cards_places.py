@@ -44,6 +44,7 @@ def test_the_light_goes_out_with_the_last_card_of_the_day_and_comes_again(alone,
 
 @pytest.mark.parametrize("way", ["ear", "eye"])
 def test_whoever_has_finished_is_not_asked_where_they_were(alone, opens, way):
+    alone.read(a_night(), None)
     alone.be("en", line=alone.last - (way == "eye") * 3, furthest=alone.last, way=way).hold(*NIGHT)
     page = opens()
     page.wait_for_selector("text=You finished Night One.")
