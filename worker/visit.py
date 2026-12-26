@@ -130,7 +130,7 @@ class _Visit:
         log.info("person %s: in the room", self._person)
 
     def _open_talk(self, ask):
-        terms = self._night.key_terms(ask.language)
+        terms = self._night.key_terms(ask.language, ask.line)
 
         def open_ear(hearer):
             return Ear(lambda: Listening(ask.language, terms), self._purse, hearer, terms)

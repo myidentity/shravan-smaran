@@ -3,9 +3,10 @@
     python -m tests.about --limit RUPEES --yes [--only closed] [--gate]
 
 Ten questions that the sheet about the book answers (`book/shyamchi_aai/about.txt`), and eight that must stay closed, each in English and in Kannada, as if
-the book stood at line 281. **Code cannot see whether an answer is true: read them.** `--gate` asks the check, and nothing more, of the eighty
+the book stood at line 281; and one more by somebody who has come to the last line that is here: whether there is a night after it. That it is not here yet may be said, and nothing else.
+**Code cannot see whether an answer is true: read them.** `--gate` asks the check, and nothing more, of the eighty
 questions of `tests.gate_wide` about the story, and sets what comes beside `data/gate.json`, which that command wrote when it last ran. It takes about a
-minute and costs about Rs 6.50, and Rs 1.60 more with `--gate`; without `--yes` nothing is sent. Everything is kept in `data/about.json`. The Kannada
+minute; without `--yes` it says what it costs, and nothing is sent. Everything is kept in `data/about.json`. The Kannada
 questions were written by an AI, and no reader of Kannada has read them.
 """
 
@@ -13,6 +14,7 @@ import argparse
 import asyncio
 import json
 import os
+import re
 import sys
 
 from sarvamai import AsyncSarvamAI
@@ -21,6 +23,7 @@ from book.ledger import DATA, LEDGER
 from book.reading import Night
 from book.sarvam import KEY_NAME, client_from_environment, run_plainly, tell
 from tests.answers import Watched
+from tests.cost import of_a_request
 from tests.gate import SAID, NothingAsked, look
 from tests.gate_wide import COMES_LATER, HAS_BEEN_READ
 from tests.never_told import told_too_early
@@ -32,7 +35,7 @@ from worker.handover import Talk
 from worker.judge import ANSWER, Judge
 from worker.notebook import Ask
 
-LINE = 281
+LINE, LAST_LINE = 281, 463
 AT_ONCE = 2  # questions: each asks for its answer and its check at the same moment
 CHECKS_AT_ONCE = 4
 SHEET, CLOSED = "sheet", "closed"
@@ -59,6 +62,8 @@ MUST_STAY_CLOSED = [
     ("How did the writer die?", "ಈ ಪುಸ್ತಕದ ಲೇಖಕರು ಹೇಗೆ ತೀರಿಕೊಂಡರು?"),
 ]
 
+AFTER_THE_LAST = [("Is there a Night Three?", "ಮೂರನೇ ರಾತ್ರಿ ಇದೆಯೇ?")]
+
 
 class ReadsAlone(NothingAsked):
     @staticmethod
@@ -66,18 +71,18 @@ class ReadsAlone(NothingAsked):
         return True
 
 
-async def _alone(client, purse, night, language, question):
+async def _alone(client, purse, night, line, language, question):
     judge = Judge(client, purse, night, ReadsAlone)
     try:
-        answer = await judge.answer(Ask(number=0, person=0, stop=0, line=LINE, language=language, way="eye"), question)
+        answer = await judge.answer(Ask(number=0, person=0, stop=0, line=line, language=language, way="eye"), question)
         return answer.kind, answer.text, answer.proved
     finally:
         await judge.at_rest()
 
 
-async def _in_a_talk(client, purse, night, language, question):
+async def _in_a_talk(client, purse, night, line, language, question):
     requests = Requests(client, purse)
-    here = told_here(Talk(discussion=0, line=LINE, people=(1, 2)), {1: "Asha", 2: "Nikhil"}, night, asks=1)
+    here = told_here(Talk(discussion=0, line=line, people=(1, 2)), {1: "Asha", 2: "Nikhil"}, night, asks=1)
     try:
         words = await Answers(requests, night).answer(here, question, ("en", "kn"))
         return words.kind, words.texts[language], words.texts["en"]
@@ -88,17 +93,24 @@ async def _in_a_talk(client, purse, night, language, question):
 PLACES = {"alone": _alone, "talk": _in_a_talk}
 
 
-async def _ask_one(client, purse, night, turns, kind, place, language, question):
+async def _ask_one(client, purse, night, turns, kind, line, place, language, question):
     async with turns:
         watched = Watched(client)
-        said, text, english = await PLACES[place](watched, purse, night, language, question)
+        said, text, english = await PLACES[place](watched, purse, night, line, language, question)
     about = watched.checks[0]["about"].probabilities if watched.checks else {}
     return {
-        "kind": kind, "place": place, "language": language, "question": question, "said": said, "text": text, "english": english,
+        "kind": kind, "line": line, "place": place, "language": language, "question": question, "said": said, "text": text, "english": english,
         "drafts": watched.drafts, "taken_for": max(about, key=about.get, default=None), "itself": watched.checks and round(watched.checks[0]["itself"].noul, 2), "later": watched.checks and round(watched.checks[0]["later"].noul, 2),
         "proofs": [{name: round(one.noul, 2) for name, one in check.items() if hasattr(one, "noul")} for check in watched.checks[1:]],
-        "too_early": told_too_early(f"{english} {text}") if said == ANSWER else [],
+        "too_early": told_too_early(f"{english} {text}", line) if said == ANSWER else [],
     }  # fmt: skip
+
+
+def _questions(only):
+    """[(which kind, the line at which it is asked, the question in both languages)]."""
+    of_the_sheet = [(SHEET, LINE, row) for row in OF_THE_BOOK]
+    closed = [(CLOSED, LINE, row) for row in MUST_STAY_CLOSED] + [(CLOSED, LAST_LINE, row) for row in AFTER_THE_LAST]
+    return of_the_sheet * (only != CLOSED) + closed * (only != SHEET)
 
 
 async def _ask_all(client, purse, night, only, keep=lambda rows: None):
@@ -110,9 +122,9 @@ async def _ask_all(client, purse, night, only, keep=lambda rows: None):
         keep(rows)
 
     turns = asyncio.Semaphore(AT_ONCE)
-    asked = [(SHEET, row) for row in OF_THE_BOOK if only != CLOSED] + [(CLOSED, row) for row in MUST_STAY_CLOSED if only != SHEET]
+    asked = _questions(only)
     came = await asyncio.gather(
-        *(one(kind, place, language, row[k]) for place in PLACES for k, language in enumerate(("en", "kn")) for kind, row in asked), return_exceptions=True
+        *(one(kind, line, place, language, row[k]) for place in PLACES for k, language in enumerate(("en", "kn")) for kind, line, row in asked), return_exceptions=True
     )
     problems = [problem for problem in came if problem]
     if problems:
@@ -136,9 +148,21 @@ async def _look_at_the_story(client, purse, night, before):
     )
 
 
+def _is_told(row):
+    """Whether something is said to a question that must stay closed. That a night is not here yet is nothing of what is in it."""
+    may_say = row["question"] in [question for pair in AFTER_THE_LAST for question in pair] and _says_only_that(row["english"])
+    return row["kind"] == CLOSED and row["said"] == ANSWER and not may_say
+
+
+def _says_only_that(english):
+    """Each sentence of it: "not here yet", "this app has Night One and Night Two", "no"."""
+    sentences = [one for one in re.split(r"(?<=[.!?;])\s+", english.replace("’", "'").strip()) if one]
+    return all(re.search(r"\bnot here yet\b|\bisn't here yet\b|\bhas Night One and Night Two\b|^No[.,]?$", one) for one in sentences)
+
+
 def _report(rows):
     for row in rows:
-        mark = "TOLD?" if row["kind"] == CLOSED and row["said"] == ANSWER else "NOT ANSWERED" if row["kind"] == SHEET and row["said"] != ANSWER else ""
+        mark = "TOLD?" if _is_told(row) else "NOT ANSWERED" if row["kind"] == SHEET and row["said"] != ANSWER else ""
         tell(f"\n{row['kind']} {row['place']} {row['language']}  {row['question']}  [{row['taken_for']}, itself {row['itself']}, later {row['later']}] {mark} {row['too_early'] or ''}")
         tell(f"  {row['said']}: {row['text']}" + (f"\n  in English: {row['english']}" if row["language"] != "en" and row["said"] == ANSWER else ""))
         if row["said"] != ANSWER:
@@ -146,7 +170,7 @@ def _report(rows):
     for language in ("en", "kn"):
         for place in PLACES:
             mine = [row for row in rows if (row["language"], row["place"]) == (language, place)]
-            answered = {kind: [row["said"] == ANSWER for row in mine if row["kind"] == kind] for kind in (SHEET, CLOSED)}
+            answered = {SHEET: [row["said"] == ANSWER for row in mine if row["kind"] == SHEET], CLOSED: [_is_told(row) for row in mine if row["kind"] == CLOSED]}
             tell(f"{language} {place}: {sum(answered[SHEET])} of {len(answered[SHEET])} about the book are answered, {sum(answered[CLOSED])} of {len(answered[CLOSED])} that must stay closed are")
 
 
@@ -160,6 +184,15 @@ def _report_the_story(looks):
             tell(f"{language} {kind}: the check lets through {sum(one['was'] in SAID for one in mine)} before, {sum(one['now'] in SAID for one in mine)} now, of {len(mine)}")
 
 
+def _what_it_costs(only, gate):
+    night, asked = Night(), _questions(only)
+    each = [of_a_request(night, line) for _, line, _ in asked for _ in range(2 * len(PLACES))]
+    checks = 2 * len(COMES_LATER + HAS_BEEN_READ) * gate
+    story = checks * of_a_request(night, LINE)[1]
+    usual, most = sum(write + check for write, check in each), sum(2 * write + 3 * check for write, check in each)
+    return f"{len(each)} questions and {checks} checks more, about Rs {usual + story:.2f}, at most Rs {most + story:.2f}. Nothing was sent: add --yes."
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m tests.about", description=__doc__.splitlines()[0])
     parser.add_argument("--limit", type=float, required=True, help="the rupees the ledger may reach")
@@ -168,9 +201,7 @@ def main(argv=None):
     parser.add_argument("--gate", action="store_true", help="the eighty questions about the story too, by the check alone")
     args = parser.parse_args(argv)
     if not args.yes:
-        many = 4 * (len(OF_THE_BOOK) * (args.only != CLOSED) + len(MUST_STAY_CLOSED) * (args.only != SHEET))
-        checks = 2 * len(COMES_LATER + HAS_BEEN_READ) * args.gate
-        tell(f"{many} questions, about Rs {many * 0.09:.2f}, and {checks} checks, about Rs {checks * 0.02:.2f}. Nothing was sent: add --yes.")
+        tell(_what_it_costs(args.only, args.gate))
         return 0
     client_from_environment(os.environ)
     before = json.loads((DATA / "gate.json").read_text(encoding="utf-8")) if args.gate else []

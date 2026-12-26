@@ -7,7 +7,7 @@ import pytest
 from book.reading import Night
 from tests.made_night import LINES, WHO
 from tests.stand_in import refused
-from tests.worker_discussion_kit import here_with
+from tests.worker_discussion_kit import LINE, here_with
 from tests.worker_discussion_sarvam import HARMLESS, HID, Sarvam
 from tests.worker_stand_ins import ANNA, now, play, purse_in, spend_everything
 from worker.asking import OutOfMoney
@@ -19,6 +19,7 @@ from worker.discussion.told import CHOICE, YES_OR_NO
 from worker.discussion.words import fact
 from worker.handover import FACT as A_FACT
 from worker.handover import REMARK, Said
+from worker.not_met import not_met
 
 BOTH = ("en", "kn")
 THIS_WAY = "The book has it this way:"
@@ -75,14 +76,14 @@ A_FACT_OF_THE_STORY = (
 )
 
 
-def test_what_the_remark_alone_is_asked_with(facts, asked_in):
+def test_what_the_remark_alone_is_asked_with(facts, asked_in, made_night):
     """Beside a remark that names somebody the model must know that this is somebody of the story."""
     asked_in(YES_OR_NO, YES_OR_NO)
     sarvam = Sarvam()
     settles(facts, sarvam)
     asked = sarvam.asked("claim")[0]
-    names = ", ".join(story_names())
-    assert asked["state"] == f"Who is who: {WHO}\nNames in the story: {names}\n" and "Shyam, " in names
+    names = ", ".join(story_names(not_met(made_night, LINE)))
+    assert asked["state"] == f"Who is who: {WHO}\nNames in the story: {names}\n" and "Shyam, " in names and "Bhika" not in names, "he comes in Night Two"
     assert asked["questions"]["claim"]["criteria"]["true"] == A_FACT_OF_THE_STORY
 
 

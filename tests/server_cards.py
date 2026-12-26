@@ -8,12 +8,13 @@ from server.db import new_number
 from server.smaran.cards import Cards
 from server.smaran.days import in_days, today
 from server.store import Store
-from tests.made_night import FIRST, LAST
+from tests.made_night import FIRST, LAST, TWO_LAST
 from tests.made_written import MadeWritten
 from tests.server_club import Clock
 from worker.smaran.own import Own
 
-NIGHT = [1, 3, 4]  # the numbers of the made-up night's cards that are given (`made_cards.py`)
+NIGHT = [1, 3, 4]  # the numbers of Night One's cards that are given (`made_cards.py`)
+OF_TWO = [11, 12, 13]  # and of Night Two's
 
 
 def moment(text):
@@ -65,12 +66,23 @@ class MadeCards:
         self.store.set_seen(person, self.clock())
         return person
 
+    def comes_to(self, line, person=None):
+        """They come to a line, and the server looks as it does after every move."""
+        person = person or self.her
+        before = self.store.person(person)
+        self.store.set_numbers(person, line, line)
+        self.cards.reached(before, person)
+        return person
+
     def finish(self, person=None):
-        """They come to the last line, and the server looks."""
+        """They come to Night One's last line, and the server looks."""
         person = person or self.her
         self.store.set_numbers(person, LAST, LAST)
         self.cards.look(person)
         return person
+
+    def finish_two(self, person=None):
+        return self.comes_to(TWO_LAST, person)
 
     def days_pass(self, days):
         self.clock.now += days * A_DAY_LONG

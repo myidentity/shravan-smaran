@@ -1,7 +1,7 @@
 """The cards of one person: which come today, and what a press does to them. `MESSAGES.md`, "The cards".
 
-Two kinds: those of the night, which everybody is given who has finished it, and what they asked themselves. Of the second the table `my_cards` holds
-only the number of the question: its words come from `worker/smaran/own.py`, for this one person, and go on to their page alone.
+Two kinds: those of a night, which everybody is given who has finished it, on that day and once for each night; and what they asked themselves. Of the second the
+table `my_cards` holds only the number of the question: its words come from `worker/smaran/own.py`, for this one person, and go on to their page alone.
 """
 
 from dataclasses import dataclass
@@ -21,9 +21,8 @@ from worker.spending import Whose
 PLACES = ("door", "ended", "text")  # where nobody is in a call and no book is being read aloud
 NONE = {"has": False, "today": False}
 AGAIN_A_DAY = 5  # so much of what one person was answered aloud is asked once more
-FIRST_DAY = 1  # what they asked comes so many days after they asked it or finished the night, whichever is later
+FIRST_DAY = 1  # what they asked comes so many days after they asked it or finished the first night, whichever is later
 OWN_DRAWING = "bird"
-THE_NIGHT = 1  # there is no other yet
 
 
 @dataclass(frozen=True)
@@ -35,7 +34,8 @@ class _Held:
 
 
 class Cards:
-    """`own`: a `worker.smaran.own.Own` on the same store. `written`: a `worker.written.WrittenAnswers`, or a stand-in."""
+    """`night`: the book, as `book/reading.py` has it; what is asked of it without a number is Night One's. `own`: a `worker.smaran.own.Own` on
+    the same store. `written`: a `worker.written.WrittenAnswers`, or a stand-in."""
 
     def __init__(self, store, night, clock, own, written):
         self.store, self.night, self.clock, self.own, self.written = store, night, clock, own, written
@@ -43,13 +43,14 @@ class Cards:
     # Getting them
 
     def look(self, person):
-        """Gives them what they have not got yet: the night's cards when they have finished it, and with a day to come what they asked."""
-        her = self.store.person(person)
-        if not self._has_finished(her):
+        """Gives them what they have not got yet: the cards of each night that they have finished, and with a day to come what they asked, also inside a later night."""
+        finished = self._finished(self.store.person(person))
+        if not finished:
             return
         day = today(self.clock())
         with self.store.change():
-            self._give_the_nights(person, day)
+            for night in finished:
+                self._give_the_night(person, night, day)
             self.own.name(person)
             theirs = {row.question for row in self._rows(person)}
             for card in self.own.cards(person, day):
@@ -57,25 +58,26 @@ class Cards:
                     self._give(person, day, self._comes(person, card.first), question=card.numbers[-1])
 
     def evening_is_over(self, person):
-        """The open evening has read them the end of the night: they get the night's cards, though their own book has not come so far. Inside a change that
+        """The open evening has read them the end of Night One: they get its cards, though their own book has not come so far. Inside a change that
         somebody else has begun. No other way leads to a card before the last line."""
-        self._give_the_nights(person, today(self.clock()))
+        self._give_the_night(person, self.night.nights[0], today(self.clock()))
 
-    def _give_the_nights(self, person, day):
-        """Once."""
-        if self._finished_on(person) is None:
-            for card in self.night.cards():
+    def _give_the_night(self, person, night, day):
+        """Once, whatever other cards they have."""
+        if not any(row.card and self._night_of(row.card) is night for row in self._rows(person)):
+            for card in night.cards():
                 self._give(person, day, day, card=card.number)
 
     def reached(self, before, person):
-        """After a move: they may have come to the last line for the first time."""
-        if before.furthest < self.night.last:
+        """After a move: they may have come to a night's last line for the first time."""
+        now = self.store.person(person).furthest
+        if any(before.furthest < night.last <= now for night in self.night.nights):
             self.look(person)
 
     def ask_again(self, person, told):
         """Has what they were answered aloud asked once more, so much a day. `told()` is called whenever one is done. A row in `my_cards` is
         written for each before: so the store knows how many it were today."""
-        if not self._has_finished(self.store.person(person)):
+        if not self._finished(self.store.person(person)):
             return
         day = today(self.clock())
         aloud, waiting = self.own.aloud(person)
@@ -90,7 +92,7 @@ class Cards:
             self.written.ask_again(person, again, told)
 
     def _comes(self, person, asked):
-        """The first day of what they asked on that day."""
+        """The first day of what they asked on that day: the next one, once they have finished a night at all. What stands on it they have read, wherever they are in the next."""
         return in_days(max(asked, self._finished_on(person)), FIRST_DAY)
 
     def _give(self, person, day, due, card=None, question=None):
@@ -121,10 +123,13 @@ class Cards:
         return max(1, min(waits)) if waits else None  # one that is left over from today comes tomorrow
 
     def _today(self, person):
-        """Those of today that have not been pressed yet."""
+        """Those of today that have not been pressed yet: first those of a night that they were given today, all of them; behind them those that come back, so many a day with
+        the pressed ones."""
         day = today(self.clock())
-        pressed = sum(row.pressed == day for row in self._rows(person))
-        return [held for held in self._all(person) if held.row.due <= day][: max(0, A_DAY - pressed)]
+        pressed = sum(row.pressed == day and not _is_given(row, day) for row in self._rows(person))
+        due = [held for held in self._all(person) if held.row.due <= day]
+        given, back = [held for held in due if _is_given(held.row, day)], [held for held in due if not _is_given(held.row, day)]
+        return given + back[: max(0, A_DAY - pressed)]
 
     def _all(self, person):
         """Every card they can be shown in the language in which they read now: the one that has waited longest first, on the same day the night's
@@ -145,6 +150,8 @@ class Cards:
             return about | _own(card, today(self.clock()), aloud)
         return about | {
             "from": "night",
+            "night": self._night_of(row.card).number,
+            "given": _is_given(row, today(self.clock())),
             "drawing": card.drawing,
             "question": card.question[language],
             "title": card.title[language],
@@ -156,16 +163,16 @@ class Cards:
     def kept(self, person, night):
         """Every card of this night as the book's file has it, for whoever has finished it, and the name of her own row: what a picture of "What I kept from it" is made of.
         No card of what she asked, and nobody else's name, can come into it: neither is read here."""
-        her = self.store.person(person)
-        if type(night) is not int or night != THE_NIGHT or not self._has_finished(her):
+        her, asked = self.store.person(person), self.night.numbered(night)
+        if asked is None or asked not in self._finished(her):
             raise Refused("no such night of hers")
         self._must_be_free(person)
         lines, language = self.night.lines(her.language), her.language
         cards = [
             {"number": card.number, "title": card.title[language], "quote": lines[card.line], "drawing": card.drawing}
-            for card in self.night.cards()
+            for card in asked.cards()
         ]
-        return {"night": night, "cards": cards, "name": her.name or None}
+        return {"night": night, "called": asked.called.get(language), "cards": cards, "name": her.name or None}
 
     # The presses. Each looks at the card as it stands now, so one that is sent twice counts once.
 
@@ -195,12 +202,20 @@ class Cards:
 
     # What they need
 
-    def _has_finished(self, her):
-        """The row of a visit to the open evening stands at the night's end from the beginning, and nobody has finished anything by that."""
-        return her.furthest >= self.night.last and bool(self.night.cards()) and way_of(self.store.club(her.club)) != EVENING
+    def _finished(self, her):
+        """The nights that they have finished and that have cards. The row of a visit to the open evening stands at Night One's end from the beginning, and nobody has finished
+        anything by that."""
+        if way_of(self.store.club(her.club)) == EVENING:
+            return []
+        return [night for night in self.night.nights if her.furthest >= night.last and night.cards()]
+
+    def _night_of(self, number):
+        """The night to which a card of the book belongs: their numbers go on from one night to the next, and one that is no longer given is still its night's."""
+        later = [night for night in self.night.nights[1:] if night.cards() and number >= min(card.number for card in night.cards())]
+        return later[-1] if later else self.night.nights[0]
 
     def _finished_on(self, person):
-        """The day on which they were given the night's cards, or None: they finished it then, or came from an open evening."""
+        """The day on which they were given the first cards of a night, or None: they finished it then, or came from an open evening."""
         row = self.store.one("SELECT min(given) AS day FROM my_cards WHERE person = ? AND card IS NOT NULL", person)
         return row.day
 
@@ -234,6 +249,11 @@ class Cards:
         if row.id not in [held.row.id for held in self._today(person)]:
             raise Refused("it does not come today")
         return row
+
+
+def _is_given(row, day):
+    """Whether it is a card of a night that they were given on this day. What they asked is never given on a day: it comes back from the first time on."""
+    return row.card is not None and row.given == day
 
 
 def _own(card, day, aloud):

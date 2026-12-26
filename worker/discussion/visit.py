@@ -80,7 +80,7 @@ class _Visit:
 
     def _open_ear(self, language, hearer):
         self._loudspeaker.publish()
-        terms = self._night.key_terms(language)
+        terms = self._night.key_terms(language, self._record.line())
         return Ear(lambda: Listening(language, terms), self._purse, hearer, terms)
 
     def _tell(self, message, people=None):

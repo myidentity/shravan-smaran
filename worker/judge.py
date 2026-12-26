@@ -6,9 +6,11 @@ import asyncio
 import logging
 from dataclasses import dataclass, replace
 
+from book.about import about_at
 from worker.asking import OutOfMoney
 from worker.checks import check
 from worker.into_language import put_into
+from worker.not_met import named_too_early, names_a_stranger
 from worker.rests import RestsOn, rests_on
 from worker.told import sentences, told_to
 from worker.under_way import UnderWay
@@ -135,30 +137,27 @@ class Judge:
         return found if found and found.line in self._night.lines(ask.language) else None
 
     async def _decided(self, told, ask, checking, writing):
-        language, words = told.code, self._sentences(told.code)
+        language, words, about = told.code, self._sentences(told.code), about_at(self._night, ask.line)
         try:
             looks = await asyncio.shield(checking)
             later = looks["later"].noul
             kind = decide(later, looks["told"].noul, looks["about"].probabilities)
-            if kind != NOT_HEARD and (looks["itself"].noul >= ITSELF or self._night.about.is_asked_of(told.question)):
+            if kind != NOT_HEARD and (looks["itself"].noul >= ITSELF or about.is_asked_of(told.question)):
                 kind = THE_BOOK  # also where it may ask for what comes later: the sheet does not have that
             if kind not in (ANSWER, TO_PROVE, THE_WORLD, THE_BOOK):
                 return Answer(kind)
-            text = await asyncio.shield(writing)
-            if said := calls_her_ours(text, language):
-                text = await asyncio.shield(self._begin_to_write(told.once_more(text, said)))
-                if calls_her_ours(text, language):
-                    return Answer(NOT_TOLD)
+            text = await self._that_may_be_said(told, ask, await asyncio.shield(writing))
+            if text is None:
+                return Answer(NOT_TOLD)
             for fixed in (NOT_TOLD, NOT_KNOWN, NOT_HEARD):
                 if text and not without_sentence(text, words[fixed]):
                     return Answer(_unknown(later) if kind == THE_BOOK and fixed != NOT_HEARD else fixed)
             text = without_sentence(without_sentence(text, words[NOT_TOLD]), words[NOT_KNOWN])
             if not can_be_spoken(text, language):
                 return Answer(NO_CHECK)
-            if kind == THE_BOOK or self._night.about.is_spoken_of(text, language):
+            if kind == THE_BOOK or about.is_spoken_of(text, language):
                 return await self._by_the_sheet(told, text) or Answer(_unknown(later))
-            needs_none = not self._night.names_somebody(text, language) if kind == THE_WORLD else kind == ANSWER and not ask.in_writing
-            if needs_none or await self._proved(told, text):
+            if self._needs_no_proof(kind, ask, text, language) or await self._proved(told, text):
                 return Answer(ANSWER, text)
             return await self._less(told, ask, text) if ask.in_writing else Answer(NOT_TOLD)
         except OutOfMoney:
@@ -166,6 +165,24 @@ class Judge:
         except Exception as problem:  # whatever went wrong: an answer that was not checked is not said
             log.warning("no check or no answer: %s", type(problem).__name__)
             return Answer(NO_CHECK)
+
+    async def _that_may_be_said(self, told, ask, text):
+        """The text; or, where it makes somebody's mother ours or names what she has not met, what comes when it is asked for once more. None if that is no better."""
+
+        def amiss(text):
+            return calls_her_ours(text, told.code), named_too_early(self._night, ask.line, text, told.code, told.said_before)
+
+        ours, early = amiss(text)
+        if not (ours or early):
+            return text
+        text = await asyncio.shield(self._begin_to_write(told.once_more(text, ours) if ours else told.without(text, early)))
+        return None if any(amiss(text)) else text
+
+    def _needs_no_proof(self, kind, ask, text, language):
+        """Of somebody who comes only in a later night the lines must tell it, whatever she asked: what a model knows of them from elsewhere is the story to come."""
+        if names_a_stranger(self._night, ask.line, text, language):
+            return False
+        return not self._night.names_somebody(text, language, ask.line) if kind == THE_WORLD else kind == ANSWER and not ask.in_writing
 
     async def _by_the_sheet(self, told, text):
         """The answer about the book itself as far as the sheet has it: whole, or its first sentence, or None."""

@@ -5,6 +5,7 @@ two persons: whatever a model is told about somebody's question is built by `tol
 import json
 from dataclasses import dataclass
 
+from book.about import about_at
 from worker.checks import yes_or_no
 
 INSTRUCTION = """\
@@ -134,6 +135,10 @@ ONCE_MORE = (
     'You wrote "{said}". Nobody in the book is your own mother, nor the listener\'s: she is Shyam\'s mother. Write the same '
     "answer once more, in {language}, and call her Shyam's mother. Write only the answer."
 )
+WITHOUT_IT = (
+    'You wrote "{said}". The book has not come to that name yet. Write the same answer once more, in {language}, without it and '
+    "without anything that you know of it. Write only the answer."
+)
 
 
 @dataclass(frozen=True)
@@ -152,8 +157,19 @@ class Told:
 
     def once_more(self, answer, said):
         """The messages that ask for the answer again. `said`: the words in it that make somebody's mother ours."""
-        fault = ONCE_MORE.format(said=said, language=self.language)
+        return self._again(answer, ONCE_MORE.format(said=said, language=self.language))
+
+    def without(self, answer, name):
+        """The same where a name stands in it that the book has not come to."""
+        return self._again(answer, WITHOUT_IT.format(said=name, language=self.language))
+
+    def _again(self, answer, fault):
         return [*self.to_write, {"role": "assistant", "content": answer}, {"role": "user", "content": fault}]
+
+    @property
+    def said_before(self):
+        """What they have said in this pause and were told, with the question itself."""
+        return "\n".join(message["content"] for message in self.to_write if message["role"] != "system")
 
     def proof_of(self, answer):
         """What the checking model is asked about a finished answer, with the same state."""
@@ -183,14 +199,14 @@ def proof_by_the_sheet(question, answer):
 
 def told_to(ask, question, night, notebook):
     """The one function that takes a person: `ask` is their press, `notebook` holds what is theirs and nothing else."""
-    words = sentences(night, ask.language, notebook.reads_alone())
+    words, who, about = sentences(night, ask.language, notebook.reads_alone()), night.who_up_to(ask.line), about_at(night, ask.line)
     instruction = (_in_writing() if ask.in_writing else INSTRUCTION).format(
         language=words["language"],
-        who=night.who,
+        who=who,
         not_told=words["not_told"],
         not_heard=words["not_heard"],
         not_known=words["not_known"],
-        about=night.about.text((ask.language,)),
+        about=about.text((ask.language,)),
         lines=_lines(night, ask.line, ask.language),
     )
     messages = [{"role": "system", "content": instruction}]
@@ -198,10 +214,10 @@ def told_to(ask, question, night, notebook):
         answer = answer or night.up_to(line, ask.language)[line]
         messages += [{"role": "user", "content": earlier}, {"role": "assistant", "content": answer}]
     messages.append({"role": "user", "content": question})
-    state = STATE.format(who=night.who, lines=_lines(night, ask.line, "en"))
+    state = STATE.format(who=who, lines=_lines(night, ask.line, "en"))
     return Told(
-        question, messages, state, _questions(question), words["language"], ask.language, night.who, night.up_to(ask.line, "en"),
-        SHEET.format(about=night.about.text()),
+        question, messages, state, _questions(question), words["language"], ask.language, who, night.up_to(ask.line, "en"),
+        SHEET.format(about=about.text()),
     )  # fmt: skip
 
 

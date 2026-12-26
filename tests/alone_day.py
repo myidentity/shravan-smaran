@@ -1,12 +1,13 @@
-"""One day of somebody who reads alone, and the next one, on a pretend phone, with the real LiveKit and the real Sarvam. It costs about two rupees and
-four minutes for each language.
+"""One day of somebody who reads alone, and the next one, on a pretend phone, with the real LiveKit and the real Sarvam. It costs about three rupees and
+six minutes for each language.
 
     python -m tests.alone_day --voices FOLDER --limit RUPEES --language en --yes
 
 It starts the app itself, on a new store, and opens the bare address: she listens, asks aloud, goes on, asks aloud once more, changes to reading,
 scrolls, asks in writing, has the answer said, asks aloud by eye, closes the page, opens it again and goes on at the same sentence. Then she hears the
 last sentences, gets the night's cards, forgets one and remembers one. The app is stopped, and started again with a server whose clock is a day ahead: what
-she forgot, what she left and what she asked have come back, and one of each is read to her. Without `--yes` it says what it would do. `FOLDER` holds what she says, made with `book.say`: ill-en, banyan-en, better-en, ill-kn, bayo-kn (.wav).
+she forgot, what she left and what she asked have come back, and one of each is read to her. Then she begins Night Two, by ear, and asks aloud about what it has just told. Without `--yes`
+it says what it would do. `FOLDER` holds what she says, made with `book.say`: ill-en, banyan-en, better-en, ill-kn, bayo-kn, and those of `SPOKEN` (.wav).
 """
 
 import argparse
@@ -22,7 +23,7 @@ from book.reading import Night
 from book.sarvam import run_plainly, tell
 from tests.hand import FORGOT, REMEMBERED, Hand
 from tests.page_alone_browser import scroll_to, seen
-from tests.phone import Phone
+from tests.phone import Phone, words_in
 from tests.rig import HOME, Noted, another_day, open_rooms, the_app
 
 PORT = 8834
@@ -33,6 +34,10 @@ TYPES = {
     "en": ("How many times does one have to go round the tree?", "What is his mother ill with?", "Who called Shyam?"),
     "kn": ("ಮರವನ್ನು ಎಷ್ಟು ಸಲ ಸುತ್ತಬೇಕು?", "ಅವನ ತಾಯಿಗೆ ಏನು ಕಾಯಿಲೆ?", "ಶ್ಯಾಮನನ್ನು ಯಾರು ಕರೆದರು?"),
 }
+IN_TWO = {"en": "wedding-en", "kn": "wedding-kn"}  # what she asks aloud in Night Two
+SPOKEN = {"wedding-en": "Where is the wedding to take place?", "wedding-kn": "ಮದುವೆ ಎಲ್ಲಿ ನಡೆಯಬೇಕಾಗಿತ್ತು?"}
+WEDDING = 360  # "We all had to go from Palgad to Ratnagiri": the line before it says where the wedding is
+ABOUT, AT_MOST = 3, 5  # rupees: a day and the next without Night Two cost 1.77 and 2.27; a question aloud costs 0.4 with everything that belongs to it, and is written twice at most
 LAST_ONES = 10  # so many sentences before the end she begins to listen again
 SOUND, WORD, WRITTEN, OF_A_CARD = 1000, 3000, 4000, 1500  # milliseconds: the goals
 STILL = 5  # seconds without a change, after which nothing more of hers is asked again
@@ -41,7 +46,7 @@ STILL = 5  # seconds without a change, after which nothing more of hers is asked
 class Day:
     def __init__(self, browser, language, voices, night, db):
         self.language, self.night, self.db, self.found = language, night, db, Noted()
-        self.phone = Phone(browser, language, size=(390, 664), voices={name: voices / f"{name}.wav" for name in SAYS[language]})
+        self.phone = Phone(browser, language, size=(390, 664), voices={name: voices / f"{name}.wav" for name in (*SAYS[language], IN_TWO[language])})
 
     def go(self, address):
         first, second, by_eye = SAYS[self.language]
@@ -167,7 +172,7 @@ class Day:
         """Three: one forgotten, one remembered, one left."""
         one, two, three = self.night.cards()
         hand = self.hand
-        hand.sees(hand.words["finished_night"])
+        hand.sees(hand.words["finished_night"].format(night=words_in(self.language)["alone"]["nights"][0]))
         self.found.note("the evening's cards", [card.question[self.language] for card in (one, two, three)])
         hand.turns_the_nights(one, 3, FORGOT)
         hand.turns_the_nights(two, 3, REMEMBERED)
@@ -215,6 +220,26 @@ class Day:
         assert one.question[self.language] in questions and three.question[self.language] in questions, questions
         assert two.question[self.language] not in questions, "what she remembered stays away for three days"
         assert len(questions) > 2, "something that she asked has come back too"
+        assert not phone.errors, phone.errors
+
+    def goes_on_into_night_two(self):
+        """From the first screen, by ear: the book begins at Night Two's first line, and Svaram answers from what it has told by then."""
+        phone, two = self.phone, self.night.numbered(2)
+        assert two, "Night Two is not here"
+        phone.page.close()
+        phone.new_page()
+        phone.open(self.address)
+        self.tap("go_on", "2")
+        self.sounds("Begin, to Night Two's first sound", "/sound/2/")
+        assert self.her["line"] >= two.first
+        self.until(lambda: self.her["line"] >= WEDDING, 60, "the book has come to what she asks about")
+        self.asks_aloud("a call in Night Two", IN_TWO[self.language])
+        with sqlite3.connect(self.db) as store:
+            kind, line = store.execute("SELECT kind, asks.line FROM questions JOIN asks ON asks.id = questions.ask ORDER BY questions.id DESC LIMIT 1").fetchone()
+        assert WEDDING <= line < two.last, line
+        self.found.note("a call in Night Two: what kind of answer, and at which line", [kind, line])
+        self.goes_on()
+        phone.page.close()
         assert not phone.errors, phone.errors
 
     def nothing_more_is_asked_again(self):
@@ -273,7 +298,7 @@ class Day:
         return self.phone.say(voice)
 
     def is_at(self, line):
-        start, at = self.night.starts(self.language)[line], self.phone.book()["at"]
+        start, at = self.night.of(line).starts(self.language)[line], self.phone.book()["at"]
         assert start - 0.2 <= at <= start + 3, f"from the beginning of the sentence it stopped in: {at} s, not {start} s"
 
     def sounds(self, what, source, goal=SOUND):
@@ -307,7 +332,7 @@ def main(argv=None):
     parser.add_argument("--yes", action="store_true", help="really do it: it uses LiveKit's minutes and Sarvam's rupees")
     args = parser.parse_args(argv)
     if not args.yes:
-        tell("One pretend phone, about four minutes: some three LiveKit minutes and about three rupees at Sarvam. Nothing was sent: add --yes.")
+        tell(f"One pretend phone, about six minutes: some four LiveKit minutes, and about Rs {ABOUT}, at most Rs {AT_MOST}, at Sarvam. Nothing was sent: add --yes.")
         return 0
     return run_plainly(lambda: _day(args))
 
@@ -321,6 +346,7 @@ def _day(args):
             day.go(f"http://127.0.0.1:{PORT}/")
             another_day(db, PORT, args.limit, days=1)
             day.the_day_after()
+            day.goes_on_into_night_two()
         except Exception:
             day.phone.page.screenshot(path=HOME / f"stopped-{name}.png")
             tell(f"her: {dict(day.her or {})}, errors {day.phone.errors}")
