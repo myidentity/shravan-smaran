@@ -12,6 +12,7 @@ checked them, and there are mistakes in them. The voice is made by AI too.**
 | `night-01.bn.tsv` | the Bengali of the part, numbered 10001 to 10052. **Frozen**: everything else points at these numbers |
 | `names.bn.tsv` | the nine names in the part, looked over against the text |
 | `names.json` | each name spelled in Bengali, English and Kannada |
+| `about.txt` | what Svaram knows of the book itself, its writer and this app, and all that it knows of them (`book/about.py`); nothing of what happens in the story after its first part |
 | `night-01.en.tsv`, `night-01.kn.tsv` | the lines in English and in Kannada, with the same numbers |
 | `night-01.<language>.second-read.tsv` | the lines that were put right: as they were, as they are, and by whom where it was not Sarvam's model |
 | `night-01.<language>.part-1.times.json` | the second at which each line starts in the part's sound file |
@@ -92,6 +93,18 @@ There will be other mistakes that nobody has seen. The AI doubts these lines and
 respect here), 10024 and 10046 (the word for the steps to the river also means hills), 10029 (the feet strike the stone, where their tread is meant) and 10041
 (the stomach is left out); in English 10002 (it does not say who took him for that), 10010 ("no claim to science", for "no knowledge of it") and 10048 ("the nearer
 hill", for "the hills near by").
+
+## The sheet of facts
+
+Each sentence of `about.txt` rests on a page that was opened on 26 December 2026, none on what a model remembers: the writer's dates and the prize on
+nobelprize.org (the facts and the summary of the prize of 1913); his work, the anthems and the short story on English Wikipedia, "Rabindranath Tagore"
+(revision 1392972625); the magazine Sadhana on English Wikisource's note to the translation in *The Modern Review* (revision 13261762) and on Bengali
+Wikipedia's page of the story (revision 9187184); *Galpa-Dashak* on its own title page and contents at Bengali Wikisource; the palace at Shahibaug on
+English Wikipedia, "The Hungry Stones" (revision 1380042283), and in the writer's own memoir at Bengali Wikisource (*Jibansmriti*, pages 164 and 165 of
+the scan); the translation on English Wikisource (revision 16165314); the films on English Wikipedia, "Kshudhita Pashan" (revision 1376776740) and
+"Lekin..." (revision 1392010741). **Nobody has looked at the magazine's issue of 1895 itself.** "A story that he made up" is this repo's own sentence for
+what the pages call a short story. One page says that he wrote the story in that palace in 1878; the others date it to 1895, and the sheet says only that
+he stayed there. The sheet does not say what kind of story it is: the pages' word for that would tell what the first part has not told.
 
 ## Licence
 

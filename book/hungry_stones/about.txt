@@ -1,0 +1,9 @@
+The book is "Kshudhita Pashan" (ক্ষুধিত পাষাণ), known in English as "{book}". It was written in Bengali.
+Its writer is {writer}, born on 7 May 1861 in Calcutta, where he died on 7 August 1941. He was a poet, a writer of stories, novels and plays, a composer and a painter. He won the Nobel Prize in Literature in 1913, and he wrote the national anthems of India and of Bangladesh. He is credited with beginning the short story in Bengali.
+It is a short story. It was first printed in 1895, in the magazine Sadhana, and in the same year in his book of ten stories, "Galpa-Dashak", where it has 24 pages. It is also among his collected stories, "Galpaguchchha".
+It is told as a story inside a story: a man whom two travellers meet on a train tells it. This app reads it in parts, and calls each of them a milestone.
+It is set at a place called Barich, below lonely hills, where the river Shusta runs through the woods and a white palace stands alone above a hundred and fifty steps.
+It is a story that he made up. As a young man he stayed in a palace of Mughal times at Shahibaug in Ahmedabad, by the river Sabarmati, where his elder brother was a judge; that palace and that river are said to stand behind the palace and the Shusta of the story.
+An English translation by Panna Lal Basu was printed in The Modern Review in February 1910; slightly revised by the writer, it opens the book "The Hungry Stones and Other Stories" of 1916. The English and the Kannada read here are this app's own.
+Two films were made of it: "Kshudhita Pashan" by Tapan Sinha, in Bengali, in 1960, and "Lekin..." by Gulzar, in Hindi, in 1991.
+{svaram} is the voice of this app. It reads the book aloud, answers whoever is lost or wants to know something, and never tells what comes next. Here one can hear the book or read it, stop at any time, and ask. {has}
