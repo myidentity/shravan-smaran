@@ -201,6 +201,20 @@ def test_the_books_that_were_found_stand_there_in_their_order_each_with_what_spe
     assert shelf.locator(".books li").count() == 20 and shelf.locator("textarea").input_value() == "" and has(shelf, "example")
 
 
+@pytest.mark.parametrize("size", [(390, 844), (390, 664)], ids=["844", "664"])
+@pytest.mark.parametrize("code", ["en", "kn"])
+def test_three_of_them_are_seen_whole_at_once(alone, opens, code, size):  # noqa: F811
+    alone.brings = books(code, "shyamchi_aai", "hungry_stones", "gitanjali")
+    page = opens(size=size, locale=f"{code}-IN")
+    settle(page)
+    to_the_shelf(page)
+    says(page, "a ghost")
+    page.wait_for_selector(".three-found")
+    assert page.evaluate("() => { const rolls = document.querySelector('.rolls'); return rolls.scrollHeight - rolls.clientHeight; }") == 0
+    lamp, edge = page.locator(".lamp-on").bounding_box(), page.locator(".bough .edge").bounding_box()
+    assert lamp["y"] > edge["y"] + edge["height"] - 8, "its lamp hangs under the leaves"
+
+
 def test_a_book_that_is_not_on_the_shelf_is_not_drawn(alone, shelf):  # noqa: F811
     alone.brings = {"how": "found", "books": [{"id": "war_and_peace", "why": "Long."}, GHOST, {"id": "toString", "why": "No."}]}
     says(shelf, "a ghost")
