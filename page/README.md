@@ -25,7 +25,7 @@ club's link is the last part of its address. They have one look and share all th
 
 - `css/cards.css` and `js/cards/`: the cards, the same on both pages. `model.js`: which come today and which of them stand together (at a night's end its own three alone), which side is shown, what is read aloud, and the presses
   that the server has not heard of yet; `screens.js`: a card's two sides, by the night's end and on a later day; `resting.js`: what stands there when no card
-  does; `foot.js`: the three places at the foot, Book, Cards and Club, and the light at them; `presses.js`: its buttons; `sound.js`: one audio element for every side; `drawings.js`: the
+  does; `foot.js`: the places at the foot, Book, Cards and Club, at `/` also Shelf, and the light at them; `presses.js`: its buttons; `sound.js`: one audio element for every side; `drawings.js`: the
   seven pictures.
 - `js/alone/line.js`: the line to the server with the reason of a refusal, for both pages.
 
@@ -38,6 +38,17 @@ club's link is the last part of its address. They have one look and share all th
   then comes neither covers it nor goes again; `fits.js`: a long sentence on a low phone.
 - `js/alone/talk.js`: a question aloud; `question.js`: the steps of a question, aloud or in writing; `said.js`: an answer that is said on a press.
 - `js/alone/controls.js`: the phone's own controls; `parts.js`: the drawings.
+
+**The shelf of books** (at `/`: the second place at the foot)
+
+- `css/shelf.css`: the boards in the tree, the field in which one says what one is in the mood for, the small sheet of a book that is not here.
+- `js/shelf/model.js`: the books as the server told them, once for each language in a visit; which of them stands in front; and what she has asked: typed or said, by a number of its own, so that what
+  comes of an older request is not shown. After ten seconds it took too long, and nothing is asked again but by a press of hers. All of it is over when she leaves the shelf.
+- `js/shelf/screens.js`: the whole shelf and what may come of an asking, one function for each, and the sheet. Whether a book can be read is what the server says of it (`nights`); no file of the page has the
+  name of a book in it but those of the covers. `presses.js`: its buttons; the book that can be read is pressed as "Book" at the foot.
+- `js/shelf/page.js`: what a drawing does not do: her words in the field and how high it is, and her place on the shelf, to which the sheet leads back.
+- `js/shelf/recording.js`: what she says, twelve seconds at most, in whatever kind the phone makes; sent once, and kept nowhere. The microphone is that of `js/mic.js`.
+- `js/shelf/covers.js`, `covers_india.js`, `covers_england.js`: a cover for each book, drawn by code, with its title and its writer as large as they have room for.
 
 **Coming back** (at `/`, for whoever has finished a night)
 

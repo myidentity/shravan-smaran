@@ -56,7 +56,9 @@ export class Reader {
       night: () => this.open.number,
     });
     this.cards.hasShelf = true;
-    this.shelf = new Shelf({ line: this.server, ask: (t, more) => this.server.ask(t, more), language: () => this.language, draw: () => this.draw() });
+    this.shelf = new Shelf({
+      line: this.server, ask: (t, more) => this.server.ask(t, more), language: () => this.language, comeBack: () => this.replaced && this.comeBack(), draw: () => this.draw(),
+    });
     this.hour = new Hour(kept);
     this.share = new Share({
       line: this.server, ask: (t, more) => this.server.ask(t, more), kept, draw: () => this.draw(),
@@ -159,6 +161,7 @@ export class Reader {
     else if (message.t === "written") this.takeWritten(message);
     else if (message.t === "cards") this.cards.take(message);
     else if (message.t === "club_light") this.lightClub(message.on);
+    else if (message.t === "shelf_found") this.shelf.take(message);
     else if (message.t === "replaced") this.giveUp();
   }
 
@@ -287,6 +290,7 @@ export class Reader {
     this.talk.close();
     this.cards.close();
     this.share.close();
+    this.shelf.close();
   }
 
   moved() {

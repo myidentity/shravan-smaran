@@ -560,7 +560,6 @@
   "nights": "{n} milestones",
   "night": "1 milestone",
   "written_in": "Written in {language}",
-  "by": "{writer}, {years}",
   "looks": "Looking along the shelf",
   "whole": "The whole shelf",
   "back": "Back to the shelf",
@@ -573,19 +572,9 @@
    "The shelf is here."
   ],
   "too_long": "That took too long. Ask again.",
-  "again": "Ask again",
-  "found": [
-   "This might be it.",
-   "These might be it."
-  ],
-  "did_not_come": "The shelf did not come. Try again.",
+  "did_not_come": "The shelf did not come.",
   "label": {
-   "field": "What are you in the mood for?",
-   "speak": "Say it",
-   "stop": "I have said it",
-   "books": "The books",
-   "opens": "{name}. {nights}",
-   "waits": "{name}, {writer}"
+   "books": "The books"
   }
  }
 }
