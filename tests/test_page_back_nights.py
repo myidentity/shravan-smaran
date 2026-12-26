@@ -62,6 +62,20 @@ def test_each_night_says_how_far_she_is_and_what_its_press_does(alone, opens, cl
     assert "Where were we?" not in everything(page) and "is not here yet" in page.locator(".nights li:last-child").inner_text()
 
 
+@pytest.mark.parametrize("way", ["ear", "eye"])
+def test_who_left_two_before_its_first_line_had_counted_has_not_begun_it(alone, opens, way):  # noqa: F811
+    """Her place is its first line already, and it is the night she has open; she has heard nothing of it."""
+    first, _ = (stands(alone, lambda first, last: first, lambda first, last: first - 1, way=way), two(alone))[1]
+    page = opens(wait=".phone.home")
+    one, second, _ = moons(page)
+    assert (one["does"], second["does"], second["moon"], second["time"]) == ("Once more", None, "young", "9 minutes")
+    assert page.locator(".phone h1").inner_text() == "You finished Night One." and page.locator(".main").inner_text() == "Begin"
+    page.wait_for_timeout(850)
+    page.locator(".main").click()
+    wait_for(page, lambda: alone.you["furthest"] >= first)
+    assert alone.said("restart") == [] and alone.you["place"] == ("reading" if way == "ear" else "text")
+
+
 def test_the_minutes_are_those_of_her_own_language(alone, opens):  # noqa: F811
     stands(alone, code="kn")
     page = opens(wait=".phone.home", locale="kn-IN")

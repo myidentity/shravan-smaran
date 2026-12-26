@@ -89,7 +89,7 @@ export class Share {
   get hers() {
     const held = this.kept.get("chosen");
     if (Array.isArray(held)) return { 1: held };
-    return typeof held === "object" ? held : {};
+    return held && typeof held === "object" ? held : {};
   }
 
   /** The numbers of the cards on it, in the night's order: those she chose of this one, as far as the night has them, else its first three. */

@@ -75,6 +75,17 @@ def test_at_the_end_of_two_its_own_three_come_alone_though_older_ones_are_due(al
     assert head(page) == "Three cards came back." and question(page) == OF_ONE[0] and has(page, "not_today")
 
 
+def test_the_way_to_those_that_wait_stands_there_at_once(alone, ends):  # noqa: F811
+    """By eye, before the server has answered the last press."""
+    page = ends(way="eye", held=older)
+    tap(page, "cards")
+    page.wait_for_selector(".keep")
+    alone.silent.add("forgot")
+    and_press_all(page, *OF_TWO)
+    page.wait_for_selector(".page")
+    assert has(page, "cards")
+
+
 def test_nothing_older_due_the_last_of_them_is_the_last_for_today(alone, ends):  # noqa: F811
     page = ends(held=lambda server: server.hold(*NIGHT, due=3))
     assert [said for _, said, _ in and_press_all(page, *OF_TWO)][-1] == "And the last one for today."
