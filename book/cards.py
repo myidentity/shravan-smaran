@@ -9,8 +9,8 @@ import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from book.cut import FOLDER
-from book.night import NIGHT, write_json
+from book.cut import FOLDER, name_of
+from book.night import write_json
 
 GIVEN = 3  # cards for whoever has finished the part
 LONGEST = {"question": 90, "title": 32, "point": 90, "line": 90}  # letters: so much has room on the lowest phone, in every language
@@ -35,8 +35,8 @@ class Card:
         return all(language in text for text in (self.question, self.title, *self.points))
 
 
-def cards_file(part, folder=FOLDER):
-    return Path(folder) / f"{NIGHT}.part-{part}.cards.json"
+def cards_file(part, folder=FOLDER, night=1):
+    return Path(folder) / f"{name_of(night)}.part-{part}.cards.json"
 
 
 def load_cards(path):

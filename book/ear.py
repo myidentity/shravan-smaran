@@ -4,6 +4,8 @@
     python -m book.ear --lang en --part 2 --yes --limit 40      (sends, and costs)
     python -m book.ear --lang en --part 2 --one-line-late --yes (the counter-check: most must fail)
 
+`--night 2` is for Night Two; Night One if left out.
+
 For every odd-numbered line four seconds are cut from the joined file at its start and written down by Sarvam's
 saaras:v4, with the book's names as key terms. A start matches when 0.7 or more of the words heard are found among
 the words that line, and what follows it, say in those four seconds.
@@ -21,10 +23,11 @@ from concurrent.futures import ThreadPoolExecutor
 from difflib import SequenceMatcher
 from pathlib import Path
 
+from book.cut import name_of
 from book.languages import INDIAN_SCRIPTS, LANGUAGES
 from book.ledger import DATA, Ledger, add_limit_argument
 from book.names import LETTERS, load_names, names_in
-from book.night import NIGHT, PARTS, lines_in, part_in, times_file, write_json
+from book.night import add_part_arguments, lines_in, numbers_of, part_in, times_file, write_json
 from book.prices import hearing_cost, rupees
 from book.record import MOST_REQUESTS_A_MINUTE, Pace
 from book.sarvam import NO_RETRIES_BY_THE_KIT, PATIENT, Plain, ask, client_from_environment, run_plainly, tell
@@ -135,13 +138,13 @@ def hear(client, ledger, pace, sound, language, key_terms):
 
 
 def _ear(args, env, make_client, data):
-    lines = part_in(args.lang, args.part)
-    path = times_file(args.lang, args.part)
+    lines = part_in(args.lang, args.part, night=args.night)
+    path = times_file(args.lang, args.part, night=args.night)
     if not path.exists():
         raise Plain(f"Part {args.part} has no sound in {args.lang} yet: run book.record first.")
     times = json.loads(path.read_text(encoding="utf-8"))
     starts = {int(number): start for number, start in times["starts"].items()}
-    numbers = lines_to_hear(PARTS[args.part])
+    numbers = lines_to_hear(numbers_of(args.part, args.night))
     if args.one_line_late:
         numbers = [number for number in numbers if number + 1 in lines][:LINES_LATE_CHECK]
     ledger = Ledger(data / "ledger.jsonl", args.limit)
@@ -151,8 +154,8 @@ def _ear(args, env, make_client, data):
         tell("Nothing was sent. Add --yes to send it.")
         return
     ledger.check(cost)
-    whole = decode(data / "sound" / NIGHT / args.lang / f"part-{args.part}.m4a")
-    names = names_in(PARTS[args.part], lines_in("mr"), load_names())
+    whole = decode(data / "sound" / name_of(args.night) / args.lang / f"part-{args.part}.m4a")
+    names = names_in(list(lines), lines_in("mr", night=args.night), load_names())
     key_terms = [name.spelled[args.lang] for name in names]
     client, pace = make_client(env), Pace(MOST_REQUESTS_A_MINUTE)
 
@@ -168,7 +171,7 @@ def _ear(args, env, make_client, data):
         words = expected(number, lines, starts, times["seconds"])
         rows.append({"line": number, "score": round(score(heard[number], words), 2), "heard": heard[number]})
     kept = f"{args.lang}.part-{args.part}{'.one-line-late' if args.one_line_late else ''}.json"
-    write_json(data / "ear" / NIGHT / kept, rows)
+    write_json(data / "ear" / name_of(args.night) / kept, rows)
     missed = [row for row in rows if row["score"] < MATCHES]
     known = [r for r in missed if is_number_miss(r["heard"], expected(r["line"], lines, starts, times["seconds"]))]
     misses = [row for row in missed if row not in known]
@@ -183,7 +186,7 @@ def _ear(args, env, make_client, data):
 def main(argv=None, env=None, make_client=client_from_environment, data=DATA):
     parser = argparse.ArgumentParser(prog="python -m book.ear", description="Hear whether every line starts in its place.")
     parser.add_argument("--lang", required=True, choices=list(LANGUAGES))
-    parser.add_argument("--part", required=True, type=int, choices=list(PARTS))
+    add_part_arguments(parser)
     parser.add_argument("--one-line-late", action="store_true", help="cut every start one line late: most must fail")
     add_limit_argument(parser)
     args = parser.parse_args(argv)

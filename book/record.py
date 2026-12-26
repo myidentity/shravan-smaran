@@ -1,10 +1,11 @@
-"""Record one part of Night One in a language: every line by itself, then all of them joined into one file.
+"""Record one part of a night in a language: every line by itself, then all of them joined into one file.
 
     python -m book.record --lang en --part 2                     (sends nothing: shows the count and the cost)
     python -m book.record --lang en --part 2 --yes --limit 40    (sends, and costs)
 
-Each line's sound is kept by its number in `data/sound/night-01/<language>/`, with the words it says beside it. A
-line that is there is not paid for again. To make one line anew, delete its .wav and run the command again.
+`--night 2` is for Night Two; Night One if left out. Each line's sound is kept by its number in
+`data/sound/night-01/<language>/`, or `night-02/`, with the words it says beside it. A line that is there is not paid
+for again. To make one line anew, delete its .wav and run the command again.
 """
 
 import argparse
@@ -16,9 +17,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from book import made
+from book.cut import name_of
 from book.languages import LANGUAGES
 from book.ledger import DATA, Ledger, add_limit_argument
-from book.night import NIGHT, PARTS, part_in, times_file, write_json
+from book.night import add_part_arguments, part_in, times_file, write_json
 from book.prices import rupees, speech_cost
 from book.sarvam import PATIENT, Plain, client_from_environment, run_plainly, tell
 from book.say import MODEL, request_for, speak
@@ -102,14 +104,14 @@ class Recorder:
 
 
 def _record(args, env, make_client, data):
-    lines = part_in(args.lang, args.part)
+    lines = part_in(args.lang, args.part, night=args.night)
     ledger = Ledger(data / "ledger.jsonl", args.limit)
-    folder = data / "sound" / NIGHT
+    folder = data / "sound" / name_of(args.night)
     todo = Recorder(None, ledger, folder).missing(args.lang, lines)
     characters = sum(len(line) for line in todo.values())
     cost = speech_cost(characters)
     tell(
-        f"Part {args.part} in {LANGUAGES[args.lang].name}: {len(todo)} lines of {len(lines)} lines to record, "
+        f"Night {args.night}, part {args.part} in {LANGUAGES[args.lang].name}: {len(todo)} lines of {len(lines)} lines to record, "
         f"{characters} characters, {rupees(cost)} (the ledger holds Rs {ledger.spent():.2f}, the limit is Rs {args.limit:.2f})."
     )
     if not args.yes:
@@ -118,15 +120,15 @@ def _record(args, env, make_client, data):
     ledger.check(cost)
     recorder = Recorder(make_client(env) if todo else None, ledger, folder)
     recorder.record(args.lang, lines)
-    times = recorder.join(args.lang, args.part, lines, times_file(args.lang, args.part))
-    made.refresh()
+    times = recorder.join(args.lang, args.part, lines, times_file(args.lang, args.part, night=args.night))
+    made.refresh(args.night)
     tell(f"Recorded and joined: {times['seconds'] / 60:.1f} minutes. The ledger holds Rs {ledger.spent():.2f}.")
 
 
 def main(argv=None, env=None, make_client=client_from_environment, data=DATA):
-    parser = argparse.ArgumentParser(prog="python -m book.record", description="Record a part of Night One.")
+    parser = argparse.ArgumentParser(prog="python -m book.record", description="Record a part of a night.")
     parser.add_argument("--lang", required=True, choices=list(LANGUAGES))
-    parser.add_argument("--part", required=True, type=int, choices=list(PARTS))
+    add_part_arguments(parser)
     add_limit_argument(parser)
     args = parser.parse_args(argv)
     env = os.environ if env is None else env
