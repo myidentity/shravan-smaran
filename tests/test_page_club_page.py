@@ -4,9 +4,11 @@ import json
 
 import pytest
 
-from tests.page_club_screens import FOUR, HOUR, NOW, TONIGHT, TWELVE, WAITS, of_the_club, stands, who_started_it
+from tests.page_browser import LOW
+from tests.page_club_screens import FOUR, HOUR, NOW, SCREENS, TONIGHT, TWELVE, WAITS, of_the_club, stands, who_started_it
 from tests.page_server import FIRST, LINK, a_night
 from tests.page_together_browser import browser, club, live, phone, press, until, wait_for, words  # noqa: F401
+from tests.page_together_screens import bring
 from tests.test_page_invitation import SHEET
 
 pytestmark = pytest.mark.browser
@@ -245,3 +247,23 @@ def test_who_is_nobody_any_more_is_asked_who_they_are_and_keeps_no_secret(club, 
     page.wait_for_selector("#name")
     kept = page.evaluate("Object.values(localStorage)")
     assert "s3cret" not in json.dumps(kept)
+
+
+@pytest.mark.parametrize("started", [False, True])
+@pytest.mark.parametrize(("mine", "says"), [("not_begun", "Read Night One"), ("begun", "And then?"), ("finished", None)])
+def test_the_press_to_her_own_book_says_what_it_does_for_who_has_not_begun(club, phone, mine, says, started):
+    """"And then?" is for whoever stands in the middle of something."""
+    stands(club, "en", kind="apart", mine=mine, started=started)
+    page = phone(wait="main.our-club")
+    assert presses(page)[-(2 if says else 1):] == (["read_on"] if says else []) + ["come_in"]
+    assert page.locator("[data-press=read_on]").all_inner_texts() == ([says] if says else [])
+
+
+@pytest.mark.parametrize("code", ["en", "kn"])
+def test_who_started_it_and_has_not_begun_sees_everybody_on_a_low_phone_too(club, phone, code):
+    """Two presses in one row, or the figures would go."""
+    page = bring("apart_not_begun_who_started_it", club, code, phone, SCREENS, size=LOW)
+    page.wait_for_timeout(200)
+    assert page.locator(".bench .person").evaluate_all("all => all.map((one) => one.getBoundingClientRect().height > 60)") == [True] * 4
+    send, on = (page.locator(f"[data-press={name}]").bounding_box() for name in ("invite", "read_on"))
+    assert send["y"] == on["y"]

@@ -125,6 +125,14 @@ def apart_who_started_it(club, code):
     stands(club, code, hour=TONIGHT, kind="apart", started=True)
 
 
+def apart_not_begun(club, code):
+    stands(club, code, [of_the_club(k, "not_begun") for k in (0, 2, 3)], hour=TONIGHT, kind="apart", mine="not_begun")
+
+
+def apart_not_begun_who_started_it(club, code):
+    stands(club, code, hour=TONIGHT, kind="apart", started=True, mine="not_begun")
+
+
 def apart_finished(club, code):
     stands(club, code, hour=TONIGHT, kind="apart", mine="finished")
 

@@ -116,9 +116,11 @@ function presses(club, say, mine) {
   const { you, state } = club;
   const send = you.inviter && button({ press: "invite", sign: "give", word: say.starting("send") });
   if (state.club.kind !== "apart") return foot(send, button({ press: "come_in", word: say("come_in"), kind: "main" }));
-  const onward = mine !== "finished" && readOn(say, "plain");
-  return foot(send && onward ? pair(send, onward) : send || onward, button({ press: "come_in", sign: "club", word: say("to_the_talk"), kind: "main" }));
+  const isNew = mine === "not_begun";
+  const onward = mine !== "finished" && readOn(say, "plain", isNew ? say.letters("step.read", { night: say("night") }) : undefined);
+  const both = isNew ? html`<div class="pair of-words" data-key="pair">${send}${onward}</div>` : pair(send, onward); // "Read Night One" is longer: the two stand beside each other without their signs
+  return foot(send && onward ? both : send || onward, button({ press: "come_in", sign: "club", word: say("to_the_talk"), kind: "main" }));
 }
 
-/** "And then?" of whoever reads apart: it leads to their own book. */
-export const readOn = (say, kind = "main") => button({ press: "read_on", sign: "play", word: say("and_then"), kind, last: true });
+/** To their own book, for whoever reads apart. "And then?" is for who stands in the middle of it. */
+export const readOn = (say, kind = "main", word = say("and_then")) => button({ press: "read_on", sign: "play", word, kind, last: true });

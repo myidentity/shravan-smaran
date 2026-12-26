@@ -11,9 +11,9 @@ pytestmark = pytest.mark.browser
 
 GROUPS = {
     "the_page": ("together", "together_and_cards", "no_day", "meeting_now", "finished", "no_connection", "long_names", "with_twelve"),
-    "of_who_started_it": ("who_started_it", "no_day_who_started_it", "with_twelve_who_started_it", "alone_in_it", "apart_who_started_it"),
+    "of_who_started_it": ("who_started_it", "no_day_who_started_it", "with_twelve_who_started_it", "alone_in_it", "apart_who_started_it", "apart_not_begun_who_started_it"),
     "behind_it": ("meera_cannot_get_in", "next_hour", "letter", "letter_not_copied"),
-    "apart": ("apart", "apart_finished", "apart_alone", "apart_alone_after_a_talk", "apart_alone_again"),
+    "apart": ("apart", "apart_not_begun", "apart_finished", "apart_alone", "apart_alone_after_a_talk", "apart_alone_again"),
     "apart_together": ("apart_before_anybody_has_begun", "apart_after_a_talk", "apart_talked_enough"),
     "the_talk": ("apart_talk", "apart_talk_of_two", "apart_talk_of_twelve", "apart_talk_no_connection"),
     "the_talk_and_svaram": ("apart_talk_not_that_far", "apart_talk_fact", "apart_talk_asking", "apart_talk_no_svaram"),

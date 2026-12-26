@@ -17,6 +17,8 @@
 .our-club .foot { margin-top: 14px; }
 .our-club .changes { margin-top: 12px; }
 .changes ~ .foot { margin-top: 10px; }
+.our-club .of-words button { padding: 0 12px; }
+.our-club .of-words .sign { display: none; }
 .locked-out .lean { --wide: min(170px, 21dvh); }
 
 /* she who started the club can press on somebody whose name a browser has: three dots say so */
