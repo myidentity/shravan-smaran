@@ -80,6 +80,12 @@ class AloneServer(StandInServer):
             self.heard.append(message)
             await self._send({"t": "sorry", "n": message["n"], "why": why})
             return
+        if message["t"] == "night_cards":  # answered by itself, and nothing else is told
+            if not self.deaf:
+                self.heard.append(message)
+                if "night_cards" not in self.silent:
+                    await self._send(self.night_cards(message))
+            return
         await super()._take(message)
 
     @property

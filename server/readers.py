@@ -8,7 +8,7 @@ import logging
 import sqlite3
 
 from server.alone import NotNow
-from server.messages import CARD_MOVES, MOVES_ALONE, WITHOUT_ANSWER, is_word
+from server.messages import CARD_MOVES, KEPT, MOVES_ALONE, WITHOUT_ANSWER, is_word
 from server.moves import Refused
 from server.pages import OWN, make_theirs
 from server.settings import club_room, own_room
@@ -77,6 +77,8 @@ class Readers:
                 raise Refused("nobody yet")
             if t == "pass":
                 return self._pass(page, message.get("room"))
+            if t == KEPT:
+                return {"t": KEPT, **self.cards.kept(page.person, message.get("night"))}
             if t == "typed":
                 self._typed(page, message.get("q"), message.get("text"))
             elif t in CARD_MOVES:

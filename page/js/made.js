@@ -1,5 +1,5 @@
 // A page that was made by other files than the server has now loads itself anew, once for one word (`server/MESSAGES.md`, "A page that was made by other files"). It
-// waits for a moment in which nothing would be lost: no sound, no call, no microphone, no words of hers that stand nowhere else.
+// waits for a moment in which nothing would be lost: no sound, no call, no microphone, no picture of what she kept, no words of hers that stand nowhere else.
 
 const LOADED_FOR = "loaded-for"; // the words for which this tab has loaded itself already
 const LOOK = 250; // milliseconds between two looks
@@ -31,7 +31,7 @@ function isUsed(model) {
   const { mic, call } = model.talk ?? model;
   return Boolean(
     model.book.playing || model.said?.isHeard || model.turns?.now || mic.state !== "off" || call.wanted || call.inside || model.state?.count
-    || model.question || model.asking || model.waiting > 0 || model.busy || model.bringing || model.cards.isOpen || model.cards.untold.length > 0
+    || model.question || model.asking || model.waiting > 0 || model.busy || model.bringing || model.cards.isOpen || model.share?.isOpen || model.cards.untold.length > 0
     || (model.place === "text" && !document.hidden) // the text is before her eyes: a new page would begin at the first screen
   );
 }

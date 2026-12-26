@@ -1,13 +1,17 @@
 // What each button does for whoever reads alone. What must happen in the tap itself (the sound, the microphone) stands before
 // any await. `value` is what the button carries.
 
+import { PRESSES as OF_COMING_BACK } from "../back/presses.js";
 import { PRESSES as OF_THE_CARDS } from "../cards/presses.js";
 import { clubAddress } from "../keep.js";
+import { PRESSES as OF_WHAT_SHE_KEPT } from "../kept/presses.js";
 import { goToTheLetters } from "../letters/read/her_book.js";
 import { done, field, no, onceMore } from "./question.js";
 
 export const PRESSES = {
   ...OF_THE_CARDS,
+  ...OF_COMING_BACK,
+  ...OF_WHAT_SHE_KEPT,
 
   club: () => location.assign(clubAddress()),
   to_letters: goToTheLetters,
@@ -32,6 +36,7 @@ export const PRESSES = {
   restart(reader) {
     close(reader);
     reader.line = reader.night.first;
+    reader.anew = true;
     into(reader, reader.way);
     if (reader.way === "eye") Object.assign(reader, { opening: reader.line, last: null, listened: null });
     reader.tell("restart", { way: reader.way });

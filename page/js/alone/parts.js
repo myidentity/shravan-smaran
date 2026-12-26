@@ -27,6 +27,10 @@ const SIGNS = {
   less: '<path d="M5 12h14"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   next: '<path d="M9.500 5.500 16 12l-6.500 6.500"/>',
+  bag: '<rect x="4" y="8" width="16" height="11.500" rx="2.500"/><path d="M9 8V6a1.500 1.500 0 0 1 1.500-1.500h3A1.500 1.500 0 0 1 15 6v2M4 13h16"/>',
+  bowl: '<path class="full" d="M4 12h16c0 4.500-3 7.500-8 7.500S4 16.500 4 12z"/><path d="M9 8.500c-1-1.500 1-2 0-4M14 8.500c-1-1.500 1-2 0-4"/>',
+  moon: '<path class="full" d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/>',
+  clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/>',
   give: '<path d="M12 15V4M7.500 8.500 12 4l4.500 4.500M5 12.500V19a1.500 1.500 0 0 0 1.500 1.500h11A1.500 1.500 0 0 0 19 19v-6.500"/>',
   copy: '<rect x="8.500" y="8.500" width="11" height="11.500" rx="2.500"/><path d="M15.500 8.500V6A2.500 2.500 0 0 0 13 3.500H7A2.500 2.500 0 0 0 4.500 6v7A2.500 2.500 0 0 0 7 15.500h1.500"/>',
   turn: '<path d="M5 9.500A7.500 7.500 0 0 1 18.500 8M19 14.500A7.500 7.500 0 0 1 5.500 16M18.800 3.800V8h-4.200M5.200 20.200V16h4.200"/>',
@@ -121,6 +125,24 @@ const view = (...is) => {
     ${is.includes('boy') ? `<g fill="#A5673D">${[164, 172, 180].map((y, i) => `<rect x="${i === 1 ? 292 : 295}" y="${y}" width="${i === 1 ? 21 : 18}" height="7" rx="3.500"/>`).join('')}</g>` : ''}`, 'view');
 };
 
+// the night is over: she holds the closed book to her
+const holding = () => svg('0 0 120 138', `<svg width="120" height="138" viewBox="0 0 120 138">${reader('closed', 'nohands')}</svg>
+  <g transform="translate(37 76) rotate(-3 24 60)"><rect x="1" y="1.500" width="50" height="62" rx="2" fill="var(--leaf-edge)"/><svg width="48" height="64" viewBox="0 0 84 112"><rect width="84" height="112" rx="5" fill="var(--cover)"/>${coverart()}<rect width="6" height="112" fill="#2B1033" opacity=".2"/></svg></g>
+  <g fill="var(--skin)">${[0, 1, 2, 3].map((i) => `<rect x="${i % 3 ? 29 : 31}" y="${100 + i * 6.5}" width="${i % 3 ? 17 : 14}" height="6" rx="3"/><rect x="${i % 3 ? 78 : 79}" y="${97 + i * 6.5}" width="${i % 3 ? 17 : 14}" height="6" rx="3"/>`).join('')}</g>`, 'person');
+
+// a night is a moon: read, with its own picture; not here yet, only its edge
+const moon = (kind) => svg('0 0 120 120', kind === 'read' ? `<clipPath id="disc"><circle cx="60" cy="60" r="56"/></clipPath><circle cx="60" cy="60" r="58" fill="var(--moon)"/>
+    <g clip-path="url(#disc)"><path d="M0 92c36-12 84-12 120 0v30H0z" fill="var(--friend-1)"/><path d="M50 40c4 22 2 42-10 62h42c-12-20-14-40-10-62z" fill="#6C2F7C"/><path d="M57 60c0 14-1 26-5 36M65 60c0 14 1 26 5 36" stroke="#45184F" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <g fill="#6C2F7C">${[[22, 74], [32, 82], [90, 80], [100, 72]].map(([x, y]) => `<rect x="${x - 1.5}" y="40" width="3" height="${y - 40}" rx="1.500"/>`).join('')}</g><g fill="#45184F">${dots([[18, 44, 13], [34, 34, 16], [52, 28, 16], [70, 28, 16], [88, 34, 16], [103, 45, 12]])}<rect x="20" y="36" width="82" height="16"/>${dots([[30, 50], [48, 52], [66, 53], [84, 51]], 10)}</g><g fill="#FF7F94">${dots([[38, 62], [57, 64], [94, 60]], 3)}</g></g>`
+  : '<circle class="awaited" cx="60" cy="60" r="56"/>', 'moon');
+
+// the boy, on his way round the tree
+const walking = `<path d="M-6 64l-9 18M8 62l10 18" stroke="#A5673D" stroke-width="6.500" stroke-linecap="round"/><path d="M-17 64C-19 36-14 22 0 20 16 22 20 40 18 64z" fill="#FFF8EC"/><path d="M-14 34c-8 6-12 12-14 20M15 34c8 3 14 2 20-4" stroke="#A5673D" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <circle r="19" fill="#A5673D"/><path d="M-20 1C-21-16-10-23 1-22 14-22 21-13 20 1 12-1 5-6 1-11-4-5-12 0-20 1z" fill="#2B1033"/><path d="M6-21c4-6 9-7 12-5" stroke="#2B1033" stroke-width="3" fill="none" stroke-linecap="round"/><g fill="#2B1033"><circle cx="2" cy="3" r="2.200"/><circle cx="13" cy="3" r="2.200"/></g>
+  <path d="M1 10q6 7 12 0z" fill="#FFF8EC" stroke="#2B1033" stroke-width="1.800" stroke-linejoin="round"/><circle cx="-4" cy="9" r="4" fill="#E0456B" opacity=".5"/>`;
+// the ground of the picture to send: the hill, the trunk, the boy going round it
+const backdrop = () => svg('0 0 346 210', `<circle class="sun" cx="82" cy="112" r="78"/><path class="bark" d="M212-600c6 300 8 620-18 814h128c-28-170-34-510-20-814z"/><path class="grain" d="M232-400c3 220 3 400-6 590M254-400c2 200 0 400 5 580M280-400c-2 200 0 380 12 540"/><path class="ground" d="M0 150c90-22 256-22 346 0v64H0z"/><g transform="translate(296 66) scale(.92)">${walking}</g>`, 'backdrop', 'preserveAspectRatio="xMidYMax slice"');
+
 // the voice on the paper: five dabs of the brush on a square of 24. It is heard: they rise and fall. It stands: they have sunk to a row of dots.
 // It thinks: the dots are lifted in turn (sheet.css, .voice-of)
 const VOICE = {
@@ -133,7 +155,7 @@ const voiceOf = (how) => svg('0 0 24 24', VOICE[how].map((d) => `<path d="${d}"/
 
 export { coverart, dots, hand, hang, reader, svg };
 
-const NAMES = { sign, edge, leaves, voice, voiceOf, svaram, cover, standing, reader, view };
+const NAMES = { sign, edge, leaves, voice, voiceOf, svaram, cover, standing, reader, view, holding, moon, backdrop };
 
 /** draw("sign", "mic"): one drawing as markup. */
 export const draw = (name, ...how) => html([NAMES[name](...how)]);

@@ -1,7 +1,10 @@
 // The one model of the page of whoever reads alone: where she is, which line, her question. What she presses happens here at
 // once, with a line to the server or without one; the server is told, and brought along when it did not hear.
 
+import { Hour } from "../back/hour.js";
 import { Cards } from "../cards/model.js";
+import { forgetHer } from "../keep.js";
+import { Share } from "../kept/model.js";
 import { Nights } from "../night.js";
 import { Book } from "../sound.js";
 import { Line } from "./line.js";
@@ -34,6 +37,7 @@ export class Reader {
     this.trouble = false; // a press did not work
     this.held = false; // the phone does not let the book be heard
     this.replaced = false; // a newer page is hers
+    this.anew = null; // whether she has begun a night again that she has finished, as this page knows it before the server says so
     this.waiting = 0; // presses that have no answer yet
     this.told = null; // the last screen the server has heard of
     this.untold = []; // what she has seen while there was no line
@@ -47,6 +51,8 @@ export class Reader {
       line: this.server, ask: (t, more) => this.server.ask(t, more), place: () => this.place, there: () => this.you?.place,
       comeBack: () => this.replaced && this.comeBack(), draw: () => this.draw(), nobody: () => !this.you && !this.kept.get("secret"),
     });
+    this.hour = new Hour(kept);
+    this.share = new Share({ line: this.server, ask: (t, more) => this.server.ask(t, more), kept, draw: () => this.draw() });
   }
 
   hello(page) {
@@ -75,9 +81,14 @@ export class Reader {
     return Boolean(this.you && this.night && this.furthest >= this.night.first);
   }
 
-  /** She has come to the last line, and has not begun anew. */
+  /** She has come to the night's last line, once and for all: by what the server last said, or by this page, whichever is further. */
   get hasFinished() {
-    return this.hasBegun && this.you.finished;
+    return Boolean(this.you && this.night) && Math.max(this.you.furthest, this.furthest ?? 0) >= this.night.last;
+  }
+
+  /** She has finished the night, has begun it anew, and has not come to its end again: there is a place to go on from. */
+  get isInside() {
+    return this.hasFinished && (this.anew ?? !this.you.finished);
   }
 
   change(some) {
@@ -113,7 +124,8 @@ export class Reader {
     const first = !this.server.greeted;
     Object.assign(this, { languages, you, over });
     if (first && this.server.fresh && you) this.adopt(you);
-    if (first && !you && this.kept.get("secret")) this.kept.set("secret", undefined); // the server knows nobody by it any more
+    if (first && !you && this.kept.get("secret")) forgetHer(this.kept); // the server knows nobody by it any more
+    if (you && this.anew === !you.finished) this.anew = null; // it knows it too now
     if (first) setTimeout(() => this.catchUp()); // after this hello is over
     else if (this.waiting === 0 && !this.bringing) this.compare();
     this.cards.clubLight = Boolean(isLit);
@@ -123,7 +135,7 @@ export class Reader {
 
   /** What the server keeps for her, on a page that has just been opened, or is hers again. */
   adopt({ language, way, line, furthest }) {
-    Object.assign(this, { language, line, furthest, way: this.place === "door" ? way ?? "ear" : this.way }); // who has only heard it with a club has used no way here
+    Object.assign(this, { language, line, furthest, anew: null, way: this.place === "door" ? way ?? "ear" : this.way }); // who has only heard it with a club has used no way here
     if (this.place === "reading") this.read(line);
     if (this.place === "text") this.opening = line;
   }
@@ -219,6 +231,7 @@ export class Reader {
     this.said.stop();
     this.talk.close();
     this.cards.close();
+    this.share.close();
   }
 
   moved() {
@@ -234,6 +247,7 @@ export class Reader {
   /** After the last line. */
   ended() {
     const line = this.night.last;
+    this.anew = false;
     this.cards.expect(); // before the first drawing: where cards come, the end itself is not to be seen
     this.change({ place: "ended", line, furthest: line });
     this.server.tell("at", { line });
@@ -264,6 +278,7 @@ export class Reader {
     Object.assign(this, { line, furthest, ahead: ahead ? view : null, last: view.last });
     if (told !== this.told && !this.server.tell("view", view) && !ahead) this.untold = [...this.untold, view];
     this.told = told;
+    if (view.last === this.night.last && !ahead) this.anew = false;
     if (news) this.draw();
   }
 

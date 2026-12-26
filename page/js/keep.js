@@ -5,6 +5,14 @@ const PLACE = "club:"; // before a club's link; "/" is the book of whoever reads
 const ALONE = "/";
 const LAST = "last-club"; // the link of the club that was used last on this phone
 
+/** What is held at "/" of the one whose book it is: the secret that says who she is, and what she has chosen here, which no server is told: `hour`, when in her day the book suits
+ * her and since which day ({which, day}: `back/hour.js`); `chosen`, the numbers of the cards on the picture of what she kept; `signed`, the name on it ("" when she has
+ * emptied it, nothing when she has never touched it: `kept/model.js`). They go together: none of it stays for the next reader of the phone. */
+export const HERS = ["secret", "hour", "chosen", "signed"];
+
+/** The server knows nobody by her secret any more: nothing that is hers stays at "/". */
+export const forgetHer = (own) => HERS.forEach((name) => own.set(name, undefined));
+
 export function keepFor(link) {
   const place = `${PLACE}${link}`;
   let held = read(place);
@@ -57,7 +65,7 @@ export function forgetClub(link) {
  * for the club. */
 export function isNobody(kept) {
   const own = keepFor(ALONE);
-  if (own.get("secret") === kept.get("secret")) own.set("secret", undefined);
+  if (own.get("secret") === kept.get("secret")) forgetHer(own);
   kept.set("secret", undefined);
   kept.set("been", undefined);
 }

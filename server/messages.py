@@ -46,6 +46,8 @@ MOVES_ALONE = {
     "ask": ("line",),
     "leave": (),
 }
+# What she kept from the night (server/smaran/cards.py): it is answered, and changes nothing.
+KEPT = "night_cards"
 # At the club's door: who a browser is, and what only she who started the club can change.
 DOOR_MOVES = {
     "be": ("code", "who", "name", "colour", "own"),
@@ -66,7 +68,7 @@ EVENING_MOVES = {
     "start_club": ("code", "kind", "name", "her", "friends", "hour"),
 }
 WITHOUT_ANSWER = ("at", "view", "stir", "letters_shut")
-KNOWN = {"hello", "here", "pass", "stir", "begin", "typed", *MOVES, *DISCUSSION_MOVES, *CARD_MOVES, *MOVES_ALONE, *EVENING_MOVES, *DOOR_MOVES, *LETTER_MOVES, "leave_club"}
+KNOWN = {"hello", "here", "pass", "stir", "begin", "typed", *MOVES, *DISCUSSION_MOVES, *CARD_MOVES, *MOVES_ALONE, *EVENING_MOVES, *DOOR_MOVES, *LETTER_MOVES, "leave_club", KEPT}
 
 
 def understood(text):

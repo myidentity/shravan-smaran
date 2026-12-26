@@ -23,6 +23,9 @@ export function inIndia(clock = Date.now()) {
   return { weekday: (Math.floor(passed / OF_A_DAY) + THURSDAY) % 7, half_hours: passed % OF_A_DAY };
 }
 
+/** Which day it is in India, as a number that grows by one at each midnight there. */
+export const dayInIndia = (clock = Date.now()) => Math.floor((Math.floor(clock / HALF_AN_HOUR) + AHEAD) / OF_A_DAY);
+
 /** The half hours of a day that are still to come. `days`: how many days from today. */
 export function halfHours(now, days) {
   const first = days === 0 ? Math.max(FIRST, now.half_hours + 1) : FIRST;

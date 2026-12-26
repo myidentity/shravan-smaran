@@ -60,6 +60,7 @@ class HasCards:
 
     def _begin_cards(self):
         self.gives = []
+        self.kept, self.own_name = list(NIGHT), None  # what `night_cards` tells
         self.has_finished = False
         self.from_evening = False  # the night's cards came from an open evening, and her own book has not come to its end
         self.held = []  # {card, due, rung, new}: hers, in the order in which they come
@@ -143,6 +144,14 @@ class HasCards:
         if not self.you or self.you["place"] not in PLACES:
             return False
         self.tells = True
+
+    def night_cards(self, message):
+        """`night_cards`, or `sorry`: only at "/", for who has come to the last line, and of the one night there is. `kept`: the cards of the book's file; `own_name`: of her row."""
+        if not self.you or self.you["place"] not in PLACES or self.you["furthest"] < self.last or message.get("night") != 1 or isinstance(message["night"], bool):
+            return {"t": "sorry", "n": message["n"]}
+        code = self.you["language"]
+        cards = [{"number": k, "title": card["title"][code], "quote": card["quote"][code], "drawing": card["drawing"]} for k, card in enumerate(self.kept, 1)]
+        return {"t": "night_cards", "n": message["n"], "night": 1, "name": self.own_name, "cards": cards}
 
     def _pressed_card(self, message):
         """Hers, and of today, shown today; any other is as if it were not there."""

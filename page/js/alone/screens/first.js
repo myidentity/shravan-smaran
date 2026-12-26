@@ -3,7 +3,6 @@
 import { html } from "../../html.js";
 import { NAMES } from "../../languages.js";
 import { places } from "../../cards/foot.js";
-import { toTheLetters } from "../../letters/read/her_book.js";
 import { draw } from "../parts.js";
 import { andThen, book, button, crown, field, foot, frame, isDark, lean, minutesLeft, notice, pair, seeking, together } from "./frame.js";
 
@@ -20,7 +19,7 @@ const languages = (reader, say) => html`<div class="choice" role="group" aria-la
   (code) => html`<button type="button" data-key="${code}" data-press="language" data-value="${code}" aria-pressed="${String(code === reader.language)}"><span class="own" lang="${code}">${NAMES[code]}</span></button>`,
 )}</div>`;
 
-const top = (reader, say, app) => html`${name(reader, say, app)}${languages(reader, say)}`;
+export const top = (reader, say, app) => html`${name(reader, say, app)}${languages(reader, say)}`;
 
 const minutes = ({ night }, say) => night && (night.minutes() === 1 ? say("minute") : say("minutes", { n: night.minutes() }));
 
@@ -50,29 +49,6 @@ export function first(reader, say, app) {
       )}`,
     tabs: places(reader.cards, say, "book"),
   });
-}
-
-/** She has finished the night and not begun anew: nothing is left to go on with but the cards, and the letters of her club where it writes. */
-export function finished(reader, say, app) {
-  return frame({
-    kind: "sunny",
-    crown: crown({ voice: "open", still: true, row: top(reader, say, app) }),
-    field: field(draw("view")),
-    wall: html`${lean(draw("reader", "closed"), "left:26px;--wide:min(186px, 21dvh);--tilt:5deg")}
-      ${book(say, app, "--wide:min(136px, 16dvh);right:34px")}
-      <h1 data-key="finished">${say.cards("finished_night")}</h1>
-      ${notice(reader, say)}
-      ${whatIsLeft(reader, say)}`,
-    tabs: places(reader.cards, say, "book"),
-  });
-}
-
-function whatIsLeft({ cards }, say) {
-  const letters = toTheLetters(cards, say);
-  const again = (kind) => button({ press: "restart", word: say("from_beginning"), kind });
-  const see = (kind) => button({ press: "cards", sign: "cards", word: say.cards("see"), kind });
-  if (letters) return foot(cards.any.has ? pair(see("plain"), again("quiet")) : again("plain"), letters);
-  return cards.any.has ? foot(again("plain"), see("main")) : foot(again("main"));
 }
 
 /** The last two lines she had come to, in the book's own words: never one after her place. */

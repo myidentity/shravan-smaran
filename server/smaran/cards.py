@@ -23,6 +23,7 @@ NONE = {"has": False, "today": False}
 AGAIN_A_DAY = 5  # so much of what one person was answered aloud is asked once more
 FIRST_DAY = 1  # what they asked comes so many days after they asked it or finished the night, whichever is later
 OWN_DRAWING = "bird"
+THE_NIGHT = 1  # there is no other yet
 
 
 @dataclass(frozen=True)
@@ -151,6 +152,20 @@ class Cards:
             "quote": self.night.lines(language).get(card.line),
             "sounds": sounds_of(self.night, language, card.number),
         }
+
+    def kept(self, person, night):
+        """Every card of this night as the book's file has it, for whoever has finished it, and the name of her own row: what a picture of "What I kept from it" is made of.
+        No card of what she asked, and nobody else's name, can come into it: neither is read here."""
+        her = self.store.person(person)
+        if type(night) is not int or night != THE_NIGHT or not self._has_finished(her):
+            raise Refused("no such night of hers")
+        self._must_be_free(person)
+        lines, language = self.night.lines(her.language), her.language
+        cards = [
+            {"number": card.number, "title": card.title[language], "quote": lines[card.line], "drawing": card.drawing}
+            for card in self.night.cards()
+        ]
+        return {"night": night, "cards": cards, "name": her.name or None}
 
     # The presses. Each looks at the card as it stands now, so one that is sent twice counts once.
 

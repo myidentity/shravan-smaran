@@ -442,6 +442,7 @@ As in "Page to server": `n`, `ok`, `sorry`, `here`, `stir`, `replaced`. `sorry` 
 | `restart` | `n`, `way` | anywhere | "From the beginning": `line` becomes the part's first, then as `go_on`. `furthest` stays |
 | `at` | `line` | `reading` | both numbers go along; not to a line before her place |
 | `view` | `first`, `last` | `text` | the rule above. No answer. At most once a second, but at once before a press and when the page is hidden or closed |
+| `night_cards` | `n`, `night` | `door`, `ended`, `text`, by who has finished that night | answers with `night_cards`: see "What she kept". It writes nothing. Else `sorry`; also in a club and at an open evening |
 | `read_far` | `n`, `first`, `last` | `text` | `line` becomes `first`, `furthest` `last` if that is further |
 | `pause` | `n`, `line`? | `reading`, `asking` | to `paused`; from an `asking` by eye to `text` |
 | `ended` | `n` | `reading`, at the last line | to `ended` |
@@ -463,7 +464,8 @@ this moment; `"people"`: too many new people from there in this minute; `"people
 
 - In the place of `state`, whole, after `hello` and after every change that shows. `you` is null until she is a person; `ask` as in `state`.
 - `over`: null; `"talk"`: today she can only type; `"all"`: today she can ask nothing more. It never says who used it up. The book goes on in any case.
-- `finished`: she has come to the last line, by ear or by eye, and has not begun anew: then the first screen asks no "Where were we?".
+- `finished`: she has come to the last line, by ear or by eye, and has not begun anew. **Whether she has finished the night at all, `furthest` says:** once it is the night's last line that never goes back, also inside a second
+  reading, and from then on the first screen asks no "Where were we?".
 - "Where were we?" is the page's own work: the book's lines `line - 1` and `line` out of `/night/<language>.json`, and nothing for whoever has `furthest` before the first line.
 
 ### Her call
@@ -675,3 +677,17 @@ Whoever has not finished is told no word of a card.
 - **An answer that was given aloud was not proved.** After the night is finished her question is asked once more, in the way of a question in writing: written and proved in English, then
   put into her language. The card shows that answer. It is asked once for good (`questions.again`): refused or failed means no card. At most five a day a person, behind every question in
   writing that waits, and paid like one.
+
+### What she kept
+
+```json
+{"t": "night_cards", "n": 12, "night": 1, "name": "Asha",
+ "cards": [{"number": 1, "title": "Shame is for doing wrong", "quote": "Feel shame when you do sin, but never feel ashamed when you do good!", "drawing": "lamp"}]}
+```
+
+The words of a card come to a page only on its day (`cards`). This is the one exception: whoever has finished a night and asks at her own book (`/`) is told every card of that night at once,
+as the book's file has it (`night.cards()`), in her language, for the picture that her phone makes of them. `night` is 1; any other value is `sorry`.
+
+- `number`: the card's number in the book's file, not that of her own row. `quote`: the book's line under it.
+- `name`: the name of HER OWN row, for the picture; null for who has none, as whoever has never been in a club. **No other name is told,** no card of a question of hers, no letter, nothing of a club: none of these is read for it.
+- Nothing is written, no day changes, and the server is not told what she does with the picture.

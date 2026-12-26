@@ -7,6 +7,7 @@ import { put } from "../html.js";
 import { keepFor } from "../keep.js";
 import { room } from "../keyboard.js";
 import { phoneLanguage } from "../languages.js";
+import { hearKept, showKept } from "../kept/presses.js";
 import { loadsAnew } from "../made.js";
 import { pictures } from "../pictures.js";
 import { hasWords, loadWords, speaker } from "../words.js";
@@ -52,6 +53,9 @@ function draw() {
   const say = (key, values) => words(`alone.${key}`, values);
   say.cards = (key, values) => words(`cards.${key}`, values);
   say.letters = (key, values) => words(`letters.${key}`, values);
+  say.back = (key, values) => words(`back.${key}`, values);
+  say.kept = (key, values) => words(`kept.${key}`, values);
+  reader.share.speaks(say, words("app"), code);
   document.documentElement.lang = code;
   document.title = words("app");
   const focused = document.activeElement;
@@ -67,6 +71,7 @@ function draw() {
   openText();
   fetchPlates(app.querySelector(".page"), reader.night);
   fillField();
+  showKept(app, reader.share);
   controls.show(reader.place, say);
   goOnAtOnce();
 }
@@ -162,6 +167,7 @@ document.addEventListener("visibilitychange", () => {
 });
 addEventListener("online", () => reader.server.check());
 
+hearKept(app, reader.share);
 draw();
 loadsAnew(reader.server, reader);
 reader.server.open();
