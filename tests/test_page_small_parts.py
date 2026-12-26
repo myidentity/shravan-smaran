@@ -40,7 +40,17 @@ def test_the_library_is_one_fixed_version_with_its_hash():
 
 
 COLOURS = "bench.css", "older.css"  # the second once more, for older browsers
-DRAWINGS = ("alone/parts.js", "cards/drawings.js", "together/figures.js", "together/faces.js", "open_evening/puppets.js")
+DRAWINGS = ("alone/parts.js", "cards/drawings.js", "together/figures.js", "together/faces.js", "open_evening/puppets.js", "kept/drawings.js", "kept/picture.js")
+
+
+def test_the_picture_that_is_sent_has_the_colours_of_the_light_look():
+    """A canvas does not know the page's style, so they are written once more there."""
+    all_of_them = re.findall(r"--([\w-]+): (?:light-dark\()?(#[0-9a-f]{6})\b", (PAGE / "css/bench.css").read_text(encoding="utf-8"))
+    named = dict(reversed(all_of_them))  # the first word on each: some screens change one for themselves
+    held = re.search(r"export const LIGHT = \{(.+?)\};", (PAGE / "js/kept/drawings.js").read_text(encoding="utf-8"), re.DOTALL)[1]
+    there = {name.strip('"'): colour for name, colour in re.findall(r'("?[\w-]+"?): "(#[0-9a-f]{6})"', held)}
+    assert len(there) > 20 and {name: colour for name, colour in there.items() if named.get(name, colour) != colour} == {}
+    assert set(there) - set(named) == set()
 
 
 def test_colours_are_named_in_one_place_only():

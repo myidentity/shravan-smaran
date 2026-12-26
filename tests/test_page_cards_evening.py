@@ -95,7 +95,7 @@ def test_the_next_the_last_and_then_the_end(alone, near_the_end):
         tap(page, "show")
         tap(page, press)
     page.wait_for_selector(".phone.the-end")
-    assert head(page) == "Night One is over." and buttons(page) == ["leave", "read", "restart", "ask"]
+    assert head(page) == "Night One is over." and buttons(page) == ["leave", "read", "restart", "share_kept", "ask"]
     sentences = ["You finished Night One. Three small cards, so that it stays with you.", "And the next one.", "And the last one for today."]
     assert seen == [(ASKS[0], sentences[0], 2), (ASKS[1], sentences[1], 1), (ASKS[2], sentences[2], 0)]
     counts(page, alone, ("remembered", NIGHT[0]["number"]), ("forgot", NIGHT[1]["number"]), ("remembered", NIGHT[2]["number"]))
@@ -133,7 +133,7 @@ def test_without_new_cards_of_the_night_the_end_is_as_it_was(alone, near_the_end
     alone.hold(*cards)
     page = near_the_end(line=LAST)
     page.wait_for_selector(".phone.the-end")
-    assert buttons(page) == ["leave", "read", "restart", "ask"]
+    assert buttons(page) == ["leave", "read", "restart", *(["share_kept"] if cards else []), "ask"]
     assert head(page) == "Night One is over." and page.locator(".asks .answer").inner_text() == "The book is still here."
     page.wait_for_timeout(300)
     assert page.locator(".keep").count() == 0
@@ -190,7 +190,7 @@ def the_end_of_the_text(alone, opens):
 def test_by_eye_the_end_stays_under_the_text_and_leads_to_the_cards_and_back(alone, the_end_of_the_text):
     page = the_end_of_the_text(*NIGHT)
     page.wait_for_selector('.wall button[data-press="cards"]')
-    assert wall(page) == "Night One is over. See the cards"
+    assert wall(page) == "Night One is over. Share what you kept See the cards"
     assert "The book is still here." in page.locator(".end").inner_text() and "is over" not in page.locator(".end").inner_text()
     stood = page.evaluate("document.querySelector('.page').scrollTop")
     tap(page, "cards")
@@ -204,7 +204,8 @@ def test_by_eye_the_end_stays_under_the_text_and_leads_to_the_cards_and_back(alo
         tap(page, "show")
         tap(page, "remembered")
     page.wait_for_selector(".page")
-    assert has(page, "ask") and page.locator('.wall button[data-press="cards"]').count() == 0, "nothing more for today: the text as ever"
+    page.wait_for_function("() => !document.querySelector('.wall button[data-press=\"cards\"]')")
+    assert wall(page) == "Night One is over. Share what you kept", "nothing more for today: what she kept stays"
     assert alone.you["place"] == "text" and heard_of(alone, "leave", "ended") == []
 
 

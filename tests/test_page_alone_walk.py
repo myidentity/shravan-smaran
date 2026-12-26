@@ -60,6 +60,6 @@ def test_an_evening_alone(code, alone, opens):
     wait_for(page, lambda: alone.you["place"] == "reading" and alone.you["line"] == FIRST)
     tap(page, "pause")
     tap(page, "enough")
-    page.wait_for_selector(".own-words")
+    page.wait_for_selector(".phone.home button[data-press=go_on]")  # she has finished the night once: how far she has come, and on from where she is
     assert alone.made == 1 and alone.paid == 2 and len(alone.said("ask")) == 2 and len(alone.said("hello")) == 1
     assert "undefined" not in everything(page) and "null" not in everything(page)
