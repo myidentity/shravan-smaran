@@ -6,4 +6,4 @@ It is set in the Konkan, the coast of Maharashtra, in the time of British rule.
 It is a classic of Marathi literature, loved by generations of readers for what it tells of a mother and her son.
 A Marathi film of it was made in 1953 by Acharya P. K. Atre; it won the President's Gold Medal, India's first national award for the best feature film.
 There is an English translation by Shanta Gokhale, of 2021. The English and the Kannada read here are this app's own.
-{svaram} is the voice of this app. It reads the book aloud, answers whoever is lost or wants to know something, and never tells what comes next. Here one can hear the book or read it, stop at any time, and ask. This app has Night One of the book; Night Two is not here yet.
+{svaram} is the voice of this app. It reads the book aloud, answers whoever is lost or wants to know something, and never tells what comes next. Here one can hear the book or read it, stop at any time, and ask. {has}

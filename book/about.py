@@ -1,40 +1,71 @@
 """What Svaram knows of the book as a book: who wrote it and when, in which language, what this app has of it, and who Svaram is.
 
 It is one short sheet beside the book's text (`shyamchi_aai/about.txt`), and nothing of it comes from what a model remembers. Nothing stands in it of what
-happens in the story after Night One. What the book, its writer and Svaram are called comes from the page's own words, so that the page and
-Svaram cannot say two different names.
+happens in the story after Night One, also where Night Two is here: it is the same sheet for everybody, however far they have come. What the book, its writer
+and Svaram are called comes from the page's own words, so that the page and Svaram cannot say two different names.
 """
 
+import copy
 import json
 import re
+from functools import lru_cache
 
 from book.languages import LANGUAGES
 
 SHEET = "about.txt"
 IN_THE_LANGUAGE = "In {language} the book is called “{book}”, its writer “{writer}”, and Svaram “{svaram}”."
-# Words by which a text shows that it speaks of this very book as a book, or of its writer. None of them stands in the lines of Night One.
+HAS = {  # by how many nights are here
+    1: "This app has Night One of the book; Night Two is not here yet.",
+    2: "This app has Night One and Night Two of the book; Night Three is not here yet.",
+}
+# Words by which a text shows that it speaks of this very book as a book, or of its writer. None of them stands in the lines of the book.
 OF_THIS_BOOK = r"(?i:\b(?:this|the) book\b[^.]*\b(?:wrote|written|published|translated|film)\b|\b(?:the|its|this book[’']s) (?:author|writer)\b)"
 SPEAKS_OF_IT = {
-    "en": re.compile(rf"\b(?:Shyamchi|Sane|Guruji|Gokhale|Atre|Night Two)\b|{OF_THIS_BOOK}"),
-    "kn": re.compile("ಶ್ಯಾಮ್?\u200c?ಚಿ|ಸಾನೆ|ಗೋಖಲೆ|ಅತ್ರೆ|ರಾತ್ರಿ 2|ಈ ಪುಸ್ತಕ[^.]*(?:ಲೇಖಕ|ಬರೆದ|ಪ್ರಕಟ|ಅನುವಾದ|ಚಲನಚಿತ್ರ)"),
+    "en": re.compile(rf"\b(?:Shyamchi|Sane|Guruji|Gokhale|Atre)\b|{OF_THIS_BOOK}"),
+    "kn": re.compile("ಶ್ಯಾಮ್?\u200c?ಚಿ|ಸಾನೆ|ಗೋಖಲೆ|ಅತ್ರೆ|ಈ ಪುಸ್ತಕ[^.]*(?:ಲೇಖಕ|ಬರೆದ|ಪ್ರಕಟ|ಅನುವಾದ|ಚಲನಚಿತ್ರ)"),
 }
 # And words by which a question asks for it, or for Svaram and this app. Nothing is told for such a question but what stands on the sheet, so one that
 # is taken for such by mistake tells nothing too early.
 ASKS_OF_IT = {
     "en": re.compile(
         r"(?i:\bwho (?:are|r) you\b|\byour name\b|\babout yourself\b|\bwhat can (?:i|we|you) do (?:here|in this|with this)\b|\bthis app\b"
-        r"|\b(?:name|title) of (?:the|this) book\b|\bbook[’']s (?:name|title)\b|\bwho wrote (?:the|this) book\b|\bhow many nights\b|\b(?:night two|second night|other nights|rest of the book)\b|\bauthor\b|\b(?:been|it) translated\b)"
+        r"|\b(?:name|title) of (?:the|this) book\b|\bbook[’']s (?:name|title)\b|\bwho wrote (?:the|this) book\b|\bhow many nights\b|\b(?:other nights|rest of the book)\b|\bauthor\b|\b(?:been|it) translated\b)"
     ),
-    "kn": re.compile("(?:ನೀವು|ನೀನು|ನೀವ್) ಯಾರು|ನಿಮ್ಮ ಹೆಸರ|ನಿಮ್ಮ ಬಗ್ಗೆ|ಇಲ್ಲಿ (?:ನಾನು )?ಏನು ಮಾಡಬಹುದು|ಈ (?:ಆ್ಯಪ್|ಆಪ್)|ಪುಸ್ತಕದ ಹೆಸರ|ಎಷ್ಟು ರಾತ್ರಿ|ಎರಡನೇ ರಾತ್ರಿ|ಲೇಖಕ"),
+    "kn": re.compile("(?:ನೀವು|ನೀನು|ನೀವ್) ಯಾರು|ನಿಮ್ಮ ಹೆಸರ|ನಿಮ್ಮ ಬಗ್ಗೆ|ಇಲ್ಲಿ (?:ನಾನು )?ಏನು ಮಾಡಬಹುದು|ಈ (?:ಆ್ಯಪ್|ಆಪ್)|ಪುಸ್ತಕದ ಹೆಸರ|ಎಷ್ಟು ರಾತ್ರಿ|ಲೇಖಕ"),
 }
+# How a night is called by its number: "Night Two", "night 2", "the second night", "2nd night". Of a night that somebody has not begun nothing but the sheet may
+# speak, so what names one goes there; whoever has begun it is told of it from the lines.
+NUMBERS = {2: ("two|second", "ಎರಡನ"), 3: ("three|third", "ಮೂರನ"), 4: ("four|fourth", "ನಾಲ್ಕನ"), 5: ("five|fifth", "ಐದನ"), 6: ("six|sixth", "ಆರನ")}
+NIGHTS_OF_THE_BOOK = 42
+
+
+@lru_cache
+def _of_a_night_after(number):
+    """(how an answer names one, how a question does, how either does in Kannada). "At night two men came" names none, nor does "ರಾತ್ರಿ 2 ಗಂಟೆ", two o'clock at night."""
+    later = range(number + 1, NIGHTS_OF_THE_BOOK + 1)
+    figures = "|".join(map(str, later))
+    english, kannada = ("|".join(NUMBERS[one][k] for one in later if one in NUMBERS) for k in (0, 1))
+    by_order = rf"\b(?:{english}|(?:{figures})(?:st|nd|rd|th)) night\b"
+    return (
+        re.compile(rf"\bNight (?i:{english}|{figures})\b|(?i:{by_order})"),
+        re.compile(rf"(?<!\bat )\bnight (?:{english}|{figures})\b|{by_order}", re.IGNORECASE),
+        re.compile(rf"ರಾತ್ರಿ (?:{figures})(?!\d| ?ಗಂಟೆ)|(?:(?:{kannada})(?:ೇ|ೆಯ?)|(?:{figures})ನೇ) ರಾತ್ರಿ"),
+    )
 
 
 class About:
-    """`folder`: where the sheet stands; `words`: the page's words, one file a language."""
+    """`folder`: where the sheet stands; `words`: the page's words, one file a language. As it is made it is that of a book of one night: see `about_at`."""
 
     def __init__(self, folder, words):
         self._sheet = (folder / SHEET).read_text(encoding="utf-8").strip()
         self._words = words
+        self._here = self._begun = 1
+
+    def with_nights(self, here, begun):
+        """The same where so many nights are here, for somebody who has begun so many of them."""
+        other = copy.copy(self)
+        other._here, other._begun = here, begun
+        return other
 
     def names(self, language):
         """What the page calls the book, its writer and Svaram in this language."""
@@ -44,17 +75,25 @@ class About:
     def text(self, languages=()):
         """The sheet, with the names as they are written in each of these languages."""
         others = [IN_THE_LANGUAGE.format(language=LANGUAGES[code].name, **self.names(code)) for code in languages if code != "en"]
-        return "\n".join([self._sheet.format(**self.names("en")), *others])
+        return "\n".join([self._sheet.format(**self.names("en"), has=HAS[self._here]), *others])
 
     def is_spoken_of(self, text, language):
-        """Whether a text says something of the book as a book, or of its writer. Then it has to stand on the sheet."""
-        return language in SPEAKS_OF_IT and SPEAKS_OF_IT[language].search(text) is not None
+        """Whether a text says something of the book as a book, of its writer, or of a night that has not been begun. Then it has to stand on the sheet."""
+        in_english, _, in_kannada = _of_a_night_after(self._begun)
+        ways = {"en": (SPEAKS_OF_IT["en"], in_english), "kn": (SPEAKS_OF_IT["kn"], in_kannada)}
+        return any(words.search(text) for words in ways.get(language, ()))
 
     def is_asked_of(self, question):
         """The same of a question, in whichever language and letters it was asked."""
-        return any(words.search(question) for words in (*SPEAKS_OF_IT.values(), *ASKS_OF_IT.values()))
+        return any(words.search(question) for words in (*SPEAKS_OF_IT.values(), *ASKS_OF_IT.values(), *_of_a_night_after(self._begun)))
 
     def spelled(self, language):
         """[(a word in English, the same in this language, how it is found there)]: for whoever puts such an answer into the language."""
         english, theirs = self.names("en"), self.names(language)
         return [[english[one], theirs[one], theirs[one].split()[-1]] for one in ("writer", "svaram")]
+
+
+def about_at(night, line):
+    """What is known of the book as a book where somebody stands at this line. The sheet goes by the nights that are here, and is the same for everybody; what a question
+    or an answer may say of a night beside it goes by the line. `night`: the book, as `book/reading.py` has it."""
+    return night.about.with_nights(len(night.nights), night.of(line).number)
