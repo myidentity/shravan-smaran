@@ -371,7 +371,7 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
   are mistakes in them.** Six Kannada lines of Milestone Two were put right by hand, by the AI that wrote this code and not by Sarvam's model
   ([which](book/shyamchi_aai/README.md)). Nobody has listened to the recordings from beginning to end.
 - **Who speaks each line was decided by an AI that read the Marathi, and no reader of Marathi or Kannada has checked it.** All voices are made by AI, and nobody had heard them side by side before they were put in. In the six other
-  languages in which the second half of Night One is recorded, and in the first half of Night One everywhere, one voice reads everything.
+  languages in which the second half of Night One is recorded, and in the first half of Night One everywhere, one voice reads everything. So it is with "The Hungry Stones", whose two tellers sound alike so far.
 
 ## Where things are
 
