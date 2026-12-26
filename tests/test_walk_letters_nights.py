@@ -138,7 +138,7 @@ def nothing_of_it_is_said_to(meera):
 
 
 def it_is_closed_for(meera):
-    meera.page.locator(".of-nights.named h2", has_text=meera.words["letters"]["after_night"].format(night=night(meera, 2))).wait_for()
+    meera.page.locator(".of-nights.named h2", has_text=meera.words["letters"]["after_night"].format(night=meera.words["alone"]["moons"][1])).wait_for()
     assert meera.heading() == meera.words["letters"]["wrote"]["one"].format(a=ASHA)
     first = meera.page.locator(".of-nights > li").first
     assert first.locator(".envelope:not(.is-open)").count() == 1 and first.locator(".is-open").count() == 0
