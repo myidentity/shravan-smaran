@@ -28,7 +28,7 @@ def test_nothing_of_the_first_stands_there(alone, opens, name, code):  # noqa: F
     page = bring(name, alone, code, opens, itself=False, script=of_a_club(wrote=True))
     holds_nothing_of_the_first(page)
     assert (covers(page) == ["second"]) == (name in WITH_A_COVER)
-    assert alone.nights_asked == [] or name in ("its_first_screen", "its_lines_do_not_come"), "nor is a line of it fetched"
+    assert alone.nights_asked == [] or name in ("its_first_screen", "its_lines_do_not_come", "begun_and_its_lines_do_not_come"), "nor is a line of it fetched"
     if name in READING:
         assert presses(page) == READING[name]
     for size in (None, LOW):
@@ -40,6 +40,22 @@ def test_nothing_of_the_first_stands_there(alone, opens, name, code):  # noqa: F
             assert page.evaluate(ON_PAPER) == []
         elif name not in AS_ELSEWHERE:
             assert page.evaluate(FITS) == []
+
+
+def test_no_picture_of_it_is_seen_before_its_line(alone, opens):  # noqa: F811
+    """Its pictures begin at 10001, 10003, 10005 (the second one comes back at 10006) and 10008."""
+    alone.be(line=10003, furthest=10003, book=SECOND_BOOK)
+    page = opens()
+    tap(page, "go_on")
+    seen = {}
+    for _ in range(40):
+        line = page.locator(".now").get_attribute("data-key")
+        seen.setdefault(int(line), set()).update(page.locator(".pic.in").evaluate_all("all => all.map((one) => one.dataset.key.split('/').at(-1))"))
+        if int(line) >= 10008:
+            break
+        page.wait_for_timeout(120)
+    begins = {"01.webp": 10001, "02.webp": 10003, "03.webp": 10005, "04.webp": 10008}
+    assert all(begins[name] <= line for line, names in seen.items() for name in names) and {"02.webp", "03.webp"} <= set().union(*seen.values())
 
 
 @pytest.mark.parametrize("name", ["next_day", "listening", "stopped", "reading_myself", "the_end", "finished", "asked_on_the_page"])

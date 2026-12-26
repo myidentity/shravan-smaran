@@ -91,6 +91,20 @@ def its_lines_do_not_come(server, code):
     return go
 
 
+def begun_and_its_lines_do_not_come(server, code):
+    """Straight from the shelf into it."""
+    server.be(code, line=258).brings = books(code, SECOND_BOOK)
+
+    def go(page):
+        page.context.route("**/book/*/night/**", lambda route: route.fulfill(status=503))
+        to_the_shelf(page)
+        says(page, MOOD[code])
+        tap(page, "read_book")
+        page.wait_for_selector(".sheet .seeking")
+
+    return go
+
+
 def reading_to_her(server, code):
     _in(server, code)
     return lambda page: (tap(page, "go_on"), page.wait_for_selector(".pic.in img"))
@@ -217,12 +231,12 @@ def found_inside_both(server, code):
 
 
 READING = {
-    "reading_to_her": f"{BOOK} again ask pause", "at_its_longest_line": f"{BOOK} again ask pause", "stopped": f"{BOOK} ask enough go_on", "by_herself": f"{BOOK} restart ask",
+    "begun_and_its_lines_do_not_come": f"{BOOK} again ask pause", "reading_to_her": f"{BOOK} again ask pause", "at_its_longest_line": f"{BOOK} again ask pause", "stopped": f"{BOOK} ask enough go_on", "by_herself": f"{BOOK} restart ask",
     "answered": "back restart type go_on", "its_end": "leave read restart share_kept ask shelf", "its_end_by_eye": f"{BOOK} restart share_kept shelf",
     "its_end_by_eye_with_cards": f"{BOOK} restart share_kept cards shelf",
 }  # fmt: skip
 OF_THE_BOOK = {one.__name__: one for one in (
-    its_first_screen, where_were_we, its_lines_do_not_come, reading_to_her, at_its_longest_line, stopped, by_herself, answered, its_end, its_end_by_eye, its_end_by_eye_with_cards, its_moons,
+    its_first_screen, where_were_we, its_lines_do_not_come, begun_and_its_lines_do_not_come, reading_to_her, at_its_longest_line, stopped, by_herself, answered, its_end, its_end_by_eye, its_end_by_eye_with_cards, its_moons,
     its_card, the_back_of_its_card, no_cards_yet, its_cards_are_done, what_she_kept, what_goes_on_it,
 )}  # fmt: skip
 OF_BOTH = {one.__name__: one for one in (
