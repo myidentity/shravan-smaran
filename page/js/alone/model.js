@@ -78,6 +78,11 @@ export class Reader {
     return this.nights.get(this.language, this.open.number);
   }
 
+  /** Its lines have not come for a while: there is nothing to read, and the screen says why. */
+  get isLate() {
+    return this.nights.isLate(this.language, this.open.number);
+  }
+
   /** The furthest line she has come to in the whole book: by what the server last said, or by this page, whichever is further. */
   get reached() {
     return Math.max(this.you?.furthest ?? 0, this.furthest ?? 0);

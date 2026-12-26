@@ -62,7 +62,8 @@ export function minutesLeft({ night, line }, say) {
   return n === 1 ? say("minute_left") : say("minutes_left", { n });
 }
 
-export const isDark = (reader) => reader.server.isDark;
+/** There is no line, or the lines of the night do not come. */
+export const isDark = (reader) => reader.server.isDark || Boolean(reader.isLate);
 export const seeking = (say) => html`<span class="seeking" role="status" data-key="seeking">${draw("sign", "seeking")}<span>${say("searching")}</span></span>`;
 
 /** A sentence of one part or of two, as one. */

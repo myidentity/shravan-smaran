@@ -12,7 +12,8 @@ club's link is the last part of its address. They have one look and share all th
 - `css/bench.css`: the look, its colours by name, and what several screens share; `css/older.css`: the same colours for a browser without `light-dark()`.
 - `css/sheet.css`, `paper.webp`, `stroke.webp`: the book's own sheet, wherever the book is read: paper, the sentence, the picture of its moment, the
   panel. `js/alone/screens/sheet.js` puts such a screen together; `js/pictures.js` knows which picture belongs to a line, fetches each once and fades
-  from one to the next; `js/bar.js` gives the browser's own bar the colour of the screen.
+  from one to the next, never from one night into another; `js/night.js`: the nights, each fetched when it is opened, and whether one is late: then the screen says that the connection is
+  being looked for; `js/bar.js` gives the browser's own bar the colour of the screen.
 - `js/socket.js`: the line to the server; `js/call.js`: the call; `js/mic.js`, `js/sound.js`: the microphone and the book's sound; `js/rest.js`: when a call that
   nobody uses is let go. What they say to each other: `server/MESSAGES.md`.
 - `js/made.js`: a page that was made by other files than the server has now loads itself anew, once, at a quiet moment. On all three pages.

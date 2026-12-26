@@ -12,6 +12,7 @@ class Pictures {
     this.held = new Map(); // address: {url} when it has come, {failed: when} when it did not, {} while it is fetched
     this.now = null; // the address of the moment that her line belongs to
     this.before = null; // the one that stood there, while it fades
+    this.first = null; // the first line of the night they belong to
     this.changed = () => {}; // the page's own drawing
   }
 
@@ -37,11 +38,13 @@ class Pictures {
   }
 
   /** Her line is this one now. The picture whose own line comes next is fetched already; a new moment begins with its line,
-   * and what stood there goes all the same, whether the new one has come or not. */
+   * and what stood there goes all the same, whether the new one has come or not. In another night nothing of the one before it stands there, nor fades. */
   follow(night, line) {
     const address = night?.pictureAt(line) ?? null;
     this.want(address);
     this.want(night?.pictureFrom(line + 1));
+    const first = night?.first ?? null;
+    if (first !== this.first) Object.assign(this, { first, now: null, before: null });
     if (address === this.now) return;
     this.before = this.has(this.now) ? this.now : null;
     this.now = address;

@@ -39,17 +39,19 @@ export class Night {
 }
 
 const AGAIN = 2000;
+const LATE = 1200; // milliseconds after which one that has not come is late
 
 /** What a night is called. `number`: 1 where nobody says which. */
 export const nightName = (say, number = 1) => say("nights")[number - 1];
 
 /** The nights by number and language, each fetched when it is first asked for: Night Two by nobody who has not opened it. `get` answers at once; what is missing is
- * fetched, and `came` is called when it is there. */
+ * fetched, and `came` is called when it is there, or is late. */
 export class Nights {
   constructor(came) {
     this.came = came;
     this.there = new Map();
     this.asked = new Set();
+    this.late = new Set(); // what has been asked for so long ago that the page has to say so
   }
 
   get(language, number = 1) {
@@ -62,12 +64,17 @@ export class Nights {
   /** What has come of it already, without asking for it. */
   known = (language, number) => this.there.get(number === 1 ? language : `${number}/${language}`) ?? null;
 
+  /** Whether she waits for it longer than she should without a word. */
+  isLate = (language, number) => this.late.has(number === 1 ? language : `${number}/${language}`);
+
   async fetch(at) {
     this.asked.add(at);
+    setTimeout(() => this.there.has(at) || this.late.has(at) || (this.late.add(at), this.came()), LATE);
     try {
       const answer = await fetch(`/night/${at}.json`);
       if (!answer.ok) throw new Error(`no night at ${at}`);
       this.there.set(at, new Night(await answer.json()));
+      this.late.delete(at);
       this.came();
     } catch {
       setTimeout(() => {

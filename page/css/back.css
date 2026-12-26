@@ -19,9 +19,9 @@
 .was-read .sign { width: 20px; height: 20px; stroke-width: 3; }
 
 /* two nights and more: the newest one's moon is the larger, in the middle, and all of them stand on one line with their names under it */
-.nights.many { inset-inline: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 0 4px; align-content: center; align-items: start; --under: 23px; --moon: clamp(60px, calc(100cqh - 103px - var(--under)), 132px); --small: calc(var(--moon) * 0.78); }
-.many li { --moon-wide: var(--small); font-size: 16px; line-height: 1.25; text-wrap: balance; }
-.many .newest { --moon-wide: var(--moon); }
+.nights.many { inset-inline: 12px; gap: 4px; align-content: center; flex-wrap: wrap; align-items: start; --under: 23px; --moon: clamp(60px, calc(100cqh - 103px - var(--under)), min(132px, 34cqw)); --small: calc(var(--moon) * 0.78); }
+.many li { flex: 1 1 0; --moon-wide: var(--small); font-size: 16px; line-height: 1.25; text-wrap: balance; }
+.many .newest { flex-grow: 1.2; --moon-wide: var(--moon); }
 .many b { font-size: 18px; }
 .many .newest b { font-size: 20px; }
 .many .its-moon { display: grid; align-items: end; height: calc(var(--moon) + var(--under)); padding-bottom: var(--under); }
