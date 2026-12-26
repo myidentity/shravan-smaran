@@ -103,6 +103,9 @@ def test_a_double_tap_on_join_now_does_not_press_not_yet(evening, opens):  # noq
     assert len(evening.said("join_now")) == 1 and evening.said("leave") == []
 
 
+HER_BOOK = "/#from-club"  # the sign opens the first book, which is the evening's; the page there takes it out of its address (`test_page_books.py`)
+
+
 # The tops, and what fails
 
 
@@ -116,7 +119,7 @@ def test_a_top_that_is_found_at_the_press_says_one_sentence_and_offers_the_book(
     assert page.locator(".notice:not(:empty)").count() == 0, "never an error in its place"
     assert page.locator("button.main").count() == 1
     tap(page, "read_to_me")
-    page.wait_for_url(f"{evening.address}/")
+    page.wait_for_url(f"{evening.address}{HER_BOOK}")
 
 
 def test_when_the_press_does_not_arrive_it_can_be_pressed_again(evening, opens):  # noqa: F811
@@ -156,7 +159,7 @@ def test_and_then_ends_the_evening_and_the_cards_are_at_her_own_book(evening, op
     assert not page.evaluate("phone.tracks.some((track) => track.readyState === 'live')") and page.locator(".of-wood").count() == 0
     until(page, "!window.call.room")
     tap(page, "cards")
-    page.wait_for_url(f"{evening.address}/")
+    page.wait_for_url(f"{evening.address}{HER_BOOK}")
 
 
 def test_back_from_the_talk_is_the_first_screen(evening, opens):  # noqa: F811
