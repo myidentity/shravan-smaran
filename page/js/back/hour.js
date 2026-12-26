@@ -15,7 +15,11 @@ export class Hour {
     return this.kept.get("hour")?.which ?? null;
   }
 
-  press(which) {}
+  /** The one that stands there is taken off, with its day. Changing among the four keeps the day of her first choice: nothing begins anew. */
+  press(which) {
+    const { which: now, day = dayInIndia() } = this.kept.get("hour") ?? {};
+    this.kept.set("hour", which === now ? undefined : { which, day });
+  }
 
   /** Whether today, in India, comes after the day on which she first chose. */
   get isLater() {
