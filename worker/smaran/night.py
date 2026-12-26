@@ -5,7 +5,8 @@
     python -m worker.smaran.night --more --limit RUPEES --yes      (keeps the cards that were not dropped, and makes more until three are given)
     python -m worker.smaran.night --sounds --limit RUPEES --yes    (makes the sounds of those that are given)
 
-With `--night 2` each does the same for Night Two, whose cards have the numbers after those of Night One: what somebody has kept is known by the number alone.
+With `--night 2` each does the same for Night Two, whose cards have the numbers after those of Night One: what somebody has kept is known by the number alone. With `--book` it does it
+for another book, whose cards begin where its lines do, and touches no file of the first.
 The cards are ONE file beside the book's texts, and part of the book. Where it is there, nothing is sent; `--again` makes them anew, and the
 sounds of the old ones go. Whoever reads them sets `dropped` and `drawing` in the file, and changes no word; with
 `--more` a card keeps its number and its sounds. What was asked for, every score
@@ -24,7 +25,7 @@ from sarvamai import AsyncSarvamAI
 from book.cards import DRAWINGS, GIVEN, cards_file, load_cards, write_cards
 from book.languages import LANGUAGES
 from book.ledger import DATA, Ledger
-from book.night import add_night_argument
+from book.night import add_book_arguments, chosen
 from book.prices import rupees, speech_cost
 from book.reading import Night
 from book.sarvam import KEY_NAME, Plain, client_from_environment, run_plainly, tell
@@ -44,7 +45,7 @@ def client_from(env):
 
 
 class Command:
-    """One run. `book`: a `book.reading.Night`. `data` is the folder of the ledger and of what is kept."""
+    """One run. `book`: a `book.reading.Night`, `args.night` one of its nights. `data` is the folder of the ledger and of what is kept."""
 
     def __init__(self, args, env, make_client, book, data, now):
         self._args, self._env, self._make_client = args, env, make_client
@@ -86,7 +87,7 @@ class Command:
     def _highest_before(self):
         """The highest number that a card of the night before has, also a dropped one."""
         if self._args.night == 1:
-            return 0
+            return self._book.book.line - 1
         before = load_cards(_file_of(self._book.in_the_making(self._args.night - 1)))
         if not before:
             raise Plain(f"Night {self._args.night - 1} has no cards yet, and the numbers of these go on after it: make those first.")
@@ -171,13 +172,18 @@ def _file_of(night):
     return cards_file(night.part, night.folder, night.number)
 
 
+def _the_book(night, key):
+    """That book as everybody reads it: `night` itself, or one of those beside it, whether it is here already or not."""
+    return next(book for book in (night, *night.beside) if book.book.key == key)
+
+
 def _given_of(cards):
     return sum(not card.dropped for card in cards)
 
 
 def _arguments(argv):
     parser = argparse.ArgumentParser(prog="python -m worker.smaran.night", description="Make the cards of a night's part, or their sounds.")
-    add_night_argument(parser)
+    add_book_arguments(parser)
     parser.add_argument("--limit", help="stop before the ledger's sum passes this many rupees")
     parser.add_argument("--yes", action="store_true", help="really send it (this costs); without it nothing is sent")
     which = parser.add_mutually_exclusive_group()
@@ -190,7 +196,12 @@ def _arguments(argv):
 def main(argv=None, env=None, make_client=client_from, night=None, data=DATA, now=datetime.now):
     args = _arguments(argv)
     env = os.environ if env is None else env
-    return run_plainly(Command(args, env, make_client, night or Night(), Path(data), now).run)
+
+    def run():
+        book, _ = chosen(args)
+        Command(args, env, make_client, _the_book(night or Night(), book.key), Path(data), now).run()
+
+    return run_plainly(run)
 
 
 if __name__ == "__main__":
