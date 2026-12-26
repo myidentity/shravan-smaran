@@ -16,6 +16,7 @@ club's link is the last part of its address. They have one look and share all th
 - `js/socket.js`: the line to the server; `js/call.js`: the call; `js/mic.js`, `js/sound.js`: the microphone and the book's sound; `js/rest.js`: when a call that
   nobody uses is let go. What they say to each other: `server/MESSAGES.md`.
 - `js/made.js`: a page that was made by other files than the server has now loads itself anew, once, at a quiet moment. On all three pages.
+- `preview.png`: the one picture that a messenger shows for an address of this app, made of `preview.svg` by `preview.py`. The lines that name it are written into every page by `server/preview.py`.
 - `js/html.js`, `js/guard.js`: how a screen is drawn, and that a button which has just come takes no press at first.
 
 - `css/cards.css` and `js/cards/`: the cards, the same on both pages. `model.js`: which come today, which side is shown, what is read aloud, and the presses

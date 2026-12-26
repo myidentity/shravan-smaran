@@ -27,6 +27,7 @@ link, for everybody, and the inviter's own.
 | `letters_kept.py` | the letters of a club that writes, as the store holds them: the ONLY file that reads or writes their three tables, and the wall: who may be told a letter now |
 | `letters.py` | letters as they happen: sending one, taking it back, what each open page is told, the light at Club, and the asking for other languages |
 | `letters_road.py` | the road into other languages (`worker/letters.py`) as the letters use it: who pays, by the names the ledger knows |
+| `preview.py` | what a messenger shows for an address of this app: a name, a sentence and one picture, the same lines in every page, and never which club it is |
 | `made.py` | one word for the files under `page/`: written into each page, told first on every line, so that a page made by other files can load itself anew |
 | `state.py` | what one page is told: of its club, or of somebody who reads alone |
 | `messages.py` | reading what a page sends, believing nothing of it |
