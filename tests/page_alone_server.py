@@ -7,9 +7,9 @@ from types import SimpleNamespace
 
 from aiohttp import web
 
-from book.shelf import load_shelf
 from server.nights import may_open, place_in, told
 from tests.page_server import FIRST, PAGE, StandInServer, a_sound
+from tests.page_shelf_server import SHELF, HasShelf
 
 MOST_AT_ONCE = 60  # lines in one view
 MOST_LETTERS = 300
@@ -19,12 +19,11 @@ ANSWER = {"kind": "answer", "text": "She has malaria.", "book": "Shyam looked fo
 NEW_WORDS = {"en": {}, "kn": {}}  # keys the page needs that are not in `page/words/` yet
 
 
-class AloneServer(StandInServer):
+class AloneServer(HasShelf, StandInServer):
     def __init__(self, folder, night=None):
         self.why = {}  # {"ask": "talk"}: this press is refused, and why
         self.over = None
-        self.shelf_asks = True  # whether the shelf can be asked at all
-        self.shelves_asked = []  # the language, each time a page has fetched the shelf
+        self._begin_shelf()
         self.club_light = False  # somebody of her club has written, and she has not had its page since
         self.answer = ANSWER  # what is written under a question; None: nothing comes
         self.later = 0.05
@@ -58,16 +57,10 @@ class AloneServer(StandInServer):
         app.router.add_get("/", self._alone)
         app.router.add_get("/said/{word}", self._said_aloud)
         app.router.add_get("/page/words/{code}.json", self._words)
-        app.router.add_get("/shelf/{language}.json", self._shelf)
+        self._shelf_addresses(app)
 
     async def _alone(self, _):
         return web.FileResponse(PAGE / "alone.html")
-
-    async def _shelf(self, request):
-        """The real shelf, with as many nights of the first book as are here."""
-        code = request.match_info["language"]
-        self.shelves_asked.append(code)
-        return web.json_response({**load_shelf().told(code, {"shyamchi_aai": len(self.book.nights)}), "asks": self.shelf_asks})
 
     async def _said_aloud(self, request):
         self.sounds_asked.append(request.match_info["word"])
@@ -92,6 +85,10 @@ class AloneServer(StandInServer):
         if why and not self.deaf:
             self.heard.append(message)
             await self._send({"t": "sorry", "n": message["n"], "why": why})
+            return
+        if message["t"] in SHELF:
+            if not self.deaf:
+                await self._take_of_the_shelf(message)
             return
         if message["t"] == "night_cards":  # answered by itself, and nothing else is told
             if not self.deaf:

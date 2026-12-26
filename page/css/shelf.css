@@ -6,7 +6,7 @@
 
 /* ---- all of it is moved by the finger; the tree's edge stays at the top, and the foot at the foot ---- */
 .on-shelf { --field: var(--dusk); }
-.rolls { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.rolls { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
 .on-shelf .crown { padding-bottom: 6px; }
 .bough .edge { clip-path: inset(-6px 0 -12px); } /* above it the last example stands */
 .bough { position: sticky; top: 0; z-index: 3; height: 9px; margin: -1px 0 43px; background: var(--tree); pointer-events: none; }
@@ -15,16 +15,16 @@
 .on-shelf .crown h1 { position: relative; z-index: 2; padding: 4px 6px 0; font-size: 23px; }
 :root[lang="kn"] .on-shelf .crown h1 { font-size: 21px; }
 .on-shelf .row h1 { flex: 1; padding: 0 0 0 6px; } /* while she speaks an arrow stands beside it */
-.mood { position: relative; z-index: 2; display: flex; align-items: center; gap: 6px; min-height: 60px; margin-top: 8px; padding: 0 6px 0 20px; background: var(--paper); color: var(--ink); border-radius: 30px; }
-.mood textarea { flex: 1; min-width: 0; padding: 0; font: 500 19px/1.26 var(--text); color: inherit; background: none; border: 0; outline: 0; resize: none; caret-color: var(--ink); field-sizing: content; max-height: 3.900em; } /* one row, and as many as three when she writes more */
-.mood:focus-within { box-shadow: 0 0 0 3px var(--open); }
+.mood { position: relative; z-index: 2; display: flex; align-items: center; gap: 6px; min-height: 60px; margin-top: 8px; padding: 6px 6px 6px 20px; background: var(--paper); color: var(--ink); border-radius: 30px; }
+.mood textarea { flex: 1; min-width: 0; padding: 0; font: 500 19px/1.26 var(--text); color: inherit; background: none; border: 0; outline: 0; resize: none; caret-color: var(--ink); field-sizing: content; max-height: calc(3 * 1.26em); } /* one row, and as many as three when she writes more */
+.mood:has(textarea:focus) { box-shadow: 0 0 0 3px var(--open); }
 .mood .mic { width: 48px; min-height: 48px; }
 .mood .sends { width: 48px; min-height: 48px; flex: none; background: var(--press); color: var(--on-press); }
 .mood [aria-disabled="true"] { opacity: 0.45; cursor: default; }
-:root[lang="kn"] .mood textarea { font-size: 17px; line-height: 1.42; }
+:root[lang="kn"] .mood textarea { font-size: 17px; line-height: 1.42; max-height: calc(3 * 1.42em); }
 
 .examples { position: relative; z-index: 2; display: grid; justify-items: start; gap: 6px; margin: 10px 0 2px; }
-.examples button { min-height: 44px; padding: 0 16px; font-size: 16px; font-weight: 500; color: var(--on-tree); border: 1.8px solid color-mix(in srgb, var(--on-tree) 46%, var(--tree)); }
+.examples button { min-height: 48px; padding: 0 16px; font-size: 16px; font-weight: 500; color: var(--on-tree); border: 1.8px solid color-mix(in srgb, var(--on-tree) 46%, var(--tree)); }
 
 /* ---- the boards ---- */
 .books { --across: 3; --gap: 10px; container-type: inline-size; position: relative; display: grid; grid-template-columns: repeat(var(--across), minmax(0, 1fr)); gap: 14px var(--gap); margin: 0 18px; padding-bottom: 26px; }
@@ -47,17 +47,20 @@
 .its-book .how-much { font-size: 15.500px; font-weight: 700; }
 
 /* ---- the microphone is open: she is heard where she would have typed ---- */
-.is-heard { padding: 0 7px 0 10px; gap: 14px; background: var(--open); color: var(--on-open); }
+.is-heard { padding: 5px 7px 5px 10px; gap: 14px; background: var(--open); color: var(--on-open); }
 .is-heard .open-now { width: 44px; height: 44px; background: var(--on-tree); color: var(--on-open); }
 .is-heard .open-now::before { border-color: var(--on-open); }
+.is-heard.not-yet { background: var(--paper); color: var(--ink); } /* the phone asks her first: nobody hears her yet */
+.is-heard.not-yet .open-now::before { content: none; }
 .is-heard .says { flex: 1; min-width: 0; font-size: 20px; font-weight: 650; }
-.is-heard .done-now { min-height: 46px; padding: 0 18px 0 14px; font-size: 18px; color: var(--on-tree); background: var(--on-open); }
+.is-heard .done-now { min-height: 48px; padding: 0 18px 0 14px; font-size: 18px; color: var(--on-tree); background: var(--on-open); }
 
 /* ---- above what comes of an asking: the arrow and one press in words, her words in the field, one sentence ---- */
 .on-shelf .choice button { min-height: 48px; }
 .told-you { position: relative; z-index: 2; padding: 12px 6px 6px; font: var(--head-weight) 22px/1.24 var(--head); text-wrap: balance; }
 :root[lang="kn"] .told-you { font-size: 19px; line-height: 1.46; }
 .told-you > span { display: block; }
+.told-you + .choice { margin: 6px 6px 0; }
 .looks { display: flex; align-items: center; gap: 12px; }
 .looks .voice-of { margin: 0; width: 40px; height: 30px; stroke: var(--open); stroke-width: 3.4; }
 
@@ -84,6 +87,11 @@
 .of-whom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; margin-top: 10px; font-size: 16px; color: var(--ink-soft); }
 .of-whom b { font-weight: 650; color: var(--ink); }
 .of-whom + .of-whom { margin-top: 4px; }
+
+/* ---- a narrower phone: what is said of three books side by side keeps apart ---- */
+@media (max-width: 375px) {
+  :root[lang="en"] .books .its-book { font-size: 13px; }
+}
 
 /* ---- a narrow phone: two books on a board ---- */
 @media (max-width: 345px) {

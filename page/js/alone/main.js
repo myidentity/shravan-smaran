@@ -11,6 +11,7 @@ import { phoneLanguage } from "../languages.js";
 import { hearKept } from "../kept/presses.js";
 import { loadsAnew } from "../made.js";
 import { pictures } from "../pictures.js";
+import { keepsShelf } from "../shelf/page.js";
 import { hasWords, loadWords, speaker } from "../words.js";
 import { Controls } from "./controls.js";
 import { Eyes } from "./eyes.js";
@@ -74,6 +75,7 @@ function draw() {
   openText();
   fetchPlates(app.querySelector(".page"), reader.night);
   fillField();
+  shelfStands();
   controls.show(reader.place, partName(reader, say), say);
   goOnAtOnce();
   layForTheKey();
@@ -93,7 +95,7 @@ let field = null;
 /** A field that has just come shows what stands in it already, and the keyboard opens; one that stands there is hers alone. A drawing takes its height
  * away: it is measured again. */
 function fillField() {
-  const now = app.querySelector("textarea");
+  const now = app.querySelector("textarea.ask");
   if (now && now !== field) {
     now.value = reader.question.text;
     now.focus({ preventScroll: true });
@@ -122,6 +124,7 @@ function run(button) {
 }
 
 const layForTheKey = hearBackKey(app, run);
+const shelfStands = keepsShelf(app, reader.shelf, run);
 
 app.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-press]");
@@ -147,6 +150,7 @@ let shown = "";
 setInterval(() => {
   reader.talk.look();
   reader.server.look();
+  reader.shelf.look();
   const { question, server } = reader;
   const slow = question?.since > 0 && (stillNoAnswer(question, Date.now()) || question.phase === "sending");
   const now = `${server.isDark} ${slow && Math.floor((Date.now() - question.since) / 1000)}`;
