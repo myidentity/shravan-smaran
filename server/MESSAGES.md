@@ -485,10 +485,12 @@ In `answer`, for a question by eye, stand two things more, `book` and `sound`, a
 {"t": "written", "q": 482913, "kind": "answer", "text": "...", "book": "My mother was ill with malaria.", "sound": "Vq0...w"}
 ```
 
-- `kind` as in `answer`: `answer`, `not_told`, `not_heard`, `held`, `no_check`; or `line`, with an empty text: the book's own line, in `book`, is the whole answer; or
+- `kind` as in `answer`: `answer`, `not_told`, `not_known`, `not_heard`, `held`, `no_check`; or `line`, with an empty text: the book's own line, in `book`, is the whole answer; or
   `over`, with an empty text, when the money has come to its end on the way.
 - **Every answer in writing is written and proved in English,** against the lines, also one that was asked aloud by eye. If the proof fails, its first sentence is said alone when that passes the same proof;
   else the book's line alone (`line`); else `not_told`. Only an answer about a word, a custom or a place that names nobody of the story needs no line, and gets no proof.
+  **An answer about the book itself, its writer, this app or Svaram** is proved by the sheet about the book (`book/shyamchi_aai/about.txt`) and not by the lines: `book` is null under it. What the sheet does not
+  have is `not_known`; or `held`, where the question may ask for what comes later.
   What is proved is then put into the reader's language: with the book's names, and only if a second look says that both say the same; else the book's line alone (`line`), or
   `no_check`. With `--only-the-book-in kn` an answer in Kannada is the book's line alone, and nothing that a model wrote.
 - `book`: the line of the book it rests on, in her language, copied from the book by code, never one after `asks.line`; or null.
@@ -570,7 +572,7 @@ question; both are random.
 | `ear` | `ask`, `open` | Sarvam's ear is connected, or has ended |
 | `heard` | `ask`, `text` | all she has said so far of the question that is still open; may be empty again |
 | `thinking` | `ask`, `q`, `text` | the question is complete and stands in the store |
-| `answer` | `ask`, `q`, `text`, `kind` | the answer stands in the store and Svaram begins to say it. `kind`: `answer`, `not_told`, `not_heard`, `held`, `no_check` |
+| `answer` | `ask`, `q`, `text`, `kind` | the answer stands in the store and Svaram begins to say it. `kind`: `answer`, `not_told`, `not_known`, `not_heard`, `held`, `no_check` |
 | `spoken` | `ask`, `q` | Svaram has finished, or was stopped |
 | `nothing` | `ask` | the question ended and not a word was heard |
 | `quiet` | `ask` | 60 quiet seconds: the ear is closed. The page closes the microphone and sends `pause` to the server |
@@ -603,7 +605,7 @@ Every message of the worker's carries `discussion`, the number of the talk it be
 | `heard` | everybody | `person` | words of theirs were heard (which, is told to nobody) |
 | `asked` | everybody | `person` or null | this person is asking Svaram now; null: nobody is |
 | `thinking` | everybody | | the question is complete, or a fact is about to be put right |
-| `says` | each in their own language | `q`, `kind`, `text`, `sentences`, `line`?, `quote`?, `person`? | Svaram begins to say it. `kind`: `answer`, `fact`, `not_told`, `private`, `held`, `no_check`. `sentences`: the same as `text`, one by one. With `fact` the text is always the same few words, that the book has it this way, and beside them stand the number of the book's line and the line itself, in the reader's language, and `person`, whose words that puts right: Svaram says no sentence of its own there |
+| `says` | each in their own language | `q`, `kind`, `text`, `sentences`, `line`?, `quote`?, `person`? | Svaram begins to say it. `kind`: `answer`, `fact`, `not_told`, `not_known`, `private`, `held`, `no_check`. `sentences`: the same as `text`, one by one. With `fact` the text is always the same few words, that the book has it this way, and beside them stand the number of the book's line and the line itself, in the reader's language, and `person`, whose words that puts right: Svaram says no sentence of its own there |
 | `spoken` | everybody | `q` | Svaram has finished, or was stopped |
 | `nothing` | who asked | | the question ended and not a word was heard |
 | `quiet` | one person | | 60 quiet seconds: her ear is closed, and her page closes the microphone |
@@ -668,7 +670,7 @@ Whoever has not finished is told no word of a card.
 - **When she gets them:** the server looks at `hello`, when she reaches the last line, when a page asks for its cards, and about once a minute for every open page,
   so that a day which turns shows on a page that stays open. `people.furthest` says who has finished. A second hearing gives
   nothing new.
-- **What she asked** becomes a card when it was answered (`answer`, or `line`): never `not_told`, `not_heard`, `held` or `no_check`, never what was asked in a discussion. The same words
+- **What she asked** becomes a card when it was answered (`answer`, or `line`): never `not_told`, `not_known`, `not_heard`, `held` or `no_check`, never what was asked in a discussion. The same words
   asked twice, but for spaces, marks and capitals, are one card, with the newer answer. It first comes on the day after she asked and after she finished, whichever is later.
 - **An answer that was given aloud was not proved.** After the night is finished her question is asked once more, in the way of a question in writing: written and proved in English, then
   put into her language. The card shows that answer. It is asked once for good (`questions.again`): refused or failed means no card. At most five a day a person, behind every question in

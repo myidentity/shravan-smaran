@@ -10,7 +10,7 @@ from worker.discussion import texts
 from worker.discussion.names import story_names
 from worker.handover import FACT
 from worker.told import (
-    ABOUT, KINDS, LATER, LATER_NO, LATER_YES, ONCE_MORE, PROOF, SHEET, STATE, TO_BE_TOLD, TOLD, TOLD_NO, TOLD_YES, proof_by_the_sheet, sentences,
+    ABOUT, ITSELF, ITSELF_NO, ITSELF_YES, KINDS, LATER, LATER_NO, LATER_YES, ONCE_MORE, PROOF, SHEET, STATE, TO_BE_TOLD, TOLD, TOLD_NO, TOLD_YES, proof_by_the_sheet, sentences,
 )  # fmt: skip
 
 SVARAM, NO_NAME = "Svaram", "A guest"
@@ -89,6 +89,7 @@ class Here:
             "later": yes_or_no(LATER.format(question=question), LATER_YES, LATER_NO),
             "told": yes_or_no(TOLD.format(question=question), TOLD_YES, TOLD_NO),
             "about": {"type": "choice", "instructions": ABOUT.format(question=question), "criteria": kinds},
+            "itself": yes_or_no(ITSELF.format(question=question), ITSELF_YES, ITSELF_NO),
         }
 
     def proof_of_answer(self, question, answer):

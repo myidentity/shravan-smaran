@@ -32,6 +32,7 @@ FRIENDS = 0.5
 LATER = 0.4  # measured. From here on a question is held if the lines do not tell it more surely, and else its answer is proved
 A_GUESS, SURE = 0.3, 0.7  # not measured: between the two the finished answer is proved
 PROVED = 0.5
+ITSELF = 0.5  # from here on a question is about the book itself, and is answered from the sheet or not at all
 
 
 @dataclass(frozen=True)
@@ -44,12 +45,10 @@ class Answer:
 
 
 def decide(later, told, about):
-    """What the check allows: one of the kinds, TO_PROVE, THE_WORLD or THE_BOOK. `about` is {kind of question: probability}."""
+    """What the check allows: one of the kinds, TO_PROVE or THE_WORLD. `about` is {kind of question: probability}."""
     likeliest = max(about, key=about.get)
     if about["friends"] >= FRIENDS:
         return NOT_HEARD
-    if likeliest == "book":  # also where it may ask for what comes later: the sheet does not have that
-        return THE_BOOK
     if later >= LATER and later > told and likeliest != "world":
         return HELD
     if likeliest == "story" and told < A_GUESS:
@@ -141,8 +140,8 @@ class Judge:
             looks = await asyncio.shield(checking)
             later = looks["later"].noul
             kind = decide(later, looks["told"].noul, looks["about"].probabilities)
-            if kind == THE_WORLD and self._night.about.is_asked_of(told.question):  # "What does Shyamchi Aai mean?"
-                kind = THE_BOOK
+            if kind != NOT_HEARD and (looks["itself"].noul >= ITSELF or self._night.about.is_asked_of(told.question)):
+                kind = THE_BOOK  # also where it may ask for what comes later: the sheet does not have that
             if kind not in (ANSWER, TO_PROVE, THE_WORLD, THE_BOOK):
                 return Answer(kind)
             text = await asyncio.shield(writing)

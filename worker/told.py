@@ -74,16 +74,23 @@ TOLD_NO = "no line says it; one could only guess."
 ABOUT = 'What does "{question}" ask for?'
 KINDS = {
     "story": "what happened in the story, or what somebody in it was, had, did, said, wanted or felt.",
-    "world": "what a word, a custom, a thing or a place is, or an old legend.",
-    "book": (
-        "the book itself and not what happens in it: what it is called, who wrote it, when, where and in which language, how many nights "
-        "it has, its writer, a film or a translation of it; or who Svaram is, and what one can do in this app."
-    ),
+    "world": "what a word, a custom, a thing or a place is, an old legend, the writer and his time.",
     "view": "what the listener or Svaram thinks of it, or to hear something again.",
     "friends": (
         "what other members of the listener's own book club, nobody of the story, say, ask or do, or where they are."
     ),
 }
+
+# Asked beside the three others, and not as one more of the kinds: with it among them two questions about the story were held that had been answered.
+ITSELF = (
+    'Does "{question}" ask about the book as a book, about its writer, about this app or about the one who answers here, and not about '
+    "what happens in the story?"
+)
+ITSELF_YES = (
+    "what the book is called and what its name means, who wrote it, when, where and in which language, how many nights it has, a film or a "
+    "translation of it; who answers here, what this app is, what one can do here, whether another night can be heard here."
+)
+ITSELF_NO = "what happens in the story, now or later; somebody in it; a word, a custom or a place; what somebody thinks of the story."
 
 TO_BE_TOLD = 'A listener asks: "{question}" and is to be told: "{answer}" '
 PROOF = {
@@ -227,4 +234,5 @@ def _questions(question):
         "later": yes_or_no(LATER.format(question=question), LATER_YES, LATER_NO),
         "told": yes_or_no(TOLD.format(question=question), TOLD_YES, TOLD_NO),
         "about": {"type": "choice", "instructions": ABOUT.format(question=question), "criteria": KINDS},
+        "itself": yes_or_no(ITSELF.format(question=question), ITSELF_YES, ITSELF_NO),
     }

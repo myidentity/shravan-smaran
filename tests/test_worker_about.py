@@ -64,20 +64,46 @@ def test_no_request_holds_anything_that_comes_later(tmp_path, made_night):
     assert told_too_early(repr((here.answer("Who?", ("en", "kn")), here.question("Who?"), here.proof_by_the_sheet("Who?", "She.")))) == []
 
 
-def test_the_book_is_a_kind_of_question_of_its_own(tmp_path, made_night):
+def test_whether_it_asks_for_the_book_itself_is_asked_beside_the_three_others_which_stay_word_for_word(tmp_path, made_night):
+    """Among the kinds it took two questions about the story away from those that had been answered."""
     notebook = notebook_of(club_in(tmp_path), ANNA)
-    kinds = told_to(notebook.ask(press(notebook._db, ANNA)), "Who?", made_night, notebook).questions["about"]["criteria"]
-    assert "who wrote it" in kinds["book"] and "writer" not in kinds["world"]
-    assert here_with(made_night).question("Who?")[1]["about"]["criteria"]["book"] == kinds["book"]
+    alone, here = told_to(notebook.ask(press(notebook._db, ANNA)), "Who?", made_night, notebook).questions, here_with(made_night).question("Who?")[1]
+    assert list(alone) == ["later", "told", "about", "itself"] == list(here) and alone["itself"] == here["itself"]
+    assert "who wrote it" in alone["itself"]["criteria"]["true"] and "what one can do here" in alone["itself"]["criteria"]["true"]
+    assert set(alone["about"]["criteria"]) == {"story", "world", "view", "friends"} and "the writer and his time" in alone["about"]["criteria"]["world"]
+
+
+def test_whoever_asks_for_the_others_is_not_told_of_the_book(ask_judge):  # noqa: F811
+    assert ask_judge(Sarvam(checks=[looks(about="friends", itself=0.9)]))[0] == "not_heard"
+
+
+ASKED_OF_IT = ["Who are you?", "What can I do here?", "Can I hear Night Two here?", "What does the name of the book mean?", "ನೀವು ಯಾರು?", "ನಾನು ಇಲ್ಲಿ ಏನು ಮಾಡಬಹುದು?", "ಪುಸ್ತಕದ ಹೆಸರಿನ ಅರ್ಥ ಏನು?"]
+
+
+@pytest.mark.parametrize("question", ASKED_OF_IT)
+@pytest.mark.parametrize("scores", [{"about": "story", "later": 0.8, "told": 0.1}, {"about": "story", "told": 0.0}, {"about": "world", "told": 0.0}, {"about": "view", "later": 0.8, "told": 0.0}])
+def test_a_plain_question_of_that_kind_goes_to_the_sheet_whatever_the_check_took_it_for(ask_judge, tmp_path, made_night, question, scores):  # noqa: F811
+    """In the first measure "Who are you?" was a question about the story, and "What can I do here?" was held as one about later."""
+    said = "This app has Night One of the book."
+    assert ask_judge(Sarvam(checks=[looks(**scores), proof()], writings=[written(said)]), question=question)[:2] == ("answer", said)
+    sarvam = InATalk(answers=[f"en\t{said}\nkn\tಇಲ್ಲಿ ಮೊದಲ ರಾತ್ರಿ ಇದೆ."], **scores)
+    assert said_in_a_talk(made_night, tmp_path, sarvam, question).kind == "answer" and "Its writer is Sane Guruji" in sarvam.asked("proof")[0]["state"]
+
+
+@pytest.mark.parametrize("question", ["What happens in Night Two?", "ಎರಡನೇ ರಾತ್ರಿಯಲ್ಲಿ ಏನಾಗುತ್ತದೆ?"])
+def test_a_question_about_later_that_goes_there_too_is_held_as_ever(ask_judge, question):  # noqa: F811
+    sarvam = Sarvam(checks=[looks(later=0.9, told=0.0), proof(tells=0.1), proof(tells=0.1)], writings=[written("They go to the river. And they swim.")])
+    assert ask_judge(sarvam, question=question)[:2] == ("held", EN["held"])
 
 
 # Alone
 
 
+@pytest.mark.parametrize("kind", ["story", "world", "view"])
 @pytest.mark.parametrize("way", ["ear", "eye"])
 @pytest.mark.parametrize("scores", [{}, {"told": 0.0}, {"told": 0.0, "later": 0.9}])
-def test_an_answer_from_the_sheet_is_given_whatever_the_lines_tell(ask_judge, way, scores):  # noqa: F811
-    sarvam = Sarvam(checks=[looks(about="book", **scores), proof()], writings=[written(WHO_WROTE_IT)])
+def test_an_answer_from_the_sheet_is_given_whatever_the_lines_tell(ask_judge, way, scores, kind):  # noqa: F811
+    sarvam = Sarvam(checks=[looks(about=kind, itself=0.5, **scores), proof()], writings=[written(WHO_WROTE_IT)])
     assert ask_judge(sarvam, way=way)[:2] == ("answer", WHO_WROTE_IT)
     proving = sarvam.asked_to_check[1]
     assert "Its writer is Sane Guruji" in proving["state"] and "He hid it under the mat." not in proving["state"], "the sheet proves it, not the lines"
@@ -89,19 +115,19 @@ def test_an_answer_from_the_sheet_is_given_whatever_the_lines_tell(ask_judge, wa
 @pytest.mark.parametrize("bad", [proof(tells=0.49), proof(adds=0.5), proof(gives=0.49)], ids=["not told", "more", "beside"])
 def test_what_says_more_of_the_book_than_the_sheet_is_not_said(ask_judge, way, later, kind, bad):  # noqa: F811
     """And a question that may be about what comes later gets what it always got."""
-    sarvam = Sarvam(checks=[looks(about="book", told=0.0, later=later), bad], writings=[written(A_NAME_FROM_MEMORY)])
+    sarvam = Sarvam(checks=[looks(itself=0.5, told=0.0, later=later), bad], writings=[written(A_NAME_FROM_MEMORY)])
     assert ask_judge(sarvam, way=way)[:2] == (kind, NOT_KNOWN["en"] if kind == "not_known" else EN["held"])
 
 
 def test_the_first_sentence_alone_may_stand_on_the_sheet(ask_judge):  # noqa: F811
     two = f"{WHO_WROTE_IT} He wrote it for his niece."
-    sarvam = Sarvam(checks=[looks(about="book"), proof(adds=0.9), proof()], writings=[written(two)])
+    sarvam = Sarvam(checks=[looks(itself=0.5), proof(adds=0.9), proof()], writings=[written(two)])
     assert ask_judge(sarvam)[:2] == ("answer", WHO_WROTE_IT)
 
 
 @pytest.mark.parametrize("says", [NOT_KNOWN["en"], "That I don't know.", EN["not_told"]])
 def test_what_the_sheet_does_not_hold_is_one_plain_sentence_and_never_that_the_book_has_not_told_it(ask_judge, says):  # noqa: F811
-    sarvam = Sarvam(checks=[looks(about="book", told=0.0)], writings=[written(says)])
+    sarvam = Sarvam(checks=[looks(itself=0.5, told=0.0)], writings=[written(says)])
     assert ask_judge(sarvam)[:2] == ("not_known", NOT_KNOWN["en"]) and len(sarvam.asked_to_check) == 1
 
 
@@ -122,11 +148,11 @@ def test_a_word_that_the_sheet_explains_with_somebody_of_the_story_is_told(ask_j
 
 
 def test_a_check_that_fails_is_no_answer(ask_judge):  # noqa: F811
-    assert ask_judge(Sarvam(checks=[looks(about="book"), refused(500)], writings=[written(WHO_WROTE_IT)]))[0] == "no_check"
+    assert ask_judge(Sarvam(checks=[looks(itself=0.5), refused(500)], writings=[written(WHO_WROTE_IT)]))[0] == "no_check"
 
 
 def test_in_writing_no_line_of_the_book_is_looked_for_under_it(tmp_path, made_night):
-    sarvam = Sarvam(checks=[looks(about="book"), proof()], writings=[written(WHO_WROTE_IT)])
+    sarvam = Sarvam(checks=[looks(itself=0.5), proof()], writings=[written(WHO_WROTE_IT)])
     told = asked_in_writing(tmp_path, made_night, sarvam, ANNA)
     assert (told["kind"], told["text"], told["book"]) == ("answer", WHO_WROTE_IT, None) and told["sound"]
     assert not any("line" in request["questions"] for request in sarvam.asked_to_check)
@@ -134,7 +160,7 @@ def test_in_writing_no_line_of_the_book_is_looked_for_under_it(tmp_path, made_ni
 
 def test_it_is_put_into_her_language_with_the_names_as_her_page_has_them(tmp_path, made_night):
     kannada = "ಇದನ್ನು ಸಾನೆ ಗುರೂಜಿಯವರು 1933ರಲ್ಲಿ ನಾಸಿಕ್ ಜೈಲಿನಲ್ಲಿ ಬರೆದರು."
-    sarvam = Sarvam(checks=[looks(about="book"), proof(), same()], writings=[written(WHO_WROTE_IT), written("ಇದನ್ನು ಸಾಣೆ ಅವರು ಬರೆದರು."), written(kannada)])
+    sarvam = Sarvam(checks=[looks(itself=0.5), proof(), same()], writings=[written(WHO_WROTE_IT), written("ಇದನ್ನು ಸಾಣೆ ಅವರು ಬರೆದರು."), written(kannada)])
     told = asked_in_writing(tmp_path, made_night, sarvam, BINA)
     assert (told["kind"], told["text"], told["book"]) == ("answer", kannada, None)
     assert "Sane Guruji = ಸಾನೆ ಗುರೂಜಿ" in sarvam.asked_to_write[1]["messages"][0]["content"]
@@ -161,20 +187,20 @@ def asked_in_writing(folder, night, sarvam, person):
 OF_THE_BOOK = "en\tSane Guruji wrote it.\nkn\tಇದನ್ನು ಸಾನೆ ಗುರೂಜಿ ಬರೆದರು."
 
 
-def said_in_a_talk(night, folder, sarvam):
+def said_in_a_talk(night, folder, sarvam, question="Who wrote it?"):
     from tests.worker_stand_ins import play, purse_in
     from worker.discussion.answers import Answers
     from worker.discussion.requests import Requests
 
     answers = Answers(Requests(sarvam, purse_in(folder)), night)
-    return play(answers.answer(here_with(night), "Who wrote it?", ("en", "kn")))
+    return play(answers.answer(here_with(night), question, ("en", "kn")))
 
 
 @pytest.mark.parametrize(
     ("scores", "kind"),
     [
-        ({"about": "book", "told": 0.0}, "answer"), ({"about": "book", "told": 0.0, "later": 0.9}, "answer"),
-        ({"about": "book", "told": 0.0, "adds": 0.5}, "not_known"), ({"about": "book", "told": 0.0, "later": 0.9, "tells": 0.1}, "held"),
+        ({"itself": 0.5, "told": 0.0}, "answer"), ({"itself": 0.5, "told": 0.0, "later": 0.9}, "answer"),
+        ({"itself": 0.5, "told": 0.0, "adds": 0.5}, "not_known"), ({"itself": 0.5, "told": 0.0, "later": 0.9, "tells": 0.1}, "held"),
         ({"about": "world", "told": 0.0}, "answer"), ({"about": "world", "told": 0.0, "tells": 0.1}, "not_known"),
         ({"about": "view", "told": 0.0, "tells": 0.1}, "not_known"),
     ],
@@ -188,7 +214,7 @@ def test_in_a_talk_it_stands_on_the_sheet_or_is_not_said(tmp_path, made_night, s
 
 @pytest.mark.parametrize("word", ["NOT_KNOWN", "NOT_TOLD"])
 def test_in_a_talk_too_it_is_said_plainly_that_it_is_not_known(tmp_path, made_night, word):
-    words = said_in_a_talk(made_night, tmp_path, InATalk(about="book", told=0.0, answers=[f"en\t{word}\nkn\t{word}"]))
+    words = said_in_a_talk(made_night, tmp_path, InATalk(itself=0.5, told=0.0, answers=[f"en\t{word}\nkn\t{word}"]))
     assert (words.kind, words.texts) == ("not_known", NOT_KNOWN)
 
 

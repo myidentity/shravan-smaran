@@ -138,7 +138,15 @@ with one sentence on when to set it. Three things must not go wrong:
 - **Let the proxy keep no log of addresses.** A club's link is the key to the club.
 - **When the tables have changed, start the server before the worker.** It brings a store of an earlier version over in place, and lays a whole copy beside it first. One that is too old for that is refused.
 
-### The open evening
+### What Svaram knows
+
+- The night up to the sentence where you are, and nothing after it. In a talk: as far as whoever is least far.
+- A few facts about the book and its writer, and what this app is: [one short sheet](book/shyamchi_aai/about.txt), and nothing that a model remembers of them. What the sheet does not have, it says it does not know.
+- What a word, a custom or a place is, from general knowledge.
+
+It never tells what comes later in the book.
+
+## The open evening
 
 Leela, Arun and Dev are string puppets on the screen. What they say was made once, four short turns in English and Kannada, each with a voice of its own, and lies in
 [one file](book/shyamchi_aai/night-01.part-2.evening.json) beside the book. Nothing of it is made at a visit. They do not hear you, and the screen says so; Svaram does.

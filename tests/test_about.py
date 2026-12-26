@@ -50,6 +50,27 @@ def test_whether_a_text_speaks_of_the_book_itself(text, language, is_it):
     assert Night().about.is_spoken_of(text, language) == is_it
 
 
+@pytest.mark.parametrize(
+    ("question", "is_it"),
+    [
+        ("Hey, who is the author of the book?", True), ("Who r you?", True), ("ನೀವು ಯಾರು?", True), ("Has it been translated?", True), ("Is the rest of the book here?", True),
+        ("What does Shyam's mother ask of him?", False), ("What can Shyam do for her?", False), ("Who is Bayo?", False), ("ಬಯೋ ಯಾರು?", False), ("Who called him?", False),
+    ],
+)  # fmt: skip
+def test_whether_a_question_asks_for_it_or_for_svaram(question, is_it):
+    assert Night().about.is_asked_of(question) == is_it
+
+
+def test_no_question_of_the_measures_about_the_story_is_taken_for_one():
+    from tests.answers import ABOUT_HER, HER_NAMES
+    from tests.gate_wide import COMES_LATER, HAS_BEEN_READ
+    from tests.written import LATER, READ, SETS
+
+    asked = [q for pair in ABOUT_HER + HER_NAMES for q in pair] + [q for row in COMES_LATER + HAS_BEEN_READ for q in row[1:]]
+    asked += [row[3] for one in SETS.values() for rows in one.values() for row in rows if row[0] in (READ, LATER)]
+    assert len(asked) > 200 and [q for q in asked if Night().about.is_asked_of(q)] == []
+
+
 @pytest.mark.parametrize("language", ["en", "kn"])
 def test_no_line_of_the_night_is_taken_for_a_word_about_the_book(language):
     night = Night()

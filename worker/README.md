@@ -23,7 +23,7 @@ says to the page and to the store: [server/MESSAGES.md](../server/MESSAGES.md).
 | `ear.py` | Sarvam's ear (`saaras:v4`), connected and paid only while her microphone is open |
 | `plain_letters.py` | takes away the capitals that the ear puts on every word of some questions |
 | `echo_guard.py` | takes Svaram's own words out of what the microphone hears |
-| `judge.py` | the check (`sarvam-prism`), and the order in which code decides what may be said; in writing, the proof of every answer |
+| `judge.py` | the check (`sarvam-prism`), and the order in which code decides what may be said; in writing, the proof of every answer; about the book itself, the proof by its sheet (`book/about.py`) |
 | `rests.py` | which line of the book stands under an answer in writing |
 | `into_language.py` | puts an answer that was proved in English into the reader's language, with the book's names and words |
 | `written.py`, `in_writing.py` | a question in writing, from the page to its answer in the store |

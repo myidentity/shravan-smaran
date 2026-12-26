@@ -18,6 +18,15 @@ SPEAKS_OF_IT = {
     "en": re.compile(rf"\b(?:Shyamchi|Sane|Guruji|Gokhale|Atre|Night Two)\b|{OF_THIS_BOOK}"),
     "kn": re.compile("ಶ್ಯಾಮ್?\u200c?ಚಿ|ಸಾನೆ|ಗೋಖಲೆ|ಅತ್ರೆ|ರಾತ್ರಿ 2|ಈ ಪುಸ್ತಕ[^.]*(?:ಲೇಖಕ|ಬರೆದ|ಪ್ರಕಟ|ಅನುವಾದ|ಚಲನಚಿತ್ರ)"),
 }
+# And words by which a question asks for it, or for Svaram and this app. Nothing is told for such a question but what stands on the sheet, so one that
+# is taken for such by mistake tells nothing too early.
+ASKS_OF_IT = {
+    "en": re.compile(
+        r"(?i:\bwho (?:are|r) you\b|\byour name\b|\babout yourself\b|\bwhat can (?:i|we|you) do (?:here|in this|with this)\b|\bthis app\b"
+        r"|\b(?:name|title) of (?:the|this) book\b|\bbook[’']s (?:name|title)\b|\bwho wrote (?:the|this) book\b|\b(?:night two|second night|other nights|rest of the book)\b|\bauthor\b|\b(?:been|it) translated\b)"
+    ),
+    "kn": re.compile("(?:ನೀವು|ನೀನು|ನೀವ್) ಯಾರು|ನಿಮ್ಮ ಹೆಸರ|ನಿಮ್ಮ ಬಗ್ಗೆ|ಇಲ್ಲಿ (?:ನಾನು )?ಏನು ಮಾಡಬಹುದು|ಈ (?:ಆ್ಯಪ್|ಆಪ್)|ಪುಸ್ತಕದ ಹೆಸರ|ಎರಡನೇ ರಾತ್ರಿ|ಲೇಖಕ"),
+}
 
 
 class About:
@@ -43,7 +52,7 @@ class About:
 
     def is_asked_of(self, question):
         """The same of a question, in whichever language and letters it was asked."""
-        return any(words.search(question) for words in SPEAKS_OF_IT.values())
+        return any(words.search(question) for words in (*SPEAKS_OF_IT.values(), *ASKS_OF_IT.values()))
 
     def spelled(self, language):
         """[(a word in English, the same in this language, how it is found there)]: for whoever puts such an answer into the language."""

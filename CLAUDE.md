@@ -45,6 +45,7 @@ set -a; . ./.env; set +a                         # the keys, see .env.example
 .venv/bin/python -m tests.gate --help            # what the check makes of 26 questions, paid
 .venv/bin/python -m tests.gate_wide --help       # which of 80 more are answered, paid
 .venv/bin/python -m tests.answers --help         # what Svaram answers to 96 questions, most about Shyam's mother, paid
+.venv/bin/python -m tests.about --help           # what it says about the book itself, and what stays closed, 72 questions, paid
 .venv/bin/python -m tests.written --help         # and to 24 in writing, with the book's sentence under each, paid
 ```
 

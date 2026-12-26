@@ -10,7 +10,7 @@ from worker.discussion.rows import NOT_KNOWN as SAYS_NOT_KNOWN
 from worker.discussion.rows import NOT_TOLD as SAYS_NOT_TOLD
 from worker.discussion.rows import PRIVATE as SAYS_PRIVATE
 from worker.discussion.rows import answer_in
-from worker.judge import ANSWER, HELD, LATER, NO_CHECK, NOT_KNOWN, NOT_TOLD, THE_BOOK, THE_WORLD, TO_PROVE, decide, holds
+from worker.judge import ANSWER, HELD, ITSELF, LATER, NO_CHECK, NOT_KNOWN, NOT_TOLD, THE_BOOK, THE_WORLD, TO_PROVE, decide, holds
 from worker.whose_mother import calls_her_ours
 
 log = logging.getLogger(__name__)
@@ -20,7 +20,7 @@ PRIVATE_FROM = 0.5
 
 
 def decide_here(later, told, about):
-    """What the check allows: a kind, TO_PROVE, THE_WORLD or THE_BOOK, as in a private talk; SAID: it asks for what was said here."""
+    """What the check allows: a kind, TO_PROVE or THE_WORLD, as in a private talk; SAID: it asks for what was said here."""
     if about[PRIVATE] >= PRIVATE_FROM:
         return PRIVATE
     others = {kind: sure for kind, sure in about.items() if kind != PRIVATE}
@@ -54,7 +54,7 @@ class Answers:
     async def _decided(self, here, question, languages, asked, checking, writing):
         looks = await checking
         kind = decide_here(looks["later"].noul, looks["told"].noul, looks["about"].probabilities)
-        if kind == THE_WORLD and self.night.about.is_asked_of(question):  # "What does Shyamchi Aai mean?"
+        if kind not in (PRIVATE, SAID) and (looks["itself"].noul >= ITSELF or self.night.about.is_asked_of(question)):
             kind = THE_BOOK
         if kind in (HELD, NOT_TOLD) and await _says_private(writing, languages):
             return PRIVATE, None

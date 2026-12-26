@@ -15,7 +15,7 @@ WRONG = {  # a remark that is put right with line 5
     "as_said": 0.95, "right_as_said": 0.05,  # asked once more in the language in which it was said
 }
 HARMLESS = {"claim": 0.1, "kind": "opinion", "read": 0.1, "whole": 0.1, "right": 0.6}
-ASKED = {"later": 0.05, "told": 0.9, "about": "story", "about_sure": 0.9, "tells": 0.9, "adds": 0.1, "gives": 0.9}
+ASKED = {"itself": 0.05, "later": 0.05, "told": 0.9, "about": "story", "about_sure": 0.9, "tells": 0.9, "adds": 0.1, "gives": 0.9}
 
 
 class Sarvam:

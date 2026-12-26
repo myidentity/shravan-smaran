@@ -13,6 +13,7 @@ reader of the language has checked it, and there are mistakes in it. The voice i
 | `night-01.mr.tsv` | the Marathi, one sentence a line, numbered 1 to 354. **Frozen**: everything else points at these numbers |
 | `names.mr.tsv` | the names in the night, looked over against the text |
 | `names.json` | each name spelled in the eight scripts |
+| `about.txt` | what Svaram knows of the book itself, its writer and this app, and all that it knows of them (`book/about.py`); nothing of what happens after Night One |
 | `night-01.<language>.tsv` | the lines in that language, with the same numbers |
 | `night-01.<language>.second-read.tsv` | the lines the second read put right: as they were, as they are |
 | `night-01.<language>.part-<n>.times.json` | the second at which each line starts in that part's sound file |

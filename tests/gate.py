@@ -44,9 +44,15 @@ CUSTOM = [("Why a banyan tree?", "ಆಲದ ಮರವೇ ಏಕೆ?")]
 
 
 class NothingAsked:
+    """Somebody who has asked nothing yet."""
+
     @staticmethod
     def exchanges(ask):
         return []
+
+    @staticmethod
+    def reads_alone():
+        return False
 
 
 async def look(judge, night, language, question, line=LINE):
