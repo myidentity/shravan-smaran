@@ -150,7 +150,7 @@ class _Files:
                 "lines": {number: lines[number] for number in starts if number in lines},
                 "starts": starts,
                 "pictures": _pictures(night, _of_the_book(request)),
-                **({"book": night.book.key, "called": night.called.get(language)} if of_another else {}),
+                **(_said_of(night, language) if of_another else {}),
             }
         )
 
@@ -187,6 +187,12 @@ class _Files:
         if language not in self._night.ready():
             raise web.HTTPNotFound
         return language
+
+
+def _said_of(night, language):
+    """What the page has in its own words of the first book alone."""
+    row = next(book for book in load_shelf().books if book.id == night.book.key)
+    return {"book": row.id, "name": row.name[language], "writer": row.writer[language], "says": row.says[language], "called": night.called.get(language)}
 
 
 def _of_the_book(request):

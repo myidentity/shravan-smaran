@@ -1,8 +1,9 @@
 // The part of a night that is read: its lines, and the moment at which each begins in the sound.
 
 export class Night {
-  constructor({ first, last, seconds, sound, lines, starts, pictures }) {
-    Object.assign(this, { first, last, seconds, sound, lines, starts });
+  /** `name`, `writer`, `says`, `called`: of a book that is not the first; of that one the page has them in its own words. */
+  constructor({ first, last, seconds, sound, lines, starts, pictures, name, writer, says, called }) {
+    Object.assign(this, { first, last, seconds, sound, lines, starts, name, writer, says, called });
     this.plates = pictures?.plates ?? {}; // {line: address}: by eye each picture stands once, after this line
     this.moments = Object.entries(pictures?.by_ear ?? {}).map(([line, address]) => [Number(line), address]).sort(([a], [b]) => a - b);
   }
@@ -46,7 +47,10 @@ export const nightName = (say, number = 1) => say("nights")[number - 1];
 /** The same under its moon, where the headline has just said the whole of it. */
 export const moonName = (say, number) => say("moons")[number - 1];
 
-/** The nights by number and language, each fetched when it is first asked for: Night Two by nobody who has not opened it. `get` answers at once; what is missing is
+/** Where the lines of a night are. Night One is number 1 in every book, so the book stands beside the number: `book` is the `id` of another one than the first, or null. */
+const addressOf = (language, number, book) => (book ? `/book/${book}/night/${number}/${language}.json` : number === 1 ? `/night/${language}.json` : `/night/${number}/${language}.json`);
+
+/** The nights by book, number and language, each fetched when it is first asked for: Night Two, or another book, by nobody who has not opened it. `get` answers at once; what is missing is
  * fetched, and `came` is called when it is there, or is late. */
 export class Nights {
   constructor(came) {
@@ -56,24 +60,24 @@ export class Nights {
     this.late = new Set(); // what has been asked for so long ago that the page has to say so
   }
 
-  get(language, number = 1) {
+  get(language, number = 1, book = null) {
     if (!language) return null;
-    const at = number === 1 ? language : `${number}/${language}`;
+    const at = addressOf(language, number, book);
     if (!this.there.has(at) && !this.asked.has(at)) this.fetch(at);
     return this.there.get(at) ?? null;
   }
 
   /** What has come of it already, without asking for it. */
-  known = (language, number) => this.there.get(number === 1 ? language : `${number}/${language}`) ?? null;
+  known = (language, number, book = null) => this.there.get(addressOf(language, number, book)) ?? null;
 
   /** Whether she waits for it longer than she should without a word. */
-  isLate = (language, number) => this.late.has(number === 1 ? language : `${number}/${language}`);
+  isLate = (language, number, book = null) => this.late.has(addressOf(language, number, book));
 
   async fetch(at) {
     this.asked.add(at);
     setTimeout(() => this.there.has(at) || this.late.has(at) || (this.late.add(at), this.came()), LATE);
     try {
-      const answer = await fetch(`/night/${at}.json`);
+      const answer = await fetch(at);
       if (!answer.ok) throw new Error(`no night at ${at}`);
       this.there.set(at, new Night(await answer.json()));
       this.late.delete(at);

@@ -5,6 +5,7 @@ import json
 
 import pytest
 
+from book.shelf import load_shelf
 from tests.made_night import CALLED, LINES
 from tests.made_second import SECOND_CALLED, SECOND_FIRST, SECOND_LAST, SECOND_LINES, SECOND_SHEET, SECOND_WHO
 from tests.server_web import running
@@ -36,6 +37,8 @@ async def test_a_night_of_the_second_book_stands_at_an_address_that_says_the_boo
         status, body, _ = await got(server, f"/book/{SECOND}/night/1/{code}.json")
         told = json.loads(body)
         assert status == 200 and (told["book"], told["called"], told["language"]) == (SECOND, SECOND_CALLED[code], code)
+        row = next(book for book in load_shelf().books if book.id == SECOND)
+        assert (told["name"], told["writer"], told["says"]) == (row.name[code], row.writer[code], row.says[code])
         assert (told["first"], told["last"], told["seconds"]) == (SECOND_FIRST, SECOND_LAST, {"en": 6.0, "kn": 9.5}[code])
         assert told["lines"] == {str(n): text for n, text in SECOND_LINES[code].items()} and list(told["starts"]) == [str(n) for n in range(10001, 10007)]
         assert told["sound"] == f"/book/{SECOND}/sound/1/{code}.m4a"

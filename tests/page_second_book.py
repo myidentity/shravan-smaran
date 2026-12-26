@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 from aiohttp import web
 
+from book.shelf import load_shelf
 from server.nights import stage_of_the_book
 from tests.made_night import starts_in
 from tests.made_pictures import table_for
@@ -13,6 +14,7 @@ from tests.made_second import LATER_IN_SECOND, SECOND_CALLED, SECOND_FIRST, colo
 FIRST_BOOK, SECOND_BOOK = "shyamchi_aai", "hungry_stones"
 PLAIN = {"en": "He heard a step on the empty stair.", "kn": "ಖಾಲಿ ಮೆಟ್ಟಿಲ ಮೇಲೆ ಹೆಜ್ಜೆಯ ಸದ್ದು."}
 AT = f"/book/{SECOND_BOOK}"
+ROW = next(book for book in load_shelf().books if book.id == SECOND_BOOK)
 
 
 def a_night_of_the_second(lines=20, seconds_a_line=1.0, texts=None, seconds=None):
@@ -24,7 +26,7 @@ def a_night_of_the_second(lines=20, seconds_a_line=1.0, texts=None, seconds=None
     pictures = {way: {str(line): f"{AT}/picture/{table['folder']}/{name}.webp" for line, name in table[way]} for way in ("by_ear", "plates")}
     return {
         code: {
-            "language": code, "book": SECOND_BOOK, "called": SECOND_CALLED[code], "first": SECOND_FIRST, "last": last, "seconds": round(begins[code][-1] + more, 2),
+            "language": code, "book": SECOND_BOOK, **{what: getattr(ROW, what)[code] for what in ("name", "writer", "says")}, "called": SECOND_CALLED[code], "first": SECOND_FIRST, "last": last, "seconds": round(begins[code][-1] + more, 2),
             "sound": f"{AT}/sound/1/{code}.m4a", "lines": {str(n): texts.get(code, {}).get(n, PLAIN[code]) for n in range(SECOND_FIRST, last + 1)},
             "starts": {str(SECOND_FIRST + k): second for k, second in enumerate(begins[code][:-1])}, "pictures": pictures,
         }
