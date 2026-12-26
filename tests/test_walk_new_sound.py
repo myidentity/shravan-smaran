@@ -46,7 +46,7 @@ def test_the_page_goes_on_with_the_new_sound_and_the_new_times_at_her_line(app, 
     before = page.evaluate("book().currentSrc")
     recorded_anew(made_night)
     page.evaluate("book().load()")  # the phone has let go of what it held, as it does with a sound it has not heard for long
-    until(page, f"book().currentSrc !== {before!r} && !book().paused && book().currentTime > 0.1")
+    until(page, f"book().currentSrc !== {before!r} && !book().paused && book().readyState > 2")
     assert (410, before) in answers, "the old sound is not given any more"
     now, line = page.evaluate("book().currentTime"), app.her["line"]
     assert FIRST + 3 <= line and (line - FIRST) * LONG <= now < (line - FIRST + 1) * LONG, "her line begins later in the new sound, and there it goes on"

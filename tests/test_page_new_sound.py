@@ -27,7 +27,7 @@ def test_a_club_goes_on_in_the_new_sound_at_her_line(club, phone):
     club.read(a_night_with("new", 3.0))
     page.route(re.compile(r"/sound/en\.m4a\?v=old"), lambda route: route.fulfill(status=410))
     page.evaluate("book().load()")  # the phone has let go of what it held
-    until(page, "book().src.endsWith('?v=new') && !book().paused && book().currentTime > 0.2")
+    until(page, "book().src.endsWith('?v=new') && !book().paused && book().readyState > 2")
     assert 3.0 * 3 <= page.evaluate("book().currentTime") < 3.0 * 5, "her line, the fourth or the fifth, begins later in the new sound"
     assert line(page) in (f"Line {FIRST + 3}.", f"Line {FIRST + 4}.")
     wait_for(page, lambda: club.you["place"] == "reading")
