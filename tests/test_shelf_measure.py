@@ -9,7 +9,7 @@ from tests.shelf_requests import REQUESTS
 from tests.shelf_stand_ins import HERE, Wire, beside, chose, held
 from tests.stand_in import written
 from tests.worker_stand_ins import Sarvam, purse_in
-from worker.suits import CHAT, Kit
+from worker.suits import Kit
 
 
 @pytest.fixture(autouse=True)
@@ -112,7 +112,7 @@ async def test_all_forty_are_asked_as_the_app_asks_and_all_that_came_is_kept(tmp
 
     kit.client.chat.completions = write
     kit.client.checks[:] = [held(hungry_stones=0.9, alice=0.1)] * 40
-    await measure_whole(kit, ("en", "kn"), CHAT, kept.extend)
+    await measure_whole(kit, ("en", "kn"), kept.extend)
     assert len(kept) == 40 and [row["example"] for row in kept[:20]] == [True] * 3 + [False] * 17
     english = [row for row in kept if row["language"] == "en"]
     assert all(row["books"] == ["hungry_stones", "alice"] and row["thrown_out"] == {"alice": "Too much is said."} for row in english)
@@ -124,7 +124,7 @@ async def test_all_forty_are_asked_as_the_app_asks_and_all_that_came_is_kept(tmp
 async def test_one_asking_says_what_each_request_cost_and_takes_words_of_ones_own(tmp_path, capsys):
     kept = []
     kit = kit_in(tmp_path, Wire({"query: ": beside("alice")}), [chose(("alice", "A girl in a strange land."))], [held(alice=0.9)])
-    await measure_one(kit, ("en",), CHAT, "A girl and a rabbit", kept.extend)
+    await measure_one(kit, ("en",), "A girl and a rabbit", kept.extend)
     said = capsys.readouterr().err
     assert kept[0]["request"] == "A girl and a rabbit" and all(f"{product}: " in said for product in ("embeddinggemma-2", "sarvam-105b-conversations", "sarvam-prism"))
 

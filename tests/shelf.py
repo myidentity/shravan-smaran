@@ -1,6 +1,6 @@
 """Asking the shelf, measured with the real models: which books come to the forty requests of `shelf_requests.py`, and what stands under them.
 
-    python -m tests.shelf --limit RUPEES --yes --only near|one|whole [--lang kn] [--chooses prism]
+    python -m tests.shelf --limit RUPEES --yes --only near|one|whole [--lang kn]
 
 - `--only near`: for the ten requests that one named book suits, whether that book is among the five that lie nearest: for the request as it is, and for the Kannada one put into English first.
 - `--only one`: one asking, with what each of its requests cost and how long it took. `--text "..."` asks something of your own.
@@ -29,7 +29,7 @@ from book.shelf import load_shelf
 from book.vectors import Vectors, load_vectors
 from tests.shelf_requests import NOTHING, ONE, REQUESTS, SOME
 from worker.asking import NotTaken, Purse
-from worker.suits import CHAT, NEAREST, PRISM, Kit, by_nearness, find, put_into_english
+from worker.suits import NEAREST, Kit, by_nearness, find, put_into_english
 
 NEAR, WHOLE = "near", "whole"
 AS_IT_IS, IN_ENGLISH = "as it is", "put into English"
@@ -138,10 +138,10 @@ def near_costs(languages):
 # One, and all of them
 
 
-async def _asked(kit, shelf, vectors, chooses, language, text, kind=None, suits=(), place=None):
+async def _asked(kit, shelf, vectors, language, text, kind=None, suits=(), place=None):
     """One asking as the app does it. `place`: which request it is; one of the first three stands under the field."""
     watched, began = Watched(kit.purse), time.monotonic()
-    came = await find(kit._replace(purse=watched), shelf, vectors, text, language, chooses=chooses)
+    came = await find(kit._replace(purse=watched), shelf, vectors, text, language)
     return {
         "language": language, "request": text, "kind": kind, "suits": list(suits), "example": place is not None and place < EXAMPLES,
         "books": [book.id for book in came], "sentences": [book.why for book in came], "thrown_out": {book.id: book.wrote for book in came if book.wrote is not None},
@@ -196,21 +196,21 @@ def report_bars(rows, languages):
     tell(f"{thrown} of {sum(len(row['books']) for row in rows)} sentences were thrown out; in all Rs {sum(row['rupees'] for row in rows):.3f}")
 
 
-async def measure_one(kit, languages, chooses, text, keep):
+async def measure_one(kit, languages, text, keep):
     shelf = load_shelf()
     vectors = load_vectors(shelf)
-    rows = [await _asked(kit, shelf, vectors, chooses, language, text or shelf.examples[0]["says"][language]) for language in languages]
+    rows = [await _asked(kit, shelf, vectors, language, text or shelf.examples[0]["says"][language]) for language in languages]
     keep(rows)
     for row in rows:
         report_asked([row])
         report_steps([row])
 
 
-async def measure_whole(kit, languages, chooses, keep):
+async def measure_whole(kit, languages, keep):
     shelf = load_shelf()
     vectors = load_vectors(shelf)
     jobs = [
-        partial(_asked, kit, shelf, vectors, chooses, language, {"en": english, "kn": kannada}[language], kind, ids, place)
+        partial(_asked, kit, shelf, vectors, language, {"en": english, "kn": kannada}[language], kind, ids, place)
         for language in languages for place, (kind, ids, english, kannada) in enumerate(REQUESTS)
     ]  # fmt: skip
     rows = await _side_by_side(jobs)
@@ -232,7 +232,6 @@ def main(argv=None):
     parser.add_argument("--yes", action="store_true", help="really ask")
     parser.add_argument("--only", choices=(NEAR, ONE, WHOLE), required=True)
     parser.add_argument("--lang", choices=LANGUAGES, help="one language alone; both if left out")
-    parser.add_argument("--chooses", choices=(CHAT, PRISM), default=CHAT, help="which model chooses the books")
     parser.add_argument("--text", help="with --only one: what is asked, in place of the first example")
     args = parser.parse_args(argv)
     languages = (args.lang,) if args.lang else LANGUAGES
@@ -242,13 +241,12 @@ def main(argv=None):
 
     async def measure():
         kit = the_kit(args.limit)
-        name = args.only if args.chooses == CHAT else f"{args.only}-{args.chooses}"
         try:
             await {
                 NEAR: lambda keep: measure_near(kit, languages, keep),
-                ONE: lambda keep: measure_one(kit, languages, args.chooses, args.text, keep),
-                WHOLE: lambda keep: measure_whole(kit, languages, args.chooses, keep),
-            }[args.only](lambda rows: _keep(name, rows))
+                ONE: lambda keep: measure_one(kit, languages, args.text, keep),
+                WHOLE: lambda keep: measure_whole(kit, languages, keep),
+            }[args.only](lambda rows: _keep(args.only, rows))
         finally:
             await kit.way.close()
 

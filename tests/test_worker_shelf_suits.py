@@ -11,7 +11,7 @@ from tests.shelf_stand_ins import HERE, Wire, beside, chose, held
 from tests.stand_in import refused, written
 from tests.worker_stand_ins import Sarvam, purse_in
 from worker import suits
-from worker.suits import CHAT, PRISM, Kit, find, most_of_an_asking
+from worker.suits import Kit, find, most_of_an_asking
 
 SHELF = load_shelf()
 ROWS = {book.id: book for book in SHELF.books}
@@ -124,7 +124,7 @@ async def test_an_answer_of_another_shape_is_no_answer_and_its_words_stand_in_no
 async def test_a_sentence_that_code_can_see_is_wrong_gives_way_to_the_rows_own_and_is_not_asked_about(scene, why):
     one = scene(chose(("gitanjali", why)), checks=[held(gitanjali=0.9)])
     [book] = await one.asks()
-    assert (book.why, book.wrote) == (ROWS["gitanjali"].says["en"], why) and one.sarvam.asked_to_check == []
+    assert (book.why, book.wrote) == (ROWS["gitanjali"].says["en"], why) and "why_gitanjali" not in one.sarvam.asked_to_check[0]["questions"]
 
 
 async def test_ninety_letters_are_not_too_many(scene):
@@ -147,14 +147,15 @@ async def test_all_sentences_are_held_against_their_rows_in_one_request_to_the_c
     one = scene(written("Rain poems"), chose(("gitanjali", KANNADA), ("basavanna", "ಚಿಕ್ಕ ಮಾತುಗಳು.")), checks=[held(gitanjali=0.9, basavanna=0.9)])
     assert [book.why for book in await one.asks(RAIN_KN, "kn")] == [KANNADA, "ಚಿಕ್ಕ ಮಾತುಗಳು."]
     [asked] = one.sarvam.asked_to_check
-    assert asked["model"] == "sarvam-prism" and set(asked["questions"]) == {"gitanjali", "basavanna"} and KANNADA in asked["questions"]["gitanjali"]["instructions"]
-    assert set(asked["questions"]["gitanjali"]) == {"type", "instructions"}, "told what counts as yes and what as no, it threw out fourteen true sentences of nineteen (measured)"
+    assert asked["model"] == "sarvam-prism" and KANNADA in asked["questions"]["why_gitanjali"]["instructions"]
+    assert set(asked["questions"]["why_gitanjali"]) == {"type", "instructions"}, "told what counts as yes and what as no, it threw out fourteen true sentences of nineteen (measured)"
     assert {row["id"]: row["moods"] for row in json.loads(asked["state"])["rows"]} == {one: ROWS[one].moods for one in ("gitanjali", "basavanna")}
-    assert RAIN_KN not in repr(asked) and "Rain poems" not in repr(asked), "what she asked is no part of a row"
+    of_the_rows = asked["state"] + repr([question for name, question in asked["questions"].items() if name.startswith("why_")])
+    assert RAIN_KN not in of_the_rows and "Rain poems" not in of_the_rows, "what she asked is no part of a row"
 
 
 @pytest.mark.parametrize("wrong", [refused(500), refused(400), held(), held(basavanna=0.9)])
-async def test_when_the_check_fails_the_rows_own_sentence_stands_there(scene, wrong):
+async def test_when_the_check_fails_the_books_stay_and_the_rows_own_sentence_stands_there(scene, wrong):
     one = scene(chose(("gitanjali", QUIET)), checks=[wrong])
     assert [(book.id, book.why) for book in await one.asks()] == [("gitanjali", ROWS["gitanjali"].says["en"])]
 
@@ -165,24 +166,39 @@ def test_every_rows_own_sentence_could_stand_there_itself(language):
         assert len(book.says[language]) <= 90 and suits._may_stand(book.says[language], book, language, SHELF), book.id
 
 
-# The checking model chooses
+# Whether a book is of the kind that is asked for
 
 
-async def test_the_checking_model_can_choose_as_well_and_then_every_sentence_is_the_rows_own(scene):
-    one = scene(checks=[held(gitanjali=0.7, basavanna=0.9, thirukkural=0.49, hungry_stones=0.6, godaan=0.55)])
-    came = await one.asks(chooses=PRISM)
-    assert [(book.id, book.why) for book in came] == [(book, ROWS[book].says["en"]) for book in ("basavanna", "gitanjali", "hungry_stones")]
-    assert one.sarvam.asked_to_write == [] and suits.CHOOSES == CHAT
+async def test_a_book_that_the_checking_model_says_is_not_of_that_kind_is_not_shown(scene):
+    """Asked for recipes for a wedding dinner, the model that chooses brought a play about a marriage."""
+    one = scene(chose(("kanyasulkam", "A play."), ("gitanjali", QUIET), ("godaan", "A farmer.")), near=("kanyasulkam", "gitanjali", "godaan", "alice", "devdas"), checks=[held({"kanyasulkam": 0.49, "godaan": 0.5}, kanyasulkam=0.9, gitanjali=0.9, godaan=0.9)])
+    assert [book.id for book in await one.asks("Recipes for a wedding dinner")] == ["gitanjali", "godaan"]
+
+
+async def test_when_none_is_of_that_kind_nothing_suits(scene):
+    assert await scene(chose(("gitanjali", QUIET)), checks=[held({"gitanjali": 0.08}, gitanjali=0.97)]).asks() == []
+
+
+@pytest.mark.parametrize(("text", "language", "in_english"), [(RAIN_EN, "en", RAIN_EN), (RAIN_KN, "kn", 'Rain "poems"')])
+async def test_it_is_asked_of_each_book_that_was_chosen_in_english_and_in_the_same_request(scene, text, language, in_english):
+    into = [] if language == "en" else [written(in_english)]
+    one = scene(*into, chose(("gitanjali", "x" * 91), ("basavanna", "Short and wise." if language == "en" else "ಚಿಕ್ಕ ಮಾತುಗಳು.")), checks=[held(gitanjali=0.9, basavanna=0.9)])
+    assert len(await one.asks(text, language)) == 2
+    [asked] = one.sarvam.asked_to_check
+    assert set(asked["questions"]) == {"kind_gitanjali", "kind_basavanna", "why_basavanna"}, "a sentence that code has thrown out is asked about no more, its book is"
+    question = asked["questions"]["kind_gitanjali"]
+    assert set(question) == {"type", "instructions"} and json.dumps(in_english) in question["instructions"] and '"Gitanjali"' in question["instructions"]
 
 
 # What one asking costs
 
 
 @pytest.mark.parametrize("language", ["en", "kn"])
-async def test_one_asking_can_cost_thirteen_paise_and_no_more_whatever_is_asked(scene, language):
-    """At its most: put into English, five rows of the longest, all the tokens that may come back, three sentences of ninety letters. A usual one costs about a third of it."""
+async def test_one_asking_can_cost_fifteen_paise_and_no_more_whatever_is_asked(scene, language):
+    """At its most: put into English, five rows of the longest, all the tokens that may come back, three books looked at. What a usual one takes was measured: one paisa in
+    English, one and a half in Kannada."""
     most = most_of_an_asking(SHELF, language)
-    assert 0.10 < most <= 0.131
+    assert 0.12 < most <= 0.15
     ids, letter = sorted(ROWS, key=lambda one: -len(repr(suits._row(ROWS[one], language)).encode()))[:5], "ಕ" if language == "kn" else "k"
     one = scene(written("w" * 900), chose(*((book, letter * 90) for book in ids)), near=ids, checks=[held(**dict.fromkeys(ids, 0.9))])
     assert len(await one.asks("ಕ" * 300, language)) == 3

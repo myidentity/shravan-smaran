@@ -1,10 +1,11 @@
 """Which books of the shelf suit what somebody asks for, one request to Sarvam after the other: the request becomes numbers, the rows that lie nearest are taken, a model chooses among them and
-says why, and another holds each of its sentences against the row. Who asks, who pays and how long it may take is said in `shelf.py`; here is nobody's name, and nothing is kept.
+says why, and another looks whether each is of the kind that is asked for, and holds each sentence against its row. Who asks, who pays and how long it may take is said in `shelf.py`; here is nobody's name, and nothing is kept.
 
 What she asks is given to a model as a part of what it looks at, never of what it is told to do; and whatever a model says, only a book that it was given comes back.
 """
 
 import json
+import logging
 import re
 from typing import NamedTuple
 
@@ -12,9 +13,11 @@ from book.languages import LANGUAGES, foreign_letter
 from book.prices import conversations_cost, prism_cost, vectors_cost
 from book.sarvam import NOT_UNDERSTOOD, VECTOR_MODEL, Plain
 from book.vectors import A_REQUEST, nearest
-from worker.asking import OutOfMoney, asked, size
+from worker.asking import asked, size
 from worker.checks import check, yes_or_no
 from worker.writer import can_be_spoken, write
+
+log = logging.getLogger(__name__)
 
 NEAREST = 5  # rows that are looked at closely
 MOST_BROUGHT = 3
@@ -22,10 +25,7 @@ LONGEST_WHY = 90  # letters
 LONGEST_REQUEST = 300  # letters, and none of them has more than so many bytes:
 BYTES_A_LETTER = 4
 MOST_OF_A_TRANSLATION, MOST_OF_A_CHOICE = 200, 500  # tokens
-SUITS = SAYS_NO_MORE = 0.5
-
-CHAT, PRISM = "chat", "prism"
-CHOOSES = CHAT  # `PRISM`: the checking model chooses, and every sentence is the row's own
+OF_ITS_KIND = SAYS_NO_MORE = 0.5
 
 INTO_ENGLISH = """\
 You translate into English. You get what somebody says who is looking for a book to read. Give the same in English, in plain
@@ -57,9 +57,8 @@ HOLDS = (
     'Of the book "{name}" somebody is told this, in {language}: "{why}" Is all of it true by the row of this book: what the row says of the writer, the language, the story and the '
     "moods?"
 )
-DOES_IT_SUIT = 'Would the book "{name}" suit somebody who says what they would like to read in these words: {request}'
-IT_SUITS = "its row says what they ask for"
-SUITS_NOT = "its row says something else, or they ask for a certain book or writer that this is not, or for no book at all"
+# Tried on 38 pairs that belong together and 12 that do not: 0.68 and more, 0.08 at most.
+OF_THAT_KIND = 'Somebody who is looking for something to read says: {request} Is the book "{name}" something of the kind they ask for?'
 # What the app says nowhere, and so no sentence of a model's either: such a one gives way to the row's own.
 SAID_NOWHERE = re.compile(r"\b(?:librar|royalt|copyright|soon\b|locked|price|AI\b|search|recommend|results?\b|vot(?:e|ing)|notif)|ಗ್ರಂಥಾಲಯ|ಲೈಬ್ರರಿ|ಶೀಘ್ರ|ಬೇಗನೆ ಬರ|ಶಿಫಾರಸು|ಹುಡುಕ", re.IGNORECASE)
 
@@ -82,18 +81,17 @@ async def as_it_goes(request):
     return await request
 
 
-async def find(kit, shelf, vectors, text, language, chooses=None, each=as_it_goes):
-    """[Brought] of the books that suit, the best first; empty when none does. `language`: the one she reads in, whatever she asks in. `vectors`: {id: its vector}. `chooses`: otherwise than is
-    set above. `each` awaits one request."""
-    chooses, on_the_shelf = chooses or CHOOSES, {book.id: book for book in shelf.books}
+async def find(kit, shelf, vectors, text, language, each=as_it_goes):
+    """[Brought] of the books that suit, the best first; empty when none does. `language`: the one she reads in, whatever she asks in. `vectors`: {id: its vector}. `each` awaits one
+    request."""
+    on_the_shelf = {book.id: book for book in shelf.books}
     english = None if is_english(text, language) else await each(put_into_english(kit.client, kit.purse, text))
     rows = {one: on_the_shelf[one] for one in await each(by_nearness(kit.way, kit.purse, vectors, english or text))}
-    if chooses == PRISM:
-        return await each(_those_that_suit(kit, rows, english or text, language))
     chosen = chosen_from(await each(_choose(kit, rows, text, english, language)), rows)
-    fine = [one for one, why in chosen.items() if _may_stand(why, rows[one], language, shelf)]
-    held = await _held(kit, {one: (rows[one], chosen[one]) for one in fine}, language, each) if fine else ()
-    return [Brought(one, why, None) if one in held else Brought(one, rows[one].says[language], why) for one, why in chosen.items()]
+    if not chosen:
+        return []
+    of_that_kind, stand = await _looked_at(kit, rows, chosen, english or text, language, shelf, each)
+    return [Brought(one, chosen[one], None) if one in stand else Brought(one, rows[one].says[language], chosen[one]) for one in of_that_kind]
 
 
 def is_english(text, language):
@@ -160,17 +158,7 @@ def chosen_from(answer, rows):
     return chosen
 
 
-async def _those_that_suit(kit, rows, request, language):
-    """The checking model chooses: it says of each how surely it suits, and writes nothing."""
-    request = json.dumps(request, ensure_ascii=False)
-    questions = {book.id: yes_or_no(DOES_IT_SUIT.format(name=book.name["en"], request=request), IT_SUITS, SUITS_NOT) for book in rows.values()}
-    answers = await check(kit.client, kit.purse, _state(rows.values(), "en"), questions)
-    sure = {one: answers[one].noul for one in rows}
-    best = sorted((one for one in rows if sure[one] >= SUITS), key=lambda one: -sure[one])[:MOST_BROUGHT]
-    return [Brought(one, rows[one].says[language], None) for one in best]
-
-
-# Each sentence against its row
+# Each book against what is asked for, and each sentence against its row
 
 
 def _may_stand(why, book, language, shelf):
@@ -185,14 +173,21 @@ def _names(book):
     return *book.name.values(), *book.also
 
 
-async def _held(kit, told, language, each):
-    """The ids of those whose sentence says no more than its row. `told`: {id: (its row, the sentence)}. When it cannot be asked, no sentence of a model stands."""
-    questions = {one: yes_or_no(HOLDS.format(name=book.name["en"], language=LANGUAGES[language].name, why=why)) for one, (book, why) in told.items()}
+async def _looked_at(kit, rows, chosen, request, language, shelf, each):
+    """(the ids of the books that are of the kind she asks for, the ids of those whose sentence stands), by one request to the checking model. `chosen`: {id: its sentence}; `request`: in English.
+    When it cannot be asked every book stays, and no sentence of a model's."""
+    fine = [one for one, why in chosen.items() if _may_stand(why, rows[one], language, shelf)]
+    request = json.dumps(request, ensure_ascii=False)
+    questions = {f"kind_{one}": yes_or_no(OF_THAT_KIND.format(request=request, name=rows[one].name["en"])) for one in chosen}
+    questions |= {f"why_{one}": yes_or_no(HOLDS.format(name=rows[one].name["en"], language=LANGUAGES[language].name, why=chosen[one])) for one in fine}
     try:
-        answers = await each(check(kit.client, kit.purse, _state([book for book, _ in told.values()], language), questions))
-        return [one for one in told if answers[one].noul >= SAYS_NO_MORE]
-    except (OutOfMoney, Plain, KeyError):
-        return []
+        answers = await each(check(kit.client, kit.purse, _state([rows[one] for one in chosen], language), questions))
+        return [one for one in chosen if answers[f"kind_{one}"].noul >= OF_ITS_KIND], [one for one in fine if answers[f"why_{one}"].noul >= SAYS_NO_MORE]
+    except TimeoutError:
+        raise  # the time of the whole asking is over
+    except Exception as problem:
+        log.warning("the books that were chosen could not be checked: %s", type(problem).__name__)
+        return list(chosen), []
 
 
 def _state(books, language):
@@ -208,7 +203,7 @@ def most_of_an_asking(shelf, language):
     books = sorted(shelf.books, key=lambda book: -size(_state([book], language)))
     rows = {book.id: book for book in books[:NEAREST]}
     chooses = conversations_cost(size(*(message["content"] for message in asked_to_choose(rows, longest, longest, language))), MOST_OF_A_CHOICE)
-    a_question = size(HOLDS) + BYTES_A_LETTER * LONGEST_WHY + 200  # its name and its signs
+    a_question = size(HOLDS, OF_THAT_KIND, longest) + BYTES_A_LETTER * LONGEST_WHY + 200  # the two of one book; its name twice, and signs
     holds = prism_cost(size(_state(books[:MOST_BROUGHT], language)) + MOST_BROUGHT * a_question)
     into = conversations_cost(size(INTO_ENGLISH, longest), MOST_OF_A_TRANSLATION)
     return into + vectors_cost(size(A_REQUEST, longest)) + chooses + holds
