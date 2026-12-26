@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-from book.cut import FOLDER
+from book.books import FIRST
 from book.sarvam import Plain
 
 SHELF = Path(__file__).parent / "shelf.json"
@@ -56,9 +56,10 @@ def _told(book, language, here):
 
 
 def can_be_read(night):
-    """{the id of a book: how many of its nights are here}, of those alone of whose first part everything is here in every language that can be chosen. `night`: a `book.reading.Night`."""
+    """{the id of a book: how many of its nights are here}, of those alone of whose first part everything is here in every language that can be chosen. An id is the
+    book's key in the table of the books (`book/books.py`). `night`: a `book.reading.Night`, which is the first book's."""
     first = night.nights[0]
-    return {} if first.missing(night.ready()) else {FOLDER.name: len(night.nights)}
+    return {} if first.missing(night.ready()) else {FIRST.key: len(night.nights)}
 
 
 @lru_cache

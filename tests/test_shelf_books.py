@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from book.books import BOOKS, FIRST
 from book.languages import LANGUAGES, foreign_letter
 from book.shelf import load_shelf
 from tests.never_told import told_too_early
@@ -49,3 +50,9 @@ def test_the_readme_and_the_credits_name_as_many_books_as_stand_there():
     readme, credits = ((ROOT / name).read_text(encoding="utf-8") for name in ("README.md", "CREDITS.md"))
     assert f"a shelf of {len(SHELF.books)} books" in readme
     assert not [book.id for book in SHELF.books[1:] if book.source["address"] not in credits]
+
+
+def test_every_book_of_which_anything_is_here_stands_on_the_shelf_under_the_same_name():
+    """There is one table of what is here, `book/books.py`: its keys are ids of the shelf, and the first is the first."""
+    ids = [book.id for book in SHELF.books]
+    assert set(BOOKS) <= set(ids) and FIRST.key == ids[0] == "shyamchi_aai"
