@@ -1,9 +1,11 @@
 """Fetch a book's pages from Marathi Wikibooks, as they are, through MediaWiki's own API. Free.
 
-    python -m book.fetch
+    python -m book.fetch               (Night One)
+    python -m book.fetch --night 2
 
 One request a page, 1.5 seconds apart: Wikimedia refuses bursts. What comes is written down untouched, with the
-page's revision number and date; no hand edits it afterwards.
+page's revision number and date; no hand edits it afterwards. What is kept of the other nights stays, and so does the
+contents page: it is asked for only while it is not there.
 """
 
 import argparse
@@ -11,10 +13,10 @@ import json
 import re
 import sys
 import time
-from pathlib import Path
 
 import httpx
 
+from book.cut import FOLDER, name_of
 from book.sarvam import Plain, run_plainly, tell
 
 API = "https://mr.wikibooks.org/w/api.php"
@@ -22,7 +24,6 @@ CLIENT_NAME = "shravan-smaran-book-fetcher/1.0"
 SECONDS_BETWEEN_PAGES = 1.5
 
 BOOK = "श्यामची आई"  # Shyamchi Aai
-FOLDER = Path(__file__).parent / "shyamchi_aai"
 
 # A night's page is named "<the book>/रात्र <which>", and the contents list the nights in their order.
 NIGHT = "रात्र"
@@ -71,24 +72,26 @@ def _write_json(path, content):
 
 
 def fetch_book(title, nights, folder, get=get_page, sleep=time.sleep):
-    """Write the contents page, the list of nights, and the pages of `nights` into `folder`."""
-    source = folder / "source"
+    """Write the pages of `nights` into `folder`, and the contents page with the list of nights if they are not there yet. Says of what it fetched
+    which page and revision it is."""
+    source, fetched = folder / "source", {}
     source.mkdir(parents=True, exist_ok=True)
-    contents, about = _read(get(title), title)
-    pages = {"contents": about}
-    (source / "contents.wikitext").write_text(contents, encoding="utf-8")
-    listed = nights_in(contents)
+    contents, kept = source / "contents.wikitext", source / "pages.json"
+    if not contents.exists():
+        text, fetched["contents"] = _read(get(title), title)
+        contents.write_text(text, encoding="utf-8")
+        _write_json(folder / "nights.json", nights_in(text))
+    listed = nights_in(contents.read_text(encoding="utf-8"))
     if max(nights) > len(listed):
         raise Plain(f"The contents page lists {len(listed)} nights; night {max(nights)} is not among them.")
-    _write_json(folder / "nights.json", listed)
     for night in nights:
         sleep(SECONDS_BETWEEN_PAGES)
-        page = listed[night - 1]["page"]
-        name = f"night-{night:02d}"
-        text, pages[name] = _read(get(page), page)
+        page, name = listed[night - 1]["page"], name_of(night)
+        text, fetched[name] = _read(get(page), page)
         (source / f"{name}.wikitext").write_text(text, encoding="utf-8")
-    _write_json(source / "pages.json", pages)
-    return pages
+    before = json.loads(kept.read_text(encoding="utf-8")) if kept.exists() else {}
+    _write_json(kept, before | fetched)
+    return fetched
 
 
 def main(argv=None):

@@ -24,7 +24,7 @@ from book.cut import FOLDER
 from book.languages import LANGUAGES, foreign_letter, has_own_letter
 from book.ledger import DATA, Ledger, add_limit_argument
 from book.names import LETTERS, NAMES_FILE, Name, save_names
-from book.night import lines_in, write_json
+from book.night import add_night_argument, lines_in, write_json
 from book.prices import rupees, sarvam_105b_cost
 from book.prompts import row_form
 from book.rows import MOST_GOES_AGAIN, Refused, as_rows, ask_until_good, batches
@@ -206,7 +206,7 @@ def _why(faults):
 
 
 def _find_names(args, env, make_client, data):
-    lines = lines_in("mr")
+    lines = lines_in("mr", night=args.night)
     names = listed(LISTED, lines) if args.spell else []
     if args.find:
         requests, what = len(batches(lines, LINES_AT_ONCE)), f"finding the names in {len(lines)} lines"
@@ -235,6 +235,7 @@ def main(argv=None, env=None, make_client=client_from_environment, data=DATA):
     step = parser.add_mutually_exclusive_group(required=True)
     step.add_argument("--find", action="store_true", help="list the names a model sees in the text")
     step.add_argument("--spell", action="store_true", help=f"spell the names of {LISTED.name} in every language")
+    add_night_argument(parser)
     add_limit_argument(parser)
     args = parser.parse_args(argv)
     env = os.environ if env is None else env

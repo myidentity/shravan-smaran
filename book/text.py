@@ -1,8 +1,10 @@
-"""Put Night One into a language: a first text, a second read, and the checks of the code.
+"""Put a night into a language: a first text, a second read, and the checks of the code.
 
     python -m book.text --lang en --part 2                     (sends nothing: shows the count and the cost)
     python -m book.text --lang en --part 2 --yes --limit 20    (sends, and costs)
     python -m book.text --lang en --part 2 --doubt 300 --yes   (has the model read a doubted line once more)
+
+`--night 2` is for Night Two; Night One if left out.
 
 English comes first, from the Marathi, with the model thinking. Every other language is made from the Marathi AND
 that English together. Each batch of 14 lines then gets a second read: the model is shown the Marathi and the text
@@ -23,11 +25,11 @@ from pathlib import Path
 
 from book import made, prompts
 from book.checks import fault_in
-from book.cut import FOLDER
+from book.cut import FOLDER, name_of
 from book.languages import LANGUAGES
 from book.ledger import DATA, Ledger, add_limit_argument
 from book.names import load_names, names_in
-from book.night import NIGHT, PARTS, lines_in, part_in, second_read_file, text_file, write_json, write_lines
+from book.night import add_part_arguments, lines_in, numbers_of, part_in, second_read_file, text_file, write_json, write_lines
 from book.prices import rupees, sarvam_105b_cost
 from book.rows import MOST_GOES_AGAIN, as_rows, ask_until_good, batches, judge, rows_in
 from book.sarvam import NO_RETRIES_BY_THE_KIT, PATIENT, Plain, ask, client_from_environment, run_plainly, tell
@@ -226,39 +228,40 @@ def _with_numbers(batch):
     return {key: {int(n): v for n, v in value.items()} if isinstance(value, dict) else value for key, value in batch.items()}
 
 
-def write_part(language, part, batch_list, folder=FOLDER):
+def write_part(language, part, batch_list, folder=FOLDER, night=1):
     """Put the batches of one part into the language's file, and the changed lines into the second read's file."""
-    lines = lines_in(language, folder)
+    lines, numbers = lines_in(language, folder, night), numbers_of(part, night)
     changes = {}
-    path = second_read_file(language, folder)
+    path = second_read_file(language, folder, night)
     if path.exists():
         rows = (row.split("\t") for row in path.read_text(encoding="utf-8").splitlines()[1:])
-        changes = {int(number): (was, now) for number, was, now in rows if int(number) not in PARTS[part]}
+        changes = {int(number): (was, now) for number, was, now in rows if int(number) not in numbers}
     for batch in batch_list:
         lines |= batch["lines"]
         changes |= {number: tuple(pair) for number, pair in batch["changed"].items()}
-    write_lines(text_file(language, folder), lines)
+    write_lines(text_file(language, folder, night), lines)
     rows = "".join(f"{number}\t{was}\t{now}\n" for number, (was, now) in sorted(changes.items()))
     path.write_text("line\tas it was\tas it is\n" + rows, encoding="utf-8")
 
 
 def _arguments(argv):
-    parser = argparse.ArgumentParser(prog="python -m book.text", description="Put Night One into a language.")
+    parser = argparse.ArgumentParser(prog="python -m book.text", description="Put a night into a language.")
     parser.add_argument("--lang", required=True, choices=[code for code in LANGUAGES if code != "mr"])
-    parser.add_argument("--part", required=True, type=int, choices=list(PARTS))
+    add_part_arguments(parser)
     parser.add_argument("--doubt", type=int, nargs="+", default=[], help="have these lines read once more")
     add_limit_argument(parser)
     return parser.parse_args(argv)
 
 
 def _text(args, env, make_client, data):
-    english = part_in("en", args.part) if args.lang != "en" else {}
+    numbers = numbers_of(args.part, args.night)
+    english = part_in("en", args.part, night=args.night) if args.lang != "en" else {}
     names = load_names()
-    todo = batches(PARTS[args.part])
+    todo = batches(numbers)
     usual = len(todo) * sarvam_105b_cost(USUAL_TOKENS_IN, USUAL_TOKENS_OUT)
     ledger = Ledger(data / "ledger.jsonl", args.limit)
     tell(
-        f"Part {args.part} into {LANGUAGES[args.lang].name}: {len(PARTS[args.part])} lines in {len(todo)} batches, "
+        f"Night {args.night}, part {args.part} into {LANGUAGES[args.lang].name}: {len(numbers)} lines in {len(todo)} batches, "
         f"each made and then read again by {MODEL}: about {rupees(usual)} "
         f"(the ledger holds Rs {ledger.spent():.2f}, the limit is Rs {args.limit:.2f})."
     )
@@ -266,7 +269,7 @@ def _text(args, env, make_client, data):
         tell("Nothing was sent. Add --yes to send it.")
         return
     ledger.check(usual)
-    maker = Maker(make_client(env), ledger, lines_in("mr"), english, names, data / "text" / NIGHT)
+    maker = Maker(make_client(env), ledger, lines_in("mr", night=args.night), english, names, data / "text" / name_of(args.night))
     before = ledger.spent()
 
     def make(numbers):
@@ -275,8 +278,8 @@ def _text(args, env, make_client, data):
 
     with ThreadPoolExecutor(BATCHES_AT_ONCE) as pool:
         batch_list = list(pool.map(make, todo))
-    write_part(args.lang, args.part, batch_list)
-    made.refresh()
+    write_part(args.lang, args.part, batch_list, night=args.night)
+    made.refresh(args.night)
     changed = sum(len(batch["changed"]) for batch in batch_list)
     slipped = sum(batch["slipped"] for batch in batch_list)
     doubted = [number for batch in batch_list for number in batch["doubted"]]

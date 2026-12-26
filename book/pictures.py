@@ -9,8 +9,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from book.cut import FOLDER
-from book.night import NIGHT
+from book.cut import FOLDER, name_of
 from book.sarvam import Plain
 
 A_FOLDER = re.compile(r"[a-z0-9-]+")
@@ -26,8 +25,8 @@ class Pictures:
     plates: dict = field(default_factory=dict)
 
 
-def pictures_file(part, folder=FOLDER):
-    return Path(folder) / f"{NIGHT}.part-{part}.pictures.json"
+def pictures_file(part, folder=FOLDER, night=1):
+    return Path(folder) / f"{name_of(night)}.part-{part}.pictures.json"
 
 
 def picture_file(folder, inside, name):
