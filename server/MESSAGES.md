@@ -56,8 +56,10 @@ stands, and "not after her line" is one comparison everywhere.
 - **The next night opens when the one before it is finished,** the same day. No press, no line sent by hand and no question leads into it before that.
 - **No message tells anything of a night to who has not finished the one before it:** not its name, no line, no picture's address, nobody's name in it, no card. The addresses `/night/2/...`, `/sound/2/...` and those of its
   pictures are open to whoever types them, as Night One's later lines are: the page asks for them only when she opens the night.
-- **A club stands in Night One,** whoever is in it and however far they have come at home. It begins at the line of whoever is least far in the middle of that night, else at its first; no line of Night Two is taken in its
-  reading; a talk goes to Night One's last line at most; and who stands further on at home is told of, also to themselves, as standing at that last line. What somebody has read at home stays theirs.
+- **A club has no night of its own: it goes by who is there.** In its room it is the first night that somebody in the room has not finished; if all of them have finished all, the newest. So a club that finished Night One together
+  reads Night Two next, and nobody hears a line of Night Two in a club before they have come to the end of Night One. While somebody reads there it is the night of their line. What each has read at home stays theirs, and counts.
+- **To a reader who has not finished Night One nobody stands further than its end:** whoever has begun or finished Night Two is told of to them, on the club's page, in the room, by the letters and by the dots, just as somebody
+  who has finished Night One.
 
 ## Where a person can be
 
@@ -145,6 +147,7 @@ not understood, or holds a number that makes no sense, changes nothing and close
  "people": [{"id": 1, "name": "...", "colour": 0, "inviter": true, "language": "en", "place": "reading", "line": 260}],
  "count": {"by": 1, "left_ms": 4200},
  "stirred": "5c0e9f1a",
+ "night": {"number": 1, "called": null, "waits": false},
  "enough": false,
  "discussion": {"number": 8812734551, "line": 266, "by": 1, "open_ms": 41000, "invited_ms": 0},
  "may_discuss": false,
@@ -161,6 +164,12 @@ not understood, or holds a number that makes no sense, changes nothing and close
 - `inside`: somebody else is in the club's room. It is what the door needs, and all that the door gets: at the door `people` is empty.
 - `people`: the others who are in the room, reading, paused or at the night's end, never those at the door. Their place is `room`, `reading`,
   `paused` or `ended`; who has ended stands at the last line. `language`: the one they read in, or null.
+- `night`: which night the club is in for her; null at the door and at an open evening. In the `room`: that of her own line if she is in the middle of the book (`you.in_book`), else the first that somebody in the room has not finished,
+  or the newest. With the book: the night of her line. `called`: what its part is called, in her language; null for Night One, whose name the page has itself. `waits`: true where the room is in a night that she has
+  finished though a later one is here, because somebody there has not: "Not everybody has heard Night One yet." It says nothing of who. It is told anew when somebody comes or goes, also while the count runs: what counts is who is
+  there when it is over.
+- `you.line` is her place in `night`: her line where it stands in it; else, in the middle of it, her furthest line; else its first. The `line` of `people` is kept within the same night: whoever stands before it is at its first line, whoever
+  stands behind it at its last.
 - `you.in_book`: she has begun the book and not finished it, so "And then?" may lead her there from the room.
 - `discussion` is null unless one is open and she is in the room, reading or paused. `line` is how far it goes (it changes as people come and go), `by` who asked for it, `open_ms` for how
   long it has been open. Who is in the room is in it. `invited_ms` is what is left of an invitation to her: 0 when she has put it away, when its 30
@@ -194,7 +203,7 @@ its pings after 15 seconds at most, and leaves the person in the room for anothe
 ## A discussion
 
 - It opens with `discuss`. **Its line is the furthest line of whoever of those in it is least far**, written anew in the same change in which somebody comes or goes: nobody there is
-  told what they have not reached. Svaram looks at it once more just before it speaks: a fact that a later line settles is let go, and in the place of an answer it says "Not everybody here has come that
+  told what they have not reached. It goes over from one night into the next by itself: at 354 the talk is about Night One, whoever else in it has come further. Svaram looks at it once more just before it speaks: a fact that a later line settles is let go, and in the place of an answer it says "Not everybody here has come that
   far yet.", as it does wherever others in the talk are further than it goes (`held`). Every microphone in the room is closed when it opens: a page closes its own when `discussion` appears, and Svaram hears only tracks that
   carry the discussion's number.
 - Whoever reads or is paused then is invited for 30 seconds. Who is invited, and what they do about it, is told to nobody else.
@@ -213,8 +222,9 @@ link the own room at `/` is named, and what is asked and talked there is counted
   middle of the book does not, and what she asked until then is another pause's (`people.own_road`).
 - While she is on `/` the others see her as not here: not in `people`, not invited, not counted for who may talk.
 - A question is told what stands up to her furthest line at `/`, and up to the line being read to her in the club.
-- **"Start the book" begins at ONE line for all in the room:** that of whoever is least far of those in the middle of the night. Who has finished it, and who has not begun, are left out; with nobody in the
-  middle it begins at the beginning. Nobody's `furthest` goes back.
+- **"Start the book" begins at ONE line for all in the room,** in the night of the room (`state.night`): that of whoever is least far of those in the middle of that night. Who has finished it, and who has not begun it, are left out; with
+  nobody in the middle it begins at its first line. Nobody's `furthest` goes back. `at` takes only lines of that night, and `ended` its last one.
+- **The cards at its end are those of the night that was read,** by the same rules as at `/`.
 
 ## Starting a club, and coming in
 
@@ -250,9 +260,12 @@ India, 0 for Monday, and how many half hours of it are over, for the days and ho
 At the door two things more stand in `state`:
 
 - `door`, for whoever is nobody here yet: `{"names": [{"id": 5, "name": "Meera", "colour": 1, "taken": false}], "free": [2, 4], "full": false}`: the names that were given, whether a browser has each, and the figures that are free. Else null.
-- `page`, for whoever is somebody here and stands at the `door`: `{"people": [{"id": 5, "name": "Meera", "colour": 1, "inviter": false, "in": true, "here": true, "far": "ahead"}], "mine": "begun"}`. All the others of the club. `in`: a browser has this
+- `page`, for whoever is somebody here and stands at the `door`: `{"people": [{"id": 5, "name": "Meera", "colour": 1, "inviter": false, "in": true, "here": true, "far": "ahead", "night": 1, "line": 300}], "mine": "begun", "night": 1, "begins": null}`. All the others of the club. `in`: a browser has this
   name. `here`: in the room or with the book of the club open. `far`: `finished`, `not_begun`, `ahead`, `behind` or `beside`, measured by the furthest lines, from where the reader stands. `mine`: `finished`, `not_begun` or `begun`. Else null.
-  Each of `people` also has `line`: their furthest line, kept within the part, for their dot on the bar. No day comes with `page`: for the days and hours that she who started it can choose there,
+  `night`, beside `people`: the night in which the reader stands by her furthest line (at 354 it is Night One, at 355 Night Two), and `mine` is said of that one. `begins`: the number of the night that she may begin and has not begun, or null: the
+  press to her own book says "Begin Night Two" then. Each of `people` has the same `night`, for themselves, and `far` is said of it: `finished` and `not_begun` are of THEIR night, `ahead`, `behind` and `beside` compare the furthest lines, also from
+  one night to the other. To a reader who has not finished Night One everybody who is further on is `finished`, `night` 1. `you.line` is her place in the `night` of `page` here, found in the same way.
+  Each of `people` also has `line`: their furthest line, kept within the READER's night, for their dot on the bar. No day comes with `page`: for the days and hours that she who started it can choose there,
   the page reckons today in India from the phone's own clock; an hour that is over is refused by the server all the same.
 
 **Apart** (`club.kind`): each reads at `/` when it suits, and they meet to talk. There is no `start`. "Go to the talk" is `come_in`; the talk opens by itself when the second one has come, if one of those in the room has begun the book: once
@@ -278,9 +291,10 @@ finished is told WHO has written, and that something is new, and nothing else. A
             "wrote": [{"name": "Meera", "colour": 1}, {"name": "Nikhil", "colour": 3}]}]
 ```
 
-One row for each night after which somebody has written (today one night; without a letter the list is empty). `wrote`: who has written and not taken back, each once, in the order of their first
+One row for each night after which somebody has written, the first night first (without a letter the list is empty). **The letters after each night are a part of their own.** The row of Night Two stands there only for a reader who has
+finished Night One: nobody else is told that there are any, and no light burns for them. `wrote`: who has written and not taken back, each once, in the order of their first
 letter, with name and figure as at the sending; the reader herself is not among them: `you` says whether she has one there. `open`: she has finished that night, so `letters` will be answered.
-`new`: one has come from somebody else since she last had this page; being told this `state.page` puts it out (`letters_seen`), also while they are closed for her.
+`new`: one has come after that night from somebody else since she last had this page; being told this `state.page` puts it out (`letters_seen`), also while they are closed for her.
 
 ### Page to server
 
@@ -288,7 +302,7 @@ letter, with name and figure as at the sending; the reader herself is not among 
 |---|---|---|---|
 | `letters` | `n`, `night` | the page of a club that writes, by somebody who has finished that night | answers `ok`, then tells this page `letters`, and again whenever one of them changes, until the page says `letters_shut` or is gone. What is not in her language yet is asked for now (see "Into her language"). `sorry` with `why` `"not_finished"` |
 | `letters_shut` | | the same | the page no longer shows them; nothing more of them is told to it |
-| `send_letter` | `n`, `night`, `typed`, `words` | the same | keeps it, answers `ok`, tells every open page of the club. `typed` is a random number of the page's: the same `typed` from the same person again is the same letter, kept once, and answered `ok` again. `sorry` with `why`: `"not_finished"`; `"day"` (her twenty of today are used, those taken back counted); `"nothing"` (nothing to see in it after the cleaning); `"long"` (more than 500 after the cleaning) |
+| `send_letter` | `n`, `night`, `typed`, `words` | the same | keeps it, answers `ok`, tells every open page of the club. `typed` is a random number of the page's: the same `typed` from the same person again is the same letter, kept once, and answered `ok` again. `sorry` with `why`: `"not_finished"`; `"day"` (her twenty of today are used, those after every night and those taken back counted); `"nothing"` (nothing to see in it after the cleaning); `"long"` (more than 500 after the cleaning) |
 | `take_back` | `n`, `letter` | the same; only its writer | its `words` are emptied and its other languages deleted in one change; every open page is told at once. `sorry` if it is not hers |
 | `leave_club` | `n` | the `door` of a club of any way | she leaves: see "Leaving a club" |
 
@@ -315,7 +329,7 @@ text round, goes; the ends are trimmed. It is counted in code points, as Python 
 - `readers`: everybody else of the club with a browser, as they are now, each with the language they read in: for "Meera and Nikhil will read it in Kannada." `today.left`: how many she can still send today.
 - It is told whole each time; a page that has them open is told again when one is sent, taken back or has come in her language.
 
-**The light at Club.** `reader` (the page at `/`) says `"club_light": true` when somebody else of her club has written since she last had the club's page, else false; an open page at `/` is told
+**The light at Club.** `reader` (the page at `/`) says `"club_light": true` when somebody else of her club has written since she last had the club's page, after a night whose row she is shown there, else false; an open page at `/` is told
 `{"t": "club_light", "on": true}` when that changes. It is the ONE thing that a page at `/` is told of a club, and it holds no name and no number.
 
 ### Into her language
