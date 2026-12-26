@@ -3,19 +3,23 @@ written out here. The second book of these tests is made up (`made_book.py`)."""
 
 import hashlib
 import json
+from argparse import Namespace
 
 import pytest
 
 from book import cut, ear, fetch, find_names, made, night, prompts, record, rows, sample, text
 from book.books import BOOKS, FIRST, book_of
-from book.cards import cards_file
+from book.cards import Card, cards_file
 from book.languages import LANGUAGES
 from book.names import load_names, names_file, names_for, names_in
+from book.one_night import OneNight
 from book.pictures import pictures_file
+from book.reading import WORDS
 from book.sarvam import Plain
 from book.sound import wav
 from tests.made_book import ENGLISH, KANNADA, KEY, LINES, WRITTEN, lay, of_the_first, wiki
 from tests.stand_in import StandIn, never_called, written
+from worker.smaran.night import Command
 
 SECOND = ["--book", "hungry_stones"]
 
@@ -213,6 +217,22 @@ def test_the_small_file_and_the_sample_are_its_own(stones, monkeypatch):
     assert sample.main(SECOND) == 0
     [(files, into)] = joined
     assert into == stones.folder / "sample.m4a" and all(file.parent.parent.parts[-2:] == ("hungry_stones", "night-01") and book_of(int(file.stem)).key == KEY for file in files)
+
+
+def test_cards_that_are_made_anew_take_only_the_sounds_of_their_own_book_away(stones, tmp_path):
+    """Both books have a Night One, and a card's sound says only its number."""
+    sounds = {book.key: book.kept_in(tmp_path, "sound", 1) / "en" / "card-1-front.m4a" for book in (FIRST, stones)}
+    for sound in sounds.values():
+        sound.parent.mkdir(parents=True)
+        sound.write_bytes(b"said")
+
+    class TheSecond:
+        def in_the_making(self, number):
+            return OneNight(number, stones.folder, stones.kept_in(tmp_path, "sound", number), 1, WORDS)
+
+    run = Command(Namespace(night=1, more=False, again=True), {}, never_called, TheSecond(), tmp_path, None)
+    run._keep([Card(10001, 10002, {"en": "Who went?"}, {"en": "The way"}, [])])
+    assert sounds["shyamchi_aai"].exists() and not sounds["hungry_stones"].exists() and cards_file(1, stones.folder).exists()
 
 
 def test_every_language_of_the_table_is_one_that_the_app_knows():

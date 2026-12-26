@@ -117,9 +117,15 @@ ENDS_IN_A_BARE_CONSONANT = re.compile("[^\u094d][क-ह]$")
 GNYA, WAYS_TO_SAY_IT = "ज्ञ", ("द्न", "ज्न", "ग")  # Dnyanoba, as Marathi says it; Jnanoba; Gyanoba
 
 
-# Bengali spells some names in its own way: a ড় for the last letter of Junagadh, জ for the z of the Nizam, and no h in Mahmud. A letter written twice is one.
+# Bengali spells names in its own way: ড় for the last letter of Junagadh, জ for the z of the Nizam, one letter, ব, for b and for v, and no h in Mahmud. For
+# such a name a letter that is written twice is one, and b, v, j and h are left out of the comparison.
 def _loosely(consonants):
     return re.sub(r"(.)\1+", r"\1", re.sub("[जबभह]", "", consonants.replace("ढ", "ड")))
+
+
+def _in_plain_letters(name, spelling):
+    """Such a name and its English spelling, for the comparison letter by letter."""
+    return name.replace("ब", ""), spelling.lower().replace("z", "j").replace("b", "")
 
 
 def _same_in_english(name, spelling):
@@ -153,7 +159,7 @@ def spelling_fault(name, spelling, language, original="mr"):
     if latin or foreign_letter(spelling, tongue) or not has_own_letter(spelling, tongue):
         return f"it must be written in the {tongue.script_name} script and no other"
     if language == "en":
-        if not _same_in_english(name, spelling.lower().replace("z", "j") if original == "bn" else spelling):
+        if not _same_in_english(*(_in_plain_letters(name, spelling) if original == "bn" else (name, spelling))):
             return f"{spelling} does not have the consonants of {asked}"
         if "aa" in spelling.lower() or (ENDS_IN_A_BARE_CONSONANT.search(name) and spelling.endswith("a")):
             return f"{spelling} has an A too many"

@@ -51,7 +51,11 @@ FIXED_WORDS = {
         Name({"mr": "पडाव", "kn": "ದೋಣಿ"}, ("पडाव",), not_in=(407,)),  # the rowing boat; in line 407 somebody is seasick
         Name({"mr": "बोट", "kn": "ಹಡಗು"}, ("बोट",)),  # the steamer
         Name({"mr": "ओवी", "kn": "ಓವಿ"}, ("ओवी", "ओव्या")),  # the women's verse
-    )
+    ),
+    ("hungry_stones", "kn"): (
+        Name({"bn": "প্রাসাদ", "kn": "ಅರಮನೆ"}, ("প্রাসাদ",)),  # the palace, as the part is called too
+        Name({"bn": "মাশুল", "kn": "ಸುಂಕ"}, ("মাশুল",)),  # the duty on cotton
+    ),
 }
 
 

@@ -25,7 +25,7 @@ WRITTEN = dict(
     )
 )  # fmt: skip
 ENGLISH = {number: f"This is line {number}." for number in WRITTEN} | {10001: "Ratan went to Kolkata.", 10005: "Ratan called him.", 10007: "Ratan slept."}
-KANNADA = {number: f"ಇದು ಸಾಲು {number}." for number in WRITTEN} | {10001: "ರತನ್ ಕೋಲ್ಕತ್ತಾಗೆ ಹೋದನು.", 10005: "ರತನ್ ಅವನನ್ನು ಕರೆದನು.", 10007: "ರತನ್ ಮಲಗಿದನು."}
+KANNADA = {number: f"ಇದು ಸಾಲು {number}." for number in WRITTEN} | {10001: "ರತನ್ ಕೋಲ್ಕತ್ತಾಗೆ ಹೋದನು.", 10004: "ಅವನು ಸುಂಕ ವಸೂಲಿ ಮಾಡುತ್ತಿದ್ದನು.", 10005: "ರತನ್ ಸುಂಕದವನನ್ನು ಕರೆದನು.", 10007: "ರತನ್ ಮಲಗಿದನು."}
 NAMES = [
     {"kind": "person", "spelled": {"bn": "রতন", "en": "Ratan", "kn": "ರತನ್"}, "stands_as": ["রতন"]},
     {"kind": "place", "spelled": {"bn": "কলিকাতা", "en": "Kolkata", "kn": "ಕೋಲ್ಕತ್ತಾ"}, "stands_as": ["কলিকাতা"]},
