@@ -5,11 +5,14 @@ import asyncio
 import hashlib
 import json
 import math
+from types import SimpleNamespace
 
 import httpx
 
 from book.sarvam import NUMBERS
+from book.shelf import load_shelf
 from book.vectors import A_BOOK, A_REQUEST, Vectors
+from tests.stand_in import written
 
 KEY = "a-made-up-key"
 AT_ONCE = 5
@@ -66,3 +69,29 @@ class Wire:
             if part in text:
                 return vector
         return direction(int(hashlib.sha256(text.encode()).hexdigest(), 16) % NUMBERS)
+
+
+# What the two models give back
+
+
+SHELF = load_shelf()
+HERE = {book.id: direction(k) for k, book in enumerate(SHELF.books)}  # a vector of its own for each book: `beside` says which lie near a request
+
+
+def beside(*ids):
+    """The vector of a request that lies nearest to these books, in this order; all others lie far from it."""
+    numbers = [0.0] * NUMBERS
+    for k, one in enumerate(ids):
+        numbers[list(HERE).index(one)] = 1.0 - k / 10
+    length = math.sqrt(sum(number**2 for number in numbers))
+    return [number / length for number in numbers]
+
+
+def chose(*books):
+    """What the model that chooses gives back: [(id, sentence)], as JSON."""
+    return written(json.dumps({"books": [{"id": one, "why": why} for one, why in books]}, ensure_ascii=False))
+
+
+def held(**sure):
+    """What the checking model gives back: {id: how surely its sentence says no more than its row, or that the book suits}."""
+    return SimpleNamespace(answers={one: SimpleNamespace(noul=noul) for one, noul in sure.items()}, usage=SimpleNamespace(input_tokens=700))
