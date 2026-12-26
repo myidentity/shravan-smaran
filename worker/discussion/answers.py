@@ -12,6 +12,7 @@ from worker.discussion.rows import PRIVATE as SAYS_PRIVATE
 from worker.discussion.rows import answer_in
 from worker.judge import ANSWER, HELD, ITSELF, LATER, NO_CHECK, NOT_KNOWN, NOT_TOLD, THE_BOOK, THE_WORLD, TO_PROVE, decide, holds
 from worker.whose_mother import calls_her_ours
+from worker.writer import first_sentence
 
 log = logging.getLogger(__name__)
 
@@ -75,7 +76,8 @@ class Answers:
             fixed = {SAYS_NOT_TOLD: NOT_TOLD, SAYS_NOT_KNOWN: unknown, SAYS_PRIVATE: PRIVATE}[texts["en"]]
             return (unknown if kind == THE_BOOK and fixed == NOT_TOLD else fixed), None
         if kind == THE_BOOK or (kind != SAID and self.night.about.is_spoken_of(texts["en"], "en")):
-            return (ANSWER, texts) if await self._by_the_sheet(here, question, texts["en"]) else (unknown, None)
+            texts = await self._by_the_sheet(here, question, texts)
+            return (ANSWER, texts) if texts else (unknown, None)
         about_the_story = kind == TO_PROVE or (kind == THE_WORLD and self.night.names_somebody(texts["en"], "en"))
         if about_the_story and not await self._proved(here, question, texts["en"]):
             return NOT_TOLD, None
@@ -84,9 +86,13 @@ class Answers:
     async def _proved(self, here, question, answer):
         return holds(await self.requests.check(*here.proof_of_answer(question, answer)))
 
-    async def _by_the_sheet(self, here, question, answer):
-        """Whether the sheet about the book tells all of it."""
-        return holds(await self.requests.check(*here.proof_by_the_sheet(question, answer)))
+    async def _by_the_sheet(self, here, question, texts):
+        """The answer about the book itself as far as the sheet has it: whole, or its first sentence where every language has more than one, or None."""
+        firsts = {code: first_sentence(text) for code, text in texts.items()}
+        for some in (texts, firsts) if all(firsts[code] != texts[code] for code in texts) else (texts,):
+            if holds(await self.requests.check(*here.proof_by_the_sheet(question, some["en"]))):
+                return some
+        return None
 
 
 async def _says_private(writing, languages):

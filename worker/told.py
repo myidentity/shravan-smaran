@@ -108,7 +108,7 @@ SHEET = "What is known of the book itself, of its writer and of this app:\n{abou
 PROOF_BY_THE_SHEET = {
     "tells": "Does the text above tell everything this answer says?",
     "adds": "Does the answer say anything about the book, its writer, a film, Svaram or this app that the text above does not tell?",
-    "gives": PROOF["gives"],
+    "gives": "Is the answer a reply to what was asked, be it a yes or a no?",
 }
 
 

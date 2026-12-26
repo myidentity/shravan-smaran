@@ -53,7 +53,7 @@ def test_whether_a_text_speaks_of_the_book_itself(text, language, is_it):
 @pytest.mark.parametrize(
     ("question", "is_it"),
     [
-        ("Hey, who is the author of the book?", True), ("Who r you?", True), ("ನೀವು ಯಾರು?", True), ("Has it been translated?", True), ("Is the rest of the book here?", True),
+        ("Hey, who is the author of the book?", True), ("Who r you?", True), ("ನೀವು ಯಾರು?", True), ("Has it been translated?", True), ("Is the rest of the book here?", True), ("ಇಡೀ ಪುಸ್ತಕದಲ್ಲಿ ಎಷ್ಟು ರಾತ್ರಿಗಳಿವೆ?", True),
         ("What does Shyam's mother ask of him?", False), ("What can Shyam do for her?", False), ("Who is Bayo?", False), ("ಬಯೋ ಯಾರು?", False), ("Who called him?", False),
     ],
 )  # fmt: skip

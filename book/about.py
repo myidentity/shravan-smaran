@@ -23,9 +23,9 @@ SPEAKS_OF_IT = {
 ASKS_OF_IT = {
     "en": re.compile(
         r"(?i:\bwho (?:are|r) you\b|\byour name\b|\babout yourself\b|\bwhat can (?:i|we|you) do (?:here|in this|with this)\b|\bthis app\b"
-        r"|\b(?:name|title) of (?:the|this) book\b|\bbook[’']s (?:name|title)\b|\bwho wrote (?:the|this) book\b|\b(?:night two|second night|other nights|rest of the book)\b|\bauthor\b|\b(?:been|it) translated\b)"
+        r"|\b(?:name|title) of (?:the|this) book\b|\bbook[’']s (?:name|title)\b|\bwho wrote (?:the|this) book\b|\bhow many nights\b|\b(?:night two|second night|other nights|rest of the book)\b|\bauthor\b|\b(?:been|it) translated\b)"
     ),
-    "kn": re.compile("(?:ನೀವು|ನೀನು|ನೀವ್) ಯಾರು|ನಿಮ್ಮ ಹೆಸರ|ನಿಮ್ಮ ಬಗ್ಗೆ|ಇಲ್ಲಿ (?:ನಾನು )?ಏನು ಮಾಡಬಹುದು|ಈ (?:ಆ್ಯಪ್|ಆಪ್)|ಪುಸ್ತಕದ ಹೆಸರ|ಎರಡನೇ ರಾತ್ರಿ|ಲೇಖಕ"),
+    "kn": re.compile("(?:ನೀವು|ನೀನು|ನೀವ್) ಯಾರು|ನಿಮ್ಮ ಹೆಸರ|ನಿಮ್ಮ ಬಗ್ಗೆ|ಇಲ್ಲಿ (?:ನಾನು )?ಏನು ಮಾಡಬಹುದು|ಈ (?:ಆ್ಯಪ್|ಆಪ್)|ಪುಸ್ತಕದ ಹೆಸರ|ಎಷ್ಟು ರಾತ್ರಿ|ಎರಡನೇ ರಾತ್ರಿ|ಲೇಖಕ"),
 }
 
 

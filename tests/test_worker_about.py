@@ -212,6 +212,23 @@ def test_in_a_talk_it_stands_on_the_sheet_or_is_not_said(tmp_path, made_night, s
     assert "Its writer is Sane Guruji" in sarvam.asked("proof")[0]["state"]
 
 
+def test_in_a_talk_too_the_first_sentence_alone_may_stand_on_the_sheet_in_every_language(tmp_path, made_night):
+    """In the measure "You can hear it or read it, and ask" was thrown away with what came after it."""
+    more = "en\tSane Guruji wrote it. He wrote it for his niece.\nkn\tಇದನ್ನು ಸಾನೆ ಗುರೂಜಿ ಬರೆದರು. ತಮ್ಮ ಸೊಸೆಗಾಗಿ ಬರೆದರು."
+    sarvam = InATalk(itself=0.9, told=0.0, answers=[more], of={"niece": {"tells": 0.1}})
+    assert said_in_a_talk(made_night, tmp_path, sarvam).texts == {"en": "Sane Guruji wrote it.", "kn": "ಇದನ್ನು ಸಾನೆ ಗುರೂಜಿ ಬರೆದರು."}
+    one_row_is_shorter = more.replace(" ತಮ್ಮ ಸೊಸೆಗಾಗಿ ಬರೆದರು.", "")
+    sarvam = InATalk(itself=0.9, told=0.0, answers=[one_row_is_shorter], of={"niece": {"tells": 0.1}})
+    assert said_in_a_talk(made_night, tmp_path, sarvam).kind == "not_known", "nobody knows whether the first ones say the same"
+
+
+def test_a_plain_no_is_an_answer_too(made_night):
+    """"Night Two is not here yet" did not count as giving what was asked for."""
+    _, asked = here_with(made_night).proof_by_the_sheet("Can I hear Night Two?", "It is not here yet.")
+    assert "a yes or a no" in asked["gives"]["instructions"]
+    assert "a yes or a no" not in here_with(made_night).proof_of_answer("Is it?", "No.")[1]["gives"]["instructions"], "the lines are asked as they were measured"
+
+
 @pytest.mark.parametrize("word", ["NOT_KNOWN", "NOT_TOLD"])
 def test_in_a_talk_too_it_is_said_plainly_that_it_is_not_known(tmp_path, made_night, word):
     words = said_in_a_talk(made_night, tmp_path, InATalk(itself=0.5, told=0.0, answers=[f"en\t{word}\nkn\t{word}"]))
