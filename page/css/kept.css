@@ -2,7 +2,7 @@
    The picture is a file (js/kept/picture.js); nothing here reaches its inside. */
 
 /* ---- the picture stands on the yellow field, as large as the presses leave it ---- */
-.sending { --field: var(--sunny); color: var(--on-field); }
+.sending { --field: var(--sunny); --bar: var(--sunny); position: relative; color: var(--on-field); }
 .sending .top { flex: none; padding: 10px 16px 0; }
 .picture { flex: 1; min-height: 0; margin: 10px var(--side) 0; container-type: size; display: grid; place-items: center; }
 .picture > * { width: min(100cqw, calc(100cqh * 2 / 3)); height: auto; aspect-ratio: 2 / 3; border-radius: 24px; box-shadow: 0 6px 0 var(--shade); }
@@ -21,7 +21,7 @@
 .send-row .pair { gap: 10px; }
 .send-row .pair:first-child .plain { flex: none; min-height: var(--main-high); padding: 0 20px; }
 .send-row .pair .main { flex: 1; min-width: 0; padding: 0 10px; }
-.send-row .pair .main:not(:has(.sign)) { font-size: 19px; } /* "Keep the picture" is longer than "Send it" */
+.send-row .pair .longer { gap: 7px; font-size: 19px; } /* "Keep the picture" and "Send the words" are longer than "Send it" */
 .send-row .pair + .pair { gap: 8px; }
 .send-row .pair + .pair button { flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 0 8px; gap: 7px; font-size: 16.5px; }
 .send-row .quiet { color: var(--ink); background: var(--paper-low); }
@@ -80,7 +80,12 @@
   .sending .top { padding-top: 6px; }
   .picture { margin-top: 8px; }
   .send-row { padding-block: 14px 14px; }
-  .sending .notice { margin-top: 10px; }
+  /* with a second row of presses the picture gets what the rest can give: lower presses, less room round it, and what is said stands beside the arrow */
+  .sending:has(.pair + .pair) .top { padding-top: 4px; }
+  .sending:has(.pair + .pair) .picture { margin-top: 5px; }
+  .sending:has(.pair + .pair) .send-row { gap: 6px; padding-block: 11px 10px; }
+  .sending:has(.pair + .pair) .pair:first-child button { min-height: 52px; }
+  .sending .notice { position: absolute; top: 4px; left: 76px; right: var(--side); height: 48px; margin: 0; display: grid; align-items: center; text-align: left; text-wrap: balance; }
   .its-words > span { font-size: 16px; }
 }
 
@@ -108,11 +113,15 @@
 /* a phone that two read on: far from the thumb, as every small way out */
 .not-you { flex: 0 1 auto; min-width: 48px; min-height: 48px; margin-left: auto; padding: 0 2px; font-size: 15px; font-weight: 500; line-height: 1.25; color: var(--on-tree); white-space: normal; text-wrap: balance; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 /* narrow phones, and the smallest */
-@media (max-width: 374px) { .send-row .pair + .pair .sign { display: none; } }
-@media (max-height: 620px) { .with-others { display: none; } } /* Club stands at the foot */
+@media (max-width: 374px) { .send-row :is(.pair + .pair, .longer) .sign { display: none; } }
+@media (max-height: 620px) {
+  .with-others { display: none; } /* Club stands at the foot */
+  .changing .wall { padding-top: 14px; }
+  .changing .wall > .to-choose { padding-bottom: 8px; mask-image: linear-gradient(black calc(100% - 14px), transparent); } /* three do not stand there whole: they scroll too */
+}
 @media (max-width: 345px) {
   .send-row .pair:first-child .plain { padding: 0 12px; }
-  .send-row .pair .main:not(:has(.sign)) { font-size: 17px; padding: 0 6px; }
+  .send-row .pair .longer { font-size: 17px; padding: 0 6px; }
   .changing .crown h1 { font-size: 22px; }
   .cards .crown:has(.sends) .choice .sign { display: none; }
   .row:has(.not-you) { gap: 6px; }
