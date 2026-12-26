@@ -234,7 +234,7 @@ def each_reads_at_her_own_book(club):
     """Asha by eye; the others by ear, Nikhil a little further than Meera. Each comes back by the third place at the foot."""
     asha, meera, nikhil = club.all
     for phone, way, line in ((asha, "read_myself", FIRST + 1), (nikhil, "read_to_me", FIRST + 5), (meera, "read_to_me", FIRST + 3)):
-        phone.tap("and_then")
+        phone.page.get_by_role("button", name=phone.words["letters"]["step"]["read"].format(night=phone.words["alone"]["night"])).click()
         phone.page.wait_for_url("**/")
         phone.tap(way)
         phone.wait_until(lambda phone=phone, line=line: phone.state()["you"] and phone.state()["you"]["furthest"] >= line, 15, "she reads")
