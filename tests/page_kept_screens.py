@@ -11,9 +11,11 @@ from pathlib import Path
 from book.cards import GIVEN, cards_file, load_cards
 from book.reading import Night
 from tests import page_cards_screens
+from tests.page_alone_book import called_as_in_the_book
 from tests.page_alone_photographs import photograph
+from tests.page_alone_texts import a_book, a_second
 from tests.page_browser import settle
-from tests.page_cards_server import NIGHT
+from tests.page_cards_server import NIGHT, NIGHT_TWO
 from tests.page_kept_browser import COPIES, KEEPS, NO_CLIPBOARD, NO_SHEET, SAYS_NO, TAKES, a_card, finished, longest
 
 LONG_NAME = "Venkatalakshmi Subrahmanyam Chandrasekha"
@@ -26,10 +28,10 @@ MORE = [
 ]  # fmt: skip
 
 
-def the_books_own():
-    """The cards that whoever finishes the first night is given, as the book's file has them."""
-    night = Night()
-    given = [card for card in load_cards(cards_file(night.part, night.folder)) if not card.dropped][:GIVEN]
+def the_books_own(number=1):
+    """The cards that whoever finishes this night is given, as the book's file has them."""
+    night = Night().in_the_making(number)
+    given = [card for card in load_cards(cards_file(night.part, night.folder, number)) if not card.dropped][:GIVEN]
     return [{**NIGHT[0], "title": card.title, "quote": {code: night.lines(code)[card.line] for code in ("en", "kn")}, "drawing": card.drawing} for card in given]
 
 
@@ -57,6 +59,41 @@ def _open(page, ready=".picture img"):
 def as_drawn(server, code, **more):
     _stands(server, code, **more)
     return TAKES, _open
+
+
+# ---- with Night Two finished too: hers is the newest, and one quiet press leads to the other
+
+
+def of_two(server, code):
+    finished_both(server, code)
+    return TAKES, _open
+
+
+def of_two_was_sent(server, code):
+    script, _ = of_two(server, code)
+    return script, lambda page: (_open(page), _tap(page, "send_kept"), _wait(page, "[data-press=to_the_book]"))
+
+
+def of_two_and_nothing_takes_it(server, code):
+    finished_both(server, code)
+    return NO_SHEET + COPIES + KEEPS, lambda page: (_open(page), _tap(page, "keep_picture"), _wait(page, ".notice:not(:empty)"))
+
+
+def the_other_ones(server, code):
+    script, _ = of_two(server, code)
+    return script, lambda page: (_open(page), _tap(page, "kept_of"), page.wait_for_timeout(300), _wait(page, ".picture img"))
+
+
+def change_it_of_two(server, code):
+    script, _ = of_two(server, code)
+    return script, lambda page: (_open(page), _tap(page, "change_kept"), _wait(page, ".to-choose"))
+
+
+def finished_both(server, code):
+    server.read(a_book(), a_second())
+    called_as_in_the_book(server)
+    server.be(code, line=server.book.numbered(2).last).hold(*NIGHT, *NIGHT_TWO, due=3)
+    server.kept, server.kept_of_two, server.own_name = the_books_own(), the_books_own(2), NAME[code]
 
 
 def one_card(server, code):
@@ -163,7 +200,7 @@ def a_cards_back(server, code):
 
 SCREENS = {one.__name__: one for one in (
     as_drawn, one_card, the_longest, being_made, was_sent, takes_no_file, takes_no_file_and_was_kept, no_sheet, copied, words_to_hold, no_connection, change_it, one_taken_away, one_stays,
-    three_fit, a_long_name, her_name, a_cards_back,
+    three_fit, a_long_name, her_name, a_cards_back, of_two, of_two_was_sent, of_two_and_nothing_takes_it, the_other_ones, change_it_of_two,
 )}  # fmt: skip
 
 

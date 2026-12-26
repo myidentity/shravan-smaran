@@ -87,6 +87,12 @@ def test_by_the_end_of_the_night(name, code, alone, opens):
 
 
 @CODES
+@pytest.mark.parametrize("name", ["two_ends", "two_ends_the_other_side", "two_ends_the_second", "two_ends_the_second_turned", "two_ends_the_third", "two_ends_the_third_turned"])
+def test_by_the_end_of_night_two_with_the_books_own_cards(name, code, alone, opens):
+    look(name, code, alone, opens)
+
+
+@CODES
 @pytest.mark.parametrize("name", ["the_longest_of_the_night", "the_longest_of_the_night_turned", "two_long_points_of_the_night"])
 def test_the_longest_of_the_night(name, code, alone, opens):
     look(name, code, alone, opens)

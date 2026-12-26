@@ -1,11 +1,10 @@
-// "What I kept from it": the night's cards as the book has them, which of them stand on the picture and under which name, and the picture itself, a file that this phone makes. The
+// "What I kept from it": the cards of a night as the book has them, which of them stand on the picture and under which name, and the picture itself, a file that this phone makes. The
 // server tells the cards and her own name (`night_cards`, server/MESSAGES.md, "What she kept") and is told nothing of what becomes of them.
 
 import { makePicture } from "./file.js";
 import { nightName } from "../night.js";
 import { FILE, copy, keep, send, wayOfThisPhone } from "./sheet.js";
 
-export const NIGHT = 1; // there is no other yet
 export const MOST = 3; // cards on the picture
 export const LETTERS = 40; // of the name on it
 const AGAIN = 2000; // milliseconds until the server is asked once more
@@ -15,9 +14,10 @@ const STILL_READ = 40000; // milliseconds in which a phone that saves the pictur
 export const cutName = (name) => [...name].slice(0, LETTERS).join("");
 
 export class Share {
-  /** `line`: the page's line to the server; `ask(t, more)`: a press, answered with {answer, why}; `kept`: what this phone holds at "/", where `chosen` and `signed` are hers. */
-  constructor({ line, ask, kept, draw }) {
-    Object.assign(this, { line, ask, kept, draw });
+  /** `line`: the page's line to the server; `ask(t, more)`: a press, answered with {answer, why}; `kept`: what this phone holds at "/", where `chosen` and `signed` are hers;
+   * `finished()`: the numbers of the nights that she has finished. */
+  constructor({ line, ask, kept, draw, finished }) {
+    Object.assign(this, { line, ask, kept, draw, finished });
     this.say = null;
     this.close();
   }
@@ -31,9 +31,10 @@ export class Share {
 
   // Coming and going
 
-  open() {
+  /** Of the night with this number. */
+  open(night) {
     this.close();
-    Object.assign(this, { opened: true, way: wayOfThisPhone() });
+    Object.assign(this, { night, opened: true, way: wayOfThisPhone() });
     this.fetch();
     this.draw();
   }
@@ -55,7 +56,7 @@ export class Share {
   async fetch() {
     clearTimeout(this.next);
     const turn = (this.asked = {});
-    const { answer } = await this.ask("night_cards", { night: NIGHT });
+    const { answer } = await this.ask("night_cards", { night: this.night });
     if (this.asked !== turn) return;
     if (answer?.cards?.length) {
       Object.assign(this, { told: answer, isAway: false });
@@ -79,9 +80,21 @@ export class Share {
     return this.told?.cards ?? [];
   }
 
-  /** The numbers of the cards on it, in the night's order: those she chose, as far as the night has them, else its first three. */
+  /** The other nights of which she has something to show. */
+  get others() {
+    return this.finished().filter((number) => number !== this.night);
+  }
+
+  /** What she chose, a list for each night by its number. A phone that holds one list alone has it from the time when there was only Night One. */
+  get hers() {
+    const held = this.kept.get("chosen");
+    if (Array.isArray(held)) return { 1: held };
+    return held && typeof held === "object" ? held : {};
+  }
+
+  /** The numbers of the cards on it, in the night's order: those she chose of this one, as far as the night has them, else its first three. */
   get chosen() {
-    const all = this.cards.map(({ number }) => number), hers = [this.kept.get("chosen") ?? []].flat();
+    const all = this.cards.map(({ number }) => number), hers = this.hers[this.night] ?? [];
     const there = all.filter((number) => hers.includes(number));
     return (there.length ? there : all).slice(0, MOST);
   }
@@ -97,21 +110,21 @@ export class Share {
   /** All that is painted (`picture.js`). A question of hers, a letter, a club: nothing here knows of any. */
   get what() {
     const { say, app, language, name } = this;
-    const words = { head: say.kept("title"), under: say.kept("from", { book: say("book"), night: nightName(say) }), app: app.split(" ") };
+    const words = { head: say.kept("title"), under: say.kept("from", { book: say("book"), night: nightName(say, this.night) }), app: app.split(" ") };
     return { cards: this.picked.map(({ title, quote }) => ({ title, quote })), name, language, words };
   }
 
   /** The words that go with it. The address is that of the app alone: what else stands in the page's may be a key. */
   get text() {
     const { say } = this;
-    return `${say.kept("sentence", { book: say("book"), night: nightName(say) })}\n${location.origin}`;
+    return `${say.kept("sentence", { book: say("book"), night: nightName(say, this.night) })}\n${location.origin}`;
   }
 
   choose(number) {
     const { chosen } = this, isOn = chosen.includes(number);
     if (isOn && chosen.length === 1) return void (this.notice = "one_stays");
     if (!isOn && chosen.length === MOST) return void (this.notice = "three_fit");
-    this.kept.set("chosen", isOn ? chosen.filter((one) => one !== number) : [...chosen, number]);
+    this.kept.set("chosen", { ...this.hers, [this.night]: isOn ? chosen.filter((one) => one !== number) : [...chosen, number] });
   }
 
   /** Emptied it stays empty: that is another thing than a name never touched. */

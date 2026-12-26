@@ -10,12 +10,12 @@ import { moment, paper, told, voiceOf } from "./sheet.js";
 const ask = (say, more = {}) => button({ press: "ask", sign: "mic", word: say("ask"), lit: true, ...more });
 
 export function listening(reader, say) {
-  const { held } = reader;
+  const { held, night } = reader;
   const presses = held
     ? foot(button({ press: "listen", sign: "play", word: say("tap_to_listen"), kind: "main big" }))
     : foot(button({ press: "again", sign: "again", word: say("again") }), ask(say), button({ press: "pause", sign: "stop", word: say("stop"), kind: "main" }));
   return paper({
-    row: html`${back(say, "leave")}${voiceOf(held ? "stands" : "heard")}${ways(reader, say)}`,
+    row: html`${back(say, "leave")}${voiceOf(held || !night ? "stands" : "heard")}${ways(reader, say)}`,
     field: told(reader),
     wall: html`${place(reader, say)}${notice(reader, say, { dark: false })}${presses}`,
   });

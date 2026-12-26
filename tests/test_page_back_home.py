@@ -1,5 +1,5 @@
-"""The first screen of whoever has finished the night: how far she has come. Who sees it and who does not, alone and in a club of each way; the nights from a list; and the press of a
-finished night, which begins it once more or goes on where she stopped inside a second reading."""
+"""The first screen of whoever has finished a night: how far she has come. Who sees it and who does not, alone and in a club of each way; the nights from a list; and the press of a
+finished night, which begins it once more or goes on where she stopped inside a second reading. Most of it on a book of one night: what Night Two adds stands in `test_page_back_nights.py`."""
 
 import pytest
 
@@ -14,6 +14,7 @@ from tests.phone import words_in
 pytestmark = pytest.mark.browser
 LINE = page_alone_screens.LINE
 PRESSES = "all => all.map((one) => one.dataset.press)"
+BOOKS = pytest.mark.parametrize("second", [None, True], ids=["one_night", "two"])
 CLUBS = pytest.mark.parametrize("club", [None, "together", "apart", "letters"])
 AFTER_THE_BOOK = ("You finished Night One.", "Night Two", "One night a day: when suits you?", "Once more", "Share what you kept")
 
@@ -64,7 +65,7 @@ def has_begun_after_the_evening(server):
     (reads_again, ["go_on", "suits", "suits", "suits", "suits", "share_kept"], "You finished Night One.", ("Where were we?", "minute", "Once more", "From the beginning")),
 ])  # fmt: skip
 def test_who_sees_what(alone, opens, club, who, presses, says, never):  # noqa: F811
-    alone.read(page_alone_screens.a_book())
+    alone.read(page_alone_screens.a_book(), None)
     who(alone)
     page = opens(script=of_the_club(club))
     page.wait_for_selector(f"[data-press={presses[0]}]")
@@ -90,11 +91,11 @@ def test_the_night_she_has_read_is_a_press_with_a_tick_and_the_next_one_is_none(
     page = bring("none_chosen", alone, code, opens)
     words, back = words_in(code)["alone"], words_in(code)["back"]
     one, two = page.locator(".nights li").all()
-    assert one.locator("b").inner_text() == words["night"] and one.locator("button .moon").count() == 1 and one.locator("button .was-read .sign").count() == 1
+    assert one.locator("b").inner_text() == words["nights"][0] and one.locator("button .moon").count() == 1 and one.locator("button .was-read .sign").count() == 1
     press = one.locator("button")
     assert (press.get_attribute("data-press"), press.inner_text()) == ("restart", back["once_more"])
-    assert press.get_attribute("aria-label") == f"{words['night']}, {words['part']}. {back['once_more']}"
-    assert (two.locator("b").inner_text(), two.locator("span").inner_text()) == (back["night_two"], back["not_here_yet"])
+    assert press.get_attribute("aria-label") == f"{words['nights'][0]}, {words['part']}. {back['once_more']}"
+    assert (two.locator("b").inner_text(), two.locator("span").inner_text()) == (words["nights"][1], back["not_here_yet"])
     assert two.locator(".moon").count() == 1 and two.locator(".was-read").count() == 0
     assert two.locator("button, a, [data-press], [role=button], [tabindex]").count() == 0
 
@@ -109,20 +110,18 @@ def test_a_finger_on_the_night_that_is_not_here_does_nothing(alone, opens):  # n
     assert everything(page) == before and len(alone.heard) == heard and page.url == f"{alone.address}/"
 
 
-def test_one_more_night_is_one_more_row_of_the_list(alone, opens):  # noqa: F811
-    page = bring("none_chosen", alone, "en", opens)
-    page.evaluate("""async () => { const { NIGHTS } = await import("/page/js/back/screens.js");
-      NIGHTS.push({ number: 3, isHere: false, name: () => "Night Three", under: () => "is not here yet" }); }""")
-    tap(page, "suits", "any")
-    assert page.locator(".nights b").all_inner_texts() == ["Night One", "Night Two", "Night Three"]
+# The press of a finished night, also with another one beside it
 
 
-# The press of a finished night
+def one_can(page, press):
+    """Whether this is what the moon of Night One does."""
+    return page.locator(f".nights li:first-child [data-press={press}]").count() == 1
 
 
+@BOOKS
 @pytest.mark.parametrize("way", ["ear", "eye"])
-def test_once_more_is_by_ear_or_by_eye_as_she_last_had_it_and_what_she_left_goes_on(alone, opens, way):  # noqa: F811
-    alone.read(page_alone_screens.a_book())
+def test_once_more_is_by_ear_or_by_eye_as_she_last_had_it_and_what_she_left_goes_on(alone, opens, way, second):  # noqa: F811
+    alone.read(page_alone_screens.a_book(), second)
     alone.be(line=alone.last - (way == "eye") * 3, furthest=alone.last, way=way).hold(*NIGHT, **LATER)
     page = opens(wait=".phone.home")
     tap(page, "restart")
@@ -133,27 +132,28 @@ def test_once_more_is_by_ear_or_by_eye_as_she_last_had_it_and_what_she_left_goes
     page.wait_for_selector(".phone.home")
     line = alone.you["line"]
     assert (alone.you["furthest"], alone.you["finished"]) == (alone.last, False) and line < alone.last
-    assert has(page, "go_on") and not has(page, "restart")
-    assert "minute" not in everything(page) and "Where were we?" not in everything(page)
+    assert one_can(page, "go_on") and not one_can(page, "restart")
+    assert "minute" not in page.locator(".nights li:first-child").inner_text() and "Where were we?" not in everything(page)
     tap(page, "go_on")
     page.wait_for_selector(".page" if way == "eye" else ".phone.sheet:not(.paged)")
     assert line <= alone.you["line"] <= line + 1 and len(alone.said("restart")) == 1
 
 
+@BOOKS
 @pytest.mark.parametrize("way", ["ear", "eye"])
-def test_when_she_has_come_to_the_end_again_it_can_be_begun_once_more(alone, opens, way):  # noqa: F811
+def test_when_she_has_come_to_the_end_again_it_can_be_begun_once_more(alone, opens, way, second):  # noqa: F811
     """Also before the server has said so: the line is dead while she reads."""
-    alone.read(page_alone_screens.a_book())
+    alone.read(page_alone_screens.a_book(), second)
     alone.be(line=alone.last, furthest=alone.last, way=way, finished=False).hold(*NIGHT, **LATER)
     page = opens(wait=".phone.home")
-    assert has(page, "go_on")
+    assert one_can(page, "go_on")
     alone.drop(stay_away=True)
     tap(page, "go_on")
     page.wait_for_selector(".page" if way == "eye" else ".phone.the-end")
     page.wait_for_timeout(1300)
     tap(page, "leave")
     page.wait_for_selector(".phone.home")
-    assert has(page, "restart") and not has(page, "go_on") and not alone.you["finished"]
+    assert one_can(page, "restart") and not one_can(page, "go_on") and not alone.you["finished"]
 
 
 def test_who_changes_her_language_here_reads_it_all_in_the_other(alone, opens):  # noqa: F811
@@ -161,7 +161,7 @@ def test_who_changes_her_language_here_reads_it_all_in_the_other(alone, opens): 
     tap(page, "language", "kn")
     page.wait_for_selector(":root[lang=kn] .phone.home")
     back = words_in("kn")["back"]
-    assert page.locator(".home h1").inner_text() == back["finished"]
+    assert page.locator(".home h1").inner_text() == back["finished"].format(night=words_in("kn")["alone"]["nights"][0]) == "ರಾತ್ರಿ 1 ಮುಗಿಸಿದಿರಿ."
     assert page.locator(".home .promise-box p").inner_text() == f"{back['greets']['sleep']} {back['cards_here']}"
     assert alone.said("language")[-1]["code"] == "kn"
 

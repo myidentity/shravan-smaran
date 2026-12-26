@@ -12,13 +12,20 @@ const HANGING = 3; // pictures in the tree when all is done
 
 /** Whether the server still has the card of this press for today. "Not today" is of all of them. */
 const holds = ({ cards }, { card }) => (card === null ? cards.length > 0 : cards.some(({ number }) => number === card));
-const isOfTheNight = (cards) => cards.length > 0 && cards.every((card) => card.new && card.from === "night");
+const isNew = (card) => card.from === "night" && card.new;
+
+/** Which of the cards of today stand together under one sentence, the first ones first: the new ones of ONE night, on the day they were given or where nothing else is there; else all
+ * that came back. Gives the number of that night, or null. */
+function togetherWith([first, ...more]) {
+  return isNew(first) && (first.given || more.every(isNew)) ? first.night : null;
+}
 
 export class Cards {
   /** `line`: the line to the server; `ask(t, more)`: a press, answered with {answer, why}; `place()`: where this page is; `there()`: where the server has
-   * her; `comeBack()`: this page is hers again, if a newer one had replaced it; `nobody()`: the server knows nobody here yet, so there is nothing to ask. */
-  constructor({ line, ask, place, there, comeBack, draw, nobody = () => false }) {
-    Object.assign(this, { line, ask, place, there, comeBack, draw, nobody });
+   * her; `comeBack()`: this page is hers again, if a newer one had replaced it; `nobody()`: the server knows nobody here yet, so there is nothing to ask;
+   * `night()`: the number of the night that she has open: a club reads the first. */
+  constructor({ line, ask, place, there, comeBack, draw, nobody = () => false, night = () => 1 }) {
+    Object.assign(this, { line, ask, place, there, comeBack, draw, nobody, night });
     this.any = { has: false, today: false }; // what the server says without being asked
     this.clubLight = false; // and at "/", that somebody of her club has written: the light stands beside that of the cards (foot.js)
     this.untold = []; // {t, card, drawing}: presses, until the server has answered
@@ -58,8 +65,8 @@ export class Cards {
   close() {
     this.hush();
     clearTimeout(this.timer);
-    Object.assign(this, { wish: null, isAwaited: false, isOpen: false, asked: false, told: null, rests: false, evening: false });
-    Object.assign(this, { number: null, turned: false, many: 0, pictures: [], gone: new Set() });
+    Object.assign(this, { wish: null, isAwaited: false, isOpen: false, asked: false, told: null, rests: false });
+    Object.assign(this, { number: null, turned: false, of: null, many: 0, pictures: [], gone: new Set() }); // `of`: the night whose new ones stand together now, or null
   }
 
   /** Any press while the night's cards were expected: whatever comes now comes too late. True if the screen it was meant for is over already. */
@@ -91,7 +98,9 @@ export class Cards {
     const before = this.card?.number;
     this.told = message;
     this.gone = new Set(this.untold.filter((press) => press !== this.standing).map(({ card }) => card)); // the rest is in the message already
-    if (!this.isOpen && this.wish === "night" && !isOfTheNight(this.left)) return void (this.close(), this.draw());
+    const hasTonights = this.place() !== "door" && this.left.some((card) => isNew(card) && card.given && card.night === this.night());
+    if (!this.isOpen && this.wish === "night" && !hasTonights) return void (this.close(), this.draw());
+    if (!this.isOpen && hasTonights) this.seat(this.night()); // at the end of a night its own come alone: the others wait behind the tab
     clearTimeout(this.timer);
     Object.assign(this, { isOpen: true, isAwaited: false });
     if (this.card?.number !== before) {
@@ -102,11 +111,16 @@ export class Cards {
     this.draw();
   }
 
-  /** The first cards of an evening, or of a day: how many there are, and whether they are the new ones of the night. */
+  /** The first ones of the day, and the next ones when none of those that stood together is left. */
   sit() {
-    const { left } = this;
-    if (left.length === 0) this.many = 0;
-    else if (this.many === 0) Object.assign(this, { many: left.length, evening: isOfTheNight(left), pictures: [], rests: false });
+    if (this.left.length === 0) this.many = 0;
+    else if (this.many === 0 || this.here.length === 0) this.seat(togetherWith(this.left));
+  }
+
+  /** `of`: see `togetherWith`. The pictures of those that stood there before them stay in the tree. */
+  seat(of) {
+    Object.assign(this, { of, rests: false, pictures: this.many === 0 ? [] : this.pictures });
+    this.many = this.here.length;
   }
 
   /** The line is new: the server tells this page nothing of cards before it is asked. */
@@ -142,19 +156,34 @@ export class Cards {
     return this.told?.cards.filter(({ number }) => !this.gone.has(number)) ?? [];
   }
 
+  /** Of these the ones that stand together now, under one sentence. */
+  get here() {
+    return this.evening ? this.left.filter((card) => isNew(card) && card.night === this.of) : this.left;
+  }
+
+  /** They are the new ones of a night, and not some that came back. */
+  get evening() {
+    return this.of !== null;
+  }
+
   /** The one on the screen, or null. */
   get card() {
-    return this.left.find(({ number }) => number === this.number) ?? this.left[0] ?? null;
+    return this.here.find(({ number }) => number === this.number) ?? this.here[0] ?? null;
   }
 
   /** This one and those behind it. */
   get coming() {
-    return this.left.slice(this.left.indexOf(this.card));
+    return this.here.slice(this.here.indexOf(this.card));
   }
 
-  /** The first card of today: nothing has been pressed yet, and nothing stood before it. */
+  /** None of today comes after this one, here or behind the tab. */
+  get isLast() {
+    return this.coming.length === 1 && this.left.length === this.here.length;
+  }
+
+  /** The first of those that stand together: none of them has been pressed yet, and none stood before it. */
   get isFirst() {
-    return this.left.length === this.many && this.card === this.left[0];
+    return this.here.length === this.many && this.card === this.here[0];
   }
 
   /** A press on this card is still on its way, and there is no line. */
@@ -196,8 +225,8 @@ export class Cards {
 
   goOn({ card, drawing }) {
     this.standing = null;
-    const at = this.left.findIndex(({ number }) => number === card);
-    const after = this.left[at + 1] ?? null;
+    const at = this.here.findIndex(({ number }) => number === card);
+    const after = this.here[at + 1] ?? null;
     if (card === null) this.rests = true;
     else if (at < 0) return;
     else {
@@ -205,9 +234,10 @@ export class Cards {
       this.pictures = [...this.pictures, drawing].slice(-HANGING);
     }
     Object.assign(this, { number: after?.number ?? null, turned: false });
-    if (this.left.length > 0 && !this.rests) return;
-    this.any = { ...this.any, today: false };
+    if (this.here.length > 0 && !this.rests) return;
+    this.any = { ...this.any, today: !this.rests && this.left.length > 0 };
     if (this.evening && this.place() !== "door") this.close(); // there the end of the night stands still
+    else if (!this.rests) this.sit();
   }
 
   /** Tells the server, one press after the other. One that finds no line, or no answer, is told again: a second time it counts for nothing. */

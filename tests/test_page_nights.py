@@ -133,6 +133,9 @@ def test_half_way_in_night_two_and_in_night_one_once_more_each_goes_on_where_it_
     tap(page, "go_on", 2)
     wait_for(page, lambda: alone.you["place"] == "reading")
     assert alone.said("go_on")[0]["night"] == 2 and alone.you["line"] == first + 9
+    page.wait_for_selector(".sheet p.now")
+    page.wait_for_function("!book().paused && book().currentTime > 0")
+    assert int(page.locator(".sheet p.now").get_attribute("data-key")) == first + 9 and page.evaluate("book().currentTime") >= alone.second["en"]["starts"][str(first + 9)]
 
 
 def test_what_she_presses_without_a_line_is_brought_to_the_server_in_the_right_night(alone, opens):  # noqa: F811

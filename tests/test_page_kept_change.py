@@ -69,7 +69,7 @@ def test_she_takes_one_away_and_writes_another_name_and_that_is_what_is_sent(alo
     tap(page, "send_kept")
     page.wait_for_function("window.handed.length > 0")
     assert handed(page)["same"]
-    assert (holds(page)["chosen"], holds(page)["signed"]) == ([1, 3], "Meera")
+    assert (holds(page)["chosen"], holds(page)["signed"]) == ({"1": [1, 3]}, "Meera"), "a list for each night"
     assert not [message for message in alone.heard if "Meera" in str(message) or "chosen" in str(message)], "it is told to nobody"
 
 

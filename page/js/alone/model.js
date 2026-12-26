@@ -52,9 +52,13 @@ export class Reader {
     this.cards = new Cards({
       line: this.server, ask: (t, more) => this.server.ask(t, more), place: () => this.place, there: () => this.you?.place,
       comeBack: () => this.replaced && this.comeBack(), draw: () => this.draw(), nobody: () => !this.you && !this.kept.get("secret"),
+      night: () => this.open.number,
     });
     this.hour = new Hour(kept);
-    this.share = new Share({ line: this.server, ask: (t, more) => this.server.ask(t, more), kept, draw: () => this.draw() });
+    this.share = new Share({
+      line: this.server, ask: (t, more) => this.server.ask(t, more), kept, draw: () => this.draw(),
+      finished: () => this.rows.filter((row) => this.stageOf(row) === "finished").map(({ number }) => number),
+    });
   }
 
   hello(page) {
@@ -72,6 +76,11 @@ export class Reader {
   /** Its lines and its sound. Any other night is fetched only when she opens it. */
   get night() {
     return this.nights.get(this.language, this.open.number);
+  }
+
+  /** Its lines have not come for a while: there is nothing to read, and the screen says why. */
+  get isLate() {
+    return this.nights.isLate(this.language, this.open.number);
   }
 
   /** The furthest line she has come to in the whole book: by what the server last said, or by this page, whichever is further. */

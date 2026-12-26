@@ -3,6 +3,7 @@
 import { draw } from "../alone/parts.js";
 import { button, crown, field, foot, frame, lean, pair } from "../alone/screens/frame.js";
 import { html } from "../html.js";
+import { nightName } from "../night.js";
 import { backdrop, canopy, holding } from "./drawings.js";
 import { MOST } from "./model.js";
 
@@ -42,7 +43,10 @@ function presses(share, say) {
   return html`<nav class="send-row" data-key="send">${pair(change, can === "none" ? keep("main") : send)}${under.length > 0 && html`<div class="pair" data-key="under">${under}</div>`}</nav>`;
 }
 
-const thePicture = (share, say) => html`<main class="phone sending"><header class="top" data-key="top">${arrow("leave_kept", say)}</header>${theFile(share, say)}${says(share, say)}${presses(share, say)}</main>`;
+/** To the picture of another night, by its name. */
+const ofAnother = (share, say) => share.others.map((number) => button({ press: "kept_of", value: number, word: nightName(say, number), kind: "quiet" }));
+
+const thePicture = (share, say) => html`<main class="phone sending"><header class="top" data-key="top">${arrow("leave_kept", say)}${ofAnother(share, say)}</header>${theFile(share, say)}${says(share, say)}${presses(share, say)}</main>`;
 
 /** Nothing can be copied here: the words stand there to be held. */
 function wordsToHold(share, say) {
