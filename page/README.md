@@ -19,6 +19,8 @@ club's link is the last part of its address. They have one look and share all th
 - `preview.png`: the one picture that a messenger shows for an address of this app, made of `preview.svg` by `preview.py`. The lines that name it are written into every page by `server/preview.py`.
 - `js/html.js`, `js/guard.js`: how a screen is drawn, and that a button which has just come takes no press at first.
 - `js/back_key.js`: the phone's own back key presses the arrow that stands on the screen; where none stands, it leaves.
+- `#no-files` in each of the three pages, with its own style and its own few lines of program: what is said, after six seconds, when the files of the page do not come. It is the same text three times, for any file
+  that they shared might be the one that is missing. The page's first drawing takes it away.
 
 - `css/cards.css` and `js/cards/`: the cards, the same on both pages. `model.js`: which come today, which side is shown, what is read aloud, and the presses
   that the server has not heard of yet; `screens.js`: a card's two sides, by the night's end and on a later day; `resting.js`: what stands there when no card

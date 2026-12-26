@@ -3,6 +3,7 @@
 const WAITS = [500, 1000, 2000, 5000]; // milliseconds before each new try; the last one again and again
 const PATIENCE = 3000; // a press that has no answer by then did not work
 const SILENCE = 25000; // the server says something every 10 seconds: a line that says nothing for so long is dead
+const FIRST_WORD = 6000; // it answers a new page at once: whoever has heard nothing by then has no connection, and her screen may still be empty
 
 export class Connection {
   /** `hello()` gives what the first message says, `hear(message)` takes what is not an answer. */
@@ -12,6 +13,7 @@ export class Connection {
     this.wanted = false;
     this.greeted = false; // the server has answered this connection's hello
     this.lastWord = Date.now(); // when the server last said anything, on whichever line
+    this.patience = FIRST_WORD; // until its first word
     this.tries = 0;
     this.count = 0;
     this.pending = new Map(); // number: {message, sent, settle}
@@ -44,7 +46,7 @@ export class Connection {
 
   /** For so long nothing has come, however often it was tried, that what the screen shows may not be true any more. */
   get isDark() {
-    return this.wanted && Date.now() - this.lastWord > SILENCE;
+    return this.wanted && Date.now() - this.lastWord > this.patience;
   }
 
   connect() {
@@ -71,6 +73,7 @@ export class Connection {
 
   take(text) {
     this.heardAt = this.lastWord = Date.now();
+    this.patience = SILENCE;
     let message;
     try {
       message = JSON.parse(text);

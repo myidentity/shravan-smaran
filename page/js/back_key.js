@@ -7,6 +7,7 @@
 
 const DEEP = 6; // screens between the innermost arrow and a first screen, and one or two to spare
 const ARROW = "button.round[data-press]";
+const DRAWN = ".phone";
 const NOT_SAID_YET = ".awaited"; // the server has not said yet where she is
 
 const at = () => history.state?.inside ?? 0; // 0: the entry the page was opened with
@@ -23,7 +24,7 @@ export function hearBackKey(app, press, isFirst = () => false) {
   };
 
   function follow() {
-    if (returns || !app.firstChild || app.querySelector(NOT_SAID_YET)) return;
+    if (returns || !app.querySelector(DRAWN) || app.querySelector(NOT_SAID_YET)) return;
     if (arrow()) {
       if (touched || at() === 0) for (let k = at() + 1; k <= DEEP; k++) history.pushState({ inside: k }, "");
     } else if (at() > 0) {

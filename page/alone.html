@@ -7,6 +7,30 @@
 <meta name="theme-color" content="#45184f" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b0a23" media="(prefers-color-scheme: dark)">
 <title>Shravan Smaran</title>
+<!-- When the files that this page is made of do not come. All of it stands here, before anything that has to be fetched, and alike in the three pages; #no-files is below. -->
+<style>
+#no-files { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 24px; padding: 24px; text-align: center; font: 700 26px/1.4 system-ui, sans-serif; background: #fff8ec; color: #2b1033; }
+#no-files[hidden] { display: none; }
+#no-files p { margin: 0; }
+#no-files button { min-height: 56px; padding: 0 32px; border: 0; border-radius: 28px; font: 700 20px/1.4 system-ui, sans-serif; background: #45184f; color: #fff8ec; }
+@media (prefers-color-scheme: dark) {
+  #no-files { background: #2f1b39; color: #fff1dc; }
+  #no-files button { background: #ffc94d; color: #2b1033; }
+}
+</style>
+<script>
+setTimeout(() => {
+  const said = document.getElementById("no-files");
+  if (!said) return; // the page has drawn itself, and with that it is gone
+  const code = /^kn\b/i.test(navigator.language) ? "kn" : "en";
+  for (const one of said.querySelectorAll(`:not([lang=${code}])`)) one.remove();
+  document.documentElement.lang = code;
+  said.hidden = false;
+  // nothing is painted while a style is on its way: until it has come it is for no screen
+  for (const link of document.querySelectorAll("link[rel=stylesheet]")) if (!link.sheet) Object.assign(link, { onload: () => (link.media = ""), media: "none" });
+}, 6000);
+</script>
+<!-- the files -->
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,6 +46,9 @@
 <script type="module" src="/page/js/alone/main.js"></script>
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><section id="no-files" data-key="no-files" role="alert" hidden>
+<p lang="en">No connection just now.</p><button type="button" lang="en" onclick="location.reload()">Try again</button>
+<p lang="kn">ಈಗ ಸಂಪರ್ಕ ಇಲ್ಲ.</p><button type="button" lang="kn" onclick="location.reload()">ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ</button>
+</section></div>
 </body>
 </html>
