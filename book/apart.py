@@ -44,8 +44,8 @@ def who_speaks_much(book, night, part, language, lines):
     return {who: voice for who, voice in voices.items() if who == TELLER or count[voice] >= MUCH}
 
 
-def _said_by(recorder, voice, language):
-    """The three lines as this voice said them, one after the other."""
+def _said_by(recorder, language):
+    """The three lines as a voice said them, one after the other: its recorder keeps nothing else."""
     sounds = sorted((recorder.folder / language).glob("*.wav"))
     return join([trimmed(samples_in(sound.read_bytes())) for sound in sounds])[0]
 
@@ -73,7 +73,7 @@ def _apart(args, env, make_client, data):
     for who, voice in voices.items():
         recorders[voice].client = client
         recorders[voice].record(args.lang, said, read[voice])
-        samples = _said_by(recorders[voice], voice, args.lang)
+        samples = _said_by(recorders[voice], args.lang)
         heard = hear(client, ledger, pace, wav(samples), args.lang, names, len(samples) / RATE)
         pitches[who], faults[who] = pitch_of(samples), fault_in(heard, [(voice, " ".join(said.values()))])
         tell(f"  {who}: {voice}, {pitches[who]:.0f} Hz, {_loudness(samples):.1f} dB, {len(samples) / RATE:.1f} s; {faults[who] or 'says its words'}")
