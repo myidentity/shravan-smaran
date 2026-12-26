@@ -171,7 +171,7 @@ def test_a_voice_that_breaks_off_is_no_voice(alone, opens):
 
 def test_a_side_without_a_sound_has_no_press_for_it(cards):
     page = cards({**OWN, "sounds": {"front": None, "back": "/said/w1/back"}})
-    assert not has(page, "say") and buttons(page) == ["not_today", "show", "book", "club"]
+    assert not has(page, "say") and buttons(page) == ["not_today", "show", "book", "shelf", "club"]
     tap(page, "show")
     assert has(page, "say")
     page.reload()

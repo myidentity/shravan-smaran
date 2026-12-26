@@ -87,7 +87,7 @@
 
 /* ---- a narrow phone: two books on a board ---- */
 @media (max-width: 345px) {
-  .tabs:has([data-press="shelf"]) { padding-inline: 4px; gap: 0; }
+  .tabs:has([data-press="shelf"]) { padding-inline: 6px; gap: 0; }
   .books { --across: 2; --gap: 18px; }
   .books li:nth-child(n)::before, .books li:nth-child(n)::after { content: none; }
   .books li:nth-child(2n + 1)::before, .books li:nth-child(2n + 1)::after { content: ""; width: calc(200% + var(--gap) + 24px); }

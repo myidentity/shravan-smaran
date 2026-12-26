@@ -103,7 +103,7 @@ def test_from_the_end_of_night_one_to_the_end_of_night_two(opens, code, way):
     page.wait_for_selector(".phone.home")
     assert page.locator(".home h1").inner_text() == words["back"]["finished"].format(night=one)
     row = page.locator(".nights").inner_text()
-    assert one in row and two in row and three in row and CALLED[code] in row
+    assert [one.inner_text() for one in page.locator(".nights b").all()] == words["alone"]["moons"] and CALLED[code] in row
     assert app.her["furthest"] == LAST and page.locator(".main").inner_text() == words["back"]["begin"]
     app.is_hers(page)
     fetched = page.evaluate("performance.getEntriesByType('resource').map((one) => one.name)")

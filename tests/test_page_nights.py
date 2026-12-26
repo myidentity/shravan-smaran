@@ -43,9 +43,9 @@ def test_who_has_finished_night_one_finds_night_two_with_its_name_and_its_minute
     page = opens(wait=".phone.home")
     assert page.locator(".phone h1").inner_text() == "You reached Milestone One."
     assert rows(page) == [
-        ["Milestone One, The banyan tree", "restart", None],
-        [f"Milestone Two, {CALLED['en']}, 9 minutes", "go_on", "2"],
-        ["Milestone Three, is not here yet", None, None],
+        ["One, The banyan tree", "restart", None],
+        [f"Two, {CALLED['en']}, 9 minutes", "go_on", "2"],
+        ["Three, is not here yet", None, None],
     ]
     assert page.locator("button.main").inner_text() == "Begin" and page.locator("button.main").count() == 1
     assert "share_kept" in page.locator(".foot button").evaluate_all("all => all.map((one) => one.dataset.press)")
@@ -67,7 +67,7 @@ def test_where_night_two_is_not_here_everything_is_as_with_one_night(alone, open
     alone.read(a_night(), None)
     finished_one(alone)
     page = opens(wait=".phone.home")
-    assert rows(page) == [["Milestone One, The banyan tree", "restart", None], ["Milestone Two, is not here yet", None, None]]
+    assert rows(page) == [["One, The banyan tree", "restart", None], ["Two, is not here yet", None, None]]
     assert page.locator("button.main").inner_text() == "Share what you kept" and not page.locator('[data-press="go_on"]').count()
 
 
@@ -112,9 +112,9 @@ def test_who_has_finished_both_reads_so_and_may_hear_each_once_more(alone, opens
     page = opens(wait=".phone.home")
     assert page.locator(".phone h1").inner_text() == "You reached Milestone Two."
     assert rows(page) == [
-        ["Milestone One, The banyan tree", "restart", "1"],
-        [f"Milestone Two, {CALLED['en']}", "restart", None],
-        ["Milestone Three, is not here yet", None, None],
+        ["One, The banyan tree", "restart", "1"],
+        [f"Two, {CALLED['en']}", "restart", None],
+        ["Three, is not here yet", None, None],
     ]
     assert page.locator("button.main").inner_text() == "Share what you kept"
     tap(page, "restart", 1)
@@ -129,7 +129,7 @@ def test_half_way_in_night_two_and_in_night_one_once_more_each_goes_on_where_it_
     page = opens(wait=".phone.home")
     assert page.locator(".phone h1").inner_text() == "You reached Milestone One."
     one, two_, _ = rows(page)
-    assert one == ["Milestone One, The banyan tree", "go_on", None] and two_[0].startswith(f"Milestone Two, {CALLED['en']}, ") and two_[0].endswith("minutes left") and two_[1:] == ["go_on", "2"]
+    assert one == ["One, The banyan tree", "go_on", None] and two_[0].startswith(f"Two, {CALLED['en']}, ") and two_[0].endswith("minutes left") and two_[1:] == ["go_on", "2"]
     tap(page, "go_on", 2)
     wait_for(page, lambda: alone.you["place"] == "reading")
     assert alone.said("go_on")[0]["night"] == 2 and alone.you["line"] == first + 9
@@ -168,7 +168,7 @@ def test_when_night_two_ends_the_page_says_so_of_night_two(alone, opens):  # noq
 @pytest.mark.parametrize("code", ["en", "kn"])
 def test_no_sentence_of_the_apps_own_names_a_night_by_itself(code):
     """Each takes the night it speaks of. The names stand in one list; what the part of Night Two is called comes from the server."""
-    said = json.dumps({**WORDS[code], "alone": {**WORDS[code]["alone"], "nights": []}, "svaram": {}, "evening": {}}, ensure_ascii=False)
+    said = json.dumps({**WORDS[code], "alone": {**WORDS[code]["alone"], "nights": [], "moons": []}, "svaram": {}, "evening": {}}, ensure_ascii=False)
     assert not [name for name in WORDS[code]["alone"]["nights"] if name in said] and len(WORDS[code]["alone"]["nights"]) == 3
     assert CALLED[code] not in said and "lighthouse" not in said.lower() and "ದೀಪಸ್ತಂಭ" not in said
 

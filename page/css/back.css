@@ -53,6 +53,7 @@
 @media (max-height: 740px) {
   .home .crown { padding-top: 6px; }
   .home .promise-box { padding: 9px 6px 3px; }
+  :is(.home .promise-box h1, .wall > h1[data-key="over"]) { font-size: min(var(--head-size), 25px); } /* "You reached Milestone One." stands on one row, or the moons, and the book's text, would have one less */
   .home .promise-box p { margin-top: 1px; font-size: 17px; }
   .nights { inset-block: 33px 4px; }
   .nights b { font-size: 18px; }
@@ -61,6 +62,9 @@
   .times button { min-height: 48px; }
   .waits { margin-top: 8px; }
   .home:is(:has(.notice:not(:empty)), :has(.many)) .waits { display: none; } /* what is wrong now stands in its place, or the moons would have none; and three moons need it */
+}
+@media (max-height: 740px) and (max-width: 374px) {
+  :is(.home .promise-box h1, .wall > h1[data-key="over"]) { font-size: min(var(--head-size), 23px); }
 }
 /* a little lower still: the sentence that greets her keeps its row, and what stands under the four gives it; where something is wrong, that is said first */
 @media (max-height: 655px) {
@@ -103,6 +107,7 @@
   .times .chosen .sign { width: 14px; height: 14px; }
 }
 @media (max-width: 345px) and (max-height: 655px) { .home .waits { display: none; } }
+@media (max-width: 345px) and (max-height: 620px) { .home .promise-box h1 { font-size: 20px; } }
 
 /* ---- "Where were we?" on a narrow phone: the quieter of the two small presses may have two rows, or both would run over the edge of the wall ---- */
 @media (max-width: 380px) {

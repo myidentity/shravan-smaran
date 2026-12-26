@@ -171,7 +171,7 @@ not understood, or holds a number that makes no sense, changes nothing and close
   `paused` or `ended`; who has ended stands at the last line. `language`: the one they read in, or null.
 - `night`: which night the club is in for her; null at the door and at an open evening. In the `room`: that of her own line if she is in the middle of the book (`you.in_book`), else the first that somebody in the room has not finished,
   or the newest. With the book: the night of her line. `called`: what its part is called, in her language; null for Night One, whose name the page has itself. `waits`: true where the room is in a night that she has
-  finished though a later one is here, because somebody there has not: "Not everybody has reached Milestone One yet." It says nothing of who. It is told anew when somebody comes or goes, also while the count runs: what counts is who is
+  finished though a later one is here, because somebody there has not: "Not everybody is at Milestone One yet." It says nothing of who. It is told anew when somebody comes or goes, also while the count runs: what counts is who is
   there when it is over.
 - `you.line` is her place in `night`: her line where it stands in it; else, in the middle of it, her furthest line; else its first. The `line` of `people` is kept within the same night: whoever stands before it is at its first line, whoever
   stands behind it at its last. To who has the book open, somebody who is with the book in a later night is told of as `ended`, just as somebody who has finished hers; to who stands in the room their place stays `reading` or `paused`.

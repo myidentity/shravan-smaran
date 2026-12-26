@@ -1,4 +1,4 @@
-"""The three places at the foot, Book, Cards and Club: on which screens they stand, on which not, and where the third leads."""
+"""The four places at the foot of "/", Book, Shelf, Cards and Club: on which screens they stand, on which not, and where the last leads."""
 
 import pytest
 
@@ -30,7 +30,7 @@ def shown(name, alone, opens):
 def test_there_it_stands_and_shows_where_she_is(name, alone, opens):
     page = shown(name, alone, opens)
     places = page.locator(".tabs button")
-    assert [one.inner_text() for one in places.all()] == ["Book", "Cards", "Club"] and page.locator(".tabs").get_attribute("aria-label") == "Book, cards and club"
+    assert [one.inner_text() for one in places.all()] == ["Book", "Shelf", "Cards", "Club"] and page.locator(".tabs").get_attribute("aria-label") == "The places of the app"
     assert page.locator(".tabs [aria-current=page]").get_attribute("data-press") == WITH_IT[name]
     assert page.locator(".tabs").evaluate("one => one.getBoundingClientRect().bottom") == page.viewport_size["height"]
 

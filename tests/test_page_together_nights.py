@@ -16,7 +16,7 @@ from tests.test_page_nights_inside import WATCH
 pytestmark = pytest.mark.browser
 ME, A_LINE = 2, 0.6
 ROOM_TWO = {"en": "Milestone Two · The lamp on the hill", "kn": "ಮೈಲಿಗಲ್ಲು 2 · ಗುಡ್ಡದ ದೀಪ"}
-NOT_YET = {"en": "Not everybody has reached Milestone One yet.", "kn": "ಎಲ್ಲರೂ ಇನ್ನೂ ಮೈಲಿಗಲ್ಲು 1 ತಲುಪಿಲ್ಲ."}
+NOT_YET = {"en": "Not everybody is at Milestone One yet.", "kn": "ಎಲ್ಲರೂ ಇನ್ನೂ ಮೈಲಿಗಲ್ಲು 1 ತಲುಪಿಲ್ಲ."}
 CODES = pytest.mark.parametrize("code", ["en", "kn"])
 
 

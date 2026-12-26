@@ -16,7 +16,7 @@ LINE = page_alone_screens.LINE
 PRESSES = "all => all.map((one) => one.dataset.press)"
 BOOKS = pytest.mark.parametrize("second", [None, True], ids=["one_night", "two"])
 CLUBS = pytest.mark.parametrize("club", [None, "together", "apart", "letters"])
-AFTER_THE_BOOK = ("You reached Milestone One.", "Milestone Two", "One milestone a day: when suits you?", "Once more", "Share what you kept")
+AFTER_THE_BOOK = ("You reached Milestone One.", "Milestone Two", "One a day: when suits you?", "Once more", "Share what you kept")
 
 
 def of_the_club(club):

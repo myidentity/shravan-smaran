@@ -61,7 +61,7 @@ def test_none_before_she_presses_one_at_most_and_the_same_press_takes_it_off(alo
         assert chosen(page) == [which] and held(page) == {"which": which, "day": day_in_india()}
     tap(page, "suits", "dinner")
     assert chosen(page) == [] and held(page) is None and greets(page) is None
-    assert page.locator(".times[data-one][role=group]").get_attribute("aria-label") == "One milestone a day: when suits you?"
+    assert page.locator(".times[data-one][role=group]").get_attribute("aria-label") == "One a day: when suits you?"
 
 
 def test_it_stands_chosen_when_she_comes_back(alone, opens):  # noqa: F811
