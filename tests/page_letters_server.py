@@ -13,19 +13,20 @@ AFTER = 0.03  # seconds until the letters come after the answer to the press: th
 
 class LettersServer(TogetherServer):
     def __init__(self, folder, night=None):
-        self.letters = []  # {"number", "name", "colour", "you", "written", "words", "put": {code: words}, "comes"}, the oldest first
-        self.shows = False  # this page has them open
+        self.letters = []  # {"number", "night", "name", "colour", "you", "written", "words", "put": {code: words}, "comes"}, the oldest first
+        self.shows = None  # the number of the night whose letters this page has open
+        self.new = set()  # the nights after which one has come that she has not seen
         self.left_today = 20
         super().__init__(folder, night)
         self.kind = "letters"
 
     # Steering
 
-    def has(self, k, words, written="en", *, put=None, comes=False, you=False, name=None):
-        """The one with the figure number k wrote this in the language `written`. `put`: how it reads in another one; `comes`: that is still to come."""
+    def has(self, k, words, written="en", *, put=None, comes=False, you=False, name=None, night=1):
+        """The one with the figure number k wrote this after that night, in the language `written`. `put`: how it reads in another one; `comes`: that is still to come."""
         number = 5_000_000_000 + len(self.letters) * 77
         self.letters.append({
-            "number": number, "name": NAMES[k] if name is None else name, "colour": k, "you": you, "written": written, "words": words,
+            "number": number, "night": night, "name": NAMES[k] if name is None else name, "colour": k, "you": you, "written": written, "words": words,
             "put": put or {}, "comes": comes,
         })  # fmt: skip
         return number
@@ -48,9 +49,9 @@ class LettersServer(TogetherServer):
     def letters_message(self):
         code = self.you["language"]
         return {
-            "t": "letters", "night": 1, "today": {"left": self.left_today},
+            "t": "letters", "night": self.shows, "today": {"left": self.left_today},
             "readers": [{"name": one["name"], "colour": one["colour"], "language": one.get("language", "en")} for one in self.page["people"] if one["in"]],
-            "letters": [self._as_told(one, code) for one in self.letters],
+            "letters": [self._as_told(one, code) for one in self.letters if one["night"] == self.shows],
         }  # fmt: skip
 
     def _as_told(self, one, code):
@@ -61,18 +62,24 @@ class LettersServer(TogetherServer):
             "comes": one["comes"] and not put and not one["you"] and one["written"] != code,
         }  # fmt: skip
 
+    def has_read(self, night):
+        return self.page["night"] > night or (self.page["night"] == night and self.page["mine"] == "finished")
+
     def nights(self):
-        """Who has written, and nothing else, whether she has finished or not."""
-        wrote = list({(one["name"], one["colour"]): {"name": one["name"], "colour": one["colour"]} for one in self.letters if not one["you"]}.values())
-        has_she = any(one["you"] for one in self.letters)
-        return [{"night": 1, "open": self.page["mine"] == "finished", "new": False, "you": has_she, "wrote": wrote}] if self.letters else []
+        """After which night who has written, and nothing else, whether she has finished it or not; nothing of a night while the one before it is not finished."""
+        return [self._row(night) for night in (1, 2) if (night == 1 or self.has_read(night - 1)) and any(one["night"] == night for one in self.letters)]
+
+    def _row(self, night):
+        there = [one for one in self.letters if one["night"] == night]
+        wrote = list({(one["name"], one["colour"]): {"name": one["name"], "colour": one["colour"]} for one in there if not one["you"]}.values())
+        return {"night": night, "open": self.has_read(night), "new": night in self.new, "you": any(one["you"] for one in there), "wrote": wrote}
 
     def state(self):
         told = super().state()
         return {**told, "page": {**told["page"], "nights": self.nights()}} if told["page"] and self.kind == "letters" else told
 
     async def _tell_letters(self):
-        if self.shows:
+        if self.shows is not None:
             await self._send(self.letters_message())
 
     def _soon(self):
@@ -81,22 +88,23 @@ class LettersServer(TogetherServer):
     # What a page says
 
     def _on_hello(self, message):
-        self.shows = False  # a new line is told none of them unasked
+        self.shows = None  # a new line is told none of them unasked
         return super()._on_hello(message)
 
     def _on_letters(self, message):
-        if self.page["mine"] != "finished" or message["night"] != 1:
+        if message["night"] not in (1, 2) or not self.has_read(message["night"]):
             return False
-        self.shows = True
+        self.shows = message["night"]
+        self.new.discard(self.shows)
         self._soon()
 
     def _on_letters_shut(self, _):
-        self.shows = False
+        self.shows = None
 
     def _on_send_letter(self, message):
-        if self.page["mine"] != "finished":
+        if message["night"] not in (1, 2) or not self.has_read(message["night"]):
             return False
-        self.has(self.you["colour"], message["words"], self.you["language"], you=True, name=self.you["name"])
+        self.has(self.you["colour"], message["words"], self.you["language"], you=True, name=self.you["name"], night=message["night"])
         self._soon()
 
     def _on_take_back(self, message):

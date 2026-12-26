@@ -1,6 +1,7 @@
 // Who will read the letter that she writes, in one sentence: the others of the club as the server tells them, each with the language they read in.
 
 import { nameOf } from "../../together/people.js";
+import { hasFinished } from "../nights.js";
 
 const NAMED = 2; // so many are named where not all have room
 
@@ -13,8 +14,9 @@ function names(readers, say) {
   return say.letters("names.more", { a, b, n: say.letters("so_many")[all.length - NAMED] });
 }
 
-/** Whether what she writes is still closed for somebody: it opens when they finish the night. `people`: all the others of the club; whoever comes along later has the night before them, too. */
-export const readsLater = (people) => !people.length || people.some(({ far }) => far !== "finished");
+/** Whether what she writes after this night is still closed for somebody: it opens when they finish it. `people`: all the others of the club; whoever comes along later has the night
+ * before them, too. */
+export const readsLater = (people, about) => !people.length || people.some(({ night, far }) => !hasFinished({ night, stage: far }, about));
 
 /** `mine`: the language of this page. */
 export function whoReads(readers, mine, say) {

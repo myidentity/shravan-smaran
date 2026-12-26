@@ -6,9 +6,10 @@ const isWriting = ({ aside }) => aside?.what === "write";
 
 export const PRESSES = {
   /** "Write to them". The field is there in the tap itself. The letters of that night are open behind it: they say who will read it, and hers stands among them when it is sent. */
-  async write(club, night = 1) {
+  async write(club, night) {
     const { letters } = club, wanted = Number(night);
     hearTheField(club);
+    letters.about = wanted;
     const isOver = !letters.mayWrite;
     club.change({ aside: { what: "write", night: wanted, from: club.aside?.what === "letters" ? "letters" : null }, trouble: false });
     if (!isOver) attend();

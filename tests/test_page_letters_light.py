@@ -73,6 +73,38 @@ def test_the_nights_end_leads_to_the_letters_beside_what_she_kept(alone, opens, 
     assert gone_to[0] == "/c/abc#letters"
 
 
+TWOS_LAST = 301  # of the stand-in's nights
+
+
+def at_the_end_of_two(alone, opens, way, light=False, script=None):  # noqa: F811
+    alone.be(line=TWOS_LAST, finished=False, way=way).hold(*NIGHT, due=3)
+    alone.club_light = light
+    page = opens(script=script)
+    tap(page, "go_on")
+    page.wait_for_selector(".phone.the-end" if way == "ear" else ".wall [data-press=to_letters]")
+    return page
+
+
+@pytest.mark.parametrize("way", ["ear", "eye"])
+@pytest.mark.parametrize(("light", "wrote", "later", "word"), [
+    (False, True, [], "Write to them"), (False, False, [2], "See what they wrote"), (False, True, [2], "See what they wrote"), (True, False, [], "See what they wrote"), (False, False, None, "Write to them"),
+])  # fmt: skip
+def test_the_end_of_night_two_leads_to_the_letters_after_night_two(alone, opens, way, light, wrote, later, word):  # noqa: F811
+    """What her phone keeps of those after Night One says nothing of these. The last of them: it has kept nothing of later nights yet."""
+    page = at_the_end_of_two(alone, opens, way, light, of_a_club(wrote=wrote, later=later))
+    assert page.locator("[data-press=to_letters]").inner_text() == word
+    gone_to = []
+    page.on("framenavigated", lambda frame: gone_to.append(frame.url.removeprefix(alone.address)))
+    with page.expect_navigation():
+        tap(page, "to_letters")
+    assert gone_to[0] == "/c/abc#letters-2"
+
+
+def test_at_the_end_of_night_one_letters_after_night_two_are_no_reason_to_say_that_somebody_has_written(alone, opens):  # noqa: F811
+    page = by_ear(alone, opens, script=of_a_club(wrote=False, later=[2]))
+    assert page.locator(".main").inner_text() == "Write to them"
+
+
 @pytest.mark.parametrize("script", [None, of_a_club("together", True), of_a_club("apart"), "localStorage.setItem('club:abc', JSON.stringify({ way: 'letters', wrote: true }))"])
 def test_who_is_in_no_club_that_writes_finds_the_end_as_it_was(alone, opens, script):  # noqa: F811
     """The last of them: the phone was in it, and its name there was freed."""

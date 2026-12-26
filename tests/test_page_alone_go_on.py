@@ -4,7 +4,7 @@ import pytest
 
 from tests.page_alone_browser import KEPT, Phones, alone, browser, has, tap  # noqa: F401
 from tests.page_browser import until, wait_for
-from tests.page_server import FIRST, LINK
+from tests.page_server import FIRST, LINK, a_night
 
 pytestmark = pytest.mark.browser
 
@@ -50,6 +50,8 @@ def test_where_the_phone_holds_the_sound_back_one_tap_lets_it_be_heard(alone, co
 
 
 def test_who_has_not_begun_or_has_finished_or_is_nobody_finds_the_first_screen(alone, comes):  # noqa: F811
+    """Where Night Two is not here: there is nothing after the one that she has finished."""
+    alone.read(a_night(), None)
     alone.be(line=FIRST, furthest=FIRST - 1)
     page = comes()
     page.wait_for_timeout(500)
@@ -62,6 +64,49 @@ def test_who_has_not_begun_or_has_finished_or_is_nobody_finds_the_first_screen(a
     page = comes(known=False)
     page.wait_for_timeout(500)
     assert has(page, "begin") and alone.said("begin") == []
+
+
+TWOS_FIRST, TWOS_LAST = 282, 301  # of the stand-in's nights
+
+
+@pytest.mark.parametrize(("way", "place"), [("ear", "reading"), ("eye", "text")])
+def test_who_has_finished_night_one_begins_night_two_at_once(alone, comes, way, place):  # noqa: F811
+    """"Begin Night Two" on the club's page: by its number, at its first line, though her place is in Night One."""
+    alone.be(line=FIRST + 29, way=way)
+    page = comes()
+    wait_for(page, lambda: alone.you["place"] == place)
+    assert [(message["night"], message["way"]) for message in alone.said("go_on")] == [(2, way)] and TWOS_FIRST <= alone.you["line"] <= TWOS_FIRST + 3
+    page.reload()
+    page.wait_for_selector(".phone:not(.awaited)")
+    page.wait_for_timeout(500)
+    assert alone.you["place"] == "door" and len(alone.said("go_on")) == 1, "a page that is loaded anew begins at the first screen"
+
+
+def test_also_in_the_middle_of_a_second_reading_of_night_one(alone, comes):  # noqa: F811
+    alone.be(line=FIRST + 5, furthest=FIRST + 29, finished=False)
+    page = comes()
+    wait_for(page, lambda: alone.you["place"] == "reading")
+    assert alone.said("go_on")[0]["night"] == 2 and alone.you["line"] >= TWOS_FIRST
+
+
+@pytest.mark.parametrize("line", [FIRST + 5, FIRST + 29, TWOS_FIRST + 6])
+def test_who_is_inside_night_two_goes_on_there_wherever_she_was_last(alone, comes, line):  # noqa: F811
+    """Her club has heard Night One once more, or she has."""
+    alone.be(line=line, furthest=TWOS_FIRST + 6, finished=False)
+    page = comes()
+    wait_for(page, lambda: alone.you["place"] == "reading")
+    assert TWOS_FIRST + 6 <= alone.you["line"] <= TWOS_FIRST + 9 and alone.said("go_on")[0].get("night") == (2 if line < TWOS_FIRST else None)
+
+
+def test_who_has_finished_both_finds_the_first_screen_or_goes_on_in_the_one_she_hears_again(alone, comes):  # noqa: F811
+    alone.be(line=TWOS_LAST)
+    page = comes()
+    page.wait_for_timeout(500)
+    assert has(page, "restart") and alone.said("go_on") == []
+    alone.be(line=FIRST + 5, furthest=TWOS_LAST, finished=False)
+    page = comes()
+    wait_for(page, lambda: alone.you["place"] == "reading")
+    assert FIRST + 5 <= alone.you["line"] <= FIRST + 8
 
 
 def test_without_the_sign_nothing_goes_on_by_itself(alone, comes):  # noqa: F811

@@ -1,48 +1,56 @@
 // Between the club's page and her own book at "/". That one is told a single thing of a club, whether somebody has written since she had its page (`club_light`); so this phone
-// keeps what else the night's end has to know, and the night's end leads back to where the letters are.
+// keeps what else the end of each night has to know, and a night's end leads back to where the letters after that night are.
 
 import { button } from "../../alone/screens/frame.js";
 import { clubAddress, clubHere, keepFor } from "../../keep.js";
+import { after, hasFinished } from "../nights.js";
 
-const LETTERS = "#letters"; // no secret, and in no log: a browser keeps what stands after # to itself
+const LETTERS = "#letters"; // no secret, and in no log: a browser keeps what stands after # to itself. After it the number of a later night: "#letters-2"
 
 // ---- on the club's page
 
-/** After each drawing: how this club reads, and whether somebody else had written when its page was here last. No name, no number. */
+/** After each drawing: how this club reads, and after which nights somebody else had written when its page was here last: `wrote` for the first, `wrote_later` the numbers of the others. No name,
+ * and not how many. */
 export function keepsForHerBook({ state, page, you, kept }) {
   if (!you || !page || !state.page) return;
-  const now = { way: state.club.kind, wrote: hasSomebody(page) };
-  for (const [name, value] of Object.entries(now)) if (kept.get(name) !== value) kept.set(name, value);
+  const theirs = (page.nights ?? []).filter(({ wrote }) => wrote.length > 0).map(({ night }) => night);
+  const now = { way: state.club.kind, wrote: theirs.includes(1), wrote_later: theirs.filter((night) => night > 1) };
+  for (const [name, value] of Object.entries(now)) if (JSON.stringify(kept.get(name)) !== JSON.stringify(value)) kept.set(name, value);
 }
 
-const hasSomebody = ({ nights = [] }) => nights.some(({ wrote }) => wrote.length > 0);
+const hadWritten = (kept, night) => Boolean(night === 1 ? kept.get("wrote") : kept.get("wrote_later")?.includes(night));
 
-/** Whether the address says that she comes for the letters. */
-export const comesForLetters = () => location.hash === LETTERS;
+/** The number of the night after whose letters she comes, by the address; else null. */
+export function comesForLetters() {
+  const [found, number = 1] = location.hash.match(/^#letters(?:-(\d+))?$/) ?? [];
+  return found ? Number(number) : null;
+}
 
-/** Gives what looks, after each drawing, whether the server has said how things stand: then the letters open, or the writing where nobody has written, or neither if she has
- * not finished after all. */
+/** Gives what looks, after each drawing, whether the server has said how things stand: then the letters after that night open, or the writing where nobody has written, or neither if she has
+ * not finished it after all, or if the light that led her here burns for another night: the page itself shows for which. `comes`: the number of the night, or null. */
 export function opensThem(club, comes, { letters, write }) {
-  let waits = comes;
+  let waits = comes !== null;
   return () => {
     if (!waits || !club.state) return;
     waits = false;
-    const { nights = [], mine } = club.state.page ?? {};
-    if (club.state.club.kind !== "letters" || mine !== "finished") return;
-    const night = nights.at(-1)?.night;
-    setTimeout(() => (hasSomebody({ nights }) ? letters(club, night) : write(club, night))); // after this hello is over
+    const { nights = [], night, mine } = club.state.page ?? {};
+    if (club.state.club.kind !== "letters" || !hasFinished({ night, stage: mine }, comes)) return;
+    const theirs = after(nights, comes)?.wrote.length > 0;
+    if (!theirs && nights.some((one) => one.new)) return;
+    setTimeout(() => (theirs ? letters : write)(club, comes)); // after this hello is over
   };
 }
 
 // ---- at "/"
 
-/** The press to the letters at the night's end, for whoever's phone is in a club that writes; null for everybody else. */
-export function toTheLetters({ clubLight }, say) {
+/** The press to the letters at a night's end, for whoever's phone is in a club that writes; null for everybody else. `night()`: which night it is that has ended. */
+export function toTheLetters({ clubLight, night }, say) {
   const link = clubHere();
   const kept = link === null ? null : keepFor(link);
   if (kept?.get("way") !== "letters") return null;
-  const theirs = clubLight || kept.get("wrote");
-  return button({ press: "to_letters", sign: theirs ? "next" : "pen", word: say.letters(theirs ? "see_theirs" : "write"), kind: "main", last: theirs });
+  const number = night(), theirs = clubLight || hadWritten(kept, number);
+  return button({ press: "to_letters", value: number > 1 ? number : null, sign: theirs ? "next" : "pen", word: say.letters(theirs ? "see_theirs" : "write"), kind: "main", last: theirs });
 }
 
-export const goToTheLetters = () => location.assign(`${clubAddress()}${LETTERS}`);
+/** `night`: the number of a later one than the first. */
+export const goToTheLetters = (night = null) => location.assign(`${clubAddress()}${LETTERS}${night ? `-${night}` : ""}`);
