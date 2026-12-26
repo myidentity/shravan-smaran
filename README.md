@@ -157,7 +157,7 @@ with one sentence on when to set it. Three things must not go wrong:
 
 - The book up to the furthest sentence you have come to, over both milestones, and nothing after it: also none of the names that only Milestone Two brings, while you have not begun it. In a club: up to the sentence where you are. In a talk: as far as whoever is least far, over both.
 - A few facts about the book and its writer, and what this app is: [one short sheet](book/shyamchi_aai/about.txt), and nothing that a model remembers of them. What the sheet does not have, it says it does not know.
-- The shelf: of each of its books the name, the writer, the language and one sentence, and which of them can be read here. That stands on the same sheet, and code writes it from the shelf's own file.
+- The shelf: of each of its books the name, the writer, the language and one sentence, and which of them can be read here. That stands on the same sheet, written by code from the shelf's own file, and is given to the model only when somebody asks for other books or names one: with it before the story, one question about the story was answered from the wrong sentence.
 - What a word, a custom or a place is, from general knowledge.
 
 It never tells what comes later in the book, and never says that another book can be read here or when one comes: code looks for that in every answer, because the model that checks let it by once.
@@ -309,7 +309,7 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
 
 ## What does not work yet
 
-- **Nineteen of the twenty books on the shelf cannot be read here.** What stands on their covers was drawn from what an AI knows of them; of the books in Indian languages nobody who has read them has looked at it, or at the sentences.
+- **Nineteen of the twenty books on the shelf cannot be read here,** so most of what the shelf brings when you ask it cannot be opened either; under each stands that it is not here yet. What stands on their covers was drawn from what an AI knows of them; of the books in Indian languages nobody who has read them has looked at it, or at the sentences.
 - Asked about the shelf in Kannada, Svaram is not always right: of ten questions seven were answered well, one was answered beside the point, one ended in "please ask me again", and once it said that there is no book in Kannada, though one stands there. In English nine of ten were right.
 - No cards from what a club talked about. No list of all your cards, and no reminder: they wait in the app until you open it. Milestone Three is not here yet, and the first screen says so. Whoever read alone and was in a club before clubs could be started on the page is still two
   people to the app, each with cards of their own; who starts a club or comes into one now stays one person, with their place, their questions and their cards.
