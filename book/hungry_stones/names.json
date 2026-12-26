@@ -1,0 +1,101 @@
+[
+ {
+  "kind": "place",
+  "spelled": {
+   "bn": "কলিকাতা",
+   "en": "Kolkata",
+   "kn": "ಕೋಲ್ಕತ್ತಾ"
+  },
+  "stands_as": [
+   "কলিকাতা"
+  ]
+ },
+ {
+  "kind": "place",
+  "spelled": {
+   "bn": "জুনাগড়",
+   "en": "Junagadh",
+   "kn": "ಜುನಾಗಢ್"
+  },
+  "stands_as": [
+   "জুনাগড়"
+  ]
+ },
+ {
+  "kind": "place",
+  "spelled": {
+   "bn": "হাইদ্রাবাদ",
+   "en": "Hyderabad",
+   "kn": "ಹೈದರಾಬಾದ್"
+  },
+  "stands_as": [
+   "হাইদ্রাবাদ"
+  ]
+ },
+ {
+  "kind": "office",
+  "spelled": {
+   "bn": "নিজাম",
+   "en": "Nizam",
+   "kn": "ನಿಜಾಮ್"
+  },
+  "stands_as": [
+   "নিজাম"
+  ]
+ },
+ {
+  "kind": "place",
+  "spelled": {
+   "bn": "বরীচ",
+   "en": "Barich",
+   "kn": "ಬರೀಚ್"
+  },
+  "stands_as": [
+   "বরীচ"
+  ]
+ },
+ {
+  "kind": "place",
+  "spelled": {
+   "bn": "শুস্তা",
+   "en": "Shusta",
+   "kn": "ಶುಸ್ತಾ"
+  },
+  "stands_as": [
+   "শুস্তা"
+  ]
+ },
+ {
+  "kind": "place",
+  "spelled": {
+   "bn": "স্বচ্ছতোয়া",
+   "en": "Swachchhatoya",
+   "kn": "ಸ್ವಚ್ಛತೋಯಾ"
+  },
+  "stands_as": [
+   "স্বচ্ছতোয়া"
+  ]
+ },
+ {
+  "kind": "person",
+  "spelled": {
+   "bn": "মামুদ",
+   "en": "Mahmud",
+   "kn": "ಮಹಮೂದ್"
+  },
+  "stands_as": [
+   "মামুদ"
+  ]
+ },
+ {
+  "kind": "person",
+  "spelled": {
+   "bn": "করিম খাঁ",
+   "en": "Karim Khan",
+   "kn": "ಕರೀಮ್ ಖಾನ್"
+  },
+  "stands_as": [
+   "করিম খাঁ"
+  ]
+ }
+]
