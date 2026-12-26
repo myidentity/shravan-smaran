@@ -1,7 +1,7 @@
 """Every press on every screen of the book in a club, in the order in which they stand, with its words: the one list of them for the tests. And what else each
 of these screens has to say: the sign of what the voice of the book does, and its words."""
 
-from tests.phone import words_in
+from tests.phone import of_night, words_in
 
 # a press as the page names it, and which of the page's words stand on it, or are read out of it
 LEAVE, BACK = ("leave", "label.back"), ("back", "label.back")
@@ -89,7 +89,7 @@ def words_on(name, code):
     if name.startswith("asking") or name in OF_A_QUESTION:
         return [_say(key, code) for key in ["just_you", *SAYS.get(name, [])]]
     if name.startswith("the_end"):
-        return [*_say("the_end", code), *([_say("enough", code)] if "enough" in name else [])]
+        return [*(of_night(sentence, words_in(code)) for sentence in _say("the_end", code)), *([_say("enough", code)] if "enough" in name else [])]
     kept = _say("stopped", code) if name.startswith("stopped") else []
     if "invitation" in name:
         return [*kept, _say("wants_to_talk", code).format(name="Rajesh"), _say("book_waits", code)]
