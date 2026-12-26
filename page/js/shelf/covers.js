@@ -2,10 +2,14 @@
 // They look like one publisher's row: the title at the top on the left, the thing under it, and at the foot a dark ground on which the writer stands.
 // Made from numbers and fixed words, but for a title and a writer, which come from outside and are escaped.
 
-import { coverart } from "../alone/parts.js";
+import { coverart, draw, svg } from "../alone/parts.js";
 import { html } from "../html.js";
 import { ENGLAND } from "./covers_england.js";
 import { INDIA } from "./covers_india.js";
+
+const FIRST = "shyamchi_aai"; // the book that the app began with: its words and its cover are the page's own
+/** The `id` of a book, or null for that one. */
+export const another = (id) => (id && id !== FIRST ? id : null);
 
 /** `ground`: the colour of the boards; `ink`: of the title on it, cream where none is named; `drawn`: the thing, on 84 by 112, its foot from about 95 down as dark as cream letters need. */
 const COVERS = { shyamchi_aai: { ground: "#CC2B56", drawn: coverart() }, ...INDIA, ...ENGLAND };
@@ -17,6 +21,9 @@ const boards = (id, drawn) => `<rect x="-60" y="-60" width="204" height="232" fi
 const NEARER = "translate(-4.200 -20) scale(1.100)"; // where no title stands over it the thing is larger, and in the middle
 /** The inside of a cover of 84 by 112, without a word on it; null for a book that has none. */
 export const art = (id) => (has(id) ? boards(id, id in STANDING ? COVERS[id].drawn : `<g transform="${NEARER}">${COVERS[id].drawn}</g>`) : null);
+
+/** The cover as it stands small beside a sentence of its book, without a word on it. */
+export const small = (id) => (another(id) && has(id) ? html([svg("0 0 84 112", art(id), "cover", 'preserveAspectRatio="xMidYMax slice"')]) : draw("cover"));
 
 // ---- the words on a cover: as large as they have room for
 
@@ -74,4 +81,12 @@ export function cover(id, { title, writer, language }) {
   const writers = from.rows.map((words, k) => row("author", FOOT - (from.rows.length - 1 - k) * from.size * by.apart, from.size, CREAM, words));
   return html`<svg class="stood" viewBox="0 0 128 168" aria-hidden="true">${html([`<path d="M8 4h114a4 4 0 0 1 4 4v152a4 4 0 0 1-4 4H8z" fill="var(--leaf-edge)"/><path d="M122.500 8v152M119.500 8v152" stroke="var(--leaf)" stroke-width="1.500"/>
     <clipPath id="${own}"><rect width="118" height="164" rx="5"/></clipPath><g clip-path="url(#${own})"><g transform="translate(-1 -6) scale(1.430)">${boards(id, STANDING[id] ?? COVERS[id].drawn)}</g><rect width="9" height="164" fill="#2B1033" opacity=".2"/></g>`])}${names}${writers}</svg>`;
+}
+
+const drawn = new Map(); // each is drawn once: nothing on it changes
+/** The same, kept: what stands on many drawings of one screen stays the same drawing. */
+export function standing(id, { title, writer, language }) {
+  const key = [id, title, writer, language].join("\n");
+  if (!drawn.has(key)) drawn.set(key, cover(id, { title, writer, language }));
+  return drawn.get(key);
 }
