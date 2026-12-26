@@ -5,7 +5,6 @@ from book.languages import LANGUAGES
 from worker.smaran.given import ENGLISH
 from worker.smaran.read_back import texts_of
 
-AUTHORS = "mr"
 OTHERWISE = "  <-- SOMETHING ELSE"
 
 
@@ -33,7 +32,7 @@ def _places(card):
 
 
 def _of_the_book(card, night):
-    languages = [ENGLISH, *(code for code in night.ready() if code != ENGLISH), AUTHORS]
+    languages = [ENGLISH, *(code for code in night.ready() if code != ENGLISH), night.book.original]
     return ["  the book", *(f"    {code}    {night.lines(code)[card.line]}" for code in languages)]
 
 

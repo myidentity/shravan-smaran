@@ -11,10 +11,10 @@ from worker.asking import OutOfMoney
 from worker.checks import check
 from worker.into_language import put_into
 from worker.not_met import named_too_early, names_a_stranger
+from worker.of_a_book import from_english, takes_for_ours
 from worker.rests import RestsOn, rests_on
 from worker.told import sentences, told_to
 from worker.under_way import UnderWay
-from worker.whose_mother import calls_her_ours
 from worker.writer import can_be_spoken, first_sentence, without_sentence, write
 
 log = logging.getLogger(__name__)
@@ -115,7 +115,7 @@ class Judge:
         if ready and english == about.instead(told.question, ENGLISH):
             return replace(answer, text=ready, proved=english)
         if not only_the_book:
-            text = english if ask.language == ENGLISH else await self._put_into(ask.language, english, told, answer.by_the_sheet)
+            text = english if ask.language == ENGLISH else await self._put_into(ask.language, english, told, about, answer.by_the_sheet)
             if text:
                 return replace(answer, text=text, proved=english)
         if answer.by_the_sheet:
@@ -123,10 +123,10 @@ class Judge:
         line = await self._line(told, ask, english)
         return Answer(LINE, rests_on=line) if line else Answer(NOT_TOLD if only_the_book else NO_CHECK)
 
-    async def _put_into(self, language, english, told, by_the_sheet):
-        given, state = self._sentences(language)["from_english"], told.state
+    async def _put_into(self, language, english, told, about, by_the_sheet):
+        given, state = from_english(self._sentences(language), told.book), told.state
         if by_the_sheet:
-            given, state = given | {"words": [*given["words"], *given["of_the_book"], *self._night.about.spelled(language)]}, told.about
+            given, state = given | {"words": [*given["words"], *given["of_the_book"], *about.spelled(language)]}, told.about
 
         def writes(messages):
             return asyncio.shield(self._begin_to_write(messages))
@@ -135,7 +135,7 @@ class Judge:
             return asyncio.shield(self._begin(self._check(state, questions), CHECK_SILENT))
 
         try:
-            return await put_into(english, language, given, state, writes, checks)
+            return await put_into(english, language, given, state, writes, checks, book=told.book)
         except OutOfMoney:
             raise
         except Exception as problem:
@@ -145,7 +145,7 @@ class Judge:
     async def _line(self, told, ask, answer):
         """Only one that the book has in her language: nobody is shown a line in another."""
         found = await rests_on(told, answer, ask, lambda state, asked: self._begin(self._check(state, asked), CHECK_SILENT))
-        return found if found and found.line in self._night.lines(ask.language) else None
+        return found if found and self._night.line(ask.language, found.line) else None
 
     async def _decided(self, told, ask, checking, writing):
         language, words, about = told.code, self._sentences(told.code), about_at(self._night, ask.line)
@@ -180,10 +180,10 @@ class Judge:
             return Answer(NO_CHECK)
 
     async def _that_may_be_said(self, told, ask, text):
-        """The text; or, where it makes somebody's mother ours or names what she has not met, what comes when it is asked for once more. None if that is no better."""
+        """The text; or, where it makes somebody of the book ours or names what she has not met, what comes when it is asked for once more. None if that is no better."""
 
         def amiss(text):
-            return calls_her_ours(text, told.code), named_too_early(self._night, ask.line, text, told.code, told.said_before)
+            return takes_for_ours(text, told.code, told.book), named_too_early(self._night, ask.line, text, told.code, told.said_before)
 
         ours, early = amiss(text)
         if not (ours or early):
@@ -192,7 +192,7 @@ class Judge:
         return None if any(amiss(text)) else text
 
     def _needs_no_proof(self, kind, ask, text, language):
-        """Of somebody who comes only in a later night the lines must tell it, whatever she asked: what a model knows of them from elsewhere is the story to come."""
+        """Of somebody who comes only in a later night, or in another book, the lines must tell it, whatever she asked: what a model knows of them from elsewhere is the story to come."""
         if names_a_stranger(self._night, ask.line, text, language):
             return False
         return not self._night.names_somebody(text, language, ask.line) if kind == THE_WORLD else kind == ANSWER and not ask.in_writing

@@ -10,6 +10,7 @@ from worker.smaran.languages import in_every_language
 from worker.smaran.proved import ENOUGH, proved, still_answers, that_can_be_read
 from worker.smaran.read_back import read_back
 from worker.smaran.sentence import its_sentence
+from worker.smaran.titles import with_other_titles
 from worker.smaran.written import cards_for, unless_silent
 
 ASKED_AT_MOST = 4  # times, for six cards each: again only while fewer stand than are given
@@ -31,9 +32,23 @@ class Making:
         the money ends."""
         stand = {}  # {line of the book: (the card, what is kept of it)}
         for _ in range(ASKED_AT_MOST):
-            await self._six_more(stand)
+            await self._that_stand(await cards_for(self._given, self._client, self._purse, self._left_out), stand)
             if len(self._taken) + len(stand) >= GIVEN:
                 break
+        return self._numbered(stand)
+
+    async def with_new_titles(self, rows):
+        """The same of cards that fell by their title alone (`titles.py`)."""
+        stand = {}
+        for row in rows:
+            for card in await with_other_titles(row, self._client, self._purse):
+                before = len(stand)
+                await self._that_stand([card], stand)
+                if len(stand) > before:
+                    break
+        return self._numbered(stand)
+
+    def _numbered(self, stand):
         made = []
         for number, line in enumerate(sorted(stand), self._first):
             card, kept = stand[line]
@@ -49,8 +64,7 @@ class Making:
             kept["read_back"] = came.get(kept["number"], [])
         return came
 
-    async def _six_more(self, stand):
-        cards = await cards_for(self._given, self._client, self._purse, self._left_out)
+    async def _that_stand(self, cards, stand):
         kept = [self._record.card(card) for card in cards]
         wholes = await at_once([partial(self._whole, card, one["notes"].append) for card, one in zip(cards, kept)])
         for card, one in zip(wholes, kept):

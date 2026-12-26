@@ -5,12 +5,11 @@ Only the number is chosen: the words are the book's own, copied by code.
 
 import re
 
-from book.cards import LONGEST
 from book.languages import LANGUAGES
 from book.names import LETTERS
 from worker.checks import check
 from worker.rests import SHOWN_FROM, likeliest
-from worker.smaran.given import ENGLISH
+from worker.smaran.given import ENGLISH, with_room
 from worker.smaran.proved import SILENT
 from worker.smaran.written import twice
 from worker.told import Told
@@ -20,7 +19,7 @@ MARKS = " '\"‘’“”"  # quotation marks may be missing or added at the end
 
 async def its_sentence(card, given, night, client, purse, note):
     """The number of its line, or None. No line is offered that is too long in some language, and none from outside the part."""
-    lines = _with_room(night)
+    lines = with_room(night)
     looks = await twice(lambda: check(client, purse, *_asked(card, given, night, lines)), SILENT)
     found = likeliest(looks["line"].probabilities)
     if found and found.line in lines and found.likelihood >= SHOWN_FROM[ENGLISH]:
@@ -34,22 +33,11 @@ async def its_sentence(card, given, night, client, purse, note):
     return card.line
 
 
-def _with_room(night):
-    """{number: line in English} of the part's lines that have room on a card in every language that can be chosen."""
-    ready = [night.lines(language) for language in night.ready()]
-    english = night.lines(ENGLISH)
-    return {
-        number: english[number]
-        for number in range(night.first, night.last + 1)
-        if all(number in lines and len(lines[number]) <= LONGEST["line"] for lines in ready)
-    }
-
-
 def _asked(card, given, night, lines):
     """(what the checking model is given, what it is asked): the same as for an answer, but that nobody has asked. A part has fewer lines than one
     request can hold."""
     question, points = card.question[ENGLISH], " ".join(point[ENGLISH] for point in card.points)
-    told = Told(question, [], given.state, {}, LANGUAGES[ENGLISH].name, ENGLISH, night.who, lines)
+    told = Told(question, [], given.state, {}, LANGUAGES[ENGLISH].name, ENGLISH, night.who, lines, book=night.book)
     [asked] = told.rests_on(points)
     return asked
 

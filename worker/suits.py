@@ -15,6 +15,7 @@ from book.sarvam import NOT_UNDERSTOOD, VECTOR_MODEL, Plain
 from book.vectors import A_REQUEST, nearest
 from worker.asking import asked, size
 from worker.checks import check, yes_or_no
+from worker.kept_back import tells_too_much
 from worker.writer import can_be_spoken, write
 
 log = logging.getLogger(__name__)
@@ -162,8 +163,9 @@ def chosen_from(answer, rows):
 
 
 def _may_stand(why, book, language, shelf):
-    """What code sees of a sentence: that it is one, in her letters, not too long, and names no other book of the shelf, no writer of one, nor what the app says nowhere."""
-    if not why or len(why) > LONGEST_WHY or not can_be_spoken(why, language) or SAID_NOWHERE.search(why):
+    """What code sees of a sentence: that it is one, in her letters, not too long, and names no other book of the shelf, no writer of one, nor what the app says nowhere,
+    nor more of its book than may be told (`kept_back.py`)."""
+    if not why or len(why) > LONGEST_WHY or not can_be_spoken(why, language) or SAID_NOWHERE.search(why) or tells_too_much(why, book.id, language):
         return False
     own = {name.casefold() for name in _names(book)}
     return not any(name.casefold() in why.casefold() and not any(name.casefold() in one for one in own) for other in shelf.books if other.id != book.id for name in _names(other))

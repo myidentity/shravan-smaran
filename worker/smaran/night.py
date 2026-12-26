@@ -3,9 +3,11 @@
     python -m worker.smaran.night                                  (sends nothing: says what it costs at most)
     python -m worker.smaran.night --limit RUPEES --yes             (makes the cards: sends, and costs)
     python -m worker.smaran.night --more --limit RUPEES --yes      (keeps the cards that were not dropped, and makes more until three are given)
+    python -m worker.smaran.night --titles RECORD ...              (keeps them too, and goes on with those cards of an earlier making that fell by nothing but their title)
     python -m worker.smaran.night --sounds --limit RUPEES --yes    (makes the sounds of those that are given)
 
-With `--night 2` each does the same for Night Two, whose cards have the numbers after those of Night One: what somebody has kept is known by the number alone.
+With `--night 2` each does the same for Night Two, whose cards have the numbers after those of Night One: what somebody has kept is known by the number alone. With `--book` it does it
+for another book, whose cards begin where its lines do, and touches no file of the first.
 The cards are ONE file beside the book's texts, and part of the book. Where it is there, nothing is sent; `--again` makes them anew, and the
 sounds of the old ones go. Whoever reads them sets `dropped` and `drawing` in the file, and changes no word; with
 `--more` a card keeps its number and its sounds. What was asked for, every score
@@ -24,7 +26,7 @@ from sarvamai import AsyncSarvamAI
 from book.cards import DRAWINGS, GIVEN, cards_file, load_cards, write_cards
 from book.languages import LANGUAGES
 from book.ledger import DATA, Ledger
-from book.night import add_night_argument
+from book.night import add_book_arguments, chosen
 from book.prices import rupees, speech_cost
 from book.reading import Night
 from book.sarvam import KEY_NAME, Plain, client_from_environment, run_plainly, tell
@@ -32,6 +34,7 @@ from worker.asking import Purse, limit_of
 from worker.smaran.making import ASKED_AT_MOST, Making
 from worker.smaran.record import Record
 from worker.smaran.shown import found_by_the_machine, listed, shown, what_went
+from worker.smaran.titles import fallen_by_their_title
 from worker.smaran.voices import say_them, to_be_said
 
 MOST_FOR_THE_CARDS = 4.0  # rupees: the making stops by itself before it passes them, whatever `--limit` says
@@ -44,11 +47,12 @@ def client_from(env):
 
 
 class Command:
-    """One run. `book`: a `book.reading.Night`. `data` is the folder of the ledger and of what is kept."""
+    """One run. `book`: a `book.reading.Night`, `args.night` one of its nights. `data` is the folder of the ledger and of what is kept."""
 
     def __init__(self, args, env, make_client, book, data, now):
         self._args, self._env, self._make_client = args, env, make_client
         self._book, self._night, self._data, self._now = book, book.in_the_making(args.night), data, now
+        self._titles = getattr(args, "titles", None)  # the record of an earlier making, whose cards go on
         self._ledger = data / "ledger.jsonl"
         self._file = _file_of(self._night)
 
@@ -56,28 +60,33 @@ class Command:
         self._sounds() if self._args.sounds else self._cards()
 
     def _cards(self):
-        kept = load_cards(self._file) if self._args.more else []
+        kept = load_cards(self._file) if self._adds else []
         if why := self._none_wanted(kept):
             tell(f"{why} Nothing was sent.")
             return
         after = self._highest_before()
-        tell(
-            f"Six cards are asked for, and again while fewer than {GIVEN} stand, {ASKED_AT_MOST} times at most. "
-            "Each is proved, put into the other languages and read back: "
-            f"at most Rs {MOST_FOR_THE_CARDS:.2f} ({self._spent()})."
-        )
+        fallen = fallen_by_their_title(Path(self._titles), self._night) if self._titles else None
+        asked = f"Six cards are asked for, and again while fewer than {GIVEN} stand, {ASKED_AT_MOST} times at most. "
+        if fallen is not None:
+            asked = f"{len(fallen)} cards that fell by their title are asked for another one. "
+        tell(f"{asked}Each is proved, put into the other languages and read back: at most Rs {MOST_FOR_THE_CARDS:.2f} ({self._spent()}).")
         if not self._args.yes:
             tell(NOTHING_WAS_SENT)
             return
         limit, client = limit_of(self._args.limit), self._make_client(self._env)
         limit = min(limit, Ledger(self._ledger).spent() + MOST_FOR_THE_CARDS)
-        cards, came_back = self._made(client, Purse(self._ledger, limit=limit), kept, after)
+        cards, came_back = self._made(client, Purse(self._ledger, limit=limit), kept, after, fallen)
         self._keep(sorted([*kept, *cards], key=lambda card: card.line))
         self._tell_of(cards, came_back, len(cards) + _given_of(kept))
 
+    @property
+    def _adds(self):
+        """Whether the cards that are there stay."""
+        return bool(self._args.more or self._titles)
+
     def _none_wanted(self, kept):
         """Why no card is asked for, or None."""
-        if self._args.more:
+        if self._adds:
             return f"{GIVEN} cards are given already." if _given_of(kept) >= GIVEN else None
         if self._file.exists() and not self._args.again:
             return f"The cards of this part are made already: {self._file}. --more makes more where some were dropped, --again makes them anew."
@@ -86,18 +95,19 @@ class Command:
     def _highest_before(self):
         """The highest number that a card of the night before has, also a dropped one."""
         if self._args.night == 1:
-            return 0
+            return self._book.book.line - 1
         before = load_cards(_file_of(self._book.in_the_making(self._args.night - 1)))
         if not before:
             raise Plain(f"Night {self._args.night - 1} has no cards yet, and the numbers of these go on after it: make those first.")
         return max(card.number for card in before)
 
-    def _made(self, client, purse, kept, after):
+    def _made(self, client, purse, kept, after, fallen=None):
+        """`fallen`: rows of a record, which go on with another title; without them new cards are written."""
         record = Record()
         making = Making(self._night, record.client(client), purse, record, kept, after)
 
         async def make():
-            cards = await making.cards()
+            cards = await (making.cards() if fallen is None else making.with_new_titles(fallen))
             return cards, await making.read_back(cards)
 
         try:
@@ -119,7 +129,7 @@ class Command:
         half = self._file.with_name(f"half-{self._file.name}")
         try:
             write_cards(half, cards)
-            for old in [] if self._args.more else self._night.sounds.glob("*/card-*-*.m4a"):
+            for old in [] if self._adds else self._night.sounds.glob("*/card-*-*.m4a"):
                 old.unlink()
             half.replace(self._file)
         except OSError as problem:
@@ -130,7 +140,7 @@ class Command:
     def _tell_of(self, cards, came_back, stand):
         tell("\n".join(["", *shown(cards, came_back, self._night)]))
         if stand < GIVEN:
-            tell(f"Only {stand} of {GIVEN} there: six cards were asked for {ASKED_AT_MOST} times, and the others fell.")
+            tell(f"Only {stand} of {GIVEN} there{'' if self._titles else f': six cards were asked for {ASKED_AT_MOST} times, and the others fell'}.")
         tell(found_by_the_machine(cards, came_back))
         tell(
             f"Now read every one of these in English against the lines of the book. In {self._file} set `dropped` to true on what is not so, and give each its "
@@ -171,18 +181,24 @@ def _file_of(night):
     return cards_file(night.part, night.folder, night.number)
 
 
+def _the_book(night, key):
+    """That book as everybody reads it: `night` itself, or one of those beside it, whether it is here already or not."""
+    return next(book for book in (night, *night.beside) if book.book.key == key)
+
+
 def _given_of(cards):
     return sum(not card.dropped for card in cards)
 
 
 def _arguments(argv):
     parser = argparse.ArgumentParser(prog="python -m worker.smaran.night", description="Make the cards of a night's part, or their sounds.")
-    add_night_argument(parser)
+    add_book_arguments(parser)
     parser.add_argument("--limit", help="stop before the ledger's sum passes this many rupees")
     parser.add_argument("--yes", action="store_true", help="really send it (this costs); without it nothing is sent")
     which = parser.add_mutually_exclusive_group()
     which.add_argument("--again", action="store_true", help="make the cards anew although they are there; the sounds of the old ones go")
     which.add_argument("--more", action="store_true", help="keep the cards that were not dropped, and make more until three are given")
+    which.add_argument("--titles", metavar="RECORD", help="keep them too, and go on with the cards of this file of an earlier making that fell by nothing but their title, with another one")
     which.add_argument("--sounds", action="store_true", help="make the sounds of the cards that are given, after they have been read against the lines")
     return parser.parse_args(argv)
 
@@ -190,7 +206,12 @@ def _arguments(argv):
 def main(argv=None, env=None, make_client=client_from, night=None, data=DATA, now=datetime.now):
     args = _arguments(argv)
     env = os.environ if env is None else env
-    return run_plainly(Command(args, env, make_client, night or Night(), Path(data), now).run)
+
+    def run():
+        book, _ = chosen(args)
+        Command(args, env, make_client, _the_book(night or Night(), book.key), Path(data), now).run()
+
+    return run_plainly(run)
 
 
 if __name__ == "__main__":

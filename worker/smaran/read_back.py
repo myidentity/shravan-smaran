@@ -5,6 +5,7 @@ read them can look. It is no reader: what it finds nothing in has still been rea
 import asyncio
 import re
 
+from book.books import FIRST
 from book.languages import LANGUAGES
 from book.prices import sarvam_105b_cost
 from book.sarvam import NO_RETRIES_BY_THE_KIT, Plain
@@ -45,7 +46,7 @@ async def read_back(card, given, night, client, purse):
 
 async def back_in_english(text, language, night, client, purse):
     """The text put back into English, or None where nothing came that can be used."""
-    request = _request_for(text, language, words_for(night, language)["words"])
+    request = _request_for(text, language, words_for(night, language)["words"], night.book)
     return await unless_silent(twice(lambda: _into_english(request, client, purse), SILENT))
 
 
@@ -54,10 +55,10 @@ def texts_of(card):
     return [("question", card.question), ("title", card.title), *(("point", point) for point in card.points)]
 
 
-def _request_for(text, language, words):
+def _request_for(text, language, words, book=FIRST):
     """`words`: rows of the words file: a word in English, the book's own for it, and how that stands in a text. A name and such a word are told, or the
     machine reads a sin as a poor man."""
-    told = [f"{name.spelled[language]} = {name.spelled[ENGLISH]}" for name in names_in_it(text, language)]
+    told = [f"{name.spelled[language]} = {name.spelled[ENGLISH]}" for name in names_in_it(text, language, book)]
     told += [f"{theirs} = {english}" for english, theirs, as_it_stands in words if re.search(as_it_stands, text)]
     task = BACK.format(language=LANGUAGES[language].name) + (WORDS.format(words=", ".join(told)) if told else "")
     messages = [{"role": "system", "content": task}, {"role": "user", "content": text}]

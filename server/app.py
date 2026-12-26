@@ -32,7 +32,7 @@ ADDRESS_OF = web.AppKey("address_of", AddressOf)
 
 
 def create_app(*, night, db_path, calls, written, times=Times(), page=PAGE, clock=time.time, limits=Limits(), behind_a_proxy=False):
-    """The whole server for one night's part. `calls`: LiveKit, or a stand-in. `written`: `worker.written.WrittenAnswers`, or a
+    """The whole server. `night`: the first book, as everybody holds it, with the others beside it. `calls`: LiveKit, or a stand-in. `written`: `worker.written.WrittenAnswers`, or a
     stand-in. `page`: the folder of the page's files. `limits`: how much may be used up."""
     app = web.Application()
     store = app[STORE] = Store(db_path)

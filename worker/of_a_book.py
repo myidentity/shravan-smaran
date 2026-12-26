@@ -1,0 +1,116 @@
+"""What is one book's own in what the models are told, and in what code looks for in their answers: who says "I" in its lines, how that one is to be called, and by which words an answer
+shows that Svaram took the story for its own. The first book's words are the measured ones, and stay to the letter.
+"""
+
+import re
+from dataclasses import dataclass
+
+from book.books import FIRST
+from worker.whose_mother import KANNADA, WORDS
+
+# The first book: Shyam tells it, and says "my mother".
+
+ONCE_MORE = (
+    'You wrote "{said}". Nobody in the book is your own mother, nor the listener\'s: she is Shyam\'s mother. Write the same '
+    "answer once more, in {language}, and call her Shyam's mother. Write only the answer."
+)
+
+# The second: two people say "I", one after the other, and the book gives neither a name. No model may give them one, nor take the side of one of them.
+
+ONCE_MORE_OF_TWO = (
+    'You wrote "{said}". Whoever says "I" in the book is neither you nor the listener. Write the same answer once more, in {language}, and say '
+    '"the traveller" of the one, and "the stranger" of the other whom he meets in the train. Write only the answer.'
+)
+HAPPENED = "was|were|had|lived|stayed|slept|sat|heard|saw|turned|smiled|laughed|left|joined|entered|took|came|went|felt|said|told|met|worked|collected|began|got|stood"
+THEIRS = {
+    "en": "kins(?:man|men)|relatives?|cousins?|companions?|servants?|clerk|palace|house|residence|office|job|post|work|chair|horse|chest|room",
+    "kn": "ಸಂಬಂಧಿ|ಬಂಧು|ಸೇವಕ|ಗುಮಾಸ್ತ|ಅರಮನೆ|ಮನೆ|ಕಚೇರಿ|ಕೆಲಸ|ಕುರ್ಚಿ|ಕುದುರೆ|ಎದೆ|ಕೋಣೆ",
+}
+# In Kannada what somebody did ends in ದೆ or ತೆ after "I". "It is", "it does", "with", "again" and "story" end so too.
+DID = r"(?:(?<!ಇ)(?<!ತ್ತ)ದೆ|(?<!್)(?<!ಜೊ)(?<!ಕ)(?<!ವಿ)ತೆ)(?:ನು|ವು)?"
+THEIR_WORDS = {
+    "en": re.compile(rf"\b(?:my|your|our)\s+(?:\w+\s+)?(?:{THEIRS['en']})\b|\b(?:I|we)\s+(?:\w+ly\s+|never\s+)?(?:(?:did|could)(?:\s+not|n['’]t)\s+\w+|{HAPPENED})\b", re.IGNORECASE),
+    "kn": re.compile(
+        rf"(?<![{KANNADA}])(?:(?:ನನ್ನ|ನಮ್ಮ|ನಿಮ್ಮ|ನಿನ್ನ)\s+(?:[{KANNADA}]+\s+)?(?:{THEIRS['kn']})|ನಾ(?:ನು|ವು)\s[^.?!।]*?{DID}(?![{KANNADA}])|(?:ನನಗೆ|ನಮಗೆ)\s[^.?!।]*?(?:ಲಿಲ್ಲ|ಯಿತು|ತ್ತು)(?![{KANNADA}]))"
+    ),
+}
+IN_QUOTES = re.compile(r"“[^”]*”|\"[^\"]*\"|‘[^’]*’(?!\w)")  # what somebody in the book says, in their own words
+
+
+@dataclass(frozen=True)
+class OfABook:
+    people: str  # how a model that answers is to speak of them
+    once_more: str  # what it is told when it took them for its own
+    on_cards: str  # and how a card is to speak of them
+    ours: dict  # {language: the words by which it does}
+    rests_on: str = ""  # which lines a card may rest on, {lines}: for a book in which few are short enough to stand on one
+    says_quotes: bool = False  # whether the words between quotation marks may be theirs
+    says_i: tuple = ()  # ((a line, {language: who says "I" from there on}), ...), in a book where not everywhere the same one does
+    # How the model that checks is asked whether a sentence adds something: 'Does "..." {adds}?'
+    adds: str = "add a wish, a fear, a reason, a deed or words that no line tells, or give one person's to another"
+
+
+OF = {
+    "shyamchi_aai": OfABook(
+        people="""\
+The people of the story belong to the story: name them ("Shyam's mother"). Never say "your mother" or "my mother"
+of somebody in the book.""",
+        once_more=ONCE_MORE,
+        on_cards="""\
+"I" in the lines is Shyam: write "Shyam" and "Shyam's mother", never "I", "you", "my mother" or "your mother". No advice,
+no praise, nothing about the reader.""",
+        ours=WORDS,
+    ),
+    "hungry_stones": OfABook(
+        people="""\
+The people of the story belong to the story. Two of them say "I" in the lines, one after the other, and the book names neither:
+say "the traveller" of the first, and "the stranger" of the second, whom he meets in the train. Never give either a name. Never say "I", "my", "you" or "your"
+of somebody in the book. Never say whether what the stranger tells is true, nor which of them is right about it.""",
+        once_more=ONCE_MORE_OF_TWO,
+        on_cards="""\
+Two people say "I" in the lines, one after the other, and the book names neither: write "the traveller" for the first and "the
+stranger" for the second, whom he meets in the train, never "I" or "you", and never a name for either. The lines are only the beginning of a story: say
+nothing of what may come of it, nor whether what the stranger tells is true. No advice, no praise, nothing about the reader.""",
+        ours=THEIR_WORDS,
+        rests_on="""\
+Few lines of this author are short enough to stand on a card. So each of your cards rests on one of the lines that follow, each on another one: it asks for
+what that line tells, and answers from it and from the lines around it. Copy its number whole, all its figures. Take those of which there is something to tell.
+{lines}
+
+Each title is a small sentence that says who does what: "The boy hides a key".""",
+        says_quotes=True,
+        says_i=((10001, {"en": "The traveller", "kn": "ಪ್ರಯಾಣಿಕ"}), (10020, {"en": "The stranger", "kn": "ಅಪರಿಚಿತ"})),
+        adds="say something that no line tells, or say of one person what the lines tell of another",
+    ),
+}
+
+
+def of(book):
+    """What is this book's own. `book`: a `book.books.Book`."""
+    return OF[book.key]
+
+
+def as_told(book, lines, row=lambda number, words: words, language="en"):
+    """The lines, which are in this language, as a model is given them, each written by `row`; before each stands who says it, in a book where not everywhere the same one says "I". Measured on
+    ten true and ten untrue sentences about the second book: of the true ones the check let 4 stand where each was named once and it was asked as of the first book, and 10 with his name before every
+    line and this book's `adds`; of the untrue ones none either way."""
+
+    def said(number, words):
+        who = next((one for first, one in reversed(of(book).says_i) if number >= first), None)
+        return f"{who.get(language, who['en'])}: {words}" if who else words
+
+    return "\n".join(row(number, said(number, words)) for number, words in lines.items())
+
+
+def takes_for_ours(text, language, book=FIRST):
+    """The words by which an answer makes somebody of this book Svaram itself, or the listener's own, or None."""
+    own = of(book)
+    found = own.ours[language].search(IN_QUOTES.sub(" ", text) if own.says_quotes else text)
+    return found[0] if found else None
+
+
+def from_english(words, book=FIRST):
+    """Of the words file's `svaram` what whoever puts an answer about this book into the language is given: some of the book's words, and examples. Another book has its own
+    under its number: no file of the page names one."""
+    given = words["from_english"]
+    return given if book.key == FIRST.key else given["of_other_books"][str(book.number)]
