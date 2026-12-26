@@ -22,7 +22,7 @@ club's link is the last part of its address. They have one look and share all th
 - `#no-files` in each of the three pages, with its own style and its own few lines of program: what is said, after six seconds, when the files of the page do not come. It is the same text three times, for any file
   that they shared might be the one that is missing. The page's first drawing takes it away.
 
-- `css/cards.css` and `js/cards/`: the cards, the same on both pages. `model.js`: which come today, which side is shown, what is read aloud, and the presses
+- `css/cards.css` and `js/cards/`: the cards, the same on both pages. `model.js`: which come today and which of them stand together (at a night's end its own three alone), which side is shown, what is read aloud, and the presses
   that the server has not heard of yet; `screens.js`: a card's two sides, by the night's end and on a later day; `resting.js`: what stands there when no card
   does; `foot.js`: the three places at the foot, Book, Cards and Club, and the light at them; `presses.js`: its buttons; `sound.js`: one audio element for every side; `drawings.js`: the
   seven pictures.
@@ -38,13 +38,13 @@ club's link is the last part of its address. They have one look and share all th
 - `js/alone/talk.js`: a question aloud; `question.js`: the steps of a question, aloud or in writing; `said.js`: an answer that is said on a press.
 - `js/alone/controls.js`: the phone's own controls; `parts.js`: the drawings.
 
-**Coming back** (at `/`, for whoever has finished the night)
+**Coming back** (at `/`, for whoever has finished a night)
 
-- `css/back.css`, `js/back/`: how far she has come, the nights as moons, and when in her day the book suits her. `hour.js`: which of the four, `screens.js`, `presses.js`, `drawings.js`.
-- `css/kept.css`, `js/kept/`: the picture of what she kept from the night, made on the phone and sent by its own way of sending. `model.js`: its cards, the name on it, the file; `picture.js`: how it
+- `css/back.css`, `js/back/`: how far she has come, the nights as moons, each as full as she has come in it (`drawings.js`), and when in her day the book suits her. `hour.js`: which of the four, `screens.js`, `presses.js`, `drawings.js`.
+- `css/kept.css`, `js/kept/`: the picture of what she kept from a night, one for each that she has finished, made on the phone and sent by its own way of sending. `model.js`: its cards, the name on it, the file; `picture.js`: how it
   is painted, every place, size and colour; `rows.js`: words in rows on a canvas; `file.js`: the file, and the wait for the letters; `drawings.js`: the parts that are drawn; `sheet.js`: the phone's
   sheet, also for one card from its back; `screens.js`, `presses.js`.
-- What the phone holds at `/` (`js/keep.js`, `HERS`), and no server is told: `hour`, which of the four and the day in India on which she first chose; `chosen`, the numbers of the cards on the picture;
+- What the phone holds at `/` (`js/keep.js`, `HERS`), and no server is told: `hour`, which of the four and the day in India on which she first chose; `chosen`, for each night by its number those of the cards on its picture (a phone that holds one list alone has it from before: it is Night One's);
   `signed`, the name on it: "" when she has emptied it, nothing when she has never touched it. They go together with `secret`, which says who she is.
 - Two who read on one phone: whoever leaves a club while the book at `/` is somebody else's finds theirs kept beside it (`beside`); "Not you?" on the first screen changes the two over.
 

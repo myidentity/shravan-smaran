@@ -6,11 +6,12 @@
 import sys
 from pathlib import Path
 
-from book.cards import LONGEST
+from book.cards import GIVEN, LONGEST, cards_file, load_cards
+from book.reading import Night
 from tests.page_alone_screens import TEXTS, a_book, pictures
 from tests.page_browser import settle
-from tests.page_cards_server import NIGHT, OWN, own
-from tests.page_server import FIRST, a_night, a_sound
+from tests.page_cards_server import NIGHT, NIGHT_TWO, OWN, own
+from tests.page_server import FIRST, a_night, a_sound, the_night_after
 
 LINE = FIRST + 8
 AWAY = "() => { const now = Date.now; Date.now = () => now() + 26000; }"
@@ -136,6 +137,48 @@ def the_end_by_eye(server, code):
         _wait(page, '.wall button[data-press="cards"]')
 
     return go
+
+
+# ---- by the end of Night Two, whose own three come alone though others are due
+
+
+def _of_the_book(number):
+    """The cards of this night, as the book's file has them."""
+    night, both = Night().in_the_making(number), ("en", "kn")
+    given = [card for card in load_cards(cards_file(night.part, night.folder, number)) if not card.dropped][:GIVEN]
+    return [
+        {"number": NIGHT_TWO[k]["number"], "from": "night", "night": number, "drawing": card.drawing, "question": card.question, "title": card.title,
+         "points": [{code: point[code] for code in both} for point in card.points], "quote": {code: night.lines(code)[card.line] for code in both}}
+        for k, card in enumerate(given)
+    ]  # fmt: skip
+
+
+def two_ends(server, code):
+    one = a_night(lines=8, seconds_a_line=0.4)
+    server.read(one, the_night_after(one, lines=8, seconds_a_line=0.4))
+    last = server.book.numbered(2).last
+    server.be(code, line=last, furthest=last - 1).hold(*NIGHT[:2]).gives_two = _of_the_book(2)
+    return lambda page: (_tap(page, "go_on"), _wait(page, ".keep"))
+
+
+def two_ends_the_other_side(server, code):
+    return _after(two_ends(server, code), "show")
+
+
+def two_ends_the_second(server, code):
+    return _after(two_ends(server, code), "show", "forgot")
+
+
+def two_ends_the_second_turned(server, code):
+    return _after(two_ends(server, code), "show", "forgot", "show")
+
+
+def two_ends_the_third(server, code):
+    return _after(two_ends(server, code), "show", "forgot", "show", "remembered")
+
+
+def two_ends_the_third_turned(server, code):
+    return _after(two_ends_the_third(server, code), "show")
 
 
 # ---- a later day

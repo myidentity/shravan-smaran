@@ -49,7 +49,8 @@ def test_a_press_brings_the_next_card_at_once_and_the_server_hears_of_it(alone, 
 
 
 def test_a_new_card_among_others_is_no_evening(alone, cards):
-    alone.hold(*NIGHT[:2], new=True)
+    """On a later day. On the day they were given the night's stand before the others: `test_page_cards_nights.py`."""
+    alone.hold(*NIGHT[:2], new=True).day = 1
     page = cards(OWN, new=True)
     assert head(page) == "Three cards came back." and has(page, "not_today")
 

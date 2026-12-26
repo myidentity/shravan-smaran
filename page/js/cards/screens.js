@@ -87,7 +87,7 @@ function tonight(cards, say) {
   const { coming, isFirst } = cards;
   const about = isFirst
     ? html`<b>${say.cards(cards.told.evening ? "from_the_evening" : "finished_night", { night: nightName(say, cards.card.night) })}</b> ${say.cards("so_that_it_stays")[coming.length - 1]}`
-    : html`<b>${say.cards(coming.length === 1 ? "the_last" : "the_next")}</b>`;
+    : html`<b>${say.cards(cards.isLast ? "the_last" : "the_next")}</b>`;
   return frame({
     kind: kind(cards),
     crown: crown({ ...voice(cards), row: top(cards, say, "front", "back_to_it") }),
@@ -100,8 +100,8 @@ const READ = { 1: "read_it", 2: "read_both" };
 
 /** A card on a later day, or one of several that have come. */
 function laterDay(cards, say) {
-  const { coming, isFirst, quiet, many } = cards;
-  const head = isFirst ? say.cards("came_back")[many - 1] : say.cards(coming.length === 1 ? "the_last" : "the_next");
+  const { isFirst, quiet, many } = cards;
+  const head = isFirst ? say.cards("came_back")[many - 1] : say.cards(cards.isLast ? "the_last" : "the_next");
   const under = quiet ? say.cards("take_your_time") : isFirst && say.cards("takes_a_minute");
   const notNow = button({ press: "not_today", word: say.cards("not_today"), kind: "quiet" });
   const read = cards.address(cards.card, "front") && toggle(cards, say.cards(READ[Math.max(1, cards.aloud.length)] ?? "read_them"), "plain say");

@@ -12,11 +12,12 @@ const there = (does) => ({ share }, value) => {
 const leave = there((share) => share.close());
 
 export const PRESSES = {
-  /** Also on a page that a newer one had replaced: it is hers again. */
+  /** At the end of a night it is that night's, on the first screen that of the newest one she has finished. Also on a page that a newer one had replaced: it is hers again. */
   share_kept(reader) {
     if (reader.replaced) reader.comeBack();
-    reader.share.open();
+    reader.share.open((reader.place === "door" ? reader.finishedLast : reader.open).number);
   },
+  kept_of: ({ share }, night) => share.open(Number(night)),
   leave_kept: leave,
   to_the_book: leave,
   ask_again: there((share) => share.askAgain()),

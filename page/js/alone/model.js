@@ -52,9 +52,13 @@ export class Reader {
     this.cards = new Cards({
       line: this.server, ask: (t, more) => this.server.ask(t, more), place: () => this.place, there: () => this.you?.place,
       comeBack: () => this.replaced && this.comeBack(), draw: () => this.draw(), nobody: () => !this.you && !this.kept.get("secret"),
+      night: () => this.open.number,
     });
     this.hour = new Hour(kept);
-    this.share = new Share({ line: this.server, ask: (t, more) => this.server.ask(t, more), kept, draw: () => this.draw() });
+    this.share = new Share({
+      line: this.server, ask: (t, more) => this.server.ask(t, more), kept, draw: () => this.draw(),
+      finished: () => this.rows.filter((row) => this.stageOf(row) === "finished").map(({ number }) => number),
+    });
   }
 
   hello(page) {
