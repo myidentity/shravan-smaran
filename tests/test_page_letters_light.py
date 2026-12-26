@@ -130,7 +130,7 @@ def test_by_eye_the_last_line_before_her_leads_there_too(alone, opens, cards):  
     page = opens(script=of_a_club(wrote=True))
     tap(page, "go_on")
     page.wait_for_selector(".wall [data-press=to_letters]")
-    assert page.locator(".wall h1").inner_text() == "Night One is over." and page.locator("h2").count() == 0
+    assert page.locator(".wall h1").inner_text() == "You reached Milestone One." and page.locator("h2").count() == 0
     assert on_the_wall(page) == (["share_kept", "cards"] if cards else []) + ["to_letters"]
 
 

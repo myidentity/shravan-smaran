@@ -155,7 +155,7 @@ def test_the_last_line_leads_to_the_end_and_from_there_everything_goes_on(alone,
     alone.be(line=FIRST + 6)
     page = opens()
     tap(page, "go_on")
-    page.wait_for_selector("text=Night One is over.")
+    page.wait_for_selector("text=You reached Milestone One.")
     wait_for(page, lambda: alone.you["place"] == "ended")
     assert alone.you["line"] == alone.you["furthest"] == FIRST + 7
     assert page.evaluate("book().paused")

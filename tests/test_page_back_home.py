@@ -16,7 +16,7 @@ LINE = page_alone_screens.LINE
 PRESSES = "all => all.map((one) => one.dataset.press)"
 BOOKS = pytest.mark.parametrize("second", [None, True], ids=["one_night", "two"])
 CLUBS = pytest.mark.parametrize("club", [None, "together", "apart", "letters"])
-AFTER_THE_BOOK = ("You finished Night One.", "Night Two", "One night a day: when suits you?", "Once more", "Share what you kept")
+AFTER_THE_BOOK = ("You reached Milestone One.", "Milestone Two", "One milestone a day: when suits you?", "Once more", "Share what you kept")
 
 
 def of_the_club(club):
@@ -61,8 +61,8 @@ def has_begun_after_the_evening(server):
     (came_from_the_evening, ["begin", "begin"], "Let the book read to you.", (*AFTER_THE_BOOK, "Where were we?")),
     (has_begun, ["read", "restart", "go_on"], "Where were we?", AFTER_THE_BOOK),
     (has_begun_after_the_evening, ["read", "restart", "go_on"], "Where were we?", AFTER_THE_BOOK),
-    (has_finished, ["restart", "suits", "suits", "suits", "suits", "share_kept"], "You finished Night One.", ("Where were we?", "minute", "And then?", "From the beginning")),
-    (reads_again, ["go_on", "suits", "suits", "suits", "suits", "share_kept"], "You finished Night One.", ("Where were we?", "minute", "Once more", "From the beginning")),
+    (has_finished, ["restart", "suits", "suits", "suits", "suits", "share_kept"], "You reached Milestone One.", ("Where were we?", "minute", "And then?", "From the beginning")),
+    (reads_again, ["go_on", "suits", "suits", "suits", "suits", "share_kept"], "You reached Milestone One.", ("Where were we?", "minute", "Once more", "From the beginning")),
 ])  # fmt: skip
 def test_who_sees_what(alone, opens, club, who, presses, says, never):  # noqa: F811
     alone.read(page_alone_screens.a_book(), None)
@@ -80,7 +80,7 @@ def test_a_visitor_of_the_evening_who_then_finishes_her_own_book_has_finished(al
     alone.be(line=alone.last).hold(*NIGHT, **LATER)
     alone.from_evening = True
     page = opens(wait=".phone.home")
-    assert page.locator(".home h1").inner_text() == "You finished Night One."
+    assert page.locator(".home h1").inner_text() == "You reached Milestone One."
 
 
 # The nights
@@ -91,11 +91,11 @@ def test_the_night_she_has_read_is_a_press_with_a_tick_and_the_next_one_is_none(
     page = bring("none_chosen", alone, code, opens)
     words, back = words_in(code)["alone"], words_in(code)["back"]
     one, two = page.locator(".nights li").all()
-    assert one.locator("b").inner_text() == words["nights"][0] and one.locator("button .moon").count() == 1 and one.locator("button .was-read .sign").count() == 1
+    assert one.locator("b").inner_text() == words["moons"][0] and one.locator("button .moon").count() == 1 and one.locator("button .was-read .sign").count() == 1
     press = one.locator("button")
     assert (press.get_attribute("data-press"), press.inner_text()) == ("restart", back["once_more"])
     assert press.get_attribute("aria-label") == f"{words['nights'][0]}, {words['part']}. {back['once_more']}"
-    assert (two.locator("b").inner_text(), two.locator("span").inner_text()) == (words["nights"][1], back["not_here_yet"])
+    assert (two.locator("b").inner_text(), two.locator("span").inner_text()) == (words["moons"][1], back["not_here_yet"]) and two.locator("b").get_attribute("aria-label") == words["nights"][1]
     assert two.locator(".moon").count() == 1 and two.locator(".was-read").count() == 0
     assert two.locator("button, a, [data-press], [role=button], [tabindex]").count() == 0
 
@@ -161,7 +161,7 @@ def test_who_changes_her_language_here_reads_it_all_in_the_other(alone, opens): 
     tap(page, "language", "kn")
     page.wait_for_selector(":root[lang=kn] .phone.home")
     back = words_in("kn")["back"]
-    assert page.locator(".home h1").inner_text() == back["finished"].format(night=words_in("kn")["alone"]["nights"][0]) == "ರಾತ್ರಿ 1 ಮುಗಿಸಿದಿರಿ."
+    assert page.locator(".home h1").inner_text() == back["finished"].format(night=words_in("kn")["alone"]["nights"][0]) == "ಮೈಲಿಗಲ್ಲು 1 ತಲುಪಿದಿರಿ."
     assert page.locator(".home .promise-box p").inner_text() == f"{back['greets']['sleep']} {back['cards_here']}"
     assert alone.said("language")[-1]["code"] == "kn"
 

@@ -15,8 +15,8 @@ from tests.test_page_nights_inside import WATCH
 
 pytestmark = pytest.mark.browser
 ME, A_LINE = 2, 0.6
-ROOM_TWO = {"en": "Night Two · The lamp on the hill", "kn": "ರಾತ್ರಿ 2 · ಗುಡ್ಡದ ದೀಪ"}
-NOT_YET = {"en": "Not everybody has heard Night One yet.", "kn": "ಎಲ್ಲರೂ ಇನ್ನೂ ರಾತ್ರಿ 1 ಕೇಳಿಲ್ಲ."}
+ROOM_TWO = {"en": "Milestone Two · The lamp on the hill", "kn": "ಮೈಲಿಗಲ್ಲು 2 · ಗುಡ್ಡದ ದೀಪ"}
+NOT_YET = {"en": "Not everybody has reached Milestone One yet.", "kn": "ಎಲ್ಲರೂ ಇನ್ನೂ ಮೈಲಿಗಲ್ಲು 1 ತಲುಪಿಲ್ಲ."}
 CODES = pytest.mark.parametrize("code", ["en", "kn"])
 
 
@@ -77,7 +77,7 @@ def test_who_has_not_finished_night_one_is_told_nothing_of_it(club, phone):  # n
     page = phone(wait=".gather")
     page.wait_for_selector(".meta >> text=The banyan tree")
     said = page.content()
-    assert not [one for one in (NOT_YET["en"], "Night Two", CALLED["en"], "not_everybody", "for-others") if one in said] and asked_for_two(club) == []
+    assert not [one for one in (NOT_YET["en"], "Milestone Two", CALLED["en"], "not_everybody", "for-others") if one in said] and asked_for_two(club) == []
 
 
 def test_it_follows_whoever_comes_and_goes_before_the_count_and_while_it_runs(club, phone):  # noqa: F811
@@ -134,7 +134,7 @@ def test_with_one_night_here_every_screen_is_what_it_is_while_nobody_has_finishe
         page.wait_for_timeout(200)
         drawn.append(page.evaluate(AS_DRAWN))
     assert drawn[0] == drawn[1]
-    assert asked_for_two(club) == [] and not [one for one in ("Night Two", CALLED["en"], NOT_YET["en"]) if one in drawn[0]]
+    assert asked_for_two(club) == [] and not [one for one in ("Milestone Two", CALLED["en"], NOT_YET["en"]) if one in drawn[0]]
 
 
 def test_her_page_asks_for_night_two_only_when_the_room_is_in_it(club, phone):  # noqa: F811
@@ -175,13 +175,13 @@ def test_from_the_count_to_its_end_everything_is_of_night_two(club, phone, code)
     assert page.locator("p.now").inner_text() == PLAIN_IN_TWO[code] and meta(page)[0] == CALLED[code]
     assert page.evaluate("new URL(book().src).pathname") == f"/sound/2/{code}.m4a"
     page.wait_for_selector('[data-key="over"]', timeout=20_000)
-    assert page.locator('[data-key="over"]').inner_text() == {"en": "Night Two is over.", "kn": "ರಾತ್ರಿ 2 ಮುಗಿಯಿತು."}[code]
+    assert page.locator('[data-key="over"]').inner_text() == {"en": "You reached Milestone Two.", "kn": "ಮೈಲಿಗಲ್ಲು 2 ತಲುಪಿದಿರಿ."}[code]
     told = [message["line"] for message in club.said("at")]
     assert set(told) | {first} == set(range(first, end + 1))
     stood, starts = page.evaluate("stood"), club.second[code]["starts"]
     at = {first + after: f"/picture/{FOLDERS[2]}/{name}.webp" for after, name in ROWS}
     own = {address: min(line for line, of in at.items() if of == address) for address in at.values()}
-    assert {one["pic"] for one in stood} == set(at.values()), "and none of Night One"
+    assert {one["pic"] for one in stood} == set(at.values()), "and none of Milestone One"
     while_read = [one for one in stood if one["line"]]  # after the last line its picture stays
     assert not [one for one in while_read if one["line"] < own[one["pic"]] or one["at"] < starts[str(own[one["pic"]])] - 0.1], "one stood there before its own line, or its own second"
     page.wait_for_selector('button[data-press="cards"]')
@@ -199,10 +199,10 @@ def test_line_354_never_runs_on_into_355(club, phone):  # noqa: F811
     page = phone(wait=".sheet")
     live(page)
     press(page, "go_on")
-    page.wait_for_selector("text=Night One is over.")
+    page.wait_for_selector("text=You reached Milestone One.")
     page.wait_for_timeout(1500)
     said = words(page)
-    assert PLAIN_IN_TWO["en"] not in said and CALLED["en"] not in said and "Night Two" not in said
+    assert PLAIN_IN_TWO["en"] not in said and CALLED["en"] not in said and "Milestone Two" not in said
     assert max(message["line"] for message in club.said("at")) == last and asked_for_two(club) == [] and club.you["line"] == last
 
 
@@ -246,7 +246,7 @@ def test_while_its_lines_are_late_nothing_of_night_one_is_heard_and_the_screen_s
     held = []
     page.route("**/night/2/en.json", lambda route: held.append(route))
     club.tell_state(people=[friend(0)])
-    page.wait_for_selector("text=Night Two")
+    page.wait_for_selector("text=Milestone Two")
     live(page)
     press(page, "start")
     page.wait_for_selector(".sheet .seeking")
@@ -277,5 +277,5 @@ def test_to_who_reads_night_one_those_in_night_two_have_finished(club, phone):  
     page = bring("book_in_one_beside_two", club, "en", phone, NIGHTS)
     assert places(page) == "How far everybody is: Rajesh, finished; Nikhil, finished"
     said = page.content()
-    assert not [one for one in ("Night Two", CALLED["en"], PLAIN_IN_TWO["en"]) if one in said] and asked_for_two(club) == []
+    assert not [one for one in ("Milestone Two", CALLED["en"], PLAIN_IN_TWO["en"]) if one in said] and asked_for_two(club) == []
     settle(page)

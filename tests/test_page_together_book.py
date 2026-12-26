@@ -176,7 +176,7 @@ def to_the_end(club, phone, *others):
     club.be("en", "paused", "Amma", line=FIRST + 1).people = list(others)
     page = phone()
     press(page, "go_on")
-    page.wait_for_selector("text=Night One is over.")
+    page.wait_for_selector("text=You reached Milestone One.")
     assert len(club.said("ended")) == 1
     return page
 

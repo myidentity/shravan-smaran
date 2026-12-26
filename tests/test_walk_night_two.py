@@ -16,7 +16,7 @@ from tests.test_walk_cards import AtNoon
 from tests.worker_stand_ins import looks, proof, same, stands_on
 
 pytestmark = pytest.mark.browser
-NIGHTS = {"en": ("Night One", "Night Two", "Night Three"), "kn": ("ರಾತ್ರಿ 1", "ರಾತ್ರಿ 2", "ರಾತ್ರಿ 3")}
+NIGHTS = {"en": ("Milestone One", "Milestone Two", "Milestone Three"), "kn": ("ಮೈಲಿಗಲ್ಲು 1", "ಮೈಲಿಗಲ್ಲು 2", "ಮೈಲಿಗಲ್ಲು 3")}
 BHIKA = {"en": "Bhika", "kn": "ಭಿಕಾ"}  # he is in Night Two alone
 STOPS_AT = TWO_FIRST + 2  # where she asks
 
@@ -130,7 +130,7 @@ def test_from_the_end_of_night_one_to_the_end_of_night_two(opens, code, way):
     asks_in_writing(page, {"en": "Who rowed the boat?", "kn": "ದೋಣಿ ನಡೆಸಿದ್ದು ಯಾರು?"}[code])
     page.wait_for_selector(".answer")
     assert ANSWER[code] in page.locator(".answer").first.inner_text()
-    assert LINES_OF_TWO[code][TWO_FIRST + 1] in page.locator(".rests, .leaf").first.inner_text(), "the book's own line, of Night Two"
+    assert LINES_OF_TWO[code][TWO_FIRST + 1] in page.locator(".rests, .leaf").first.inner_text(), "the book's own line, of Milestone Two"
     given = everything_given(app.typed)
     assert LINES_OF_TWO["en"][TWO_FIRST + 1] in given and LINES["en"][FIRST] in given and WHO_IN_TWO in given
     assert all(LINES_OF_TWO["en"][line] not in given for line in range(here + 1, TWO_LAST + 1)), "nothing after her line"
@@ -157,7 +157,7 @@ def test_from_the_end_of_night_one_to_the_end_of_night_two(opens, code, way):
     hand.sees(hand.words["finished_night"].format(night=two))
     for card in cards:
         hand.turns_the_nights(card, 3, REMEMBERED)
-    assert not any(hand.shows(card.question[code]) for card in app.night.cards()), "Night One's wait for their own days"
+    assert not any(hand.shows(card.question[code]) for card in app.night.cards()), "Milestone One's wait for their own days"
     app.is_hers(page)
 
     # What she kept, and how far she has come.

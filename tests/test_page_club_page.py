@@ -250,7 +250,7 @@ def test_who_is_nobody_any_more_is_asked_who_they_are_and_keeps_no_secret(club, 
 
 
 @pytest.mark.parametrize("started", [False, True])
-@pytest.mark.parametrize(("mine", "says"), [("not_begun", "Read Night One"), ("begun", "And then?"), ("finished", None)])
+@pytest.mark.parametrize(("mine", "says"), [("not_begun", "Read to Milestone One"), ("begun", "And then?"), ("finished", None)])
 def test_the_press_to_her_own_book_says_what_it_does_for_who_has_not_begun(club, phone, mine, says, started):
     """"And then?" is for whoever stands in the middle of something."""
     stands(club, "en", kind="apart", mine=mine, started=started)

@@ -78,8 +78,8 @@ addEventListener("click", (event) => { const a = event.target.closest?.("a[downl
 """
 
 SENTENCE = {
-    "en": "I finished Night One of “Shyam’s Mother”. This is what I kept from it.",
-    "kn": "ನಾನು “ಶ್ಯಾಮನ ತಾಯಿ” ಪುಸ್ತಕದ ರಾತ್ರಿ 1 ಮುಗಿಸಿದೆ. ನನ್ನ ನೆನಪಲ್ಲಿ ಉಳಿದದ್ದು ಇದು.",
+    "en": "I reached Milestone One of “Shyam’s Mother”. This is what I kept from it.",
+    "kn": "ನಾನು “ಶ್ಯಾಮನ ತಾಯಿ” ಪುಸ್ತಕದ ಮೈಲಿಗಲ್ಲು 1 ತಲುಪಿದೆ. ನನ್ನ ನೆನಪಲ್ಲಿ ಉಳಿದದ್ದು ಇದು.",
 }
 READY = ".picture img"
 

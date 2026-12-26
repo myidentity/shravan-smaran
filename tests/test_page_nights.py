@@ -41,15 +41,15 @@ def test_who_has_finished_night_one_finds_night_two_with_its_name_and_its_minute
     alone.read(a_night(), the_night_after(a_night(), seconds=540))
     finished_one(alone)
     page = opens(wait=".phone.home")
-    assert page.locator(".phone h1").inner_text() == "You finished Night One."
+    assert page.locator(".phone h1").inner_text() == "You reached Milestone One."
     assert rows(page) == [
-        ["Night One, The banyan tree", "restart", None],
-        [f"Night Two, {CALLED['en']}, 9 minutes", "go_on", "2"],
-        ["Night Three, is not here yet", None, None],
+        ["Milestone One, The banyan tree", "restart", None],
+        [f"Milestone Two, {CALLED['en']}, 9 minutes", "go_on", "2"],
+        ["Milestone Three, is not here yet", None, None],
     ]
     assert page.locator("button.main").inner_text() == "Begin" and page.locator("button.main").count() == 1
     assert "share_kept" in page.locator(".foot button").evaluate_all("all => all.map((one) => one.dataset.press)")
-    assert asked_for(alone) == {1}, "nothing of Night Two is fetched before she opens it"
+    assert asked_for(alone) == {1}, "nothing of Milestone Two is fetched before she opens it"
 
 
 @pytest.mark.parametrize("furthest", [-1, 0, 9, -2])
@@ -60,14 +60,14 @@ def test_whoever_has_not_finished_night_one_hears_nothing_of_night_two(alone, op
     alone.be(line=max(first, line), furthest=line)
     page = opens()
     words = everything(page)
-    assert not page.locator(".home").count() and "Night Two" not in words and CALLED["en"] not in words and asked_for(alone) == {1}
+    assert not page.locator(".home").count() and "Milestone Two" not in words and CALLED["en"] not in words and asked_for(alone) == {1}
 
 
 def test_where_night_two_is_not_here_everything_is_as_with_one_night(alone, opens):  # noqa: F811
     alone.read(a_night(), None)
     finished_one(alone)
     page = opens(wait=".phone.home")
-    assert rows(page) == [["Night One, The banyan tree", "restart", None], ["Night Two, is not here yet", None, None]]
+    assert rows(page) == [["Milestone One, The banyan tree", "restart", None], ["Milestone Two, is not here yet", None, None]]
     assert page.locator("button.main").inner_text() == "Share what you kept" and not page.locator('[data-press="go_on"]').count()
 
 
@@ -100,7 +100,7 @@ def test_inside_night_two_she_is_asked_where_they_were_with_its_own_sentences_an
     page = opens(wait=".in-mid-night")
     words = everything(page)
     assert "The oars were wet." in words and "Nobody spoke." in words and "Far off" not in words
-    assert "Night Two" in page.locator(".meta").inner_text() and "8 minutes left" in page.locator(".meta").inner_text() and "Night One" not in words
+    assert "Milestone Two" in page.locator(".meta").inner_text() and "8 minutes left" in page.locator(".meta").inner_text() and "Milestone One" not in words
     tap(page, "go_on")
     wait_for(page, lambda: alone.you["place"] == "reading")
     assert "night" not in alone.said("go_on")[0] and alone.you["line"] == first + 4
@@ -110,11 +110,11 @@ def test_who_has_finished_both_reads_so_and_may_hear_each_once_more(alone, opens
     first, last = two(alone)
     alone.be(line=last).hold(*NIGHT, *NIGHT_TWO, **LATER)
     page = opens(wait=".phone.home")
-    assert page.locator(".phone h1").inner_text() == "You finished Night Two."
+    assert page.locator(".phone h1").inner_text() == "You reached Milestone Two."
     assert rows(page) == [
-        ["Night One, The banyan tree", "restart", "1"],
-        [f"Night Two, {CALLED['en']}", "restart", None],
-        ["Night Three, is not here yet", None, None],
+        ["Milestone One, The banyan tree", "restart", "1"],
+        [f"Milestone Two, {CALLED['en']}", "restart", None],
+        ["Milestone Three, is not here yet", None, None],
     ]
     assert page.locator("button.main").inner_text() == "Share what you kept"
     tap(page, "restart", 1)
@@ -127,9 +127,9 @@ def test_half_way_in_night_two_and_in_night_one_once_more_each_goes_on_where_it_
     alone.read(a_night(seconds_a_line=20.0), the_night_after(a_night(), seconds_a_line=30.0))
     alone.be(line=alone.last - 9, furthest=first + 9, finished=False).hold(*NIGHT, **LATER)
     page = opens(wait=".phone.home")
-    assert page.locator(".phone h1").inner_text() == "You finished Night One."
+    assert page.locator(".phone h1").inner_text() == "You reached Milestone One."
     one, two_, _ = rows(page)
-    assert one == ["Night One, The banyan tree", "go_on", None] and two_[0].startswith(f"Night Two, {CALLED['en']}, ") and two_[0].endswith("minutes left") and two_[1:] == ["go_on", "2"]
+    assert one == ["Milestone One, The banyan tree", "go_on", None] and two_[0].startswith(f"Milestone Two, {CALLED['en']}, ") and two_[0].endswith("minutes left") and two_[1:] == ["go_on", "2"]
     tap(page, "go_on", 2)
     wait_for(page, lambda: alone.you["place"] == "reading")
     assert alone.said("go_on")[0]["night"] == 2 and alone.you["line"] == first + 9
@@ -159,10 +159,10 @@ def test_when_night_two_ends_the_page_says_so_of_night_two(alone, opens):  # noq
     alone.be(line=last - 1)
     page = opens(wait=".in-mid-night")
     tap(page, "go_on")
-    page.get_by_text("Night Two is over.").wait_for(timeout=12000)
+    page.get_by_text("You reached Milestone Two.").wait_for(timeout=12000)
     tap(page, "leave")
     page.wait_for_selector(".phone.home")
-    assert page.locator(".phone h1").inner_text() == "You finished Night Two." and alone.you["furthest"] == last
+    assert page.locator(".phone h1").inner_text() == "You reached Milestone Two." and alone.you["furthest"] == last
 
 
 @pytest.mark.parametrize("code", ["en", "kn"])

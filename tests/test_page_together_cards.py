@@ -36,7 +36,7 @@ def test_the_end_stays_and_the_talk_stays_the_main_press(club, the_end):
     club.hold(*NIGHT, new=True)
     page = the_end(friend(0, "ended", LAST))
     page.wait_for_timeout(1300)
-    assert page.locator("h1").inner_text() == "Night One is over."
+    assert page.locator("h1").inner_text() == "You reached Milestone One."
     assert buttons(page) == ["leave", "cards", "enough", "come_in"]
     assert page.locator("button.main").inner_text() == "Talk with the others" and page.locator(".keep").count() == 0
     assert club.said("cards") == [], "nobody is taken to the cards"

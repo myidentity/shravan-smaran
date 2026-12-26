@@ -43,6 +43,8 @@ const LATE = 1200; // milliseconds after which one that has not come is late
 
 /** What a night is called. `number`: 1 where nobody says which. */
 export const nightName = (say, number = 1) => say("nights")[number - 1];
+/** The same under its moon, where the headline has just said the whole of it. */
+export const moonName = (say, number) => say("moons")[number - 1];
 
 /** The nights by number and language, each fetched when it is first asked for: Night Two by nobody who has not opened it. `get` answers at once; what is missing is
  * fetched, and `came` is called when it is there, or is late. */

@@ -60,7 +60,7 @@ def test_by_eye(alone, opens, cards, new, script, presses, main):  # noqa: F811
     page = by_eye(alone, opens, cards=cards, new=new, script=script)
     assert on_the_wall(page) == presses
     assert page.locator(".wall .main").all_inner_texts() == ([main] if main else [])
-    assert ("Night One is over." in page.locator(".wall").inner_text()) == bool(cards)
+    assert ("You reached Milestone One." in page.locator(".wall").inner_text()) == bool(cards)
 
 
 def test_in_the_middle_of_a_second_reading_it_is_not_there(alone, opens):  # noqa: F811

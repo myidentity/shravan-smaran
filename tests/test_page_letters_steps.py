@@ -15,7 +15,7 @@ from tests.test_page_letters_club_page import opened
 
 pytestmark = pytest.mark.browser
 
-WAY = ["Read Night One", "Write to them", "Read what they wrote"]
+WAY = ["Read to Milestone One", "Write to them", "Read what they wrote"]
 STEPS = """() => [...document.querySelectorAll(".way-of-it li")].map((one) => ({
   word: one.querySelector("span").firstChild.data, lit: one.getAttribute("aria-current"), ticked: one.querySelector("i svg") !== null,
   number: one.querySelector("i").textContent, left: one.querySelector("small")?.innerText ?? null, told: one.getAttribute("aria-label"),
@@ -40,7 +40,7 @@ def she_waits(club, code):  # noqa: F811
 
 
 @pytest.mark.parametrize(("so", "lit", "ticks", "left", "main"), [
-    (screens.not_begun, [1], [], "6 minutes", "Read Night One"),
+    (screens.not_begun, [1], [], "6 minutes", "Read to Milestone One"),
     (closed, [1], [], "2 minutes left", "Read on"),
     (screens.nobody_has_written, [2], [1], None, "Write to them"),
     (screens.they_have_written, [3], [1], None, "See what they wrote"),
@@ -63,7 +63,7 @@ def test_the_steps_are_read_out_as_a_way_and_what_is_done_is_said(club, phone): 
     screens.nobody_has_written(club, "en")
     page = opened(phone)
     assert page.locator("ol.way-of-it").get_attribute("aria-label") == "The way"
-    assert [one["told"] for one in page.evaluate(STEPS)] == ["Read Night One, done", None, None]
+    assert [one["told"] for one in page.evaluate(STEPS)] == ["Read to Milestone One, done", None, None]
     assert page.locator(".way-of-it i:not([aria-hidden=true])").count() == 0, "a number is no word"
 
 
@@ -123,7 +123,7 @@ def test_the_sentence_that_it_is_closed_gives_its_room_only_for_the_invitation(c
 
 
 @pytest.mark.parametrize(("mine", "lit", "ticks", "left", "main"), [
-    ("finished", [2], [1], None, "Write to them"), ("begun", [1], [], "2 minutes left", "Read on"), ("not_begun", [1], [], "6 minutes", "Read Night One"),
+    ("finished", [2], [1], None, "Write to them"), ("begun", [1], [], "2 minutes left", "Read on"), ("not_begun", [1], [], "6 minutes", "Read to Milestone One"),
 ])  # fmt: skip
 def test_a_page_that_a_newer_one_has_replaced_keeps_her_steps_and_nothing_of_the_others(club, phone, mine, lit, ticks, left, main):  # noqa: F811
     club.read(a_night(seconds_a_line=12))
@@ -132,5 +132,5 @@ def test_a_page_that_a_newer_one_has_replaced_keeps_her_steps_and_nothing_of_the
     page = opened(phone)
     page.wait_for_selector("text=Rajesh has written.")
     club.say({"t": "replaced"})
-    page.wait_for_selector("text=After Night One")
+    page.wait_for_selector("text=After Milestone One")
     assert of(page) == {"lit": lit, "ticks": ticks, "left": [left, None, None]} and page.locator(".main").inner_text() == main

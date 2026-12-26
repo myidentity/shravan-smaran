@@ -193,7 +193,7 @@ def test_every_line_can_stand_at_the_top_also_the_last(alone, opens):
     page.wait_for_selector(".page")
     page.wait_for_timeout(STILL)
     assert top_line(page) == FIRST + 59 and alone.you["line"] == FIRST + 59
-    page.wait_for_selector("text=Night One is over.")
+    page.wait_for_selector("text=You reached Milestone One.")
     assert has(page, "restart")
     assert "left" not in page.locator(".wall").inner_text(), "beside the end of the night no minutes are left"
 

@@ -14,9 +14,9 @@ from book.languages import LANGUAGES
 
 SHEET = "about.txt"
 IN_THE_LANGUAGE = "In {language} the book is called “{book}”, its writer “{writer}”, and Svaram “{svaram}”."
-HAS = {  # by how many nights are here
-    1: "This app has Night One of the book; Night Two is not here yet.",
-    2: "This app has Night One and Night Two of the book; Night Three is not here yet.",
+HAS = {  # by how many nights are here. To whoever reads, a part of a book is a milestone: not every book has nights
+    1: "This app has Milestone One of the book; Milestone Two is not here yet.",
+    2: "This app has Milestone One and Milestone Two of the book; Milestone Three is not here yet.",
 }
 # Words by which a text shows that it speaks of this very book as a book, or of its writer. None of them stands in the lines of the book.
 OF_THIS_BOOK = r"(?i:\b(?:this|the) book\b[^.]*\b(?:wrote|written|published|translated|film)\b|\b(?:the|its|this book[’']s) (?:author|writer)\b)"
@@ -29,14 +29,15 @@ SPEAKS_OF_IT = {
 ASKS_OF_IT = {
     "en": re.compile(
         r"(?i:\bwho (?:are|r) you\b|\byour name\b|\babout yourself\b|\bwhat can (?:i|we|you) do (?:here|in this|with this)\b|\bthis app\b"
-        r"|\b(?:name|title) of (?:the|this) book\b|\bbook[’']s (?:name|title)\b|\bwho wrote (?:the|this) book\b|\bhow many nights\b|\b(?:other nights|rest of the book)\b|\bauthor\b|\b(?:been|it) translated\b)"
+        r"|\b(?:name|title) of (?:the|this) book\b|\bbook[’']s (?:name|title)\b|\bwho wrote (?:the|this) book\b|\bhow many (?:nights|milestones)\b|\b(?:other (?:nights|milestones)|rest of the book)\b|\bauthor\b|\b(?:been|it) translated\b)"
     ),
-    "kn": re.compile("(?:ನೀವು|ನೀನು|ನೀವ್) ಯಾರು|ನಿಮ್ಮ ಹೆಸರ|ನಿಮ್ಮ ಬಗ್ಗೆ|ಇಲ್ಲಿ (?:ನಾನು )?ಏನು ಮಾಡಬಹುದು|ಈ (?:ಆ್ಯಪ್|ಆಪ್)|ಪುಸ್ತಕದ ಹೆಸರ|ಎಷ್ಟು ರಾತ್ರಿ|ಲೇಖಕ"),
+    "kn": re.compile("(?:ನೀವು|ನೀನು|ನೀವ್) ಯಾರು|ನಿಮ್ಮ ಹೆಸರ|ನಿಮ್ಮ ಬಗ್ಗೆ|ಇಲ್ಲಿ (?:ನಾನು )?ಏನು ಮಾಡಬಹುದು|ಈ (?:ಆ್ಯಪ್|ಆಪ್)|ಪುಸ್ತಕದ ಹೆಸರ|ಎಷ್ಟು (?:ರಾತ್ರಿ|ಮೈಲ[ಿು]ಗಲ್ಲ)|ಲೇಖಕ"),
 }
-# How a night is called by its number: "Night Two", "night 2", "the second night", "2nd night". Of a night that somebody has not begun nothing but the sheet may
+# How a night is called by its number: "Milestone Two", as the app says; and "Night Two", "night 2", "the second night", "2nd night", as whoever knows the book may. Of a night that somebody has not begun nothing but the sheet may
 # speak, so what names one goes there; whoever has begun it is told of it from the lines.
 NUMBERS = {2: ("two|second", "ಎರಡನ"), 3: ("three|third", "ಮೂರನ"), 4: ("four|fourth", "ನಾಲ್ಕನ"), 5: ("five|fifth", "ಐದನ"), 6: ("six|sixth", "ಆರನ")}
 NIGHTS_OF_THE_BOOK = 42
+STONE = "ಮೈಲ[ಿು]ಗಲ್ಲು?"  # "milestone" in Kannada, in either spelling and with whatever is hung onto it
 
 
 @lru_cache
@@ -45,11 +46,11 @@ def _of_a_night_after(number):
     later = range(number + 1, NIGHTS_OF_THE_BOOK + 1)
     figures = "|".join(map(str, later))
     english, kannada = ("|".join(NUMBERS[one][k] for one in later if one in NUMBERS) for k in (0, 1))
-    by_order = rf"\b(?:{english}|(?:{figures})(?:st|nd|rd|th)) night\b"
+    either = rf"\bmilestone (?:{english}|{figures})\b|\b(?:{english}|(?:{figures})(?:st|nd|rd|th)) (?:night|milestone)\b"
     return (
-        re.compile(rf"\bNight (?i:{english}|{figures})\b|(?i:{by_order})"),
-        re.compile(rf"(?<!\bat )\bnight (?:{english}|{figures})\b|{by_order}", re.IGNORECASE),
-        re.compile(rf"ರಾತ್ರಿ (?:{figures})(?!\d| ?ಗಂಟೆ)|(?:(?:{kannada})(?:ೇ|ೆಯ?)|(?:{figures})ನೇ) ರಾತ್ರಿ"),
+        re.compile(rf"\bNight (?i:{english}|{figures})\b|(?i:{either})"),
+        re.compile(rf"(?<!\bat )\bnight (?:{english}|{figures})\b|{either}", re.IGNORECASE),
+        re.compile(rf"ರಾತ್ರಿ (?:{figures})(?!\d| ?ಗಂಟೆ)|{STONE} (?:{figures})(?!\d)|(?:(?:{kannada})(?:ೇ|ೆಯ?)|(?:{figures})ನೇ) (?:ರಾತ್ರಿ|{STONE})"),
     )
 
 

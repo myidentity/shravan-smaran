@@ -37,7 +37,7 @@ def test_each_stands_in_her_language_with_its_writers_own_words_open_under_it(cl
         {"from": "Meera", "reads": WENT["en"], "own": None, "says": [], "presses": []},
         {"from": "You", "reads": TREE["en"], "own": None, "says": [], "presses": ["take_back"]},
     ]
-    assert page.locator(".as-written .own").is_visible() and page.locator(".where").inner_text() == "After Night One"
+    assert page.locator(".as-written .own").is_visible() and page.locator(".where").inner_text() == "After Milestone One"
     page.wait_for_timeout(2300)
     assert "for now" not in words(page), "nothing of these is still to come"
 

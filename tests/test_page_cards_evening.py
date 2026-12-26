@@ -37,7 +37,7 @@ def test_after_the_last_line_the_first_card_stands_there_at_once(alone, near_the
     )  # every drawing, however short it stands: on a phone it stands until the server has answered
     page.wait_for_selector(".keep")
     assert question(page) == ASKS[0] and page.evaluate("window.ends") == 0, "the end itself was not to be seen before it"
-    assert wall(page) == "You finished Night One. Three small cards, so that it stays with you. Show it"
+    assert wall(page) == "You reached Milestone One. Three small cards, so that it stays with you. Show it"
     assert buttons(page) == ["back_to_it", "say", "show"] and not page.locator(".tabs").count()
     assert heard_of(alone, "ended", "cards") == ["ended", "cards"]
     assert page.evaluate("document.activeElement.dataset.press") == "show"
@@ -81,7 +81,7 @@ def test_one_line_before_the_end_there_is_no_card_by_eye(alone, opens):
     )
     page.wait_for_timeout(STILL)
     assert alone.said("view")[-1]["last"] == FIRST + 38, "the last line but one is the last on the screen"
-    assert has(page, "ask") and not has(page, "cards") and "Night One is over" not in wall(page)
+    assert has(page, "ask") and not has(page, "cards") and "Milestone One is over" not in wall(page)
     scroll_to(page, FIRST + 39)
     page.wait_for_selector('.wall button[data-press="cards"]')
 
@@ -95,8 +95,8 @@ def test_the_next_the_last_and_then_the_end(alone, near_the_end):
         tap(page, "show")
         tap(page, press)
     page.wait_for_selector(".phone.the-end")
-    assert head(page) == "Night One is over." and buttons(page) == ["leave", "read", "restart", "share_kept", "ask"]
-    sentences = ["You finished Night One. Three small cards, so that it stays with you.", "And the next one.", "And the last one for today."]
+    assert head(page) == "You reached Milestone One." and buttons(page) == ["leave", "read", "restart", "share_kept", "ask"]
+    sentences = ["You reached Milestone One. Three small cards, so that it stays with you.", "And the next one.", "And the last one for today."]
     assert seen == [(ASKS[0], sentences[0], 2), (ASKS[1], sentences[1], 1), (ASKS[2], sentences[2], 0)]
     counts(page, alone, ("remembered", NIGHT[0]["number"]), ("forgot", NIGHT[1]["number"]), ("remembered", NIGHT[2]["number"]))
     tap(page, "leave")
@@ -118,12 +118,12 @@ def test_the_arrow_leads_to_the_end_and_the_cards_are_not_lost(alone, near_the_e
     assert question(page) == ASKS[0], "from the other side the arrow turns it back"
     tap(page, "back_to_it")
     page.wait_for_selector(".phone.the-end")
-    assert head(page) == "Night One is over." and alone.counted == []
+    assert head(page) == "You reached Milestone One." and alone.counted == []
     tap(page, "leave")
     page.wait_for_selector(".tabs .due")
     tap(page, "cards")
     page.wait_for_selector(".keep")
-    assert question(page) == ASKS[0] and "You finished Night One." in wall(page), "they did not come back: they are still those of the night"
+    assert question(page) == ASKS[0] and "You reached Milestone One." in wall(page), "they did not come back: they are still those of the night"
     assert not page.locator(".tabs").count()
 
 
@@ -134,7 +134,7 @@ def test_without_new_cards_of_the_night_the_end_is_as_it_was(alone, near_the_end
     page = near_the_end(line=LAST)
     page.wait_for_selector(".phone.the-end")
     assert buttons(page) == ["leave", "read", "restart", *(["share_kept"] if cards else []), "ask"]
-    assert head(page) == "Night One is over." and page.locator(".asks .answer").inner_text() == "The book is still here."
+    assert head(page) == "You reached Milestone One." and page.locator(".asks .answer").inner_text() == "The book is still here."
     page.wait_for_timeout(300)
     assert page.locator(".keep").count() == 0
 
@@ -190,7 +190,7 @@ def the_end_of_the_text(alone, opens):
 def test_by_eye_the_end_stays_under_the_text_and_leads_to_the_cards_and_back(alone, the_end_of_the_text):
     page = the_end_of_the_text(*NIGHT)
     page.wait_for_selector('.wall button[data-press="cards"]')
-    assert wall(page) == "Night One is over. Share what you kept See the cards"
+    assert wall(page) == "You reached Milestone One. Share what you kept See the cards"
     assert "The book is still here." in page.locator(".end").inner_text() and "is over" not in page.locator(".end").inner_text()
     stood = page.evaluate("document.querySelector('.page').scrollTop")
     tap(page, "cards")
@@ -205,14 +205,14 @@ def test_by_eye_the_end_stays_under_the_text_and_leads_to_the_cards_and_back(alo
         tap(page, "remembered")
     page.wait_for_selector(".page")
     page.wait_for_function("() => !document.querySelector('.wall button[data-press=\"cards\"]')")
-    assert wall(page) == "Night One is over. Share what you kept", "nothing more for today: what she kept stays"
+    assert wall(page) == "You reached Milestone One. Share what you kept", "nothing more for today: what she kept stays"
     assert alone.you["place"] == "text" and heard_of(alone, "leave", "ended") == []
 
 
 def test_by_eye_without_cards_the_end_is_as_it_was(alone, the_end_of_the_text):
     page = the_end_of_the_text()
     page.wait_for_timeout(STILL)
-    assert page.locator(".end").inner_text().split("\n")[0] == "Night One is over." and has(page, "ask")
+    assert page.locator(".end").inner_text().split("\n")[0] == "You reached Milestone One." and has(page, "ask")
     assert page.locator(".wall h1").count() == 0 and page.locator(".wall .progress").count() == 1
 
 

@@ -39,7 +39,7 @@ def test_every_reason_for_which_a_talk_ends_has_a_sentence(code):
     assert set(words_of(code)["together"]["over"]) == {"one_left", "nobody_came", "quiet", "too_long"}
 
 
-@pytest.mark.parametrize(("code", "nights"), [("en", ["Night One", "Night Two", "Night Three"]), ("kn", ["ರಾತ್ರಿ 1", "ರಾತ್ರಿ 2", "ರಾತ್ರಿ 3"])])
+@pytest.mark.parametrize(("code", "nights"), [("en", ["Milestone One", "Milestone Two", "Milestone Three"]), ("kn", ["ಮೈಲಿಗಲ್ಲು 1", "ಮೈಲಿಗಲ್ಲು 2", "ಮೈಲಿಗಲ್ಲು 3"])])
 def test_no_sentence_has_a_night_of_its_own_and_the_one_about_somebody_who_is_not_so_far_takes_it(code, nights):
     """It is put in where the sentence is said: a club reads more than one."""
     words = words_of(code)

@@ -135,7 +135,7 @@ def test_to_who_has_not_finished_night_one_nobody_stands_behind_its_end(made):
     assert lines(made, ravi) == {"Meera": ("reading", 13), "Nikhil": ("paused", 13), "Farida": ("ended", 13)}, "that they are with the book is told in the room"
     made.read()
     made.moves.at(ravi, 6)
-    assert set(lines(made, ravi).values()) == {("ended", 13)}, "beside the book they are where somebody is who has finished Night One"
+    assert set(lines(made, ravi).values()) == {("ended", 13)}, "beside the book they are where somebody is who has reached Milestone One"
     assert lines(made, meera) == {"Nikhil": ("paused", 15), "Farida": ("ended", 21), "Ravi": ("reading", 14)}, "and he is at the first line of hers"
 
 

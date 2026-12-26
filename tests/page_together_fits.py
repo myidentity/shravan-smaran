@@ -3,6 +3,7 @@
 import json
 import re
 
+from tests.milestones import says_no_night
 from tests.page_server import PAGE
 
 FITS = """(free) => {
@@ -64,7 +65,7 @@ PIECES = """() => {
 
 def everything(page):
     """All that can be read on this screen, and all that is read out, piece by piece."""
-    return page.evaluate(PIECES)
+    return says_no_night(page.evaluate(PIECES))
 
 
 def _leaves(value):

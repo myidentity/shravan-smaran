@@ -54,5 +54,5 @@ def _speaks(page, code):
     for name in (LONG_NAME, LONG_NAME[::-1], YOU, *NAMES):
         said = said.replace(name, "")
     assert {"en": KANNADA, "kn": LATIN}[code].search(said) is None, said
-    assert not re.search(r"\d", said.replace("ರಾತ್ರಿ 1", "")), said
+    assert not re.search(r"\d", said.replace("ಮೈಲಿಗಲ್ಲು 1", "")), said
     assert not set(re.findall(r"[\w\u0c80-\u0cff]+", said.casefold())) & set(f"{NEVER[code]} {NOT_OF_LETTERS}".split()), said

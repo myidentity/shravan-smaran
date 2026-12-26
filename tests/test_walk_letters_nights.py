@@ -127,7 +127,7 @@ def begins_night_two(phone, kind):
     phone.wait_until(lambda: phone.place() == "reading", why="without another press")
     if phone.button("tap_to_listen").count():
         phone.tap("tap_to_listen")
-    phone.wait_until(lambda: phone.state()["you"]["line"] > LAST, 15, why="in Night Two")
+    phone.wait_until(lambda: phone.state()["you"]["line"] > LAST, 15, why="on the way to Milestone Two")
 
 
 def nothing_of_it_is_said_to(meera):

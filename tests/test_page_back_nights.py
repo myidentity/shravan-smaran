@@ -37,21 +37,21 @@ def stands(server, line=None, furthest=None, code="en", way="ear"):
     return server.be(code, line=line, furthest=furthest, finished=None if line == furthest else False, way=way).hold(*NIGHT, *(NIGHT_TWO if furthest >= two(server)[1] else ()), **LATER)
 
 
-ONE = {"name": "Night One", "part": "The banyan tree", "time": None, "moon": "full", "ticked": True, "newest": False}
-TWO = {"name": "Night Two", "part": CALLED["en"], "newest": True}
-THREE = {"name": "Night Three", "time": None, "moon": "to-come", "ticked": False, "press": None, "does": None, "newest": False}
+ONE = {"name": "One", "part": "The banyan tree", "time": None, "moon": "full", "ticked": True, "newest": False}
+TWO = {"name": "Two", "part": CALLED["en"], "newest": True}
+THREE = {"name": "Three", "time": None, "moon": "to-come", "ticked": False, "press": None, "does": None, "newest": False}
 AGAIN, ON = {"press": "restart", "does": "Once more"}, {"press": "go_on", "does": "And then?"}
 WAITS = {**TWO, "time": "9 minutes", "moon": "young", "ticked": False, "press": "go_on", "does": None}
 
 
 @CLUBS
 @pytest.mark.parametrize(("line", "furthest", "says", "one", "second", "main"), [
-    (None, None, "You finished Night One.", AGAIN, WAITS, "Begin"),
-    (lambda first, last: LINE, lambda first, last: first - 1, "You finished Night One.", ON, WAITS, "Begin"),
-    (lambda first, last: LINE, lambda first, last: first + 20, "You finished Night One.", ON, {**TWO, **ON, "time": "6 minutes left", "moon": "waxing", "ticked": False}, "And then?"),
-    (lambda first, last: last, None, "You finished Night Two.", AGAIN, {**TWO, **AGAIN, "time": None, "moon": "full", "ticked": True}, "Share what you kept"),
-    (lambda first, last: first + 8, lambda first, last: last, "You finished Night Two.", AGAIN, {**TWO, **ON, "time": None, "moon": "full", "ticked": True}, "Share what you kept"),
-    (lambda first, last: LINE, lambda first, last: last, "You finished Night Two.", ON, {**TWO, **AGAIN, "time": None, "moon": "full", "ticked": True}, "Share what you kept"),
+    (None, None, "You reached Milestone One.", AGAIN, WAITS, "Begin"),
+    (lambda first, last: LINE, lambda first, last: first - 1, "You reached Milestone One.", ON, WAITS, "Begin"),
+    (lambda first, last: LINE, lambda first, last: first + 20, "You reached Milestone One.", ON, {**TWO, **ON, "time": "6 minutes left", "moon": "waxing", "ticked": False}, "And then?"),
+    (lambda first, last: last, None, "You reached Milestone Two.", AGAIN, {**TWO, **AGAIN, "time": None, "moon": "full", "ticked": True}, "Share what you kept"),
+    (lambda first, last: first + 8, lambda first, last: last, "You reached Milestone Two.", AGAIN, {**TWO, **ON, "time": None, "moon": "full", "ticked": True}, "Share what you kept"),
+    (lambda first, last: LINE, lambda first, last: last, "You reached Milestone Two.", ON, {**TWO, **AGAIN, "time": None, "moon": "full", "ticked": True}, "Share what you kept"),
 ], ids=["two_waits", "two_waits_and_one_again", "in_two_and_one_again", "both", "both_and_two_again", "both_and_one_again"])  # fmt: skip
 def test_each_night_says_how_far_she_is_and_what_its_press_does(alone, opens, club, line, furthest, says, one, second, main):  # noqa: F811
     stands(alone, line, furthest)
@@ -69,7 +69,7 @@ def test_who_left_two_before_its_first_line_had_counted_has_not_begun_it(alone, 
     page = opens(wait=".phone.home")
     one, second, _ = moons(page)
     assert (one["does"], second["does"], second["moon"], second["time"]) == ("Once more", None, "young", "9 minutes")
-    assert page.locator(".phone h1").inner_text() == "You finished Night One." and page.locator(".main").inner_text() == "Begin"
+    assert page.locator(".phone h1").inner_text() == "You reached Milestone One." and page.locator(".main").inner_text() == "Begin"
     page.wait_for_timeout(850)
     page.locator(".main").click()
     wait_for(page, lambda: alone.you["furthest"] >= first)
@@ -104,7 +104,7 @@ def test_the_moon_that_waits_begins_too_and_night_three_is_no_press(alone, opens
     assert everything(page) == before and len(alone.heard) == heard
     assert page.locator(".nights li:last-child").locator("button, a, [data-press], [role=button], [tabindex]").count() == 0
     moon = page.locator(".nights button[data-value='2']")
-    assert moon.get_attribute("aria-label") == f"Night Two, {CALLED['en']}. Begin"
+    assert moon.get_attribute("aria-label") == f"Milestone Two, {CALLED['en']}. Begin"
     moon.click()
     wait_for(page, lambda: alone.you["place"] == "reading")
     assert alone.said("go_on")[0]["night"] == 2 and alone.you["line"] == two(alone)[0]
@@ -118,7 +118,7 @@ def test_beginning_two_leaves_one_as_it_was_finished(alone, opens, way):  # noqa
     wait_for(page, lambda: alone.you["furthest"] >= first)
     tap(page, "leave")
     page.wait_for_selector(".in-mid-night")
-    assert "You finished" not in everything(page) and "Night Two" in page.locator(".meta").inner_text()
+    assert "You reached" not in everything(page) and "Milestone Two" in page.locator(".meta").inner_text()
     assert not [one for one in alone.held if one["new"]] and alone.you["furthest"] >= first > alone.last
 
 
@@ -139,7 +139,7 @@ def test_half_way_in_two_the_main_press_goes_on_there_also_while_one_is_heard_on
     stands(alone, lambda first, last: LINE, lambda first, last: first + 20)
     page = opens(wait=".phone.home")
     main = page.locator(".main")
-    assert main.get_attribute("aria-label") == "Night Two. And then?" and page.locator(".pair [data-press=share_kept]").count() == 1
+    assert main.get_attribute("aria-label") == "Milestone Two. And then?" and page.locator(".pair [data-press=share_kept]").count() == 1
     page.wait_for_timeout(850)
     main.click()
     wait_for(page, lambda: alone.you["place"] == "reading")
@@ -158,7 +158,7 @@ def test_without_a_line_each_night_still_does_what_it_says(alone, opens, way):  
     tap(page, "leave")
     page.wait_for_selector(".phone.home")
     assert [row["does"] for row in moons(page)] == ["And then?", "Once more", None] and alone.said("restart") == []
-    assert page.locator(".phone h1").inner_text() == "You finished Night Two."
+    assert page.locator(".phone h1").inner_text() == "You reached Milestone Two."
 
 
 def test_where_the_next_night_has_come_while_she_was_away_it_stands_there(alone, opens):  # noqa: F811
@@ -166,14 +166,14 @@ def test_where_the_next_night_has_come_while_she_was_away_it_stands_there(alone,
     alone.read(a_book(), None)
     alone.be(line=alone.last).hold(*NIGHT, **LATER)
     page = opens(wait=".phone.home")
-    assert [row["name"] for row in moons(page)] == ["Night One", "Night Two"] and page.locator(".nights.many").count() == 0
+    assert [row["name"] for row in moons(page)] == ["One", "Two"] and page.locator(".nights.many").count() == 0
     alone.read(a_book(), a_second())
     alone.tell_state()
     page.wait_for_selector(".nights.many")
-    assert [row["name"] for row in moons(page)] == ["Night One", "Night Two", "Night Three"] and page.locator(".main").inner_text() == "Begin"
+    assert [row["name"] for row in moons(page)] == ["One", "Two", "Three"] and page.locator(".main").inner_text() == "Begin"
 
 
 def test_the_way_back_says_nothing_of_a_later_night_than_the_one_that_is_not_here(alone, opens):  # noqa: F811
     stands(alone, lambda first, last: last)
     said = everything(opens(wait=".phone.home"))
-    assert set(re.findall(r"Night (\w+)", said)) == {"One", "Two", "Three"} and "lighthouse" not in said
+    assert set(re.findall(r"Milestone (\w+)", said)) == {"One", "Two", "Three"} and "lighthouse" not in said

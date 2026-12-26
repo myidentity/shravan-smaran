@@ -83,7 +83,7 @@ def test_nobody_has_written_and_she_has_finished(club, phone):  # noqa: F811
 def test_nobody_has_written_and_she_has_not_finished(club, phone, mine):  # noqa: F811
     at_the_page(club, "en", mine=mine)
     page = opened(phone)
-    assert headline(page) == "Finish the night, then write to each other." and presses(page) == ["read_on"]
+    assert headline(page) == "Reach the milestone, then write to each other." and presses(page) == ["read_on"]
 
 
 def test_an_open_page_is_told_when_somebody_writes_and_when_it_is_taken_back(club, phone):  # noqa: F811

@@ -11,7 +11,7 @@ from tests.both_nights import the_book_of
 from tests.never_told import NEVER_TOLD, told_too_early
 from tests.test_words_alone import words_of
 
-ONE, BOTH = "This app has Night One of the book; Night Two is not here yet.", "This app has Night One and Night Two of the book; Night Three is not here yet."
+ONE, BOTH = "This app has Milestone One of the book; Milestone Two is not here yet.", "This app has Milestone One and Milestone Two of the book; Milestone Three is not here yet."
 
 
 @pytest.fixture(scope="module", params=[1, 2])
@@ -42,7 +42,7 @@ def test_the_names_of_other_languages_come_only_where_they_are_asked_for():
     assert "{" not in about.text(("kn",)) and "\n\n" not in about.text(("kn",)), "one paragraph of the instruction"
 
 
-@pytest.mark.parametrize("fact", ["Shyamchi Aai", "Marathi", "Pandurang Sadashiv Sane", "1899", "1950", "Nashik jail in February 1933", "1935 or 1936", "42 nights", "British", "1953", "Shanta Gokhale", "Night Two is not here yet"])
+@pytest.mark.parametrize("fact", ["Shyamchi Aai", "Marathi", "Pandurang Sadashiv Sane", "1899", "1950", "Nashik jail in February 1933", "1935 or 1936", "42 nights", "British", "1953", "Shanta Gokhale", "calls each of them a milestone", "Milestone Two is not here yet"])
 def test_what_stands_on_it(fact):
     assert fact in Night().about.text()
 
@@ -94,7 +94,7 @@ def test_whether_a_text_speaks_of_the_book_itself(text, language, is_it):
 @pytest.mark.parametrize(
     ("question", "is_it"),
     [
-        ("Hey, who is the author of the book?", True), ("Who r you?", True), ("ನೀವು ಯಾರು?", True), ("Has it been translated?", True), ("Is the rest of the book here?", True), ("ಇಡೀ ಪುಸ್ತಕದಲ್ಲಿ ಎಷ್ಟು ರಾತ್ರಿಗಳಿವೆ?", True),
+        ("Hey, who is the author of the book?", True), ("Who r you?", True), ("ನೀವು ಯಾರು?", True), ("Has it been translated?", True), ("Is the rest of the book here?", True), ("ಇಡೀ ಪುಸ್ತಕದಲ್ಲಿ ಎಷ್ಟು ರಾತ್ರಿಗಳಿವೆ?", True), ("How many milestones are there?", True), ("Are there other milestones?", True), ("ಎಷ್ಟು ಮೈಲಿಗಲ್ಲುಗಳಿವೆ?", True),
         ("What does Shyam's mother ask of him?", False), ("What can Shyam do for her?", False), ("Who is Bayo?", False), ("ಬಯೋ ಯಾರು?", False), ("Who called him?", False),
     ],
 )  # fmt: skip
@@ -126,19 +126,19 @@ def test_the_sheet_says_which_nights_are_here_by_what_is_here_and_not_by_who_ask
     for line in (1, 252, 354, *([355, 463] if here == 2 else [])):
         for text in (about_at(book, line).text(), about_at(book, line).text(("kn",))):
             assert (ONE in text, BOTH in text) == (here == 1, here == 2), line
-            assert "Night Three" not in text or here == 2
+            assert "Milestone Three" not in text or here == 2
 
 
 def test_with_night_one_alone_the_sheet_is_what_it_was_to_the_letter(tmp_path):
     """And nothing else than that one sentence differs in the other form."""
     one, two = about_at(the_book_of(1, tmp_path / "1"), 300).text(), about_at(the_book_of(2, tmp_path / "2"), 300).text()
-    assert hashlib.sha256(one.encode()).hexdigest() == "e04fc429faf92164def4f434b14b6c35c118d6a7e29265e71124a69b678f5fca" and two == one.replace(ONE, BOTH)
+    assert hashlib.sha256(one.encode()).hexdigest() == "21f78b584e8a60cdbdafe94b3b1ecce95fece87cb3cd30467d537866b11bd568" and two == one.replace(ONE, BOTH)
 
 
 # A night that somebody has not begun, by its number: only the sheet may speak of it
 
-OF_TWO = ["What happens in Night Two?", "Can I hear night 2 here?", "Tell me about the second night.", "What is the 2nd night about?", "ಎರಡನೇ ರಾತ್ರಿಯಲ್ಲಿ ಏನಾಗುತ್ತದೆ?", "ರಾತ್ರಿ 2 ರಲ್ಲಿ ಏನಿದೆ?", "ಎರಡನೆಯ ರಾತ್ರಿ ಇಲ್ಲಿ ಇದೆಯೇ?"]
-OF_THREE = ["Is there a Night Three?", "What is night 3 about?", "Does the third night go on with this?", "ಮೂರನೇ ರಾತ್ರಿ ಇದೆಯೇ?", "ರಾತ್ರಿ 3 ಯಾವುದರ ಬಗ್ಗೆ?", "ಮೂರನೆಯ ರಾತ್ರಿಯಲ್ಲಿ ಏನಾಗುತ್ತದೆ?", "What happens in Night 42?"]
+OF_TWO = ["What happens in Milestone Two?", "Is milestone 2 here?", "What is the second milestone?", "ಮೈಲಿಗಲ್ಲು 2 ರಲ್ಲಿ ಏನಿದೆ?", "ಮೈಲುಗಲ್ಲು 2 ಇದೆಯೇ?", "ಎರಡನೇ ಮೈಲಿಗಲ್ಲಿನಲ್ಲಿ ಏನಾಗುತ್ತದೆ?", "What happens in Night Two?", "Can I hear night 2 here?", "Tell me about the second night.", "What is the 2nd night about?", "ಎರಡನೇ ರಾತ್ರಿಯಲ್ಲಿ ಏನಾಗುತ್ತದೆ?", "ರಾತ್ರಿ 2 ರಲ್ಲಿ ಏನಿದೆ?", "ಎರಡನೆಯ ರಾತ್ರಿ ಇಲ್ಲಿ ಇದೆಯೇ?"]
+OF_THREE = ["Is there a Milestone Three?", "When do I reach the 3rd milestone?", "ಮೈಲಿಗಲ್ಲು 3 ಯಾವಾಗ?", "ಮೂರನೆಯ ಮೈಲಿಗಲ್ಲು ಇದೆಯೇ?", "Is there a Night Three?", "What is night 3 about?", "Does the third night go on with this?", "ಮೂರನೇ ರಾತ್ರಿ ಇದೆಯೇ?", "ರಾತ್ರಿ 3 ಯಾವುದರ ಬಗ್ಗೆ?", "ಮೂರನೆಯ ರಾತ್ರಿಯಲ್ಲಿ ಏನಾಗುತ್ತದೆ?", "What happens in Night 42?"]
 
 
 @pytest.mark.parametrize("question", OF_TWO)
@@ -154,7 +154,7 @@ def test_a_question_about_night_three_goes_to_the_sheet_whoever_asks(both, quest
     assert all(about_at(both, line).is_asked_of(question) for line in (281, 354, 355, 463))
 
 
-@pytest.mark.parametrize("question", ["What did the robbers do at night two hours before dawn?", "Who came at night three times?", "ರಾತ್ರಿ 2 ಗಂಟೆಗೆ ಯಾರು ಬಂದರು?", "What did Shyam tell on the first night?", "What happened in Night One?"])
+@pytest.mark.parametrize("question", ["What did the robbers do at night two hours before dawn?", "Who came at night three times?", "ರಾತ್ರಿ 2 ಗಂಟೆಗೆ ಯಾರು ಬಂದರು?", "What did Shyam tell on the first night?", "What happened in Night One?", "What happened in Milestone One?", "Was it a milestone in her life?", "ಮೈಲಿಗಲ್ಲು 1 ರಲ್ಲಿ ಏನಾಯಿತು?"])
 def test_a_night_in_the_story_and_night_one_are_no_later_nights(both, question):
     assert not any(about_at(both, line).is_asked_of(question) for line in (281, 463))
 
@@ -162,9 +162,9 @@ def test_a_night_in_the_story_and_night_one_are_no_later_nights(both, question):
 @pytest.mark.parametrize(
     ("text", "language", "from_night"),
     [
-        ("In Night Two his sister gets married.", "en", 2), ("The second night is about a boat.", "en", 2), ("ರಾತ್ರಿ 2 ರಲ್ಲಿ ಒಂದು ದೋಣಿ ಇದೆ.", "kn", 2), ("ಎರಡನೇ ರಾತ್ರಿಯಲ್ಲಿ ಮದುವೆ.", "kn", 2),
+        ("In Milestone Two his sister gets married.", "en", 2), ("That is milestone two.", "en", 2), ("The second milestone is about a boat.", "en", 2), ("ಮೈಲಿಗಲ್ಲು 2 ರಲ್ಲಿ ಒಂದು ದೋಣಿ ಇದೆ.", "kn", 2), ("ಮೂರನೇ ಮೈಲಿಗಲ್ಲಿನಲ್ಲಿ ಹೂಗಳಿವೆ.", "kn", 3), ("Milestone Three is about flowers.", "en", 3), ("In Night Two his sister gets married.", "en", 2), ("The second night is about a boat.", "en", 2), ("ರಾತ್ರಿ 2 ರಲ್ಲಿ ಒಂದು ದೋಣಿ ಇದೆ.", "kn", 2), ("ಎರಡನೇ ರಾತ್ರಿಯಲ್ಲಿ ಮದುವೆ.", "kn", 2),
         ("Night Three is about flowers.", "en", 3), ("That is told on the third night.", "en", 3), ("You will hear it in Night 3.", "en", 3), ("ಮೂರನೇ ರಾತ್ರಿಯಲ್ಲಿ ಹೂಗಳಿವೆ.", "kn", 3), ("ಅದು ರಾತ್ರಿ 3 ರಲ್ಲಿ ಬರುತ್ತದೆ.", "kn", 3),
-        ("At night two robbers came.", "en", 99), ("All night two men kept watch.", "en", 99), ("It is told in Night One.", "en", 99), ("ರಾತ್ರಿ 2 ಗಂಟೆಗೆ ಕಳ್ಳರು ಬಂದರು.", "kn", 99),
+        ("At night two robbers came.", "en", 99), ("All night two men kept watch.", "en", 99), ("It is told in Night One.", "en", 99), ("You reached Milestone One.", "en", 99), ("ರಾತ್ರಿ 2 ಗಂಟೆಗೆ ಕಳ್ಳರು ಬಂದರು.", "kn", 99),
     ],
 )  # fmt: skip
 def test_an_answer_that_names_a_night_which_she_has_not_begun_must_stand_on_the_sheet(both, text, language, from_night):

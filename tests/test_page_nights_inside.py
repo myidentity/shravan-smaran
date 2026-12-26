@@ -64,7 +64,7 @@ def test_by_ear_each_picture_of_two_stands_from_its_own_line_by_the_seconds_of_h
     tap(page, "go_on", 2)
     page.wait_for_function(f"stood.some((one) => one.line >= {max(at) + 1})", timeout=15000)
     stood = page.evaluate("stood")
-    assert not [one for one in stood if IN_TWO not in one["pic"]], "nor the last one of Night One, while it fades"
+    assert not [one for one in stood if IN_TWO not in one["pic"]], "nor the last one of Milestone One, while it fades"
     own = {address: min(line for line, of in at.items() if of == address) for address in at.values()}
     assert not [one for one in stood if one["line"] < own[one["pic"]]], "one stood there before its own line"
     assert not [one for one in stood if one["at"] < starts[str(own[one["pic"]])] - 0.1], "or before its own second"
@@ -96,7 +96,7 @@ def test_by_eye_each_picture_of_two_stands_right_after_its_own_line(alone, opens
     after = page.evaluate("[...document.querySelectorAll('.page .plate')].map((one) => [Number(one.previousElementSibling.dataset.line), one.dataset.key.replace('plate ', '')])")
     assert after == [[line, f"{IN_TWO}{name}.webp"] for (line, name) in ((first, "01"), (first + 2, "02"), (first + 4, "03"), (first + 7, "04"))]
     lines = page.locator(".page [data-line]").evaluate_all("all => all.map((one) => Number(one.dataset.line))")
-    assert lines == list(range(first, last + 1)), "its own lines, and none of Night One"
+    assert lines == list(range(first, last + 1)), "its own lines, and none of Milestone One"
     assert page.locator(".page").get_attribute("aria-label") == CALLED["en"] == page.locator(".running").inner_text()
 
 
@@ -113,7 +113,7 @@ def test_the_last_line_of_night_one_never_runs_on_into_two(alone, opens, way):  
         page.wait_for_timeout(STILL)
         assert page.locator(f'[data-line="{first}"]').count() == 0
     said = everything(page)
-    assert "Night One is over." in said and PLAIN_IN_TWO["en"] not in said and CALLED["en"] not in said
+    assert "You reached Milestone One." in said and PLAIN_IN_TWO["en"] not in said and CALLED["en"] not in said
     assert alone.you["line"] <= alone.last == alone.you["furthest"] and {number for number, _ in alone.nights_asked} == {1}
 
 
@@ -147,7 +147,7 @@ def test_in_the_other_language_two_goes_on_at_her_line(alone, opens, way):  # no
     tap(page, "language", "kn")
     page.wait_for_selector(":root[lang=kn] .in-mid-night")
     page.get_by_text(PLAIN_IN_TWO["kn"]).first.wait_for()
-    assert "ರಾತ್ರಿ 2" in page.locator(".meta").inner_text()
+    assert "ಮೈಲಿಗಲ್ಲು 2" in page.locator(".meta").inner_text()
     tap(page, "go_on")
     wait_for(page, lambda: alone.you["place"] == ("reading" if way == "ear" else "text"))
     if way == "ear":
@@ -185,7 +185,7 @@ def test_a_lost_line_holds_two_up_no_more_than_night_one(alone, opens):  # noqa:
     wait_for(page, lambda: alone.you["place"] == "reading")
     alone.drop(stay_away=True)
     page.wait_for_selector(".phone.the-end", timeout=8000)
-    assert "Night Two is over." in everything(page) and alone.you["furthest"] < last
+    assert "You reached Milestone Two." in everything(page) and alone.you["furthest"] < last
     alone.open = True
     wait_for(page, lambda: alone.you["furthest"] == last and alone.you["place"] == "ended", 12)
     assert alone.said("restart") == [] and alone.you["line"] == last
@@ -199,7 +199,7 @@ def test_the_back_key_leads_out_of_two_to_where_were_we(alone, opens):  # noqa: 
     back_key(page)
     page.wait_for_selector("text=Where were we?")
     wait_for(page, lambda: alone.you["place"] == "door")
-    assert "Night Two" in page.locator(".meta").inner_text() and page.evaluate("sounds.every((sound) => sound.paused)")
+    assert "Milestone Two" in page.locator(".meta").inner_text() and page.evaluate("sounds.every((sound) => sound.paused)")
 
 
 # While its lines are still coming
@@ -258,7 +258,7 @@ def test_inside_two_when_she_opens_the_app_and_its_lines_do_not_come_it_says_so(
     page.context.route("**/night/2/en.json", lambda route: route.fulfill(status=503))
     page.reload()
     page.get_by_text(LOOKS).wait_for(timeout=5000)
-    assert "You finished" not in everything(page)
+    assert "You reached" not in everything(page)
     page.context.unroute("**/night/2/en.json")
     page.wait_for_selector(".in-mid-night", timeout=6000)
 
@@ -278,7 +278,7 @@ def test_all_of_two_by_eye_from_begin_to_its_end(alone, opens):  # noqa: F811
         assert lines[0] >= first and alone.you["furthest"] == max(lines)
         if lines[-1] < last:
             scroll_to(page, lines[-1])
-    page.get_by_text("Night Two is over.").first.wait_for()
+    page.get_by_text("You reached Milestone Two.").first.wait_for()
     tap(page, "leave")
     page.wait_for_selector(".phone.home")
-    assert page.locator(".phone h1").inner_text() == "You finished Night Two." and alone.said("read_far") == []
+    assert page.locator(".phone h1").inner_text() == "You reached Milestone Two." and alone.said("read_far") == []

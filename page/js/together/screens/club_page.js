@@ -146,7 +146,7 @@ export function toHerBook(page, say, kind) {
 }
 export const beginNight = (number, say) => say("begin_night", { night: nightName(say, number) });
 
-/** Two presses in one row. "Read Night One" is longer than "And then?": then the two stand there without their signs. */
+/** Two presses in one row. "Read to Milestone One" is longer than "And then?": then the two stand there without their signs. */
 export const ofWords = (one, other) => html`<div class="pair of-words" data-key="pair">${one}${other}</div>`;
 export const besideHerBook = (page, other, onward) => (["not_begun", "finished"].includes(page?.mine) ? ofWords : pair)(other, onward);
 

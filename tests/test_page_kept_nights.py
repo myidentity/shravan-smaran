@@ -14,7 +14,7 @@ from tests.page_server import a_night, the_night_after
 pytestmark = pytest.mark.browser
 LATER = {"due": 3}
 TITLES = {number: [card["title"]["en"] for card in cards] for number, cards in ((1, NIGHT), (2, NIGHT_TWO))}
-UNDER = {1: "Shyam’s Mother, Night One", 2: "Shyam’s Mother, Night Two"}
+UNDER = {1: "Shyam’s Mother, Milestone One", 2: "Shyam’s Mother, Milestone Two"}
 OTHER = "[data-press=kept_of]"
 
 
@@ -50,10 +50,10 @@ def phone_keeps(**more):
 def test_from_the_first_screen_it_is_that_of_the_newest_night_she_has_finished_and_one_quiet_press_leads_to_the_other(alone, opens):  # noqa: F811
     finished_both(alone)
     page = to_the_picture(opens(script=PAINTS + TAKES, wait=".phone.home"))
-    assert shown(page) == of(2) and page.locator(OTHER).all_inner_texts() == ["Night One"]
+    assert shown(page) == of(2) and page.locator(OTHER).all_inner_texts() == ["Milestone One"]
     assert "quiet" in page.locator(OTHER).get_attribute("class") and page.locator(".main").count() == 1
     to_the_other(page, 1)
-    assert shown(page) == of(1) and page.locator(OTHER).all_inner_texts() == ["Night Two"]
+    assert shown(page) == of(1) and page.locator(OTHER).all_inner_texts() == ["Milestone Two"]
     assert [one["night"] for one in alone.said("night_cards")] == [2, 1]
     to_the_other(page, 2)
     assert shown(page) == of(2)
@@ -72,7 +72,7 @@ def test_who_has_finished_night_one_alone_finds_its_picture_and_no_word_of_anoth
     alone.read(a_book(), None if second == "not_here" else a_second())
     alone.be(line=alone.last, furthest=alone.last + (20 if second == "inside" else 0)).hold(*NIGHT, **LATER)
     page = to_the_picture(opens(script=PAINTS + TAKES, wait=".phone.home"))
-    assert shown(page) == of(1) and page.locator(OTHER).count() == 0 and "Night Two" not in everything(page)
+    assert shown(page) == of(1) and page.locator(OTHER).count() == 0 and "Milestone Two" not in everything(page)
 
 
 @pytest.mark.parametrize("number", [1, 2])
@@ -97,11 +97,11 @@ def test_what_goes_with_it_names_its_night(alone, opens):  # noqa: F811
     page = to_the_picture(opens(script=PAINTS + TAKES, wait=".phone.home"))
     tap(page, "send_kept")
     page.wait_for_function("window.handed.length > 0")
-    assert handed(page)["same"] and handed(page)["text"] == f"I finished Night Two of “Shyam’s Mother”. This is what I kept from it.\n{alone.address}"
+    assert handed(page)["same"] and handed(page)["text"] == f"I reached Milestone Two of “Shyam’s Mother”. This is what I kept from it.\n{alone.address}"
     to_the_other(page, 1)
     tap(page, "send_kept")
     page.wait_for_function("window.handed.length > 1")
-    assert handed(page)["same"] and handed(page)["text"].startswith("I finished Night One of ")
+    assert handed(page)["same"] and handed(page)["text"].startswith("I reached Milestone One of ")
 
 
 def takes_away(page, number):
@@ -150,7 +150,7 @@ def test_who_presses_from_one_to_the_other_while_they_come_sees_the_one_she_pres
     alone.silent.add("night_cards")
     tap(page, "share_kept")
     page.wait_for_selector(".being-made")
-    assert page.locator(OTHER).inner_text() == "Night One"
+    assert page.locator(OTHER).inner_text() == "Milestone One"
     tap(page, "kept_of", 1)
     alone.silent.clear()
     late, now = (alone.night_cards({"n": 0, "night": number}) for number in (2, 1))

@@ -25,7 +25,8 @@
   "book": "Shyam’s Mother",
   "writer": "Sane Guruji",
   "about": "A boy and his mother, in a village in India.",
-  "nights": ["Night One", "Night Two", "Night Three"],
+  "nights": ["Milestone One", "Milestone Two", "Milestone Three"],
+  "moons": ["One", "Two", "Three"],
   "part": "The banyan tree",
   "minutes": "{n} minutes",
   "minute": "1 minute",
@@ -68,7 +69,7 @@
   "type_question": "Type your question",
   "press_allow": "Press “Allow”",
   "the_end": [
-   "{night} is over.",
+   "You reached {night}.",
    "The book is still here."
   ],
   "over_talk": [
@@ -145,7 +146,7 @@
   "nothing_to_prepare": "Nobody had to read anything before.",
   "speaks_up": "Svaram knows the book, and speaks up only when a fact slips.",
   "speaks_when_asked": "Svaram knows the book. Ask, and it answers.",
-  "not_everybody": "Not everybody has heard {night} yet.",
+  "not_everybody": "Not everybody has reached {night} yet.",
   "start_book": "Start the book",
   "starts": "{name} starts the book",
   "you_start": "You start the book",
@@ -221,10 +222,10 @@
    "not_begun": "has not begun yet"
   },
   "of_night": {
-   "finished": "finished {night}",
-   "inside": "in {night}"
+   "finished": "reached {night}",
+   "inside": "on the way to {night}"
   },
-  "begin_night": "Begin {night}",
+  "begin_night": "On to {night}",
   "mine": {
    "finished": "finished",
    "not_begun": "not begun yet"
@@ -246,7 +247,7 @@
   "read_it": "Read it to me",
   "read_both": "Read both to me",
   "read_them": "Read them to me",
-  "finished_night": "You finished {night}.",
+  "finished_night": "You reached {night}.",
   "from_the_evening": "From the evening at the banyan tree.",
   "so_that_it_stays": [
    "One small card, so that it stays with you.",
@@ -293,7 +294,7 @@
   "next_tomorrow": "The next one comes tomorrow.",
   "next_in": "The next one comes in {n} days.",
   "tomorrow_then": ["Tomorrow, then.", "Your cards stay here in the tree."],
-  "none_yet": "When {night} is over, three small cards will hang here.",
+  "none_yet": "When you reach {night}, three small cards will hang here.",
   "see": "See the cards",
   "back_to_book": "Back to the book",
   "send": "Send it",
@@ -305,7 +306,7 @@
   "tab_cards": "Cards",
   "tab_club": "Club",
   "label": {
-   "tabs": "Book, cards and club",
+   "tabs": "The places of the app",
    "cards_are_here": "Cards are here"
   }
  },
@@ -325,7 +326,7 @@
   ],
   "join": "Join now",
   "start_own": "Start a club of your own",
-  "near_the_end": "You come in near the end. The whole night is yours to hear alone.",
+  "near_the_end": "You come in near the end. The whole way there is yours to hear alone.",
   "now_you": "Now you. Talk, or ask Svaram.",
   "cannot_hear": "They are played, and cannot hear you. Svaram can.",
   "over_today": "The evening is over for today. The book is here, and reads to you alone.",
@@ -434,7 +435,7 @@
    "more": "{a}, {b} and {n} others"
   },
   "it_opens": "It opens when you finish, so that nobody spoils it for you.",
-  "finish_first": "Finish the night, then write to each other.",
+  "finish_first": "Reach the milestone, then write to each other.",
   "nobody": [
    "Nobody has written yet.",
    "Will you be the first?"
@@ -444,10 +445,10 @@
    "They read it when they finish."
   ],
   "read_on": "Read on",
-  "step": { "read": "Read {night}", "theirs": "Read what they wrote" },
+  "step": { "read": "Read to {night}", "theirs": "Read what they wrote" },
   "see_theirs": "See what they wrote",
   "see_yours": "See what you wrote",
-  "see_night": "See {night}’s letters",
+  "see_night": "{night}’s letters",
   "write": "Write to them",
   "after_night": "After {night}",
   "you": "You",
@@ -500,11 +501,11 @@
   "not_now": "Not now"
  },
  "back": {
-  "finished": "You finished {night}.",
+  "finished": "You reached {night}.",
   "begin": "Begin",
   "not_here_yet": "is not here yet",
   "once_more": "Once more",
-  "when": "One night a day: when suits you?",
+  "when": "One milestone a day: when suits you?",
   "hours": {
    "way": "Going to work",
    "dinner": "After dinner",
@@ -524,7 +525,7 @@
   "with_others": ["With others?", "Join an evening, or start a club."],
   "not_you": "Not you?",
   "label": {
-   "nights": "The nights",
+   "nights": "The milestones",
    "again": "{night}, {part}. {press}"
   }
  },
@@ -536,7 +537,7 @@
   "send_words": "Send the words",
   "keep": "Keep the picture",
   "copy": "Copy the words",
-  "sentence": "I finished {night} of “{book}”. This is what I kept from it.",
+  "sentence": "I reached {night} of “{book}”. This is what I kept from it.",
   "making": "One moment.",
   "is_it_not_there": "Can’t find the picture on your phone? Hold your finger on it here.",
   "copied": "Copied.",

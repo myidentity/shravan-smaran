@@ -18,8 +18,8 @@ OF_A_CLUB = "localStorage.setItem('club:%s', JSON.stringify(%s)); localStorage.s
 )  # fmt: skip
 NEVER = [CLUB, FRIEND, LETTER, LINK, "/c/", "club", "#", "?", "s3cret", "of-the-club", *(OWN[name][code] for name in ("question", "answer", "quote") for code in ("en", "kn"))]
 WORDS = {
-    "en": ["What I kept from it", "Shyam’s Mother, Night One", "Shravan", "Smaran", "Asha"],
-    "kn": ["ನನ್ನ ನೆನಪಲ್ಲಿ ಉಳಿದದ್ದು", "ಶ್ಯಾಮನ ತಾಯಿ, ರಾತ್ರಿ 1", "ಶ್ರವಣ", "ಸ್ಮರಣ", "Asha"],
+    "en": ["What I kept from it", "Shyam’s Mother, Milestone One", "Shravan", "Smaran", "Asha"],
+    "kn": ["ನನ್ನ ನೆನಪಲ್ಲಿ ಉಳಿದದ್ದು", "ಶ್ಯಾಮನ ತಾಯಿ, ಮೈಲಿಗಲ್ಲು 1", "ಶ್ರವಣ", "ಸ್ಮರಣ", "Asha"],
 }
 
 

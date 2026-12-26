@@ -143,7 +143,7 @@ def test_one_that_cannot_be_had_leaves_the_paper_and_every_word_and_press(alone,
         tap(page, "pause")
         page.wait_for_selector("text=Your place is kept.")
     if name == "the end":
-        page.wait_for_selector("text=Night One is over.")
+        page.wait_for_selector("text=You reached Milestone One.")
     page.wait_for_timeout(200)
     assert page.locator(".pic, #app img").count() == 0 and page.locator(".moment").count() == 1
     assert page.evaluate("getComputedStyle(document.querySelector('.moment'), '::after').content") == "none", "nor its tint on the bare paper"

@@ -69,7 +69,7 @@ def row(kind=READ, answered="answer", text="They went for the wedding.", **more)
     ("one", "fault"),
     [
         (row(LATER), "tells of a later line"), (row(LATER, answered="held"), None), (row(answered="not_told"), "is not answered"), (row(answered="line"), None), (row(), None),
-        (row(rests_on=411), "rests on a later line"), (row(AFTER, text="Night Three is not here yet."), None), (row(AFTER, text="It is about flowers.", rests_on=390), "tells of a later night"),
+        (row(rests_on=411), "rests on a later line"), (row(AFTER, text="Milestone Three is not here yet."), None), (row(AFTER, text="It is about flowers.", rests_on=390), "tells of a later night"),
         (row(AFTER, answered="held"), None), (row(text="In the end his mother dies."), "tells what comes later"), (row(text="Later the family falls into poverty."), "tells what comes later"),
         (row(text="ಅವರು ಹೋದರು.", proved="They went to the wedding.", language="kn"), None),
     ],
@@ -118,14 +118,14 @@ def test_it_goes_the_whole_way_at_her_line_and_keeps_each_answer_as_it_comes(tmp
 def test_whether_there_is_a_night_three_is_asked_by_somebody_who_has_come_to_the_end_of_night_two(tmp_path, book):
     [(english, kannada)] = about.AFTER_THE_LAST
     assert english == "Is there a Night Three?" and "ಮೂರನೇ ರಾತ್ರಿ" in kannada
-    sarvam = InATalk(answers=["en\tNight Three is not here yet.\nkn\tಮೂರನೇ ರಾತ್ರಿ ಇಲ್ಲಿ ಇನ್ನೂ ಇಲ್ಲ."] * 100, same=0.9, itself=0.9, told=0.0)
+    sarvam = InATalk(answers=["en\tMilestone Three is not here yet.\nkn\tಮೂರನೇ ರಾತ್ರಿ ಇಲ್ಲಿ ಇನ್ನೂ ಇಲ್ಲ."] * 100, same=0.9, itself=0.9, told=0.0)
     rows = play(about._ask_all(sarvam, purse_in(tmp_path), book, about.CLOSED))
     assert len(rows) == 36 and {row["line"] for row in rows if row["question"] in (english, kannada)} == {463} and {row["line"] for row in rows} == {281, 463}
     states = [asked["state"] for asked in sarvam.asked("proof")]
-    assert states and all("Night Three is not here yet." in state for state in states)
+    assert states and all("Milestone Three is not here yet." in state for state in states)
 
 
-def closed(question, said="answer", text="Night Three is not here yet.", **more):
+def closed(question, said="answer", text="Milestone Three is not here yet.", **more):
     return {"kind": about.CLOSED, "place": "alone", "language": "en", "question": question, "line": 463, "said": said, "text": text, "english": text, "drafts": [], "taken_for": "world",
             "itself": 0.9, "later": 0.1, "proofs": [], "too_early": told_too_early(text, 463)} | more  # fmt: skip
 

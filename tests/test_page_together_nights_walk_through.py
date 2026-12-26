@@ -17,8 +17,8 @@ from tests.test_page_together_walk_through import KANNADA, LATIN, NARROW, typed_
 
 pytestmark = pytest.mark.browser
 CODES = pytest.mark.parametrize("code", ["en", "kn"])
-NIGHTS = {"en": ("Night One", "Night Two"), "kn": ("ರಾತ್ರಿ 1", "ರಾತ್ರಿ 2")}
-NEVER = {"en": r"\b(?:chapter|part|episode|level|unlock\w*|locked|progress|streak|consent|Night Three)\b", "kn": "ಅಧ್ಯಾಯ|ಭಾಗ|ಹಂತ|ಒಪ್ಪಿಗೆ|ರಾತ್ರಿ 3"}
+NIGHTS = {"en": ("Milestone One", "Milestone Two"), "kn": ("ಮೈಲಿಗಲ್ಲು 1", "ಮೈಲಿಗಲ್ಲು 2")}
+NEVER = {"en": r"\b(?:chapter|part|episode|level|unlock\w*|locked|progress|streak|consent|Milestone Three)\b", "kn": "ಅಧ್ಯಾಯ|ಭಾಗ|ಹಂತ|ಒಪ್ಪಿಗೆ|ಮೈಲಿಗಲ್ಲು 3"}
 GROUPS = {
     "the_room_in_two": ("next_two", "next_alone", "next_four", "next_eight", "next_twelve", "next_twelve_talked_enough"),
     "the_room_in_two_later": ("next_in_the_middle", "next_no_connection"),

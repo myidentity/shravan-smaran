@@ -25,7 +25,7 @@ def test_nothing_nags_and_nothing_speaks_of_how_it_works(code):
     for sentence in sentences:
         found = set(re.findall(r"[\w\u0c80-\u0cff]+", sentence.casefold())) & set(f"{NEVER[code]} {MORE[code]} {NAGS}".split())
         assert not found, f"{found} in {sentence!r}"
-        assert not re.search(r"\d", sentence.replace("ರಾತ್ರಿ 1", "").replace("ರಾತ್ರಿ 2", "")), f"a number in {sentence!r}"
+        assert not re.search(r"\d", sentence.replace("ಮೈಲಿಗಲ್ಲು 1", "").replace("ಮೈಲಿಗಲ್ಲು 2", "")), f"a number in {sentence!r}"
 
 
 def test_both_languages_have_the_same_words_and_only_their_own_letters():
@@ -45,7 +45,7 @@ def test_each_of_the_four_hours_has_its_own_sentence_for_a_later_day(code):
 def test_what_goes_with_the_picture_names_the_book_and_the_night_as_the_page_does():
     english = words_of("en")
     filled = english["kept"]["sentence"].format(night=english["alone"]["nights"][0], book=english["alone"]["book"])
-    assert filled == "I finished Night One of “Shyam’s Mother”. This is what I kept from it."
+    assert filled == "I reached Milestone One of “Shyam’s Mother”. This is what I kept from it."
     kannada = words_of("kn")
     assert {"{night}", "{book}"} <= set(re.findall(r"\{\w+\}", kannada["kept"]["sentence"]))
 

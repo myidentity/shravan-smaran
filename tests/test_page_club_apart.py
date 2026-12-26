@@ -83,7 +83,7 @@ def test_after_a_talk_a_press_begins_the_next(club, phone):
     assert len(club.said("discuss")) == 1
 
 
-READS = {"en": ("Read Night One", "And then?"), "kn": ("ರಾತ್ರಿ 1 ಓದಿ", "ಆಮೇಲೆ?")}
+READS = {"en": ("Read to Milestone One", "And then?"), "kn": ("ಮೈಲಿಗಲ್ಲು 1ರವರೆಗೆ ಓದಿ", "ಆಮೇಲೆ?")}
 
 
 @pytest.mark.parametrize("make", [apart_alone_not_begun, apart_before_anybody_has_begun, apart_after_a_talk_not_begun])

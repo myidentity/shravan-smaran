@@ -145,7 +145,7 @@ def test_after_the_last_line_she_can_still_ask_and_is_at_the_end_again(alone, op
     alone.be(line=FIRST + 3, finished=False)
     page = opens()
     tap(page, "go_on")
-    page.wait_for_selector("text=Night One is over.")
+    page.wait_for_selector("text=You reached Milestone One.")
     tap(page, "ask")
     tap(page, "type")
     ask(page, "Who?")

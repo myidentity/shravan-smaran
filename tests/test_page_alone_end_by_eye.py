@@ -19,7 +19,7 @@ NOW = """() => {
   const way = box(document.querySelector(".wall [data-press=to_letters], .wall [data-press=cards]"));
   return { way: Boolean(way), inSight: Boolean(way) && way.top >= 0 && way.bottom <= innerHeight, over: document.querySelector(".wall h1")?.innerText ?? null,
     whole: last.top >= box(document.querySelector(".crown")).bottom - 0.5 && last.bottom <= page.bottom - 25.5 }; }"""
-OVER = "Night One is over."
+OVER = "You reached Milestone One."
 
 
 def at(page):

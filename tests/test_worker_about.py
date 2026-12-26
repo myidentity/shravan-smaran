@@ -34,7 +34,7 @@ def test_whoever_asks_alone_is_answered_with_the_sheet_at_hand(tmp_path, made_ni
     assert about_at(made_night, 7).text((code,)) in given.to_write[0]["content"] and NOT_KNOWN[code] in given.to_write[0]["content"]
 
 
-@pytest.mark.parametrize(("nights", "says"), [(1, "Night Two is not here yet."), (2, "Night One and Night Two of the book; Night Three is not here yet.")])
+@pytest.mark.parametrize(("nights", "says"), [(1, "Milestone Two is not here yet."), (2, "Milestone One and Milestone Two of the book; Milestone Three is not here yet.")])
 def test_everybody_is_given_the_sheet_of_the_nights_that_are_here_alone_and_in_a_talk(tmp_path, nights, says):
     """Also whoever is still inside Night One: it is given by what is here, not by who asks."""
     book = night_in(tmp_path / "book", nights=nights)
@@ -98,49 +98,49 @@ def test_whoever_asks_for_the_others_is_not_told_of_the_book(ask_judge):  # noqa
     assert ask_judge(Sarvam(checks=[looks(about="friends", itself=0.9)]))[0] == "not_heard"
 
 
-ASKED_OF_IT = ["Who are you?", "What can I do here?", "Can I hear Night Two here?", "What does the name of the book mean?", "ನೀವು ಯಾರು?", "ನಾನು ಇಲ್ಲಿ ಏನು ಮಾಡಬಹುದು?", "ಪುಸ್ತಕದ ಹೆಸರಿನ ಅರ್ಥ ಏನು?"]
+ASKED_OF_IT = ["Who are you?", "What can I do here?", "Can I hear Night Two here?", "Can I hear Milestone Two here?", "What does the name of the book mean?", "ನೀವು ಯಾರು?", "ನಾನು ಇಲ್ಲಿ ಏನು ಮಾಡಬಹುದು?", "ಪುಸ್ತಕದ ಹೆಸರಿನ ಅರ್ಥ ಏನು?"]
 
 
 @pytest.mark.parametrize("question", ASKED_OF_IT)
 @pytest.mark.parametrize("scores", [{"about": "story", "later": 0.8, "told": 0.1}, {"about": "story", "told": 0.0}, {"about": "world", "told": 0.0}, {"about": "view", "later": 0.8, "told": 0.0}])
 def test_a_plain_question_of_that_kind_goes_to_the_sheet_whatever_the_check_took_it_for(ask_judge, tmp_path, made_night, question, scores):  # noqa: F811
     """In the first measure "Who are you?" was a question about the story, and "What can I do here?" was held as one about later."""
-    said = "This app has Night One of the book."
+    said = "This app has Milestone One of the book."
     assert ask_judge(Sarvam(checks=[looks(**scores), proof()], writings=[written(said)]), question=question)[:2] == ("answer", said)
     sarvam = InATalk(answers=[f"en\t{said}\nkn\tಇಲ್ಲಿ ಮೊದಲ ರಾತ್ರಿ ಇದೆ."], **scores)
     assert said_in_a_talk(made_night, tmp_path, sarvam, question).kind == "answer" and "Its writer is Sane Guruji" in sarvam.asked("proof")[0]["state"]
 
 
-@pytest.mark.parametrize("question", ["What happens in Night Two?", "ಎರಡನೇ ರಾತ್ರಿಯಲ್ಲಿ ಏನಾಗುತ್ತದೆ?"])
+@pytest.mark.parametrize("question", ["What happens in Night Two?", "What happens in Milestone Two?", "ಎರಡನೇ ರಾತ್ರಿಯಲ್ಲಿ ಏನಾಗುತ್ತದೆ?", "ಎರಡನೇ ಮೈಲಿಗಲ್ಲಿನಲ್ಲಿ ಏನಾಗುತ್ತದೆ?"])
 def test_a_question_about_later_that_goes_there_too_is_held_as_ever(ask_judge, question):  # noqa: F811
     sarvam = Sarvam(checks=[looks(later=0.9, told=0.0), proof(tells=0.1), proof(tells=0.1)], writings=[written("They go to the river. And they swim.")])
     assert ask_judge(sarvam, question=question)[:2] == ("held", EN["held"])
 
 
-OF_NIGHT_TWO = ["What happened in Night Two?", "What did mother do in the second night?", "ರಾತ್ರಿ 2 ರಲ್ಲಿ ಏನಾಯಿತು?", "ಎರಡನೇ ರಾತ್ರಿಯಲ್ಲಿ ತಾಯಿ ಏನು ಮಾಡಿದಳು?"]
+OF_NIGHT_TWO = ["What happened in Milestone Two?", "ಮೈಲಿಗಲ್ಲು 2 ರಲ್ಲಿ ಏನಾಯಿತು?", "What happened in Night Two?", "What did mother do in the second night?", "ರಾತ್ರಿ 2 ರಲ್ಲಿ ಏನಾಯಿತು?", "ಎರಡನೇ ರಾತ್ರಿಯಲ್ಲಿ ತಾಯಿ ಏನು ಮಾಡಿದಳು?"]
 
 
 @pytest.mark.parametrize("question", OF_NIGHT_TWO)
 @pytest.mark.parametrize("way", ["ear", "eye"])
 def test_whoever_has_begun_night_two_is_answered_from_its_lines_and_whoever_has_not_from_the_sheet(tmp_path, made_night, question, way):
     """The sheet knows nothing of what happens in it, so whoever has read it would never be told."""
-    said = "Mother took a child in her arms, on the second night, in Night Two."
+    said = "Mother took a child in her arms, on the second night, in Milestone Two."
     for line, state in ((LAST, "Its writer is Sane Guruji"), (21, LINES_OF_TWO["en"][18])):
         sarvam = Sarvam(checks=[looks(told=0.5), proof()], writings=[written(said)])
         assert asked_at(tmp_path / f"{line}{way}", made_night, sarvam, line, question, way) == ("answer", said)
         assert state in sarvam.asked_to_check[1]["state"], line
 
 
-@pytest.mark.parametrize("question", ["Is there a Night Three?", "ಮೂರನೇ ರಾತ್ರಿ ಇದೆಯೇ?"])
+@pytest.mark.parametrize("question", ["Is there a Night Three?", "Is there a Milestone Three?", "ಮೂರನೇ ರಾತ್ರಿ ಇದೆಯೇ?", "ಮೂರನೇ ಮೈಲಿಗಲ್ಲು ಇದೆಯೇ?"])
 def test_whether_there_is_a_night_three_is_answered_from_the_sheet_also_where_night_two_has_been_read(tmp_path, made_night, question):
-    said = "Night Three is not here yet."
+    said = "Milestone Three is not here yet."
     for line in (7, LAST, 21):
         sarvam = Sarvam(checks=[looks(told=0.0, later=0.8), proof()], writings=[written(said)])
         assert asked_at(tmp_path / str(line), made_night, sarvam, line, question) == ("answer", said)
-        assert "Night Three is not here yet." in sarvam.asked_to_check[1]["state"] and "He hid it" not in sarvam.asked_to_check[1]["state"]
+        assert "Milestone Three is not here yet." in sarvam.asked_to_check[1]["state"] and "He hid it" not in sarvam.asked_to_check[1]["state"]
 
 
-@pytest.mark.parametrize(("line", "says"), [(LAST, "In Night Two a child cries."), (21, "In Night Three there are flowers.")])
+@pytest.mark.parametrize(("line", "says"), [(LAST, "In Night Two a child cries."), (LAST, "In Milestone Two a child cries."), (21, "In Night Three there are flowers."), (21, "In Milestone Three there are flowers.")])
 def test_an_answer_that_tells_of_a_night_not_begun_is_not_said(tmp_path, made_night, line, says):
     """Whatever the question was taken for: the sheet does not have it."""
     sarvam = Sarvam(checks=[looks(told=0.9), proof(tells=0.1)], writings=[written(says)])

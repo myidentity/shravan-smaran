@@ -156,7 +156,7 @@ def test_before_the_night_is_over_one_sentence_says_when_they_come(alone, opens)
     page = opens()
     tap(page, "cards")
     page.wait_for_selector(IN)
-    assert head(page) == "When Night One is over, three small cards will hang here." and page.locator(".to-come").count() == 3
+    assert head(page) == "When you reach Milestone One, three small cards will hang here." and page.locator(".to-come").count() == 3
     assert page.locator(".in-tree .scene").count() == 0 and buttons(page) == ["back_to_it", "book", "club"]
 
 

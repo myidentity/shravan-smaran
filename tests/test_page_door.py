@@ -59,7 +59,7 @@ def test_it_says_who_invites_to_what_and_when_and_asks_one_thing(club, door):
     club.hour = {"meeting": False, "days": 2, "weekday": 6, "of_day": 20, "minute": 0, "left_ms": 9_000_000}
     page = door()
     said = seen(page)
-    for sentence in ("Asha would like to read a book with you.", "A boy and his mother, in a village in India.", "Sunday at 8 pm", "Who are you?", "Night One, read to you in 1 minute."):
+    for sentence in ("Asha would like to read a book with you.", "A boy and his mother, in a village in India.", "Sunday at 8 pm", "Who are you?", "Milestone One, read to you in 1 minute."):
         assert sentence in said, sentence
     assert page.locator('button[data-press="i_am"]').all_inner_texts() == ["Meera", "Nikhil"]
     assert page.locator(".taken").inner_text().split("\n") == ["Rajesh", "is in already"] and page.locator(".taken").evaluate("(node) => node.tagName") == "P"

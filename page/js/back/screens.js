@@ -5,7 +5,7 @@ import { button, crown, field, foot, frame, notice, pair, partName, shareKept } 
 import { top } from "../alone/screens/first.js";
 import { places } from "../cards/foot.js";
 import { html } from "../html.js";
-import { nightName } from "../night.js";
+import { moonName, nightName } from "../night.js";
 import { moonOf, moonToCome, timeSign } from "./drawings.js";
 import { HOURS } from "./hour.js";
 
@@ -38,14 +38,14 @@ function aNight(row, reader, say) {
   const label = say.back("label.again", { night: name, part, press: word });
   const isNewest = row === reader.rows.at(-1);
   return html`<li data-key="${row.number}" class="${isNewest && "newest"}"><button type="button" class="its-moon" data-press="${press}" ${value && html`data-value="${value}"`} aria-label="${label}">${moonOf(row.number, stage)}${
-    stage === "finished" && html`<i class="was-read">${sign("done")}</i>`}${does}</button><b>${name}</b><span class="part">${part}</span>${time && html`<span class="time">${time}</span>`}</li>`;
+    stage === "finished" && html`<i class="was-read">${sign("done")}</i>`}${does}</button><b>${moonName(say, row.number)}</b><span class="part">${part}</span>${time && html`<span class="time">${time}</span>`}</li>`;
 }
 
 /** The one after them is no press. While the server has not heard yet that the last one is finished, nobody knows whether there is another. */
 function toCome({ rows }, say) {
   const { number, stage } = rows.at(-1);
   const isKnown = rows.length > 1 || stage === "finished";
-  return html`<li data-key="${number + 1}" class="to-come"><i class="its-moon">${moonToCome()}</i><b>${nightName(say, number + 1)}</b><span class="${rows.length === 1 && "part"}">${isKnown && say.back("not_here_yet")}</span></li>`;
+  return html`<li data-key="${number + 1}" class="to-come"><i class="its-moon">${moonToCome()}</i><b aria-label="${nightName(say, number + 1)}">${moonName(say, number + 1)}</b><span class="${rows.length === 1 && "part"}">${isKnown && say.back("not_here_yet")}</span></li>`;
 }
 
 const nights = (reader, say) =>

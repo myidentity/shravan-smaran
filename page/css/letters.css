@@ -181,7 +181,8 @@
 }
 
 /* ================ the three steps of a club that writes ================ */
-.way-of-it { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 0 12px; margin-top: 13px; font-size: 15px; font-weight: 500; line-height: 1.25; color: var(--ink-soft); }
+.way-of-it { display: grid; grid-template-columns: minmax(0, 1.27fr) minmax(0, 0.77fr) minmax(0, 1.1fr); gap: 0 8px; margin-top: 13px; font-size: 15px; font-weight: 500; line-height: 1.25; color: var(--ink-soft); }
+:root[lang="kn"] .way-of-it { grid-template-columns: minmax(0, 108px) minmax(0, 84px) minmax(0, 1fr); }
 .way-of-it li { display: flex; align-items: flex-start; gap: 6px; min-width: 0; }
 .way-of-it i { flex: none; display: grid; place-items: center; width: 22px; height: 22px; margin-top: -1px; border: 1.8px solid currentColor; border-radius: 50%; font: 600 14px/1 var(--text); }
 .way-of-it .past { color: var(--ink); }
@@ -191,16 +192,18 @@
 .way-of-it [aria-current] i { color: var(--on-open); background: var(--open); border-color: var(--on-open); font-weight: 700; }
 .way-of-it small { display: block; font-size: 14px; font-weight: 500; }
 @media (max-width: 374px) {
-  .way-of-it { grid-template-columns: minmax(0, max-content) minmax(0, 0.8fr) minmax(0, 1fr); gap: 0 8px; font-size: 14px; }
+  .way-of-it { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.77fr) minmax(0, 1.05fr); gap: 0 6px; font-size: 14px; }
   .way-of-it li { gap: 4px; }
   .way-of-it i { width: 20px; height: 20px; font-size: 13px; }
   .way-of-it small { font-size: 13px; }
 }
-@media (max-width: 345px) { .way-of-it { grid-template-columns: 1.1fr 0.9fr 1fr; gap: 0 4px; } .way-of-it li { gap: 3px; } }
+@media (max-width: 345px) { .way-of-it { grid-template-columns: minmax(0, 109px) minmax(0, 70px) minmax(0, 1fr); gap: 0 4px; } .way-of-it li { gap: 3px; } }
+@media (max-height: 740px) { .led.crowd-of-it .way-of-it small { display: none; } } /* where twelve stand, and she who started it has three presses, how long it takes gives its row */
 /* the headline gives the steps their room: on a small phone where many are in the club, and on the smallest always */
 @media (max-height: 650px) {
   .phone.writes.crowd-of-it .promise-box .promise { font-size: 22px; }
   .crowd-of-it .way-of-it { margin-top: 9px; }
+  .two-things .opens { display: none; } /* two presses, one over the other: the lock on the letter says that it is closed */
 }
 @media (max-height: 600px) {
   .phone.writes .promise-box .promise { font-size: 20px; }

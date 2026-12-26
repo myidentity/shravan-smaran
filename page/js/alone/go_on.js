@@ -1,4 +1,4 @@
-// Somebody of a club that reads apart comes from the club's page by "And then?" or "Begin Night Two": her own book goes on at once, in the way she used last. The phone may hold the
+// Somebody of a club that reads apart comes from the club's page by "And then?" or "On to Milestone Two": her own book goes on at once, in the way she used last. The phone may hold the
 // sound back, for she has pressed nothing on this page yet: then "Tap to listen" stands there, as wherever it does.
 
 import { PRESSES } from "./presses.js";

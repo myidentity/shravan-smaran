@@ -47,16 +47,16 @@ def test_whoever_has_finished_is_not_asked_where_they_were(alone, opens, way):
     alone.read(a_night(), None)
     alone.be("en", line=alone.last - (way == "eye") * 3, furthest=alone.last, way=way).hold(*NIGHT)
     page = opens()
-    page.wait_for_selector("text=You finished Night One.")
+    page.wait_for_selector("text=You reached Milestone One.")
     assert _is_not_asked(page) and has(page, "restart") and not has(page, "go_on")
     tap(page, "cards")
     page.wait_for_selector(".keep")
     tap(page, "book")
-    page.wait_for_selector("text=You finished Night One.")
+    page.wait_for_selector("text=You reached Milestone One.")
     tap(page, "restart")
     page.wait_for_selector(".page" if way == "eye" else ".sheet")
     tap(page, "leave")
-    page.wait_for_selector("text=You finished Night One.")
+    page.wait_for_selector("text=You reached Milestone One.")
     assert _is_not_asked(page) and not alone.you["finished"] and has(page, "go_on"), "nor inside a second reading, which has its place"
 
 

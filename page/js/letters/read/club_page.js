@@ -5,7 +5,7 @@ import { draw } from "../../alone/parts.js";
 import { button, field, foot, frame, minutesLeft, notice, pair, seeking } from "../../alone/screens/frame.js";
 import { places } from "../../cards/foot.js";
 import { html } from "../../html.js";
-import { nightName } from "../../night.js";
+import { moonName, nightName } from "../../night.js";
 import { nameOf } from "../../together/people.js";
 import { asReader } from "../../together/reader.js";
 import { beginNight, everybody, known, nameAndWayOut, nightHere, ofWords, readOn, standing } from "../../together/screens/club_page.js";
@@ -75,7 +75,7 @@ function whatToDo(club, about, seen, say) {
   const lettersAfter = (number, kind) => (after(nights, number) ? see(after(nights, number), kind) : write(number, kind));
   if (!hasRead(club, about)) {
     const isTheFirst = stands(club) === "not_begun";
-    // "Read Night One" is too long to stand beside the invitation; where somebody has written, the sentence that it is closed gives its room for that
+    // "Read to Milestone One" is too long to stand beside the invitation; where somebody has written, the sentence that it is closed gives its room for that
     const word = about === begins ? beginNight(begins, say) : isTheFirst ? say.letters("step.read", { night: nightName(say) }) : say.letters("read_on");
     const plain = about > 1 && !club.replaced && (after(nights, about - 1) || !nights.length) && lettersAfter(about - 1, "plain");
     return { main: readOn(say, "main", word), plain, isShort: !isTheFirst };
@@ -96,6 +96,8 @@ function theWay(club, about, say) {
 }
 
 export const afterNight = (say, number) => say.letters("after_night", { night: nightName(say, number) });
+/** The same over the letters in the tree, where a few letters have room: "After Two". */
+const onTheTree = (say, number) => html`<h2 aria-label="${afterNight(say, number)}">${say.letters("after_night", { night: moonName(say, number) })}</h2>`;
 
 const crown = (club, say, [first, under]) => html`<header class="crown told-first" data-key="crown">${draw("edge")}${draw("leaves")}${nameAndWayOut(club, say)}
   <div class="promise-box" data-key="head"><h1 class="promise ${first.length > LONG && "long-name"}">${first}</h1>${under && html`<p>${under}</p>`}</div></header>`;
@@ -114,12 +116,12 @@ function inTheTree(club, shown, isPlain, say) {
   return html`<ol class="of-nights ${!isPlain && "named"} ${shown.length > 1 && "several"}" data-key="nights">${shown.map(({ night, row, pen }) => (row ? ofANight(row, club, say) : toCome(night, pen, say)))}</ol>`;
 }
 
-const toCome = (night, pen, say) => html`<li data-key="${night} to come"><h2>${afterNight(say, night)}</h2><ul class="hang-letters"><li data-key="none">${letterToCome(pen && "pen")}</li></ul></li>`;
+const toCome = (night, pen, say) => html`<li data-key="${night} to come">${onTheTree(say, night)}<ul class="hang-letters"><li data-key="none">${letterToCome(pen && "pen")}</li></ul></li>`;
 
 function ofANight({ night, open, you, wrote }, club, say) {
   const all = [...wrote.map((one, k) => ofAWriter(one, k, open, say)), open && you && hers(club, wrote.length, say)].filter(Boolean).slice(-MOST_HUNG);
   const kind = [open && "are-open", all.length > NAMED && "of-many"].filter(Boolean).join(" ");
-  return html`<li data-key="${night}"><h2>${afterNight(say, night)}</h2><ul class="hang-letters ${kind}" style="--so-many:${all.length}" aria-label="${say.letters("label.who_wrote")}">${all}</ul></li>`;
+  return html`<li data-key="${night}">${onTheTree(say, night)}<ul class="hang-letters ${kind}" style="--so-many:${all.length}" aria-label="${say.letters("label.who_wrote")}">${all}</ul></li>`;
 }
 
 const hangs = (key, k, label, drawn, name) => html`<li style="--k:${k}" data-key="${key}" aria-label="${label}">${drawn}<span class="its-name">${name}</span></li>`;

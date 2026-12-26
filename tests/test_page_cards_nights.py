@@ -60,7 +60,7 @@ def test_at_the_end_of_two_its_own_three_come_alone_though_older_ones_are_due(al
         tap(page, "cards")
     seen = and_press_all(page, *OF_TWO)
     assert seen == [
-        (OF_TWO[0], "You finished Night Two. Three small cards, so that it stays with you.", 2),
+        (OF_TWO[0], "You reached Milestone Two. Three small cards, so that it stays with you.", 2),
         (OF_TWO[1], "And the next one.", 1),
         (OF_TWO[2], "And the next one.", 0),
     ], "it is not the last one for today: others wait behind the tab"
@@ -102,7 +102,7 @@ def test_who_hears_both_nights_in_one_evening_gets_all_six(alone, ends, way):  #
     if way == "eye":
         tap(page, "cards")
     page.wait_for_selector(".keep")
-    assert question(page) == OF_TWO[0] and wall(page).startswith("You finished Night Two. Three small cards, ") and behind(page) == 2
+    assert question(page) == OF_TWO[0] and wall(page).startswith("You reached Milestone Two. Three small cards, ") and behind(page) == 2
     tap(page, "back_to_it")
     tap(page, "leave")
     page.wait_for_selector(".tabs .due")
@@ -110,8 +110,8 @@ def test_who_hears_both_nights_in_one_evening_gets_all_six(alone, ends, way):  #
     seen = and_press_all(page, *OF_ONE, *OF_TWO)
     three, following = "Three small cards, so that it stays with you.", "And the next one."
     assert seen == [
-        (OF_ONE[0], f"You finished Night One. {three}", 2), (OF_ONE[1], following, 1), (OF_ONE[2], following, 0),
-        (OF_TWO[0], f"You finished Night Two. {three}", 2), (OF_TWO[1], following, 1), (OF_TWO[2], "And the last one for today.", 0),
+        (OF_ONE[0], f"You reached Milestone One. {three}", 2), (OF_ONE[1], following, 1), (OF_ONE[2], following, 0),
+        (OF_TWO[0], f"You reached Milestone Two. {three}", 2), (OF_TWO[1], following, 1), (OF_TWO[2], "And the last one for today.", 0),
     ]  # fmt: skip
     page.wait_for_selector(".resting")
     assert head(page) == "That’s all for today." and page.locator(".in-tree .scene").count() == 3
@@ -125,11 +125,11 @@ def test_at_the_end_of_one_heard_again_no_card_of_two_comes(alone, ends, way):  
     if way == "ear":
         page.wait_for_selector(".phone.the-end")
         page.wait_for_timeout(300)
-        assert page.locator(".keep").count() == 0 and page.locator(".headline").inner_text() == "Night One is over."
+        assert page.locator(".keep").count() == 0 and page.locator(".headline").inner_text() == "You reached Milestone One."
         tap(page, "leave")
     tap(page, "cards")
     page.wait_for_selector(".keep")
-    assert question(page) == OF_TWO[0] and "You finished Night Two." in wall(page), "behind the tab, and by eye behind the press at the end, they say whose they are"
+    assert question(page) == OF_TWO[0] and "You reached Milestone Two." in wall(page), "behind the tab, and by eye behind the press at the end, they say whose they are"
 
 
 def test_what_was_given_today_comes_before_what_came_back_and_neither_is_said_of_the_other(alone, opens):  # noqa: F811
@@ -138,7 +138,7 @@ def test_what_was_given_today_comes_before_what_came_back_and_neither_is_said_of
     page = opens()
     tap(page, "cards")
     seen = and_press_all(page, *OF_ONE[:2])
-    assert [said for _, said, _ in seen] == ["You finished Night One. Two small cards, so that it stays with you.", "And the next one."]
+    assert [said for _, said, _ in seen] == ["You reached Milestone One. Two small cards, so that it stays with you.", "And the next one."]
     page.wait_for_selector(".keep:not(.turned)")
     assert head(page) == "A card came back." and question(page) == OWN["question"]["en"] and has(page, "not_today")
 
@@ -149,4 +149,4 @@ def test_new_cards_of_two_nights_on_a_later_day_each_say_whose_they_are(alone, o
     page = opens(wait=".tabs")
     tap(page, "cards")
     seen = and_press_all(page, *OF_ONE, OF_TWO[0])
-    assert [said.split(".")[0] for _, said, _ in seen] == ["You finished Night One", "And the next one", "And the next one", "You finished Night Two"]
+    assert [said.split(".")[0] for _, said, _ in seen] == ["You reached Milestone One", "And the next one", "And the next one", "You reached Milestone Two"]

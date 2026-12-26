@@ -5,6 +5,7 @@ import os
 
 import pytest
 
+from tests.milestones import says_no_night
 from tests.page_alone_server import PAGE, SECRET, AloneServer
 from tests.page_browser import FONTS, PHONE, WATCH, _font, browser, press, settle, until  # noqa: F401
 
@@ -117,7 +118,7 @@ def but_for_the_third_place(said, code):
 
 def everything(page):
     """All that a person can see or be told: title, words, labels, and what stands in a field that is still empty."""
-    return page.evaluate(
+    found = page.evaluate(
         """() => {
           const said = [document.title, document.getElementById("app").innerText];
           for (const node of document.querySelectorAll("#app [aria-label], #app [placeholder]"))
@@ -126,3 +127,5 @@ def everything(page):
           return said.filter(Boolean).join("\\n");
         }"""
     )
+    says_no_night(found.split("\n"))
+    return found

@@ -1,7 +1,7 @@
 The book is "Shyamchi Aai" (श्यामची आई), which means "{book}". It was written in Marathi.
 Its writer is {writer}: Pandurang Sadashiv Sane, born in 1899 in the village of Palgad in the Konkan, died in 1950. He was a teacher, a writer who wrote much for children, and a freedom fighter who was jailed several times. "Guruji" is a respectful word for a teacher.
 He wrote it in Nashik jail in February 1933, in about five days. It was first published in 1935 or 1936.
-In it Shyam tells his friends at an ashram about his mother, one memory each night. The book has 42 nights.
+In it Shyam tells his friends at an ashram about his mother, one memory each night. The book has 42 nights, and this app calls each of them a milestone.
 It is set in the Konkan, the coast of Maharashtra, in the time of British rule.
 It is a classic of Marathi literature, loved by generations of readers for what it tells of a mother and her son.
 A Marathi film of it was made in 1953 by Acharya P. K. Atre; it won the President's Gold Medal, India's first national award for the best feature film.

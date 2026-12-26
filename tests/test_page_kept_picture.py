@@ -12,8 +12,8 @@ from tests.page_kept_browser import PAINTS, longest
 pytestmark = pytest.mark.browser
 CODES = pytest.mark.parametrize("code", ["en", "kn"])
 WORDS = {
-    "en": {"head": "What I kept from it", "under": "Shyam’s Mother, Night One", "app": ["Shravan", "Smaran"]},
-    "kn": {"head": "ನನ್ನ ನೆನಪಲ್ಲಿ ಉಳಿದದ್ದು", "under": "ಶ್ಯಾಮನ ತಾಯಿ, ರಾತ್ರಿ 1", "app": ["ಶ್ರವಣ", "ಸ್ಮರಣ"]},
+    "en": {"head": "What I kept from it", "under": "Shyam’s Mother, Milestone One", "app": ["Shravan", "Smaran"]},
+    "kn": {"head": "ನನ್ನ ನೆನಪಲ್ಲಿ ಉಳಿದದ್ದು", "under": "ಶ್ಯಾಮನ ತಾಯಿ, ಮೈಲಿಗಲ್ಲು 1", "app": ["ಶ್ರವಣ", "ಸ್ಮರಣ"]},
 }
 SHORT = {
     "en": [{"title": "God sees all", "quote": "You will perform the round, those will be mine."}, {"title": "Banyan tree rounds", "quote": "In this vow, one must make 108 rounds of the banyan tree for three days."},
