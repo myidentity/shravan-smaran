@@ -12,7 +12,6 @@ import re
 from functools import lru_cache
 
 from book import other_books
-from book.books import book_of
 from book.languages import LANGUAGES
 from book.names import stem
 from book.shelf import can_be_read, load_shelf
@@ -144,4 +143,5 @@ class About:
 def about_at(night, line):
     """What is known of the book as a book where somebody stands at this line. The sheet goes by the nights that are here, and is the same for everybody; what a question
     or an answer may say of a night beside it goes by the line. The book that somebody has open can be read, whatever else is here. `night`: the book, as `book/reading.py` has it."""
-    return night.about.with_nights(len(night.nights), night.of(line).number, {book_of(line).key, *can_be_read(night)})
+    book = night.book_at(line)
+    return book.about.with_nights(len(book.nights), night.of(line).number, {book.book.key, *can_be_read(night)})

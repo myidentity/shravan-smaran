@@ -9,6 +9,7 @@ from book.reading import Night
 from book.sarvam import Plain
 from book.shelf import can_be_read, load_shelf
 from tests.both_nights import the_book_of
+from tests.made_second import two_books_in
 
 LANGUAGES = {"mr": {"en": "Marathi", "kn": "ಮರಾಠಿ"}, "bn": {"en": "Bengali", "kn": "ಬಂಗಾಳಿ"}, "en": {"en": "English", "kn": "ಇಂಗ್ಲಿಷ್"}}
 FIRST = {
@@ -128,3 +129,14 @@ def test_a_book_of_whose_first_part_anything_is_missing_cannot_be_read(tmp_path)
     book = the_book_of(2, tmp_path)
     next((book.sounds / "kn").glob("card-*-back.m4a")).unlink()
     assert can_be_read(Night(folder=book.folder, sounds=book.sounds, part=2)) == {}
+
+
+def test_a_second_book_of_whose_first_part_everything_is_here_can_be_read_too(tmp_path):
+    book = two_books_in(tmp_path)
+    for file in book.nights[0].missing(book.ready()):
+        file.touch()  # the voices that the made-up cards of the first one lack
+    assert can_be_read(book) == {"shyamchi_aai": 2, "hungry_stones": 1}
+    sound = book.beside[0].sounds / "kn" / "card-10003-back.m4a"
+    sound.unlink()
+    alone = Night(folder=book.folder, sounds=book.sounds, part=book.part, beside=(Night(folder=book.beside[0].folder, sounds=book.beside[0].sounds, book=book.beside[0].book),))
+    assert can_be_read(alone) == {"shyamchi_aai": 2}, "with one voice missing it is not here"

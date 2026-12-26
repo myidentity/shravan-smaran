@@ -10,6 +10,7 @@ from pathlib import Path
 from book.sarvam import Plain
 
 HERE = Path(__file__).parent
+A_BOOKS_LINES = 10_000  # so far the first lines of two books lie from each other, and the numbers of their cards too
 
 
 def name_of(night):
@@ -75,6 +76,11 @@ class Book:
     def __post_init__(self):
         if self.folder is None:
             object.__setattr__(self, "folder", HERE / self.key)
+
+    @property
+    def number(self):
+        """1 for the first, 2 for the second: what the store and the messages call it."""
+        return self.line // A_BOOKS_LINES + 1
 
     def called(self, night):
         """How a command calls one of its nights. The first book's go without its name."""

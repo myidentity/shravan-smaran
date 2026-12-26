@@ -1,7 +1,8 @@
-"""The book as the app reads it. Read by the server and the worker.
+"""The books as the app reads them. Read by the server and the worker.
 
-Everybody holds one `Night`: Night One, which is always here, and beside it whichever nights after it are here too. What is asked of it without a line is Night One's. The
-lines have one row of numbers for the whole book (`book/cut.py`), so a line says by itself in which night it stands: `of(line)`.
+Everybody holds one `Night`: Night One of the first book, which is always here, and beside it whichever nights after it are here too, and whichever other books. What is asked of it
+without a line is the first book's, and of that Night One's. The lines have one row of numbers for a whole book (`book/cut.py`), and each book begins at a number of its own
+(`book/books.py`): **so a line says by itself in which book and in which night it stands, and whatever is asked with a line is answered by that book alone**, whoever asks. A card's number does the same.
 """
 
 import re
@@ -9,22 +10,43 @@ from functools import cached_property
 from pathlib import Path
 
 from book.about import About
-from book.cut import FOLDER, name_of
+from book.books import A_BOOKS_LINES, BOOKS, FIRST
+from book.cut import name_of
 from book.languages import LANGUAGES
 from book.ledger import DATA
-from book.names import LETTERS, load_names, spelling_pattern
-from book.night import NIGHT, NIGHTS
+from book.names import LETTERS, spelling_pattern
 from book.one_night import OneNight
 
-SOUNDS = DATA / "sound" / NIGHT
+SOUNDS = FIRST.kept_in(DATA, "sound", 1)
 WORDS = Path(__file__).parent.parent / "page" / "words"  # the app's own words, one file a language
 MOST_KEY_TERMS = 50
 
 
 class Night(OneNight):
-    def __init__(self, folder=FOLDER, sounds=SOUNDS, part=2, words=WORDS):
-        super().__init__(1, folder, sounds, part, words)
+    """`folder`, `sounds`, `part`: where a book of the tests lies; left out, the real one's. `beside`: the other books that may be here, each a `Night` of its own; left out, the real
+    ones beside the real first book, and none beside any other."""
+
+    def __init__(self, folder=None, sounds=None, part=None, words=WORDS, book=FIRST, beside=None):
+        is_the_apps_own = folder is sounds is None and book is FIRST
+        super().__init__(1, folder or book.folder, sounds or book.kept_in(DATA, "sound", 1), part or book.nights[1].read, words, book)
+        self.beside = tuple(beside) if beside is not None else tuple(Night(book=one) for one in BOOKS.values() if one is not FIRST) if is_the_apps_own else ()
         self._whole = {}
+
+    # The other books
+
+    @cached_property
+    def books(self):
+        """This one, and of the others those that can be read: everything of their first night is here, in every language that can be chosen. One that lacks anything is not here, and then
+        everything is as if nobody had heard of it."""
+        return self, *(one for one in self.beside if not one.nights[0].missing(self.ready()))
+
+    def book_at(self, line):
+        """The book in which a line stands. The number before a book's first line is where somebody stands who has not begun it."""
+        return next((one for one in reversed(self.books) if one is self or line >= one.book.line - 1), self)
+
+    def book_numbered(self, number):
+        """The book that the store and the messages call so, or None where it is not here."""
+        return next((one for one in self.books if one.book.number == number and type(number) is int), None)
 
     # Its nights
 
@@ -33,7 +55,7 @@ class Night(OneNight):
         """The nights that are here, the first one first. One that lacks anything in a language that can be chosen is not here, and then everything is as if nobody had
         heard of it; nor is any that would come after it."""
         there = [self.in_the_making(1)]
-        for number in list(NIGHTS)[1:]:
+        for number in list(self.book.nights)[1:]:
             one = self.in_the_making(number)
             if one.missing(self.ready()):
                 break
@@ -43,8 +65,8 @@ class Night(OneNight):
     def in_the_making(self, number):
         """One of the book's nights, whether everything of it is here or not: whoever makes its cards needs it before it can be here."""
         if number == 1:
-            return OneNight(1, self.folder, self.sounds, self.part, self.words)
-        return OneNight(number, self.folder, self.sounds.with_name(name_of(number)), NIGHTS[number].read, self.words)
+            return OneNight(1, self.folder, self.sounds, self.part, self.words, self.book)
+        return OneNight(number, self.folder, self.sounds.with_name(name_of(number)), self.book.nights[number].read, self.words, self.book)
 
     def numbered(self, number):
         """The night of this number, or None where it is not here."""
@@ -52,7 +74,8 @@ class Night(OneNight):
 
     def of(self, line):
         """The night in which a line stands. Whoever stands before Night One's first line has not begun it, and what is told before the part that is read belongs to it."""
-        return next((night for night in reversed(self.nights) if line >= night.first), self.nights[0])
+        nights = self.book_at(line).nights
+        return next((night for night in reversed(nights) if line >= night.first), nights[0])
 
     def not_yet(self):
         return [code for code in LANGUAGES if code not in self.ready()]
@@ -60,30 +83,35 @@ class Night(OneNight):
     # Its lines
 
     def lines(self, language):
-        """{number: line} of all nights that are here."""
+        """{number: line} of all nights of this book that are here."""
         if language not in self._whole:
             self._whole[language] = {number: line for night in self.nights for number, line in night.lines(language).items()}
         return self._whole[language]
 
     def up_to(self, line, language):
-        """{number: line} from the book's first line up to `line`, and none after it. A line that has no text in
-        this language stands in English, and one that has none in English in Marathi."""
-        by_choice = [self.lines(code) for code in (language, "en", "mr")]
-        return {n: next(lines[n] for lines in by_choice if n in lines) for n in range(1, line + 1)}
+        """{number: line} from the first line of its book up to `line`, and none after it. A line that has no text in
+        this language stands in English, and one that has none in English as it was written."""
+        there = self.book_at(line)
+        by_choice = [there.lines(code) for code in (language, "en", there.book.original)]
+        return {n: next(lines[n] for lines in by_choice if n in lines) for n in range(there.book.line, line + 1)}
 
-    # Its cards and pictures, by numbers that are those of the whole book too
+    # Its cards, by numbers that are those of the whole book too, and say the book as a line does
 
     def card(self, number):
-        return next((card for night in self.nights if (card := night.card(number))), None)
+        return next((card for night in self._with_card(number) if (card := night.card(number))), None)
 
     def card_sound(self, language, number, side):
-        return next((path for night in self.nights if (path := night.card_sound(language, number, side))), None)
+        return next((path for night in self._with_card(number) if (path := night.card_sound(language, number, side))), None)
+
+    def _with_card(self, number):
+        there = self.book_numbered(number // A_BOOKS_LINES + 1)
+        return there.nights if there else ()
 
     # Who is who, and nobody whom she has not met
 
     def _begun(self, line):
         """The nights of which somebody at this line has heard at least one line."""
-        return [night for night in self.nights if night.number == 1 or line >= night.first]
+        return [night for night in self.book_at(line).nights if night.number == 1 or line >= night.first]
 
     def who_up_to(self, line):
         """Who is who in the lines up to this one, for the models."""
@@ -95,9 +123,9 @@ class Night(OneNight):
         return About(self.folder, self.words)
 
     def people_up_to(self, line):
-        """Who lives in the story up to this line."""
+        """Who lives in the story of this line, up to it."""
         there = {name.spelled["en"] for night in self._begun(line) for name in night.people}
-        return [name for name in load_names() if name.spelled["en"] in there]
+        return [name for name in self.book_at(line).all_names() if name.spelled["en"] in there]
 
     def names_somebody(self, text, language, line=None):
         """Whether a text in this language names somebody of the story as far as this line; without one, of Night One. A name inside another word is nobody: "Ram" stands in "ramp"."""
@@ -110,5 +138,5 @@ class Night(OneNight):
         this line has begun, never of a later one."""
         night = self.nights[0] if line is None else self.of(line)
         here, met = night.names(), [name for one in self._begun(night.first) for name in one.names(whole=True)]
-        others = [name for name in load_names() if name not in here and name.kind == "person" and name in met]
+        others = [name for name in night.all_names() if name not in here and name.kind == "person" and name in met]
         return [name.spelled[language] for name in [*here, *others]][:MOST_KEY_TERMS]

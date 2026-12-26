@@ -1,28 +1,31 @@
-"""One night as the app reads it, out of its files: its lines, where each starts in the sound, its cards, its pictures, what it is called."""
+"""One night of a book as the app reads it, out of its files: its lines, where each starts in the sound, its cards, its pictures, what it is called."""
 
 import json
 from functools import cached_property
 from itertools import product
 from pathlib import Path
 
+from book.about import SHEET
+from book.books import FIRST
 from book.cards import GIVEN, SIDES, cards_file, load_cards, sound_file
 from book.cut import name_of, read_rows
 from book.evening import evening_file, load_evening, turn_sound
 from book.languages import LANGUAGES
-from book.names import load_names, names_in
+from book.names import load_names, names_file, names_in
 from book.night import times_file
 from book.pictures import load_pictures, picture_file, pictures_file
 
 
 def called_file(folder, night):
-    """What a night's part is called, in each language. Of Night One the page knows it itself."""
+    """What a night's part is called, in each language. Of the first book's Night One the page knows it itself."""
     return Path(folder) / f"{name_of(night)}.called.json"
 
 
 class OneNight:
-    """`sounds`: the folder of this night's sound. `part`: the part that is read."""
+    """`sounds`: the folder of this night's sound. `part`: the part that is read. `book`: the one it is of (`book/books.py`)."""
 
-    def __init__(self, number, folder, sounds, part, words):
+    def __init__(self, number, folder, sounds, part, words, book=FIRST):
+        self.book = book
         self.number, self.folder, self.sounds, self.part, self.words = number, Path(folder), Path(sounds), part, Path(words)
         self._lines, self._times = {}, {}
 
@@ -147,13 +150,17 @@ class OneNight:
     @cached_property
     def people(self):
         """Who lives in this night, by their names in the names file; nobody of the old legends that are told in it."""
-        there = (self.folder / f"{name_of(self.number)}.people.txt").read_text(encoding="utf-8").split()
-        return [name for name in load_names() if name.spelled["en"] in there]
+        there = (self.folder / f"{name_of(self.number)}.people.txt").read_text(encoding="utf-8").splitlines()
+        return [name for name in self.all_names() if name.spelled["en"] in there]
+
+    def all_names(self):
+        """Every name of the book, whichever night it stands in."""
+        return load_names(names_file(self.book))
 
     def names(self, whole=False):
         """The names that stand in the part, or in all lines of the night, in the names file's order."""
-        marathi = self.lines("mr")
-        return names_in([n for n in marathi if whole or self.has(n)], marathi, load_names())
+        as_written = self.lines(self.book.original)
+        return names_in([n for n in as_written if whole or self.has(n)], as_written, self.all_names())
 
     @cached_property
     def called(self):
@@ -161,15 +168,21 @@ class OneNight:
         path = called_file(self.folder, self.number)
         return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
+    def _is_called_by_its_folder(self):
+        """What the part of the first book's Night One is called stands in the page's own words."""
+        return self.number > 1 or self.book.key != FIRST.key
+
     # Whether it is here
 
     def missing(self, languages):
         """The files that somebody would miss who reads this night in these languages. None: it can be read, asked about and kept, from its first line to its last card."""
-        texts = [self.folder / f"{name_of(self.number)}.{more}" for more in ("mr.tsv", "who.txt", "people.txt")]
+        texts = [self.folder / f"{name_of(self.number)}.{more}" for more in (f"{self.book.original}.tsv", "who.txt", "people.txt")]
+        if self.number == 1:  # what is the whole book's
+            texts += [self.folder / SHEET, names_file(self.book)]
         for code in languages:
             texts += [self.folder / f"{name_of(self.number)}.{code}.tsv", self._times_of(code), self.sounds / code / f"part-{self.part}.m4a"]
         texts += [pictures_file(self.part, self.folder, self.number), cards_file(self.part, self.folder, self.number)]
-        if self.number > 1:  # what Night One's part is called stands in the page's own words
+        if self._is_called_by_its_folder():
             texts.append(called_file(self.folder, self.number))
         gone = [path for path in texts if not path.is_file()]
         return gone or self._missing_beside(languages)
@@ -178,7 +191,7 @@ class OneNight:
         """What those files point at. The numbers of the lines are in them, so they must be there first."""
         lines = range(self.first, self.last + 1)
         whole = all(line in self.lines(code) and line in self.starts(code) for code, line in product(languages, lines))
-        whole = whole and (self.number == 1 or all(code in self.called for code in languages))
+        whole = whole and (not self._is_called_by_its_folder() or all(code in self.called for code in languages))
         rows = {*self.pictures().by_ear.values(), *self.pictures().plates.values()}
         sides = [sound_file(self.sounds, code, card.number, side) for code, card, side in product(languages, self.cards(), SIDES)]
         beside = [*(picture_file(self.folder, self.pictures().folder, name) for name in sorted(rows)), *sides]
