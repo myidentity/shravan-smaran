@@ -219,6 +219,11 @@
    "finished": "finished",
    "not_begun": "has not begun yet"
   },
+  "of_night": {
+   "finished": "finished {night}",
+   "inside": "in {night}"
+  },
+  "begin_night": "Begin {night}",
   "mine": {
    "finished": "finished",
    "not_begun": "not begun yet"
@@ -441,6 +446,7 @@
   "step": { "read": "Read {night}", "theirs": "Read what they wrote" },
   "see_theirs": "See what they wrote",
   "see_yours": "See what you wrote",
+  "see_night": "See {night}’s letters",
   "write": "Write to them",
   "after_night": "After {night}",
   "you": "You",

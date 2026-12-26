@@ -5,6 +5,7 @@ import logging
 from server.hour import hour_on
 from server.messages import is_count
 from server.moves import READING_PLACES, Refused
+from server.nights import INSIDE, NOT_BEGUN, may_open, stage
 from server.ways import APART, LETTERS, way_of
 from worker.notebook import forget_what_was_asked
 
@@ -12,7 +13,6 @@ log = logging.getLogger("server")
 
 HERE = ("room", *READING_PLACES)
 BESIDE = 1  # so many lines before or after are no distance
-FINISHED, NOT_BEGUN = "finished", "not_begun"
 
 
 class ClubPage:
@@ -20,7 +20,7 @@ class ClubPage:
 
     def __init__(self, live):
         self._live, self._store, self._moves = live, live.store, live.moves
-        self._first, self._last = live.moves.night.first, live.moves.night.last
+        self._book = live.moves.night
         self._have_talked = {}  # person: the word of their page on which they have been in a talk
 
     # What it says
@@ -30,17 +30,28 @@ class ClubPage:
         chosen a language at the door is nobody of the club yet."""
         held = self._store.held(club.id)
         others = [one for one in people if one.id != you.id and (one.named or one.been or one.inviter)]
-        told = {"people": [self._other(one, you, one.id in held, one.id in here) for one in others], "mine": self._stage(you) or "begun"}
+        told = {"people": [self._other(one, you, one.id in held, one.id in here) for one in others], **self._reader(you)}
         if way_of(club) != LETTERS:
             return told
         languages = {one.id: one.language for one in others}
         return {
+            **told,
             "people": [{**one, "language": languages[one["id"]]} for one in told["people"]],
-            "mine": told["mine"],
             "nights": self._live.letters.nights(club, you),
         }
 
+    def _reader(self, you):
+        """In which night she stands, how far in it, and which one she may begin."""
+        night = self._book.of(you.furthest)
+        now = stage(night, you.furthest)
+        waits = (one.number for one in may_open(self._book, you.furthest) if stage(one, you.furthest) == NOT_BEGUN)
+        return {"mine": "begun" if now == INSIDE else now, "night": night.number, "begins": next(waits, None)}
+
     def _other(self, one, you, is_in, has_a_page):
+        """Nobody is told of as further than the reader herself may go: of who has begun a night that is closed for her, she hears that they have finished the one before it."""
+        theirs = min(one.furthest, may_open(self._book, you.furthest)[-1].last)
+        night, hers = self._book.of(theirs), self._book.of(you.furthest)
+        now = stage(night, theirs)
         return {
             "id": one.id,
             "name": one.name,
@@ -48,17 +59,15 @@ class ClubPage:
             "inviter": bool(one.inviter),
             "in": is_in,
             "here": has_a_page and not one.own_road and one.place in HERE,
-            "far": self._stage(one) or self._from(you.furthest, one.furthest),
-            "line": max(self._first, min(one.furthest, self._last)),  # for the dot on the bar
+            "far": self._from(you.furthest, theirs) if now == INSIDE else now,
+            "night": night.number,
+            "line": max(hers.first, min(theirs, hers.last)),  # for the dot on the bar, which is that of the reader's night
         }
 
-    def _stage(self, one):
-        """Whether they stand at one of the two ends of the night, else None."""
-        return FINISHED if one.furthest >= self._last else NOT_BEGUN if one.furthest < self._first else None
-
     def _from(self, mine, theirs):
-        """Both by the furthest lines: these never go back, and hold on whichever road somebody reads."""
-        if mine >= self._first and abs(theirs - mine) <= BESIDE:
+        """Both by the furthest lines: these never go back, and hold on whichever road somebody reads. The first line of a night is not beside the last of the one before."""
+        begun = stage(self._book.of(theirs), mine) != NOT_BEGUN
+        if begun and abs(theirs - mine) <= BESIDE:
             return "beside"
         return "ahead" if theirs > mine else "behind"
 

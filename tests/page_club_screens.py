@@ -23,7 +23,7 @@ LINE_OF = {"finished": 29, "not_begun": 0, "ahead": 24, "behind": 14, "beside": 
 def of_the_club(k, far="ahead", name=None, **more):
     """The one who has the figure number k, as `state.page` tells of them."""
     return {
-        "id": k + 1, "name": NAMES[k] if name is None else name, "colour": k, "inviter": k == 0, "in": True, "here": False, "far": far, "line": FIRST + LINE_OF[far], **more,
+        "id": k + 1, "name": NAMES[k] if name is None else name, "colour": k, "inviter": k == 0, "in": True, "here": False, "far": far, "night": 1, "line": FIRST + LINE_OF[far], **more,
     }  # fmt: skip
 
 
@@ -32,13 +32,13 @@ STAGES = ("finished", "not_begun", "ahead", "behind", "beside")
 TWELVE = [of_the_club(k, STAGES[k % 5]) for k in (0, *range(2, 12))]
 
 
-def stands(club, code, people=FOUR, *, mine="begun", hour=HOUR, kind="together", started=False):
-    """At the club's page."""
-    club.be(code, name="Rajesh" if started else YOU, inviter=started, line=FIRST + 20)
+def stands(club, code, people=FOUR, *, mine="begun", hour=HOUR, kind="together", started=False, night=1, begins=None, line=FIRST + 20):
+    """At the club's page. `night`, `begins`: the one she is in, and the one she may begin."""
+    club.be(code, name="Rajesh" if started else YOU, inviter=started, line=line)
     club.name, club.kind, club.hour = CLUB[code], kind, hour
     if started:
         people = [of_the_club(1, "finished"), *people[1:]]
-    club.page = {"people": list(people), "mine": mine}
+    club.page = {"people": list(people), "mine": mine, "night": night, "begins": begins}
 
 
 # Each takes the club and the language, says how things stand, and gives back what is left to do on the page.
@@ -76,7 +76,7 @@ def meeting_now(club, code):
 def alone_in_it(club, code):
     """Nobody else was ever asked."""
     stands(club, code, [], started=True)
-    club.page = {"people": [], "mine": "not_begun"}
+    club.page = {**club.page, "people": [], "mine": "not_begun"}
 
 
 def with_twelve(club, code):

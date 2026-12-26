@@ -231,6 +231,11 @@
    "finished": "ಮುಗಿಸಿದ್ದಾರೆ",
    "not_begun": "ಇನ್ನೂ ಶುರು ಮಾಡಿಲ್ಲ"
   },
+  "of_night": {
+   "finished": "{night} ಮುಗಿಸಿದ್ದಾರೆ",
+   "inside": "{night}ರಲ್ಲಿ"
+  },
+  "begin_night": "{night} ಶುರು ಮಾಡಿ",
   "mine": {
    "finished": "ಮುಗಿಸಿದ್ದೀರಿ",
    "not_begun": "ಇನ್ನೂ ಶುರು ಮಾಡಿಲ್ಲ"
@@ -453,6 +458,7 @@
   "step": { "read": "{night} ಓದಿ", "theirs": "ಅವರು ಬರೆದದ್ದನ್ನು ಓದಿ" },
   "see_theirs": "ಅವರು ಬರೆದದ್ದನ್ನು ನೋಡಿ",
   "see_yours": "ನೀವು ಬರೆದದ್ದನ್ನು ನೋಡಿ",
+  "see_night": "{night}ರ ಪತ್ರಗಳನ್ನು ನೋಡಿ",
   "write": "ಅವರಿಗೆ ಬರೆಯಿರಿ",
   "after_night": "{night} ಆದ ಮೇಲೆ",
   "you": "ನೀವು",

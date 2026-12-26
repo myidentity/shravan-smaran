@@ -14,7 +14,7 @@ export const PRESSES = {
   ...OF_WHAT_SHE_KEPT,
 
   club: () => location.assign(clubAddress()),
-  to_letters: goToTheLetters,
+  to_letters: (_, night) => goToTheLetters(night),
   not_you: () => (changeOver(), location.reload()), // as whoever opens this phone's own book
 
   // The first screen

@@ -10,10 +10,14 @@
 .crown.told-first:has(> .row) { padding-top: 6px; }
 .told-first > .row + .promise-box { padding-top: 0; }
 
-/* the letters hang in the tree. A night has a part of its own; its name is seen where there is more than one */
-.of-nights { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 20px; }
-.of-nights > li { position: relative; flex: 1; }
-.of-nights > li:only-child h2 { display: none; }
+/* the letters hang in the tree. A night has a part of its own, the newest first; of the one before it the edge is in view, and a move of the finger brings it. The name of a night is seen
+   where it is not plain which one it is */
+.of-nights { position: absolute; inset: 0; display: flex; }
+.of-nights > li { position: relative; flex: 0 0 100%; }
+.of-nights h2 { display: none; }
+.several { overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.several > li { flex-basis: 86%; scroll-snap-align: start; }
+.several > li:last-child { flex-basis: 100%; }
 .hang-letters { position: absolute; inset: 36px 12px 0; display: flex; justify-content: center; gap: 10px; }
 .writes .field { isolation: isolate; }
 .writes .promise { font-size: calc(var(--promise-size) - 7px); }
@@ -27,14 +31,42 @@
 .of-the-flap { fill: none; }
 /* more than have room side by side: one over the other, and every stamp is seen */
 .hang-letters.of-many { gap: 0; top: 28px; }
-.hang-letters.of-many li { --wide: calc(84px + (100dvh - 664px) * 0.22); flex: 0 0 var(--wide); margin-right: calc((366px - var(--wide)) / (var(--so-many) - 1) - var(--wide)); z-index: calc(20 - var(--k, 0)); }
+.hang-letters.of-many li { --wide: calc(84px + (100dvh - 664px) * 0.22); flex: 0 0 var(--wide); margin-right: calc((var(--room, 366px) - var(--wide)) / (var(--so-many) - 1) - var(--wide)); z-index: calc(20 - var(--k, 0)); }
 .hang-letters.of-many li:nth-child(even) { translate: 0 calc(3px + (100dvh - 664px) * 0.3); }
 .led .hang-letters.of-many li { --wide: calc(72px + (100dvh - 664px) * 0.22); }
 .hang-letters.of-many li:last-child { margin-right: 0; }
 .hang-letters.of-many .its-name { display: none; }
+/* the name of the night stands beside its letters. Who has written is said by the headline and by the stamps */
+.named h2 { position: absolute; inset: calc(42px + (100dvh - 664px) * 0.18) auto auto 16px; display: block; width: 97px; text-wrap: balance; font: var(--head-weight) calc(16px + (100dvh - 664px) * 0.012)/1.25 var(--head); color: var(--on-field); }
+:root[lang="kn"] .named h2 { line-height: 1.4; }
+.named .hang-letters { top: calc(38px + (100dvh - 664px) * 0.05); left: 122px; }
+.named .its-name { display: none; }
+.named .hang-letters:not(.of-many) li { flex-basis: calc(78px + (100dvh - 664px) * 0.3); }
+.named .hang-letters li, .named .hang-letters li:nth-child(even) { translate: 0 calc((100dvh - 664px) * 0.12); }
+.named .hang-letters.of-many { --room: 200px; }
+.several > li:last-child .hang-letters.of-many { --room: 250px; }
+.of-nights.named .hang-letters.of-many li { --wide: calc(50px + (100dvh - 664px) * 0.08); } /* the stamp of each is seen */
+/* three presses: two of them in one row, each in its words. The letters give the second row its room */
+.two-things .hang-letters:not(.of-many) li { flex-basis: calc(86px + (100dvh - 664px) * 0.25); font-size: calc(16px + (100dvh - 664px) * 0.012); }
+.two-things .hang-letters:not(.of-many) li:nth-child(even) { translate: 0 calc(3px + (100dvh - 664px) * 0.24); }
+/* with everybody's faces under them */
+.crowd-of-it .named h2 { top: calc(42px + (100dvh - 664px) * 0.05); }
+.crowd-of-it .named .hang-letters li, .crowd-of-it .named .hang-letters li:nth-child(even) { translate: 0; }
+.phone.writes.led.crowd-of-it:has(.named) .promise-box .promise { font-size: 25px; }
+.writes .of-words button { padding: 0 8px; font-size: 15px; line-height: 1.2; text-wrap: balance; white-space: normal; }
 
 @media (max-height: 740px) {
   .writes .promise { font-size: 27px; }
+  /* with two rows of presses, or the name of a night beside the letters, the headline is smaller */
+  .phone.writes.two-things .promise-box .promise { font-size: 24px; }
+  .phone.writes:has(.named) .promise-box .promise { font-size: 22px; }
+  .phone.writes.led.crowd-of-it:has(.named) .promise-box .promise { font-size: 20px; }
+  :root[lang="kn"] .phone.writes:has(.named) .promise-box .promise { font-size: 20px; }
+  :root[lang="kn"] .phone.writes.led.crowd-of-it:has(.named) .promise-box .promise { font-size: 18px; }
+  .crowd-of-it .named .hang-letters:not(.of-many) li { flex-basis: 60px; }
+  .led.crowd-of-it .named .hang-letters:not(.of-many) li { flex-basis: 50px; }
+  :root[lang="kn"] .led.crowd-of-it .named h2 { top: 40px; font-size: 14px; line-height: 1.3; }
+  .two-things.crowd-of-it.led .opens { display: none; } /* the lock says it */
   .writes.crowd-of-it .everybody { gap: 4px; }
   .writes.crowd-of-it .face { width: 38px; }
 }

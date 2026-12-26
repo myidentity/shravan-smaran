@@ -22,7 +22,7 @@ async def test_everybody_of_the_club_with_how_far_they_have_come(tmp_path, made_
         }  # fmt: skip
         assert {name for name, one in others.items() if one["in"]} == {"Ravi", "Asha", "Nikhil", "Leela", "Dev"}, "Sunanda has not opened it yet"
         assert [one["line"] for one in others.values()] == [FIRST, LAST, 10, 5, 9, FIRST]
-        assert set(others["Ravi"]) == {"id", "name", "colour", "inviter", "in", "here", "far", "line"}
+        assert set(others["Ravi"]) == {"id", "name", "colour", "inviter", "in", "here", "far", "night", "line"}
 
 
 @pytest.mark.parametrize(("furthest", "mine"), [(None, "not_begun"), (FIRST, "begun"), (LAST - 1, "begun"), (LAST, "finished")])

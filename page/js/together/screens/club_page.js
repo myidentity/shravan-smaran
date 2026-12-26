@@ -28,6 +28,12 @@ export function clubPage(club, say) {
 /** What is known of the others. A page that a newer one has replaced is told nothing any more, so it says nothing of them. */
 export const known = (club) => (club.replaced ? null : club.state.page ?? club.page) ?? { people: [], mine: null };
 
+/** Where she herself stands: in which night, how far in it, and which one she may begin. Of herself such a page still says what it was told last. */
+export const standing = (club) => ({ night: 1, mine: null, begins: null, ...club.page });
+
+/** The lines of the night in which she stands: the bar, its dots and the minutes are of that one. Another one is not fetched. */
+export const nightHere = (club) => club.nights.get(club.language, standing(club).night);
+
 function ofWhoMeets(club, say) {
   const { you } = club;
   const { people, mine } = known(club);
@@ -37,7 +43,7 @@ function ofWhoMeets(club, say) {
     kind: ["our-club", hour?.meeting && "rosy", you.inviter && "led", crowd && "crowd-of-it"].filter(Boolean).join(" "),
     crown: crown(club, say, hour),
     field: field(draw("view", "low", "bare")),
-    wall: html`${(crowd ? everybody : bench)(club, say, people, mine)}${you.inviter && next(club, say, hour)}${wrongNow(club, say)}${presses(club, say, mine)}`,
+    wall: html`${(crowd ? everybody : bench)(club, say, people, mine)}${you.inviter && next(club, say, hour)}${wrongNow(club, say)}${presses(club, say)}`,
     tabs: places(club.cards, say, "club"),
   });
 }
@@ -79,10 +85,16 @@ const day = (say, { days, weekday }) => (days < 2 ? say.starting(days ? "tomorro
 /** Under this reader's own name: what is left of the part, or that it is finished or not begun. */
 function left(club, say, mine) {
   if (mine === "finished" || mine === "not_begun") return say(`mine.${mine}`);
-  return mine && minutesLeft({ night: club.night, line: club.you.line }, say);
+  return mine && minutesLeft({ night: nightHere(club), line: club.you.line }, say);
 }
 
-const how = (one, say) => say(one.here ? "is_here" : `far.${one.far}`);
+/** Who is in another night than this reader has it said in which: "finished" alone would be taken for hers. */
+function how(club, one, say) {
+  if (one.here) return say("is_here");
+  const { night = 1, far } = one;
+  if (night === standing(club).night || far === "not_begun") return say(`far.${far}`);
+  return say(far === "finished" ? "of_night.finished" : "of_night.inside", { night: nightName(say, night) });
+}
 
 /** She who started the club can press on somebody whose name a browser has: that one may have lost it. */
 const canBeFreed = (club, one) => club.you.inviter && one.in && one.name.trim() !== "";
@@ -95,7 +107,7 @@ function bench(club, say, people, mine) {
   const me = html`<li data-key="${club.you.id}" style="${tilt(0)}">${figure(club.you.colour)}<b><span class="its-name">${say("you")}</span></b><span>${left(club, say, mine)}</span></li>`;
   return html`<ul class="bench how-far" data-key="bench">${me}${people.map((one, k) => {
     const drawn = figure(one.colour, ...poses(one, people));
-    return html`<li data-key="${one.id}" style="${tilt(k + 1)}">${canBeFreed(club, one) ? press(one, say, "its-figure", drawn) : drawn}<b><span class="its-name">${nameOf(one, say)}</span></b><span>${how(one, say)}</span></li>`;
+    return html`<li data-key="${one.id}" style="${tilt(k + 1)}">${canBeFreed(club, one) ? press(one, say, "its-figure", drawn) : drawn}<b><span class="its-name">${nameOf(one, say)}</span></b><span>${how(club, one, say)}</span></li>`;
   })}</ul>`;
 }
 
@@ -103,29 +115,40 @@ function bench(club, say, people, mine) {
  * place of the part's name and what is left of it. */
 export function everybody(club, say, people, mine, { kind = "", below = null } = {}) {
   const window = (one, dot) => html`<i class="face">${figure(one.colour)}${dot && html`<i class="of-figure" style="--of:var(--figure-${one.colour % 12})"></i>`}</i>`;
-  const words = [say("label.places"), people.map((one) => say("label.place", { name: nameOf(one, say), where: how(one, say) })).join("; ")].join(": ");
-  const line = mine === "finished" ? club.night?.last : club.you.line;
+  const words = [say("label.places"), people.map((one) => say("label.place", { name: nameOf(one, say), where: how(club, one, say) })).join("; ")].join(": ");
+  const night = nightHere(club), line = mine === "finished" ? night?.last : club.you.line;
   return html`<ul class="everybody ${kind}" data-key="bench"><li data-key="${club.you.id}">${window(club.you)}<span class="its-name">${say("you")}</span></li>${people.map((one) =>
     html`<li data-key="${one.id}">${canBeFreed(club, one) ? press(one, say, "", window(one, true)) : window(one, true)}<span class="its-name">${nameOf(one, say)}</span></li>`)}</ul>
-    <div class="progress crowded-bar" style="--high:${club.night ? highest(club, people) : 1}" role="img" aria-label="${words}" data-key="progress">${along({ night: club.night, line }, club.night && dots(club, people))}</div>
-    ${below ?? html`<p class="meta" data-key="meta"><b>${say("part")}</b><span data-key="left">${left(club, say, mine)}</span></p>`}`;
+    <div class="progress crowded-bar" style="--high:${night ? highest({ night }, people) : 1}" role="img" aria-label="${words}" data-key="progress">${along({ night, line }, night && dots({ night }, people))}</div>
+    ${below ?? html`<p class="meta" data-key="meta"><b>${partHere(club, say)}</b><span data-key="left">${left(club, say, mine)}</span></p>`}`;
 }
+
+/** What the part is called. That of a later night is told at her own book alone (`reader.nights`), so here its night stands for it. */
+const partHere = (club, say) => (standing(club).night === 1 ? say("part") : nightName(say, standing(club).night));
 
 // ---- one thing to do
 
-function presses(club, say, mine) {
+function presses(club, say) {
   const { you, state } = club;
   const send = you.inviter && button({ press: "invite", sign: "give", word: say.starting("send") });
   if (state.club.kind !== "apart") return foot(send, button({ press: "come_in", word: say("come_in"), kind: "main" }));
-  const onward = toHerBook(mine, say, "plain");
-  return foot(send && onward ? besideHerBook(mine, send, onward) : send || onward, button({ press: "come_in", sign: "club", word: say("to_the_talk"), kind: "main" }));
+  const onward = toHerBook(standing(club), say, "plain");
+  return foot(send && onward ? besideHerBook(standing(club), send, onward) : send || onward, button({ press: "come_in", sign: "club", word: say("to_the_talk"), kind: "main" }));
 }
 
-/** To their own book from a club that reads apart, here and in its room: nothing once they have finished, and to who has not begun it says what to read. */
-export const toHerBook = (mine, say, kind) => mine !== "finished" && readOn(say, kind, mine === "not_begun" ? say.letters("step.read", { night: nightName(say) }) : undefined);
+/** To their own book from a club that reads apart, here and in its room. Who has not begun a night is told which one: to read the first, to begin the next. Nothing once there is none.
+ * `page`: `standing` of this club, or null. */
+export function toHerBook(page, say, kind) {
+  const { mine, begins } = page ?? {};
+  if (mine === "not_begun") return readOn(say, kind, say.letters("step.read", { night: nightName(say) }));
+  if (mine !== "finished") return readOn(say, kind);
+  return begins ? readOn(say, kind, beginNight(begins, say)) : null;
+}
+export const beginNight = (number, say) => say("begin_night", { night: nightName(say, number) });
 
 /** Two presses in one row. "Read Night One" is longer than "And then?": then the two stand there without their signs. */
-export const besideHerBook = (mine, other, onward) => (mine === "not_begun" ? html`<div class="pair of-words" data-key="pair">${other}${onward}</div>` : pair(other, onward));
+export const ofWords = (one, other) => html`<div class="pair of-words" data-key="pair">${one}${other}</div>`;
+export const besideHerBook = (page, other, onward) => (["not_begun", "finished"].includes(page?.mine) ? ofWords : pair)(other, onward);
 
 /** "And then?" is for who stands in the middle of it. */
 export const readOn = (say, kind = "main", word = say("and_then")) => button({ press: "read_on", sign: "play", word, kind, last: true });

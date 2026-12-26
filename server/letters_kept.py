@@ -1,7 +1,8 @@
 """Letters in the store: `MESSAGES.md`, "Letters: a club that reads apart and writes". This is the ONLY file that reads or writes `letters`, `letter_words` and `letters_seen`.
 No web here, as in `moves.py`: each change is made whole or not at all, and all that decides it is looked at inside of it.
 
-Who may be told letters is said by one function, `may_read`, and it is asked anew at every telling. The words stand in no log and in no error.
+Who may be told letters is said by one function, `may_read`, and it is asked anew at every telling; that there are any after a night, by another, `heard_of`. The words stand in no
+log and in no error.
 """
 
 import re
@@ -15,9 +16,9 @@ from server.db import new_number
 from server.messages import is_count
 from server.moves import Refused
 from server.names import UNSEEN
+from server.nights import FINISHED, may_open, stage
 from server.ways import LETTERS, way_of
 
-NIGHT = 1  # the one night there is so far
 LONGEST = 500  # code points, after the cleaning
 MOST_TOLD = 60  # letters of a night that a page is told, the newest
 TRIES = 3  # a day for a letter and a language
@@ -62,19 +63,29 @@ def _letters_of(words, code):
     return sum(ord(one) in script and one not in DANDAS and one not in ASSAMESE and unicodedata.category(one)[0] in "LM" for one in words)
 
 
-class LettersKept:
-    """`most_a_day`: letters that one person may send in a day, those taken back counted (`limits.letters_a_person`)."""
+def _marks_for(nights):
+    """A question mark for each of them."""
+    return ", ".join("?" * len(nights))
 
-    def __init__(self, store, night, clock, most_a_day):
-        self._store, self._clock, self._most_a_day = store, clock, most_a_day
-        self.ready, self._last = night.ready(), night.last
+
+class LettersKept:
+    """`book`: the nights that are here. `most_a_day`: letters that one person may send in a day, after whichever night, those taken back counted (`limits.letters_a_person`)."""
+
+    def __init__(self, store, book, clock, most_a_day):
+        self._store, self._book, self._clock, self._most_a_day = store, book, clock, most_a_day
+        self.ready = book.ready()
 
     # The wall
 
     def may_read(self, person, club, night):
         """Whether they may be told the letters of this club after this night NOW: they are in that very club, it writes, and they have finished the night."""
+        her, one = self._in_the_club(person, club), self._book.numbered(night)
+        return her is not None and one is not None and stage(one, her.furthest) == FINISHED
+
+    def heard_of(self, person, club):
+        """The numbers of the nights after which they may know that somebody has written: those that they may open. Whoever has not finished a night hears nothing of the one after it."""
         her = self._in_the_club(person, club)
-        return her is not None and night == NIGHT and her.furthest >= self._last
+        return [] if her is None else [night.number for night in may_open(self._book, her.furthest)]
 
     def _in_the_club(self, person, club):
         """Their row if they are in this club now and it writes, else None."""
@@ -82,8 +93,8 @@ class LettersKept:
         return her if her is not None and her.club == club and way_of(self._store.club(club)) == LETTERS else None
 
     def must_read(self, person, club, night):
-        if self._in_the_club(person, club) is None or type(night) is not int or night != NIGHT:
-            raise Refused("no night of a club that writes, or somebody who is not in it")
+        if type(night) is not int or night not in self.heard_of(person, club):  # of a night that she may not open she is told no more than of one that does not exist
+            raise Refused("no night of a club that writes that she has heard of, or somebody who is not in it")
         if not self.may_read(person, club, night):
             raise NotNow("not_finished")
 
@@ -145,31 +156,32 @@ class LettersKept:
         return [{"name": name, "colour": figure} for name, figure in others], any(row.person == reader for row in rows)
 
     def seen(self, person, club):
-        """Up to which letter they have seen that something is there: the newest one when they last had the club's page."""
+        """Up to which letter they have seen that something is there: the newest one that they were told of when they last had the club's page. It is one number for all nights."""
         row = self._store.one("SELECT letter FROM letters_seen WHERE person = ? AND club = ?", person, club)
         return row.letter if row else 0
 
-    def newest(self, club):
-        return self._store.one("SELECT coalesce(max(id), 0) AS id FROM letters WHERE club = ?", club).id
+    def newest(self, club, nights):
+        return self._store.one(f"SELECT coalesce(max(id), 0) AS id FROM letters WHERE club = ? AND night IN ({_marks_for(nights)})", club, *nights).id
 
     def has_seen_all(self, person, club):
-        """They have the club's page now."""
-        newest = self.newest(club)
-        if newest != self.seen(person, club):
+        """They have the club's page now, and on it every night that they have heard of. One that is still closed to them altogether is not passed over, unless a later letter after an
+        earlier night has been seen: then its row stands there when they come to it, and no light has led there."""
+        newest = self.newest(club, self.heard_of(person, club))
+        if newest > self.seen(person, club):
             self._store.write(
                 "INSERT INTO letters_seen (person, club, letter) VALUES (?, ?, ?) ON CONFLICT (person, club) DO UPDATE SET letter = excluded.letter",
                 person, club, newest,
             )  # fmt: skip
 
-    def is_new(self, person, club, since):
-        """Whether somebody else has written after the letter `since`, and it still stands."""
-        sql = "SELECT 1 FROM letters WHERE club = ? AND id > ? AND back_at IS NULL AND person IS NOT ? LIMIT 1"
-        return self._store.one(sql, club, since, person) is not None
+    def is_new(self, person, club, nights, since):
+        """Whether somebody else has written after one of these nights, later than the letter `since`, and it still stands."""
+        sql = f"SELECT 1 FROM letters WHERE club = ? AND id > ? AND back_at IS NULL AND person IS NOT ? AND night IN ({_marks_for(nights)}) LIMIT 1"
+        return self._store.one(sql, club, since, person, *nights) is not None
 
     def light(self, person):
-        """Whether somebody else of their club has written since they last had its page."""
+        """Whether somebody else of their club has written since they last had its page, after a night that they have heard of."""
         club = self._store.person(person).club
-        return self._in_the_club(person, club) is not None and self.is_new(person, club, self.seen(person, club))
+        return self.is_new(person, club, self.heard_of(person, club), self.seen(person, club))
 
     # Reading them
 

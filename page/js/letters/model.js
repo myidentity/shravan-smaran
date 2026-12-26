@@ -28,11 +28,20 @@ export class Letters {
     this.club = club;
     this.told = null; // the last `letters`, whole; null: she has not opened them, or they are shut
     this.night = null; // the night whose letters are open on this page
-    this.draft = ""; // what stands in the field
-    this.typed = null; // the number of the letter that is being sent: the same press again carries the same
+    this.about = 1; // the night after which she writes
+    this.fields = {}; // {night: {draft, typed}}: what she writes after one night never stands under another
     this.why = null; // why the last "Send" did not send: "day", "nothing", "long", "not_finished", or "lost" where no answer came
     this.sending = false;
     this.asked = null; // the number of her own letter of which she is asked whether she takes it back
+  }
+
+  /** `draft`: what stands in the field; `typed`: the number of the letter that is being sent, for the same press again carries the same. */
+  get field() {
+    return (this.fields[this.about] ??= { draft: "", typed: null });
+  }
+
+  get draft() {
+    return this.field.draft;
   }
 
   /** The server's `letters`. */
@@ -82,8 +91,9 @@ export class Letters {
     if (this.sending) return;
     const before = this.beside;
     const draft = [...text].slice(0, MOST).join("");
-    if (draft !== this.draft) this.typed = null; // other words are another letter: the number of one whose answer was lost stays with those words
-    Object.assign(this, { draft, why: this.why === "day" ? "day" : null }); // the day stays over
+    if (draft !== this.draft) this.field.typed = null; // other words are another letter: the number of one whose answer was lost stays with those words
+    this.field.draft = draft;
+    this.why = this.why === "day" ? "day" : null; // the day stays over
     if (this.beside !== before) this.club.draw();
   }
 
@@ -95,14 +105,15 @@ export class Letters {
   /** "Send". True: it is sent, and the field is empty. Else her words stay, and `why` says why; after no answer the next press carries the same number. */
   async send(night) {
     if (!this.canSend) return false;
-    this.typed ??= newNumber();
+    const { field } = this; // she may go on to another night before the answer is there
+    field.typed ??= newNumber();
     Object.assign(this, { sending: true, why: null });
     this.club.draw();
-    const { answer, why } = await this.club.connection.ask("send_letter", { night, typed: this.typed, words: this.draft });
+    const { answer, why } = await this.club.connection.ask("send_letter", { night, typed: field.typed, words: field.draft });
     this.sending = false;
-    if (answer) Object.assign(this, { draft: "", typed: null });
+    if (answer) Object.assign(field, { draft: "", typed: null });
     else this.why = why ?? "lost";
-    if (!answer && why) this.typed = null; // refused: what she sends next is another letter
+    if (!answer && why) field.typed = null; // refused: what she sends next is another letter
     this.club.draw();
     return answer;
   }

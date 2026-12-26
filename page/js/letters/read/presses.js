@@ -4,7 +4,7 @@ import { beginAnew } from "./waits.js";
 
 export const PRESSES = {
   /** "See what they wrote": the letters of a night, for whoever has finished it. */
-  async letters(club, night = 1) {
+  async letters(club, night) {
     beginAnew();
     if (await club.letters.show(Number(night))) return club.change({ aside: { what: "letters", night: Number(night) }, trouble: false });
     club.complain();

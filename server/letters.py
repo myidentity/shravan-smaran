@@ -6,10 +6,11 @@ it is written first and told afterwards, and nobody waits for the road into anot
 import asyncio
 import logging
 import sqlite3
+from collections import defaultdict
 
 from book.day import day_of
 from server.alone import NotNow
-from server.letters_kept import NIGHT, cleaned
+from server.letters_kept import cleaned
 from server.messages import WITHOUT_ANSWER
 from server.moves import Refused
 
@@ -103,7 +104,7 @@ class Letters:
         if not self.kept.may_read(page.person, page.club, page.letters):
             page.letters = page.letters_told = None
             return
-        page.letters_since = self.kept.newest(page.club)
+        self._since(page)[page.letters] = self.kept.newest(page.club, [page.letters])
         shows = self._shown(self._store.person(page.person), page.letters)
         if shows != page.letters_told:
             page.letters_told = shows
@@ -139,20 +140,28 @@ class Letters:
         return [{"name": one.name, "colour": one.colour, "language": one.language} for one in self._store.people(club) if one.id in held and one.id != but]
 
     def nights(self, club, you):
-        """`state.page.nights`, for somebody who has the club's page: who has written, and that something is new; nothing else, whether she has finished or not. Being told it
-        puts the light out. What was new when she came stays so on this page until she has them open."""
-        page = self._live.page_of[you.id]
-        if page.letters_since is None:
-            page.letters_since = self.kept.seen(you.id, club.id)
+        """`state.page.nights`, for somebody who has the club's page: after which night who has written, and that something is new; nothing else, whether she has finished it or not, and
+        nothing at all of a night that she may not open. Being told it puts the light out. What was new when she came stays so on this page until she has that night's open."""
+        since = self._since(self._live.page_of[you.id])
         try:
             self.kept.has_seen_all(you.id, club.id)
         except sqlite3.Error as problem:  # the light stays for once; she is told all the same
             log.error("what person %s has seen could not be written: %s", you.id, type(problem).__name__)
-        wrote, has_she = self.kept.wrote(club.id, NIGHT, you.id)
+        return [row for night in self.kept.heard_of(you.id, club.id) if (row := self._after(night, club.id, you.id, since[night]))]
+
+    def _after(self, night, club, you, since):
+        """The row of one night; None where nobody has written after it."""
+        wrote, has_she = self.kept.wrote(club, night, you)
         if not wrote and not has_she:
-            return []
-        is_open, is_new = self.kept.may_read(you.id, club.id, NIGHT), self.kept.is_new(you.id, club.id, page.letters_since)
-        return [{"night": NIGHT, "open": is_open, "new": is_new, "you": has_she, "wrote": wrote}]
+            return None
+        return {"night": night, "open": self.kept.may_read(you, club, night), "new": self.kept.is_new(you, club, [night], since), "you": has_she, "wrote": wrote}
+
+    def _since(self, page):
+        """{night: up to which letter nothing is new on this page}: what she had seen when it came, and for a night that she has had open what stood there then."""
+        if page.letters_since is None:
+            seen = self.kept.seen(page.person, page.club)
+            page.letters_since = defaultdict(lambda: seen)
+        return page.letters_since
 
     # Another language
 

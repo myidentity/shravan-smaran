@@ -16,9 +16,9 @@ PUT = """(under) => { const page = document.querySelector(".page"), last = [...p
   page.scrollTop -= page.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom - under; }"""
 
 
-def of_a_club(way="letters", wrote=False):
-    """What the club's page has kept on this phone (`letters/read/her_book.js`)."""
-    kept = f"{{ secret: 'a-secret', way: '{way}', wrote: {str(wrote).lower()} }}"
+def of_a_club(way="letters", wrote=False, later=None):
+    """What the club's page has kept on this phone (`letters/read/her_book.js`). `later`: the numbers of the nights after the first after which somebody had written; None: a page of before."""
+    kept = f"{{ secret: 'a-secret', way: '{way}', wrote: {str(wrote).lower()}{'' if later is None else f', wrote_later: {later}'} }}"
     return f"localStorage.setItem('club:abc', JSON.stringify({kept})); localStorage.setItem('last-club', 'abc')"
 
 
