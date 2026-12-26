@@ -75,6 +75,16 @@ class About:
         other._here, other._begun, other._readable = here, begun, readable
         return other
 
+    def for_questions(self, *questions):
+        """The same for these questions of one pause: where none of them asks for the shelf, nothing of it is told. With nineteen other books before the lines of the story, a question about the
+        story was answered from a line that tells something else."""
+        return self if any(self.is_of_the_shelf(question) for question in questions) else self.with_nights(self._here, self._begun)
+
+    @property
+    def others(self):
+        """What stands of the other books in the sentence that says of what the sheet tells."""
+        return other_books.AND_OTHERS if self._readable else ""
+
     def names(self, language):
         """What the page calls the book, its writer and Svaram in this language."""
         words = self._said(language)

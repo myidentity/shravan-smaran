@@ -80,10 +80,10 @@ class Here:
     # The answer.
 
     def answer(self, question, languages):
-        about = self.about.text(languages)
+        about = self.about.for_questions(question)
         instruction = texts.ANSWER.format(
-            languages=_named(languages), who=self.who, about=about, lines=self.read, talk=self.talk, asker=self.asker
-        ) + self.about.beside(question)
+            languages=_named(languages), who=self.who, others=about.others, about=about.text(languages), lines=self.read, talk=self.talk, asker=self.asker
+        ) + about.beside(question)
         return [{"role": "system", "content": instruction}, {"role": "user", "content": question}]
 
     def question(self, question):
@@ -101,7 +101,8 @@ class Here:
 
     def proof_by_the_sheet(self, question, answer):
         """The same for an answer about the book itself: by the sheet, and not by the lines."""
-        return SHEET.format(about=self.about.text()), proof_by_the_sheet(question, answer)
+        about = self.about.for_questions(question)
+        return SHEET.format(others=about.others, about=about.text()), proof_by_the_sheet(question, answer)
 
     @staticmethod
     def once_more(asked, written, said):

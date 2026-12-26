@@ -95,8 +95,49 @@ def test_alone_and_in_a_talk_the_model_that_writes_is_told_that_it_knows_the_oth
     here = here_with(made_night)
     for given in (alone.to_write[0]["content"], here.answer("Which books do you have?", CODES)[0]["content"]):
         assert "of the other books on its shelf" in given and "“Godaan” by Premchand, written in Hindi" in given
-    for state, questions in (alone.proof_by_the_sheet("Godaan."), here.proof_by_the_sheet("Which?", "Godaan.")):
+    for state, questions in (alone.proof_by_the_sheet("Godaan."), here.proof_by_the_sheet("Which books do you have?", "Godaan.")):
         assert "“Godaan” by Premchand, written in Hindi" in state and "another book" in questions["adds"]["instructions"]
+
+
+OF_THE_SHELF = ("Which books do you have?", "ಗೋದಾನ ಯಾವಾಗ ಬರುತ್ತದೆ?")
+OF_THE_STORY = ("What does his mother want him to learn from this journey?", "Who wrote this book?", "ಅವಳು ಯಾಕೆ ಅತ್ತಳು?", "Is there a Milestone Three?")
+SAYS_SHELF = re.compile("shelf|" + "|".join(re.escape(name) for book in OTHERS for name in book.name.values()))
+
+
+def everything_given(night, tmp_path, question):
+    """What the model that writes and the one that checks by the sheet are given, alone aloud, alone in writing, and in a talk."""
+    for way in ("ear", "eye"):
+        notebook = notebook_of(club_in(tmp_path / way), BINA)
+        told = told_to(notebook.ask(press(notebook._db, BINA, way=way)), question, night, notebook)
+        yield told.to_write[0]["content"]
+        yield told.about
+    here = here_with(night)
+    yield here.answer(question, CODES)[0]["content"]
+    yield here.proof_by_the_sheet(question, "She.")[0]
+
+
+@pytest.mark.parametrize("question", OF_THE_STORY)
+def test_a_question_that_does_not_ask_for_the_shelf_is_asked_without_a_word_of_it(tmp_path, made_night, question):
+    """With nineteen other books before the lines, one of thirty-two questions about the story was answered from a line that tells something else."""
+    for given in everything_given(made_night, tmp_path, question):
+        assert SAYS_SHELF.findall(given) == [] and "Its writer is Sane Guruji" in given
+
+
+@pytest.mark.parametrize("question", OF_THE_SHELF)
+def test_one_that_asks_for_it_is_asked_with_every_book_at_hand(tmp_path, made_night, question):
+    for given in everything_given(made_night, tmp_path, question):
+        assert all(f"“{book.name['en']}” by {book.writer['en']}" in given for book in OTHERS) and "of the other books on its shelf" in given
+
+
+def test_what_is_asked_after_it_in_the_same_pause_still_has_the_shelf_at_hand(tmp_path, made_night):
+    """ "And who wrote the second?" names no book and no shelf."""
+    db = club_in(tmp_path)
+    notebook = notebook_of(db, ANNA)
+    first, then, later = (notebook.ask(press(db, ANNA, stop=stop)) for stop in (1, 1, 2))
+    notebook.write_answer(notebook.write_question(first, "Which books do you have?"), "answer", "Godaan, for instance.")
+    follows, another = (told_to(ask, "And who wrote the second?", made_night, notebook) for ask in (then, later))
+    assert "“Gitanjali” by Rabindranath Tagore" in follows.to_write[0]["content"] and "“Gitanjali” by Rabindranath Tagore" in follows.about
+    assert SAYS_SHELF.findall(another.to_write[0]["content"]) == [], "a new pause begins anew"
 
 
 @pytest.mark.parametrize(("question", "is_it"), [("When does Godaan come?", True), ("Which books do you have?", True), ("ಗೋದಾನ ಯಾವಾಗ ಬರುತ್ತದೆ?", True), ("Who wrote this book?", False), ("Why did she cry?", False), ("Is there a Milestone Three?", False)])

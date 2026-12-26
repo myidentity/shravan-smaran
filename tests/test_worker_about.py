@@ -31,7 +31,7 @@ def test_whoever_asks_alone_is_answered_with_the_sheet_at_hand(tmp_path, made_ni
     notebook = notebook_of(club_in(tmp_path), person)
     given = told_to(notebook.ask(press(notebook._db, person, way=way)), "Who wrote it?", made_night, notebook)
     code = "kn" if person == BINA else "en"
-    assert about_at(made_night, 7).text((code,)) in given.to_write[0]["content"] and NOT_KNOWN[code] in given.to_write[0]["content"]
+    assert about_at(made_night, 7).for_questions("Who wrote it?").text((code,)) in given.to_write[0]["content"] and NOT_KNOWN[code] in given.to_write[0]["content"]
 
 
 @pytest.mark.parametrize(("nights", "says"), [(1, "Milestone Two is not here yet."), (2, "Milestone One and Milestone Two of the book; Milestone Three is not here yet.")])

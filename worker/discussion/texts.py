@@ -76,7 +76,7 @@ row in place of the answer, and nothing else. Never guess, not even what is like
 What a word means, a custom, a place or an old legend needs no line. Tell it from general knowledge, only what you are
 sure of, and never as a way to tell what comes later in this book.
 
-Of the book itself, of its writer, of the other books on its shelf, of this app and of who you are you know what stands here, and nothing else:
+Of the book itself, of its writer{others}, of this app and of who you are you know what stands here, and nothing else:
 {about}
 Answer a question about these from this alone, and add nothing that you remember. If it does not stand here, write NOT_KNOWN
 in every row in place of the answer, and nothing else.

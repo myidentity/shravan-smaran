@@ -28,7 +28,7 @@ What a word means, a custom, a place or an old legend needs no line. Tell it fro
 knowledge, only what you are sure of, and never as a way to tell what comes later in this book.
 Say what it is, in one plain sentence; never say that the book does not explain it, and never send anybody elsewhere for it.
 
-Of the book itself, of its writer, of the other books on its shelf, of this app and of who you are you know what stands here, and nothing else:
+Of the book itself, of its writer{others}, of this app and of who you are you know what stands here, and nothing else:
 {about}
 Answer a question about these from this alone, and add nothing that you remember. If it does not stand here, your whole answer
 is this sentence, word for word: {not_known}
@@ -105,7 +105,7 @@ PROOF = {
 
 
 # The same of an answer about the book itself, with the sheet about the book (`book/about.py`) as the state.
-SHEET = "What is known of the book itself, of its writer, of the other books on its shelf and of this app:\n{about}\n"
+SHEET = "What is known of the book itself, of its writer{others} and of this app:\n{about}\n"
 PROOF_BY_THE_SHEET = {
     "tells": "Does the text above tell everything this answer says?",
     "adds": "Does the answer say anything about the book, its writer, another book, a film, Svaram or this app that the text above does not tell?",
@@ -199,25 +199,27 @@ def proof_by_the_sheet(question, answer):
 
 def told_to(ask, question, night, notebook):
     """The one function that takes a person: `ask` is their press, `notebook` holds what is theirs and nothing else."""
-    words, who, about = sentences(night, ask.language, notebook.reads_alone()), night.who_up_to(ask.line), about_at(night, ask.line)
+    words, who, exchanges = sentences(night, ask.language, notebook.reads_alone()), night.who_up_to(ask.line), notebook.exchanges(ask)
+    about = about_at(night, ask.line).for_questions(question, *(earlier for earlier, _, _ in exchanges))
     instruction = (_in_writing() if ask.in_writing else INSTRUCTION).format(
         language=words["language"],
         who=who,
         not_told=words["not_told"],
         not_heard=words["not_heard"],
         not_known=words["not_known"],
+        others=about.others,
         about=about.text((ask.language,)),
         lines=_lines(night, ask.line, ask.language),
     ) + about.beside(question, words["language"])
     messages = [{"role": "system", "content": instruction}]
-    for earlier, answer, line in notebook.exchanges(ask):
+    for earlier, answer, line in exchanges:
         answer = answer or night.up_to(line, ask.language)[line]
         messages += [{"role": "user", "content": earlier}, {"role": "assistant", "content": answer}]
     messages.append({"role": "user", "content": question})
     state = STATE.format(who=who, lines=_lines(night, ask.line, "en"))
     return Told(
         question, messages, state, _questions(question), words["language"], ask.language, who, night.up_to(ask.line, "en"),
-        SHEET.format(about=about.text()),
+        SHEET.format(others=about.others, about=about.text()),
     )  # fmt: skip
 
 

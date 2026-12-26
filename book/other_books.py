@@ -11,6 +11,7 @@ from book.shelf import load_shelf
 
 ENGLISH, KANNADA = "en", "kn"
 HAS = "This app has a shelf of {many} books. {readable} can be heard and read here. The others cannot be read here yet, and nobody can say when they can."
+AND_OTHERS = ", of the other books on its shelf"
 KNOWN = "Of the others it knows only what stands in these lines:"
 A_ROW = "“{name}” by {writer}, written in {tongue}: {says}"
 SO_WRITTEN = "In {language} these are written so: {names}."
