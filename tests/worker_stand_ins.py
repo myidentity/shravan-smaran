@@ -89,8 +89,8 @@ def notebook_of(db, person):
 
 def looks(later=0.05, told=0.9, about="story", sure=0.9):
     """What the check gives back."""
-    others = [name for name in ("story", "world", "view", "friends") if name != about]
-    probabilities = {about: sure} | {name: (1 - sure) / 3 for name in others}
+    others = [name for name in ("story", "world", "book", "view", "friends") if name != about]
+    probabilities = {about: sure} | {name: (1 - sure) / len(others) for name in others}
     kinds = SimpleNamespace(probabilities=probabilities)
     return _decided(later=SimpleNamespace(noul=later), told=SimpleNamespace(noul=told), about=kinds)
 

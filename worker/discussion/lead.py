@@ -292,11 +292,11 @@ class Lead(Telling):
         return words
 
     def _here(self, but=None):
-        """What the models may be given; `but`: without this question, which they are asked."""
+        """What the models may be given; `but`: without this question, which they are asked, and with whoever asks it marked."""
         talk = self._record.talk()
         if but and but.row.done():
             talk = replace(talk, said=tuple(one for one in talk.said if one.number != but.row.result()))
-        return told_here(talk, self._record.names(), self._facts.night)
+        return told_here(talk, self._record.names(), self._facts.night, asks=but and but.person)
 
     def _languages(self, heard):
         languages = self._record.languages()

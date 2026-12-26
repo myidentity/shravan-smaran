@@ -6,10 +6,11 @@ import logging
 
 from worker.asking import OutOfMoney
 from worker.discussion import words
+from worker.discussion.rows import NOT_KNOWN as SAYS_NOT_KNOWN
 from worker.discussion.rows import NOT_TOLD as SAYS_NOT_TOLD
 from worker.discussion.rows import PRIVATE as SAYS_PRIVATE
 from worker.discussion.rows import answer_in
-from worker.judge import ANSWER, HELD, NO_CHECK, NOT_TOLD, PROVED, THE_WORLD, TO_PROVE, decide
+from worker.judge import ANSWER, HELD, LATER, NO_CHECK, NOT_KNOWN, NOT_TOLD, THE_BOOK, THE_WORLD, TO_PROVE, decide, holds
 from worker.whose_mother import calls_her_ours
 
 log = logging.getLogger(__name__)
@@ -19,7 +20,7 @@ PRIVATE_FROM = 0.5
 
 
 def decide_here(later, told, about):
-    """What the check allows: a kind, TO_PROVE or THE_WORLD, as in a private talk; SAID: it asks for what was said here."""
+    """What the check allows: a kind, TO_PROVE, THE_WORLD or THE_BOOK, as in a private talk; SAID: it asks for what was said here."""
     if about[PRIVATE] >= PRIVATE_FROM:
         return PRIVATE
     others = {kind: sure for kind, sure in about.items() if kind != PRIVATE}
@@ -53,6 +54,8 @@ class Answers:
     async def _decided(self, here, question, languages, asked, checking, writing):
         looks = await checking
         kind = decide_here(looks["later"].noul, looks["told"].noul, looks["about"].probabilities)
+        if kind == THE_WORLD and self.night.about.is_asked_of(question):  # "What does Shyamchi Aai mean?"
+            kind = THE_BOOK
         if kind in (HELD, NOT_TOLD) and await _says_private(writing, languages):
             return PRIVATE, None
         if kind in (PRIVATE, HELD, NOT_TOLD):
@@ -67,16 +70,23 @@ class Answers:
                 return NOT_TOLD, None
         if len(texts) < len(languages):
             return NO_CHECK, None
-        if texts["en"] in (SAYS_NOT_TOLD, SAYS_PRIVATE):
-            return (NOT_TOLD if texts["en"] == SAYS_NOT_TOLD else PRIVATE), None
+        unknown = HELD if looks["later"].noul >= LATER else NOT_KNOWN  # of the book itself
+        if texts["en"] in (SAYS_NOT_TOLD, SAYS_NOT_KNOWN, SAYS_PRIVATE):
+            fixed = {SAYS_NOT_TOLD: NOT_TOLD, SAYS_NOT_KNOWN: unknown, SAYS_PRIVATE: PRIVATE}[texts["en"]]
+            return (unknown if kind == THE_BOOK and fixed == NOT_TOLD else fixed), None
+        if kind == THE_BOOK or (kind != SAID and self.night.about.is_spoken_of(texts["en"], "en")):
+            return (ANSWER, texts) if await self._by_the_sheet(here, question, texts["en"]) else (unknown, None)
         about_the_story = kind == TO_PROVE or (kind == THE_WORLD and self.night.names_somebody(texts["en"], "en"))
         if about_the_story and not await self._proved(here, question, texts["en"]):
             return NOT_TOLD, None
         return ANSWER, texts
 
     async def _proved(self, here, question, answer):
-        looks = await self.requests.check(*here.proof_of_answer(question, answer))
-        return looks["tells"].noul >= PROVED and looks["adds"].noul < PROVED and looks["gives"].noul >= PROVED
+        return holds(await self.requests.check(*here.proof_of_answer(question, answer)))
+
+    async def _by_the_sheet(self, here, question, answer):
+        """Whether the sheet about the book tells all of it."""
+        return holds(await self.requests.check(*here.proof_by_the_sheet(question, answer)))
 
 
 async def _says_private(writing, languages):

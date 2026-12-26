@@ -63,6 +63,6 @@ async def test_one_question_over_the_wire(wire, tmp_path, made_night):
     assert "reasoning_effort" in chats[0] and chats[0]["reasoning_effort"] is None  # sent as null: no thinking
     assert chats[0]["model"] == "sarvam-105b-conversations" and chats[0]["temperature"] == 0.2
     assert checks[0]["questions"]["later"]["criteria"].keys() == {"true", "false"}
-    assert checks[0]["questions"]["about"]["criteria"].keys() == {"story", "world", "view", "friends"}
+    assert checks[0]["questions"]["about"]["criteria"].keys() == {"story", "world", "book", "view", "friends"}
     assert checks[0]["state"] == checks[1]["state"]
     assert purse_in(tmp_path).spent() == pytest.approx((2 * 5000 * 4 + 5000 * 10 + 9 * 25) / 1e6)

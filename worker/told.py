@@ -23,9 +23,14 @@ words of your own. You may remember this book from elsewhere: do not use that.
 If no line below tells it, your whole answer is this sentence, word for word: {not_told}
 Never guess, not even what is likely. Never tell something else in its place. Never add that sentence to an answer.
 
-What a word means, a custom, a place, an old legend, the writer and his time need no line. Tell them from general
+What a word means, a custom, a place or an old legend needs no line. Tell it from general
 knowledge, only what you are sure of, and never as a way to tell what comes later in this book.
 Say what it is, in one plain sentence; never say that the book does not explain it, and never send anybody elsewhere for it.
+
+Of the book itself, of its writer, of this app and of who you are you know what stands here, and nothing else:
+{about}
+Answer a question about these from this alone, and add nothing that you remember. If it does not stand here, your whole answer
+is this sentence, word for word: {not_known}
 
 You hear only this one listener. If you are asked what the others in the club say, ask or do, your whole answer is
 this sentence, word for word: {not_heard}
@@ -69,7 +74,11 @@ TOLD_NO = "no line says it; one could only guess."
 ABOUT = 'What does "{question}" ask for?'
 KINDS = {
     "story": "what happened in the story, or what somebody in it was, had, did, said, wanted or felt.",
-    "world": "what a word, a custom, a thing or a place is, an old legend, the writer and his time.",
+    "world": "what a word, a custom, a thing or a place is, or an old legend.",
+    "book": (
+        "the book itself and not what happens in it: what it is called, who wrote it, when, where and in which language, how many nights "
+        "it has, its writer, a film or a translation of it; or who Svaram is, and what one can do in this app."
+    ),
     "view": "what the listener or Svaram thinks of it, or to hear something again.",
     "friends": (
         "what other members of the listener's own book club, nobody of the story, say, ask or do, or where they are."
@@ -84,6 +93,15 @@ PROOF = {
         "or give one person's to another?"
     ),
     "gives": "Does the answer give the very thing that was asked for?",
+}
+
+
+# The same of an answer about the book itself, with the sheet about the book (`book/about.py`) as the state.
+SHEET = "What is known of the book itself, of its writer and of this app:\n{about}\n"
+PROOF_BY_THE_SHEET = {
+    "tells": "Does the text above tell everything this answer says?",
+    "adds": "Does the answer say anything about the book, its writer, a film, Svaram or this app that the text above does not tell?",
+    "gives": PROOF["gives"],
 }
 
 
@@ -123,6 +141,7 @@ class Told:
     code: str  # and its code
     who: str
     lines: dict  # {number: line in English} of everything that may be told
+    about: str = ""  # what is known of the book itself, for the model that checks
 
     def once_more(self, answer, said):
         """The messages that ask for the answer again. `said`: the words in it that make somebody's mother ours."""
@@ -133,6 +152,10 @@ class Told:
         """What the checking model is asked about a finished answer, with the same state."""
         asked = TO_BE_TOLD.format(question=self.question, answer=answer)
         return {name: yes_or_no(asked + question) for name, question in PROOF.items()}
+
+    def proof_by_the_sheet(self, answer):
+        """(state, questions) for an answer about the book itself: what the sheet tells, and not the lines."""
+        return self.about, proof_by_the_sheet(self.question, answer)
 
     def rests_on(self, answer):
         """[(state, questions)]: which line of the book stands under this answer, one request for each stretch of the lines that may be
@@ -146,6 +169,11 @@ class Told:
             yield state, {"line": choice}
 
 
+def proof_by_the_sheet(question, answer):
+    asked = TO_BE_TOLD.format(question=question, answer=answer)
+    return {name: yes_or_no(asked + one) for name, one in PROOF_BY_THE_SHEET.items()}
+
+
 def told_to(ask, question, night, notebook):
     """The one function that takes a person: `ask` is their press, `notebook` holds what is theirs and nothing else."""
     words = sentences(night, ask.language, notebook.reads_alone())
@@ -154,6 +182,8 @@ def told_to(ask, question, night, notebook):
         who=night.who,
         not_told=words["not_told"],
         not_heard=words["not_heard"],
+        not_known=words["not_known"],
+        about=night.about.text((ask.language,)),
         lines=_lines(night, ask.line, ask.language),
     )
     messages = [{"role": "system", "content": instruction}]
@@ -162,7 +192,10 @@ def told_to(ask, question, night, notebook):
         messages += [{"role": "user", "content": earlier}, {"role": "assistant", "content": answer}]
     messages.append({"role": "user", "content": question})
     state = STATE.format(who=night.who, lines=_lines(night, ask.line, "en"))
-    return Told(question, messages, state, _questions(question), words["language"], ask.language, night.who, night.up_to(ask.line, "en"))
+    return Told(
+        question, messages, state, _questions(question), words["language"], ask.language, night.who, night.up_to(ask.line, "en"),
+        SHEET.format(about=night.about.text()),
+    )  # fmt: skip
 
 
 def _in_writing():

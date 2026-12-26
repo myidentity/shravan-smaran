@@ -10,10 +10,11 @@ from worker.discussion import texts
 from worker.discussion.names import story_names
 from worker.handover import FACT
 from worker.told import (
-    ABOUT, KINDS, LATER, LATER_NO, LATER_YES, ONCE_MORE, PROOF, STATE, TO_BE_TOLD, TOLD, TOLD_NO, TOLD_YES, sentences,
+    ABOUT, KINDS, LATER, LATER_NO, LATER_YES, ONCE_MORE, PROOF, SHEET, STATE, TO_BE_TOLD, TOLD, TOLD_NO, TOLD_YES, proof_by_the_sheet, sentences,
 )  # fmt: skip
 
 SVARAM, NO_NAME = "Svaram", "A guest"
+ASKS, ASKS_WITHOUT_A_NAME = "{name}, who asks you now", "The one who asks you now"
 NOTHING_YET = "Nothing has been said yet."
 BEFORE, LINE = "before", "line"  # how the questions of these are called: before_0, before_1, ...
 NO_LINE = "none"
@@ -34,6 +35,7 @@ class Here:
     whole: str  # the whole night's: only for the checks of a remark, never for a model that writes
     talk: str
     put_right: tuple  # ((what was said, the first sentence it was put right with), ...)
+    asker: str = ASKS_WITHOUT_A_NAME  # how whoever asks is called in the talk
 
     # A remark.
 
@@ -75,7 +77,10 @@ class Here:
     # The answer.
 
     def answer(self, question, languages):
-        instruction = texts.ANSWER.format(languages=_named(languages), who=self.who, lines=self.read, talk=self.talk)
+        about = self.night.about.text(languages)
+        instruction = texts.ANSWER.format(
+            languages=_named(languages), who=self.who, about=about, lines=self.read, talk=self.talk, asker=self.asker
+        )
         return [{"role": "system", "content": instruction}, {"role": "user", "content": question}]
 
     def question(self, question):
@@ -90,6 +95,10 @@ class Here:
         asked = TO_BE_TOLD.format(question=question, answer=answer)
         return self._state(self.read), {name: yes_or_no(asked + one) for name, one in PROOF.items()}
 
+    def proof_by_the_sheet(self, question, answer):
+        """The same for an answer about the book itself: by the sheet, and not by the lines."""
+        return SHEET.format(about=self.night.about.text()), proof_by_the_sheet(question, answer)
+
     @staticmethod
     def once_more(asked, written, said):
         """The messages that ask for a text again. `said`: the words in it that make somebody's mother ours."""
@@ -100,16 +109,19 @@ class Here:
         return STATE.format(who=self.who, lines=lines)
 
 
-def told_here(talk, names, night):
-    """The one function that takes a discussion: `talk` is what `handover.read_talk` gives, `names` {person: their name}."""
+def told_here(talk, names, night, asks=None):
+    """The one function that takes a discussion: `talk` is what `handover.read_talk` gives, `names` {person: their name}. `asks`: who asks now. What
+    they have said in the talk is marked as theirs, or it would be told to them as somebody else's."""
+    asker = ASKS.format(name=names[asks]) if names.get(asks) else ASKS_WITHOUT_A_NAME
     return Here(
         night=night,
         who=night.who,
         line=talk.line,
         read=_lines(night, talk.line),
         whole=_lines(night, night.last),
-        talk="\n".join(_row(one, names) for one in talk.said) or NOTHING_YET,
+        talk="\n".join(_row(one, names | {asks: asker} if asks else names) for one in talk.said) or NOTHING_YET,
         put_right=_put_right(talk),
+        asker=asker,
     )
 
 

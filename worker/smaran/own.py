@@ -158,7 +158,8 @@ async def _answered(judge, ask, words):
         return NONE, None, None
     if answer.kind not in (ANSWER, LINE):
         return NONE, None, None
-    line = await judge.line_under(ask, words, answer.proved) if answer.kind == ANSWER else answer.rests_on
+    needs_a_line = answer.kind == ANSWER and not answer.by_the_sheet
+    line = await judge.line_under(ask, words, answer.proved) if needs_a_line else answer.rests_on
     return answer.kind, answer.text, line and line.line
 
 

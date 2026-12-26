@@ -10,12 +10,12 @@ import re
 from book.languages import LANGUAGES, has_own_letter
 from worker.writer import can_be_spoken
 
-NOT_TOLD, PRIVATE = "NOT_TOLD", "PRIVATE"  # what the model writes in place of an answer
-FIXED = re.compile(rf"\b({NOT_TOLD}|{PRIVATE})\b[.।]?")
+NOT_TOLD, NOT_KNOWN, PRIVATE = "NOT_TOLD", "NOT_KNOWN", "PRIVATE"  # what the model writes in place of an answer
+FIXED = re.compile(rf"\b({NOT_TOLD}|{NOT_KNOWN}|{PRIVATE})\b[.।]?")
 
 
 def answer_in(written, languages):
-    """{code: the answer}. A row that only says NOT_TOLD, or says PRIVATE anywhere, makes all of it just that word."""
+    """{code: the answer}. A row that only says NOT_TOLD or NOT_KNOWN, or says PRIVATE anywhere, makes all of it just that word."""
     fixed = _fixed_word(written)
     return {code: fixed for code in languages} if fixed else _by_language(written, languages)
 
@@ -23,8 +23,8 @@ def answer_in(written, languages):
 def _fixed_word(written):
     if re.search(rf"\b{PRIVATE}\b", written):
         return PRIVATE
-    alone = re.compile(rf"\s*(?:\w\w\s*[\t:]\s*)*{NOT_TOLD}[.।]?\s*")
-    return NOT_TOLD if any(alone.fullmatch(line) for line in written.splitlines()) else None
+    alone = re.compile(rf"\s*(?:\w\w\s*[\t:]\s*)*({NOT_TOLD}|{NOT_KNOWN})[.।]?\s*")
+    return next((found[1] for found in map(alone.fullmatch, written.splitlines()) if found), None)
 
 
 def _by_language(written, languages):

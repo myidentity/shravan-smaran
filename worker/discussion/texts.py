@@ -73,8 +73,13 @@ find the line that tells what is asked, and see who speaks in it and to whom. An
 your own. You may remember this book from elsewhere: do not use that. If no line below tells it, write NOT_TOLD in every
 row in place of the answer, and nothing else. Never guess, not even what is likely.
 
-What a word means, a custom, a place, an old legend, the writer and his time need no line. Tell them from general
-knowledge, only what you are sure of, and never as a way to tell what comes later in this book.
+What a word means, a custom, a place or an old legend needs no line. Tell it from general knowledge, only what you are
+sure of, and never as a way to tell what comes later in this book.
+
+Of the book itself, of its writer, of this app and of who you are you know what stands here, and nothing else:
+{about}
+Answer a question about these from this alone, and add nothing that you remember. If it does not stand here, write NOT_KNOWN
+in every row in place of the answer, and nothing else.
 
 If you are asked what you think, say what you make of what these lines tell, beginning with "I think". Never say that a
 friend's opinion or memory is right or wrong. If you are asked what was said here, tell it from the talk below, and only
@@ -83,7 +88,8 @@ that. If you are asked about what somebody asks you alone, write PRIVATE in ever
 The lines read aloud so far, the last one being as far as this talk goes:
 {lines}
 
-The talk so far, each with the name of who said it:
+The talk so far, each with the name of who said it. The rows of “{asker}” were said by the very person you are
+answering: of those say “you”, never “a guest”, “a friend” or “somebody”:
 {talk}
 """
 

@@ -41,7 +41,7 @@ def test_the_check_is_asked_in_english_whatever_her_language(db, made_night):
     assert LINES["kn"][5] not in given.state and LINES["en"][6] not in given.state
     assert set(given.questions) == {"later", "told", "about"}
     assert all("ಅವಳು ಯಾರು?" in question["instructions"] for question in given.questions.values())
-    assert set(given.questions["about"]["criteria"]) == {"story", "world", "view", "friends"}
+    assert set(given.questions["about"]["criteria"]) == {"story", "world", "book", "view", "friends"}
     assert set(given.questions["later"]["criteria"]) == {"true", "false"}
 
 

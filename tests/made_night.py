@@ -4,8 +4,11 @@ in Kannada, which takes longer.
 `night_in(folder)` writes its files just as `book.text` and `book.record` leave the real ones.
 """
 
+import shutil
 import subprocess
 
+from book.about import SHEET
+from book.cut import FOLDER
 from book.night import NIGHT, times_file, write_json, write_lines
 from book.reading import Night
 from tests.made_cards import cards_in
@@ -66,6 +69,7 @@ def night_in(folder):
     for language, lines in LINES.items():
         write_lines(texts / f"{NIGHT}.{language}.tsv", lines)
     (texts / f"{NIGHT}.who.txt").write_text(WHO + "\n", encoding="utf-8")
+    shutil.copy(FOLDER / SHEET, texts / SHEET)  # the real one: what a model is given of the book is looked at in the tests
     (texts / f"{NIGHT}.people.txt").write_text("Shyam\n", encoding="utf-8")
     for place, language in enumerate(WITH_SOUND):
         *begins, seconds = starts_in(language, LAST - FIRST + 1, SECONDS_A_LINE)

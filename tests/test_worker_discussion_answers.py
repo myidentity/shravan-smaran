@@ -155,7 +155,7 @@ def test_what_the_answer_is_written_from(answers):
     assert question == {"role": "user", "content": "Where is it?"}
     assert LINES["en"][9] in instruction["content"] and LINES["en"][10] not in sarvam.everything_asked
     kinds = sarvam.asked("question")[0]["questions"]["about"]["criteria"]
-    assert set(kinds) == {"story", "world", "view", "said", "private"}
+    assert set(kinds) == {"story", "world", "book", "view", "said", "private"}
 
 
 def test_the_answer_in_one_language_only_is_asked_for_and_read_so(answers):

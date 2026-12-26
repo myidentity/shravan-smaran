@@ -402,7 +402,7 @@ def test_the_talk_so_far_is_given_without_the_question_itself(run):
 
     scene = run(walk, sarvam=Sarvam(of=FRIENDLY | {"I like the": HARMLESS}, english={"ಬಾವಿ ಇಷ್ಟ.": "I like the well."}))
     asked = scene.sarvam.asked("answer")[0]["messages"][0]["content"]
-    assert asked.endswith(f"Bina: I like the well.\nAnna: {LIKED}\n")
+    assert asked.endswith(f"Bina: I like the well.\nAnna, who asks you now: {LIKED}\n")
 
 
 def test_a_question_that_cannot_be_put_into_english_fails_for_who_asked_only(run):

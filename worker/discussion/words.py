@@ -6,7 +6,7 @@ from worker.told import sentences
 
 FACT, HELD = "fact", "held"
 HELD_FOR_ONE = "not_that_far"  # "Not everybody here has come that far yet.", in page/words
-FIXED_WORDS = (HELD, "not_told", "private", "no_check")  # kinds in which nothing of the story is told
+FIXED_WORDS = (HELD, "not_told", "not_known", "private", "no_check")  # kinds in which nothing of the story is told
 THIS_WAY = "this_way"  # the words before the book's own line, in page/words
 QUOTATION = "“{}”"  # around that line where nothing else shows that the book speaks: "I" in it is Shyam, never Svaram
 

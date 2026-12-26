@@ -4,6 +4,7 @@ import json
 from functools import cached_property
 from pathlib import Path
 
+from book.about import About
 from book.cards import GIVEN, SIDES, cards_file, load_cards, sound_file
 from book.cut import FOLDER, read_rows
 from book.evening import evening_file, load_evening, turn_sound
@@ -129,6 +130,11 @@ class Night:
     def who(self):
         """Who is who in the lines, for the models."""
         return (self.folder / f"{NIGHT}.who.txt").read_text(encoding="utf-8").strip()
+
+    @cached_property
+    def about(self):
+        """What the models are given of the book as a book (`book/about.py`)."""
+        return About(self.folder, self.words)
 
     @cached_property
     def _people(self):

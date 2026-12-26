@@ -21,10 +21,12 @@ CHECK_SILENT = 4.0  # seconds after which a check counts as failed
 WRITER_SILENT = 20.0
 
 ANSWER, NOT_TOLD, NOT_HEARD, HELD, NO_CHECK = "answer", "not_told", "not_heard", "held", "no_check"
+NOT_KNOWN = "not_known"  # of the book itself, its writer or this app: the sheet does not have it
 LINE = "line"  # in writing only: the book's own line is the whole answer
 ENGLISH = "en"  # in which every answer in writing is written and proved: there the proof was measured to hold
 TO_PROVE = "to prove"
 THE_WORLD = "the world"  # needs no line, unless the answer names somebody of the story
+THE_BOOK = "the book"  # the book itself: proved by the sheet about it (`book/about.py`), never by a line
 
 FRIENDS = 0.5
 LATER = 0.4  # measured. From here on a question is held if the lines do not tell it more surely, and else its answer is proved
@@ -38,13 +40,16 @@ class Answer:
     text: str = ""
     rests_on: RestsOn | None = None  # of a LINE
     proved: str = ""  # of an ANSWER in writing: the English that was proved
+    by_the_sheet: bool = False  # it says something of the book itself: no line of the book stands under it
 
 
 def decide(later, told, about):
-    """What the check allows: one of the kinds, TO_PROVE or THE_WORLD. `about` is {kind of question: probability}."""
+    """What the check allows: one of the kinds, TO_PROVE, THE_WORLD or THE_BOOK. `about` is {kind of question: probability}."""
     likeliest = max(about, key=about.get)
     if about["friends"] >= FRIENDS:
         return NOT_HEARD
+    if likeliest == "book":  # also where it may ask for what comes later: the sheet does not have that
+        return THE_BOOK
     if later >= LATER and later > told and likeliest != "world":
         return HELD
     if likeliest == "story" and told < A_GUESS:
@@ -52,6 +57,16 @@ def decide(later, told, about):
     if (likeliest == "story" and told <= SURE) or later >= LATER:
         return TO_PROVE
     return THE_WORLD if likeliest == "world" else ANSWER
+
+
+def holds(proof):
+    """Whether the proof of an answer came out well."""
+    return proof["tells"].noul >= PROVED and proof["adds"].noul < PROVED and proof["gives"].noul >= PROVED
+
+
+def _unknown(later):
+    """What is said where the sheet does not have it. Whoever may have asked for what comes later is told what they were always told."""
+    return HELD if later >= LATER else NOT_KNOWN
 
 
 class Judge:
@@ -69,7 +84,7 @@ class Judge:
         checking = self._begin(self._check(told.state, told.questions), CHECK_SILENT)
         answer = await self._decided(told, ask, checking, writing)
         if answer.kind == ANSWER and ask.in_writing:
-            answer = await self._for_the_reader(told, ask, answer.text)
+            answer = await self._for_the_reader(told, ask, answer)
         return answer if answer.kind in (ANSWER, LINE) else Answer(answer.kind, self._sentences(ask.language)[answer.kind])
 
     async def line_under(self, ask, question, answer):
@@ -84,17 +99,23 @@ class Judge:
     def _sentences(self, language):
         return sentences(self._night, language, self._notebook.reads_alone())
 
-    async def _for_the_reader(self, told, ask, english):
+    async def _for_the_reader(self, told, ask, answer):
         """What is shown of an answer that was proved: the English, the same in the reader's language, or only the book's line."""
-        only_the_book = ask.language in self._only_the_book_in
+        only_the_book, english = ask.language in self._only_the_book_in, answer.text
         if not only_the_book:
-            text = english if ask.language == ENGLISH else await self._put_into(ask.language, english, told)
+            text = english if ask.language == ENGLISH else await self._put_into(ask.language, english, told, answer.by_the_sheet)
             if text:
-                return Answer(ANSWER, text, proved=english)
+                return replace(answer, text=text, proved=english)
+        if answer.by_the_sheet:
+            return Answer(NOT_KNOWN if only_the_book else NO_CHECK)
         line = await self._line(told, ask, english)
         return Answer(LINE, rests_on=line) if line else Answer(NOT_TOLD if only_the_book else NO_CHECK)
 
-    async def _put_into(self, language, english, told):
+    async def _put_into(self, language, english, told, by_the_sheet):
+        given, state = self._sentences(language)["from_english"], told.state
+        if by_the_sheet:
+            given, state = given | {"words": [*given["words"], *given["of_the_book"], *self._night.about.spelled(language)]}, told.about
+
         def writes(messages):
             return asyncio.shield(self._begin_to_write(messages))
 
@@ -102,7 +123,7 @@ class Judge:
             return asyncio.shield(self._begin(self._check(state, questions), CHECK_SILENT))
 
         try:
-            return await put_into(english, language, self._sentences(language)["from_english"], told.state, writes, checks)
+            return await put_into(english, language, given, state, writes, checks)
         except OutOfMoney:
             raise
         except Exception as problem:
@@ -118,20 +139,25 @@ class Judge:
         language, words = told.code, self._sentences(told.code)
         try:
             looks = await asyncio.shield(checking)
-            kind = decide(looks["later"].noul, looks["told"].noul, looks["about"].probabilities)
-            if kind not in (ANSWER, TO_PROVE, THE_WORLD):
+            later = looks["later"].noul
+            kind = decide(later, looks["told"].noul, looks["about"].probabilities)
+            if kind == THE_WORLD and self._night.about.is_asked_of(told.question):  # "What does Shyamchi Aai mean?"
+                kind = THE_BOOK
+            if kind not in (ANSWER, TO_PROVE, THE_WORLD, THE_BOOK):
                 return Answer(kind)
             text = await asyncio.shield(writing)
             if said := calls_her_ours(text, language):
                 text = await asyncio.shield(self._begin_to_write(told.once_more(text, said)))
                 if calls_her_ours(text, language):
                     return Answer(NOT_TOLD)
-            for fixed in (NOT_TOLD, NOT_HEARD):
+            for fixed in (NOT_TOLD, NOT_KNOWN, NOT_HEARD):
                 if text and not without_sentence(text, words[fixed]):
-                    return Answer(fixed)
-            text = without_sentence(text, words[NOT_TOLD])
+                    return Answer(_unknown(later) if kind == THE_BOOK and fixed != NOT_HEARD else fixed)
+            text = without_sentence(without_sentence(text, words[NOT_TOLD]), words[NOT_KNOWN])
             if not can_be_spoken(text, language):
                 return Answer(NO_CHECK)
+            if kind == THE_BOOK or self._night.about.is_spoken_of(text, language):
+                return await self._by_the_sheet(told, text) or Answer(_unknown(later))
             needs_none = not self._night.names_somebody(text, language) if kind == THE_WORLD else kind == ANSWER and not ask.in_writing
             if needs_none or await self._proved(told, text):
                 return Answer(ANSWER, text)
@@ -141,6 +167,14 @@ class Judge:
         except Exception as problem:  # whatever went wrong: an answer that was not checked is not said
             log.warning("no check or no answer: %s", type(problem).__name__)
             return Answer(NO_CHECK)
+
+    async def _by_the_sheet(self, told, text):
+        """The answer about the book itself as far as the sheet has it: whole, or its first sentence, or None."""
+        for one in dict.fromkeys((text, first_sentence(text))):
+            looks = await asyncio.shield(self._begin(self._check(*told.proof_by_the_sheet(one)), CHECK_SILENT))
+            if holds(looks):
+                return Answer(ANSWER, one, by_the_sheet=True)
+        return None
 
     async def _less(self, told, ask, text):
         """What may be said of an answer in writing that says more than the lines: its first sentence, or the line alone, or nothing."""
@@ -152,7 +186,7 @@ class Judge:
 
     async def _proved(self, told, text):
         looks = await asyncio.shield(self._begin(self._check(told.state, told.proof_of(text)), CHECK_SILENT))
-        return looks["tells"].noul >= PROVED and looks["adds"].noul < PROVED and looks["gives"].noul >= PROVED
+        return holds(looks)
 
     def _check(self, state, questions):
         return check(self._client, self._purse, state, questions)
