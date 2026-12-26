@@ -57,6 +57,7 @@ function draw() {
   say.letters = (key, values) => words(`letters.${key}`, values);
   say.back = (key, values) => words(`back.${key}`, values);
   say.kept = (key, values) => words(`kept.${key}`, values);
+  say.shelf = (key, values) => words(`shelf.${key}`, values);
   reader.share.speaks(say, words("app"), code);
   document.documentElement.lang = code;
   document.title = words("app");

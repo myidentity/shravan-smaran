@@ -1,0 +1,51 @@
+"""The real shelf, `book/shelf.json`: which books stand on it, by the numbers that were agreed. What a single row must have is held in `test_shelf.py`; the file cannot be read without it."""
+
+import re
+from collections import Counter
+from pathlib import Path
+
+import pytest
+
+from book.languages import LANGUAGES, foreign_letter
+from book.shelf import load_shelf
+from tests.never_told import told_too_early
+
+ROOT = Path(__file__).parent.parent
+OUTSIDE = "en"
+SHELF = load_shelf()
+
+
+def test_twelve_to_twenty_books_stand_there_and_shyams_mother_is_the_first():
+    assert 12 <= len(SHELF.books) <= 20
+    assert SHELF.books[0].id == "shyamchi_aai" and SHELF.told("en", {})["books"][0]["name"] == "Shyam’s Mother"
+
+
+def test_two_thirds_were_written_in_a_language_of_india_eight_languages_at_least_and_none_more_than_three_times():
+    written = Counter(book.language for book in SHELF.books)
+    of_india = {code: many for code, many in written.items() if code != OUTSIDE}
+    assert sum(of_india.values()) * 3 >= len(SHELF.books) * 2
+    assert len(of_india) >= 8 and "kn" in of_india and max(of_india.values()) <= 3
+    assert written[OUTSIDE] <= 4
+
+
+@pytest.mark.parametrize("book", SHELF.books, ids=lambda book: book.id)
+def test_its_text_stands_where_books_are_free_in_the_language_it_was_written_in(book):
+    site = r"https://www\.gutenberg\.org/ebooks/\d+$" if book.language == OUTSIDE else rf"https://{book.language}\.(wikisource|wikibooks)\.org/wiki/|https://wikisource\.org/wiki/"
+    assert re.match(site, book.source["address"]), book.source["address"]
+    assert re.fullmatch(r"2026-12-2\d", book.source["seen"])
+
+
+@pytest.mark.parametrize("book", SHELF.books, ids=lambda book: book.id)
+def test_its_words_are_few_in_each_language_in_its_own_letters_and_tell_no_end(book):
+    assert len(book.says["en"].split()) <= 14 and len(book.moods.split()) <= 30
+    for said in (book.name, book.writer, book.years, book.says):
+        assert foreign_letter(said["en"], LANGUAGES["en"]) is None and foreign_letter(said["kn"], LANGUAGES["kn"]) is None and not re.search("[A-Za-z]", said["kn"]), said
+    assert told_too_early(book.says["en"]) == [] == told_too_early(book.moods)
+    never = r"\b(library|royalty|copyright|soon|locked|AI|search|recommend|results?|in the end|at the end|dies|death)\b"
+    assert not re.search(never, f"{book.says['en']} {book.name['en']}", re.IGNORECASE)
+
+
+def test_the_readme_and_the_credits_name_as_many_books_as_stand_there():
+    readme, credits = ((ROOT / name).read_text(encoding="utf-8") for name in ("README.md", "CREDITS.md"))
+    assert f"a shelf of {len(SHELF.books)} books" in readme
+    assert not [book.id for book in SHELF.books[1:] if book.source["address"] not in credits]

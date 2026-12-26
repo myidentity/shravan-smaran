@@ -5,6 +5,7 @@ import { PRESSES as OF_COMING_BACK } from "../back/presses.js";
 import { PRESSES as OF_THE_CARDS } from "../cards/presses.js";
 import { changeOver, clubAddress } from "../keep.js";
 import { PRESSES as OF_WHAT_SHE_KEPT } from "../kept/presses.js";
+import { PRESSES as OF_THE_SHELF } from "../shelf/presses.js";
 import { goToTheLetters } from "../letters/read/her_book.js";
 import { done, field, no, onceMore } from "./question.js";
 
@@ -12,6 +13,12 @@ export const PRESSES = {
   ...OF_THE_CARDS,
   ...OF_COMING_BACK,
   ...OF_WHAT_SHE_KEPT,
+  ...OF_THE_SHELF,
+
+  // The places at the foot: from any of them to any other
+  shelf: (reader) => (reader.cards.close(), reader.shelf.open()),
+  cards: (reader) => (reader.shelf.close(), OF_THE_CARDS.cards(reader)),
+  book: (reader) => (reader.shelf.close(), OF_THE_CARDS.book(reader)),
 
   club: () => location.assign(clubAddress()),
   to_letters: (_, night) => goToTheLetters(night),

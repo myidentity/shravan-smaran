@@ -6,6 +6,7 @@ import { Cards } from "../cards/model.js";
 import { forgetHer } from "../keep.js";
 import { Share } from "../kept/model.js";
 import { Nights } from "../night.js";
+import { Shelf } from "../shelf/model.js";
 import { Book } from "../sound.js";
 import { Line } from "./line.js";
 import { look, nextPress } from "./numbers.js";
@@ -54,6 +55,8 @@ export class Reader {
       comeBack: () => this.replaced && this.comeBack(), draw: () => this.draw(), nobody: () => !this.you && !this.kept.get("secret"),
       night: () => this.open.number,
     });
+    this.cards.hasShelf = true;
+    this.shelf = new Shelf({ line: this.server, ask: (t, more) => this.server.ask(t, more), language: () => this.language, draw: () => this.draw() });
     this.hour = new Hour(kept);
     this.share = new Share({
       line: this.server, ask: (t, more) => this.server.ask(t, more), kept, draw: () => this.draw(),

@@ -168,14 +168,17 @@ class OneNight:
         texts = [self.folder / f"{name_of(self.number)}.{more}" for more in ("mr.tsv", "who.txt", "people.txt")]
         for code in languages:
             texts += [self.folder / f"{name_of(self.number)}.{code}.tsv", self._times_of(code), self.sounds / code / f"part-{self.part}.m4a"]
-        texts += [called_file(self.folder, self.number), pictures_file(self.part, self.folder, self.number), cards_file(self.part, self.folder, self.number)]
+        texts += [pictures_file(self.part, self.folder, self.number), cards_file(self.part, self.folder, self.number)]
+        if self.number > 1:  # what Night One's part is called stands in the page's own words
+            texts.append(called_file(self.folder, self.number))
         gone = [path for path in texts if not path.is_file()]
         return gone or self._missing_beside(languages)
 
     def _missing_beside(self, languages):
         """What those files point at. The numbers of the lines are in them, so they must be there first."""
         lines = range(self.first, self.last + 1)
-        whole = all(line in self.lines(code) and line in self.starts(code) for code, line in product(languages, lines)) and all(code in self.called for code in languages)
+        whole = all(line in self.lines(code) and line in self.starts(code) for code, line in product(languages, lines))
+        whole = whole and (self.number == 1 or all(code in self.called for code in languages))
         rows = {*self.pictures().by_ear.values(), *self.pictures().plates.values()}
         sides = [sound_file(self.sounds, code, card.number, side) for code, card, side in product(languages, self.cards(), SIDES)]
         beside = [*(picture_file(self.folder, self.pictures().folder, name) for name in sorted(rows)), *sides]

@@ -13,7 +13,7 @@ it is forgotten. Shravan Smaran answers each of these, with one book:
   pictures are our own, drawn for this book by code.
 - **It answers** when you are lost, in your own language, and never tells you what comes next.
 - **It brings your people.** Those you know hear it with you, a grandmother in Kannada and her grandson in English, like a call; nobody has homework.
-- **It stays with you.** A few small cards bring it back in the days after, and what you kept from a night you can send to somebody you know, as a picture.
+- **It stays with you.** A few small cards bring it back in the days after, and what you kept from a part of it you can send to somebody you know, as a picture.
 
 Being built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, on the track Read More Books. **Read more:** the book comes to you, by ear or
 by eye, with your people. **Remember it:** you asked it your own questions, you saw each moment, and three small cards come back.
@@ -28,14 +28,14 @@ These three are the heart of the app. **All three work: the first for somebody w
 2. **A club with no homework.** People you know, by an invitation you send yourself. Nobody prepares anything. People bring a memory or an opinion. When someone has a
    fact of the story wrong, Svaram is to put it right for everyone, with the book's own line, and otherwise stay quiet
    unless it is asked.
-3. **Smaran.** Small cards, so that the book stays. Whoever has finished a night gets three of it. A card asks, you try to remember and turn it over: "I forgot"
+3. **Smaran.** Small cards, so that the book stays. Whoever has reached a milestone gets three of the part before it. A card asks, you try to remember and turn it over: "I forgot"
    brings it back tomorrow, "I remembered" after 3 days, then after 7, 16 and 35. From the next day on what you asked the book comes back too.
 
-**Nobody to read with?** Under "Club" there is an evening that is always open. The book reads the end of Night One to you and to Leela, Arun and Dev, and then you talk. **The app plays all
+**Nobody to read with?** Under "Club" there is an evening that is always open. The book reads the end of Milestone One to you and to Leela, Arun and Dev, and then you talk. **The app plays all
 three; they are not real people,** and every screen that shows one of them says so. [What they are](#the-open-evening).
 
 Wherever the book is read, the story leads: one sheet of pale paper, the sentence that is being read as the largest thing on it, and under it the
-picture of its moment. Ten watercolours stand for what can be read of Night One and twelve for what can be read of Night Two, and change at sixteen and at seventeen places; whoever reads the
+picture of its moment. Ten watercolours stand for what can be read of Milestone One and twelve for what can be read of Milestone Two, and change at sixteen and at seventeen places; whoever reads the
 words herself finds them in the text, like plates in a book.
 
 ## Built so far
@@ -46,7 +46,7 @@ words herself finds them in the text, like plates in a book.
   line at the second where it should start: 777 of 786 matched, and the nine that did not are
   [named](book/shyamchi_aai/README.md#what-the-machines-ear-found).
   Then the first evening on two phones: a link, a language, a name, a room to talk in, and a story that starts for everyone.
-  Each hears the second part of Night One in English or Kannada and sees where the others are. Either can stop and ask Svaram aloud, in
+  Each hears the second part of Milestone One in English or Kannada and sees where the others are. Either can stop and ask Svaram aloud, in
   private. It was tried with browsers driven by a script, not yet with a real phone.
   Then one person and the book, without a link and without a club: listen or read, change between the two at any moment, ask aloud or in writing, and go
   on the next day from the same sentence.
@@ -55,7 +55,7 @@ words herself finds them in the text, like plates in a book.
   [fewer than half](#what-does-not-work-yet). Or somebody asks it. One whole evening was tried with the real LiveKit and Sarvam, on two browsers driven by a
   script: "Shyam's mother was in bed because she had broken her leg", said in Kannada by a made voice, was put right on both screens, in English and in
   Kannada, 3.0 seconds later.
-  Then Smaran: whoever finishes the night gets its three cards, and from the next day on what they asked comes back too. It was walked through by a
+  Then Smaran: whoever comes to the end gets its three cards, and from the next day on what they asked comes back too. It was walked through by a
   script with the days turned by 1, 3, 7 and 16, alone and in a club, and once across two days with the real LiveKit and Sarvam: the card that was forgotten
   and the one that was left came back the next day, the remembered one did not, and three questions of the day before came as cards.
   Then a picture for each moment: ten watercolours of this part, painted by code ([how](book/wash/README.md)), and the book's screens drawn anew
@@ -64,17 +64,18 @@ words herself finds them in the text, like plates in a book.
   Then a club that you start on the page: its name, the first names of who comes along, a figure for each, a day and an hour, and an invitation you send yourself. A friend opens it and
   taps their name. The club has a page of its own: when you meet, who is in, how far each has come. It reads together, or each alone and then you talk. Whoever read alone before stays the
   same person, with their place, their questions and their cards. A script walked it on three pretend phones to the next day, both ways, in English and Kannada.
-- **26 December:** a club that never meets. Each reads when it suits, and after a night they write a few lines to each other, which each reads in their own language with the writer's own words
-  under them ([letters](#letters)). A letter stays closed until you have finished that night. And whoever is in a club can leave it, with their place and their cards. Two letters went between
+- **26 December:** a club that never meets. Each reads when it suits, and after each milestone they write a few lines to each other, which each reads in their own language with the writer's own words
+  under them ([letters](#letters)). A letter stays closed until you have reached that milestone. And whoever is in a club can leave it, with their place and their cards. Two letters went between
   two browsers driven by a script with the real Sarvam, one from English into Kannada and one back: the second stood on the other's page, in her language, 0.3 seconds after it was sent, and
   each cost less than half a paisa.
-  Then coming back: whoever has finished the night sees how far they have come, says when in their day the book suits them, and sends somebody a picture of what they kept from it
+  Then coming back: whoever has reached the milestone sees how far they have come, says when in their day the book suits them, and sends somebody a picture of what they kept from it
   ([what is on it](#what-you-kept)). It was walked by a script with made-up sheets for sharing, not with a real phone or a messenger.
-  Then a part of Night Two, "The lighthouse": 109 lines in English and Kannada, about nine and ten minutes, with twelve watercolours of its own and three cards. Whoever has finished Night One finds it there the same day
-  and presses "Begin"; it answers from both nights, and nothing of the second reaches whoever has not finished the first. Two days of one reader were walked with the real LiveKit and Sarvam, in English and in Kannada, on a browser driven by a script: on the
-  second they went on into Night Two, and a question asked aloud there was answered from its lines, 2.8 and 2.7 seconds after its end.
-  Then clubs in both nights: a club that reads together reads Night Two when everybody in its room has finished Night One; one that never meets writes after each night, and what was written after Night Two is told
-  to nobody who has not finished Night One. Both were walked by a script from the first line of the one night to the end of the other, with a made-up LiveKit and a made-up Sarvam, not live.
+  Then Milestone Two, "The lighthouse", a part of the book’s second night: 109 lines in English and Kannada, about nine and ten minutes, with twelve watercolours of its own and three cards. Whoever has reached Milestone One finds it there the same day
+  and presses "Begin"; it answers from both, and nothing of the second reaches whoever has not come to the end of the first. Two days of one reader were walked with the real LiveKit and Sarvam, in English and in Kannada, on a browser driven by a script: on the
+  second they went on into Milestone Two, and a question asked aloud there was answered from its lines, 2.8 and 2.7 seconds after its end.
+  Then clubs in both: a club that reads together goes on to Milestone Two when everybody in its room has reached Milestone One; one that never meets writes after each, and what was written after Milestone Two is told
+  to nobody who has not reached Milestone One. Both were walked by a script from the first line of the one to the end of the other, with a made-up LiveKit and a made-up Sarvam, not live.
+  Then a shelf of 20 books: beside "Shyam's Mother" stand nineteen more that are free and that the app means to read, each with its cover, a sentence and the language it was written in. None of them can be read here yet, and the screen says so.
 
 ## Run it
 
@@ -100,8 +101,8 @@ The languages are `mr` Marathi, `en` English, `kn` Kannada, `hi` Hindi, `ta` Tam
 
 You need [FFmpeg](https://ffmpeg.org), and a [LiveKit](https://livekit.io) project (the free plan is enough) for whatever is asked or said aloud.
 Fill in `.env` after [.env.example](.env.example). The sound is not in git: the second command makes it, for English, from the text
-that is here. It costs about Rs 9; without `--yes` it only says so. For Kannada the same with `--lang kn`. The third to the fifth make Night Two, for about Rs 29: it is in the app only when all of its sound is
-there, in both languages, its cards' voices too; without them everything is as with one night.
+that is here. It costs about Rs 9; without `--yes` it only says so. For Kannada the same with `--lang kn`. The third to the fifth make Milestone Two (`--night 2`: in code and files a part is a night), for about Rs 29: it is in the app only when all of its sound is
+there, in both languages, its cards' voices too; without them everything is as with one milestone.
 
 ```bash
 set -a; . ./.env; set +a
@@ -151,7 +152,7 @@ with one sentence on when to set it. Three things must not go wrong:
 
 ### What Svaram knows
 
-- The book up to the furthest sentence you have come to, over both nights, and nothing after it: also none of the names that only Night Two brings, while you have not begun it. In a club: up to the sentence where you are. In a talk: as far as whoever is least far, over both nights.
+- The book up to the furthest sentence you have come to, over both milestones, and nothing after it: also none of the names that only Milestone Two brings, while you have not begun it. In a club: up to the sentence where you are. In a talk: as far as whoever is least far, over both.
 - A few facts about the book and its writer, and what this app is: [one short sheet](book/shyamchi_aai/about.txt), and nothing that a model remembers of them. What the sheet does not have, it says it does not know.
 - What a word, a custom or a place is, from general knowledge.
 
@@ -166,7 +167,7 @@ Leela, Arun and Dev are string puppets on the screen. What they say was made onc
 Svaram catches it every time: ten times out of ten in English, and ten out of ten in Kannada, before a voice was made for it. **Of forty other wrong facts it caught [sixteen](#what-does-not-work-yet).** So the evening shows
 what happens when a fact slips and Svaram notices. It does not show how often it notices.
 
-An evening is yours alone: no two visitors ever meet, and it is deleted after the day on which it was held. At its end you have Night One's three cards, though your own book has not moved.
+An evening is yours alone: no two visitors ever meet, and it is deleted after the day on which it was held. At its end you have Milestone One's three cards, though your own book has not moved.
 `python -m worker.open_evening` made the turns: it puts the English into Kannada, back into English by a machine, and holds each against the check of a talk. No reader has read the Kannada.
 
 One whole visit was tried with the real LiveKit and Sarvam, in English, on a browser driven by a script, not yet with a real phone: Svaram began to put the wrong fact right 1.2 seconds
@@ -174,8 +175,8 @@ after its last word, with the book's own sentence on the screen, nothing was sai
 
 ### Letters
 
-A club that never finds one hour together reads apart and writes: after a night each can write a few lines to the others, and each reads them in the language they read the book in.
-**A letter is closed for whoever has not finished that night,** so that nobody spoils it for them: they are told who has written, and nothing else; and whoever has not finished Night One is not told that there are letters after Night Two. Whoever wrote one can take it back; nobody can change one.
+A club that never finds one hour together reads apart and writes: after a milestone each can write a few lines to the others, and each reads them in the language they read the book in.
+**A letter is closed for whoever has not reached that milestone,** so that nobody spoils it for them: they are told who has written, and nothing else; and whoever has not reached Milestone One is not told that there are letters after Milestone Two. Whoever wrote one can take it back; nobody can change one.
 
 A letter in another language is put into the reader's by `sarvam-105b-conversations`, with a task of its own ([worker/letter.py](worker/letter.py)); it is given the letter, the story's names that stand in it and the
 first names of the club that stand in it, and nothing else. **The writer's own words always stand open under it,** because the road is not safe: sixty short letters, as people of a club might write them
@@ -185,7 +186,7 @@ what does not come right is tried again later, three times a day at most, and un
 
 ### What you kept
 
-Whoever has finished a night finds it on the first screen, with a tick, and "Share what you kept". That is one picture a night, made on your phone and nowhere else: one to three of that night's cards, each with its
+Whoever has reached a milestone finds it on the first screen, with a tick, and "Share what you kept". That is one picture a milestone, made on your phone and nowhere else: one to three of its cards, each with its
 headline and the book's own sentence, and your first name if you want it there. What you see is the file that is sent. **Nothing else can come onto it:** no question you asked, no letter, no name of a club or
 a friend, and no club's address; with it goes one sentence and the address of the app's first page. The server is told that the picture was opened, and nothing of what becomes of it. A card of the book can also be
 sent from its back, as plain words: its headline, the book's sentence and the same address. A card of your own question cannot.
@@ -197,17 +198,17 @@ Whoever is sent the address sees the app's name, one sentence and a picture of t
 
 ### The cards
 
-The three cards of a night are part of the book, the same for everybody, in one file a night that is here in git ([Night One's](book/shyamchi_aai/night-01.part-2.cards.json), [Night Two's](book/shyamchi_aai/night-02.part-1.cards.json)). `python -m worker.smaran.night`,
+The three cards of a milestone are part of the book, the same for everybody, in one file each that is here in git ([Milestone One's](book/shyamchi_aai/night-01.part-2.cards.json), [Milestone Two's](book/shyamchi_aai/night-02.part-1.cards.json)). `python -m worker.smaran.night`,
 with `--night 2` for the second, made them once. A model writes six in English from the lines, another looks at each point (do the lines tell it, does it add anything), what passes is put into Kannada, and a
 machine puts the Kannada back into English. Then each English card is read against the lines, and dropped if it is not so, or not good; no word is changed by hand. The AI that builds
-this app, Claude, has done this reading, and no person yet. Of the last 42 that were written for Night One ten came through, and seven of those were dropped in the reading; of 72 for Night Two nine, and six of those were dropped. The command is not needed to run the app. Their voice is not in git; this makes it, for about Rs 3 a night:
+this app, Claude, has done this reading, and no person yet. Of the last 42 that were written for Milestone One ten came through, and seven of those were dropped in the reading; of 72 for Milestone Two nine, and six of those were dropped. The command is not needed to run the app. Their voice is not in git; this makes it, for about Rs 3 a milestone:
 
 ```bash
 .venv/bin/python -m worker.smaran.night --sounds --limit 50 --yes
 .venv/bin/python -m worker.smaran.night --night 2 --sounds --limit 50 --yes
 ```
 
-Without it Night One's cards are there, and cannot be heard. A card of your own question is read aloud like an answer, at the price of one.
+Without it Milestone One's cards are there, and cannot be heard. A card of your own question is read aloud like an answer, at the price of one.
 
 ### What a day may use up
 
@@ -262,7 +263,7 @@ They send nothing to Sarvam or LiveKit and cost nothing. Some drive a real brows
 | `worker/voice.py` | `bulbul:v4-flash`, streamed | says it |
 | `worker/written.py` | the same `sarvam-prism`, `sarvam-105b-conversations`, `bulbul:v4-flash` | answers a question in writing, and says the answer aloud when asked to |
 | `worker/rests.py`, `worker/into_language.py` | `sarvam-prism`, `sarvam-105b-conversations` | which sentence of the book stands under an answer; the answer in the reader's language |
-| `worker/smaran/` | `sarvam-105b-conversations`, `sarvam-prism`, `sarvam-105b`, `bulbul:v4-flash` | writes the cards of the night, checks each point, puts them into Kannada, reads that back, and says them. `own.py` there asks again, in writing, what you had asked aloud |
+| `worker/smaran/` | `sarvam-105b-conversations`, `sarvam-prism`, `sarvam-105b`, `bulbul:v4-flash` | writes the cards of a milestone, checks each point, puts them into Kannada, reads that back, and says them. `own.py` there asks again, in writing, what you had asked aloud |
 | `worker/discussion/facts.py` | `sarvam-prism`, `sarvam-105b-conversations` | in a talk: is this a fact of the story, does the book have it otherwise, and by which line? The other puts what was said into English for it |
 | `worker/discussion/answers.py` | the same two | answers what is asked in a talk, in the language of each who is there |
 | `worker/letters.py`, `worker/letter.py` | `sarvam-105b-conversations` | puts a letter of somebody in a club into another reader's language; no model checks it |
@@ -276,8 +277,8 @@ They go through Sarvam's own `sarvamai` kit and, for the live ear and voice, Liv
 What you ask aloud goes from your browser through LiveKit to Svaram's worker, from there to Sarvam and back. What you ask in writing goes through the app's
 server to Sarvam and back; the server hands it on and writes it into no log. Both end in the `questions` table of the app's own file, which only Svaram's code
 reads. In a club the others see your name, the language you read in and how far you have come, also when you read on at your own book; of a question only that your book is paused, and of your cards nothing. Whoever opens a club's
-address and is nobody there yet sees who invites them, the first names that were given, and which of them are taken. She who started a club can let somebody come in again under their name, from a new phone: their place and the night's cards stay, and what they
-had asked is deleted then, so that nobody who takes the name reads it. **A letter you write in a club goes to everybody of that club who has finished the night,
+address and is nobody there yet sees who invites them, the first names that were given, and which of them are taken. She who started a club can let somebody come in again under their name, from a new phone: their place and the cards of the book stay, and what they
+had asked is deleted then, so that nobody who takes the name reads it. **A letter you write in a club goes to everybody of that club who has reached the milestone,
 also to who comes into the club later;** through the app's server it goes to Sarvam and back for each other language that is read there, with the names in it and nothing else of the club. It is kept in the app's own file as you
 wrote it and in each of those languages; taken back, its words are deleted there in every language, and only that you wrote one that day is kept. If you leave the club, your place, your questions and your cards stay with you, and what you wrote stays with the club, under your name, and nobody can take it back.
 A question of yours comes back to your own page, as a card, and to nobody else's. **What is said in a talk is heard by everybody in it.** While your microphone is open there,
@@ -287,19 +288,19 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
 
 ## What does not work yet
 
-- No cards from what a club talked about. No list of all your cards, and no reminder: they wait in the app until you open it. Night Three is not here yet, and the first screen says so. Whoever read alone and was in a club before clubs could be started on the page is still two
+- No cards from what a club talked about. No list of all your cards, and no reminder: they wait in the app until you open it. Milestone Three is not here yet, and the first screen says so. Whoever read alone and was in a club before clubs could be started on the page is still two
   people to the app, each with cards of their own; who starts a club or comes into one now stays one person, with their place, their questions and their cards.
-- **A card can be wrong.** The three of the night were read against the lines in English, by the AI that builds this app and by no person; what the checks had let through held one untrue point ("women would laugh at
+- **A card can be wrong.** The three of each milestone were read against the lines in English, by the AI that builds this app and by no person; what the checks had let through held one untrue point ("women would laugh at
   his mother": they would laugh at him). A card of your own question is read by nobody. It shows only an answer that was checked against the lines, one given aloud is asked again in writing for
   it, but the same kind of mistake can stand on it. What a word or a custom means is checked by nothing, on a card too.
 - A card of what you asked aloud shows the answer that was written and checked afterwards, which can differ from the one you heard. If you typed the same
   question later, the card shows the typed answer and the spoken one is never asked again.
 - `--only-the-book-in` does not reach the cards.
 - No settings, no choosing of a text size or a speed.
-- **A club that reads together reads the first night that somebody in its room has not finished.** So one new person brings everybody back to Night One, and the room says that not everybody has heard it yet, not who. The open evening
-  reads the end of Night One. A letter after Night Two that was written before a later one after Night One which you have seen does not light the lamp at "Club" when you come to it; it stands there all the same.
-- The addresses of Night Two's lines, sound and pictures are open to whoever types them, as Night One's later lines are. The app itself neither shows nor tells anything of them before their time.
-- A half-way place in a second reading is kept for the night you opened last only.
+- **A club that reads together reads on to the first milestone that somebody in its room has not reached.** So one new person brings everybody back to Milestone One, and the room says that not everybody has reached it yet, not who. The open evening
+  reads the end of Milestone One. A letter after Milestone Two that was written before a later one after Milestone One which you have seen does not light the lamp at "Club" when you come to it; it stands there all the same.
+- The addresses of Milestone Two's lines, sound and pictures are open to whoever types them, as Milestone One's later lines are. The app itself neither shows nor tells anything of them before their time.
+- A half-way place in a second reading is kept for the milestone you opened last only.
 - In a club that reads together nobody reads by eye or asks in writing yet. A phone is in one club at a time; whoever wants another leaves it first. She who started a club on the page has no
   address of her own: on another phone she cannot be the one who started it again. Starting a club, its invitation, its door and its letters were tried with browsers driven by a script and a made-up
   sheet for sharing, not with a real phone or a messenger's own browser. The club's page takes the day from the phone's clock: a phone whose clock is wrong offers wrong days, and the
@@ -313,8 +314,8 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
 - What it says then is never its own: "The book has it this way:" and the book's sentence, in which Shyam says "I" and "my mother".
 - When Sarvam refuses a check, Svaram stays silent. A remark costs three checks, and one more before something is put right that was not said in English. In a measure Sarvam
   refused every check after 200 within about half a minute: that is some 65 remarks, more than one talk makes, but all talks of the app share it.
-- Of the book's 42 nights a part of two can be read, in English and Kannada: the second half of Night One, about six minutes, and the second half of Night Two, about nine. The half of Night Two before it is not told. **Only these parts have pictures,** ten and twelve of them. Their faces are
-  much alike: the mother and the aunt of Night Two share one, and are told apart by the colour of the sari. What the pictures add to the book's lines ([all of it](book/wash/README.md)) is made up,
+- Of the book's 42 nights a part of two can be read, in English and Kannada: the second half of Night One, about six minutes, and the second half of Night Two, about nine. The half of Night Two before it is not told. The app calls each of these two parts a milestone. **Only they have pictures,** ten and twelve of them. Their faces are
+  much alike: the mother and the aunt of Milestone Two share one, and are told apart by the colour of the sari. What the pictures add to the book's lines ([all of it](book/wash/README.md)) is made up,
   and nobody who knows a Konkan house or harbour of 1900 has looked at them. There is no picture on a card, on the first screen or in a talk.
 - Where you stopped is kept for the browser you read in. Another phone begins anew. When the book suits you, which cards stand on your picture and the name on it are kept in that browser only.
 - **No real phone's way of sharing, and no real messenger, has been tried with the picture.** Where a phone's sheet takes no file, only the words are sent, and the picture can be kept.
@@ -322,7 +323,7 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
 - **No real phone and no real voice has been tried**, only browsers with a made-up microphone.
 - **An answer can be wrong.** What is asked in writing is answered in English first and checked against the lines; only what passes is put into your
   language, and else you get its first sentence, or the book's own line. In the last tries something untrue, or not told yet, was found in 1 of 18 English
-  answers and in 1 of 16 Kannada ones, by a machine's reading of the Kannada. Asked in the middle of Night Two (`python -m tests.written --set 6`), it answered ten of ten English questions about what had been read and nine of ten Kannada ones, and told nothing of
+  answers and in 1 of 16 Kannada ones, by a machine's reading of the Kannada. Asked in the middle of Milestone Two (`python -m tests.written --set 6`), it answered ten of ten English questions about what had been read and nine of ten Kannada ones, and told nothing of
   five a language about what comes later; one English answer held half a sentence that no line tells. An answer about a word, a custom or a place that names nobody of the story is not checked, for no line tells it.
 - It says "we haven't come to that yet" to some questions that it could answer, and does not understand Kannada that is typed in Latin letters.
 - Aloud, Svaram is told only the lines up to yours, but it is not without fault. The book's "malaria had been clinging to her"
@@ -330,7 +331,7 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
   where the book stood, it left 13 of the 40 about lines already read unanswered, and answered 4 of the 40 about later: two of those said only that
   the book has not told it, one kept to the lines read, and one told of a yes that the boy had not yet given.
 - The translations and the Kannada words on the buttons are made by a machine. **No reader of these languages has checked them, and there
-  are mistakes in them.** Six Kannada lines of Night Two were put right by hand, by the AI that wrote this code and not by Sarvam's model
+  are mistakes in them.** Six Kannada lines of Milestone Two were put right by hand, by the AI that wrote this code and not by Sarvam's model
   ([which](book/shyamchi_aai/README.md)). Nobody has listened to the recordings from beginning to end.
 
 ## Where things are

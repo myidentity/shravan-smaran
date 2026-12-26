@@ -12,6 +12,33 @@
 - **No reader of these languages has checked the translations, and there are mistakes in them.** They are not the
   author's, nor Wikibooks'.
 
+## The shelf
+
+Nineteen more books stand on the shelf of the app, by their names. **No text of them is in this repo or in the app:** what is said of each is this repo's own sentence. They are free because their writers died in 1965 or
+earlier, or because they are ancient; each text lies, in the language it was written in, where the last column says. All pages were looked at on 26 December 2026. The covers are drawn by code and are this repo's own.
+
+| Book | Writer | Written in | Where its text lies |
+|---|---|---|---|
+| The Hungry Stones | Rabindranath Tagore, died 1941 ([where that stands](<https://en.wikipedia.org/wiki/Rabindranath_Tagore>)) | Bengali | [Bengali Wikisource](<https://bn.wikisource.org/wiki/গল্প-দশক/ক্ষুধিত_পাষাণ>), revision 1624859 |
+| Gitanjali | Rabindranath Tagore, died 1941 ([where that stands](<https://en.wikipedia.org/wiki/Rabindranath_Tagore>)) | Bengali | [Bengali Wikisource](<https://bn.wikisource.org/wiki/গীতাঞ্জলি_(১৯১৩)>), revision 1971770 |
+| Godaan | Premchand, died 1936 ([where that stands](<https://en.wikipedia.org/wiki/Premchand>)) | Hindi | [Hindi Wikisource](<https://hi.wikisource.org/wiki/गो-दान>), revision 480191 |
+| Panchatantra | Vishnu Sharma, ancient ([where that stands](<https://en.wikipedia.org/wiki/Panchatantra>)) | Sanskrit | [Sanskrit Wikisource](<https://sa.wikisource.org/wiki/पञ्चतन्त्रम्>), revision 260609 |
+| Thirukkural | Thiruvalluvar, ancient ([where that stands](<https://en.wikipedia.org/wiki/Kural>)) | Tamil | [Tamil Wikisource](<https://ta.wikisource.org/wiki/திருக்குறள்,_மூலம்>), revision 1892628 |
+| Kanyasulkam | Gurajada Apparao, died 1915 ([where that stands](<https://en.wikipedia.org/wiki/Gurajada_Apparao>)) | Telugu | [Telugu Wikisource](<https://te.wikisource.org/wiki/కన్యాశుల్కము>), revision 579533 |
+| Saraswatichandra | Govardhanram Tripathi, died 1907 ([where that stands](<https://en.wikipedia.org/wiki/Govardhanram_Tripathi>)) | Gujarati | [Gujarati Wikisource](<https://gu.wikisource.org/wiki/સરસ્વતીચંદ્ર_ભાગ_૧>), revision 203606 |
+| Indulekha | O. Chandu Menon, died 1899 ([where that stands](<https://en.wikipedia.org/wiki/Oyyarathu_Chandu_Menon>)) | Malayalam | [Malayalam Wikisource](<https://ml.wikisource.org/wiki/ഇന്ദുലേഖ>), revision 134417 |
+| Chha Mana Atha Guntha | Fakir Mohan Senapati, died 1918 ([where that stands](<https://en.wikipedia.org/wiki/Fakir_Mohan_Senapati>)) | Odia | [Odia Wikisource](<https://or.wikisource.org/wiki/ଛମାଣ_ଆଠଗୁଣ୍ଠ>), revision 23314 |
+| The vachanas of Basavanna | Basavanna, died 1196 ([where that stands](<https://en.wikipedia.org/wiki/Basava>)) | Kannada | [Kannada Wikisource](<https://kn.wikisource.org/wiki/ಬಸವಣ್ಣ>), revision 252773 |
+| The Adventures of Sherlock Holmes | Arthur Conan Doyle, died 1930 ([where that stands](<https://en.wikipedia.org/wiki/Arthur_Conan_Doyle>)) | English | [Project Gutenberg](<https://www.gutenberg.org/ebooks/1661>), updated October 10, 2023 |
+| Devdas | Sarat Chandra Chattopadhyay, died 1938 ([where that stands](<https://en.wikipedia.org/wiki/Sarat_Chandra_Chattopadhyay>)) | Bengali | [Bengali Wikisource](<https://bn.wikisource.org/wiki/দেবদাস_(শরৎচন্দ্র_চট্টোপাধ্যায়)>), revision 1971877 |
+| The Story of My Experiments with Truth | M. K. Gandhi, died 1948 ([where that stands](<https://en.wikipedia.org/wiki/Mahatma_Gandhi>)) | Gujarati | [Gujarati Wikisource](<https://gu.wikisource.org/wiki/સત્યના_પ્રયોગો_અથવા_આત્મકથા>), revision 208562 |
+| Mansarovar | Premchand, died 1936 ([where that stands](<https://en.wikipedia.org/wiki/Premchand>)) | Hindi | [Hindi Wikisource](<https://hi.wikisource.org/wiki/मानसरोवर_१>), revision 470244 |
+| Shakuntala | Kalidasa, ancient ([where that stands](<https://en.wikipedia.org/wiki/Kalidasa>)) | Sanskrit | [Sanskrit Wikisource](<https://sa.wikisource.org/wiki/अभिज्ञानशाकुन्तलम्>), revision 331690 |
+| Alice’s Adventures in Wonderland | Lewis Carroll, died 1898 ([where that stands](<https://en.wikipedia.org/wiki/Lewis_Carroll>)) | English | [Project Gutenberg](<https://www.gutenberg.org/ebooks/11>), updated June 26, 2025 |
+| Pride and Prejudice | Jane Austen, died 1817 ([where that stands](<https://en.wikipedia.org/wiki/Jane_Austen>)) | English | [Project Gutenberg](<https://www.gutenberg.org/ebooks/1342>), updated September 1, 2026 |
+| The Time Machine | H. G. Wells, died 1946 ([where that stands](<https://en.wikipedia.org/wiki/H._G._Wells>)) | English | [Project Gutenberg](<https://www.gutenberg.org/ebooks/35>), updated June 16, 2026 |
+| Bhadrambhadra | Ramanbhai Neelkanth, died 1928 ([where that stands](<https://en.wikipedia.org/wiki/Ramanbhai_Neelkanth>)) | Gujarati | [Gujarati Wikisource](<https://gu.wikisource.org/wiki/ભદ્રંભદ્ર>), revision 135360 |
+
 ## The pictures
 
 - The ten watercolours of Night One and the twelve of Night Two (`book/shyamchi_aai/pictures/`), the paper and the brush stroke of the page are this repo's own work, and so are

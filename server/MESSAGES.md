@@ -4,13 +4,14 @@ Three programs: the **page** (a browser), the **server** (`python -m server`), t
 private room, and Svaram in a discussion). This file is the agreement between them. Code that sends something else is wrong; if
 something else is needed, this file changes first.
 
-Four roads:
+Five roads:
 
 | Road | Between | Carries | Never carries |
 |---|---|---|---|
 | the web socket `/ws` | page and server | who is where, at which line; presses; passes for a call | a word of a question or of an answer, but for the third road |
 | data messages in a private LiveKit room | page and worker | what was heard, what Svaram answers | anything about the other people of the club |
 | **a question in writing:** `typed` and `written` on that same web socket | the page of somebody who reads alone, and `worker/written.py`, which runs in the server's process | what she typed, what Svaram answers | anything to another page, or about anybody else |
+| **what somebody asks the shelf:** `ask_shelf` and `shelf_found` on that same web socket, and one recording to `/shelf/heard/<word>` | the page of anybody at `/`, and `worker/shelf.py`, which runs in the server's process | what she is in the mood for, and up to three books | anything into the store; anything to another page; who she is |
 | data messages in the club's LiveKit room, while a discussion is open | page and worker | whom Svaram hears, what Svaram says to all | what a person said, in any words; anything from a private room |
 
 A question that is asked aloud goes: her microphone, LiveKit, the worker, Sarvam's ear, the worker, the store and her own page. The server and
@@ -42,9 +43,13 @@ worker's program reads that table (`worker/handover.py`). Nobody gets a card of 
 | `/picture/<folder>/<name>.webp` | one picture of the book, the same for everybody: `folder` is small letters, digits and `-`, `name` two digits; anything else is 404, and so is one that is not there. The browser may keep it, and asks each time whether it has changed |
 | `/said/<word>/front`, `/said/<word>/back` | the same for a card of what she asked: her question; the answer and the book's sentence under it. `word` stands in `cards` |
 | `/card-sound/<language>/<number>/front.m4a`, `.../back.m4a` | one side of a card of the night, said aloud: the question; or the headline, the points and the book's sentence. The same file for everybody, made with the card and lying beside the part's sound (`data/sound/`); 404 where nobody has made it. In byte ranges |
+| `/shelf/<language>.json` | the shelf of books, as the page shows it: see "The shelf" |
+| `/shelf/heard/<word>` | POST: what she has just said to the shelf, as one recording; `word` is the one she was given for it, good once and for a minute |
 | `/ws` | the web socket. No secret, name or number of a person ever stands in an address |
 
 ## The nights
+
+**What is a night here, in code, in files, in messages and addresses, is a milestone to whoever reads or hears it,** on every screen and in Svaram's mouth: not every book has nights. One reaches a milestone at the last line of its part.
 
 The app reads a part of Night One and a part of Night Two. **The lines have one row of numbers for the whole book:** Night One's end at 354, Night Two's part goes from 355 to 463. So a line says by itself in which night it
 stands, and "not after her line" is one comparison everywhere.
@@ -166,7 +171,7 @@ not understood, or holds a number that makes no sense, changes nothing and close
   `paused` or `ended`; who has ended stands at the last line. `language`: the one they read in, or null.
 - `night`: which night the club is in for her; null at the door and at an open evening. In the `room`: that of her own line if she is in the middle of the book (`you.in_book`), else the first that somebody in the room has not finished,
   or the newest. With the book: the night of her line. `called`: what its part is called, in her language; null for Night One, whose name the page has itself. `waits`: true where the room is in a night that she has
-  finished though a later one is here, because somebody there has not: "Not everybody has heard Night One yet." It says nothing of who. It is told anew when somebody comes or goes, also while the count runs: what counts is who is
+  finished though a later one is here, because somebody there has not: "Not everybody has reached Milestone One yet." It says nothing of who. It is told anew when somebody comes or goes, also while the count runs: what counts is who is
   there when it is over.
 - `you.line` is her place in `night`: her line where it stands in it; else, in the middle of it, her furthest line; else its first. The `line` of `people` is kept within the same night: whoever stands before it is at its first line, whoever
   stands behind it at its last. To who has the book open, somebody who is with the book in a later night is told of as `ended`, just as somebody who has finished hers; to who stands in the room their place stays `reading` or `paused`.
@@ -263,7 +268,7 @@ At the door two things more stand in `state`:
 - `page`, for whoever is somebody here and stands at the `door`: `{"people": [{"id": 5, "name": "Meera", "colour": 1, "inviter": false, "in": true, "here": true, "far": "ahead", "night": 1, "line": 300}], "mine": "begun", "night": 1, "begins": null}`. All the others of the club. `in`: a browser has this
   name. `here`: in the room or with the book of the club open. `far`: `finished`, `not_begun`, `ahead`, `behind` or `beside`, measured by the furthest lines, from where the reader stands. `mine`: `finished`, `not_begun` or `begun`. Else null.
   `night`, beside `people`: the night in which the reader stands by her furthest line (at 354 it is Night One, at 355 Night Two), and `mine` is said of that one. `begins`: the number of the night that she may begin and has not begun, or null: the
-  press to her own book says "Begin Night Two" then. Each of `people` has the same `night`, for themselves, and `far` is said of it: `finished` and `not_begun` are of THEIR night, `ahead`, `behind` and `beside` compare the furthest lines, also from
+  press to her own book says "On to Milestone Two" then. Each of `people` has the same `night`, for themselves, and `far` is said of it: `finished` and `not_begun` are of THEIR night, `ahead`, `behind` and `beside` compare the furthest lines, also from
   one night to the other. To a reader who has not finished Night One everybody who is further on is `finished`, `night` 1. `you.line` is her place in the `night` of `page` here, found in the same way.
   Each of `people` also has `line`: their furthest line, kept within the READER's night, for their dot on the bar. No day comes with `page`: for the days and hours that she who started it can choose there,
   the page reckons today in India from the phone's own clock; an hour that is over is refused by the server all the same.
@@ -361,6 +366,44 @@ that club any more is answered `left` too: the phone forgets the club, and the s
 At its start the server makes one word of all files under `page/` (`server/made.py`) and writes it into each page it hands out (`<html lang="en" data-made="...">`). **The first thing every
 connection is told, before any hello is answered, is `{"t": "made", "word": "..."}`.** A page that was made with another word loads itself anew, once for one word, and not while the book sounds, a
 call is open or words stand in a field.
+
+## The shelf
+
+The books that the app means to read, on one shelf at `/`: `book/shelf.json`. It is the same for everybody. Nothing of it is told in `reader`, a club's page has none of it, and nothing that anybody does there is written into the store.
+
+**A book can be read** when everything of its first part is here, in both languages: what "Night Two is here" asks for above. One function says so (`book/shelf.py`, `can_be_read`), and the address, the asking and Svaram's sheet all go by it.
+Every other book is not here yet, and nobody can say when.
+
+`/shelf/<language>.json`, asked for when somebody opens the shelf for the first time in a visit:
+
+```json
+{"books": [{"id": "shyamchi_aai", "name": "Shyam\u2019s Mother", "writer": "Sane Guruji", "years": "1899 to 1950", "language": "Marathi", "says": "...", "nights": 2},
+           {"id": "godaan", "name": "Godaan", "writer": "Premchand", "years": "1880 to 1936", "language": "Hindi", "says": "...", "nights": null}],
+ "examples": ["A love story with a ghost in it", "..."], "asks": true}
+```
+
+- In the order of the shelf; the first is the one that the app began with. `language`: the one it was written in, by its name in the reader's language. `says`: one sentence of what it is. `nights`: how many of its nights are here; null for a book that is not.
+- `examples`: three requests to press. `asks`: whether the shelf can be asked now; false without a key, or when the day's rupees are used up: then there is no field.
+- What makes a book free, where its text stands and what a request is held against (`moods`) is in the file and in no message.
+
+### Asking the shelf
+
+By anybody at `/`, also by who is nobody yet, from wherever she is; she is made a person by none of it.
+
+| `t` | With it | What the server does |
+|---|---|---|
+| `ask_shelf` | `n`, `q`, `code`, `text` | `text`: 300 letters at most, in any language; `code`: the one she reads in; `q`: a random number of the page's. Answers `ok`, and later tells this one page `shelf_found`. The same words from the same address within a minute are asked and paid once. `sorry` with `why`: `"all"` (hers, her address's or everybody's rupees for it are used up today), `"busy"` (this page has one under way, or too many stand in line) |
+| `hear_shelf` | `n`, `code` | she is about to speak. Answers `ok` with `word`, for ONE recording. `sorry` as above |
+
+```json
+{"t": "shelf_found", "q": 81722, "how": "found", "books": [{"id": "hungry_stones", "why": "..."}]}
+```
+
+- `how`: `found`, with one book to three, the best first; `none`: nothing on the shelf suits; `over`: the rupees came to their end on the way; `failed`: no answer came. `books` is empty but for `found`.
+- **A book in it is always one of the shelf's:** the page draws it by its `id`, never by words that a model wrote. `why`: 90 letters at most, in her language; it says no more than the book's own row does, or it is the row's own sentence.
+- The recording: what the phone gives, twelve seconds and 1 MB at most, to `/shelf/heard/<word>`. Answers `{"text": "..."}`, empty where nothing was heard; 404 for a word that is not known, or was used; 413 for a longer one; 503 when no words came. The words go into her field, and are asked like typed ones.
+- **Kept nowhere:** not in the store, in no log and no error, and in the ledger only what it cost, as `shelf`. The words of the last minute are held in memory, by their address's mark.
+- What it may cost in a day: `--rupees-for-shelf-a-person`, `--rupees-for-shelf-an-address`, `--rupees-for-shelf` (`server/limits.py`). Who is nobody yet has what one person has, by her address. It counts in everybody's sum of the day, and in nobody's own sum for asking Svaram.
 
 ## The open evening
 

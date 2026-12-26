@@ -31,7 +31,7 @@ function isUsed(model) {
   const { mic, call } = model.talk ?? model;
   return Boolean(
     model.book.playing || model.said?.isHeard || model.turns?.now || mic.state !== "off" || call.wanted || call.inside || model.state?.count
-    || model.question || model.asking || model.waiting > 0 || model.busy || model.bringing || model.cards.isOpen || model.share?.isOpen || model.cards.untold.length > 0
+    || model.question || model.asking || model.waiting > 0 || model.busy || model.bringing || model.cards.isOpen || model.share?.isOpen || model.shelf?.isOpen || model.cards.untold.length > 0
     || (model.place === "text" && !document.hidden) // the text is before her eyes: a new page would begin at the first screen
   );
 }

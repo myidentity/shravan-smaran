@@ -27,6 +27,7 @@ export class Cards {
   constructor({ line, ask, place, there, comeBack, draw, nobody = () => false, night = () => 1 }) {
     Object.assign(this, { line, ask, place, there, comeBack, draw, nobody, night });
     this.any = { has: false, today: false }; // what the server says without being asked
+    this.hasShelf = false; // whether the shelf of books has a place at the foot: at "/" (foot.js)
     this.clubLight = false; // and at "/", that somebody of her club has written: the light stands beside that of the cards (foot.js)
     this.untold = []; // {t, card, drawing}: presses, until the server has answered
     this.standing = null; // the one of them that found no line: its card stays on the screen until the server has it

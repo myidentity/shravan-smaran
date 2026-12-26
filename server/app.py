@@ -7,6 +7,7 @@ from pathlib import Path
 
 from aiohttp import WSCloseCode, WSMsgType, web
 
+from book.shelf import can_be_read, load_shelf
 from server.addresses import AddressOf
 from server.discussion_moves import ClubMoves
 from server.limits import Limits
@@ -41,12 +42,13 @@ def create_app(*, night, db_path, calls, written, times=Times(), page=PAGE, cloc
     live = app[LIVE] = Live(store, moves, cards, calls, clock, times, limits, written, letter_road=road)
     app[ADDRESS_OF] = AddressOf(behind_a_proxy)
     live.made = word_of(Path(page))
-    files = _Files(night, store, Path(page), live.made, behind_a_proxy)
+    files = _Files(night, store, Path(page), live.made, behind_a_proxy, getattr(written, "shelf", None))
     app.router.add_get("/", files.alone)
     app.router.add_get("/c/{link}", files.club)
     app.router.add_get("/club", files.no_club_yet)
     app.router.add_get("/evening/{language}.json", files.evening)
     app.router.add_get("/evening-sound/{language}/{number}.m4a", files.turn)
+    app.router.add_get("/shelf/{language}.json", files.shelf)
     app.router.add_get("/night/{language}.json", files.night)
     app.router.add_get("/night/{number}/{language}.json", files.night)
     app.router.add_get("/sound/{language}.m4a", files.sound)
@@ -78,8 +80,10 @@ async def _headers(request, response):
 
 
 class _Files:
-    def __init__(self, night, store, page, made, behind_a_proxy):
-        self._night, self._store, self._page, self._made, self._behind_a_proxy = night, store, page, made, behind_a_proxy
+    def __init__(self, night, store, page, made, behind_a_proxy, asking):
+        """`asking`: a `worker.shelf.Asking`, or None where the shelf cannot be asked."""
+        self._night, self._store, self._page, self._made, self._behind_a_proxy, self._asking = night, store, page, made, behind_a_proxy, asking
+        self._can_be_read = can_be_read(night)
 
     def _a_page(self, request, name, status=200):
         """A page as it lies there now, with the word of the files it will load, and what a messenger shows for it."""
@@ -122,6 +126,11 @@ class _Files:
         if path is None:
             raise web.HTTPNotFound
         return web.FileResponse(path, headers={"Content-Type": "audio/mp4"})
+
+    async def shelf(self, request):
+        """The books that the app means to read, and which of them it can: the same for everybody."""
+        told = load_shelf().told(self._ready(request), self._can_be_read)
+        return web.json_response({**told, "asks": self._asking is not None and self._asking.is_open()})
 
     async def night(self, request):
         language, night = self._ready(request), self._which(request)

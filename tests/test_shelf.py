@@ -1,0 +1,130 @@
+"""The shelf of books, as `book/shelf.py` reads it: a book stands there only with its right and its source, and says itself whether it can be read. On rows that are made up."""
+
+import copy
+import json
+
+import pytest
+
+from book.reading import Night
+from book.sarvam import Plain
+from book.shelf import can_be_read, load_shelf
+from tests.both_nights import the_book_of
+
+LANGUAGES = {"mr": {"en": "Marathi", "kn": "ಮರಾಠಿ"}, "bn": {"en": "Bengali", "kn": "ಬಂಗಾಳಿ"}, "en": {"en": "English", "kn": "ಇಂಗ್ಲಿಷ್"}}
+FIRST = {
+    "id": "shyamchi_aai", "also": ["Shyamchi Aai"], "years": {"en": "1899 to 1950", "kn": "1899 ರಿಂದ 1950"}, "died": 1950, "language": "mr", "moods": "a mother and her son",
+    "free": {"says": "Its writer died in 1950.", "address": "https://example.org/sane"},
+    "source": {"site": "Marathi Wikibooks", "page": "श्यामची आई", "address": "https://mr.wikibooks.org/wiki/x", "revision": 36413, "seen": "2026-12-25", "lies_there": "whole, 42 nights"},
+}  # fmt: skip
+SECOND = {
+    **FIRST, "id": "the_well", "name": {"en": "The Well", "kn": "ಬಾವಿ"}, "also": ["A Well"], "writer": {"en": "A Writer", "kn": "ಒಬ್ಬ ಲೇಖಕ"}, "language": "bn", "died": "ancient",
+    "years": {"en": "more than two thousand years ago", "kn": "ಎರಡು ಸಾವಿರ ವರ್ಷಗಳ ಹಿಂದೆ"}, "says": {"en": "A village has one well, and two families.", "kn": "ಒಂದು ಹಳ್ಳಿ, ಒಂದೇ ಬಾವಿ, ಎರಡು ಮನೆಗಳು."},
+}  # fmt: skip
+EXAMPLES = [{"id": "the_well", "says": {"en": "Something about water", "kn": "ನೀರಿನ ಬಗ್ಗೆ ಏನಾದರೂ"}}]
+
+
+@pytest.fixture
+def shelf_of(tmp_path):
+    def write(*rows, examples=EXAMPLES):
+        path = tmp_path / "shelf.json"
+        path.write_text(json.dumps({"languages": LANGUAGES, "examples": examples, "books": rows}, ensure_ascii=False), encoding="utf-8")
+        return load_shelf(path)
+
+    return write
+
+
+def changed(row, *way, to=None):
+    """The same row with one thing in it changed, or taken out."""
+    row = copy.deepcopy(row)
+    *before, last = way
+    place = row
+    for one in before:
+        place = place[one]
+    if to is None:
+        del place[last]
+    else:
+        place[last] = to
+    return row
+
+
+# The right, and the source
+
+
+@pytest.mark.parametrize(("died", "stands"), [(1965, True), (1941, True), ("ancient", True), (1966, False), (2024, False), ("1941", False), ("long ago", False), (True, False)])
+def test_only_a_book_whose_writer_died_in_1965_or_earlier_or_an_ancient_one_stands_there(shelf_of, died, stands):
+    row = changed(SECOND, "died", to=died)
+    if stands:
+        assert [book.id for book in shelf_of(FIRST, row).books] == ["shyamchi_aai", "the_well"]
+    else:
+        with pytest.raises(Plain, match="the_well"):
+            shelf_of(FIRST, row)
+
+
+@pytest.mark.parametrize(
+    "way", [("died",), ("free", "says"), ("free", "address"), ("source",), ("source", "site"), ("source", "page"), ("source", "address"), ("source", "revision"), ("source", "seen"), ("source", "lies_there"), ("years",),
+            ("moods",), ("language",), ("says", "kn"), ("name", "en"), ("writer", "kn")],
+)  # fmt: skip
+def test_a_row_that_lacks_a_part_of_its_proof_or_of_its_words_does_not_stand_there(shelf_of, way):
+    with pytest.raises(Plain, match="the_well"):
+        shelf_of(FIRST, changed(SECOND, *way))
+    with pytest.raises(Plain, match="the_well"):
+        shelf_of(FIRST, changed(SECOND, *way, to=""))
+
+
+@pytest.mark.parametrize(
+    ("way", "to"),
+    [
+        (("says", "en"), "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen"),
+        (("moods",), " ".join(["mood"] * 31)),
+        (("language",), "fr"),
+        (("source", "address"), "ftp://example.org"),
+        (("id",), "The Well"),
+    ],
+)
+def test_nor_one_that_says_too_much_or_what_nobody_knows(shelf_of, way, to):
+    with pytest.raises(Plain):
+        shelf_of(FIRST, changed(SECOND, *way, to=to))
+
+
+def test_no_book_stands_there_twice_and_an_example_brings_one_that_is_there(shelf_of):
+    with pytest.raises(Plain, match="twice"):
+        shelf_of(FIRST, SECOND, SECOND)
+    with pytest.raises(Plain, match="godaan"):
+        shelf_of(FIRST, SECOND, examples=[{**EXAMPLES[0], "id": "godaan"}])
+
+
+# What the page is told
+
+
+def test_the_first_row_takes_its_name_its_writer_and_its_sentence_from_the_pages_own_words(shelf_of):
+    words = {code: json.loads(open(f"page/words/{code}.json", encoding="utf-8").read())["alone"] for code in ("en", "kn")}
+    shelf = shelf_of(FIRST, SECOND)
+    for code in ("en", "kn"):
+        first = shelf.told(code, {})["books"][0]
+        assert (first["name"], first["writer"], first["says"]) == (words[code]["book"], words[code]["writer"], words[code]["about"])
+
+
+def test_a_page_is_told_what_it_shows_and_nothing_else_of_a_row(shelf_of):
+    told = shelf_of(FIRST, SECOND).told("kn", {"shyamchi_aai": 2})
+    assert told == {
+        "books": [
+            {**told["books"][0], "id": "shyamchi_aai", "language": "ಮರಾಠಿ", "years": "1899 ರಿಂದ 1950", "nights": 2},
+            {"id": "the_well", "name": "ಬಾವಿ", "writer": "ಒಬ್ಬ ಲೇಖಕ", "years": "ಎರಡು ಸಾವಿರ ವರ್ಷಗಳ ಹಿಂದೆ", "language": "ಬಂಗಾಳಿ", "says": "ಒಂದು ಹಳ್ಳಿ, ಒಂದೇ ಬಾವಿ, ಎರಡು ಮನೆಗಳು.", "nights": None},
+        ],
+        "examples": ["ನೀರಿನ ಬಗ್ಗೆ ಏನಾದರೂ"],
+    }
+    assert set(told["books"][0]) == {"id", "name", "writer", "years", "language", "says", "nights"}
+
+
+# Which can be read
+
+
+@pytest.mark.parametrize("here", [1, 2])
+def test_which_books_can_be_read_is_found_from_what_is_here(tmp_path, here):
+    assert can_be_read(the_book_of(here, tmp_path)) == {"shyamchi_aai": here}
+
+
+def test_a_book_of_whose_first_part_anything_is_missing_cannot_be_read(tmp_path):
+    book = the_book_of(2, tmp_path)
+    next((book.sounds / "kn").glob("card-*-back.m4a")).unlink()
+    assert can_be_read(Night(folder=book.folder, sounds=book.sounds, part=2)) == {}

@@ -3,6 +3,7 @@
 import { home } from "../back/screens.js";
 import { screen as ofACard } from "../cards/screens.js";
 import { screen as ofWhatSheKept } from "../kept/screens.js";
+import { screen as ofTheShelf } from "../shelf/screens.js";
 import { draw } from "./parts.js";
 import { ended, listening, stopped } from "./screens/book.js";
 import { again, awaited, first } from "./screens/first.js";
@@ -19,6 +20,7 @@ function pick(reader) {
   const { place, question, way } = reader;
   if (reader.isAwaited || (place === "door" && reader.you && !reader.night)) return awaited;
   if (reader.share.isOpen) return ofWhatSheKept;
+  if (reader.shelf.isOpen) return ofTheShelf;
   if (reader.cards.isOpen) return itsCards;
   if (place === "door") return reader.isUnderWay ? again : reader.finishedLast ? home : first;
   if (place === "ended" && reader.cards.isAwaited) return listening; // the last line has just been said: what comes now?

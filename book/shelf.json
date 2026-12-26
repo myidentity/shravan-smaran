@@ -1,0 +1,839 @@
+{
+ "languages": {
+  "mr": {
+   "en": "Marathi",
+   "kn": "ಮರಾಠಿಯಲ್ಲಿ"
+  },
+  "bn": {
+   "en": "Bengali",
+   "kn": "ಬಂಗಾಳಿಯಲ್ಲಿ"
+  },
+  "hi": {
+   "en": "Hindi",
+   "kn": "ಹಿಂದಿಯಲ್ಲಿ"
+  },
+  "sa": {
+   "en": "Sanskrit",
+   "kn": "ಸಂಸ್ಕೃತದಲ್ಲಿ"
+  },
+  "ta": {
+   "en": "Tamil",
+   "kn": "ತಮಿಳಿನಲ್ಲಿ"
+  },
+  "te": {
+   "en": "Telugu",
+   "kn": "ತೆಲುಗಿನಲ್ಲಿ"
+  },
+  "gu": {
+   "en": "Gujarati",
+   "kn": "ಗುಜರಾತಿಯಲ್ಲಿ"
+  },
+  "ml": {
+   "en": "Malayalam",
+   "kn": "ಮಲಯಾಳದಲ್ಲಿ"
+  },
+  "or": {
+   "en": "Odia",
+   "kn": "ಒಡಿಯಾದಲ್ಲಿ"
+  },
+  "kn": {
+   "en": "Kannada",
+   "kn": "ಕನ್ನಡದಲ್ಲಿ"
+  },
+  "en": {
+   "en": "English",
+   "kn": "ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ"
+  }
+ },
+ "examples": [
+  {
+   "id": "hungry_stones",
+   "says": {
+    "en": "A love story with a ghost in it",
+    "kn": "ದೆವ್ವ ಇರುವ ಒಂದು ಪ್ರೇಮಕಥೆ"
+   }
+  },
+  {
+   "id": "panchatantra",
+   "says": {
+    "en": "Stories with talking animals, for a child",
+    "kn": "ಮಾತನಾಡುವ ಪ್ರಾಣಿಗಳ ಕಥೆಗಳು, ಮಗುವಿಗೆ"
+   }
+  },
+  {
+   "id": "sherlock_holmes",
+   "says": {
+    "en": "A detective and his friend",
+    "kn": "ಒಬ್ಬ ಪತ್ತೇದಾರ ಮತ್ತು ಅವನ ಗೆಳೆಯ"
+   }
+  }
+ ],
+ "books": [
+  {
+   "id": "shyamchi_aai",
+   "also": [
+    "Shyamchi Aai",
+    "Shyam's Mother"
+   ],
+   "years": {
+    "en": "1899 to 1950",
+    "kn": "1899 ರಿಂದ 1950"
+   },
+   "died": 1950,
+   "language": "mr",
+   "moods": "a mother and her son, childhood in a village, love, honesty and small lessons, gentle, for the whole family, for grandparents and children",
+   "free": {
+    "says": "Its writer died in 1950.",
+    "address": "https://en.wikipedia.org/wiki/Pandurang_Sadashiv_Sane"
+   },
+   "source": {
+    "site": "Marathi Wikibooks",
+    "page": "श्यामची आई",
+    "address": "https://mr.wikibooks.org/wiki/श्यामची_आई",
+    "revision": 36402,
+    "seen": "2026-12-25",
+    "lies_there": "whole, 42 nights on 42 pages, typed; two of them are read here in part"
+   }
+  },
+  {
+   "id": "hungry_stones",
+   "name": {
+    "en": "The Hungry Stones",
+    "kn": "ಕ್ಷುಧಿತ ಪಾಷಾಣ"
+   },
+   "also": [
+    "Kshudhita Pashan",
+    "Khudito Pashan",
+    "Hungry Stones"
+   ],
+   "writer": {
+    "en": "Rabindranath Tagore",
+    "kn": "ರವೀಂದ್ರನಾಥ ಟ್ಯಾಗೋರ್"
+   },
+   "years": {
+    "en": "1861 to 1941",
+    "kn": "1861 ರಿಂದ 1941"
+   },
+   "died": 1941,
+   "language": "bn",
+   "says": {
+    "en": "A tax collector moves alone into an old white palace that everybody else avoids.",
+    "kn": "ಎಲ್ಲರೂ ದೂರವಿಡುವ ಹಳೆಯ ಬಿಳಿ ಅರಮನೆಗೆ ಒಬ್ಬ ತೆರಿಗೆ ಅಧಿಕಾರಿ ಒಂಟಿಯಾಗಿ ಬರುತ್ತಾನೆ."
+   },
+   "moods": "a ghost story and a love story, eerie, dreamlike, an old palace, night, a long lost beauty, mystery, short, for grown-ups who like to shiver",
+   "free": {
+    "says": "Its writer died in 1941.",
+    "address": "https://en.wikipedia.org/wiki/Rabindranath_Tagore"
+   },
+   "source": {
+    "site": "Bengali Wikisource",
+    "page": "গল্প-দশক/ক্ষুধিত পাষাণ",
+    "address": "https://bn.wikisource.org/wiki/গল্প-দশক/ক্ষুধিত_পাষাণ",
+    "revision": 1624859,
+    "seen": "2026-12-26",
+    "lies_there": "whole, one story, on scan pages 173 to 196 of গল্প-দশক; typed text"
+   }
+  },
+  {
+   "id": "gitanjali",
+   "name": {
+    "en": "Gitanjali",
+    "kn": "ಗೀತಾಂಜಲಿ"
+   },
+   "also": [
+    "Geetanjali",
+    "Gitanjoli"
+   ],
+   "writer": {
+    "en": "Rabindranath Tagore",
+    "kn": "ರವೀಂದ್ರನಾಥ ಟ್ಯಾಗೋರ್"
+   },
+   "years": {
+    "en": "1861 to 1941",
+    "kn": "1861 ರಿಂದ 1941"
+   },
+   "died": 1941,
+   "language": "bn",
+   "says": {
+    "en": "Short poems and songs to God, full of rain and light.",
+    "kn": "ದೇವರಿಗೆ ಬರೆದ ಪುಟ್ಟ ಕವಿತೆಗಳು, ಹಾಡುಗಳು; ತುಂಬಾ ಮಳೆ, ಬೆಳಕು."
+   },
+   "moods": "poems, songs, prayer, quiet, peace, nature, rain, devotion, for a still evening, for whoever is sad or grateful",
+   "free": {
+    "says": "Its writer died in 1941.",
+    "address": "https://en.wikipedia.org/wiki/Rabindranath_Tagore"
+   },
+   "source": {
+    "site": "Bengali Wikisource",
+    "page": "গীতাঞ্জলি (১৯১৩)",
+    "address": "https://bn.wikisource.org/wiki/গীতাঞ্জলি_(১৯১৩)",
+    "revision": 1971770,
+    "seen": "2026-12-26",
+    "lies_there": "whole Bengali book, 157 poems each on its own subpage, typed from scans of a 1913 printing; 188 scan pages validated, 2 blank"
+   }
+  },
+  {
+   "id": "godaan",
+   "name": {
+    "en": "Godaan",
+    "kn": "ಗೋದಾನ"
+   },
+   "also": [
+    "Godan",
+    "Go-daan",
+    "The Gift of a Cow"
+   ],
+   "writer": {
+    "en": "Premchand",
+    "kn": "ಪ್ರೇಮಚಂದ್"
+   },
+   "years": {
+    "en": "1880 to 1936",
+    "kn": "1880 ರಿಂದ 1936"
+   },
+   "died": 1936,
+   "language": "hi",
+   "says": {
+    "en": "A poor farmer wishes for one thing: a cow at his own door.",
+    "kn": "ಒಬ್ಬ ಬಡ ರೈತನಿಗೆ ಒಂದೇ ಆಸೆ: ತನ್ನ ಮನೆ ಬಾಗಿಲಲ್ಲಿ ಒಂದು ಹಸು."
+   },
+   "moods": "a great novel of village life, farmers, poverty, rich and poor, family, hard and true, serious, for grown-ups",
+   "free": {
+    "says": "Its writer died in 1936.",
+    "address": "https://en.wikipedia.org/wiki/Premchand"
+   },
+   "source": {
+    "site": "Hindi Wikisource",
+    "page": "गो-दान",
+    "address": "https://hi.wikisource.org/wiki/गो-दान",
+    "revision": 480191,
+    "seen": "2026-12-26",
+    "lies_there": "whole, 36 chapters on subpages गो-दान/१ to /३६ (two further subpages named भाग 16 and 17), typed from a 1961 Saraswati Press printing; of 369 scan pages 350 proofread, 8 validated, 11 blank; in the 'complete books' category"
+   }
+  },
+  {
+   "id": "panchatantra",
+   "name": {
+    "en": "Panchatantra",
+    "kn": "ಪಂಚತಂತ್ರ"
+   },
+   "also": [
+    "Pancha Tantra",
+    "Panchtantra",
+    "Pañcatantra"
+   ],
+   "writer": {
+    "en": "Vishnu Sharma",
+    "kn": "ವಿಷ್ಣು ಶರ್ಮ"
+   },
+   "years": {
+    "en": "ancient, its year is not known",
+    "kn": "ಪ್ರಾಚೀನ, ವರ್ಷ ಗೊತ್ತಿಲ್ಲ"
+   },
+   "died": "ancient",
+   "language": "sa",
+   "says": {
+    "en": "Animals talk, trick and help each other, and three princes learn from it.",
+    "kn": "ಪ್ರಾಣಿಗಳು ಮಾತಾಡುತ್ತವೆ, ಮೋಸ ಮಾಡುತ್ತವೆ, ನೆರವಾಗುತ್ತವೆ; ಮೂವರು ರಾಜಕುಮಾರರು ಕಲಿಯುತ್ತಾರೆ."
+   },
+   "moods": "talking animals, fables, clever tricks, wise lessons, funny, short, for children, bedtime stories, for the whole family",
+   "free": {
+    "says": "It is ancient: nobody has owned it for a thousand years.",
+    "address": "https://en.wikipedia.org/wiki/Panchatantra"
+   },
+   "source": {
+    "site": "Sanskrit Wikisource",
+    "page": "पञ्चतन्त्रम्",
+    "address": "https://sa.wikisource.org/wiki/पञ्चतन्त्रम्",
+    "revision": 260609,
+    "seen": "2026-12-26",
+    "lies_there": "typed Sanskrit in parts (subpages पञ्चतन्त्रम् ०१ onward, for the opening and five books); no scans, no proofreading marks"
+   }
+  },
+  {
+   "id": "thirukkural",
+   "name": {
+    "en": "Thirukkural",
+    "kn": "ತಿರುಕ್ಕುರಳ್"
+   },
+   "also": [
+    "Tirukkural",
+    "Thirukural",
+    "Kural"
+   ],
+   "writer": {
+    "en": "Thiruvalluvar",
+    "kn": "ತಿರುವಳ್ಳುವರ್"
+   },
+   "years": {
+    "en": "ancient, more than 1,500 years old",
+    "kn": "ಪ್ರಾಚೀನ, 1,500 ವರ್ಷಗಳಿಗೂ ಹಳೆಯದು"
+   },
+   "died": "ancient",
+   "language": "ta",
+   "says": {
+    "en": "Two lines at a time: on living well, on wealth and on love.",
+    "kn": "ಒಂದು ಸಲಕ್ಕೆ ಎರಡೇ ಸಾಲು: ಒಳ್ಳೆಯ ಬದುಕು, ಸಂಪತ್ತು, ಪ್ರೀತಿಯ ಬಗ್ಗೆ."
+   },
+   "moods": "wisdom, short verses, ethics, duty, friendship, love, a few lines a day, a thought for the morning, for everybody",
+   "free": {
+    "says": "It is ancient: nobody has owned it for a thousand years.",
+    "address": "https://en.wikipedia.org/wiki/Kural"
+   },
+   "source": {
+    "site": "Tamil Wikisource",
+    "page": "திருக்குறள், மூலம்",
+    "address": "https://ta.wikisource.org/wiki/திருக்குறள்,_மூலம்",
+    "revision": 1892628,
+    "seen": "2026-12-26",
+    "lies_there": "whole, 133 chapter subpages of plain couplets without commentary; of 143 scan pages 131 proofread, 11 validated, 1 not proofread; marked 'transclusion completed'"
+   }
+  },
+  {
+   "id": "kanyasulkam",
+   "name": {
+    "en": "Kanyasulkam",
+    "kn": "ಕನ್ಯಾಶುಲ್ಕಂ"
+   },
+   "also": [
+    "Kanyashulkam",
+    "Kanya Sulkam",
+    "Girisam"
+   ],
+   "writer": {
+    "en": "Gurajada Apparao",
+    "kn": "ಗುರಜಾಡ ಅಪ್ಪಾರಾವ್"
+   },
+   "years": {
+    "en": "1862 to 1915",
+    "kn": "1862 ರಿಂದ 1915"
+   },
+   "died": 1915,
+   "language": "te",
+   "says": {
+    "en": "A comedy about girls given in marriage for money, and a glib young man.",
+    "kn": "ಹಣಕ್ಕಾಗಿ ಮದುವೆ ಮಾಡಿಕೊಡುವ ಹುಡುಗಿಯರ ಮತ್ತು ಬಾಯಿಬಡುಕ ಯುವಕನ ಬಗ್ಗೆ ಒಂದು ಹಾಸ್ಯ ನಾಟಕ."
+   },
+   "moods": "a play, comedy, satire, sharp and funny, women, marriage and money, society, clever talk, for grown-ups",
+   "free": {
+    "says": "Its writer died in 1915.",
+    "address": "https://en.wikipedia.org/wiki/Gurajada_Apparao"
+   },
+   "source": {
+    "site": "Telugu Wikisource",
+    "page": "కన్యాశుల్కము",
+    "address": "https://te.wikisource.org/wiki/కన్యాశుల్కము",
+    "revision": 579533,
+    "seen": "2026-12-26",
+    "lies_there": "the play in seven acts on seven subpages, typed from a 1961 printing; of 203 scan pages 171 validated, 30 proofread, 2 blank"
+   }
+  },
+  {
+   "id": "saraswatichandra",
+   "name": {
+    "en": "Saraswatichandra",
+    "kn": "ಸರಸ್ವತೀಚಂದ್ರ"
+   },
+   "also": [
+    "Sarasvatichandra",
+    "Saraswati Chandra"
+   ],
+   "writer": {
+    "en": "Govardhanram Tripathi",
+    "kn": "ಗೋವರ್ಧನರಾಮ್ ತ್ರಿಪಾಠಿ"
+   },
+   "years": {
+    "en": "1855 to 1907",
+    "kn": "1855 ರಿಂದ 1907"
+   },
+   "died": 1907,
+   "language": "gu",
+   "says": {
+    "en": "A young lawyer, engaged to be married, leaves home under another name.",
+    "kn": "ಮದುವೆ ನಿಶ್ಚಯವಾದ ಯುವ ವಕೀಲನೊಬ್ಬ ಬೇರೆ ಹೆಸರಿನಲ್ಲಿ ಮನೆ ಬಿಟ್ಟು ಹೋಗುತ್ತಾನೆ."
+   },
+   "moods": "a long love story, sacrifice, longing, big families, old Gujarat, princely states, slow and rich, for grown-ups",
+   "free": {
+    "says": "Its writer died in 1907.",
+    "address": "https://en.wikipedia.org/wiki/Govardhanram_Tripathi"
+   },
+   "source": {
+    "site": "Gujarati Wikisource",
+    "page": "સરસ્વતીચંદ્ર ભાગ ૧",
+    "address": "https://gu.wikisource.org/wiki/સરસ્વતીચંદ્ર_ભાગ_૧",
+    "revision": 203606,
+    "seen": "2026-12-26",
+    "lies_there": "whole, four parts on the pages સરસ્વતીચંદ્ર ભાગ ૧ to ભાગ ૪ (there is no single page for the whole), 108 chapter and section subpages, typed; 1810 scan pages validated, 12 blank"
+   }
+  },
+  {
+   "id": "indulekha",
+   "name": {
+    "en": "Indulekha",
+    "kn": "ಇಂದುಲೇಖಾ"
+   },
+   "also": [
+    "Indu Lekha",
+    "Indulekha novel"
+   ],
+   "writer": {
+    "en": "O. Chandu Menon",
+    "kn": "ಒ. ಚಂದು ಮೇನನ್"
+   },
+   "years": {
+    "en": "1847 to 1899",
+    "kn": "1847 ರಿಂದ 1899"
+   },
+   "died": 1899,
+   "language": "ml",
+   "says": {
+    "en": "A clever, well-read young woman and the man she loves defy the old ways.",
+    "kn": "ಜಾಣ, ವಿದ್ಯಾವಂತ ಯುವತಿ ಮತ್ತು ಅವಳು ಪ್ರೀತಿಸುವವನು ಹಳೆಯ ಪದ್ಧತಿಗಳನ್ನು ಎದುರಿಸುತ್ತಾರೆ."
+   },
+   "moods": "a love story, a strong young woman, wit, old Kerala, family quarrels, education, light and lively, for young and old",
+   "free": {
+    "says": "Its writer died in 1899.",
+    "address": "https://en.wikipedia.org/wiki/Oyyarathu_Chandu_Menon"
+   },
+   "source": {
+    "site": "Malayalam Wikisource",
+    "page": "ഇന്ദുലേഖ",
+    "address": "https://ml.wikisource.org/wiki/ഇന്ദുലേഖ",
+    "revision": 134417,
+    "seen": "2026-12-26",
+    "lies_there": "whole, 20 chapters and 2 prefaces on subpages, typed text; no scan or proofreading marks seen"
+   }
+  },
+  {
+   "id": "chha_mana",
+   "name": {
+    "en": "Chha Mana Atha Guntha",
+    "kn": "ಛ ಮಾಣ ಆಠ ಗುಂಠ"
+   },
+   "also": [
+    "Chha Mana Atha Guntha",
+    "Chha Maana Atha Guntha",
+    "Chhaman Athaguntha"
+   ],
+   "writer": {
+    "en": "Fakir Mohan Senapati",
+    "kn": "ಫಕೀರ್ ಮೋಹನ್ ಸೇನಾಪತಿ"
+   },
+   "years": {
+    "en": "1843 to 1918",
+    "kn": "1843 ರಿಂದ 1918"
+   },
+   "died": 1918,
+   "language": "or",
+   "says": {
+    "en": "A village landlord is thought very pious; a sly voice tells of his greed.",
+    "kn": "ಊರಿನ ಜಮೀನ್ದಾರನಿಗೆ ದೈವಭಕ್ತ ಎಂಬ ಹೆಸರು; ಅವನ ದುರಾಸೆಯ ಕಥೆ, ನಗುತ್ತಾ ಹೇಳಿದ್ದು."
+   },
+   "moods": "village life, greed, land, injustice, satire, a sly storyteller, funny and bitter, for grown-ups",
+   "free": {
+    "says": "Its writer died in 1918.",
+    "address": "https://en.wikipedia.org/wiki/Fakir_Mohan_Senapati"
+   },
+   "source": {
+    "site": "Odia Wikisource",
+    "page": "ଛମାଣ ଆଠଗୁଣ୍ଠ",
+    "address": "https://or.wikisource.org/wiki/ଛମାଣ_ଆଠଗୁଣ୍ଠ",
+    "revision": 23314,
+    "seen": "2026-12-26",
+    "lies_there": "whole by its contents list: 29 chapter subpages, typed from a scan; the scan index lists 324 page records, 162 validated and 162 with no mark"
+   }
+  },
+  {
+   "id": "basavanna",
+   "name": {
+    "en": "The vachanas of Basavanna",
+    "kn": "ಬಸವಣ್ಣನ ವಚನಗಳು"
+   },
+   "also": [
+    "Basava",
+    "Basaveshwara",
+    "Basaveshvara",
+    "Basavanna Vachana",
+    "Vachanagalu"
+   ],
+   "writer": {
+    "en": "Basavanna",
+    "kn": "ಬಸವಣ್ಣ"
+   },
+   "years": {
+    "en": "1131 to 1196",
+    "kn": "1131 ರಿಂದ 1196"
+   },
+   "died": 1196,
+   "language": "kn",
+   "says": {
+    "en": "Short sayings in plain Kannada, against superstition and empty ritual.",
+    "kn": "ಮೂಢನಂಬಿಕೆ ಮತ್ತು ಬರಿಯ ಆಚರಣೆಗಳ ವಿರುದ್ಧ ಸರಳ ಕನ್ನಡದ ಪುಟ್ಟ ಮಾತುಗಳು."
+   },
+   "moods": "short sayings, faith, equality, honesty, work, plain and deep, devotion, a few lines a day, for everybody",
+   "free": {
+    "says": "Its writer died in 1196.",
+    "address": "https://en.wikipedia.org/wiki/Basava"
+   },
+   "source": {
+    "site": "Kannada Wikisource",
+    "page": "ಬಸವಣ್ಣ",
+    "address": "https://kn.wikisource.org/wiki/ಬಸವಣ್ಣ",
+    "revision": 252773,
+    "seen": "2026-12-26",
+    "lies_there": "typed Kannada, one page a vachana: the category ವರ್ಗ:ಬಸವಣ್ಣನವರ ವಚನಗಳು holds 1241 pages and the poet's page links 1244 distinct titles; 19 titles sampled across the list all exist. Also a single page (ನೀನೊಲಿದರೆ ಕೊರಡು ಕೊನರುವುದಯ್ಯ, rev 234371) with many well-known vachanas together. Main namespace, no proofreading marks"
+   }
+  },
+  {
+   "id": "sherlock_holmes",
+   "name": {
+    "en": "The Adventures of Sherlock Holmes",
+    "kn": "ಷರ್ಲಾಕ್ ಹೋಮ್ಸ್‌ನ ಸಾಹಸಗಳು"
+   },
+   "also": [
+    "Sherlock",
+    "Sherlok Holmes",
+    "Adventures of Sherlock Holmes"
+   ],
+   "writer": {
+    "en": "Arthur Conan Doyle",
+    "kn": "ಆರ್ಥರ್ ಕಾನನ್ ಡಾಯ್ಲ್"
+   },
+   "years": {
+    "en": "1859 to 1930",
+    "kn": "1859 ರಿಂದ 1930"
+   },
+   "died": 1930,
+   "language": "en",
+   "says": {
+    "en": "Twelve cases of a detective, told by his friend, Dr. Watson.",
+    "kn": "ಒಬ್ಬ ಪತ್ತೇದಾರನ ಹನ್ನೆರಡು ಪ್ರಕರಣಗಳು, ಅವನ ಗೆಳೆಯ ಡಾ. ವಾಟ್ಸನ್ ಹೇಳಿದ್ದು."
+   },
+   "moods": "detective stories, crime, puzzles, clever, two friends, old London, suspense, short, for teenagers and grown-ups",
+   "free": {
+    "says": "Its writer died in 1930.",
+    "address": "https://en.wikipedia.org/wiki/Arthur_Conan_Doyle"
+   },
+   "source": {
+    "site": "Project Gutenberg",
+    "page": "eBook #1661: The Adventures of Sherlock Holmes",
+    "address": "https://www.gutenberg.org/ebooks/1661",
+    "revision": "updated October 10, 2023",
+    "seen": "2026-12-26",
+    "lies_there": "whole, typed: 12 stories from A Scandal in Bohemia to The Adventure of the Copper Beeches, with the END marker; most recently updated October 10, 2023 (Gutenberg has no revision numbers, hence 0)"
+   }
+  },
+  {
+   "id": "devdas",
+   "name": {
+    "en": "Devdas",
+    "kn": "ದೇವದಾಸ್"
+   },
+   "also": [
+    "Debdas",
+    "Devadas",
+    "Dev Das"
+   ],
+   "writer": {
+    "en": "Sarat Chandra Chattopadhyay",
+    "kn": "ಶರತ್ ಚಂದ್ರ ಚಟ್ಟೋಪಾಧ್ಯಾಯ"
+   },
+   "years": {
+    "en": "1876 to 1938",
+    "kn": "1876 ರಿಂದ 1938"
+   },
+   "died": 1938,
+   "language": "bn",
+   "says": {
+    "en": "Devdas and Parvati were close as children, and are kept apart.",
+    "kn": "ದೇವದಾಸ್ ಮತ್ತು ಪಾರ್ವತಿ ಬಾಲ್ಯದಿಂದ ಆಪ್ತರು; ಅವರನ್ನು ಬೇರೆ ಮಾಡುತ್ತಾರೆ."
+   },
+   "moods": "a sad love story, first love, longing, regret, families and class, short novel, for grown-ups, for a good cry",
+   "free": {
+    "says": "Its writer died in 1938.",
+    "address": "https://en.wikipedia.org/wiki/Sarat_Chandra_Chattopadhyay"
+   },
+   "source": {
+    "site": "Bengali Wikisource",
+    "page": "দেবদাস (শরৎচন্দ্র চট্টোপাধ্যায়)",
+    "address": "https://bn.wikisource.org/wiki/দেবদাস_(শরৎচন্দ্র_চট্টোপাধ্যায়)",
+    "revision": 1971877,
+    "seen": "2026-12-26",
+    "lies_there": "whole: 16 chapters (প্রথম to ষোড়শ পরিচ্ছেদ), each a page transcluding scans; the pages of chapters 1 and 16 (19 pages) are all proofread or validated, and the two opened hold typed Bengali. Edition listed as 1947"
+   }
+  },
+  {
+   "id": "experiments_with_truth",
+   "name": {
+    "en": "The Story of My Experiments with Truth",
+    "kn": "ಸತ್ಯದೊಂದಿಗೆ ನನ್ನ ಪ್ರಯೋಗಗಳು"
+   },
+   "also": [
+    "Satya na Prayogo",
+    "Satyana Prayogo",
+    "Atmakatha",
+    "My Experiments with Truth",
+    "Gandhi autobiography"
+   ],
+   "writer": {
+    "en": "M. K. Gandhi",
+    "kn": "ಎಂ. ಕೆ. ಗಾಂಧಿ"
+   },
+   "years": {
+    "en": "1869 to 1948",
+    "kn": "1869 ರಿಂದ 1948"
+   },
+   "died": 1948,
+   "language": "gu",
+   "says": {
+    "en": "Gandhi tells his own life, from his childhood on, plainly and openly.",
+    "kn": "ಗಾಂಧಿ ತಮ್ಮ ಬದುಕನ್ನು ಬಾಲ್ಯದಿಂದ ಶುರುಮಾಡಿ ಸರಳವಾಗಿ, ಮುಚ್ಚುಮರೆ ಇಲ್ಲದೆ ಹೇಳುತ್ತಾರೆ."
+   },
+   "moods": "a true life, autobiography, history, honesty, courage, freedom, truth, simple living, for whoever wants to change",
+   "free": {
+    "says": "Its writer died in 1948.",
+    "address": "https://en.wikipedia.org/wiki/Mahatma_Gandhi"
+   },
+   "source": {
+    "site": "Gujarati Wikisource",
+    "page": "સત્યના પ્રયોગો અથવા આત્મકથા",
+    "address": "https://gu.wikisource.org/wiki/સત્યના_પ્રયોગો_અથવા_આત્મકથા",
+    "revision": 208562,
+    "seen": "2026-12-26",
+    "lies_there": "the Gujarati book, typed: preface, chapter pages in five parts and a closing chapter (170 subpages listed, contents pages included); the scan pages of the two chapters checked are proofread"
+   }
+  },
+  {
+   "id": "mansarovar",
+   "name": {
+    "en": "Mansarovar",
+    "kn": "ಮಾನಸರೋವರ"
+   },
+   "also": [
+    "Mansarover",
+    "Maansarovar",
+    "Idgah",
+    "Eidgah"
+   ],
+   "writer": {
+    "en": "Premchand",
+    "kn": "ಪ್ರೇಮಚಂದ್"
+   },
+   "years": {
+    "en": "1880 to 1936",
+    "kn": "1880 ರಿಂದ 1936"
+   },
+   "died": 1936,
+   "language": "hi",
+   "says": {
+    "en": "Short stories; in one a small boy sets out on the morning of Eid.",
+    "kn": "ಸಣ್ಣ ಕಥೆಗಳು; ಒಂದರಲ್ಲಿ ಪುಟ್ಟ ಹುಡುಗನೊಬ್ಬ ಈದ್ ದಿನ ಬೆಳಿಗ್ಗೆ ಹೊರಡುತ್ತಾನೆ."
+   },
+   "moods": "short stories, villages, children, grandmother, kindness, everyday people, touching, one in an evening, for the whole family",
+   "free": {
+    "says": "Its writer died in 1936.",
+    "address": "https://en.wikipedia.org/wiki/Premchand"
+   },
+   "source": {
+    "site": "Hindi Wikisource",
+    "page": "मानसरोवर १",
+    "address": "https://hi.wikisource.org/wiki/मानसरोवर_१",
+    "revision": 470244,
+    "seen": "2026-12-26",
+    "lies_there": "the collection as scans with typed text: 27 story subpages (ईदगाह among them) besides the first story on the main page; scan pages of four stories checked are proofread or validated, save a few marked blank"
+   }
+  },
+  {
+   "id": "shakuntala",
+   "name": {
+    "en": "Shakuntala",
+    "kn": "ಶಾಕುಂತಲ"
+   },
+   "also": [
+    "Sakuntala",
+    "Shakuntalam",
+    "Abhijnanashakuntalam",
+    "Abhigyan Shakuntalam",
+    "The Recognition of Shakuntala"
+   ],
+   "writer": {
+    "en": "Kalidasa",
+    "kn": "ಕಾಳಿದಾಸ"
+   },
+   "years": {
+    "en": "4th or 5th century",
+    "kn": "4ನೇ ಅಥವಾ 5ನೇ ಶತಮಾನ"
+   },
+   "died": "ancient",
+   "language": "sa",
+   "says": {
+    "en": "A king out hunting meets a girl who grew up in a forest hermitage.",
+    "kn": "ಬೇಟೆಗೆ ಹೋದ ರಾಜನಿಗೆ ಆಶ್ರಮದಲ್ಲಿ ಬೆಳೆದ ಹುಡುಗಿಯೊಬ್ಬಳು ಸಿಗುತ್ತಾಳೆ."
+   },
+   "moods": "a classic play, a love story, a king, forest and deer, a ring, poetry, old India, tender, for grown-ups",
+   "free": {
+    "says": "It is ancient: nobody has owned it for a thousand years.",
+    "address": "https://en.wikipedia.org/wiki/Kalidasa"
+   },
+   "source": {
+    "site": "Sanskrit Wikisource",
+    "page": "अभिज्ञानशाकुन्तलम्",
+    "address": "https://sa.wikisource.org/wiki/अभिज्ञानशाकुन्तलम्",
+    "revision": 331690,
+    "seen": "2026-12-26",
+    "lies_there": "whole: all seven acts, each a subpage of typed Devanagari (about 16,000 to 55,000 bytes each); main namespace, no proofreading marks. Prakrit speeches are part of the play's text"
+   }
+  },
+  {
+   "id": "alice",
+   "name": {
+    "en": "Alice’s Adventures in Wonderland",
+    "kn": "ಆಲಿಸ್ ಇನ್ ವಂಡರ್‌ಲ್ಯಾಂಡ್"
+   },
+   "also": [
+    "Alice in Wonderland",
+    "Alice"
+   ],
+   "writer": {
+    "en": "Lewis Carroll",
+    "kn": "ಲೂಯಿಸ್ ಕ್ಯಾರಲ್"
+   },
+   "years": {
+    "en": "1832 to 1898",
+    "kn": "1832 ರಿಂದ 1898"
+   },
+   "died": 1898,
+   "language": "en",
+   "says": {
+    "en": "A girl falls down a rabbit hole into a world where nothing is sensible.",
+    "kn": "ಒಬ್ಬ ಹುಡುಗಿ ಮೊಲದ ಬಿಲಕ್ಕೆ ಬಿದ್ದು ಎಲ್ಲವೂ ತಲೆಕೆಳಗಾದ ಲೋಕ ಸೇರುತ್ತಾಳೆ."
+   },
+   "moods": "funny, nonsense, dreamlike, a curious girl, strange creatures, light, fantasy, for children and grown-ups",
+   "free": {
+    "says": "Its writer died in 1898.",
+    "address": "https://en.wikipedia.org/wiki/Lewis_Carroll"
+   },
+   "source": {
+    "site": "Project Gutenberg",
+    "page": "eBook #11: Alice's Adventures in Wonderland",
+    "address": "https://www.gutenberg.org/ebooks/11",
+    "revision": "updated June 26, 2025",
+    "seen": "2026-12-26",
+    "lies_there": "whole, typed: 12 chapters with the END marker; most recently updated June 26, 2025"
+   }
+  },
+  {
+   "id": "pride_and_prejudice",
+   "name": {
+    "en": "Pride and Prejudice",
+    "kn": "ಪ್ರೈಡ್ ಅಂಡ್ ಪ್ರೆಜುಡೀಸ್"
+   },
+   "also": [
+    "Pride & Prejudice"
+   ],
+   "writer": {
+    "en": "Jane Austen",
+    "kn": "ಜೇನ್ ಆಸ್ಟೆನ್"
+   },
+   "years": {
+    "en": "1775 to 1817",
+    "kn": "1775 ರಿಂದ 1817"
+   },
+   "died": 1817,
+   "language": "en",
+   "says": {
+    "en": "Elizabeth Bennet judges people quickly, and learns what that costs.",
+    "kn": "ಎಲಿಝಬೆತ್ ಬೆನ್ನೆಟ್ ಜನರನ್ನು ಬೇಗ ಅಳೆಯುತ್ತಾಳೆ; ಅದರ ಬೆಲೆ ಏನೆಂದು ಕಲಿಯುತ್ತಾಳೆ."
+   },
+   "moods": "a love story, witty, sisters, family, marriage, manners, old England, light and clever, for teenagers and grown-ups",
+   "free": {
+    "says": "Its writer died in 1817.",
+    "address": "https://en.wikipedia.org/wiki/Jane_Austen"
+   },
+   "source": {
+    "site": "Project Gutenberg",
+    "page": "eBook #1342: Pride and Prejudice",
+    "address": "https://www.gutenberg.org/ebooks/1342",
+    "revision": "updated September 1, 2026",
+    "seen": "2026-12-26",
+    "lies_there": "whole, typed: chapters I to LXI with the END marker; most recently updated September 1, 2026"
+   }
+  },
+  {
+   "id": "time_machine",
+   "name": {
+    "en": "The Time Machine",
+    "kn": "ದಿ ಟೈಮ್ ಮಷೀನ್"
+   },
+   "also": [
+    "Time Machine",
+    "An Invention"
+   ],
+   "writer": {
+    "en": "H. G. Wells",
+    "kn": "ಎಚ್. ಜಿ. ವೆಲ್ಸ್"
+   },
+   "years": {
+    "en": "1866 to 1946",
+    "kn": "1866 ರಿಂದ 1946"
+   },
+   "died": 1946,
+   "language": "en",
+   "says": {
+    "en": "A scientist tells his guests of a journey into the far future.",
+    "kn": "ಒಬ್ಬ ವಿಜ್ಞಾನಿ ದೂರದ ಭವಿಷ್ಯಕ್ಕೆ ಹೋಗಿ ಬಂದ ಪಯಣವನ್ನು ಅತಿಥಿಗಳಿಗೆ ಹೇಳುತ್ತಾನೆ."
+   },
+   "moods": "science fiction, time travel, the future, machines, adventure, eerie, thoughtful, short, for teenagers and grown-ups",
+   "free": {
+    "says": "Its writer died in 1946.",
+    "address": "https://en.wikipedia.org/wiki/H._G._Wells"
+   },
+   "source": {
+    "site": "Project Gutenberg",
+    "page": "eBook #35: The Time Machine",
+    "address": "https://www.gutenberg.org/ebooks/35",
+    "revision": "updated June 16, 2026",
+    "seen": "2026-12-26",
+    "lies_there": "whole, typed: Introduction, chapters to XVI and an Epilogue, with the END marker; most recently updated June 16, 2026"
+   }
+  },
+  {
+   "id": "bhadrambhadra",
+   "name": {
+    "en": "Bhadrambhadra",
+    "kn": "ಭದ್ರಂಭದ್ರ"
+   },
+   "also": [
+    "Bhadram Bhadra",
+    "Bhadrambhadr"
+   ],
+   "writer": {
+    "en": "Ramanbhai Neelkanth",
+    "kn": "ರಮಣಭಾಯಿ ನೀಲಕಂಠ"
+   },
+   "years": {
+    "en": "1868 to 1928",
+    "kn": "1868 ರಿಂದ 1928"
+   },
+   "died": 1928,
+   "language": "gu",
+   "says": {
+    "en": "A pompous man sets out to defend everything old, and is laughed at.",
+    "kn": "ಹಳೆಯದನ್ನೆಲ್ಲ ಕಾಪಾಡಲು ಹೊರಟ ಜಂಬದ ಮನುಷ್ಯನೊಬ್ಬ ನಗೆಪಾಟಲಾಗುತ್ತಾನೆ."
+   },
+   "moods": "comedy, satire, very funny, a foolish hero, travel by train, old and new ways, for grown-ups who want to laugh",
+   "free": {
+    "says": "Its writer died in 1928.",
+    "address": "https://en.wikipedia.org/wiki/Ramanbhai_Neelkanth"
+   },
+   "source": {
+    "site": "Gujarati Wikisource",
+    "page": "ભદ્રંભદ્ર",
+    "address": "https://gu.wikisource.org/wiki/ભદ્રંભદ્ર",
+    "revision": 135360,
+    "seen": "2026-12-26",
+    "lies_there": "whole, typed: 30 chapters (૧ to ૩૦) with prefaces, introduction and dedication as subpages; the scan pages of the front matter and of chapters 2 and 30 are all proofread"
+   }
+  }
+ ]
+}
