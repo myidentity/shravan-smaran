@@ -68,12 +68,15 @@ def test_a_sheet_that_takes_no_file_is_given_the_words_and_the_picture_can_be_ke
     it_is_kept(page)
 
 
+WHERE_IS_IT = ("Can’t find the picture on your phone? Hold your finger on it here.", "ಫೋನ್‌ನಲ್ಲಿ ಚಿತ್ರ ಸಿಗಲಿಲ್ಲವೇ? ಇಲ್ಲಿ ಚಿತ್ರದ ಮೇಲೆ ಬೆರಳು ಒತ್ತಿ ಹಿಡಿಯಿರಿ.")
+
+
 def it_is_kept(page):
     """The file is the one on the screen; and what to do where nothing was saved."""
     tap(page, "keep_picture")
     page.wait_for_function("window.saved.length > 0")
     assert page.evaluate("window.saved.at(-1)") == {"name": FILE["name"], "href": page.evaluate("document.querySelector('.picture img').src")}
-    assert says(page) in ("Is it not there? Hold your finger on the picture.", "ಚಿತ್ರ ಸಿಗಲಿಲ್ಲವೇ? ಚಿತ್ರದ ಮೇಲೆ ಬೆರಳು ಒತ್ತಿ ಹಿಡಿಯಿರಿ.")
+    assert says(page) in WHERE_IS_IT, "it says what is missing, and where"
     assert "to_the_book" in presses(page)
 
 
