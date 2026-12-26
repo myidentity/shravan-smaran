@@ -23,6 +23,9 @@ CONVERSATIONS_RS_PER_MILLION_TOKENS_OUT = 25.00
 # sarvam-prism, decisions (docs.sarvam.ai, Pricing): only what goes in is billed, the state once a request
 PRISM_RS_PER_MILLION_TOKENS_IN = 4.00
 
+# embeddinggemma-2, a text as numbers (docs.sarvam.ai, Embeddings API, read 2026-12-26): only what goes in is billed
+VECTORS_RS_PER_MILLION_TOKENS_IN = 2.00
+
 
 def speech_cost(characters):
     return characters * SPEECH_RS_PER_1000_CHARACTERS / 1000
@@ -46,6 +49,10 @@ def conversations_cost(tokens_in, tokens_out):
 
 def prism_cost(tokens_in):
     return tokens_in * PRISM_RS_PER_MILLION_TOKENS_IN / 1_000_000
+
+
+def vectors_cost(tokens_in):
+    return tokens_in * VECTORS_RS_PER_MILLION_TOKENS_IN / 1_000_000
 
 
 def rupees(amount):
