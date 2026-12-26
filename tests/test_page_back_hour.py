@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from book.day import INDIA
+from tests.back_key import entries
 from tests.page_alone_browser import KEPT, alone, browser, everything, opens, tap  # noqa: F401
 from tests.page_alone_server import SECRET
 from tests.page_back_screens import LATER, bring, chose, day_in_india, on_this_phone
@@ -173,13 +174,13 @@ def test_it_is_told_to_nobody(alone, opens, club):  # noqa: F811
     page.reload()
     page.wait_for_selector(".phone.home")
     wait_for(page, lambda: len(alone.said("hello")) == 2)
-    out += [*page.evaluate("window.out"), *asked, page.url, page.evaluate("document.title + document.cookie + JSON.stringify(sessionStorage)")]
+    out += [*page.evaluate("window.out"), *asked, page.url, page.evaluate("document.title + document.cookie + JSON.stringify(sessionStorage) + JSON.stringify(history.state)")]
     said = [value for message in alone.heard for pair in message.items() for value in pair]
     assert chosen(page) == ["sleep"] and len(out) > 5
     assert not {"hour", "which", "suits", "sleep", "dinner"} & {one for one in said if isinstance(one, str)}
     found = [one for one in out for word in ("suits", "sleep", "dinner", '"hour"', '"which"', str(day_in_india())) if word in one]
     assert not found, found
-    assert page.url == f"{alone.address}/" and page.evaluate("history.length") <= 2
+    assert set(entries(page)[1:]) == {page.url} == {f"{alone.address}/"}
 
 
 # Whoever reads on this phone after her

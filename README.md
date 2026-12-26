@@ -304,7 +304,7 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
   and nobody who knows a Konkan house of 1900 has looked at them. There is no picture on a card, on the first screen or in a talk.
 - Where you stopped is kept for the browser you read in. Another phone begins anew. When the book suits you, which cards stand on your picture and the name on it are kept in that browser only.
 - **No real phone's way of sharing, and no real messenger, has been tried with the picture.** Where a phone's sheet takes no file, only the words are sent, and the picture can be kept.
-- The phone's own back key leaves the app from every screen.
+- The phone's own back key does what the arrow on the screen does, and leaves the app only from a screen without one. That was tried in a browser on a computer, not with a real phone's key.
 - **No real phone and no real voice has been tried**, only browsers with a made-up microphone.
 - **An answer can be wrong.** What is asked in writing is answered in English first and checked against the lines; only what passes is put into your
   language, and else you get its first sentence, or the book's own line. In the last tries something untrue, or not told yet, was found in 1 of 18 English

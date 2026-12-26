@@ -1,6 +1,7 @@
 // The beginning, for whoever opens the bare address: the drawing of the page, and what the page listens to.
 
 import { stillNoAnswer } from "../asking.js";
+import { hearBackKey } from "../back_key.js";
 import { appeared, pressed, tooEarly } from "../guard.js";
 import { colourBar } from "../bar.js";
 import { put } from "../html.js";
@@ -73,6 +74,7 @@ function draw() {
   fillField();
   controls.show(reader.place, say);
   goOnAtOnce();
+  layForTheKey();
 }
 
 /** The page of text, when it has just come, stands at her line. */
@@ -116,6 +118,8 @@ function run(button) {
   PRESSES[press](reader, value);
   running = false;
 }
+
+const layForTheKey = hearBackKey(app, run);
 
 app.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-press]");

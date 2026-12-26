@@ -4,6 +4,7 @@ import { clear, fit, forget } from "../alone/fits.js";
 import { runsOn } from "../alone/screens/question.js";
 import { stillNoAnswer } from "../asking.js";
 import { Club } from "../club.js";
+import { hearBackKey } from "../back_key.js";
 import { appeared, pressed, tooEarly } from "../guard.js";
 import { colourBar } from "../bar.js";
 import { put } from "../html.js";
@@ -99,6 +100,7 @@ function draw() {
   opensLetters();
   const hour = document.getElementById("hour"); // the phone's own list keeps what was chosen in it, whatever has been pressed beside it since
   if (hour) hour.value = String(club.aside.half_hour);
+  layForTheKey();
 }
 
 let field = null;
@@ -110,9 +112,7 @@ function fillName() {
   field = now;
 }
 
-app.addEventListener("click", (event) => {
-  const button = event.target.closest("button[data-press]");
-  if (!button || tooEarly(button) || button.getAttribute("aria-busy") === "true" || button.getAttribute("aria-disabled") === "true") return;
+function run(button) {
   const { press, value } = button.dataset;
   pressed(button);
   club.pressedOn = `${press} ${value ?? null}`;
@@ -121,6 +121,14 @@ app.addEventListener("click", (event) => {
   PRESSES[press](club, value);
   if (club.place !== "door") club.wake();
   running = false;
+}
+
+const layForTheKey = hearBackKey(app, run);
+
+app.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-press]");
+  if (!button || tooEarly(button) || button.getAttribute("aria-busy") === "true" || button.getAttribute("aria-disabled") === "true") return;
+  run(button);
 });
 
 app.addEventListener("input", (event) => {

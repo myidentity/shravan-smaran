@@ -98,7 +98,7 @@ def test_she_finishes_says_when_it_suits_her_sends_what_she_kept_and_comes_back_
     if club:
         comes_from_a_club_that_writes(alone, page)
     loaded = []
-    page.on("framenavigated", lambda frame: loaded.append(frame.url))
+    page.on("domcontentloaded", lambda page: loaded.append(page.url))
     tap(page, "begin", "eye")
     reads_to_the_end(page)
     page.wait_for_selector(".wall [data-press=share_kept]")

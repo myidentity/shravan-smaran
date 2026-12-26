@@ -18,6 +18,7 @@ club's link is the last part of its address. They have one look and share all th
 - `js/made.js`: a page that was made by other files than the server has now loads itself anew, once, at a quiet moment. On all three pages.
 - `preview.png`: the one picture that a messenger shows for an address of this app, made of `preview.svg` by `preview.py`. The lines that name it are written into every page by `server/preview.py`.
 - `js/html.js`, `js/guard.js`: how a screen is drawn, and that a button which has just come takes no press at first.
+- `js/back_key.js`: the phone's own back key presses the arrow that stands on the screen; where none stands, it leaves.
 
 - `css/cards.css` and `js/cards/`: the cards, the same on both pages. `model.js`: which come today, which side is shown, what is read aloud, and the presses
   that the server has not heard of yet; `screens.js`: a card's two sides, by the night's end and on a later day; `resting.js`: what stands there when no card

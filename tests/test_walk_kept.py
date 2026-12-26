@@ -59,7 +59,7 @@ def test_from_the_nights_end_to_somebody_she_knows_and_back(alone, club):
     page, words = alone.open(), words_in(alone.code)
     link = comes_from_a_club_that_writes(alone, page) if club else "/c/"
     loaded = []
-    page.on("framenavigated", lambda frame: loaded.append(frame.url))
+    page.on("domcontentloaded", lambda page: loaded.append(page.url))
     reads_to_the_end(page)
     at_the_end = seen(page)
     lines, given = alone.night.lines(alone.code), alone.night.cards()

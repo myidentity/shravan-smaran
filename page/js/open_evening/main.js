@@ -2,6 +2,7 @@
 
 import { clear, fit, forget } from "../alone/fits.js";
 import { colourBar } from "../bar.js";
+import { hearBackKey } from "../back_key.js";
 import { appeared, pressed, tooEarly } from "../guard.js";
 import { put } from "../html.js";
 import { keepFor } from "../keep.js";
@@ -61,13 +62,12 @@ function draw() {
   if (focused?.matches?.("button") && !focused.isConnected) app.querySelector("button.main")?.focus({ preventScroll: true });
   fillFields(app, evening.starting);
   fitAdded(app, say);
+  layForTheKey();
 }
 
 hearFields(app, evening.starting);
 
-app.addEventListener("click", (event) => {
-  const button = event.target.closest("button[data-press]");
-  if (!button || tooEarly(button) || button.getAttribute("aria-busy") === "true" || button.getAttribute("aria-disabled") === "true") return;
+function run(button) {
   const { press, value } = button.dataset;
   pressed(button);
   evening.pressedOn = press;
@@ -76,6 +76,15 @@ app.addEventListener("click", (event) => {
   PRESSES[press](evening, value);
   if (evening.place !== "door") evening.wake();
   running = false;
+}
+
+/** The arrow of the first screen leads to her book, on another page: the key by itself goes back to where she has come from. */
+const layForTheKey = hearBackKey(app, run, ({ dataset }) => dataset.press === "back");
+
+app.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-press]");
+  if (!button || tooEarly(button) || button.getAttribute("aria-busy") === "true" || button.getAttribute("aria-disabled") === "true") return;
+  run(button);
 });
 
 // Some screens change with the clock alone.

@@ -17,7 +17,7 @@ class Phone(ClubPhone):
         self.context.route(FONTS, lambda route: route.abort())
         self.context.add_init_script("Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text) => void (window.copied = text) } })")
         self.loaded = []
-        self.page.on("framenavigated", lambda frame: self.loaded.append(re.sub(r"^https?://[^/]+", "", frame.url)))
+        self.page.on("domcontentloaded", lambda page: self.loaded.append(re.sub(r"^https?://[^/]+", "", page.url)))  # not the entries that wait for the back key
 
     def word(self, key, **values):
         for block in BLOCKS:

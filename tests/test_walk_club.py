@@ -117,7 +117,7 @@ def test_a_club_that_reads_apart_from_its_start_to_the_talk_of_the_next_day(club
     the_next_day(club, comes_back=club.nikhil)
     the_talk_opens_once_more(club)
     link = "/c/" + club.invitation.rsplit("/", 1)[1]
-    assert club.asha.loaded == ["/club", link, "/#go-on", "/", link], "nothing was loaded anew"
+    assert club.asha.loaded == ["/club", link, "/", link], "nothing was loaded anew"
 
 
 # Starting it, and its door
