@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from book import heard
+from book.ledger import Ledger
 from book.night import write_json
 from book.say import VOICE
 from book.sound import RATE, wav
@@ -36,6 +37,7 @@ def test_a_cut_line_whose_first_piece_is_missing_is_not_good():
 
 def test_a_line_that_stops_in_the_middle_is_not_good():
     assert heard.fault_in("I will not be able", WHOLE)
+    assert heard.fault_in("I will not be able to do the", WHOLE), "eight words of thirteen are more than half, and not the line"
 
 
 def test_other_words_are_not_good_and_neither_is_nothing():
@@ -91,6 +93,7 @@ def test_only_the_lines_of_other_voices_are_heard_and_each_from_beginning_to_end
     assert [round(size / 2 / RATE) for size in client.sounds] == [2, 1, 7], "whole, and not for four seconds"
     said = capsys.readouterr().err
     assert "3 of 3 lines" in said and "Rs 0.0817" in said, "ten seconds are paid for"
+    assert Ledger(there / "data" / "ledger.jsonl").spent() == pytest.approx(10 * 0.49 / 60, abs=1e-4), "and as many are in the ledger"
     rows = json.loads((there / "data" / "ear" / KEY / "night-01" / "en.part-1.voices.json").read_text(encoding="utf-8"))
     assert [(row["line"], row["fault"]) for row in rows] == [(10001, None), (10003, None), (10006, None)]
 
