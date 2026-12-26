@@ -13,6 +13,11 @@ OK = 200
 TOO_MANY_REQUESTS = 429
 SERVER_FAULTS = 500  # from here on Sarvam may have done the work before it failed
 
+# Sarvam's model that turns a text into numbers. The kit has no word for its address.
+VECTOR_MODEL = "embeddinggemma-2"
+VECTOR_ADDRESS = "https://api.sarvam.ai/v2/embeddings"
+NUMBERS = 768  # of one vector; its length is 1
+
 # How long to wait before each new try after a 429.
 ONCE_MORE = (0.6,)  # for a live answer: ask once more, then say so
 PATIENT = (2, 5, 10)  # for a long run that nobody is waiting on: wait and go on
@@ -65,6 +70,26 @@ def _once(call):
         if refusal.status_code == OK:  # the kit's way of saying that the body was not JSON
             raise Plain(NOT_UNDERSTOOD) from None
         raise
+
+
+async def vectors_of(client, key, texts):
+    """([the vector of each text], the tokens they were), asked for in one request with `client`, an `httpx.AsyncClient`. Whatever goes wrong is raised as the kit
+    raises it, so that `ask`, and `asked` of the worker, know it."""
+    answer = await client.post(VECTOR_ADDRESS, headers={"api-subscription-key": key}, json={"model": VECTOR_MODEL, "input": texts})
+    try:
+        body = answer.json()
+    except ValueError:
+        body = None
+    if answer.status_code != OK:
+        raise ApiError(status_code=answer.status_code, body=body)
+    try:
+        by_place = {row["index"]: [float(number) for number in row["embedding"]] for row in body["data"]}
+        vectors, tokens = [by_place[place] for place in range(len(texts))], int(body["usage"]["prompt_tokens"])
+    except (KeyError, TypeError, ValueError):
+        raise Plain(NOT_UNDERSTOOD) from None
+    if any(len(vector) != NUMBERS for vector in vectors):
+        raise Plain(NOT_UNDERSTOOD)
+    return vectors, tokens
 
 
 def _sentence(refusal, times=1):
