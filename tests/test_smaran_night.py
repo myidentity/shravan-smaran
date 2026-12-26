@@ -11,7 +11,7 @@ from book.cards import Card, cards_file, load_cards, sound_file, write_cards
 from book.ledger import Ledger
 from book.reading import Night
 from tests.made_cards import CARDS
-from tests.made_night import LINES
+from tests.made_night import LINES, LINES_OF_TWO, TWO, TWO_FIRST, TWO_PART
 from tests.smaran_stand_ins import CardModels, cards, english
 from tests.stand_in import refused
 from tests.worker_stand_ins import spend_everything
@@ -31,6 +31,7 @@ class Run:
         without = shutil.ignore_patterns("*cards.json", "card-*")
         shutil.copytree(made_night.folder, self.texts, ignore=without)
         shutil.copytree(made_night.sounds, self.sounds, ignore=without)
+        shutil.copytree(made_night.sounds.with_name(TWO), self.sounds.with_name(TWO), ignore=without)
         self.file = cards_file(self.part, self.texts)
         self.models = CardModels()
 
@@ -311,3 +312,60 @@ def test_cards_are_not_made_anew_together_with_their_sounds(run, capsys):
     with pytest.raises(SystemExit):
         run("--again", "--sounds")
     capsys.readouterr()
+
+
+# Night Two
+
+
+def cards_of_two(*lines):
+    """Six cards on lines of Night Two, as the model gives them: 14 and those after it, or on these."""
+    return cards(*(english(line - TWO_FIRST, line=line, words=LINES_OF_TWO["mr"][line]) for line in lines or range(TWO_FIRST, TWO_FIRST + 6)))
+
+
+def test_a_nights_cards_are_made_from_its_own_lines_before_the_night_is_here_and_their_numbers_go_on(run):
+    """`my_cards` holds nothing but a number: with a second card 1 somebody would be shown the wrong one."""
+    run.cards()
+    assert len(run.night().nights) == 1, "without its cards the night is not here"
+    code, said = run("--night", "2", *YES, models=CardModels([cards_of_two()]))
+    made = load_cards(cards_file(TWO_PART, run.texts, night=2))
+    assert code == 0 and [(card.number, card.line) for card in made] == [(6 + n, 14 + n) for n in range(6)], "Night One's file goes to number 5"
+    [asked] = run.models.asked_to_write
+    assert LINES_OF_TWO["mr"][TWO_FIRST] in repr(asked) and "Bhika is a boatman." in repr(asked) and LINES["mr"][13] not in repr(asked)
+    assert "Shyam found a brass key." not in repr(run.models.asked_to_check), "and they are held against no line of another night"
+    assert load_cards(run.file) == [Card(**card) for card in CARDS], "Night One's stay as they are"
+
+
+def test_no_card_of_a_night_is_made_before_the_night_before_it_has_its_own(run):
+    code, said = run("--night", "2", *YES)
+    assert code == 1 and "Night 1 has no cards yet" in said and run.models.requests == 0
+
+
+def test_more_cards_of_night_two_go_on_after_its_own(run):
+    run.cards()
+    run("--night", "2", *YES, models=CardModels([cards_of_two()]))
+    file = cards_file(TWO_PART, run.texts, night=2)
+    write_cards(file, [replace(card, dropped=card.number > 7) for card in load_cards(file)])
+    run("--night", "2", "--more", *YES, models=CardModels([cards_of_two(16, 17, 18, 19, 20, 21)]))
+    given = [(card.number, card.line) for card in load_cards(file) if not card.dropped]
+    assert given == [(6, 14), (7, 15), (12, 20), (13, 21)], "the four that were dropped are not taken again, and keep their numbers"
+
+
+def test_again_takes_only_the_sounds_of_its_own_night(run):
+    run.cards()
+    run("--sounds", *YES)
+    run("--night", "2", *YES, models=CardModels([cards_of_two()]))
+    code, said = run("--night", "2", "--sounds", *YES)
+    ones, twos = (lambda: sorted(run.sounds.rglob("card-*"))), (lambda: sorted(run.sounds.with_name(TWO).rglob("card-*")))
+    before = ones()
+    assert code == 0 and len(before) == 12 and [path.name for path in twos()][:2] == ["card-6-back.m4a", "card-6-front.m4a"] and len(twos()) == 12
+    code, said = run("--night", "2", "--again", *YES, models=CardModels([cards_of_two()]))
+    assert code == 0 and twos() == [] and ones() == before
+    run("--night", "2", "--sounds", *YES)
+    code, said = run("--again", *YES)
+    assert code == 0 and ones() == [] and len(twos()) == 12
+
+
+def test_a_night_that_does_not_exist_is_no_choice(run, capsys):
+    with pytest.raises(SystemExit):
+        run("--night", "3")
+    assert "--night" in capsys.readouterr().err

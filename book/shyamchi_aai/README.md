@@ -19,7 +19,7 @@ reader of the language has checked it, and there are mistakes in it. The voice i
 | `night-01.<language>.tsv` | the lines in that language, with the same numbers |
 | `night-01.<language>.second-read.tsv` | the lines the second read put right: as they were, as they are, and by whom where it was not Sarvam's model |
 | `night-01.<language>.part-<n>.times.json` | the second at which each line starts in that part's sound file |
-| `night-01.part-2.cards.json` | the cards of part two: every one that stood, also those that were dropped in the reading. The first three that were not dropped are given |
+| `night-01.part-2.cards.json`, `night-02.part-1.cards.json` | the cards of the part: every one that stood, also those that were dropped in the reading. The first three that were not dropped are given. The numbers of Night Two's go on after Night One's |
 | `night-01.part-2.pictures.json`, `night-02.part-1.pictures.json` | at which line each picture of the part comes |
 | `night-02.called.json` | what the app calls the part of Night Two |
 | `night-01.who.txt`, `night-02.who.txt` | who is who in the lines of the night, for the models |

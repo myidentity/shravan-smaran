@@ -1,10 +1,14 @@
 """Only what is proved goes into the other languages, text by text; what fails in one of them goes in every one."""
 
 import inspect
+import json
+import re
 from dataclasses import replace
 
 import pytest
 
+from book.night import lines_in
+from book.reading import WORDS
 from book.sarvam import NotBilled
 from tests.smaran_stand_ins import CardModels, cards, english
 from tests.stand_in import refused
@@ -121,3 +125,17 @@ async def test_what_did_not_come_twice_has_failed_and_what_is_refused_ends_the_m
 async def test_a_title_has_no_full_stop_in_any_language(put):
     card = await put(english(title={"en": "Shyam at one."}), puts={TITLE: "ಶ್ಯಾಮ ಅ."})
     assert card.title == {"en": TITLE, "kn": "ಶ್ಯಾಮ ಅ"}
+
+
+def test_the_words_of_night_two_go_as_its_own_kannada_has_them():
+    """A model made a younger sister of the sister-in-law, a meal of the milk, and "steamer" in Kannada letters of the ship. Night One says none of these but "fed"."""
+    english, kannada = lines_in("en", night=2), lines_in("kn", night=2)
+    words = json.loads((WORDS / "kn.json").read_text(encoding="utf-8"))["svaram"]["from_english"]
+    of_two = {"words": ("aunt", "sister-in-law", "lighthouse", "steamer", "rowboat", "rowing boat"), "on_cards": ("fed", "feed")}
+    for where, which in of_two.items():
+        rows = {word: (theirs, stands) for word, theirs, stands in words[where]}
+        for word in which:
+            theirs, stands = rows[word]
+            there = [number for number, line in english.items() if re.search(rf"\b{word}", line, re.IGNORECASE)]
+            assert there and all(re.search(stands, kannada[number]) for number in there) and re.search(stands, theirs), word
+    assert not [line for line in lines_in("en").values() if re.search(r"\b(aunt|sister-in-law|lighthouse|steamer|rowboat|rowing boat)", line, re.IGNORECASE)]

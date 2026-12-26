@@ -31,13 +31,19 @@ class Night(OneNight):
     def nights(self):
         """The nights that are here, the first one first. One that lacks anything in a language that can be chosen is not here, and then everything is as if nobody had
         heard of it; nor is any that would come after it."""
-        there = [OneNight(1, self.folder, self.sounds, self.part, self.words)]
-        for number, night in list(NIGHTS.items())[1:]:
-            one = OneNight(number, self.folder, self.sounds.with_name(name_of(number)), night.read, self.words)
+        there = [self.in_the_making(1)]
+        for number in list(NIGHTS)[1:]:
+            one = self.in_the_making(number)
             if one.missing(self.ready()):
                 break
             there.append(one)
         return tuple(there)
+
+    def in_the_making(self, number):
+        """One of the book's nights, whether everything of it is here or not: whoever makes its cards needs it before it can be here."""
+        if number == 1:
+            return OneNight(1, self.folder, self.sounds, self.part, self.words)
+        return OneNight(number, self.folder, self.sounds.with_name(name_of(number)), NIGHTS[number].read, self.words)
 
     def numbered(self, number):
         """The night of this number, or None where it is not here."""

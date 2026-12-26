@@ -23,8 +23,9 @@ class Given:
 
 
 def for_the_part(night, languages=(ENGLISH,)):
+    """`night`: the one whose cards are made. Nothing of a night before it or after it is given."""
     numbers = range(night.first, night.last + 1)
-    english, author = night.up_to(night.last, ENGLISH), night.lines("mr")
+    english, author = night.lines(ENGLISH), night.lines("mr")
     text = CARDS.format(
         **NIGHT,
         who=night.who,

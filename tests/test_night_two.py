@@ -6,6 +6,7 @@ import json
 import pytest
 
 from book import text
+from book.cards import cards_file, load_cards
 from book.checks import fault_in
 from book.ledger import Ledger
 from book.made import made_file, what_is_made
@@ -154,3 +155,24 @@ def test_a_number_that_is_missing_extra_or_of_night_one_is_seen():
 
 def test_night_one_is_not_longer_than_it_was():
     assert NIGHTS[1].lines[-1] + 1 == NUMBERS[0] == 355 and max(lines_in("en")) == 354
+
+
+# Its cards
+
+
+def cards_of(number, part):
+    return load_cards(cards_file(part, night=number))
+
+
+def test_three_cards_are_given_from_number_eleven_on_each_on_a_line_of_the_part_and_with_a_drawing_of_its_own():
+    made = cards_of(2, 1)
+    given = [card for card in made if not card.dropped]
+    assert [card.number for card in given] == [11, 18, 17] and all(355 <= card.line <= 463 for card in made)
+    assert min(card.number for card in made) == 11 and len({card.drawing for card in given}) == 3
+    assert not {card.line for card in given} & set(BY_HAND), "no card rests on a line that was put right by hand"
+
+
+def test_no_number_of_a_card_is_in_two_nights():
+    """`my_cards` holds nothing but the number: with a second one somebody would be shown the wrong card."""
+    numbers = [card.number for night, part in ((1, 2), (2, 1)) for card in cards_of(night, part)]
+    assert len(set(numbers)) == len(numbers) and max(card.number for card in cards_of(1, 2)) == 10

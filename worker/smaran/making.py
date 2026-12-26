@@ -16,14 +16,15 @@ ASKED_AT_MOST = 4  # times, for six cards each: again only while fewer stand tha
 
 
 class Making:
-    """`record` is a `Record`: it is told what became of each card. `kept`: the cards that are there already, those that were dropped too."""
+    """`record` is a `Record`: it is told what became of each card. `kept`: the cards that are there already, those that were dropped too. `after`: the highest
+    number of a card of the night before."""
 
-    def __init__(self, night, client, purse, record, kept=()):
+    def __init__(self, night, client, purse, record, kept=(), after=0):
         self._night, self._given = night, for_the_part(night)
         self._client, self._purse, self._record = client, purse, record
         self._taken = {card.line for card in kept if not card.dropped}
         self._known = {card.question[ENGLISH] for card in kept}
-        self._first = max((card.number for card in kept), default=0) + 1
+        self._first = max((card.number for card in kept), default=after) + 1
 
     async def cards(self):
         """Every new card that stands, in the book's order with its number, no two on one line of the book. Raises Plain where Sarvam refuses or

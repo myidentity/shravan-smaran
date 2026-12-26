@@ -1,0 +1,204 @@
+{
+ "cards": [
+  {
+   "number": 11,
+   "line": 370,
+   "question": {
+    "en": "How did people travel from the village to the steamer?",
+    "kn": "ಜನರು ಹಳ್ಳಿಯಿಂದ ಸ್ಟೀಮರ್‌ಗೆ ಹೇಗೆ ಪ್ರಯಾಣ ಮಾಡಿದರು?"
+   },
+   "title": {
+    "en": "Troublesome port journey",
+    "kn": "ತೊಂದರೆ ಕೊಡುವ ಬಂದರು ಪ್ರಯಾಣ"
+   },
+   "points": [
+    {
+     "en": "Shyam's bullock carts reached Harnai port.",
+     "kn": "ಶ್ಯಾಮನ ಎತ್ತಿನ ಗಾಡಿಗಳು ಹರ್ಣೆ ಬಂದರನ್ನು ತಲುಪಿದವು."
+    },
+    {
+     "en": "Shyam's people had to sit on the boatman's shoulder to reach the rowboat.",
+     "kn": "ದೋಣಿಯನ್ನು ತಲುಪಲು ಶ್ಯಾಮನ ಮನೆಯವರು ದೋಣಿಗಾರನ ಹೆಗಲ ಮೇಲೆ ಕುಳಿತುಕೊಳ್ಳಬೇಕಾಯಿತು."
+    }
+   ],
+   "drawing": "path",
+   "dropped": false
+  },
+  {
+   "number": 12,
+   "line": 419,
+   "question": {
+    "en": "What does a mother's milk truly hold?",
+    "kn": "ತಾಯಿಯ ಹಾಲಿನಲ್ಲಿ ನಿಜಕ್ಕೂ ಏನಿದೆ?"
+   },
+   "title": {
+    "en": "Milk filled with affection",
+    "kn": "ಪ್ರೀತಿಯಿಂದ ತುಂಬಿದ ಹಾಲು"
+   },
+   "points": [
+    {
+     "en": "Shyam's mother said giving with love brings supreme happiness to both.",
+     "kn": "ಶ್ಯಾಮನ ತಾಯಿ ಪ್ರೀತಿಯಿಂದ ಕೊಟ್ಟರೆ ಇಬ್ಬರಿಗೂ ಅತೀವ ಸಂತೋಷ ಸಿಗುತ್ತದೆ ಎಂದು ಹೇಳಿದಳು."
+    }
+   ],
+   "drawing": "book",
+   "dropped": true
+  },
+  {
+   "number": 13,
+   "line": 454,
+   "question": {
+    "en": "What did Shyam's mother teach about sharing?",
+    "kn": "ಶ್ಯಾಮನ ತಾಯಿ ಹಂಚಿಕೊಳ್ಳುವ ಬಗ್ಗೆ ಏನು ಕಲಿಸಿದಳು?"
+   },
+   "title": {
+    "en": "Sharing with others",
+    "kn": "ಬೇರೆಯವರ ಜೊತೆ ಹಂಚಿಕೊಳ್ಳುವುದು"
+   },
+   "points": [
+    {
+     "en": "Shyam's mother fed her sister-in-law's crying child first.",
+     "kn": "ಶ್ಯಾಮನ ತಾಯಿ ತನ್ನ ತಂಗಿಯ ಮಗ ಅಳುತ್ತಿದ್ದಾಗ ಮೊದಲು ಅವನಿಗೆ ಊಟ ಹಾಕಿದಳು."
+    },
+    {
+     "en": "Shyam's mother felt supreme joy and contentment from this act.",
+     "kn": "ಈ ಕೆಲಸದಿಂದ ಶ್ಯಾಮನ ತಾಯಿಗೆ ಅತೀವ ಸಂತೋಷ ಮತ್ತು ತೃಪ್ತಿ ಸಿಕ್ಕಿತು."
+    }
+   ],
+   "drawing": "book",
+   "dropped": true
+  },
+  {
+   "number": 14,
+   "line": 454,
+   "question": {
+    "en": "Why did Shyam's mother feed her sister's crying child first?",
+    "kn": "ಶ್ಯಾಮನ ತಾಯಿ ತನ್ನ ತಂಗಿಯ ಅಳುವ ಮಗುವಿಗೆ ಮೊದಲು ಏಕೆ ಊಟ ಹಾಕಿದಳು?"
+   },
+   "title": {
+    "en": "Mother's supreme joy",
+    "kn": "ತಾಯಿಯ ಅತೀದೊಡ್ಡ ಸಂತೋಷ"
+   },
+   "points": [
+    {
+     "en": "Shyam's mother felt deep blessedness and supreme joy from that act.",
+     "kn": "ಶ್ಯಾಮನ ತಾಯಿಗೆ ಆ ಕೆಲಸದಿಂದ ಬಹಳ ನೆಮ್ಮದಿ ಮತ್ತು ಅತೀವ ಸಂತೋಷವಾಯಿತು."
+    },
+    {
+     "en": "Shyam's mother told Shyam to give whatever one has to another.",
+     "kn": "ಶ್ಯಾಮನ ತಾಯಿ, ತನ್ನ ಬಳಿ ಇರುವುದನ್ನು ಬೇರೆಯವರಿಗೆ ಕೊಡಬೇಕು ಎಂದು ಶ್ಯಾಮನಿಗೆ ಹೇಳಿದಳು."
+    }
+   ],
+   "drawing": "book",
+   "dropped": true
+  },
+  {
+   "number": 16,
+   "line": 454,
+   "question": {
+    "en": "How did Shyam's mother comfort a crying child during the trip?",
+    "kn": "ಪ್ರಯಾಣದ ಸಮಯದಲ್ಲಿ ಅಳುತ್ತಿದ್ದ ಮಗುವನ್ನು ಶ್ಯಾಮನ ತಾಯಿ ಹೇಗೆ ಸಮಾಧಾನ ಮಾಡಿದಳು?"
+   },
+   "title": {
+    "en": "Mother's selfless comfort",
+    "kn": "ಅಮ್ಮನ ನಿಸ್ವಾರ್ಥ ಸಾಂತ್ವನ"
+   },
+   "points": [
+    {
+     "en": "Shyam's mother never grumbled about this act.",
+     "kn": "ಶ್ಯಾಮನ ತಾಯಿ ಈ ಕೆಲಸದ ಬಗ್ಗೆ ಎಂದೂ ಗೊಣಗಲಿಲ್ಲ."
+    }
+   ],
+   "drawing": "book",
+   "dropped": true
+  },
+  {
+   "number": 18,
+   "line": 454,
+   "question": {
+    "en": "Why did Shyam's mother feed her sister-in-law's child first?",
+    "kn": "ಶ್ಯಾಮನ ತಾಯಿ ತನ್ನ ಅತ್ತಿಗೆಯ ಮಗುವಿನ ಮೊದಲೆ ಯಾಕೆ ಹಾಲುಣಿಸಿದಳು?"
+   },
+   "title": {
+    "en": "Mother's supreme compassion",
+    "kn": "ತಾಯಿಯ ಮಹಾ ಕರುಣೆ"
+   },
+   "points": [
+    {
+     "en": "Shyam's mother took the crying child from the aunt.",
+     "kn": "ಶ್ಯಾಮನ ತಾಯಿ ಅಳುತ್ತಿದ್ದ ಮಗುವನ್ನು ಅತ್ತೆಯಿಂದ ತೆಗೆದುಕೊಂಡಳು."
+    },
+    {
+     "en": "Shyam's mother fed the child at her own breast lovingly.",
+     "kn": "ಶ್ಯಾಮನ ತಾಯಿ ಮಗುವಿಗೆ ಪ್ರೀತಿಯಿಂದ ತನ್ನ ಎದೆಹಾಲು ಕುಡಿಸಿದಳು."
+    }
+   ],
+   "drawing": "hands",
+   "dropped": false
+  },
+  {
+   "number": 19,
+   "line": 454,
+   "question": {
+    "en": "Why did Shyam's mother feed her sister's child first?",
+    "kn": "ಶ್ಯಾಮನ ತಾಯಿ ತನ್ನ ತಂಗಿಯ ಮಗುವಿಗೆ ಮೊದಲು ಯಾಕೆ ಹಾಲುಣಿಸಿದಳು?"
+   },
+   "title": {
+    "en": "Mother's supreme joy",
+    "kn": "ಅಮ್ಮನ ಅತಿ ದೊಡ್ಡ ಸಂತೋಷ"
+   },
+   "points": [
+    {
+     "en": "Shyam's mother felt contentment while feeding her sister-in-law's child.",
+     "kn": "ಶ್ಯಾಮನ ತಾಯಿ ತನ್ನ ಅತ್ತಿಗೆಯ ಮಗುವಿಗೆ ಹಾಲುಣಿಸುವಾಗ ಸಂತೋಷಪಟ್ಟಳು."
+    }
+   ],
+   "drawing": "book",
+   "dropped": true
+  },
+  {
+   "number": 17,
+   "line": 461,
+   "question": {
+    "en": "What did Shyam's mother mean by giving to others?",
+    "kn": "ಶ್ಯಾಮನ ತಾಯಿ ಬೇರೆಯವರಿಗೆ ಕೊಡುವ ಬಗ್ಗೆ ಏನು ಹೇಳಲು ಹೊರಟಿದ್ದಳು?"
+   },
+   "title": {
+    "en": "Supreme joy in giving",
+    "kn": "ಕೊಡುವುದರಲ್ಲೇ ಅತೀವ ಆನಂದ"
+   },
+   "points": [
+    {
+     "en": "Shyam's mother said stopping another's tears brings supreme happiness.",
+     "kn": "ಶ್ಯಾಮನ ತಾಯಿ ಇನ್ನೊಬ್ಬರ ಕಣ್ಣೀರನ್ನು ನಿಲ್ಲಿಸುವುದು ಅತೀವ ಸಂತೋಷವನ್ನು ಕೊಡುತ್ತದೆ ಎಂದು ಹೇಳಿದಳು."
+    }
+   ],
+   "drawing": "lamp",
+   "dropped": false
+  },
+  {
+   "number": 15,
+   "line": 462,
+   "question": {
+    "en": "What feeling did Shyam's mother get from feeding her sister-in-law's child?",
+    "kn": "ಶ್ಯಾಮನ ತಾಯಿ ತನ್ನ ತಂಗಿಯ ಮಗನಿಗೆ ಊಟ ಹಾಕಿದಾಗ ಅವಳಿಗೆ ಹೇಗನ್ನಿಸಿತು?"
+   },
+   "title": {
+    "en": "Blessedness and supreme joy",
+    "kn": "ಪರವಶತೆ ಮತ್ತು ಅತೀವ ಸಂತೋಷ"
+   },
+   "points": [
+    {
+     "en": "Shyam's mother felt a deep feeling of being blessed.",
+     "kn": "ಶ್ಯಾಮನ ತಾಯಿಗೆ ತಮಗೆ ತುಂಬಾ ಪುಣ್ಯ ಬಂದಿದೆ ಎಂಬ ಆಳವಾದ ಭಾವನೆ ಉಂಟಾಯಿತು."
+    },
+    {
+     "en": "Shyam's mother felt supreme joy and contentment from that act.",
+     "kn": "ಶ್ಯಾಮನ ತಾಯಿಗೆ ಆ ಕೆಲಸದಿಂದ ಅತೀವ ಸಂತೋಷ ಮತ್ತು ತೃಪ್ತಿ ಸಿಕ್ಕಿತು."
+    }
+   ],
+   "drawing": "book",
+   "dropped": true
+  }
+ ]
+}
