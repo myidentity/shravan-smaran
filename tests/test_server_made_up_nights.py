@@ -72,6 +72,8 @@ async def test_the_stand_in_says_of_each_night_what_the_real_server_says(both, c
         async with both[0].http.get(f"{server.address}/night/{at}{code}.json") as answer:
             nights.append(await answer.json())
     real, stand_in = nights
+    real["sound"], word = real["sound"].split("?v=")  # made of the file's bytes: the stand-in's files are never made anew, so its address has none
+    assert word
     assert set(real) == set(stand_in) and set(real["pictures"]) == set(stand_in["pictures"])
     assert real == stand_in and real["pictures"]["by_ear"] and real["pictures"]["plates"]
 

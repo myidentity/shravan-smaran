@@ -9,6 +9,7 @@ from aiohttp import WSCloseCode, WSMsgType, web
 
 from book.shelf import can_be_read, load_shelf
 from server.addresses import AddressOf
+from server.book_sound import answered, with_its_word
 from server.discussion_moves import ClubMoves
 from server.limits import Limits
 from server.live import Live, Times
@@ -76,8 +77,7 @@ async def _run(what):
 async def _headers(request, response):
     """The club's address is the key to the club: no other site may learn it as the place somebody came from."""
     response.headers["Referrer-Policy"] = "no-referrer"
-    if not request.path.startswith("/sound/"):
-        response.headers["Cache-Control"] = "no-cache"
+    response.headers.setdefault("Cache-Control", "no-cache")  # the sound of a part says itself how long it may be kept
 
 
 class _Files:
@@ -143,7 +143,7 @@ class _Files:
                 "first": night.first,
                 "last": night.last,
                 "seconds": night.seconds(language),
-                "sound": f"/sound/{at}{language}.m4a",
+                "sound": with_its_word(f"/sound/{at}{language}.m4a", night.sound(language)),
                 "lines": {number: lines[number] for number in starts if number in lines},
                 "starts": starts,
                 "pictures": _pictures(night),
@@ -151,8 +151,7 @@ class _Files:
         )
 
     async def sound(self, request):
-        """In byte ranges, which `FileResponse` does by itself. An iPhone plays it under this type only."""
-        return web.FileResponse(self._which(request).sound(self._ready(request)), headers={"Content-Type": "audio/mp4"})
+        return answered(request, self._which(request).sound(self._ready(request)))
 
     def _which(self, request):
         """The night of this address: Night One's has no number, and none of its own stands beside it."""

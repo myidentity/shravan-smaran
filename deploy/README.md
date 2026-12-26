@@ -40,6 +40,7 @@ The files here hold made-up places: `example.org`, the user `app`, `/home/app`. 
 
    **Night Two is in the app only when all of this lies there for English and Kannada.** If one file is missing nobody hears that there is a Night Two, and everything else goes on as before. The server says
    at its start which nights are here, and which file one lacks. The server and the worker look once, when they start: copy the sound first, then start both.
+   A part that was recorded anew has new times, and those come with the code: stop both, bring the code and its sound, and start both. A page that lay open meanwhile asks for the new ones by itself.
 
    The pictures need nothing: the ten files of Night One and the twelve of Night Two (`book/shyamchi_aai/pictures/`, 2.5 MB together) and the page's paper come
    with the code. So do the books of the shelf and their vectors (`book/shelf.json`, `book/shelf_vectors.json`): asking the shelf wants the key, and nothing else.
