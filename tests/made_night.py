@@ -1,23 +1,27 @@
-"""A made-up night for the tests: three lines nobody hears, then ten lines, each a second of a plain tone, but for the first
-in Kannada, which takes longer.
+"""A made-up book of two nights for the tests. Night One: three lines nobody hears, then ten lines, each a second of a plain tone, but for the first
+in Kannada, which takes longer. Night Two: eight lines more, whose first takes longer still in Kannada: whoever takes the seconds of one night, or of one language, for another's is wrong.
 
-`night_in(folder)` writes its files just as `book.text` and `book.record` leave the real ones.
+`night_in(folder)` writes their files just as `book.text` and `book.record` leave the real ones; `night_in(folder, nights=1)` is a book in which Night Two is not here.
 """
 
+import json
 import shutil
 import subprocess
 
 from book.about import SHEET
 from book.cut import FOLDER
 from book.night import NIGHT, times_file, write_json, write_lines
+from book.one_night import called_file
 from book.reading import Night
-from tests.made_cards import cards_in
+from tests.made_cards import cards_in, cards_of_two_in
 from tests.made_evening import evening_in
 from tests.made_pictures import pictures_in
 
 FIRST, LAST, PART = 4, 13, 2
 SECONDS_A_LINE = 1.0
 LATER = {"kn": 1.5}  # lines: the Kannada takes so much longer over its first, so each after it begins later than the English one that follows
+TWO, TWO_FIRST, TWO_LAST, TWO_PART = "night-02", 14, 21, 1
+LATER_IN_TWO = {"kn": 2.5}
 UNHEARD = {"en": 2, "mr": 3}  # line 2 has no Kannada, line 3 neither Kannada nor English
 
 LINES = {
@@ -52,18 +56,45 @@ LINES = {
     "hi": {n: f"पंक्ति {n}." for n in range(1, LAST + 1)},
     "te": {n: f"వాక్యం {n}." for n in range(1, LAST + 1)},
 }
+LINES_OF_TWO = {
+    "mr": {n: f"ओळ {n} मराठी." for n in range(TWO_FIRST, TWO_LAST + 1)},
+    "en": {
+        14: "The next year a lamp stood on the hill.",
+        15: "Bhika rowed them out at dusk.",
+        16: "The lamp turned red, and then dark.",
+        17: "A child in the boat cried.",
+        18: "Mother took it in her arms.",
+        19: "The child slept.",
+        20: "Shyam asked why she had done it.",
+        21: "Because it cried, she said.",
+    },
+    "kn": {
+        14: "ಮುಂದಿನ ವರ್ಷ ಗುಡ್ಡದ ಮೇಲೆ ಒಂದು ದೀಪ ನಿಂತಿತ್ತು.",
+        15: "ಸಂಜೆ ಭಿಕಾ ಅವರನ್ನು ದೋಣಿಯಲ್ಲಿ ಕರೆದೊಯ್ದ.",
+        16: "ದೀಪ ಕೆಂಪಾಯಿತು, ಆಮೇಲೆ ಆರಿತು.",
+        17: "ದೋಣಿಯಲ್ಲಿ ಒಂದು ಮಗು ಅತ್ತಿತು.",
+        18: "ತಾಯಿ ಅದನ್ನು ಎತ್ತಿಕೊಂಡಳು.",
+        19: "ಮಗು ಮಲಗಿತು.",
+        20: "ಹಾಗೆ ಏಕೆ ಮಾಡಿದೆ ಎಂದು ಶ್ಯಾಮ ಕೇಳಿದ.",
+        21: "ಅದು ಅಳುತ್ತಿತ್ತು, ಅದಕ್ಕೆ ಎಂದಳು.",
+    },
+    "hi": {n: f"पंक्ति {n}." for n in range(TWO_FIRST, TWO_LAST + 1)},
+    "te": {n: f"వాక్యం {n}." for n in range(TWO_FIRST, TWO_LAST + 1)},
+}
+WHO_IN_TWO = "Bhika is a boatman."
+CALLED = {"en": "The lamp on the hill", "kn": "ಗುಡ್ಡದ ದೀಪ"}
 WITH_SOUND = ("en", "kn", "hi")
 WHO = "Shyam is a boy. Mother is his mother."
 
 
-def starts_in(language, lines, seconds_a_line):
+def starts_in(language, lines, seconds_a_line, later=LATER):
     """The second at which each of so many lines starts in this language's sound, and with them where the sound ends."""
-    later = LATER.get(language, 0)
+    later = later.get(language, 0)
     return [0.0, *(round((k + later) * seconds_a_line, 2) for k in range(1, lines + 1))]
 
 
-def night_in(folder):
-    """The made-up night, written into `folder` and opened."""
+def night_in(folder, nights=2):
+    """The made-up book, written into `folder` and opened."""
     texts, sounds = folder / "texts", folder / "sounds"
     texts.mkdir(parents=True)
     for language, lines in LINES.items():
@@ -79,7 +110,25 @@ def night_in(folder):
     cards_in(texts, sounds, PART)
     pictures_in(texts, PART, FIRST, LAST)
     evening_in(texts, PART)
+    if nights == 2:
+        _night_two_in(texts, sounds.with_name(TWO))
     return Night(folder=texts, sounds=sounds, part=PART)
+
+
+def _night_two_in(texts, sounds):
+    """Everything of it that makes it be here (`book/one_night.py`, `missing`)."""
+    for language, lines in LINES_OF_TWO.items():
+        write_lines(texts / f"{TWO}.{language}.tsv", lines)
+    (texts / f"{TWO}.who.txt").write_text(WHO_IN_TWO + "\n", encoding="utf-8")
+    (texts / f"{TWO}.people.txt").write_text("Shyam\nBhika\n", encoding="utf-8")
+    called_file(texts, 2).write_text(json.dumps(CALLED, ensure_ascii=False), encoding="utf-8")
+    for place, language in enumerate(WITH_SOUND):
+        *begins, seconds = starts_in(language, TWO_LAST - TWO_FIRST + 1, SECONDS_A_LINE, LATER_IN_TWO)
+        starts = {str(TWO_FIRST + k): second for k, second in enumerate(begins)}
+        write_json(times_file(language, TWO_PART, texts, 2), {"language": language, "part": TWO_PART, "seconds": seconds, "starts": starts})
+        _tone(sounds / language / f"part-{TWO_PART}.m4a", seconds, 350 + 100 * place)
+    cards_of_two_in(texts, sounds, TWO_PART)
+    pictures_in(texts, TWO_PART, TWO_FIRST, TWO_LAST, night=2)
 
 
 def _tone(path, seconds, hertz):

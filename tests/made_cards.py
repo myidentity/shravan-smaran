@@ -3,7 +3,7 @@ by whoever read them."""
 
 import shutil
 
-from book.cards import Card, cards_file, sound_file, write_cards
+from book.cards import SIDES, Card, cards_file, sound_file, write_cards
 
 CARDS = [
     {
@@ -40,6 +40,37 @@ CARDS = [
         "points": [{"en": "Shyam and Shyam’s mother drank.", "kn": "ಶ್ಯಾಮ ಮತ್ತು ಶ್ಯಾಮನ ತಾಯಿ ನೀರು ಕುಡಿದರು."}],
     },
 ]  # fmt: skip
+
+
+CARDS_OF_TWO = [
+    {
+        "number": 11, "line": 15, "drawing": "path", "dropped": False,
+        "question": {"en": "Who rowed them out?", "kn": "ಅವರನ್ನು ದೋಣಿಯಲ್ಲಿ ಯಾರು ಕರೆದೊಯ್ದರು?"},
+        "title": {"en": "Out at dusk", "kn": "ಸಂಜೆಯ ದೋಣಿ"},
+        "points": [{"en": "Bhika rowed the boat.", "kn": "ಭಿಕಾ ದೋಣಿ ನಡೆಸಿದ."}],
+    },
+    {
+        "number": 12, "line": 16, "drawing": "lamp", "dropped": False,
+        "question": {"en": "What did the lamp do?", "kn": "ದೀಪ ಏನು ಮಾಡಿತು?"},
+        "title": {"en": "Red, then dark", "kn": "ಕೆಂಪು, ಆಮೇಲೆ ಕತ್ತಲೆ"},
+        "points": [{"en": "The lamp turned red.", "kn": "ದೀಪ ಕೆಂಪಾಯಿತು."}],
+    },
+    {
+        "number": 13, "line": 18, "drawing": "hands", "dropped": False,
+        "question": {"en": "What did Shyam’s mother do with the child?", "kn": "ಶ್ಯಾಮನ ತಾಯಿ ಮಗುವನ್ನು ಏನು ಮಾಡಿದಳು?"},
+        "title": {"en": "In her arms", "kn": "ಅವಳ ತೋಳಲ್ಲಿ"},
+        "points": [{"en": "Shyam’s mother took the child in her arms.", "kn": "ಶ್ಯಾಮನ ತಾಯಿ ಮಗುವನ್ನು ಎತ್ತಿಕೊಂಡಳು."}],
+    },
+]  # fmt: skip
+
+
+def cards_of_two_in(texts, sounds, part):
+    """The three of Night Two, whose numbers go on after Night One's, and every side of them said aloud: else the night would not be here."""
+    write_cards(cards_file(part, texts, night=2), [Card(**card) for card in CARDS_OF_TWO])
+    for language in ("en", "kn"):
+        for card in CARDS_OF_TWO:
+            for side in SIDES:
+                shutil.copy(sounds / language / f"part-{part}.m4a", sound_file(sounds, language, card["number"], side))
 
 
 def cards_in(texts, sounds, part):

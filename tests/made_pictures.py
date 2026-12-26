@@ -30,7 +30,7 @@ def files_in(folder):
         Image.new("RGB", SIZE, colour).save(folder / IN / f"{name}.webp", lossless=True)
 
 
-def pictures_in(texts, part, first, last):
+def pictures_in(texts, part, first, last, night=1):
     """The table and the files beside a night's texts, where the real ones lie."""
-    write_json(pictures_file(part, texts), table_for(first, last))
+    write_json(pictures_file(part, texts, night=night), table_for(first, last))
     files_in(texts / "pictures")
