@@ -1,6 +1,6 @@
 """What asking may cost in a day. Before each request four sums are looked at: hers and her address's, or her club's; everybody's; and that
 of the whole ledger. The last rupees of everybody's day are kept for typed questions, so that talking ends first. In an open evening the sum of the visit
-and that of all visits of the day stand in the place of the club's. Letters that are put into another language have two sums of their own, beside everybody's.
+and that of all visits of the day stand in the place of the club's. Letters that are put into another language have two sums of their own, beside everybody's, and so has asking the shelf: hers, her address's, and the shelf's.
 """
 
 from dataclasses import dataclass
@@ -13,6 +13,7 @@ from worker.writer import MOST_TOKENS_OUT
 NEARLY_NOTHING = 1e-9  # so much a sum of many small ones may be off
 BESIDE_THE_LINES = 4000  # bytes, of the instruction, the question and who is who
 VISITS = "evening"  # how the ledger calls what was spent in open evenings
+THE_SHELF = "shelf"  # the same for what was asked of the shelf
 A_VISIT_TAKES = 1.5  # rupees: what a whole visit is expected to cost. So much is set aside for each when it begins
 
 
@@ -33,6 +34,20 @@ class Payer:
 
     person: str  # the name of their own room (`server.settings.own_room`)
     club: str  # the name of the club's room (`server.settings.club_room`)
+
+
+@dataclass(frozen=True)
+class AtTheShelf:
+    """Who asks the shelf. Whoever is nobody yet counts as one person with everybody else who is nobody and comes from her address. All whose address the server cannot tell have one mark
+    together (`server/addresses.py`): what one address may use up holds for all of them, and what one person may, for all of them who are nobody. Where there is no mark at all, only
+    the address's sum does not hold."""
+
+    room: str | None  # the name of their own room, or None for who is nobody yet
+    mark: str | None  # of the address
+
+    @property
+    def person(self):
+        return self.room or f"nobody at {self.mark}"
 
 
 def of_a_talk(room, evening=False):
@@ -67,6 +82,19 @@ class Spending:
     def letters_purse(self, payer):
         """What the requests for one letter are paid from."""
         return _LettersPurse(self, payer)
+
+    def shelf_purse(self, asker):
+        """What the requests of one asking of the shelf are paid from."""
+        return _ShelfPurse(self, asker)
+
+    def shelf_is_over(self, asker, needs):
+        """Whether less than one asking needs is left today for them. What is under way just now does not count."""
+        return self._left_for_the_shelf(self._purse.sums().settled, asker) < needs
+
+    def shelf_is_open(self, needs):
+        """Whether the day has an asking left for anybody at all: the shelf's own top is not looked at, for whoever comes to that is told so."""
+        spent, limits = self._purse.sums().settled, self._limits
+        return min(self._purse.limit - spent(), limits.rupees_a_day - limits.rupees_for_typing - spent(self._today())) >= needs
 
     def over(self, whose):
         """What is used up today for somebody, alone or in a club: None, "talk" or "all". What is under way just now does not count."""
@@ -108,6 +136,16 @@ class Spending:
         about = {"day": self._today(), "letters": payer.person, "letters_club": payer.club, "club": payer.club}
         return self._purse.hold(COMMAND, product, most, about=about, also=look)
 
+    def hold_at_the_shelf(self, product, most, asker):
+        """The same around a request of an asking of the shelf."""
+
+        def look(most):
+            if most > self._left_for_the_shelf(self._purse.sums().of, asker) + NEARLY_NOTHING:
+                raise OutOfMoney("Stopped at what asking the shelf may cost in a day.")
+
+        about = {"day": self._today(), "shelf": THE_SHELF, "shelf_person": asker.person, "shelf_address": asker.mark}
+        return self._purse.hold(COMMAND, product, most, about=about, also=look)
+
     def must_be_left(self, cost, whose, typed, alone):
         """Raises OutOfMoney if so much is not left for them now. Nothing is held."""
         if cost > self._left(self._purse.sums().of, whose, typed, alone) + NEARLY_NOTHING:
@@ -138,6 +176,19 @@ class Spending:
             limits.rupees_for_letters_a_club - spent(today, letters_club=payer.club),
         )
 
+    def _left_for_the_shelf(self, spent, asker):
+        """The same for the shelf. It too leaves the last rupees of everybody's day to typed questions."""
+        limits, today = self._limits, self._today()
+        left = [
+            self._purse.limit - spent(),
+            limits.rupees_a_day - limits.rupees_for_typing - spent(today),
+            limits.rupees_for_shelf - spent(today, shelf=THE_SHELF),
+            limits.rupees_for_shelf_a_person - spent(today, shelf_person=asker.person),
+        ]
+        if asker.mark is not None:
+            left.append(limits.rupees_for_shelf_an_address - spent(today, shelf_address=asker.mark))
+        return min(left)
+
     def _today(self):
         return day_of(self._clock())
 
@@ -160,3 +211,11 @@ class _LettersPurse:
 
     def take(self, product, most):
         return self._spending.hold_for_a_letter(product, most, self._payer)
+
+
+class _ShelfPurse:
+    def __init__(self, spending, asker):
+        self._spending, self._asker = spending, asker
+
+    def take(self, product, most):
+        return self._spending.hold_at_the_shelf(product, most, self._asker)
