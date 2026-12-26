@@ -13,7 +13,7 @@ it is forgotten. Shravan Smaran answers each of these, with one book:
   pictures are our own, drawn for this book by code.
 - **It answers** when you are lost, in your own language, and never tells you what comes next.
 - **It brings your people.** Those you know hear it with you, a grandmother in Kannada and her grandson in English, like a call; nobody has homework.
-- **It stays with you.** A few small cards bring it back in the days after.
+- **It stays with you.** A few small cards bring it back in the days after, and what you kept from a night you can send to somebody you know, as a picture.
 
 Being built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, on the track Read More Books. **Read more:** the book comes to you, by ear or
 by eye, with your people. **Remember it:** you asked it your own questions, you saw each moment, and three small cards come back.
@@ -68,6 +68,8 @@ them in the text, like plates in a book.
   under them ([letters](#letters)). A letter stays closed until you have finished that night. And whoever is in a club can leave it, with their place and their cards. Two letters went between
   two browsers driven by a script with the real Sarvam, one from English into Kannada and one back: the second stood on the other's page, in her language, 0.3 seconds after it was sent, and
   each cost less than half a paisa.
+  Then coming back: whoever has finished the night sees how far they have come, says when in their day the book suits them, and sends somebody a picture of what they kept from it
+  ([what is on it](#what-you-kept)). It was walked by a script with made-up sheets for sharing, not with a real phone or a messenger.
 
 ## Run it
 
@@ -172,6 +174,18 @@ in English and Kannada, were put into the other language once. **Five of the six
 in none of them did "I" become "he". The Kannada among them was written and read by the AI that builds this app, and by no reader of Kannada. Nothing checks a letter but code, which looks at its letters, its length and its names;
 what does not come right is tried again later, three times a day at most, and until then the letter stands in its writer's own words. A letter is never held back and never lost for a language's sake.
 
+### What you kept
+
+Whoever has finished the night finds it on the first screen, with a tick, and "Share what you kept". That is one picture, made on your phone and nowhere else: one to three of the night's cards, each with its
+headline and the book's own sentence, and your first name if you want it there. What you see is the file that is sent. **Nothing else can come onto it:** no question you asked, no letter, no name of a club or
+a friend, and no club's address; with it goes one sentence and the address of the app's first page. The server is told that the picture was opened, and nothing of what becomes of it. A card of the book can also be
+sent from its back, as plain words: its headline, the book's sentence and the same address. A card of your own question cannot.
+
+**It reminds you of nothing.** "When suits you?" (going to work, after dinner, before sleep, any time) is kept on your phone and told to nobody. All it does is one sentence, from the day after on. No days are
+counted, no badge, no notification, no "you missed".
+
+Whoever is sent the address sees the app's name, one sentence and a picture of the banyan in a messenger, the same for every address, so that it never says whose club it is.
+
 ### The cards
 
 The three cards of the night are part of the book, the same for everybody, in [one file](book/shyamchi_aai/night-01.part-2.cards.json) that is here in git. `python -m worker.smaran.night`
@@ -263,7 +277,7 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
 
 ## What does not work yet
 
-- No cards from what a club talked about. No list of all your cards, and no reminder: they wait in the app until you open it. Whoever read alone and was in a club before clubs could be started on the page is still two
+- No cards from what a club talked about. No list of all your cards, and no reminder: they wait in the app until you open it. Night Two is not here yet, and the first screen says so. Whoever read alone and was in a club before clubs could be started on the page is still two
   people to the app, each with cards of their own; who starts a club or comes into one now stays one person, with their place, their questions and their cards.
 - **A card can be wrong.** The three of the night were read against the lines in English, by the AI that builds this app and by no person; what the checks had let through held one untrue point ("women would laugh at
   his mother": they would laugh at him). A card of your own question is read by nobody. It shows only an answer that was checked against the lines, one given aloud is asked again in writing for
@@ -288,7 +302,9 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
 - Only the second part of Night One can be read, about six minutes, in English and Kannada. **Only this part has pictures,** ten of them. Their faces are
   much alike. What they add to the book's lines (a wet cloth on her brow, slates, shawls and caps, a tall brass lamp, Krishna's pennant) is made up,
   and nobody who knows a Konkan house of 1900 has looked at them. There is no picture on a card, on the first screen or in a talk.
-- Where you stopped is kept for the browser you read in. Another phone begins anew.
+- Where you stopped is kept for the browser you read in. Another phone begins anew. When the book suits you, which cards stand on your picture and the name on it are kept in that browser only.
+- **No real phone's way of sharing, and no real messenger, has been tried with the picture.** Where a phone's sheet takes no file, only the words are sent, and the picture can be kept.
+- The phone's own back key leaves the app from every screen.
 - **No real phone and no real voice has been tried**, only browsers with a made-up microphone.
 - **An answer can be wrong.** What is asked in writing is answered in English first and checked against the lines; only what passes is put into your
   language, and else you get its first sentence, or the book's own line. In the last tries something untrue, or not told yet, was found in 1 of 18 English
