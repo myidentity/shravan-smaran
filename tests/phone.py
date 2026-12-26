@@ -14,6 +14,11 @@ def words_in(language):
     return json.loads((WORDS / f"{language}.json").read_text(encoding="utf-8"))
 
 
+def of_night(sentence, words, number=1):
+    """A sentence of the page's own that names a night, as it stands on the screen for this one. `words`: the whole file of a language."""
+    return sentence.format(night=words["alone"]["nights"][number - 1])
+
+
 class Phone:
     def __init__(self, browser, language, size=TALL, look="light", voices=None, scale=1):
         """`voices` is {name: path of a sound file}: what this phone's owner can say."""

@@ -1,5 +1,5 @@
 """Coming back, through the real page and the real server: she reads the night to its end by eye, comes to the first screen of whoever has finished, says when the book suits her, changes the
-picture of what she kept and sends it, and stands there again on the next day. Alone and in a club that writes, in both languages, every step pressed and the page never loaded again: the server's clock and the phone's turn together."""
+picture of what she kept and sends it, and stands there again on the next day. Alone and in a club that writes, in both languages, in a book of one night (from one into the next leads `test_walk_night_two.py`), every step pressed and the page never loaded again: the server's clock and the phone's turn together."""
 
 import json
 import sqlite3
@@ -10,7 +10,7 @@ from tests.made_night import FIRST, LAST
 from tests.page_alone_browser import everything, has, scroll_to, seen, tap
 from tests.page_browser import browser, wait_for  # noqa: F401
 from tests.page_kept_browser import PAINTS, TAKES, handed, on_it
-from tests.phone import words_in
+from tests.phone import of_night, words_in
 from tests.test_page_back_hour import EVERY_WORD_OUT, chosen, greets, held
 from tests.test_walk_alone import A_DAY, Alone
 from tests.test_walk_cards import AtNoon
@@ -22,9 +22,9 @@ HER_CLOCK = "window.ahead = {ahead}; (() => {{ const now = Date.now.bind(Date); 
 
 
 @pytest.fixture(params=["en", "kn"])
-def alone(request, tmp_path, made_night, browser, monkeypatch):  # noqa: F811
+def alone(request, tmp_path, one_night, browser, monkeypatch):  # noqa: F811
     monkeypatch.setattr("tests.test_walk_alone.Clock", AtNoon)
-    with Alone(tmp_path, made_night, browser, request.param) as app:
+    with Alone(tmp_path, one_night, browser, request.param) as app:
         app.context.add_init_script(HER_CLOCK.format(ahead=round(app.clock.ahead * 1000)))
         app.context.add_init_script(EVERY_WORD_OUT)
         app.context.add_init_script(PAINTS + TAKES)
@@ -108,7 +108,7 @@ def test_she_finishes_says_when_it_suits_her_sends_what_she_kept_and_comes_back_
     # The arrow leads to how far she has come.
     tap(page, "leave")
     page.wait_for_selector(".phone.home")
-    assert page.locator(".home h1").inner_text() == back["finished"] and chosen(page) == [] and greets(page) is None
+    assert page.locator(".home h1").inner_text() == of_night(back["finished"], words) and chosen(page) == [] and greets(page) is None
     assert has(page, "restart") and not has(page, "go_on") and page.locator(".main").all_inner_texts() == [back["share"]]
     alone.is_hers(page)
     tap(page, "suits", "sleep")

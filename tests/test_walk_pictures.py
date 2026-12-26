@@ -10,7 +10,7 @@ from book.pictures import pictures_file
 from tests.made_call import LIBRARY
 from tests.page_alone_browser import tap
 from tests.page_browser import FONTS, _font, browser, wait_for  # noqa: F401
-from tests.phone import words_in
+from tests.phone import of_night, words_in
 from tests.real_night import PART, the_books_night
 from tests.test_walk_alone import TYPED, WATCH_BOOK, Alone
 from tests.test_walk_cards import GUEST, Together
@@ -85,10 +85,10 @@ def test_alone_each_of_the_sixteen_comes_at_its_line_with_a_stop_and_a_question_
 
     tap(page, "go_on")
     wait_for(page, lambda: alone.her["furthest"] == alone.night.last, seconds=50)
-    page.locator("#app").get_by_text(words_in(alone.code)["cards"]["finished_night"]).wait_for()  # the evening's cards come first, on the bench
+    page.locator("#app").get_by_text(of_night(words_in(alone.code)["cards"]["finished_night"], words_in(alone.code))).wait_for()  # the evening's cards come first, on the bench
     page.wait_for_timeout(850)
     page.get_by_role("button", name=words_in(alone.code)["alone"]["label"]["back"]).click()
-    page.locator("#app").get_by_text(words_in(alone.code)["alone"]["the_end"][0]).wait_for()
+    page.locator("#app").get_by_text(of_night(words_in(alone.code)["alone"]["the_end"][0], words_in(alone.code))).wait_for()
     assert page.evaluate(SHOWN) == moment_of(table, alone.night.last), "the end is the sheet with the last picture"
     each_came_at_its_line_and_none_before(page.evaluate("seen"), table)
 

@@ -113,7 +113,7 @@ def each_reads_at_home(apart):
     """Asha by eye, Meera by ear and a little further. Nobody of them becomes a second person."""
     asha, meera = apart.both
     for phone, way in ((asha, "read_myself"), (meera, "read_to_me")):
-        phone.page.get_by_role("button", name=phone.words["letters"]["step"]["read"].format(night=phone.words["alone"]["night"])).click()
+        phone.page.get_by_role("button", name=phone.words["letters"]["step"]["read"].format(night=phone.words["alone"]["nights"][0])).click()
         phone.page.wait_for_url("**/")
         phone.tap(way)
     meera.wait_until(lambda: meera.state()["you"]["line"] >= FIRST + 6, 15, "the book is read to her")

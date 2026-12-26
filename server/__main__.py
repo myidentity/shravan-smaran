@@ -12,6 +12,7 @@ from functools import partial
 
 from aiohttp import web
 
+from book.night import NIGHTS
 from book.reading import Night
 from book.sarvam import KEY_NAME, Plain, run_plainly, tell
 from server.app import create_app
@@ -58,14 +59,24 @@ async def _in_the_loop(make_written, args, limits, about):
     return create_app(written=make_written(), db_path=args.db, limits=limits, behind_a_proxy=args.behind_a_proxy, **about)
 
 
+def _say_which_nights(night):
+    """To every reader a night of which one file is missing is as if there were none: whoever runs the server is told of it."""
+    if not night.ready():
+        return tell("No language has its sound on this machine yet, so nobody can choose one.")
+    here = [str(one.number) for one in night.nights]
+    tell(f"The nights that are here: {' and '.join(here)}.")
+    if after := next((number for number in NIGHTS if number > len(here)), None):
+        gone = night.in_the_making(after).missing(night.ready())
+        tell(f"Night {after} is not here: {len(gone)} of its files {'is' if len(gone) == 1 else 'are'} missing, the first is {gone[0]}.")
+
+
 def _serve(args, env, night, times, written_answers, clock):
     calls, limit, limits = Calls(livekit(env), agent_name(env)), _rupees(args.limit), limits_of(args)
     _must_have_sarvams_key(env)
     night.pictures()  # a table that is wrong is said here, and not to the first reader
     open_db(args.db, may_bring_over=True).close()  # one that cannot be used is said before anything has begun
     make_written = partial(written_answers, env, db_path=args.db, night=night, limit=limit, limits=limits, clock=clock)
-    if not night.ready():
-        tell("No language has its sound on this machine yet, so nobody can choose one.")
+    _say_which_nights(night)
     try:
         web.run_app(
             _in_the_loop(make_written, args, limits, {"night": night, "calls": calls, "times": times, "clock": clock}),

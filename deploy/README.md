@@ -32,7 +32,7 @@ The files here hold made-up places: `example.org`, the user `app`, `/home/app`. 
    ```
 
    Night Two the same, with `--night 2 --part 1`, into `data/sound/night-02/<language>/part-1.m4a`. **It is in the app only when all of it lies there for English and Kannada, the voices of its three cards too**
-   (`--night 2 --sounds` below: twelve files, of the cards 11, 17 and 18). If one is missing nobody hears that there is a Night Two, and everything else goes on as before. The server and the worker look once, when they start:
+   (`--night 2 --sounds` below: twelve files, of the cards 11, 17 and 18). If one is missing nobody hears that there is a Night Two, and everything else goes on as before. The server says at its start which nights are here, and which file one lacks. The server and the worker look once, when they start:
    copy the sound first, then start both.
 
    The pictures need nothing: the ten files of Night One and the twelve of Night Two (`book/shyamchi_aai/pictures/`, 2.5 MB together) and the page's paper come

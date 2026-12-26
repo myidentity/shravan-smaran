@@ -13,6 +13,7 @@ from tests.made_club_svaram import ClubSvaram
 from tests.made_evening import FROM, TURNS
 from tests.made_night import FIRST, LAST, LINES, _tone
 from tests.page_server import PAGE
+from tests.phone import of_night
 from tests.walk import FONTS, Lines
 from tests.walk import browser  # noqa: F401
 from tests.worker_discussion_sarvam import HARMLESS, HID
@@ -187,7 +188,7 @@ def svaram_is_asked(visit):
 def the_night_is_over(visit):
     phone = visit.phone
     phone.tap("and_then")
-    phone.sees(phone.word("the_end")[0])
+    phone.sees(of_night(phone.word("the_end")[0], phone.words))
     phone.is_clean()
     phone.wait_until(lambda: not visit.app.call.rooms, 5, "no call is open any more")
     assert not phone.page.locator(".of-wood, .puppet").count(), "the three have gone"

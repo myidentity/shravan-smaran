@@ -18,8 +18,8 @@ ANOTHER = {"en": "Asha of the hill", "kn": "ಬೆಟ್ಟದ ಆಶಾ"}
 
 
 @pytest.fixture(params=["en", "kn"])
-def alone(request, tmp_path, made_night, browser):  # noqa: F811
-    with Alone(tmp_path, made_night, browser, request.param) as app:
+def alone(request, tmp_path, one_night, browser):  # noqa: F811
+    with Alone(tmp_path, one_night, browser, request.param) as app:
         app.context.add_init_script(PAINTS + TAKES)
         yield app
 
@@ -89,7 +89,7 @@ def test_from_the_nights_end_to_somebody_she_knows_and_back(alone, club):
     # She sends it: the picture that stands there, one sentence, and the bare address.
     tap(page, "send_kept")
     page.wait_for_selector("[data-press=to_the_book]")
-    sent, sentence = handed(page), words["kept"]["sentence"].format(night=words["alone"]["night"], book=words["alone"]["book"])
+    sent, sentence = handed(page), words["kept"]["sentence"].format(night=words["alone"]["nights"][0], book=words["alone"]["book"])
     assert sent["same"] and sent["tap"] and sent["keys"] == ["files", "text"] and sent["text"] == f"{sentence}\n{alone.running.address}"
     for never in (CLUB, MEERA, link):
         assert never not in sent["text"] and never not in " ".join(hers)

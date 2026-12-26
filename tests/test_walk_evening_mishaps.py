@@ -12,6 +12,7 @@ from tests.made_call import LIBRARY, running
 from tests.made_club_svaram import ClubSvaram
 from tests.made_evening import TURNS
 from tests.made_written import MadeWritten
+from tests.phone import of_night
 from tests.test_walk_evening import FACT, sounds  # noqa: F401 (sounds is a fixture)
 from tests.walk import FONTS, Lines
 from tests.walk import browser  # noqa: F401
@@ -88,7 +89,7 @@ def test_loaded_again_at_every_step(banyan):
     phone.sees(phone.word("now_you").split(". ")[0] + ".", timeout=6000)
     phone.tap("tap_to_listen")
     phone.tap("and_then")
-    phone.sees(phone.word("the_end")[0])
+    phone.sees(of_night(phone.word("the_end")[0], phone.words))
     anew(phone)
     phone.sees_word("nobody")
     phone.is_clean()
@@ -104,7 +105,7 @@ def test_the_server_starts_anew_in_the_middle_of_the_talk(banyan):
     phone.sees(phone.word("now_you").split(". ")[0] + ".", timeout=9000)
     phone.is_clean()
     phone.tap("and_then")
-    phone.sees(phone.word("the_end")[0])
+    phone.sees(of_night(phone.word("the_end")[0], phone.words))
 
 
 def test_two_visit_at_once_and_neither_hears_or_sees_the_other(banyan):
@@ -145,4 +146,4 @@ def test_when_nothing_is_said_or_pressed_for_long_it_is_over_but_not_while_the_t
     phone = banyan.phone()
     phone.tap("join")
     phone.sees(phone.word("now_you").split(". ")[0] + ".", timeout=30_000)
-    phone.sees(phone.word("the_end")[0], timeout=17_000)
+    phone.sees(of_night(phone.word("the_end")[0], phone.words), timeout=17_000)

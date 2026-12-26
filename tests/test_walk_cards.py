@@ -16,7 +16,7 @@ from tests.made_call import LIBRARY, running
 from tests.made_night import LAST
 from tests.page_alone_browser import scroll_to, seen, tap
 from tests.page_browser import FONTS, _font, browser, wait_for  # noqa: F401
-from tests.phone import words_in
+from tests.phone import of_night, words_in
 from tests.test_walk_alone import A_DAY, ANSWER, SECRET, TYPED, Alone, Clock, Sarvams, a_voice
 from tests.worker_stand_ins import purse_in
 from worker.written import WrittenAnswers
@@ -84,7 +84,7 @@ def test_a_night_by_ear_and_the_days_after_it(alone):
     wait_for(page, lambda: alone.her["furthest"] == LAST, seconds=20)
 
     # The evening: one forgotten, one remembered, one left.
-    hand.sees(hand.words["finished_night"])
+    hand.sees(of_night(hand.words["finished_night"], words_in(hand.code)))
     hand.sees(hand.words["so_that_it_stays"][2])
     alone.is_hers(page)
     hand.turns_the_nights(one, 3, FORGOT)
@@ -95,7 +95,7 @@ def test_a_night_by_ear_and_the_days_after_it(alone):
     assert not hand.shows(SECRET), "what she asked comes on another day"
     alone.is_hers(page)
     page.get_by_role("button", name=words_in(alone.code)["alone"]["label"]["back"]).click()
-    hand.sees(words_in(alone.code)["alone"]["the_end"][0])
+    hand.sees(of_night(words_in(alone.code)["alone"]["the_end"][0], words_in(alone.code)))
 
     # The next day: the one that was left, the one she forgot, and what she asked.
     hand = another_day(alone, page, 1)
@@ -216,11 +216,11 @@ def test_in_a_club_the_cards_are_ones_own_and_nobody_else_hears_of_them(together
     host.wait_until(lambda: host.place() == "ended", 25, "the night's end")
 
     # The end that a club has stays first: somebody may wait to talk.
-    host.sees(host.word("the_end")[0])
+    host.sees(of_night(host.word("the_end")[0], host.words))
     hand, (one, two, three) = Hand(host.page, together.code, together.night), together.night.cards()
     together.clean()
     hand.press("see")
-    hand.sees(hand.words["finished_night"])
+    hand.sees(of_night(hand.words["finished_night"], words_in(hand.code)))
     hand.turns_the_nights(one, 3, FORGOT)
     hand.turns_the_nights(two, 3, REMEMBERED)
     hand.sees(three.question[together.code])

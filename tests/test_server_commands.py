@@ -17,6 +17,7 @@ from server.app import LIVE
 from server.club import main as make_club
 from server.hour import INDIA
 from server.store import Store
+from tests.made_night import night_in
 from tests.made_written import MadeWritten
 from tests.server_commands_env import ENV, KEY, SECRET
 from tests.server_web import Running
@@ -206,6 +207,19 @@ def test_whoever_starts_it_can_hand_it_a_clock_and_every_part_goes_by_that_one(t
     argv = ["--db", str(tmp_path / "club.db"), "--limit", "1"]
     assert start(argv, env=ENV, night=made_night, written_answers=written_answers, clock=a_day_ahead) == 0
     assert clocks == [a_day_ahead] * 3
+
+
+@pytest.mark.parametrize("gone", [False, True])
+def test_it_says_which_nights_are_here_and_which_file_one_lacks_that_is_not(tmp_path, capsys, monkeypatch, gone):
+    """Nobody else would ever say so: to every reader a night of which one file is missing is as if there were none."""
+    night = night_in(tmp_path / "book")
+    if gone:
+        (tmp_path / "book" / "night-02" / "kn" / "card-12-back.m4a").unlink()
+    monkeypatch.setattr("server.__main__.web.run_app", lambda app, **about: app.close())
+    assert start(["--db", str(tmp_path / "club.db"), "--limit", "1"], env=ENV, night=night, written_answers=lambda env, **about: MadeWritten()) == 0
+    said = capsys.readouterr().err
+    assert ("Night 2 is not here: 1 of its files is missing" in said and "kn/card-12-back.m4a" in said) == gone
+    assert ("The nights that are here: 1 and 2." in said) != gone and ("The nights that are here: 1." in said) == gone
 
 
 async def test_a_port_that_is_taken_is_said_in_one_sentence(tmp_path, made_night):
