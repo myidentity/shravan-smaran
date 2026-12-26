@@ -1,11 +1,11 @@
 {
- "teller": {"voice": "aparna_en_companion", "why": "Svaram's own voice, which has read the book from the beginning; the grown Shyam, who tells it, is read by it too."},
- "mother": {"voice": "simran_en_narration", "why": "A woman's voice, lower and so older than the storyteller's, made for telling."},
- "shyam": {"voice": "nupur_en_kids", "why": "A child's voice, for a boy of eight or nine."},
- "boy": {"voice": "chhavi_hi_kids", "why": "Another child's voice, for a little boy among the listeners."},
- "ram": {"voice": "sunny_en_social", "why": "A young man's voice, for a friend among the listeners."},
- "namdev": {"voice": "kalpit_en_edtech", "why": "Another young man's voice, for a friend who knows the answer."},
- "villager": {"voice": "mukul_mr_stories", "why": "An older man's voice, for a villager who says a verse of a saint."},
- "rowers": {"voice": "ashwin_en_sports_energetic", "why": "A loud man's voice that urges others on, for the rowers."},
- "aunt": {"voice": "zarina_en_conversation", "why": "Another woman's voice, for an aunt who is ill and out of patience."}
+ "teller": {"voice": "aparna_en_companion", "why": "Svaram's own voice, which has read the book from the beginning; it reads the grown Shyam too, whose story it is."},
+ "mother": {"voice": "shalini_enhi_companion", "why": "Another woman's voice, slow, expressive and a little rough by Sarvam's own words, for a mother who is ill and tender."},
+ "shyam": {"voice": "advait_hi_character", "why": "The lightest of the voices with a boy's name, as high as a child's in both languages, for a boy of eight or nine."},
+ "boy": {"voice": "nupur_en_kids", "why": "Another voice as high as a child's, for the little boy among the listeners."},
+ "ram": {"voice": "sunny_en_social", "why": "A young man's voice, for a friend among the listeners who goes straight to the point."},
+ "namdev": {"voice": "ojas_en_social", "why": "Another young man's voice, for the friend who knows the answer."},
+ "villager": {"voice": "mukul_mr_stories", "why": "A man's voice made for stories in Marathi, for a villager who says a verse of a saint."},
+ "rowers": {"voice": "ashwin_en_sports_energetic", "why": "A man's voice that urges others on, for the rowers."},
+ "aunt": {"voice": "neha_en_customer", "why": "A third woman's voice, higher than the mother's and the storyteller's, for an aunt who has lost her patience."}
 }
