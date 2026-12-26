@@ -90,10 +90,10 @@ class Day:
         self.until(lambda: self.quiet_for() > 1200, 30, "Svaram has finished")
         self.found.note(f"{which}: {voice} is told", self.shown(".answer"))
 
-    def goes_on(self):
+    def goes_on(self, source="/sound/"):
         line = self.her["line"]
         self.tap("go_on")
-        self.sounds("And then? to the book's first sound", "/sound/")
+        self.sounds("And then? to the book's first sound", source)
         self.is_at(line)
         assert self.phone.open_microphones() == 0
         self.until(lambda: self.rooms() == [], 10, "her call is closed when the book goes on")

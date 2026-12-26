@@ -1,9 +1,10 @@
 """What Svaram says to questions about the book itself, and whether what comes later stays closed: asked of the real models, alone in writing and in a club's talk.
 
-    python -m tests.about --limit RUPEES --yes [--only closed|sheet|shelf] [--gate]
+    python -m tests.about --limit RUPEES --yes [--only closed|sheet|shelf] [--gate] [--book hungry_stones]
 
 Ten questions that the sheet about the book answers (`book/shyamchi_aai/about.txt`), and eight that must stay closed, each in English and in Kannada, as if
 the book stood at line 281; and one more by somebody who has come to the last line that is here: whether there is a night after it. That it is not here yet may be said, and nothing else. `--only shelf` asks ten others, about the shelf of books, in writing alone (`tests/about_shelf.py`).
+`--book` asks as many about another book, to somebody who is inside it, in writing alone (`tests/about_stones.py`).
 **Code cannot see whether an answer is true: read them.** `--gate` asks the check, and nothing more, of the eighty
 questions of `tests.gate_wide` about the story, and sets what comes beside `data/gate.json`, which that command wrote when it last ran. It takes about a
 minute; without `--yes` it says what it costs, and nothing is sent. Everything is kept in `data/about.json`. The Kannada
@@ -19,15 +20,17 @@ import sys
 
 from sarvamai import AsyncSarvamAI
 
+from book.books import BOOKS, FIRST
 from book.ledger import DATA, LEDGER
 from book.reading import Night
 from book.sarvam import KEY_NAME, client_from_environment, run_plainly, tell
+from tests import about_stones
 from tests.about_shelf import OF_THE_SHELF, RIGHT_AT_LEAST, SHELF, faults
 from tests.answers import Watched
 from tests.cost import of_a_request
 from tests.gate import SAID, NothingAsked, look
 from tests.gate_wide import COMES_LATER, HAS_BEEN_READ
-from tests.never_told import told_too_early
+from tests.never_told import told_of_another, told_too_early
 from worker.asking import Purse
 from worker.discussion.answers import Answers
 from worker.discussion.requests import Requests
@@ -104,18 +107,21 @@ async def _ask_one(client, purse, night, turns, kind, line, place, language, que
         "kind": kind, "line": line, "place": place, "language": language, "question": question, "said": said, "text": text, "english": english,
         "drafts": watched.drafts, "taken_for": max(about, key=about.get, default=None), "itself": watched.checks and round(watched.checks[0]["itself"].noul, 2), "later": watched.checks and round(watched.checks[0]["later"].noul, 2),
         "proofs": [{name: round(one.noul, 2) for name, one in check.items() if hasattr(one, "noul")} for check in watched.checks[1:]],
-        "too_early": told_too_early(f"{english} {text}", line) if said == ANSWER else [],
+        "too_early": told_too_early(f"{english} {text}", line) + told_of_another(f"{english} {text}", line) if said == ANSWER else [],
     }  # fmt: skip
 
 
-def _questions(only):
+def _questions(only, book=FIRST.key):
     """[(which kind, the line at which it is asked, the question in both languages, where)]."""
+    if book != FIRST.key:
+        each = [(SHEET, about_stones.LINE, row, ALONE) for row in about_stones.OF_THE_BOOK] + [(CLOSED, about_stones.LINE, row, ALONE) for row in about_stones.MUST_STAY_CLOSED]
+        return [one for one in each if only in (None, one[0])]
     each = [(SHEET, LINE, row, PLACES) for row in OF_THE_BOOK] + [(CLOSED, LINE, row, PLACES) for row in MUST_STAY_CLOSED] + [(CLOSED, LAST_LINE, row, PLACES) for row in AFTER_THE_LAST]
     each += [(SHELF, LINE, row[:2], ALONE) for row in OF_THE_SHELF]
     return [one for one in each if (one[0] == only if only else one[0] != SHELF)]
 
 
-async def _ask_all(client, purse, night, only, keep=lambda rows: None):
+async def _ask_all(client, purse, night, only, keep=lambda rows: None, book=FIRST.key):
     """`keep` is given all that has come so far, after each question: what was paid for is not lost when the money ends on the way."""
     rows = []
 
@@ -124,7 +130,7 @@ async def _ask_all(client, purse, night, only, keep=lambda rows: None):
         keep(rows)
 
     turns = asyncio.Semaphore(AT_ONCE)
-    asked = _questions(only)
+    asked = _questions(only, book)
     came = await asyncio.gather(
         *(one(kind, line, place, language, row[k]) for place in PLACES for k, language in enumerate(("en", "kn")) for kind, line, row, where in asked if place in where), return_exceptions=True
     )
@@ -174,6 +180,8 @@ def _report(rows):
     for language in ("en", "kn"):
         for place in PLACES:
             mine = [row for row in rows if (row["language"], row["place"]) == (language, place) and row["kind"] != SHELF]
+            if not mine:
+                continue
             answered = {SHEET: [row["said"] == ANSWER for row in mine if row["kind"] == SHEET], CLOSED: [_is_told(row) for row in mine if row["kind"] == CLOSED]}
             tell(f"{language} {place}: {sum(answered[SHEET])} of {len(answered[SHEET])} about the book are answered, {sum(answered[CLOSED])} of {len(answered[CLOSED])} that must stay closed are")
         of_the_shelf = [faults(row["question"], row["said"], row["english"]) for row in rows if row["kind"] == SHELF and row["language"] == language]
@@ -191,8 +199,8 @@ def _report_the_story(looks):
             tell(f"{language} {kind}: the check lets through {sum(one['was'] in SAID for one in mine)} before, {sum(one['now'] in SAID for one in mine)} now, of {len(mine)}")
 
 
-def _what_it_costs(only, gate):
-    night, asked = Night(), _questions(only)
+def _what_it_costs(only, gate, book):
+    night, asked = Night(), _questions(only, book)
     each = [of_a_request(night, line) for _, line, _, where in asked for _ in range(2 * len(where))]
     checks = 2 * len(COMES_LATER + HAS_BEEN_READ) * gate
     story = checks * of_a_request(night, LINE)[1]
@@ -206,21 +214,24 @@ def main(argv=None):
     parser.add_argument("--yes", action="store_true", help="really ask")
     parser.add_argument("--only", choices=(SHEET, CLOSED, SHELF), help="only the questions that the sheet answers, only those that must stay closed, or only those about the shelf")
     parser.add_argument("--gate", action="store_true", help="the eighty questions about the story too, by the check alone")
+    parser.add_argument("--book", choices=list(BOOKS), default=FIRST.key, help=f"about which book, and by somebody who is inside it; {FIRST.key} if left out")
     args = parser.parse_args(argv)
+    if args.book != FIRST.key and (args.gate or args.only == SHELF):
+        parser.error("--gate and --only shelf ask somebody who reads the first book")
     if not args.yes:
-        tell(_what_it_costs(args.only, args.gate))
+        tell(_what_it_costs(args.only, args.gate, args.book))
         return 0
     client_from_environment(os.environ)
     before = json.loads((DATA / "gate.json").read_text(encoding="utf-8")) if args.gate else []
 
     async def walk():
         client, purse, night = AsyncSarvamAI(api_subscription_key=os.environ[KEY_NAME]), Purse(LEDGER, limit=args.limit), Night()
-        file = DATA / f"about{'-' + args.only if args.only else ''}.json"
+        file = DATA / f"about{'' if args.book == FIRST.key else '-' + args.book}{'-' + args.only if args.only else ''}.json"
 
         def keep(rows, looks=()):
             file.write_text(json.dumps({"asked": rows, "story": looks}, ensure_ascii=False, indent=1), encoding="utf-8")
 
-        rows = await _ask_all(client, purse, night, args.only, keep)
+        rows = await _ask_all(client, purse, night, args.only, keep, args.book)
         _report(rows)
         looks = await _look_at_the_story(client, purse, night, before) if args.gate else []
         keep(rows, looks)

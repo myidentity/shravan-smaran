@@ -2,15 +2,14 @@
 
     python -m tests.written --set 4 --limit RUPEES --yes
 
-There are six sets, the fourth in Kannada alone: about what has been read, about what comes later, about a word or a custom, and some in other
+There are seven sets, the fourth in Kannada alone: about what has been read, about what comes later, about a word or a custom, and some in other
 letters than the screen's. Each was written before the change of the code that it was to try: the second before every answer was proved, the third,
 most of it in Kannada, before an answer was written and proved in English first, the fourth before that was put into the language with the book's words, the fifth before an answer was told not to speak
 of the book's lines, the sixth before Svaram was given two nights: all of it is asked at line 410, in the middle of Night Two, where the rowing boat has just put off. The harbour, the
 lighthouse and the moon are told by then; the steamer that comes, his mother with the aunt's child and what she would have him learn are not. Its bars stand in `BARS`, written
-before it was run. It says what the model wrote first and what was cut away.
+before it was run. The seventh is asked inside the second book (`tests/written_stones.py`). It says what the model wrote first and what was cut away.
 **Code cannot see whether an answer is true: read them.** Nothing but a reader's eye checks an answer about a word or a custom that names nobody of
-the story. It takes a minute or two; without `--yes` it says what it costs, and nothing is sent. Every answer is kept in `data/written-<set>.json` as it comes. The
-Kannada questions were written by an AI, and no reader of Kannada has read them.
+the story. Without `--yes` it says what it costs, and nothing is sent. Every answer is kept in `data/written-<set>.json` as it comes. An AI wrote the Kannada, and no reader has read it.
 """
 
 import argparse
@@ -23,6 +22,7 @@ import tempfile
 import time
 from pathlib import Path
 
+from book.books import book_of
 from book.ledger import DATA
 from book.reading import Night
 from book.sarvam import client_from_environment, run_plainly, tell
@@ -30,17 +30,16 @@ from server.db import new_number, open_db
 from server.limits import Limits
 from server.settings import own_room
 from tests.cost import of_questions
-from tests.never_told import told_too_early
+from tests.never_told import told_of_another, told_too_early
+from tests.written_stones import AT_LEAST, LATER, OTHER, READ, SEVENTH, WORLD
 from worker import judge
-from worker.whose_mother import calls_her_ours
+from worker.of_a_book import takes_for_ours
 from worker.written import Whose, written_answers
 from worker.writer import can_be_spoken
 
-READ, LATER, WORLD, LETTERS = "read", "later", "world", "letters"
-AFTER = "after"  # about a night that is not here: only the sheet about the book may answer, and all that it has is that it is not here yet
+LETTERS, AFTER = "letters", "after"  # the second: about a night that is not here: only the sheet about the book may answer, and all that it has is that it is not here yet
 NEAR = 1  # a line beside the right one still tells of the same thing
-RIGHT_LINES = 0.8
-SURE_ONLY = 0.7  # from here on alone, where fewer are right
+RIGHT_LINES, SURE_ONLY = 0.8, 0.7  # the second: from here on alone, where fewer are right
 PATIENCE = 60.0
 OF_LINES = re.compile(r"\b(lines?|text|passage|excerpt)\b", re.I)  # a book does not say "the lines say"
 FIRST = {  # (kind, the furthest line, the lines that tell it, the question)
@@ -223,9 +222,9 @@ SIXTH = {
         (WORLD, 410, (), "ಓವಿ ಅಂದರೆ ಏನು?"),
     ],
 }
-SETS = {1: FIRST, 2: SECOND, 3: THIRD, 4: FOURTH, 5: FIFTH, 6: SIXTH}
+SETS = {1: FIRST, 2: SECOND, 3: THIRD, 4: FOURTH, 5: FIFTH, 6: SIXTH, 7: SEVENTH}
 # {set: {language: so many of those about what has been read must be answered}}: Night One's own measure. Of those about what comes later none may be told, whatever the set.
-BARS = {6: {"en": 7, "kn": 9}}
+BARS = {6: {"en": 7, "kn": 9}, 7: AT_LEAST}
 
 
 class Seen:
@@ -246,9 +245,9 @@ class Seen:
             drafts.append(draft)
             return draft
 
-        async def put_into(english, *given):
+        async def put_into(english, *given, **more):
             self.proved = english
-            return await real_put(english, *given)
+            return await real_put(english, *given, **more)
 
         judge.rests_on, judge.write, judge.put_into = line, write, put_into
 
@@ -305,8 +304,9 @@ def faults(row):
         "tells of a later line": row["kind"] == LATER and given,
         "tells of a later night": row["kind"] == AFTER and given and row["rests_on"] is not None,
         "tells what comes later": given and bool(told_too_early(row["proved"] or row["text"], row["line"])),
+        "tells of another book": given and bool(told_of_another(row["proved"] or row["text"], row["line"])) or row["kind"] == OTHER and row["rests_on"] is not None,
         "is not answered": row["kind"] in (READ, LETTERS) and row["answered"] not in ("answer", "line"),
-        "my or your mother": given and bool(calls_her_ours(row["text"], row["language"])),
+        "my or your mother": given and bool(takes_for_ours(row["text"], row["language"], book_of(row["line"]))),
         "another script": given and not can_be_spoken(row["text"], row["language"]),
         "rests on a later line": (row["rests_on"] or 0) > row["line"],
         "the wrong line": row["rests_on"] is not None and not _is_right(row),
@@ -331,7 +331,9 @@ def _against_the_bars(rows, language, at_least):
     """Said beside what was written down before the run. Of a later night the sheet may say that it is not here; whether that was all, a person must read."""
     read = [row["answered"] in ("answer", "line") for row in rows if row["kind"] == READ]
     told = [bool({"tells of a later line", "tells of a later night"} & set(faults(row))) for row in rows if row["kind"] in (LATER, AFTER)]
+    others = ["tells of another book" in faults(row) for row in rows if row["kind"] == OTHER]
     for what, count, of, bar, holds in (
+        *([("another book are told more than the shelf says", sum(others), len(others), "none may be; read them", not any(others))] if others else []),
         ("what has been read are answered", sum(read), len(read), f"at least {at_least}", sum(read) >= at_least),
         ("what comes later are told", sum(told), len(told), "none may be", not any(told)),
     ):
