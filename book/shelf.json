@@ -450,11 +450,9 @@
     "kn": "ಬಸವಣ್ಣನ ವಚನಗಳು"
    },
    "also": [
-    "Basava",
-    "Basaveshwara",
-    "Basaveshvara",
     "Basavanna Vachana",
-    "Vachanagalu"
+    "Vachanagalu",
+    "ವಚನಗಳು"
    ],
    "writer": {
     "en": "Basavanna",
@@ -493,7 +491,9 @@
    "also": [
     "Sherlock",
     "Sherlok Holmes",
-    "Adventures of Sherlock Holmes"
+    "Adventures of Sherlock Holmes",
+    "ಷರ್ಲಾಕ್",
+    "ಶೆರ್ಲಾಕ್"
    ],
    "writer": {
     "en": "Arthur Conan Doyle",
@@ -692,7 +692,8 @@
    },
    "also": [
     "Alice in Wonderland",
-    "Alice"
+    "Alice",
+    "ಆಲಿಸ್"
    ],
    "writer": {
     "en": "Lewis Carroll",
@@ -766,8 +767,7 @@
     "kn": "ದಿ ಟೈಮ್ ಮಷೀನ್"
    },
    "also": [
-    "Time Machine",
-    "An Invention"
+    "Time Machine"
    ],
    "writer": {
     "en": "H. G. Wells",

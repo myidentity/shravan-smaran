@@ -3,7 +3,7 @@
 from book.prices import conversations_cost, prism_cost
 
 LETTERS_A_TOKEN = 3.4  # of the English lines, measured: twelve questions about line 300 (`tests.written --set 5`) cost Rs 1.65, and are reckoned here at 1.88
-BESIDE_THE_LINES = 4500  # letters: the instruction, who is who, the sheet about the book
+BESIDE_THE_LINES = 7300  # letters: the instruction, who is who, the sheet about the book and the shelf
 AN_ANSWER, A_TRANSLATION = 60, 600  # tokens: what comes back; what goes in when it is put into her language
 
 

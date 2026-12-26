@@ -392,7 +392,7 @@ By anybody at `/`, also by who is nobody yet, from wherever she is; she is made 
 
 | `t` | With it | What the server does |
 |---|---|---|
-| `ask_shelf` | `n`, `q`, `code`, `text` | `text`: 300 letters at most, in any language; `code`: the one she reads in; `q`: a random number of the page's. Answers `ok`, and later tells this one page `shelf_found`. The same words from the same address within a minute are asked and paid once. `sorry` with `why`: `"all"` (hers, her address's or everybody's rupees for it are used up today), `"busy"` (this page has one under way, or too many stand in line) |
+| `ask_shelf` | `n`, `q`, `code`, `text` | `text`: 300 letters at most, in any language; `code`: the one she reads in; `q`: a random number of the page's. Answers `ok`, and later tells this one page `shelf_found`. The same words from the same address within a minute are asked and paid once. `sorry` with `why`: `"all"` (hers, her address's or everybody's rupees for it are used up today), `"busy"` (too many stand in line). A newer one of the same page takes the place of the one that is under way: that one ends, and nothing is told of it |
 | `hear_shelf` | `n`, `code` | she is about to speak. Answers `ok` with `word`, for ONE recording. `sorry` as above |
 
 ```json
@@ -401,7 +401,7 @@ By anybody at `/`, also by who is nobody yet, from wherever she is; she is made 
 
 - `how`: `found`, with one book to three, the best first; `none`: nothing on the shelf suits; `over`: the rupees came to their end on the way; `failed`: no answer came. `books` is empty but for `found`.
 - **A book in it is always one of the shelf's:** the page draws it by its `id`, never by words that a model wrote. `why`: 90 letters at most, in her language; it says no more than the book's own row does, or it is the row's own sentence.
-- The recording: what the phone gives, twelve seconds and 1 MB at most, to `/shelf/heard/<word>`. Answers `{"text": "..."}`, empty where nothing was heard; 404 for a word that is not known, or was used; 413 for a longer one; 503 when no words came. The words go into her field, and are asked like typed ones.
+- The recording: what the phone gives, twelve seconds and 1 MB at most, posted to `/shelf/heard/<word>` as the body itself, no form, with the phone's own `Content-Type` (`audio/webm`, `audio/mp4`, `audio/ogg`). Answers `{"text": "..."}`, empty where nothing was heard; 404 for a word that is not known, or was used; 413 for a longer one; 503 when no words came. The words go into her field, and are asked like typed ones.
 - **Kept nowhere:** not in the store, in no log and no error, and in the ledger only what it cost, as `shelf`. The words of the last minute are held in memory, by their address's mark.
 - What it may cost in a day: `--rupees-for-shelf-a-person`, `--rupees-for-shelf-an-address`, `--rupees-for-shelf` (`server/limits.py`). Who is nobody yet has what one person has, by her address. It counts in everybody's sum of the day, and in nobody's own sum for asking Svaram.
 

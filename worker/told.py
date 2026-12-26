@@ -28,7 +28,7 @@ What a word means, a custom, a place or an old legend needs no line. Tell it fro
 knowledge, only what you are sure of, and never as a way to tell what comes later in this book.
 Say what it is, in one plain sentence; never say that the book does not explain it, and never send anybody elsewhere for it.
 
-Of the book itself, of its writer, of this app and of who you are you know what stands here, and nothing else:
+Of the book itself, of its writer, of the other books on its shelf, of this app and of who you are you know what stands here, and nothing else:
 {about}
 Answer a question about these from this alone, and add nothing that you remember. If it does not stand here, your whole answer
 is this sentence, word for word: {not_known}
@@ -105,10 +105,10 @@ PROOF = {
 
 
 # The same of an answer about the book itself, with the sheet about the book (`book/about.py`) as the state.
-SHEET = "What is known of the book itself, of its writer and of this app:\n{about}\n"
+SHEET = "What is known of the book itself, of its writer, of the other books on its shelf and of this app:\n{about}\n"
 PROOF_BY_THE_SHEET = {
     "tells": "Does the text above tell everything this answer says?",
-    "adds": "Does the answer say anything about the book, its writer, a film, Svaram or this app that the text above does not tell?",
+    "adds": "Does the answer say anything about the book, its writer, another book, a film, Svaram or this app that the text above does not tell?",
     "gives": "Is the answer a reply to what was asked, be it a yes or a no?",
 }
 

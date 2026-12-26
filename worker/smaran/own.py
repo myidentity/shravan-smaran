@@ -47,7 +47,7 @@ class Own:
     def cards(self, person, today):
         """Those of one person, in the order in which they were first asked. The same words twice are one card."""
         alike = {}
-        for one in Notebook(self._db, person).for_cards():
+        for one in self._asked(person):
             if self._on_card(one):
                 alike.setdefault(_words(one), []).append(one)
         return [self._card(ones, today) for ones in alike.values()]
@@ -55,14 +55,14 @@ class Own:
     def name(self, person):
         """Give each a word at which it can be read aloud."""
         notebook = Notebook(self._db, person)
-        for one in notebook.for_cards():
+        for one in self._asked(person):
             if self._on_card(one) and one.card_word is None:
                 notebook.name_card(one.number, secrets.token_urlsafe(WORD_BYTES))
 
     def aloud(self, person):
         """({the number of each question that was answered aloud: the day it was asked}, the numbers of those that are still to be asked again, the
         oldest first). Not one whose words were asked anew since: the newer answer is the card's."""
-        waiting, newer, everything = [], set(), Notebook(self._db, person).for_cards()
+        waiting, newer, everything = [], set(), self._asked(person)
         for one in reversed(everything):
             waits = one.aloud and one.again is None
             if waits and _words(one) not in newer:
@@ -70,6 +70,10 @@ class Own:
             if waits or self._on_card(one):
                 newer.add(_words(one))
         return {one.number: day_of(one.pressed_at) for one in everything if one.aloud}, waiting
+
+    def _asked(self, person):
+        """What they asked, but for the shelf of books: which of them is here is another thing tomorrow, and nothing to remember a story by."""
+        return [one for one in Notebook(self._db, person).for_cards() if not self._night.about.is_of_the_shelf(one.question)]
 
     def _on_card(self, one):
         return _on_card(one, self._night)

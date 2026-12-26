@@ -7,6 +7,7 @@ import re
 
 from book.languages import LANGUAGES
 from book.names import load_names, spelling_pattern
+from book.other_books import without_their_names
 from worker.checks import yes_or_no
 from worker.whose_mother import calls_her_ours
 from worker.writer import can_be_spoken
@@ -79,8 +80,8 @@ def _words_in(english, given):
 
 
 def names_in_it(text, language):
-    """The names of the book in it. The longest is looked for first, so that Bhaurao is no Bhau, and Bhau beside him is one."""
-    found = []
+    """The names of the book in it. The longest is looked for first, so that Bhaurao is no Bhau, and Bhau beside him is one. A writer of the shelf is nobody of the story."""
+    found, text = [], without_their_names(text, language)
     for name in sorted(load_names(), key=lambda one: -len(one.spelled[language])):
         pattern = spelling_pattern(name, language)
         if pattern.search(text):

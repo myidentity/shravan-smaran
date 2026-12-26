@@ -11,7 +11,7 @@ from worker.asking import COMMAND, OutOfMoney, size
 from worker.writer import MOST_TOKENS_OUT
 
 NEARLY_NOTHING = 1e-9  # so much a sum of many small ones may be off
-BESIDE_THE_LINES = 4000  # bytes, of the instruction, the question and who is who
+BESIDE_THE_LINES = 8000  # bytes, of the instruction, the question, who is who, and the sheet with the names of the shelf's books in Kannada letters
 VISITS = "evening"  # how the ledger calls what was spent in open evenings
 A_VISIT_TAKES = 1.5  # rupees: what a whole visit is expected to cost. So much is set aside for each when it begins
 

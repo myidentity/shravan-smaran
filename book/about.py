@@ -2,7 +2,8 @@
 
 It is one short sheet beside the book's text (`shyamchi_aai/about.txt`), and nothing of it comes from what a model remembers. Nothing stands in it of what
 happens in the story after Night One, also where Night Two is here: it is the same sheet for everybody, however far they have come. What the book, its writer
-and Svaram are called comes from the page's own words, so that the page and Svaram cannot say two different names.
+and Svaram are called comes from the page's own words, so that the page and Svaram cannot say two different names. What it says of the other books comes from
+the shelf (`book/other_books.py`).
 """
 
 import copy
@@ -10,7 +11,10 @@ import json
 import re
 from functools import lru_cache
 
+from book import other_books
+from book.books import book_of
 from book.languages import LANGUAGES
+from book.shelf import can_be_read
 
 SHEET = "about.txt"
 IN_THE_LANGUAGE = "In {language} the book is called “{book}”, its writer “{writer}”, and Svaram “{svaram}”."
@@ -61,11 +65,13 @@ class About:
         self._sheet = (folder / SHEET).read_text(encoding="utf-8").strip()
         self._words = words
         self._here = self._begun = 1
+        self._readable = ()
 
-    def with_nights(self, here, begun):
-        """The same where so many nights are here, for somebody who has begun so many of them."""
+    def with_nights(self, here, begun, readable=()):
+        """The same where so many nights are here, for somebody who has begun so many of them. `readable`: the ids of the books of the shelf that can be read here; without
+        any the sheet says nothing of the shelf."""
         other = copy.copy(self)
-        other._here, other._begun = here, begun
+        other._here, other._begun, other._readable = here, begun, readable
         return other
 
     def names(self, language):
@@ -75,26 +81,33 @@ class About:
 
     def text(self, languages=()):
         """The sheet, with the names as they are written in each of these languages."""
-        others = [IN_THE_LANGUAGE.format(language=LANGUAGES[code].name, **self.names(code)) for code in languages if code != "en"]
-        return "\n".join([self._sheet.format(**self.names("en"), has=HAS[self._here]), *others])
+        others = [code for code in languages if code != "en"]
+        names = [IN_THE_LANGUAGE.format(language=LANGUAGES[code].name, **self.names(code)) for code in others]
+        shelf = [other_books.told(self._readable), *(other_books.written_in(code) for code in others)] if self._readable else []
+        return "\n".join([self._sheet.format(**self.names("en"), has=HAS[self._here]), *names, *shelf])
 
     def is_spoken_of(self, text, language):
-        """Whether a text says something of the book as a book, of its writer, or of a night that has not been begun. Then it has to stand on the sheet."""
+        """Whether a text says something of the book as a book, of its writer, of a book of the shelf, or of a night that has not been begun. Then it has to stand on the sheet."""
         in_english, _, in_kannada = _of_a_night_after(self._begun)
         ways = {"en": (SPEAKS_OF_IT["en"], in_english), "kn": (SPEAKS_OF_IT["kn"], in_kannada)}
-        return any(words.search(text) for words in ways.get(language, ()))
+        return any(words.search(text) for words in ways.get(language, ())) or other_books.names_one(text)
 
     def is_asked_of(self, question):
         """The same of a question, in whichever language and letters it was asked."""
-        return any(words.search(question) for words in (*SPEAKS_OF_IT.values(), *ASKS_OF_IT.values(), *_of_a_night_after(self._begun)))
+        return any(words.search(question) for words in (*SPEAKS_OF_IT.values(), *ASKS_OF_IT.values(), *_of_a_night_after(self._begun))) or self.is_of_the_shelf(question)
+
+    @staticmethod
+    def is_of_the_shelf(question):
+        """Whether it asks for other books, or names one of them."""
+        return other_books.asks_for_books(question)
 
     def spelled(self, language):
         """[(a word in English, the same in this language, how it is found there)]: for whoever puts such an answer into the language."""
         english, theirs = self.names("en"), self.names(language)
-        return [[english[one], theirs[one], theirs[one].split()[-1]] for one in ("writer", "svaram")]
+        return [*([english[one], theirs[one], theirs[one].split()[-1]] for one in ("writer", "svaram")), *other_books.spelled(language)]
 
 
 def about_at(night, line):
     """What is known of the book as a book where somebody stands at this line. The sheet goes by the nights that are here, and is the same for everybody; what a question
-    or an answer may say of a night beside it goes by the line. `night`: the book, as `book/reading.py` has it."""
-    return night.about.with_nights(len(night.nights), night.of(line).number)
+    or an answer may say of a night beside it goes by the line. The book that somebody has open can be read, whatever else is here. `night`: the book, as `book/reading.py` has it."""
+    return night.about.with_nights(len(night.nights), night.of(line).number, {book_of(line).key, *can_be_read(night)})
