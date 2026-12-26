@@ -148,6 +148,7 @@ async def test_all_sentences_are_held_against_their_rows_in_one_request_to_the_c
     assert [book.why for book in await one.asks(RAIN_KN, "kn")] == [KANNADA, "ಚಿಕ್ಕ ಮಾತುಗಳು."]
     [asked] = one.sarvam.asked_to_check
     assert asked["model"] == "sarvam-prism" and set(asked["questions"]) == {"gitanjali", "basavanna"} and KANNADA in asked["questions"]["gitanjali"]["instructions"]
+    assert set(asked["questions"]["gitanjali"]) == {"type", "instructions"}, "told what counts as yes and what as no, it threw out fourteen true sentences of nineteen (measured)"
     assert {row["id"]: row["moods"] for row in json.loads(asked["state"])["rows"]} == {one: ROWS[one].moods for one in ("gitanjali", "basavanna")}
     assert RAIN_KN not in repr(asked) and "Rain poems" not in repr(asked), "what she asked is no part of a row"
 
@@ -192,5 +193,7 @@ async def test_one_asking_can_cost_thirteen_paise_and_no_more_whatever_is_asked(
     assert sum(row["rupees"] for row in rows.values()) <= most
 
 
-def test_both_languages_of_the_shelf_have_their_number_of_words():
-    assert set(suits.MOST_WORDS) == {"en", "kn"} <= set(LANGUAGES)
+@pytest.mark.parametrize("language", ["en", "kn"])
+def test_the_model_is_asked_for_fewer_letters_than_may_stand_there_and_for_every_book_that_suits_a_wide_wish(language):
+    task = " ".join(suits.asked_to_choose(ROWS, "I want to laugh", None, language)[0]["content"].split())
+    assert "at most 80 letters" in task and "every one that suits, two or three" in task and LANGUAGES[language].name in task and "{" not in task

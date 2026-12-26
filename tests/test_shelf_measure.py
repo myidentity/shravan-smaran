@@ -51,6 +51,13 @@ async def test_one_that_fails_does_not_lose_the_others(tmp_path, capsys):
     assert len(kept) == 9 and "1 of 10 did not come" in capsys.readouterr().err
 
 
+async def test_one_that_sarvam_did_not_take_is_asked_anew(tmp_path, monkeypatch):
+    monkeypatch.setattr(shelf, "ONCE_MORE_AFTER", 0)
+    kept = []
+    await measure_near(kit_in(tmp_path, Wire(goes_wrong=[429, 429, 429])), ("en",), kept.extend)
+    assert len(kept) == 10
+
+
 @pytest.mark.parametrize("languages", [("en",), ("kn",), ("en", "kn")])
 def test_near_costs_paise(languages):
     assert 0 < near_costs(languages) < 0.05

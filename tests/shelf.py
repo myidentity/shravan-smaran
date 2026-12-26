@@ -18,6 +18,7 @@ import statistics
 import sys
 import time
 from contextlib import contextmanager
+from functools import partial
 
 from sarvamai import AsyncSarvamAI
 
@@ -27,14 +28,15 @@ from book.sarvam import KEY_NAME, client_from_environment, run_plainly, tell
 from book.shelf import load_shelf
 from book.vectors import Vectors, load_vectors
 from tests.shelf_requests import NOTHING, ONE, REQUESTS, SOME
-from worker.asking import Purse
+from worker.asking import NotTaken, Purse
 from worker.suits import CHAT, NEAREST, PRISM, Kit, by_nearness, find, put_into_english
 
 NEAR, WHOLE = "near", "whole"
 AS_IT_IS, IN_ENGLISH = "as it is", "put into English"
-AT_ONCE = 4  # askings, each with one request under way: Sarvam refuses the sixth
+AT_ONCE = 2  # askings, each with one request under way. With four at once Sarvam refused four of forty, twice each
+ONCE_MORE_AFTER = 5.0  # seconds: one that Sarvam did not take is asked anew, so that all come; only the second time is counted
 A_REQUEST_TAKES, A_TRANSLATION_TAKES = 60, (200, 40)  # tokens, reckoned
-AN_ASKING_TAKES = {"en": 0.02, "kn": 0.03}  # rupees, reckoned
+AN_ASKING_TAKES = {"en": 0.010, "kn": 0.015}  # rupees, measured
 HOME = DATA / "rig"
 LANGUAGES = ("en", "kn")
 EXAMPLES = 3  # the first requests are those that stand under the field
@@ -72,12 +74,16 @@ def the_kit(limit):
 
 
 async def _side_by_side(jobs):
-    """What each gives, in order; one that failed gives its problem, which is told: what was paid for is not lost."""
+    """What each gives when it is called, in order; one that failed gives its problem, which is told: what was paid for is not lost."""
     turns = asyncio.Semaphore(AT_ONCE)
 
     async def one(job):
         async with turns:
-            return await job
+            try:
+                return await job()
+            except NotTaken:
+                await asyncio.sleep(ONCE_MORE_AFTER)
+                return await job()
 
     came = await asyncio.gather(*(one(job) for job in jobs), return_exceptions=True)
     problems = [problem for problem in came if isinstance(problem, BaseException)]
@@ -118,7 +124,7 @@ def report_near(rows):
 async def measure_near(kit, languages, keep):
     vectors = load_vectors(load_shelf())
     one_book = [row for row in REQUESTS if row[0] == ONE]
-    jobs = [_near(kit, vectors, code, way, ids[0], {"en": english, "kn": kannada}[code]) for code, way in ways_of(languages) for _, ids, english, kannada in one_book]
+    jobs = [partial(_near, kit, vectors, code, way, ids[0], {"en": english, "kn": kannada}[code]) for code, way in ways_of(languages) for _, ids, english, kannada in one_book]
     rows = await _side_by_side(jobs)
     keep(rows)
     report_near(rows)
@@ -204,7 +210,7 @@ async def measure_whole(kit, languages, chooses, keep):
     shelf = load_shelf()
     vectors = load_vectors(shelf)
     jobs = [
-        _asked(kit, shelf, vectors, chooses, language, {"en": english, "kn": kannada}[language], kind, ids, place)
+        partial(_asked, kit, shelf, vectors, chooses, language, {"en": english, "kn": kannada}[language], kind, ids, place)
         for language in languages for place, (kind, ids, english, kannada) in enumerate(REQUESTS)
     ]  # fmt: skip
     rows = await _side_by_side(jobs)
