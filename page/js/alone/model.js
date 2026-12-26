@@ -190,7 +190,7 @@ export class Reader {
     const first = !this.server.greeted, rows = nights.map((row) => ({ ...row, language: you?.language }));
     Object.assign(this, { languages, you, over, fromClub: false });
     this.books.take({ books, you, rows });
-    if (first && this.server.fresh && you && this.place === "door") this.books.turnTo(you.book); // what she had open last
+    if (first && this.server.fresh && you && this.place === "door" && this.waiting === 0) this.books.turnTo(you.book); // what she had open last, unless a press of hers is just opening another
     if (this.here || !you) this.rows = rows;
     if (first && this.server.fresh && this.here) this.adopt(you);
     else if (this.here && this.furthest === null) this.stand(you); // opened here, and only now said
