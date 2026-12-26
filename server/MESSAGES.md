@@ -56,6 +56,8 @@ stands, and "not after her line" is one comparison everywhere.
 - **The next night opens when the one before it is finished,** the same day. No press, no line sent by hand and no question leads into it before that.
 - **No message tells anything of a night to who has not finished the one before it:** not its name, no line, no picture's address, nobody's name in it, no card. The addresses `/night/2/...`, `/sound/2/...` and those of its
   pictures are open to whoever types them, as Night One's later lines are: the page asks for them only when she opens the night.
+- **A club stands in Night One,** whoever is in it and however far they have come at home. It begins at the line of whoever is least far in the middle of that night, else at its first; no line of Night Two is taken in its
+  reading; a talk goes to Night One's last line at most; and who stands further on at home is told of, also to themselves, as standing at that last line. What somebody has read at home stays theirs.
 
 ## Where a person can be
 

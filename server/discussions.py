@@ -11,9 +11,10 @@ LEFT = "UPDATE attendances SET left_at = ? WHERE left_at IS NULL AND discussion 
 
 
 class Discussions:
-    def __init__(self, store, clock, invitation):
-        """`invitation`: for how many seconds it stands open."""
-        self.store, self.clock, self.invitation = store, clock, invitation
+    def __init__(self, store, clock, invitation, last):
+        """`invitation`: for how many seconds it stands open. `last`: the last line of the night that a club reads, Night One: no talk goes further, however far everybody in it
+        has come at home."""
+        self.store, self.clock, self.invitation, self.last = store, clock, invitation, last
 
     def open_of(self, club):
         return self.store.one("SELECT * FROM discussions WHERE club = ? AND ended_at IS NULL", club)
@@ -37,7 +38,7 @@ class Discussions:
         now = self.clock()
         discussion = self.store.write(
             "INSERT INTO discussions (number, club, asked_by, line, opened_at) VALUES (?, ?, ?, ?, ?)",
-            new_number(), asker.club, asker.id, asker.furthest, now,
+            new_number(), asker.club, asker.id, min(asker.furthest, self.last), now,
         ).lastrowid
         self.store.write(
             "INSERT INTO invitations (discussion, person, until)"
@@ -64,8 +65,8 @@ class Discussions:
             self.store.write(LEFT + " AND person = ?", self.clock(), found.id, person)
         if room:
             self.store.write(
-                "UPDATE discussions SET line = (SELECT min(furthest) FROM people JOIN attendances ON attendances.person = people.id"
-                " WHERE discussion = discussions.id AND left_at IS NULL) WHERE id = ?", found.id,
+                "UPDATE discussions SET line = (SELECT min(min(furthest), ?) FROM people JOIN attendances ON attendances.person = people.id"
+                " WHERE discussion = discussions.id AND left_at IS NULL) WHERE id = ?", self.last, found.id,
             )  # fmt: skip
         if len(room) < 2 and self.came(found.id) > 1:
             self.end(found, "one_left")

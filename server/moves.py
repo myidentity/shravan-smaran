@@ -26,7 +26,7 @@ class Full(Refused):
 class Moves:
     def __init__(self, store, night, clock, count_seconds, invitation_seconds=30.0):
         self.store, self.night, self.clock, self.count_seconds = store, night, clock, count_seconds
-        self.discussions = Discussions(store, clock, invitation_seconds)
+        self.discussions = Discussions(store, clock, invitation_seconds, night.last)
         self.ready, self.not_yet = night.ready(), night.not_yet()
 
     # Who somebody is
@@ -210,9 +210,9 @@ class Moves:
         self.store.set_begun(person)
 
     def _leave_the_end(self, person):
-        """At the night's end they stand at its last line; the next start begins at the first."""
+        """At a night's end they stand at its last line; the next start begins at the first of that same night."""
         if person.place == "ended":
-            self.store.set_line(person.id, self.night.first)
+            self.store.set_line(person.id, self.night.of(person.line).first)
 
     def _must_have_a_place(self, club):
         if self.is_full(club):
