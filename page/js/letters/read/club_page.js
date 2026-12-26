@@ -5,6 +5,7 @@ import { draw } from "../../alone/parts.js";
 import { button, field, foot, frame, minutesLeft, notice, pair, seeking } from "../../alone/screens/frame.js";
 import { places } from "../../cards/foot.js";
 import { html } from "../../html.js";
+import { nightName } from "../../night.js";
 import { nameOf } from "../../together/people.js";
 import { asReader } from "../../together/reader.js";
 import { everybody, known, nameAndWayOut } from "../../together/screens/club_page.js";
@@ -39,7 +40,7 @@ function now(club, say) {
   const see = (key) => button({ press: "letters", value: night.night, sign: "next", word: say.letters(key), kind: "main", last: true });
   const begun = stands(club) !== "not_begun";
   // "Read Night One" is too long to stand beside the invitation; where somebody has written, the sentence that it is closed gives its room for that
-  const onward = { main: button({ press: "read_on", sign: "play", word: begun ? say.letters("read_on") : say.letters("step.read", { night: say("night") }), kind: "main", last: true }), isShort: begun };
+  const onward = { main: button({ press: "read_on", sign: "play", word: begun ? say.letters("read_on") : say.letters("step.read", { night: nightName(say) }), kind: "main", last: true }), isShort: begun };
   if (night?.wrote.length) {
     const about = { head: [whoWrote(night.wrote, say)], hung: nights.map((one) => ofANight(one, club, say)) };
     return night.open ? { ...about, main: see("see_theirs") } : { ...about, opens: begun || !club.you.inviter, ...onward };
@@ -60,7 +61,7 @@ function theWay(club, say) {
   return steps({ hasRead: stands(club) === "finished", left, hasWritten: Boolean(night?.you), theirs: Boolean(night?.wrote.length) }, say);
 }
 
-export const afterNight = (say) => say.letters("after_night", { night: say("night") });
+export const afterNight = (say) => say.letters("after_night", { night: nightName(say) });
 
 const crown = (club, say, [first, under]) => html`<header class="crown told-first" data-key="crown">${draw("edge")}${draw("leaves")}${nameAndWayOut(club, say)}
   <div class="promise-box" data-key="head"><h1 class="promise ${first.length > LONG && "long-name"}">${first}</h1>${under && html`<p>${under}</p>`}</div></header>`;

@@ -2,6 +2,7 @@
 // server tells the cards and her own name (`night_cards`, server/MESSAGES.md, "What she kept") and is told nothing of what becomes of them.
 
 import { makePicture } from "./file.js";
+import { nightName } from "../night.js";
 import { FILE, copy, keep, send, wayOfThisPhone } from "./sheet.js";
 
 export const NIGHT = 1; // there is no other yet
@@ -96,14 +97,14 @@ export class Share {
   /** All that is painted (`picture.js`). A question of hers, a letter, a club: nothing here knows of any. */
   get what() {
     const { say, app, language, name } = this;
-    const words = { head: say.kept("title"), under: say.kept("from", { book: say("book"), night: say("night") }), app: app.split(" ") };
+    const words = { head: say.kept("title"), under: say.kept("from", { book: say("book"), night: nightName(say) }), app: app.split(" ") };
     return { cards: this.picked.map(({ title, quote }) => ({ title, quote })), name, language, words };
   }
 
   /** The words that go with it. The address is that of the app alone: what else stands in the page's may be a key. */
   get text() {
     const { say } = this;
-    return `${say.kept("sentence", { book: say("book"), night: say("night") })}\n${location.origin}`;
+    return `${say.kept("sentence", { book: say("book"), night: nightName(say) })}\n${location.origin}`;
   }
 
   choose(number) {

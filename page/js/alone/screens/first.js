@@ -5,7 +5,7 @@ import { clubHere, isShared } from "../../keep.js";
 import { NAMES } from "../../languages.js";
 import { places } from "../../cards/foot.js";
 import { draw } from "../parts.js";
-import { andThen, book, button, crown, field, foot, frame, isDark, lean, minutesLeft, notice, pair, seeking, together } from "./frame.js";
+import { andThen, book, button, crown, field, foot, frame, isDark, lean, minutesLeft, nightOf, notice, pair, partName, seeking, together } from "./frame.js";
 
 const STAY = { en: 3, kn: 2 }; // words at the end of the promise that a row does not break
 
@@ -52,7 +52,7 @@ export function first(reader, say, app) {
     wall: html`${lean(draw("reader", "chin", "closed", "phones"), "left:30px;--wide:min(164px, 20dvh);--tilt:9deg")}
       ${book(say, app, "--wide:min(122px, 16.5dvh);right:40px")}
       ${!reader.notice && html`<p class="about" data-key="about">${say("about")}</p>`}
-      <p class="meta" data-key="meta"><b>${say("night")}</b><span>${say("part")}</span><span>${minutes(reader, say)}</span></p>
+      <p class="meta" data-key="meta"><b>${nightOf(reader, say)}</b><span>${partName(reader, say)}</span><span>${minutes(reader, say)}</span></p>
       ${notice(reader, say)}
       ${foot(
         button({ press: "begin", value: "eye", sign: "book", word: say("read_myself") }),
@@ -74,7 +74,7 @@ export function again(reader, say, app) {
     wall: html`${lean(draw("reader", "waves"), "left:26px;--wide:min(146px, 19dvh);--tilt:-3deg")}
       ${book(say, app, "--wide:112px;right:44px")}
       <h1 data-key="were">${say("where_were_we")}</h1>${lastLines(reader)}
-      <p class="meta" data-key="meta"><b>${say("night")}</b>${isDark(reader) ? seeking(say) : html`<span data-key="left">${minutesLeft(reader, say)}</span>`}</p>
+      <p class="meta" data-key="meta"><b>${nightOf(reader, say)}</b>${isDark(reader) ? seeking(say) : html`<span data-key="left">${minutesLeft(reader, say)}</span>`}</p>
       ${notice(reader, say, { dark: false })}
       ${foot(
         pair(button({ press: other[0], word: say(other[1]) }), button({ press: "restart", word: say("from_beginning"), kind: "quiet" })),

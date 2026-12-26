@@ -34,13 +34,16 @@ export const PRESSES = {
     reader.change({ place: "door", way: null, line: null, furthest: null, question: null, notice: SAYS[why] ?? "one_moment" });
   },
 
-  restart(reader) {
+  /** From the beginning: of the night she has open, or of another one by its number. */
+  restart(reader, number) {
+    const other = another(reader, number);
     close(reader);
-    reader.line = reader.night.first;
+    if (other) reader.turnTo(other, other.first);
+    else reader.line = reader.night.first;
     reader.anew = true;
     into(reader, reader.way);
     if (reader.way === "eye") Object.assign(reader, { opening: reader.line, last: null, listened: null });
-    reader.tell("restart", { way: reader.way });
+    reader.tell("restart", { way: reader.way, ...of(other) });
   },
 
   leave(reader) {
@@ -52,7 +55,8 @@ export const PRESSES = {
   enough: (reader) => PRESSES.leave(reader),
 
   // The book
-  go_on: (reader) => goOn(reader, reader.way),
+  /** "And then?" in the night she has open; "Begin", and "And then?" of another one, by its number. */
+  go_on: (reader, number) => goOn(reader, reader.way, another(reader, number)),
   pause: (reader) => reader.pause(),
   again: (reader) => reader.read(reader.line),
 
@@ -148,11 +152,16 @@ function into(reader, way) {
   if (before !== "eye" || from === "door") Object.assign(reader, { opening: reader.line, last: null }); // else it opens where it stood
 }
 
-/** "And then?", and changing over. */
-function goOn(reader, way) {
+/** The row of the night with this number (as a button carries it), if it is not the one she has open. */
+const another = ({ rows, open }, number) => (number === undefined ? null : rows.find((row) => row.number === Number(number) && row.number !== open.number) ?? null);
+const of = (row) => (row ? { night: row.number } : {});
+
+/** "And then?", and changing over. `other`: the row of another night, which she opens with this press. */
+function goOn(reader, way, other = null) {
   const { place, line } = reader;
   close(reader);
-  if (place === "ended" && way === "ear") return reader.draw(); // there is nothing after it
+  if (place === "ended" && way === "ear" && !other) return reader.draw(); // there is nothing after it
+  if (other) reader.turnTo(other);
   into(reader, way);
-  reader.tell("go_on", place === "reading" ? { way, line } : { way });
+  reader.tell("go_on", { way, ...(place === "reading" ? { line } : {}), ...of(other) });
 }

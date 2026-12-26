@@ -19,11 +19,10 @@ export class Controls {
     }
   }
 
-  /** Says what is being read, in her language. */
-  show(place, say) {
+  /** Says what is being read, in her language. `title`: what the part is called. */
+  show(place, title, say) {
     if (!this.session) return;
     this.session.playbackState = STATE[place] ?? "none";
-    const title = say("part");
     if (this.title === title || !window.MediaMetadata) return;
     this.title = title;
     this.session.metadata = new MediaMetadata({ title, artist: say("writer"), album: say("book") });

@@ -13,6 +13,7 @@ import { NO, field, no, sending, taken, written } from "./question.js";
 import { Said } from "./said.js";
 import { Talk } from "./talk.js";
 
+const NIGHT_ONE = { number: 1 }; // what is open while the server has said nothing of the nights
 const TROUBLE_STAYS = 8000;
 const AGAIN = 2000; // milliseconds until the server is told once more what it did not take
 const TRIES = 5;
@@ -22,6 +23,7 @@ export class Reader {
     Object.assign(this, { kept, draw, language });
     this.languages = ["en", "kn"];
     this.you = null; // what the server last said of her
+    this.rows = []; // what the server last said of the nights that she may open, each with the language in which it said it (`reader.nights`)
     this.over = null; // what is used up today
     this.place = "door"; // where she is, as this page shows it
     this.way = null; // "ear" or "eye"
@@ -62,8 +64,32 @@ export class Reader {
 
   // Reading the model
 
+  /** The row of the night that she has open: the one in which her place stands. */
+  get open() {
+    return this.rows.filter(({ first }) => this.line >= first).at(-1) ?? this.rows[0] ?? NIGHT_ONE;
+  }
+
+  /** Its lines and its sound. Any other night is fetched only when she opens it. */
   get night() {
-    return this.nights.get(this.language);
+    return this.nights.get(this.language, this.open.number);
+  }
+
+  /** The furthest line she has come to in the whole book: by what the server last said, or by this page, whichever is further. */
+  get reached() {
+    return Math.max(this.you?.furthest ?? 0, this.furthest ?? 0);
+  }
+
+  /** How far she is in a night: "not_begun", "inside" or "finished". By its last line where this page knows it, else by what the server last said. */
+  stageOf({ number, first, stage }) {
+    const last = this.nights.known(this.language, number)?.last;
+    if (last ? this.reached >= last : stage === "finished") return "finished";
+    if (this.reached < first) return "not_begun";
+    return "inside";
+  }
+
+  /** The newest night that she has finished, or null. */
+  get finishedLast() {
+    return this.rows.filter((row) => this.stageOf(row) === "finished").at(-1) ?? null;
   }
 
   /** This browser has been here, and the server has not said yet where she was. */
@@ -81,17 +107,22 @@ export class Reader {
     return this.isAtTheLastLine && this.furthest >= this.night.last;
   }
 
-  /** She has come to some line: there is something to go on from. */
+  /** She has come to some line of the book. */
   get hasBegun() {
-    return Boolean(this.you && this.night && this.furthest >= this.night.first);
+    return Boolean(this.you && this.night) && this.reached >= this.rows[0].first;
   }
 
-  /** She has come to the night's last line, once and for all: by what the server last said, or by this page, whichever is further. */
+  /** She is in the night she has open for the first time: there is something to go on from. */
+  get isUnderWay() {
+    return Boolean(this.you && this.night) && this.stageOf(this.open) === "inside";
+  }
+
+  /** She has come to the last line of the night she has open, once and for all. */
   get hasFinished() {
-    return Boolean(this.you && this.night) && Math.max(this.you.furthest, this.furthest ?? 0) >= this.night.last;
+    return Boolean(this.you && this.night) && this.stageOf(this.open) === "finished";
   }
 
-  /** She has finished the night, has begun it anew, and has not come to its end again: there is a place to go on from. */
+  /** She has finished the night she has open, has begun it anew, and has not come to its end again: there is a place to go on from. */
   get isInside() {
     return this.hasFinished && (this.anew ?? !this.you.finished);
   }
@@ -125,9 +156,9 @@ export class Reader {
     this.draw();
   }
 
-  takeReader({ languages, you, over, cards, club_light: isLit }) {
+  takeReader({ languages, you, nights = [], over, cards, club_light: isLit }) {
     const first = !this.server.greeted;
-    Object.assign(this, { languages, you, over });
+    Object.assign(this, { languages, you, over, rows: nights.map((row) => ({ ...row, language: you?.language })) });
     if (first && this.server.fresh && you) this.adopt(you);
     if (first && !you && this.kept.get("secret")) forgetHer(this.kept); // the server knows nobody by it any more
     if (you && this.anew === !you.finished) this.anew = null; // it knows it too now
@@ -168,7 +199,8 @@ export class Reader {
     this.bringing = true;
     for (let tries = 0; tries < TRIES && this.server.greeted && !this.replaced; tries++) {
       this.recount();
-      const next = nextPress({ place: this.place, way: this.way, line: this.line, code: this.language }, this.you);
+      const there = this.you && { ...this.you, night: this.rows.filter(({ first }) => this.you.line >= first).at(-1)?.number };
+      const next = nextPress({ place: this.place, way: this.way, line: this.line, code: this.language, night: this.open.number }, there);
       if (!next) break;
       const { why } = await this.server.ask(...next);
       if (why) await new Promise((resolve) => setTimeout(resolve, AGAIN));
@@ -197,6 +229,7 @@ export class Reader {
     const { answer, why } = await this.server.ask(t, more);
     this.waiting--;
     if (!answer && (why === null || why === "here")) this.bring();
+    else if (this.untold.length > 0) this.recount(); // what she has seen while this press waited for a line
     this.follow();
     return why;
   }
@@ -220,6 +253,11 @@ export class Reader {
   /** Nobody has begun before the first line is there: she stands at it, and has reached nothing. */
   beginAt(line) {
     Object.assign(this, { line, furthest: line - 1 });
+  }
+
+  /** Another night than the one she has open, at the line where it goes on, or at its first. Where she is on the screen stays the caller's. */
+  turnTo(row, line = this.stageOf(row) === "inside" ? row.line : row.first) {
+    Object.assign(this, { line, anew: null, ahead: null, last: null, listened: null });
   }
 
   /** The book is read from the beginning of a line, and on. In the tap itself where the phone asks for one. */

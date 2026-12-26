@@ -2,6 +2,7 @@
 
 import { back, button, crown, field, foot, frame } from "../../alone/screens/frame.js";
 import { html } from "../../html.js";
+import { nightName } from "../../night.js";
 import { figure } from "../../together/figures.js";
 import { readsLater, whoReads } from "./readers.js";
 
@@ -21,7 +22,7 @@ export function writing(club, say) {
   const key = said(letters);
   return frame({
     kind: "sunny writing-one",
-    crown: crown({ row: html`${back(say, "write_back")}<h1 class="where" data-key="where">${say.letters("after_night", { night: say("night") })}</h1>` }),
+    crown: crown({ row: html`${back(say, "write_back")}<h1 class="where" data-key="where">${say.letters("after_night", { night: nightName(say) })}</h1>` }),
     field: field(html`<div class="letter" data-key="letter">${figure(club.you.colour)}<p class="from">${say.letters("you")}</p><textarea id="letter" aria-label="${say.letters("your_words")}" ${
       letters.sending && html`readonly`}>\n${letters.draft}</textarea>${letters.isNearlyFull && stillFits(letters, say)}</div>`),
     wall: html`<p class="read-by" data-key="read-by">${letters.told && whoReads(letters.told.readers, club.language, say)}</p>${

@@ -19,6 +19,7 @@ import { goesOnAtOnce } from "./go_on.js";
 import { Reader } from "./model.js";
 import { fetchPlates } from "./plates.js";
 import { PRESSES } from "./presses.js";
+import { partName } from "./screens/frame.js";
 import { runsOn } from "./screens/question.js";
 import { screen } from "./view.js";
 
@@ -72,7 +73,7 @@ function draw() {
   openText();
   fetchPlates(app.querySelector(".page"), reader.night);
   fillField();
-  controls.show(reader.place, say);
+  controls.show(reader.place, partName(reader, say), say);
   goOnAtOnce();
   layForTheKey();
 }

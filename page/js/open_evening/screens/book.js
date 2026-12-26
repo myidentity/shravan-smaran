@@ -5,6 +5,7 @@ import { kept } from "../../alone/screens/book.js";
 import { along, andThen, back, button, crown, field, foot, frame, notice, together } from "../../alone/screens/frame.js";
 import { moment, paper, told, voiceOf } from "../../alone/screens/sheet.js";
 import { html } from "../../html.js";
+import { nightName } from "../../night.js";
 import { figure } from "../../together/figures.js";
 import { tilt } from "../../together/people.js";
 import { asReader } from "../../together/reader.js";
@@ -49,7 +50,7 @@ function sheet(evening, say, { voice, words, press }) {
 /** The three have gone. */
 export function ended(evening, say) {
   const reader = asReader(evening);
-  const [over, stays] = evening.state.evening.why === "top" ? halves(say.evening("that_was")) : say("the_end");
+  const [over, stays] = evening.state.evening.why === "top" ? halves(say.evening("that_was")) : say("the_end", { night: nightName(say) });
   return paper({
     row: html`${back(say, "leave")}${voiceOf("stands")}${where(say)}`,
     field: html`${field(html`<h1 class="headline" data-key="over">${over}</h1><p class="answer" data-key="here">${stays}</p>`, "asks")}${moment(reader)}`,

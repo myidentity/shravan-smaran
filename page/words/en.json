@@ -25,7 +25,7 @@
   "book": "Shyam’s Mother",
   "writer": "Sane Guruji",
   "about": "A boy and his mother, in a village in India.",
-  "night": "Night One",
+  "nights": ["Night One", "Night Two", "Night Three"],
   "part": "The banyan tree",
   "minutes": "{n} minutes",
   "minute": "1 minute",
@@ -68,7 +68,7 @@
   "type_question": "Type your question",
   "press_allow": "Press “Allow”",
   "the_end": [
-   "Night One is over.",
+   "{night} is over.",
    "The book is still here."
   ],
   "over_talk": [
@@ -240,7 +240,7 @@
   "read_it": "Read it to me",
   "read_both": "Read both to me",
   "read_them": "Read them to me",
-  "finished_night": "You finished Night One.",
+  "finished_night": "You finished {night}.",
   "from_the_evening": "From the evening at the banyan tree.",
   "so_that_it_stays": [
    "One small card, so that it stays with you.",
@@ -287,7 +287,7 @@
   "next_tomorrow": "The next one comes tomorrow.",
   "next_in": "The next one comes in {n} days.",
   "tomorrow_then": ["Tomorrow, then.", "Your cards stay here in the tree."],
-  "none_yet": "When Night One is over, three small cards will hang here.",
+  "none_yet": "When {night} is over, three small cards will hang here.",
   "see": "See the cards",
   "back_to_book": "Back to the book",
   "send": "Send it",
@@ -493,8 +493,8 @@
   "not_now": "Not now"
  },
  "back": {
-  "finished": "You finished Night One.",
-  "night_two": "Night Two",
+  "finished": "You finished {night}.",
+  "begin": "Begin",
   "not_here_yet": "is not here yet",
   "once_more": "Once more",
   "when": "One night a day: when suits you?",

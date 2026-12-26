@@ -3,7 +3,7 @@
 import { html } from "../../html.js";
 import { toTheLetters } from "../../letters/read/her_book.js";
 import { plateAt } from "../plates.js";
-import { along, back, button, foot, isDark, minutesLeft, notice, pair, seeking, shareKept, ways } from "./frame.js";
+import { along, back, button, foot, isDark, minutesLeft, nightOf, notice, pair, partName, seeking, shareKept, ways } from "./frame.js";
 import { told, under } from "./question.js";
 import { paper } from "./sheet.js";
 
@@ -15,12 +15,15 @@ function page(reader, say) {
     lines.push(html`<p data-key="${n}" data-line="${n}" ${n === listened && html`class="kept"`}>${night.text(n)}${
       n === listened && html`<small>${say("listened_so_far")}</small>`}</p>${plateAt(night, n)}`);
   }
-  return html`<article class="page" tabindex="0" aria-label="${say("part")}" data-key="page"><p class="running" data-key="running">${say("part")}</p>
+  return html`<article class="page" tabindex="0" aria-label="${partName(reader, say)}" data-key="page"><p class="running" data-key="running">${partName(reader, say)}</p>
     <div class="text">${lines}</div>${night && end(reader, say)}</article>`;
 }
 
+/** That the night is over, and that the book is still here. */
+const itsEnd = (reader, say) => say("the_end", { night: nightOf(reader, say) });
+
 /** The end is simply under the text. When it leads on from there, the wall says that the night is over. */
-const end = (reader, say) => html`<footer class="end">${!leadsOn(reader, say) && html`<h2>${say("the_end")[0]}</h2>`}<p class="here">${say("the_end")[1]}</p>${
+const end = (reader, say) => html`<footer class="end">${!leadsOn(reader, say) && html`<h2>${itsEnd(reader, say)[0]}</h2>`}<p class="here">${itsEnd(reader, say)[1]}</p>${
   button({ press: "restart", word: say("from_beginning"), kind: "plain" })}</footer>`;
 
 export const readFar = (reader, say, kind = "plain") => reader.ahead && button({ press: "read_far", sign: "done", word: say("read_so_far"), kind });
@@ -38,7 +41,7 @@ function over(reader, say) {
   const letters = toTheLetters(cards, say);
   const share = shareKept(reader, say);
   const see = cards.any.today && button({ press: "cards", sign: "cards", word: say.cards("see"), kind: letters ? "plain" : "main" });
-  return html`<h1 data-key="over">${say("the_end")[0]}</h1>${foot(...(share ? [see ? pair(share, see) : share, letters] : [letters && see ? pair(see, letters) : letters || see]))}`;
+  return html`<h1 data-key="over">${itsEnd(reader, say)[0]}</h1>${foot(...(share ? [see ? pair(share, see) : share, letters] : [letters && see ? pair(see, letters) : letters || see]))}`;
 }
 
 /** "Ask the book" is the main press. Only where her club writes and she has jumped to the last line it is "I have read this far": the letters stand behind it. */

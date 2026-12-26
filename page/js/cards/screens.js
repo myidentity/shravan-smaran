@@ -5,6 +5,7 @@ import { levelOf } from "../alone/fits.js";
 import { draw } from "../alone/parts.js";
 import { html } from "../html.js";
 import { canSendCard } from "../kept/sheet.js";
+import { nightName } from "../night.js";
 import { scene } from "./drawings.js";
 import { places } from "./foot.js";
 import { away, done, noneYet, notToday } from "./resting.js";
@@ -85,7 +86,7 @@ const question = (cards, say) => hung(cards, "front", html`${
 function tonight(cards, say) {
   const { coming, isFirst } = cards;
   const about = isFirst
-    ? html`<b>${say.cards(cards.told.evening ? "from_the_evening" : "finished_night")}</b> ${say.cards("so_that_it_stays")[coming.length - 1]}`
+    ? html`<b>${say.cards(cards.told.evening ? "from_the_evening" : "finished_night", { night: nightName(say, cards.card.night) })}</b> ${say.cards("so_that_it_stays")[coming.length - 1]}`
     : html`<b>${say.cards(coming.length === 1 ? "the_last" : "the_next")}</b>`;
   return frame({
     kind: kind(cards),

@@ -4,7 +4,7 @@ import { html } from "../../html.js";
 import { toTheLetters } from "../../letters/read/her_book.js";
 import { pictures } from "../../pictures.js";
 import { levelOf } from "../fits.js";
-import { andThen, back, button, field, foot, notice, pair, place, shareKept, ways } from "./frame.js";
+import { andThen, back, button, field, foot, nightOf, notice, pair, place, shareKept, ways } from "./frame.js";
 import { moment, paper, told, voiceOf } from "./sheet.js";
 
 const ask = (say, more = {}) => button({ press: "ask", sign: "mic", word: say("ask"), lit: true, ...more });
@@ -46,7 +46,7 @@ export function kept(reader, say, below = "") {
 
 /** After the last line: its picture stays, and the words stand where the sentence stood. */
 export function ended(reader, say) {
-  const [over, here] = say("the_end");
+  const [over, here] = say("the_end", { night: nightOf(reader, say) });
   const letters = toTheLetters(reader.cards, say);
   const share = shareKept(reader, say);
   const question = ask(say, { lit: false, kind: letters ? "plain" : "main" });

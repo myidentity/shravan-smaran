@@ -21,13 +21,13 @@ async function fetchWords(code) {
 
 export const hasWords = (code) => files.has(code);
 
-/** say("invited", {name}) in one language; say("label.back") for a name inside `label`. */
+/** say("invited", {name}) in one language; say("label.back") for a name inside `label`. Of several sentences under one key each takes the values. */
 export function speaker(code) {
   const words = files.get(code);
   return (key, values = {}) => {
     const found = key.split(".").reduce((part, name) => part?.[name], words);
     if (found === undefined) throw new Error(`${code} has no words for ${key}`);
-    if (typeof found !== "string") return found;
-    return found.replace(/\{(\w+)\}/g, (all, name) => values[name] ?? all);
+    const filled = (text) => (typeof text === "string" ? text.replace(/\{(\w+)\}/g, (all, name) => values[name] ?? all) : text);
+    return Array.isArray(found) ? found.map(filled) : filled(found);
   };
 }

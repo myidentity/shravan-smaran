@@ -20,7 +20,7 @@ function pick(reader) {
   if (reader.isAwaited || (place === "door" && reader.you && !reader.night)) return awaited;
   if (reader.share.isOpen) return ofWhatSheKept;
   if (reader.cards.isOpen) return itsCards;
-  if (place === "door") return reader.hasFinished ? home : reader.hasBegun ? again : first;
+  if (place === "door") return reader.isUnderWay ? again : reader.finishedLast ? home : first;
   if (place === "ended" && reader.cards.isAwaited) return listening; // the last line has just been said: what comes now?
   if (question?.how === "mic") return noMicrophone;
   if (question?.how === "no") return over;

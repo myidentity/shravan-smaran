@@ -3,10 +3,11 @@
 
 import { draw } from "../../alone/parts.js";
 import { html } from "../../html.js";
+import { nightName } from "../../night.js";
 
 /** `hasRead`: she has finished the night; until then `left` says how much of it is before her. `hasWritten`: she herself. `theirs`: somebody else has. */
 export function steps({ hasRead, left, hasWritten, theirs }, say) {
-  const word = [say.letters("step.read", { night: say("night") }), say.letters("write"), say.letters("step.theirs")];
+  const word = [say.letters("step.read", { night: nightName(say) }), say.letters("write"), say.letters("step.theirs")];
   const done = [hasRead, hasWritten, false];
   const now = !hasRead ? 0 : theirs ? 2 : hasWritten ? null : 1; // she alone has written: there is nothing to do but wait
   return html`<ol class="way-of-it" aria-label="${say.letters("label.steps")}" data-key="steps">${word.map((one, k) =>

@@ -4,6 +4,7 @@
 import { draw } from "../../alone/parts.js";
 import { book, button, crown, field, foot, frame, lean, notice, together } from "../../alone/screens/frame.js";
 import { html } from "../../html.js";
+import { nightName } from "../../night.js";
 import { free } from "../../starting/drawings.js";
 import { figure } from "../figures.js";
 import { meets, when } from "../hour.js";
@@ -44,7 +45,7 @@ const theBook = (say, app) => book(say, app, "--wide:min(114px, 14dvh);right:42p
 const about = (say) => html`<p class="about" data-key="about">${say("about")}</p>`;
 const meta = (club, say) => {
   const { night } = club, hour = meets(club);
-  return html`<p class="meta" data-key="meta"><span data-key="minutes">${night && say.starting("read_in", { night: say("night"), minutes: wholeMinutes(night, say) })}</span>${
+  return html`<p class="meta" data-key="meta"><span data-key="minutes">${night && say.starting("read_in", { night: nightName(say), minutes: wholeMinutes(night, say) })}</span>${
     hour && html`<b data-key="hour">${when(say, hour)}</b>`}</p>`;
 };
 

@@ -1,4 +1,4 @@
-// The part of the night that is read: its lines, and the moment at which each begins in the sound.
+// The part of a night that is read: its lines, and the moment at which each begins in the sound.
 
 export class Night {
   constructor({ first, last, seconds, sound, lines, starts, pictures }) {
@@ -40,7 +40,11 @@ export class Night {
 
 const AGAIN = 2000;
 
-/** The nights by language. `get` answers at once; what is missing is fetched, and `came` is called when it is there. */
+/** What a night is called. `number`: 1 where nobody says which. */
+export const nightName = (say, number = 1) => say("nights")[number - 1];
+
+/** The nights by number and language, each fetched when it is first asked for: Night Two by nobody who has not opened it. `get` answers at once; what is missing is
+ * fetched, and `came` is called when it is there. */
 export class Nights {
   constructor(came) {
     this.came = came;
@@ -48,22 +52,26 @@ export class Nights {
     this.asked = new Set();
   }
 
-  get(language) {
+  get(language, number = 1) {
     if (!language) return null;
-    if (!this.there.has(language) && !this.asked.has(language)) this.fetch(language);
-    return this.there.get(language) ?? null;
+    const at = number === 1 ? language : `${number}/${language}`;
+    if (!this.there.has(at) && !this.asked.has(at)) this.fetch(at);
+    return this.there.get(at) ?? null;
   }
 
-  async fetch(language) {
-    this.asked.add(language);
+  /** What has come of it already, without asking for it. */
+  known = (language, number) => this.there.get(number === 1 ? language : `${number}/${language}`) ?? null;
+
+  async fetch(at) {
+    this.asked.add(at);
     try {
-      const answer = await fetch(`/night/${language}.json`);
-      if (!answer.ok) throw new Error(`no night in ${language}`);
-      this.there.set(language, new Night(await answer.json()));
+      const answer = await fetch(`/night/${at}.json`);
+      if (!answer.ok) throw new Error(`no night at ${at}`);
+      this.there.set(at, new Night(await answer.json()));
       this.came();
     } catch {
       setTimeout(() => {
-        this.asked.delete(language);
+        this.asked.delete(at);
         this.came();
       }, AGAIN);
     }

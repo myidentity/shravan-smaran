@@ -1,6 +1,7 @@
 // What every screen is put together from: the tree's edge at the top, a field, the wall at the foot with the presses on it.
 
 import { html } from "../../html.js";
+import { nightName } from "../../night.js";
 import { draw } from "../parts.js";
 
 /** `field` is what stands between the tree and the wall; `kind` its colour; `tabs` the two places under the wall (`../../cards/foot.js`). */
@@ -73,6 +74,11 @@ export function notice(reader, say, { dark = true, more = null } = {}) {
   return html`<p class="notice" role="status" data-key="notice">${key && whole(say, key)}</p>`;
 }
 
+/** What the part is called that she has open: of Night One the page knows it, of a later one the server tells it, in the language in which it told. */
+export const partName = ({ open, language }, say) => ((open?.number ?? 1) === 1 ? say("part") : open.language === language ? open.called : "");
+/** And the night. In a club it is Night One. */
+export const nightOf = ({ open }, say) => nightName(say, open?.number);
+
 /** Where she is: how far along, the part's name, the minutes left, or that the connection is being looked for. */
 export const place = (reader, say) => html`<div class="progress" data-key="progress" role="img" aria-label="${say("label.so_far")}">${along(reader)}</div>
-  <p class="meta" data-key="meta"><b>${say("part")}</b>${isDark(reader) ? seeking(say) : html`<span data-key="left">${minutesLeft(reader, say)}</span>`}</p>`;
+  <p class="meta" data-key="meta"><b>${partName(reader, say)}</b>${isDark(reader) ? seeking(say) : html`<span data-key="left">${minutesLeft(reader, say)}</span>`}</p>`;

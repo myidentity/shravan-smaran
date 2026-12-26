@@ -7,6 +7,7 @@ import { along, button, field, foot, frame, minutesLeft, pair, together } from "
 import { places } from "../../cards/foot.js";
 import { html } from "../../html.js";
 import { writingClub } from "../../letters/read/club_page.js";
+import { nightName } from "../../night.js";
 import { figure } from "../figures.js";
 import { clock, meets, when } from "../hour.js";
 import { dots, highest, nameOf, tilt } from "../people.js";
@@ -121,7 +122,7 @@ function presses(club, say, mine) {
 }
 
 /** To their own book from a club that reads apart, here and in its room: nothing once they have finished, and to who has not begun it says what to read. */
-export const toHerBook = (mine, say, kind) => mine !== "finished" && readOn(say, kind, mine === "not_begun" ? say.letters("step.read", { night: say("night") }) : undefined);
+export const toHerBook = (mine, say, kind) => mine !== "finished" && readOn(say, kind, mine === "not_begun" ? say.letters("step.read", { night: nightName(say) }) : undefined);
 
 /** Two presses in one row. "Read Night One" is longer than "And then?": then the two stand there without their signs. */
 export const besideHerBook = (mine, other, onward) => (mine === "not_begun" ? html`<div class="pair of-words" data-key="pair">${other}${onward}</div>` : pair(other, onward));

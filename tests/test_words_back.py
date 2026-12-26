@@ -44,7 +44,7 @@ def test_each_of_the_four_hours_has_its_own_sentence_for_a_later_day(code):
 
 def test_what_goes_with_the_picture_names_the_book_and_the_night_as_the_page_does():
     english = words_of("en")
-    filled = english["kept"]["sentence"].format(night=english["alone"]["night"], book=english["alone"]["book"])
+    filled = english["kept"]["sentence"].format(night=english["alone"]["nights"][0], book=english["alone"]["book"])
     assert filled == "I finished Night One of “Shyam’s Mother”. This is what I kept from it."
     kannada = words_of("kn")
     assert {"{night}", "{book}"} <= set(re.findall(r"\{\w+\}", kannada["kept"]["sentence"]))

@@ -11,6 +11,6 @@ export function goesOnAtOnce(reader, go) {
   return () => {
     if (!waits || !reader.you || !reader.night) return;
     waits = false;
-    setTimeout(() => reader.place === "door" && reader.hasBegun && (!reader.hasFinished || reader.isInside) && go()); // after this hello is over
+    setTimeout(() => reader.place === "door" && (reader.isUnderWay || reader.isInside) && go()); // after this hello is over
   };
 }
