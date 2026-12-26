@@ -294,13 +294,14 @@ finished is told WHO has written, and that something is new, and nothing else. A
 One row for each night after which somebody has written, the first night first (without a letter the list is empty). **The letters after each night are a part of their own.** The row of Night Two stands there only for a reader who has
 finished Night One: nobody else is told that there are any, and no light burns for them. `wrote`: who has written and not taken back, each once, in the order of their first
 letter, with name and figure as at the sending; the reader herself is not among them: `you` says whether she has one there. `open`: she has finished that night, so `letters` will be answered.
-`new`: one has come after that night from somebody else since she last had this page; being told this `state.page` puts it out (`letters_seen`), also while they are closed for her.
+`new`: one has come after that night from somebody else since she last had this page; being told this `state.page` puts it out (`letters_seen`), also while they are closed for her. One number a person and club is kept of what she has seen: a letter after Night Two that was written before
+a later one after Night One which she has seen does not stand as new when she comes to the end of Night One.
 
 ### Page to server
 
 | `t` | With it | From | What the server does |
 |---|---|---|---|
-| `letters` | `n`, `night` | the page of a club that writes, by somebody who has finished that night | answers `ok`, then tells this page `letters`, and again whenever one of them changes, until the page says `letters_shut` or is gone. What is not in her language yet is asked for now (see "Into her language"). `sorry` with `why` `"not_finished"` |
+| `letters` | `n`, `night` | the page of a club that writes, by somebody who has finished that night | answers `ok`, then tells this page `letters`, and again whenever one of them changes, until the page says `letters_shut` or is gone. What is not in her language yet is asked for now (see "Into her language"). `sorry` with `why` `"not_finished"`; without a `why` for a night that she may not open yet, as for one that does not exist, here and at `send_letter` |
 | `letters_shut` | | the same | the page no longer shows them; nothing more of them is told to it |
 | `send_letter` | `n`, `night`, `typed`, `words` | the same | keeps it, answers `ok`, tells every open page of the club. `typed` is a random number of the page's: the same `typed` from the same person again is the same letter, kept once, and answered `ok` again. `sorry` with `why`: `"not_finished"`; `"day"` (her twenty of today are used, those after every night and those taken back counted); `"nothing"` (nothing to see in it after the cleaning); `"long"` (more than 500 after the cleaning) |
 | `take_back` | `n`, `letter` | the same; only its writer | its `words` are emptied and its other languages deleted in one change; every open page is told at once. `sorry` if it is not hers |

@@ -43,7 +43,7 @@ const controls = new Controls((names) => {
   if (button) run(button);
 });
 
-const goOnAtOnce = goesOnAtOnce(reader, () => PRESSES.go_on(reader));
+const goOnAtOnce = goesOnAtOnce(reader);
 
 let running = false; // a press of hers is being carried out: what appears now is asked for
 let first = true; // she has just opened the page, and that is asked for too
