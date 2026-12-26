@@ -158,10 +158,10 @@ def the_warning():
     sheet = corners([(-30, 424), (196, 424), (214, 458), (-30, 458)])
     b.append(keep_white(sheet) + wash(path(sheet, "#d9d3e2"), "cloth1", .8) + ink(sheet, w=.8, op=.45))
     b.append(draw(the_old_clerk(), 104, 442, 1.26, -1, seed=2) + writing_desk())
-    b.append(wash(path(blob(r, 306, 458, 56, 5), "#6a4a58"), "mid2", .5) + armless_chair(312, 402) + draw(the_young_man(), 312, 400, 1.26, -1,
-        seed=1) + draw(sun_hat(), 268, 386, 1.25, -1, seed=3))
+    b.append(wash(path(blob(r, 306, 459, 52, 5), "#6a4a58"), "mid2", .5) + armless_chair(312, 408, .9)
+        + draw(the_young_man(), 312, 406, 1.14, -1, seed=1) + draw(sun_hat(), 272, 393, 1.14, -1, seed=3))
     # all of it a little higher, so that the panel does not lie over their feet
-    return picture(f'<g transform="translate(0 -10)">{"".join(b)}</g>', grad("sunny", (0, "#f0d6a0", 0), (.4, "#efd09a", .5), (1, "#e0b888", .8))
+    return picture(f'<g transform="translate(0 -8)">{"".join(b)}</g>', grad("sunny", (0, "#f0d6a0", 0), (.4, "#efd09a", .5), (1, "#e0b888", .8))
         + grad("sky", (0, "#8fc4dc", .8), (1, "#ffe6b8", .8)))
 
 
@@ -176,7 +176,7 @@ def writing_desk():
             "#8a6a4a", 1.6)], 152, 432, 1))
 
 
-def armless_chair(x, y):
+def armless_chair(x, y, s=1):
     """A plain chair of wood, seen from the side; whoever sits on it looks to the left."""
     return draw([("fold", "M22 2L24 58M-22 2L-24 58M22 2L28 -58", "#7a4a35", 5), ("thing", "M-27 -2L27 -2L27 5L-27 5Z", "#9a6242"), ("fold",
-        "M26 -52L24 -12M-22 36L23 36", "#7a4a35", 2.4)], x, y, 1)
+        "M26 -52L24 -12M-22 36L23 36", "#7a4a35", 2.4)], x, y, s)
