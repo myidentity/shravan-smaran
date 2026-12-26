@@ -6,7 +6,7 @@ export const FILE = "shravan-smaran.png";
 /** What this phone can do with a picture: "file": its sheet takes it; "words": its sheet takes words only; "none": it has no sheet. */
 export function wayOfThisPhone() {
   if (!navigator.share) return "none";
-  const like = new File([""], FILE, { type: "image/png" });
+  const like = new File(["a picture"], FILE, { type: "image/png" });
   try {
     return navigator.canShare?.({ files: [like] }) ? "file" : "words";
   } catch {

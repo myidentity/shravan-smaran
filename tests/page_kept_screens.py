@@ -146,7 +146,7 @@ def her_name(server, code):
         go(page)
         page.locator("input").click()
         page.evaluate(
-            "() => { const left = innerHeight - (innerHeight > 740 ? 336 : 270); Object.defineProperty(visualViewport, 'height', { get: () => left, configurable: true });"
+            "() => { Object.defineProperty(visualViewport, 'height', { get: () => innerHeight - (innerHeight > 740 ? 336 : 270), configurable: true });"
             " visualViewport.dispatchEvent(new Event('resize')); }"
         )
         _wait(page, ".changing.typed")

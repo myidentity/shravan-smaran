@@ -7,8 +7,6 @@ from tests.page_alone_browser import tap
 from tests.page_cards_server import NIGHT
 from tests.page_cards_screens import letters
 
-ORIGIN = "location.origin"
-
 # What is painted: every word with its place and its width in the letters that are set then, every card, every drawing. `window.painted` holds one list for each canvas.
 PAINTS = """
 (() => {
@@ -49,6 +47,7 @@ A_SHEET = """
     const stood = document.querySelector(".picture img")?.src ?? null;
     window.handed.push({ keys: Object.keys(what).sort(), text: what.text, files: what.files ?? [], stood, tap });
     if (!tap) return no("NotAllowedError");
+    if (how === "stays open") return window.handed.length === 1 ? new Promise(() => {}) : no("InvalidStateError");
     if (how === "closes") return no("AbortError");
     if (how === "refuses all") return no("NotAllowedError");
     if (how === "refuses" && what.files) return no("NotAllowedError");
@@ -61,6 +60,7 @@ A_SHEET = """
 TAKES, SAYS_NO, REFUSES, CLOSES = (A_SHEET % how for how in ("takes", "takes no file", "refuses", "closes"))
 OLDER = A_SHEET % "older"  # it takes words, and cannot be asked for files
 REFUSES_ALL = A_SHEET % "refuses all"
+STAYS_OPEN = A_SHEET % "stays open"  # some never say that they were closed, and a second one is refused as long as the first is there
 NO_SHEET = "delete Navigator.prototype.share; delete Navigator.prototype.canShare;"
 
 A_CLIPBOARD = """

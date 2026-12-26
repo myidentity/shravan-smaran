@@ -4,7 +4,7 @@ import pytest
 
 from tests.page_alone_browser import alone, browser, opens, tap  # noqa: F401
 from tests.page_kept_browser import (
-    CLOSES, COPIES, KEEPS, NO_CLIPBOARD, NO_SHEET, OLDER, REFUSES, REFUSES_ALL, REFUSES_TO_COPY, SAYS_NO, SENTENCE, TAKES, finished, handed, presses, says, the_picture, to_the_picture,
+    CLOSES, COPIES, KEEPS, NO_CLIPBOARD, NO_SHEET, OLDER, REFUSES, REFUSES_ALL, REFUSES_TO_COPY, SAYS_NO, SENTENCE, STAYS_OPEN, TAKES, finished, handed, presses, says, the_picture, to_the_picture,
     word_of,
 )  # fmt: skip
 
@@ -44,6 +44,15 @@ def test_she_closes_the_sheet_and_nothing_is_said_and_nothing_changes(alone, ope
     for _ in range(2):
         tap(page, "send_kept")
         page.wait_for_timeout(200)
+    assert page.evaluate("window.handed.length") == 2 and page.locator("#app").inner_html() == before
+
+
+def test_a_second_tap_while_the_sheet_is_still_open_takes_nothing_away(alone, opens):  # noqa: F811
+    page = the_picture(alone, opens, script=STAYS_OPEN)
+    before = page.locator("#app").inner_html()
+    for _ in range(2):
+        tap(page, "send_kept")
+    page.wait_for_timeout(200)
     assert page.evaluate("window.handed.length") == 2 and page.locator("#app").inner_html() == before
 
 

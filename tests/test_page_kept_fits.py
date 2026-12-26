@@ -59,15 +59,14 @@ FITS = """() => {
 @pytest.mark.parametrize("code", ["en", "kn"])
 @pytest.mark.parametrize("name", SCREENS)
 def test_it_has_room_and_speaks_one_language(alone, opens, name, code):  # noqa: F811
-    found = {}
+    page, found = bring(name, alone, code, opens, size=SIZES[0]), {}
     for size in SIZES:
-        page = bring(name, alone, code, opens, size=size)
+        page.set_viewport_size({"width": size[0], "height": size[1]})
+        page.wait_for_timeout(200)
         found[size] = page.evaluate(FITS)
         said = ADDRESS.sub("", everything(page)).replace("English", "").replace("ಕನ್ನಡ", "").replace(LONG_NAME, "")
         assert {"en": KANNADA, "kn": LATIN}[code].search(said) is None, said
         assert not re.search(rf"\b({NEVER})\b", said, re.IGNORECASE), said
-        alone.held.clear()
-        alone.silent.clear()
     assert {size: faults for size, faults in found.items() if faults} == {}
 
 
