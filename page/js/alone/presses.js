@@ -3,7 +3,7 @@
 
 import { PRESSES as OF_COMING_BACK } from "../back/presses.js";
 import { PRESSES as OF_THE_CARDS } from "../cards/presses.js";
-import { clubAddress } from "../keep.js";
+import { changeOver, clubAddress } from "../keep.js";
 import { PRESSES as OF_WHAT_SHE_KEPT } from "../kept/presses.js";
 import { goToTheLetters } from "../letters/read/her_book.js";
 import { done, field, no, onceMore } from "./question.js";
@@ -15,6 +15,7 @@ export const PRESSES = {
 
   club: () => location.assign(clubAddress()),
   to_letters: goToTheLetters,
+  not_you: () => (changeOver(), location.reload()), // as whoever opens this phone's own book
 
   // The first screen
   language(reader, code) {

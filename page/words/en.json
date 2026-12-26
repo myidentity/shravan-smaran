@@ -510,7 +510,6 @@
   "share": "Share what you kept",
   "with_others": ["With others?", "Join an evening, or start a club."],
   "not_you": "Not you?",
-  "somebody_else_reads": "Somebody else reads on this phone. You will not find your place here again.",
   "label": {
    "nights": "The nights",
    "again": "{night}, {part}. {press}"

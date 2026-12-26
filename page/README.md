@@ -41,6 +41,7 @@ club's link is the last part of its address. They have one look and share all th
   that are drawn; `sheet.js`: the phone's sheet, also for one card from its back; `screens.js`, `presses.js`.
 - What the phone holds at `/` (`js/keep.js`, `HERS`), and no server is told: `hour`, which of the four and the day in India on which she first chose; `chosen`, the numbers of the cards on the picture;
   `signed`, the name on it: "" when she has emptied it, nothing when she has never touched it. They go together with `secret`, which says who she is.
+- Two who read on one phone: whoever leaves a club while the book at `/` is somebody else's finds theirs kept beside it (`beside`); "Not you?" on the first screen changes the two over.
 
 **A club**
 

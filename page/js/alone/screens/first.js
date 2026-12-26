@@ -1,6 +1,7 @@
 // The first screen: what this is, for whoever has never been here, and where she was, for whoever comes back.
 
 import { html } from "../../html.js";
+import { isShared } from "../../keep.js";
 import { NAMES } from "../../languages.js";
 import { places } from "../../cards/foot.js";
 import { draw } from "../parts.js";
@@ -19,7 +20,10 @@ const languages = (reader, say) => html`<div class="choice" role="group" aria-la
   (code) => html`<button type="button" data-key="${code}" data-press="language" data-value="${code}" aria-pressed="${String(code === reader.language)}"><span class="own" lang="${code}">${NAMES[code]}</span></button>`,
 )}</div>`;
 
-export const top = (reader, say, app) => html`${name(reader, say, app)}${languages(reader, say)}`;
+/** On a phone that two read on: the other one's book. */
+const notYou = (say) => isShared() && html`<button type="button" class="not-you" data-press="not_you">${say.back("not_you")}</button>`;
+
+export const top = (reader, say, app) => html`${name(reader, say, app)}${notYou(say)}${languages(reader, say)}`;
 
 const minutes = ({ night }, say) => night && (night.minutes() === 1 ? say("minute") : say("minutes", { n: night.minutes() }));
 

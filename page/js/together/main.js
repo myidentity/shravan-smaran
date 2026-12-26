@@ -7,7 +7,7 @@ import { Club } from "../club.js";
 import { appeared, pressed, tooEarly } from "../guard.js";
 import { colourBar } from "../bar.js";
 import { put } from "../html.js";
-import { forgetClub, isNobody, keepFor, useClub } from "../keep.js";
+import { forgetClub, isNobody, keepFor, leaveClub, useClub } from "../keep.js";
 import { room } from "../keyboard.js";
 import { comesForLetters, keepsForHerBook, opensThem } from "../letters/read/her_book.js";
 import { holdsStill } from "../letters/read/still.js";
@@ -47,7 +47,7 @@ const club = new Club({
 });
 
 club.door = new Door(club, link);
-club.leaving = () => (forgetClub(link), location.assign("/"));
+club.leaving = () => (leaveClub(link), location.assign("/"));
 pictures.changed = () => draw();
 const opensLetters = opensThem(club, forLetters, PRESSES);
 

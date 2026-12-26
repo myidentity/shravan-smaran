@@ -4,6 +4,7 @@
 const PLACE = "club:"; // before a club's link; "/" is the book of whoever reads alone
 const ALONE = "/";
 const LAST = "last-club"; // the link of the club that was used last on this phone
+const BESIDE = "beside"; // whoever else has a book of their own on this phone, but not at "/": a list, each as HERS
 
 /** What is held at "/" of the one whose book it is: the secret that says who she is, and what she has chosen here, which no server is told: `hour`, when in her day the book suits
  * her and since which day ({which, day}: `back/hour.js`); `chosen`, the numbers of the cards on the picture of what she kept; `signed`, the name on it ("" when she has
@@ -20,11 +21,7 @@ export function keepFor(link) {
     get: (name) => held[name],
     set(name, value) {
       held = { ...held, [name]: value };
-      try {
-        localStorage.setItem(place, JSON.stringify(held));
-      } catch {
-        // Held in memory only: the page works until it is closed.
-      }
+      write(place, held);
     },
   };
 }
@@ -61,6 +58,27 @@ export function forgetClub(link) {
   }
 }
 
+/** Whoever this phone was in this club as has left it. Their own book is at "/"; where that is somebody else's, theirs is kept beside it. */
+export function leaveClub(link) {
+  const { secret } = read(`${PLACE}${link}`);
+  forgetClub(link);
+  const own = keepFor(ALONE).get("secret");
+  if (secret && own && own !== secret) write(BESIDE, [...beside(), { secret }]);
+}
+
+/** Whether somebody else has a book of their own on this phone too. */
+export const isShared = () => beside().length > 0;
+
+/** "Not you?": the next one's book is at "/", with all that is theirs, and whoever's it was waits beside it. */
+export function changeOver() {
+  const own = keepFor(ALONE);
+  const [next, ...others] = beside();
+  if (!next) return;
+  const was = Object.fromEntries(HERS.map((name) => [name, own.get(name)]).filter(([, value]) => value !== undefined));
+  write(BESIDE, was.secret ? [...others, was] : others);
+  HERS.forEach((name) => own.set(name, next[name]));
+}
+
 /** The server knows nobody by the secret that is held for this club: who started it has freed the name. It opened their own book too, and opens nothing now. `kept`: what is held
  * for the club. */
 export function isNobody(kept) {
@@ -74,6 +92,16 @@ export function isNobody(kept) {
 export function clubAddress() {
   const link = clubHere();
   return link === null ? "/club" : `/c/${encodeURIComponent(link)}`;
+}
+
+const beside = () => [read(BESIDE)].flat().filter((one) => one.secret);
+
+function write(place, what) {
+  try {
+    localStorage.setItem(place, JSON.stringify(what));
+  } catch {
+    // This browser keeps nothing: what is held in memory works until the page is closed.
+  }
 }
 
 function read(place) {
