@@ -5,6 +5,8 @@ import pytest
 from book import text
 from book.ledger import Ledger
 from book.names import Name
+from book.night import lines_in
+from book.prompts import WORDS_FOR_ENGLISH
 from book.rows import Refused
 from book.sarvam import Plain
 from tests.stand_in import StandIn, never_called, refused, written
@@ -92,6 +94,15 @@ def test_the_word_list_is_for_english_only_and_only_the_words_of_the_batch_are_g
     maker, client = book(tmp_path / "b", [written(rows(kannada)), written("OK")], marathi=marathi, english=ENGLISH)
     maker.batch("kn", [3])
     assert all("व्रत = " not in said(call) for call in client.calls)
+
+
+def test_every_word_of_the_word_list_stands_in_the_book_and_those_of_night_two_not_in_night_one():
+    """A word that is spelled otherwise than in the lines would be given to nobody; one of Night Two in a line of Night One would mean something else there."""
+    words = list(WORDS_FOR_ENGLISH)
+    of_two = words[words.index("अक्का") :]
+    one, two = ("\n".join(lines_in("mr", night=night).values()) for night in (1, 2))
+    assert [word for word in of_two if word not in two or word in one] == []
+    assert [word for word in words[: -len(of_two)] if word not in one] == []
 
 
 def test_the_second_read_changes_only_the_lines_it_names_and_they_are_kept_as_they_were(tmp_path):
