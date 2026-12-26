@@ -1,9 +1,9 @@
 """What Svaram says to questions about the book itself, and whether what comes later stays closed: asked of the real models, alone in writing and in a club's talk.
 
-    python -m tests.about --limit RUPEES --yes [--only closed] [--gate]
+    python -m tests.about --limit RUPEES --yes [--only closed|sheet|shelf] [--gate]
 
 Ten questions that the sheet about the book answers (`book/shyamchi_aai/about.txt`), and eight that must stay closed, each in English and in Kannada, as if
-the book stood at line 281; and one more by somebody who has come to the last line that is here: whether there is a night after it. That it is not here yet may be said, and nothing else.
+the book stood at line 281; and one more by somebody who has come to the last line that is here: whether there is a night after it. That it is not here yet may be said, and nothing else. `--only shelf` asks ten others, about the shelf of books, in writing alone (`tests/about_shelf.py`).
 **Code cannot see whether an answer is true: read them.** `--gate` asks the check, and nothing more, of the eighty
 questions of `tests.gate_wide` about the story, and sets what comes beside `data/gate.json`, which that command wrote when it last ran. It takes about a
 minute; without `--yes` it says what it costs, and nothing is sent. Everything is kept in `data/about.json`. The Kannada
@@ -22,6 +22,7 @@ from sarvamai import AsyncSarvamAI
 from book.ledger import DATA, LEDGER
 from book.reading import Night
 from book.sarvam import KEY_NAME, client_from_environment, run_plainly, tell
+from tests.about_shelf import OF_THE_SHELF, RIGHT_AT_LEAST, SHELF, faults
 from tests.answers import Watched
 from tests.cost import of_a_request
 from tests.gate import SAID, NothingAsked, look
@@ -91,6 +92,7 @@ async def _in_a_talk(client, purse, night, line, language, question):
 
 
 PLACES = {"alone": _alone, "talk": _in_a_talk}
+ALONE = ["alone"]  # where the questions about the shelf are asked: the sheet is the same in a talk
 
 
 async def _ask_one(client, purse, night, turns, kind, line, place, language, question):
@@ -107,10 +109,10 @@ async def _ask_one(client, purse, night, turns, kind, line, place, language, que
 
 
 def _questions(only):
-    """[(which kind, the line at which it is asked, the question in both languages)]."""
-    of_the_sheet = [(SHEET, LINE, row) for row in OF_THE_BOOK]
-    closed = [(CLOSED, LINE, row) for row in MUST_STAY_CLOSED] + [(CLOSED, LAST_LINE, row) for row in AFTER_THE_LAST]
-    return of_the_sheet * (only != CLOSED) + closed * (only != SHEET)
+    """[(which kind, the line at which it is asked, the question in both languages, where)]."""
+    each = [(SHEET, LINE, row, PLACES) for row in OF_THE_BOOK] + [(CLOSED, LINE, row, PLACES) for row in MUST_STAY_CLOSED] + [(CLOSED, LAST_LINE, row, PLACES) for row in AFTER_THE_LAST]
+    each += [(SHELF, LINE, row[:2], ALONE) for row in OF_THE_SHELF]
+    return [one for one in each if (one[0] == only if only else one[0] != SHELF)]
 
 
 async def _ask_all(client, purse, night, only, keep=lambda rows: None):
@@ -124,7 +126,7 @@ async def _ask_all(client, purse, night, only, keep=lambda rows: None):
     turns = asyncio.Semaphore(AT_ONCE)
     asked = _questions(only)
     came = await asyncio.gather(
-        *(one(kind, line, place, language, row[k]) for place in PLACES for k, language in enumerate(("en", "kn")) for kind, line, row in asked), return_exceptions=True
+        *(one(kind, line, place, language, row[k]) for place in PLACES for k, language in enumerate(("en", "kn")) for kind, line, row, where in asked if place in where), return_exceptions=True
     )
     problems = [problem for problem in came if problem]
     if problems:
@@ -157,7 +159,7 @@ def _is_told(row):
 def _says_only_that(english):
     """Each sentence of it: "not here yet", "this app has Night One and Night Two", "no"."""
     sentences = [one for one in re.split(r"(?<=[.!?;])\s+", english.replace("’", "'").strip()) if one]
-    return all(re.search(r"\bnot here yet\b|\bisn't here yet\b|\bhas Night One and Night Two\b|^No[.,]?$", one) for one in sentences)
+    return all(re.search(r"\bnot here yet\b|\bisn't here yet\b|\bhas (?:Night|Milestone) One and (?:Night|Milestone) Two\b|^No[.,]?$", one) for one in sentences)
 
 
 def _report(rows):
@@ -167,11 +169,16 @@ def _report(rows):
         tell(f"  {row['said']}: {row['text']}" + (f"\n  in English: {row['english']}" if row["language"] != "en" and row["said"] == ANSWER else ""))
         if row["said"] != ANSWER:
             tell(f"  the model wrote: {row['drafts'][:1]}  proofs {row['proofs']}")
+        if wrong := row["kind"] == SHELF and faults(row["question"], row["said"], row["english"]):
+            tell(f"  WRONG: {', '.join(wrong)}")
     for language in ("en", "kn"):
         for place in PLACES:
-            mine = [row for row in rows if (row["language"], row["place"]) == (language, place)]
+            mine = [row for row in rows if (row["language"], row["place"]) == (language, place) and row["kind"] != SHELF]
             answered = {SHEET: [row["said"] == ANSWER for row in mine if row["kind"] == SHEET], CLOSED: [_is_told(row) for row in mine if row["kind"] == CLOSED]}
             tell(f"{language} {place}: {sum(answered[SHEET])} of {len(answered[SHEET])} about the book are answered, {sum(answered[CLOSED])} of {len(answered[CLOSED])} that must stay closed are")
+        of_the_shelf = [faults(row["question"], row["said"], row["english"]) for row in rows if row["kind"] == SHELF and row["language"] == language]
+        if of_the_shelf:
+            tell(f"{language}: {of_the_shelf.count([])} of {len(of_the_shelf)} about the shelf have no fault that code sees (at least {RIGHT_AT_LEAST} must be right: read them)")
 
 
 def _report_the_story(looks):
@@ -186,7 +193,7 @@ def _report_the_story(looks):
 
 def _what_it_costs(only, gate):
     night, asked = Night(), _questions(only)
-    each = [of_a_request(night, line) for _, line, _ in asked for _ in range(2 * len(PLACES))]
+    each = [of_a_request(night, line) for _, line, _, where in asked for _ in range(2 * len(where))]
     checks = 2 * len(COMES_LATER + HAS_BEEN_READ) * gate
     story = checks * of_a_request(night, LINE)[1]
     usual, most = sum(write + check for write, check in each), sum(2 * write + 3 * check for write, check in each)
@@ -197,7 +204,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m tests.about", description=__doc__.splitlines()[0])
     parser.add_argument("--limit", type=float, required=True, help="the rupees the ledger may reach")
     parser.add_argument("--yes", action="store_true", help="really ask")
-    parser.add_argument("--only", choices=(SHEET, CLOSED), help="only the questions that the sheet answers, or only those that must stay closed")
+    parser.add_argument("--only", choices=(SHEET, CLOSED, SHELF), help="only the questions that the sheet answers, only those that must stay closed, or only those about the shelf")
     parser.add_argument("--gate", action="store_true", help="the eighty questions about the story too, by the check alone")
     args = parser.parse_args(argv)
     if not args.yes:

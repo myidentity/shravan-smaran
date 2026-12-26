@@ -12,8 +12,16 @@ from book.shelf import load_shelf
 ENGLISH, KANNADA = "en", "kn"
 HAS = "This app has a shelf of {many} books. {readable} can be heard and read here. The others cannot be read here yet, and nobody can say when they can."
 KNOWN = "Of the others it knows only what stands in these lines:"
-A_ROW = "“{name}” by {writer}, in {tongue}: {says}"
+A_ROW = "“{name}” by {writer}, written in {tongue}: {says}"
 SO_WRITTEN = "In {language} these are written so: {names}."
+# Behind everything else that the model is given, for such a question alone: with 281 lines of the story between the sheet and the question it was taken for one about the story.
+ASKED = """
+What is asked now is about the books on the shelf of this app, and not about the story: the lines of the story have nothing to do with it. Answer it from what stands
+above of this app and of these books. If it asks which books there are, name three of the others too. If it asks whether one can be read or heard here, or when it comes, say
+whether it can be read here yet, and of one that cannot, that nobody can say when. If it asks what one is about, tell that in words of your own. If it asks how one ends, say that you do not
+know. If it asks for a book that has no line above, say that it is not on the shelf. Never speak of lines, or of what stands above.
+"""
+ANSWER_IN = "Answer in {language}, also where it asks for a book in another language.\n"  # asked in Kannada for a book in Kannada, it answered in Kannada, twice of three times
 # Words by which a question asks for books, whichever they are: it does not name one. "Which bad books do we read?" is a question about the story, and "Can I hear Night Two here?" one about this book.
 NO_NIGHT = r"(?:(?!night|milestone|ರಾತ್ರಿ|ಮೈಲ)[^.?!])"
 ASKS_FOR_BOOKS = re.compile(
@@ -21,6 +29,14 @@ ASKS_FOR_BOOKS = re.compile(
     rf"|\bcan (?:i|we) (?:read|hear|listen to) {NO_NIGHT}{{1,80}}\bhere\b|\bon (?:the|your|this) shelf\b|\bdo you have\b|\bhave you got\b)"
     rf"|(?:ಯಾವ|ಎಷ್ಟು|ಬೇರೆ|ಇತರ|ಇನ್ನೊಂದು|ಮತ್ತೊಂದು|ಇನ್ನೂ) ಪುಸ್ತಕ|ಕಪಾಟಿನಲ್ಲಿ|ನಿಮ್ಮ (?:ಹತ್ತಿರ|ಬಳಿ)|ಇಲ್ಲಿ {NO_NIGHT}{{0,60}}(?:ಓದಬಹುದ|ಕೇಳಬಹುದ)|(?:ಓದಬಹುದ|ಕೇಳಬಹುದ)[^.?!]{{0,20}} ಇಲ್ಲಿ"
 )
+# Of an answer, sentence by sentence: that a book is here or comes, and that it does not. "Nobody can say when it will come" promises nothing.
+IS_HERE = re.compile(
+    r"\b(?:can|could|may)\b[^.]*\b(?:read|hear|heard|listen\w*|enjoy\w*)\b|\b(?:is|are) (?:here|available|ready)\b|\bsoon\b|\bwill (?:be|come|arrive)\b|\bcomes\b"
+    r"|(?:ಓದ|ಕೇಳ)(?:ಬಹುದ|ಲು ಸಾಧ್ಯ)|ಇಲ್ಲಿದೆ|ಬರುತ್ತದೆ|ಬರಲಿದೆ|ಬೇಗ", re.IGNORECASE)  # fmt: skip
+IS_NOT = re.compile(r"\b(?:not|cannot|nobody|only|no|never)\b|n't\b|ಇಲ್ಲ(?!ಿ)|ಮಾತ್ರ|ಲಾಗದ|ಲಾಗುವುದಿಲ್ಲ|ಯಾರ(?:ೂ|ಿಗೂ)", re.IGNORECASE)
+YES = re.compile(r"^\W*(?:yes\b|ಹೌದು)", re.IGNORECASE)
+ASKS_IF_HERE = re.compile(r"\bhere\b|\bcan (?:i|we)\b|ಇಲ್ಲಿ|ಬಹುದ", re.IGNORECASE)
+SENTENCE = re.compile(r"(?<=[.!?;])\s+")
 
 
 @lru_cache
@@ -42,9 +58,14 @@ def written_in(language):
     return SO_WRITTEN.format(language=LANGUAGES[language].name, names="; ".join(names))
 
 
+def named_in(text):
+    """Those of them that stand in this text by their names, in whichever way these are written."""
+    text = JOINERS.sub("", text).replace("’", "'")
+    return [book for book, pattern in _names() if pattern.search(text)]
+
+
 def names_one(text):
-    """Whether one of them stands in this text by its name, in whichever way it is written."""
-    return _names().search(JOINERS.sub("", text).replace("’", "'")) is not None
+    return bool(named_in(text))
 
 
 def asks_for_books(question):
@@ -53,11 +74,24 @@ def asks_for_books(question):
 
 @lru_cache
 def _names():
-    """Every name and other spelling of them. In Kannada an ending goes on in the same word; in English a name ends where a word does."""
-    all_of_them = {one.replace("’", "'") for book in _others() for one in (*book.name.values(), *book.also)}
-    english = "|".join(rf"\b{re.escape(one)}\b" for one in all_of_them if not _is_kannada(one))
-    kannada = "|".join(re.escape(_kannada_stem(one)) for one in all_of_them if _is_kannada(one))
-    return re.compile(f"(?i:{english})|{kannada}")
+    """[(a book, every name and other spelling of it)]. In Kannada an ending goes on in the same word; in English a name ends where a word does."""
+
+    def pattern(name):
+        return re.escape(_kannada_stem(name)) if _is_kannada(name) else rf"\b{re.escape(name)}\b"
+
+    return [(book, re.compile("|".join(pattern(one.replace("’", "'")) for one in (*book.name.values(), *book.also)), re.IGNORECASE)) for book in _others()]
+
+
+def promises(question, text, readable):
+    """Whether an answer to a question about a book that is not here says that it can be read here, or that it comes. The model that checks let one by: the sheet does speak of a book that can.
+    `readable`: how the books are called that are here."""
+    about_another = [book for book in named_in(question) or named_in(text) if not set(book.name.values()) & set(readable)]
+    if not about_another:
+        return False
+    if YES.search(text) and ASKS_IF_HERE.search(question):
+        return True
+    sentences = (one for one in SENTENCE.split(text.replace("’", "'")) if not any(name.replace("’", "'") in one for name in readable))
+    return any(IS_HERE.search(one) and not IS_NOT.search(one) for one in sentences)
 
 
 def _is_kannada(text):

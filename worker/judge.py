@@ -70,6 +70,13 @@ def _unknown(later):
     return HELD if later >= LATER else NOT_KNOWN
 
 
+def _unknown_of(about, question, later, language):
+    """The answer where the sheet does not have it. Of another book nothing comes when one reads on: of the one that was named code says what is true."""
+    if instead := about.instead(question, language):
+        return Answer(ANSWER, instead, by_the_sheet=True)
+    return Answer(NOT_KNOWN if about.is_of_the_shelf(question) else _unknown(later))
+
+
 class Judge:
     """`only_the_book_in`: languages in which an answer in writing is the book's own line, and nothing that a model wrote."""
 
@@ -103,12 +110,16 @@ class Judge:
     async def _for_the_reader(self, told, ask, answer):
         """What is shown of an answer that was proved: the English, the same in the reader's language, or only the book's line."""
         only_the_book, english = ask.language in self._only_the_book_in, answer.text
+        about = about_at(self._night, ask.line)
+        ready = about.instead(told.question, ask.language) if answer.by_the_sheet else None
+        if ready and english == about.instead(told.question, ENGLISH):
+            return replace(answer, text=ready, proved=english)
         if not only_the_book:
             text = english if ask.language == ENGLISH else await self._put_into(ask.language, english, told, answer.by_the_sheet)
             if text:
                 return replace(answer, text=text, proved=english)
         if answer.by_the_sheet:
-            return Answer(NOT_KNOWN if only_the_book else NO_CHECK)
+            return replace(answer, text=ready) if ready else Answer(NOT_KNOWN if only_the_book else NO_CHECK)
         line = await self._line(told, ask, english)
         return Answer(LINE, rests_on=line) if line else Answer(NOT_TOLD if only_the_book else NO_CHECK)
 
@@ -144,6 +155,7 @@ class Judge:
             kind = decide(later, looks["told"].noul, looks["about"].probabilities)
             if kind != NOT_HEARD and (looks["itself"].noul >= ITSELF or about.is_asked_of(told.question)):
                 kind = THE_BOOK  # also where it may ask for what comes later: the sheet does not have that
+            unknown = _unknown_of(about, told.question, later, language)
             if kind not in (ANSWER, TO_PROVE, THE_WORLD, THE_BOOK):
                 return Answer(kind)
             text = await self._that_may_be_said(told, ask, await asyncio.shield(writing))
@@ -151,12 +163,13 @@ class Judge:
                 return Answer(NOT_TOLD)
             for fixed in (NOT_TOLD, NOT_KNOWN, NOT_HEARD):
                 if text and not without_sentence(text, words[fixed]):
-                    return Answer(_unknown(later) if kind == THE_BOOK and fixed != NOT_HEARD else fixed)
-            text = without_sentence(without_sentence(text, words[NOT_TOLD]), words[NOT_KNOWN])
+                    return unknown if kind == THE_BOOK and fixed != NOT_HEARD else Answer(fixed)
+            for fixed in (NOT_TOLD, NOT_KNOWN, NOT_HEARD):
+                text = without_sentence(text, words[fixed])
             if not can_be_spoken(text, language):
                 return Answer(NO_CHECK)
             if kind == THE_BOOK or about.is_spoken_of(text, language):
-                return await self._by_the_sheet(told, text) or Answer(_unknown(later))
+                return await self._by_the_sheet(told, text, about) or unknown
             if self._needs_no_proof(kind, ask, text, language) or await self._proved(told, text):
                 return Answer(ANSWER, text)
             return await self._less(told, ask, text) if ask.in_writing else Answer(NOT_TOLD)
@@ -184,9 +197,11 @@ class Judge:
             return False
         return not self._night.names_somebody(text, language, ask.line) if kind == THE_WORLD else kind == ANSWER and not ask.in_writing
 
-    async def _by_the_sheet(self, told, text):
+    async def _by_the_sheet(self, told, text, about):
         """The answer about the book itself as far as the sheet has it: whole, or its first sentence, or None."""
         for one in dict.fromkeys((text, first_sentence(text))):
+            if about.promises(told.question, one):
+                continue
             looks = await asyncio.shield(self._begin(self._check(*told.proof_by_the_sheet(one)), CHECK_SILENT))
             if holds(looks):
                 return Answer(ANSWER, one, by_the_sheet=True)

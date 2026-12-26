@@ -72,13 +72,14 @@ class Answers:
                 return NOT_TOLD, None
         if len(texts) < len(languages):
             return NO_CHECK, None
-        unknown = HELD if looks["later"].noul >= LATER else NOT_KNOWN  # of the book itself
+        unknown = _unknown_of(here.about, question, looks["later"].noul, languages)
         if texts["en"] in (SAYS_NOT_TOLD, SAYS_NOT_KNOWN, SAYS_PRIVATE):
-            fixed = {SAYS_NOT_TOLD: NOT_TOLD, SAYS_NOT_KNOWN: unknown, SAYS_PRIVATE: PRIVATE}[texts["en"]]
-            return (unknown if kind == THE_BOOK and fixed == NOT_TOLD else fixed), None
+            if texts["en"] == SAYS_NOT_KNOWN or (kind == THE_BOOK and texts["en"] == SAYS_NOT_TOLD):
+                return unknown
+            return (NOT_TOLD if texts["en"] == SAYS_NOT_TOLD else PRIVATE), None
         if kind == THE_BOOK or (kind != SAID and here.about.is_spoken_of(texts["en"], "en")):
             texts = await self._by_the_sheet(here, question, texts)
-            return (ANSWER, texts) if texts else (unknown, None)
+            return (ANSWER, texts) if texts else unknown
         if self._must_be_proved(here, kind, texts["en"]) and not await self._proved(here, question, texts["en"]):
             return NOT_TOLD, None
         return ANSWER, texts
@@ -101,9 +102,16 @@ class Answers:
         """The answer about the book itself as far as the sheet has it: whole, or its first sentence where every language has more than one, or None."""
         firsts = {code: first_sentence(text) for code, text in texts.items()}
         for some in (texts, firsts) if all(firsts[code] != texts[code] for code in texts) else (texts,):
-            if holds(await self.requests.check(*here.proof_by_the_sheet(question, some["en"]))):
+            if not here.about.promises(question, some["en"]) and holds(await self.requests.check(*here.proof_by_the_sheet(question, some["en"]))):
                 return some
         return None
+
+
+def _unknown_of(about, question, later, languages):
+    """(the kind, the texts) where the sheet does not have it. Of another book nothing comes when one reads on: of the one that was named code says what is true."""
+    if about.instead(question, "en"):
+        return ANSWER, {code: about.instead(question, code) for code in languages}
+    return (HELD if later >= LATER and not about.is_of_the_shelf(question) else NOT_KNOWN), None
 
 
 async def _says_private(writing, languages):

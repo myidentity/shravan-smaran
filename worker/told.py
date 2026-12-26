@@ -208,7 +208,7 @@ def told_to(ask, question, night, notebook):
         not_known=words["not_known"],
         about=about.text((ask.language,)),
         lines=_lines(night, ask.line, ask.language),
-    )
+    ) + about.beside(question, words["language"])
     messages = [{"role": "system", "content": instruction}]
     for earlier, answer, line in notebook.exchanges(ask):
         answer = answer or night.up_to(line, ask.language)[line]

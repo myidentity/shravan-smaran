@@ -8,15 +8,23 @@ import pytest
 from book.about import about_at
 from book.languages import LANGUAGES
 from book.names import load_names
+from book.other_books import ASKED
+from book.reading import WORDS
 from book.shelf import can_be_read, load_shelf
 from tests.both_nights import the_book_of
 from tests.made_night import LAST, night_in
 from tests.never_told import told_too_early
+from tests.about import ReadsAlone as AloneWithTheBook
 from tests.server_cards import MadeCards
+from tests.stand_in import written
+from tests.test_worker_about import said_in_a_talk
 from tests.worker_discussion_kit import here_with
-from tests.worker_stand_ins import ANNA, club_in, notebook_of, press
+from tests.worker_discussion_sarvam import Sarvam as InATalk
+from tests.worker_stand_ins import ANNA, BINA, Sarvam, club_in, looks, notebook_of, play, press, proof, purse_in, same
 from worker.into_language import names_in_it
+from worker.judge import Judge
 from worker.not_met import named_too_early, names_a_stranger
+from worker.notebook import Ask
 from worker.told import ITSELF, ITSELF_NO, ITSELF_YES, KINDS, told_to
 
 OTHERS = load_shelf().books[1:]
@@ -49,7 +57,7 @@ def paragraph(text):
 def test_every_book_stands_there_with_its_writer_its_language_and_its_sentence_in_five_hundred_words(both, line):
     told = paragraph(about_at(both, line).text())
     for book in OTHERS:
-        assert f"“{book.name['en']}” by {book.writer['en']}, in {book.tongue['en']}: {book.says['en']}" in told
+        assert f"“{book.name['en']}” by {book.writer['en']}, written in {book.tongue['en']}: {book.says['en']}" in told
     assert 300 < len(told.split()) <= MOST_WORDS and f"a shelf of {1 + len(OTHERS)} books" in told
 
 
@@ -86,9 +94,117 @@ def test_alone_and_in_a_talk_the_model_that_writes_is_told_that_it_knows_the_oth
     alone = told_to(notebook.ask(press(notebook._db, ANNA)), "Which books do you have?", made_night, notebook)
     here = here_with(made_night)
     for given in (alone.to_write[0]["content"], here.answer("Which books do you have?", CODES)[0]["content"]):
-        assert "of the other books on its shelf" in given and "“Godaan” by Premchand, in Hindi" in given
+        assert "of the other books on its shelf" in given and "“Godaan” by Premchand, written in Hindi" in given
     for state, questions in (alone.proof_by_the_sheet("Godaan."), here.proof_by_the_sheet("Which?", "Godaan.")):
-        assert "“Godaan” by Premchand, in Hindi" in state and "another book" in questions["adds"]["instructions"]
+        assert "“Godaan” by Premchand, written in Hindi" in state and "another book" in questions["adds"]["instructions"]
+
+
+@pytest.mark.parametrize(("question", "is_it"), [("When does Godaan come?", True), ("Which books do you have?", True), ("ಗೋದಾನ ಯಾವಾಗ ಬರುತ್ತದೆ?", True), ("Who wrote this book?", False), ("Why did she cry?", False), ("Is there a Milestone Three?", False)])
+def test_only_who_asks_about_the_shelf_gets_the_words_that_say_so_behind_the_story(tmp_path, made_night, question, is_it):
+    """In the first measure "When does Godaan come?" was answered as a question about the story: "The book hasn't told us that yet." """
+    notebook = notebook_of(club_in(tmp_path), ANNA)
+    alone = told_to(notebook.ask(press(notebook._db, ANNA)), question, made_night, notebook)
+    for given in (alone.to_write, here_with(made_night).answer(question, CODES)):
+        assert (ASKED in given[0]["content"]) == is_it and given[-1] == {"role": "user", "content": question}
+    assert alone.to_write[0]["content"].endswith("Answer in English, also where it asks for a book in another language.\n") == is_it
+    assert "name three" in ASKED and "nobody can say when" in ASKED and "how one ends" in ASKED
+
+
+def answered(tmp_path, night, wrote, tells, question, person=ANNA, way="eye"):
+    sarvam = Sarvam(checks=[looks(about="story", later=0.9, told=0.0), proof(tells=tells), proof(tells=tells), same()], writings=[written(wrote), written(wrote)])
+    notebook = notebook_of(club_in(tmp_path), person)
+    judge = Judge(sarvam, purse_in(tmp_path), night, notebook)
+    answer = play(judge.answer(notebook.ask(press(notebook._db, person, way=way)), question))
+    return answer.kind, answer.text
+
+
+def in_a_talk(tmp_path, night, wrote, tells, question):
+    return said_in_a_talk(night, tmp_path / "talk", InATalk(answers=[f"en\t{wrote}\nkn\tಅದು ಮೇ ತಿಂಗಳಲ್ಲಿ ಬರುತ್ತದೆ."] * 2, later=0.9, told=0.0, tells=tells), question)
+
+
+WHEN = {"en": "When does Godaan come?", "kn": "ಗೋದಾನ ಯಾವಾಗ ಬರುತ್ತದೆ?"}
+AS_IT_IS = {"en": "“Godaan” is on the shelf, and is not here yet. Nobody can say when.", "kn": "“ಗೋದಾನ” ಕಪಾಟಿನಲ್ಲಿದೆ, ಆದರೆ ಇನ್ನೂ ಬಂದಿಲ್ಲ. ಯಾವಾಗ ಬರುತ್ತದೆ ಎಂದು ಯಾರಿಗೂ ಗೊತ್ತಿಲ್ಲ."}
+NOT_TRUE = ["The book hasn’t told us that yet.", "That I don’t know.", "It comes in May."]
+
+
+@pytest.mark.parametrize("wrote", NOT_TRUE)
+@pytest.mark.parametrize("person", [ANNA, BINA], ids=["en", "kn"])
+@pytest.mark.parametrize("way", ["ear", "eye"])
+def test_where_no_answer_holds_code_says_of_the_book_that_was_named_what_is_true(tmp_path, made_night, wrote, person, way):
+    """ "We haven’t come to that yet. Shall we read on?" is true of the story alone, also where the check took it for a question about later."""
+    code = "kn" if person == BINA else "en"
+    if (code, way) == ("kn", "ear"):  # aloud it is written in her language
+        wrote = dict(zip(NOT_TRUE, ("ಪುಸ್ತಕ ಅದನ್ನು ಇನ್ನೂ ಹೇಳಿಲ್ಲ.", "ಅದು ನನಗೆ ಗೊತ್ತಿಲ್ಲ.", "ಅದು ಮೇ ತಿಂಗಳಲ್ಲಿ ಬರುತ್ತದೆ.")))[wrote]
+    assert answered(tmp_path, made_night, wrote, 0.1, WHEN[code], person, way) == ("answer", AS_IT_IS[code])
+
+
+@pytest.mark.parametrize("wrote", NOT_TRUE)
+def test_so_it_is_in_a_talk_in_the_language_of_each(tmp_path, made_night, wrote):
+    talk = in_a_talk(tmp_path, made_night, wrote, 0.1, WHEN["en"])
+    assert (talk.kind, talk.texts) == ("answer", AS_IT_IS)
+
+
+def test_where_none_or_more_than_one_was_named_it_is_not_known(tmp_path, made_night):
+    for k, question in enumerate(("Do you have Harry Potter?", "Is Godaan longer than Devdas?")):
+        assert answered(tmp_path / str(k), made_night, NOT_TRUE[2], 0.1, question)[0] == "not_known"
+        assert in_a_talk(tmp_path / str(k), made_night, NOT_TRUE[2], 0.1, question).kind == "not_known"
+
+
+PROMISES = [
+    "It can be read here. Nobody can say when the others on the shelf can come.", "Yes, you can read Godaan here.", "Yes.", "You may listen to it here.", "Godaan is here.",
+    "Godaan is available.", "It will come soon.", "It will be here next month.",
+]  # fmt: skip
+NO_PROMISE = [
+    "Godaan cannot be read here yet. Nobody can say when it can.", "No, only Shyam’s Mother can be heard and read here.", "Godaan is not here yet.", "Godaan is by Premchand. You can read Shyam’s Mother here.",
+    "Nobody can say when it will come.", "The book Godaan is about a poor farmer who wishes for a cow.",
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("said", PROMISES)
+def test_no_answer_that_promises_another_book_is_said_even_if_the_check_lets_it_by(tmp_path, made_night, said):
+    """In the second measure the check found that "Sherlock Holmes is on the shelf of this app. It can be read here." stands on the sheet."""
+    question = "Can I read Godaan here?"
+    assert answered(tmp_path, made_night, said, 0.99, question) == ("answer", AS_IT_IS["en"])
+    assert in_a_talk(tmp_path, made_night, said, 0.99, question).texts == AS_IT_IS
+
+
+def test_of_an_answer_that_promises_something_later_on_its_first_sentence_may_stand(tmp_path, made_night):
+    said = "Godaan is on the shelf of this app. It can be read here. Nobody can say when the others on the shelf can come."
+    assert answered(tmp_path, made_night, said, 0.99, "Can I read Godaan here?") == ("answer", "Godaan is on the shelf of this app.")
+
+
+@pytest.mark.parametrize("said", NO_PROMISE)
+def test_one_that_promises_nothing_is(tmp_path, made_night, said):
+    assert answered(tmp_path, made_night, said, 0.99, "Can I read Godaan here?") == ("answer", said)
+
+
+@pytest.mark.parametrize(("said", "is_it"), [("ಗೋದಾನವನ್ನು ಇಲ್ಲಿ ಓದಬಹುದು.", True), ("ಹೌದು.", True), ("ಅದು ಬೇಗ ಬರುತ್ತದೆ.", True), ("ಗೋದಾನವನ್ನು ಇಲ್ಲಿ ಇನ್ನೂ ಓದಲಾಗುವುದಿಲ್ಲ.", False), ("ಶ್ಯಾಮನ ತಾಯಿ ಮಾತ್ರ ಇಲ್ಲಿ ಓದಬಹುದು.", False), ("ಅದು ಯಾವಾಗ ಬರುತ್ತದೆ ಎಂದು ಯಾರೂ ಹೇಳಲಾರರು.", False)])
+def test_what_is_said_aloud_in_kannada_is_looked_at_too(both, said, is_it):
+    assert about_at(both, 354).promises("ಗೋದಾನ ಇಲ್ಲಿ ಓದಬಹುದೇ?", said) == is_it
+
+
+def test_of_the_book_that_is_here_it_may_be_said_that_it_can_be_read(tmp_path, made_night, both, monkeypatch):
+    assert answered(tmp_path, made_night, "Yes, you can read it here.", 0.99, "Can I read Shyam’s Mother here?")[1] == "Yes, you can read it here."
+    monkeypatch.setattr("book.about.can_be_read", lambda night: {"shyamchi_aai": 2, "hungry_stones": 1})
+    about = about_at(both, 354)
+    assert not about.promises("Can I read The Hungry Stones here?", "Yes, The Hungry Stones can be read here.") and about.instead("When does The Hungry Stones come?", "en") is None
+
+
+def test_the_sentence_about_who_is_here_does_not_hang_on_an_answer(tmp_path, made_night):
+    """The model put it behind three of twenty answers."""
+    sarvam = Sarvam(checks=[looks(), proof()], writings=[written("Only Shyam’s Mother can be read here. Here it is only you and the book.")])
+    judge = Judge(sarvam, purse_in(tmp_path), made_night, AloneWithTheBook)
+    assert play(judge.answer(Ask(number=0, person=0, stop=0, line=7, language="en", way="eye"), "Can I read Godaan here?")).text == "Only Shyam’s Mother can be read here."
+
+
+def test_a_milestone_and_the_books_own_name_have_their_kannada_words(both):
+    """Else a model writes the English word in Kannada letters, and "Shyam’s Mother" as a person."""
+    words = json.loads((WORDS / "kn.json").read_text(encoding="utf-8"))
+    given = [*words["svaram"]["from_english"]["of_the_book"], *about_at(both, 354).spelled("kn")]
+    named = {row[0]: row for row in given}
+    assert re.search(named["milestone"][2], words["alone"]["nights"][2]) and named["Shyam’s Mother"][1] == f"“{words['alone']['book']}” ಪುಸ್ತಕ"
+    for k, name in enumerate(("Milestone One", "Milestone Two", "Milestone Three")):
+        assert named[name][1] == words["alone"]["nights"][k] and re.search(named[name][2], "ಮೂರನೇ ಮೈಲಿಗಲ್ಲಿನಲ್ಲಿ")
 
 
 def test_what_was_measured_of_the_story_stands_to_the_letter():
@@ -98,7 +214,7 @@ def test_what_was_measured_of_the_story_stands_to_the_letter():
 
 # Which questions go there, and which answers must stand on it
 
-ASKED = [
+QUESTIONS = [
     "Which books do you have?", "What other books are there?", "Can I read Gitanjali here?", "Can I listen to Geetanjali here?", "When will Godaan come?", "Do you have Harry Potter?", "How does Devdas end?",
     "Is Alice in Wonderland here?", "Tell me about alice's adventures in wonderland", "Who wrote Pride & Prejudice?", "How many books are there?", "What is on the shelf?", "Can I hear another book?",
     "ಯಾವ ಯಾವ ಪುಸ್ತಕಗಳಿವೆ?", "ಬೇರೆ ಪುಸ್ತಕಗಳು ಇವೆಯೇ?", "ಗೀತಾಂಜಲಿಯನ್ನು ಇಲ್ಲಿ ಓದಬಹುದೇ?", "ಗೋದಾನ ಯಾವಾಗ ಬರುತ್ತದೆ?", "ದೇವದಾಸನ ಕಥೆ ಹೇಗೆ ಮುಗಿಯುತ್ತದೆ?", "ಎಷ್ಟು ಪುಸ್ತಕಗಳಿವೆ?", "ಇನ್ನೊಂದು ಪುಸ್ತಕ ಕೇಳಬಹುದೇ?", "ನಿಮ್ಮ ಹತ್ತಿರ ಹ್ಯಾರಿ ಪಾಟರ್ ಇದೆಯೇ?",
@@ -109,7 +225,7 @@ NOT_ASKED = [
 ]  # fmt: skip
 
 
-@pytest.mark.parametrize("question", ASKED)
+@pytest.mark.parametrize("question", QUESTIONS)
 def test_a_question_about_the_shelf_goes_to_the_sheet(both, question):
     assert all(about_at(both, line).is_asked_of(question) for line in (281, 463))
 

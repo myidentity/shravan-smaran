@@ -76,6 +76,7 @@ def _fault_of(text, english, language, given):
 
 def _words_in(english, given):
     """The words of the book in it that a model puts into another one: a banyan became a neem tree."""
+    english = english.replace("'", "’")  # as the rows write it
     return [row for row in given["words"] if re.search(rf"\b{row[0]}", english, re.IGNORECASE)]
 
 

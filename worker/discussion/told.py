@@ -83,7 +83,7 @@ class Here:
         about = self.about.text(languages)
         instruction = texts.ANSWER.format(
             languages=_named(languages), who=self.who, about=about, lines=self.read, talk=self.talk, asker=self.asker
-        )
+        ) + self.about.beside(question)
         return [{"role": "system", "content": instruction}, {"role": "user", "content": question}]
 
     def question(self, question):

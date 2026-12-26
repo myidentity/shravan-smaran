@@ -14,7 +14,8 @@ from functools import lru_cache
 from book import other_books
 from book.books import book_of
 from book.languages import LANGUAGES
-from book.shelf import can_be_read
+from book.names import stem
+from book.shelf import can_be_read, load_shelf
 
 SHEET = "about.txt"
 IN_THE_LANGUAGE = "In {language} the book is called “{book}”, its writer “{writer}”, and Svaram “{svaram}”."
@@ -76,8 +77,11 @@ class About:
 
     def names(self, language):
         """What the page calls the book, its writer and Svaram in this language."""
-        words = json.loads((self._words / f"{language}.json").read_text(encoding="utf-8"))
+        words = self._said(language)
         return {"book": words["alone"]["book"], "writer": words["alone"]["writer"], "svaram": words["together"]["svaram"]}
+
+    def _said(self, language):
+        return json.loads((self._words / f"{language}.json").read_text(encoding="utf-8"))
 
     def text(self, languages=()):
         """The sheet, with the names as they are written in each of these languages."""
@@ -101,10 +105,30 @@ class About:
         """Whether it asks for other books, or names one of them."""
         return other_books.asks_for_books(question)
 
+    def promises(self, question, text):
+        """Whether this answer says of a book that is not here that it can be read here, or that it comes."""
+        named = [name for book in load_shelf().books if book.id in self._readable for name in book.name.values()]
+        return other_books.promises(question, text, named)
+
+    def instead(self, question, language):
+        """What is true of the one book that is not here which this question names, in the app's own words, for where no answer of a model holds. None where it names none, or several."""
+        named = [book for book in other_books.named_in(question) if book.id not in self._readable]
+        return self._said(language)["svaram"]["on_the_shelf"].format(book=named[0].name[language]) if len(named) == 1 else None
+
+    def beside(self, question, language=None):
+        """What stands behind the whole instruction for this question, or nothing. `language`: the one to answer in, by its name; where it is one alone."""
+        if not self.is_of_the_shelf(question):
+            return ""
+        return other_books.ASKED + (other_books.ANSWER_IN.format(language=language) if language else "")
+
     def spelled(self, language):
-        """[(a word in English, the same in this language, how it is found there)]: for whoever puts such an answer into the language."""
-        english, theirs = self.names("en"), self.names(language)
-        return [*([english[one], theirs[one], theirs[one].split()[-1]] for one in ("writer", "svaram")), *other_books.spelled(language)]
+        """[(a word in English, the same in this language, how it is found there)]: for whoever puts such an answer into the language. "Milestone Three" stands there as a whole: by the word
+        alone a model took it for a name, and wrote the English in other letters four times of six. And the book is said to be one, or "read Shyam’s Mother" becomes "read what she said"."""
+        english, theirs, said, in_english = self.names("en"), self.names(language), self._said(language), self._said("en")
+        named = [[english[one], theirs[one], theirs[one].split()[-1]] for one in ("writer", "svaram")]
+        book = [english["book"], f"“{theirs['book']}” {said['cards']['tab_book']}", theirs["book"].split()[-1]]
+        milestones = [[one, its, stem(its.split()[0], language)] for one, its in zip(in_english["alone"]["nights"], said["alone"]["nights"])]
+        return [*named, book, *milestones, *other_books.spelled(language)]
 
 
 def about_at(night, line):
