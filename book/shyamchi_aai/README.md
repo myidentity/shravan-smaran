@@ -15,7 +15,7 @@ reader of the language has checked it, and there are mistakes in it. The voice i
 | `night-02.mr.tsv` | the Marathi of the part of Night Two, numbered 355 to 463: one row of numbers for the whole book. Frozen too |
 | `names.mr.tsv` | the names in both nights, looked over against the text |
 | `names.json` | each name spelled in the eight scripts, one spelling for all nights |
-| `about.txt` | what Svaram knows of the book itself, its writer and this app, and all that it knows of them (`book/about.py`); nothing of what happens after Night One |
+| `about.txt` | what Svaram knows of the book itself, its writer and this app, and all that it knows of them (`book/about.py`); nothing of what happens after Night One, whichever nights are here: one sentence on it says which are |
 | `night-01.<language>.tsv` | the lines in that language, with the same numbers |
 | `night-01.<language>.second-read.tsv` | the lines the second read put right: as they were, as they are, and by whom where it was not Sarvam's model |
 | `night-01.<language>.part-<n>.times.json` | the second at which each line starts in that part's sound file |
@@ -111,6 +111,7 @@ line, where they should be. Whoever makes this text anew (`book.text --anew`) lo
 
 There will be other mistakes that nobody has seen: no reader of Kannada has read it. The AI doubts these Kannada lines and left them as they are: 376, 383, 393, 407, 412, 418, 422, 437,
 441, 447 and 459; and in English 369 to 371 (one boat, where the Marathi has several), 383, 432 and 452 ("the aunt" for "my aunt").
+Of its cards, the question of card 18 has a slip of grammar in Kannada ("ಮಗುವಿನ ಮೊದಲೆ"); it too stands as the model gave it.
 
 ## Licence
 

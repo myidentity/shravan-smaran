@@ -106,6 +106,6 @@ def test_from_the_nights_end_to_somebody_she_knows_and_back(alone, club):
     tap(page, "leave_kept")
     page.wait_for_selector(".tabs [data-press=book]")
     kept = holds(page)
-    assert (kept["chosen"], kept["signed"]) == ([given[0].number, *(card.number for card in given[2:])], ANOTHER[alone.code])
+    assert (kept["chosen"], kept["signed"]) == ({"1": [given[0].number, *(card.number for card in given[2:])]}, ANOTHER[alone.code])
     assert loaded == [], "never loaded again"
     assert not [line for line in alone.log.lines if ANOTHER[alone.code] in line or titles[0] in line], "nobody's words in a log"

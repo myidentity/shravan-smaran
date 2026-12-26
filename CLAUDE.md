@@ -20,7 +20,7 @@ under the sentence. The README says what does not exist yet.
 - `page/`: what the browser gets: plain HTML, CSS and modules, no build step. All words in `page/words/`, one file a language. Two looks: the bench
   (`css/bench.css`) and, wherever the book itself is read, its own sheet (`css/sheet.css`). Every colour is named in `bench.css`.
 - `deploy/`: how it runs on a machine; every option of the two programs is explained there, and a test looks that none is missing.
-- `tests/`: the tests. `made_night.py` is a night of ten lines with four made-up pictures (`made_pictures.py`), `real_night.py` the book's own lines
+- `tests/`: the tests. `made_night.py` is a book of two nights, of ten lines and of eight, with made-up pictures (`made_pictures.py`), `real_night.py` the book's own lines
   and pictures with a made-up sound, `stand_in.py` and `worker_stand_ins.py` stand in for Sarvam,
   `made_call.py` for LiveKit, `phone.py` is a pretend phone.
 
@@ -45,7 +45,7 @@ set -a; . ./.env; set +a                         # the keys, see .env.example
 .venv/bin/python -m tests.gate --help            # what the check makes of 26 questions, paid
 .venv/bin/python -m tests.gate_wide --help       # which of 80 more are answered, paid
 .venv/bin/python -m tests.answers --help         # what Svaram answers to 96 questions, most about Shyam's mother, paid
-.venv/bin/python -m tests.about --help           # what it says about the book itself, and what stays closed, 72 questions, paid
+.venv/bin/python -m tests.about --help           # what it says about the book itself, and what stays closed, 76 questions, paid
 .venv/bin/python -m tests.written --help         # and to 24 in writing, with the book's sentence under each, paid
 ```
 
