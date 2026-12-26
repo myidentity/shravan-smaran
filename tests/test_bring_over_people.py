@@ -1,4 +1,4 @@
-"""The people of `store_5.sql` and `store_6.sql` after the bringing-over: every place, card and club, and what each secret opens."""
+"""The people of `store_5.sql`, `store_6.sql` and `store_7.sql` after the bringing-over: every place, card and club, and what each secret opens."""
 
 import sqlite3
 
@@ -14,10 +14,11 @@ from tests.server_cards import FRIDAY, AskedAgain
 from tests.server_club import Clock
 from worker.smaran.own import Own
 
-MID, DONE, INVITER, VASANT, KAMALA = 1, 2, 3, 4, 5  # the people of both
-MEERA, ASHA, RAVI, VISITOR, VISIT = 6, 7, 8, 9, 10  # those of version 6 only
+MID, DONE, INVITER, VASANT, KAMALA = 1, 2, 3, 4, 5  # the people of all three
+MEERA, ASHA, RAVI, VISITOR, VISIT = 6, 7, 8, 9, 10  # those of version 6 and 7
+INSIDE, BOTH, USHA, MOHAN = 14, 15, 16, 17  # those of version 7 only
 SATURDAY = FRIDAY + 24 * 60 * 60
-CALLED = {  # what the two stores call the same secret
+CALLED = {  # what the stores call the same secret
     5: {"link": "the club's link", "Sunanda": "in the club: the inviter", "Vasant": "in the club: Vasant", "Kamala": "in the club: Kamala"},
     6: {"link": "the link of the club that reads together", "Sunanda": "together: Sunanda", "Vasant": "together: Vasant", "Kamala": "together: Kamala"},
 }
@@ -26,20 +27,27 @@ CALLED = {  # what the two stores call the same secret
 def brought_over(old):
     open_db(old.path, may_bring_over=True).close()
     store = Store(old.path)
-    store.secrets, store.called = old.secrets, CALLED[old.version]
+    store.secrets, store.called = old.secrets, CALLED[min(old.version, 6)]
     return store
 
 
-@pytest.fixture(params=[5, 6])
+@pytest.fixture(params=[5, 6, 7])
 def store(request, tmp_path):
     opened = brought_over(Older(tmp_path, request.param))
     yield opened
     opened.close()
 
 
+@pytest.fixture(params=[6, 7])
+def six(request, tmp_path):
+    opened = brought_over(Older(tmp_path, request.param))
+    yield opened
+    opened.close()
+
+
 @pytest.fixture
-def six(tmp_path):
-    opened = brought_over(Older(tmp_path, 6))
+def seven(tmp_path):
+    opened = brought_over(Older(tmp_path, 7))
     yield opened
     opened.close()
 
@@ -50,7 +58,7 @@ def cards_of(store, person):
     return {row.card or "own": (row.rung, row.due, row.pressed is not None) for row in rows}
 
 
-# In both
+# In all
 
 
 def test_every_secret_opens_what_it_opened_before(store):
@@ -81,7 +89,7 @@ def test_each_card_is_there_the_forgotten_the_remembered_and_her_own(store):
     assert cards.summary(DONE)["has"] is True
 
 
-# In version 6 only
+# In version 6 and 7
 
 
 def test_a_club_that_reads_apart_still_does_with_its_day_and_whoever_started_it(six):
@@ -114,6 +122,25 @@ def test_an_open_evening_that_is_over_is_over_and_its_visitor_has_the_cards(six)
     assert six.reader_of(six.secrets["has been at an open evening"]).id == VISITOR
     held = cards_of(six, VISITOR)
     assert len(held) == 3 and set(held.values()) == {(0, "2027-01-16", False)}
+
+
+# In version 7 only
+
+
+def test_who_has_gone_on_into_night_two_is_where_she_was(seven):
+    inside, both = seven.reader_of(seven.secrets["alone, in the middle of Night Two"]), seven.reader_of(seven.secrets["alone, has finished both and hears One again"])
+    assert (inside.id, inside.line, inside.furthest, inside.in_book, inside.way) == (INSIDE, 401, 401, 1, "ear")
+    assert (both.id, both.line, both.furthest, both.in_book, both.way) == (BOTH, 300, 463, 1, "ear")
+    assert {row.card for row in seven.all("SELECT card FROM my_cards WHERE person = ? AND card IS NOT NULL", BOTH)} == {9, 1, 8, 11, 17, 18}
+
+
+def test_what_a_club_wrote_after_both_nights_stands_in_each_language_and_as_seen(seven):
+    club = seven.club_of(seven.secrets["the link of the club that writes"])
+    assert way_of(club) == "letters" and club.made_by == USHA
+    letters = seven.all("SELECT * FROM letters ORDER BY id")
+    assert [(one.night, one.person, one.language, one.back_at is None, bool(one.words)) for one in letters] == [(1, USHA, "en", True, True), (1, USHA, "en", False, False), (2, MOHAN, "kn", True, True)]
+    assert [(one.letter, one.language, one.tries) for one in seven.all("SELECT * FROM letter_words")] == [(1, "kn", 1)]
+    assert {one.person: one.letter for one in seven.all("SELECT * FROM letters_seen")} == {MOHAN: 2, USHA: 3}
 
 
 # In version 5 only

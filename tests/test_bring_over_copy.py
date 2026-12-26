@@ -13,7 +13,7 @@ from server.db import VERSION, open_db
 from tests.older_stores import Older, everything, lay, line_in, read_on, version
 
 
-@pytest.fixture(params=[5, 6])
+@pytest.fixture(params=[5, 6, 7])
 def old(request, tmp_path):
     return Older(tmp_path, request.param)
 
@@ -87,7 +87,7 @@ def test_what_was_written_since_the_copy_gets_a_copy_of_its_own(old, name, monke
 
 def test_a_file_of_that_name_that_holds_another_version_stays_and_the_copy_gets_the_next_name(old, name):
     before, other = everything(old.path), old.path.with_name(name)
-    lay(other, 11 - old.version)
+    lay(other, 5 if old.version > 5 else 6)
     there = other.read_bytes()
     bring_over(old)
     second = old.path.with_name(f"{name}.2")

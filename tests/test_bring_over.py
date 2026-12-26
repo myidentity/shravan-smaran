@@ -1,4 +1,4 @@
-"""A store of version 5 or 6 becomes one of this version in place, whole or not at all, and nobody loses anything. Who is in the two: `test_bring_over_people.py`; the
+"""A store of version 5, 6 or 7 becomes one of this version in place, whole or not at all, and nobody loses anything. Who is in the three: `test_bring_over_people.py`; the
 copy that is laid beside it: `test_bring_over_copy.py`."""
 
 import os
@@ -16,12 +16,12 @@ from server import bring_over as over
 from server.db import VERSION, open_db
 from tests.older_stores import Older, everything, version
 
-MID = 1  # who reads alone, in the middle of the book, in both stores
-LETTERS = {"letters", "letter_words", "letters_seen"}
+MID = 1  # who reads alone, in the middle of the book, in every store
+LETTERS = {"letters", "letter_words", "letters_seen"}  # since version 7
 STOPS = [(old, step, at) for old in over.STEPS for step in over.STEPS if step >= old for at in range(len(over.STEPS[step]) + 1)]
 
 
-@pytest.fixture(params=[5, 6])
+@pytest.fixture(params=[5, 6, 7])
 def old(request, tmp_path):
     return Older(tmp_path, request.param)
 
@@ -46,17 +46,24 @@ def test_every_row_is_there_and_every_old_column_says_what_it_said(old):
     assert len(before["people"]) >= 5 and len(before["my_cards"]) >= 4 and before["said"], "this store has something to lose"
     open_db(old.path, may_bring_over=True).close()
     after = everything(old.path)
-    assert after.keys() == before.keys() | LETTERS and version(old.path) == VERSION
+    assert after.keys() == before.keys() | LETTERS | {"places"} and version(old.path) == VERSION
     if old.version == 5:
         before["people"][MID - 1]["in_book"] = 1  # the one thing that was not kept for somebody who reads alone
     for table, rows in before.items():
         assert [{name: row[name] for name in was} for was, row in zip(rows, after[table], strict=True)] == rows, table
-    assert not any(after[table] for table in LETTERS), "nobody has written yet"
+    assert bool(before.get("letters")) == bool(after["letters"]), "who had written has, and else nobody"
+
+
+def test_everybody_has_the_first_book_open_and_no_place_in_another(old):
+    open_db(old.path, may_bring_over=True).close()
+    after = everything(old.path)
+    assert {row["book"] for row in after["people"]} == {1} and after["places"] == []
 
 
 def test_a_club_that_stands_writes_no_letters_and_is_not_empty(old):
     open_db(old.path, may_bring_over=True).close()
-    assert {(club["writes"], club["empty_at"]) for club in everything(old.path)["clubs"]} == {(0, None)}
+    wrote = {(1, None)} if old.version == 7 else set()
+    assert {(club["writes"], club["empty_at"]) for club in everything(old.path)["clubs"]} == {(0, None)} | wrote
 
 
 def test_it_is_made_as_a_new_store_is_table_for_table_and_column_for_column(old, tmp_path):

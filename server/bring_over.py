@@ -64,7 +64,18 @@ FROM_6_TO_7 = (
       UNIQUE (person, club)
     )""",
 )
-STEPS = {5: FROM_5_TO_6, 6: FROM_6_TO_7}  # by the version that each begins with, in their order. A new one goes to the end, and no old one is changed
+FROM_7_TO_8 = (
+    "ALTER TABLE people ADD COLUMN book INTEGER NOT NULL DEFAULT 1",
+    """CREATE TABLE places (
+      person INTEGER NOT NULL REFERENCES people (id),
+      book INTEGER NOT NULL,
+      line INTEGER NOT NULL,
+      furthest INTEGER NOT NULL,
+      in_book INTEGER NOT NULL DEFAULT 0,
+      UNIQUE (person, book)
+    )""",
+)
+STEPS = {5: FROM_5_TO_6, 6: FROM_6_TO_7, 7: FROM_7_TO_8}  # by the version that each begins with, in their order. A new one goes to the end, and no old one is changed
 
 
 def copy_of(path, version, nth=1):

@@ -45,8 +45,21 @@ CREATE TABLE IF NOT EXISTS people (
   named    INTEGER NOT NULL DEFAULT 0,        -- who started the club gave this name: it stands at the door, and waits there until a browser has it
   played   INTEGER NOT NULL DEFAULT 0,        -- one of the three whom the app plays in an evening (1 Leela, 2 Arun, 3 Dev), else 0. It counts where a page draws who is here, nowhere else
   own_road INTEGER NOT NULL DEFAULT 0,        -- of somebody in a club: their last page came to `/`, for their own book, so they are not here for the others
-  home     INTEGER REFERENCES clubs (id)      -- of somebody in a club who has a book of their own at `/`: the club of one that stands for it. What they ask
+  home     INTEGER REFERENCES clubs (id),     -- of somebody in a club who has a book of their own at `/`: the club of one that stands for it. What they ask
                                               -- and talk there is counted for it, as before they came into the club
+  book     INTEGER NOT NULL DEFAULT 1         -- the number of the book they have open at `/` (`Book.number`, book/books.py). `line`, `furthest` and `in_book` above are always
+                                              -- those of the FIRST book, also while another is open: a club, an evening and a talk go by them, and never ask this one
+);
+
+-- Somebody's place in a book that is not the first. A row comes with their first "Begin" there. The three mean what they mean in `people`; place, way, stop, page and
+-- language are the person's, who is in one book at a time. Only `server/places.py` reads and writes it.
+CREATE TABLE IF NOT EXISTS places (
+  person   INTEGER NOT NULL REFERENCES people (id),
+  book     INTEGER NOT NULL,
+  line     INTEGER NOT NULL,
+  furthest INTEGER NOT NULL,
+  in_book  INTEGER NOT NULL DEFAULT 0,
+  UNIQUE (person, book)
 );
 
 -- When somebody was last there: one row for each person who ever was.
