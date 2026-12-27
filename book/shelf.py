@@ -27,7 +27,8 @@ IN_THE_WORDS = {"name": "book", "writer": "writer", "says": "about"}  # what the
 
 @dataclass(frozen=True)
 class Book:
-    """A row. `name`, `writer`, `years`, `says` and `tongue` (the language it was written in): {language of the app: how it is said there}."""
+    """A row. `name`, `writer`, `years`, `says` and `tongue` (the language it was written in): {language of the app: how it is said there}. `comes_from`: the same of where the app has the book
+    from, {"short": one line, "says": [sentences]}, or None where nothing is said of it."""
 
     id: str
     name: dict
@@ -41,6 +42,7 @@ class Book:
     moods: str
     free: dict
     source: dict
+    comes_from: dict | None = None
 
 
 @dataclass(frozen=True)
@@ -55,7 +57,12 @@ class Shelf:
 
 def _told(book, language, here):
     said = {name: getattr(book, name)[language] for name in ("name", "writer", "years", "says")}
-    return {"id": book.id, **said, "language": book.tongue[language], "nights": here.get(book.id)}
+    return {"id": book.id, **said, **where_from(book, language), "language": book.tongue[language], "nights": here.get(book.id)}
+
+
+def where_from(book, language):
+    """What a page is told of where a book comes from; nothing at all where its row does not say it."""
+    return {"comes_from": book.comes_from[language]} if book.comes_from else {}
 
 
 def can_be_read(night):
@@ -91,6 +98,7 @@ def _book(row, languages, own):
     return Book(
         id=row["id"], name=row["name"], also=tuple(row.get("also", ())), writer=row["writer"], years=row["years"], died=row["died"], language=row["language"],
         tongue=languages[row["language"]], says=row["says"], moods=row["moods"], free=row["free"], source=row["source"],
+        comes_from=row.get("comes_from"),
     )  # fmt: skip
 
 
@@ -125,6 +133,8 @@ def _fault(row, languages):
         return "its language has no name"
     if lacking := [one for one in ("name", "writer", "years", "says") if not _in_both(row.get(one))]:
         return f"its {lacking[0]} is not said in every language"
+    if row.get("comes_from") and not all(_is_told(row["comes_from"].get(code)) for code in READ_IN):
+        return "where it comes from is not said in every language"
     long = [name for name, most in MOST_WORDS.items() if not 0 < len(_english(row.get(name)).split()) <= most]
     return f"its {long[0]} is empty, or too long" if long else None
 
@@ -135,6 +145,12 @@ def _english(value):
 
 def _in_both(said):
     return isinstance(said, dict) and all(isinstance(said.get(code), str) and said[code].strip() for code in READ_IN)
+
+
+def _is_told(said):
+    """Whether this says where a book comes from: a short line, and sentences."""
+    lines = [said.get("short"), *said["says"]] if isinstance(said, dict) and isinstance(said.get("says"), list) and said["says"] else [None]
+    return all(isinstance(one, str) and one.strip() for one in lines)
 
 
 def _is_address(value):

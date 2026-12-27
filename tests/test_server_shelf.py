@@ -21,7 +21,7 @@ async def test_a_page_is_told_the_books_and_nothing_that_it_does_not_show(tmp_pa
     async with running(tmp_path, made_night) as server:
         _, told = await got(server, f"/shelf/{code}.json")
         assert [book["id"] for book in told["books"]] == [book.id for book in load_shelf().books]
-        assert all(set(book) == SHOWN for book in told["books"]) and set(told) == {"books", "examples", "asks"}
+        assert all(set(book) - {"comes_from"} == SHOWN for book in told["books"]) and set(told) == {"books", "examples", "asks"}
         everything = json.dumps(told, ensure_ascii=False)
         assert not [book.id for book in load_shelf().books if book.moods in everything or book.source["address"] in everything or book.free["address"] in everything]
 

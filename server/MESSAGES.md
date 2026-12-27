@@ -41,7 +41,7 @@ an ear: no other page is handed it, and it does not pass through the server.
 | `/page/<file>` | the page's files |
 | `/night/<language>.json`, `/night/2/<language>.json` | Night One's, and that of a later night by its number; 404 for a night that is not here (see "The nights"). `{language, first, last, seconds, sound, lines: {"252": "..."}, starts: {"252": 0.0}, pictures: {by_ear: {"252": "/picture/night-01/01.webp"}, plates: {"252": "..."}}}`: the part of it that is read; `sound` is the address below, and `pictures` says at which line each picture comes: see "The pictures" |
 | `/sound/<language>.m4a`, `/sound/2/<language>.m4a` | the sound of that part, in byte ranges (an iPhone plays nothing without them). `sound` in the night's answer carries `?v=` and a word made of the file's bytes: what comes under it may be kept for a year. A word that is not the present file's is 410, and the page then asks for the night once more: its sound has another address and its lines begin at other seconds. Without `?v=` the sound comes too, and is asked for anew each time |
-| `/book/<id>/night/<number>/<language>.json` | the same for a night of any other book, with what a page has in its own words of the first one alone: `book`, its `id`; `name`, `writer` and `says`, as on the shelf; and `called`, what the part is called. 404 for a book or a night that is not here, and for the first book, whose addresses are those above. The page asks for it only when she opens that book |
+| `/book/<id>/night/<number>/<language>.json` | the same for a night of any other book, with what a page has in its own words of the first one alone: `book`, its `id`; `name`, `writer` and `says`, as on the shelf, and `comes_from` of a book that has it there; and `called`, what the part is called. 404 for a book or a night that is not here, and for the first book, whose addresses are those above. The page asks for it only when she opens that book |
 | `/book/<id>/sound/<number>/<language>.m4a`, `/book/<id>/picture/<folder>/<name>.webp` | its sound, with `?v=` as above, and its pictures, as those of the first book below. The addresses stand in the one before |
 | `/picture/<folder>/<name>.webp` | one picture of the book, the same for everybody: `folder` is small letters, digits and `-`, `name` two digits; anything else is 404, and so is one that is not there. The browser may keep it, and asks each time whether it has changed |
 | `/said/<word>/front`, `/said/<word>/back` | the same for a card of what she asked: her question; the answer and the book's sentence under it. `word` stands in `cards` |
@@ -474,6 +474,7 @@ Every other book is not here yet, and nobody can say when.
 ```
 
 - In the order of the shelf; the first is the one that the app began with. `language`: the one it was written in, by its name in the reader's language. `says`: one sentence of what it is. `nights`: how many of its nights are here; null for a book that is not.
+- `comes_from`, of a book whose row has it and of no other: where the app has this book from, as `{"short": "...", "says": ["...", "..."]}`: `short` stands on the press of its first screen that opens the rest. The page has no words of its own for it.
 - `examples`: three requests to press. `asks`: whether the shelf can be asked now; false without a key, or when the day's rupees are used up: then there is no field.
 - What makes a book free, where its text stands and what a request is held against (`moods`) is in the file and in no message.
 
@@ -697,6 +698,8 @@ seconds, for the same line begins at another second in each language's sound.
 
 - `by_ear`, for whoever is read to: a picture stands from its line until the next row's. One may come back, at the same address.
 - `plates`, for whoever reads by eye: each stands once in the text, right after its line. Every plate is a row of `by_ear` too; not every row is a plate.
+- `printed`: true in the table of a book that was read from a scan, and in no other. Its pictures are pieces of the printed page, and a press opens the one that stands there, alone and as large as it was made. It is the same file at the same address: what stands in no picture is
+  nowhere to be opened.
 - Both are empty where the part has no pictures. That is no fault, and the book is read as it is.
 - The page goes by the line that is hers. The server tells nobody which picture somebody sees, the page does not say it, and no model is told that there are any.
 

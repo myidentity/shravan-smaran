@@ -7,7 +7,7 @@ from pathlib import Path
 
 from aiohttp import WSCloseCode, WSMsgType, web
 
-from book.shelf import can_be_read, load_shelf
+from book.shelf import can_be_read, load_shelf, where_from
 from server.addresses import AddressOf
 from server.book_sound import answered, with_its_word
 from server.discussion_moves import ClubMoves
@@ -193,7 +193,7 @@ class _Files:
 def _said_of(night, language):
     """What the page has in its own words of the first book alone."""
     row = next(book for book in load_shelf().books if book.id == night.book.key)
-    return {"book": row.id, "name": row.name[language], "writer": row.writer[language], "says": row.says[language], "called": night.called.get(language)}
+    return {"book": row.id, "name": row.name[language], "writer": row.writer[language], "says": row.says[language], **where_from(row, language), "called": night.called.get(language)}
 
 
 def _of_the_book(request):
@@ -203,10 +203,11 @@ def _of_the_book(request):
 
 
 def _pictures(night, at):
-    """The night's table, with the address of each picture."""
+    """The night's table, with the address of each picture; and of a book that was read from a scan, that they are the printed page."""
     table = night.pictures()
     rows = {"by_ear": table.by_ear, "plates": table.plates}
-    return {way: {line: f"{at}/picture/{table.folder}/{name}.webp" for line, name in there.items()} for way, there in rows.items()}
+    told = {way: {line: f"{at}/picture/{table.folder}/{name}.webp" for line, name in there.items()} for way, there in rows.items()}
+    return told | ({"printed": True} if night.book.scanned else {})
 
 
 async def _socket(request):
