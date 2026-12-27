@@ -4,7 +4,7 @@ import pytest
 
 from tests.made_night import LINES, WHO
 from tests.worker_stand_ins import ANNA, BINA, CHITRA, club_in, notebook_of, press
-from worker.told import told_to
+from worker.told import HOW_RELATED, told_to
 
 SECRET = "zibbledorf"
 
@@ -51,6 +51,15 @@ def test_whoever_asks_what_a_word_means_is_told_it_and_not_sent_elsewhere(db, ma
     system = told(db, made_night, ANNA, "What is malaria?", way=way).to_write[0]["content"]
     told_of_words = next(part for part in system.split("\n\n") if part.startswith("What a word means"))
     assert "Say what it is, in one plain sentence" in told_of_words and "never send anybody elsewhere for it" in told_of_words
+
+
+@pytest.mark.parametrize("way", ["ear", "eye"])
+def test_a_question_how_two_are_related_is_not_taken_word_for_word(db, made_night, way):
+    """"ಅವಳು ಶ್ಯಾಮನಿಗೆ ಏನಾಗಬೇಕು?" says "what must she become to Shyam?" and asks what she is to him; the answer was "She becomes the mother of ...", twice over."""
+    for question in ("ಅವಳು ಯಾರು? ಶ್ಯಾಮನಿಗೆ ಅವಳು ಏನಾಗಬೇಕು?", "ಶ್ಯಾಮನಿಗೆ ಅವಳು ಏನಾಗಬೇಕು"):
+        assert told(db, made_night, BINA, question, way=way).to_write[0]["content"].endswith(HOW_RELATED)
+    for question in ("ಅವಳು ಯಾರು?", "Who is she?", "ಶ್ಯಾಮನಿಗೆ ದೊಡ್ಡವನಾದ ಮೇಲೆ ಏನಾಗಬೇಕು ಅಂತ ಆಸೆ?", "ಅವನಿಗೆ ಏನಾಗುತ್ತದೆ?"):
+        assert "ಏನಾಗಬೇಕು" not in told(db, made_night, BINA, question, way=way).to_write[0]["content"], question
 
 
 def test_a_question_with_braces_in_it_is_passed_on_as_it_is(db, made_night):

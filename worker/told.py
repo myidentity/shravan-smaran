@@ -3,6 +3,7 @@ two persons: whatever a model is told about somebody's question is built by `tol
 """
 
 import json
+import re
 from dataclasses import dataclass
 
 from book.about import about_at
@@ -132,6 +133,14 @@ NO_LINE, NO_LINE_TELLS = "none", "no single line tells it, or it needs none: wha
 LINES_AT_ONCE = 250  # a choice holds 255 at most
 
 
+# How two people are related is asked in Kannada with a word that says "what must she become to them?", and was answered so: "She becomes the mother of Koti and Chennaya". Only where it ends the
+# question: "ಏನಾಗಬೇಕು ಅಂತ ಆಸೆ?" does ask what somebody wants to become.
+ASKS_HOW_RELATED = re.compile(r"ಏನಾಗಬೇಕು[\s?.!]*$")
+HOW_RELATED = (
+    '\n\nIn this question "ಏನಾಗಬೇಕು" asks how the one is related to the other: "What is she to them?" Say what somebody is to the other, as in "She is their mother.", and not what anybody becomes or '
+    "has to become."
+)
+
 WITHOUT_IT = (
     'You wrote "{said}". The book has not come to that name yet. Write the same answer once more, in {language}, without it and '
     "without anything that you know of it. Write only the answer."
@@ -210,7 +219,7 @@ def told_to(ask, question, night, notebook):
         others=about.others,
         about=about.text((ask.language,)),
         lines=_lines(night, ask.line, ask.language),
-    ) + about.beside(question, words["language"])
+    ) + about.beside(question, words["language"]) + (HOW_RELATED if ASKS_HOW_RELATED.search(question) else "")
     messages = [{"role": "system", "content": instruction}]
     for earlier, answer, line in exchanges:
         answer = answer or night.up_to(line, ask.language)[line]
