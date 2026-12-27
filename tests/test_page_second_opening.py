@@ -75,6 +75,31 @@ def test_whoever_reads_and_the_cover_stand_there_on_every_height_that_a_phone_le
             assert found["reader"][1] >= 55 and found["cover"][1] >= 45, (wide, high, found)
 
 
+HOW_WIDE = """() => [[".lean", ".stands"].map((one) => { const its = document.querySelector(`.wall ${one}`); return getComputedStyle(its).display === "none" ? null : its.offsetWidth; }),
+  document.querySelector("#app").style.getPropertyValue("--smaller")]"""  # as each is drawn, before it is made smaller; and how much smaller
+
+
+@CODES
+def test_the_first_books_screen_keeps_its_two_as_large_as_they_are_or_has_neither(alone, opens, code):  # noqa: F811
+    """What another book is takes a row more, and there they are drawn smaller before they go. Of the first one that never holds."""
+    page = opens(locale=f"{code}-IN")
+    page.wait_for_selector("[data-press=begin]")
+    wait_for(page, lambda: page.locator(".meta").inner_text().count("\n") >= 2)
+
+    def found(high):
+        page.set_viewport_size({"width": 390, "height": high})
+        page.wait_for_timeout(150)
+        return page.evaluate(HOW_WIDE)
+
+    assert {high: found(high) for high in (640, 664, 740, 844)} == {640: [[None, None], ""], 664: [{"en": [102, 89], "kn": [94, 76]}[code], ""], 740: [[114, 99], ""], 844: [[130, 113], ""]}
+    to_the_shelf(page)
+    tap(page, "open_book", SECOND_BOOK)
+    page.wait_for_selector(".of-another [data-press=begin]")
+    wait_for(page, lambda: page.locator(".meta").inner_text().count("\n") >= 2)
+    (she, its), smaller = found(640)
+    assert she and its and 0.5 <= float(smaller) < 1, "at the same height"
+
+
 def test_its_name_and_its_cover_stand_there_before_its_lines_have_come(alone, opens):  # noqa: F811
     page = opens()
     page.context.route("**/book/*/night/**", lambda route: None)
