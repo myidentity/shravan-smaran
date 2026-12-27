@@ -22,9 +22,10 @@ pytestmark = pytest.mark.browser
 SHELF = load_shelf()
 ROWS = {book.id: book for book in SHELF.books}
 WHY = {
-    "en": {"gitanjali": "Quiet songs full of rain, for a still evening.", "hungry_stones": "An old white palace that wakes at night."},
-    "kn": {"gitanjali": "ಶಾಂತ ಸಂಜೆಗೆ ಮಳೆ ತುಂಬಿದ ಹಾಡುಗಳು.", "hungry_stones": "ರಾತ್ರಿ ಎಚ್ಚರಗೊಳ್ಳುವ ಹಳೆಯ ಬಿಳಿ ಅರಮನೆ."},
+    "en": {"gitanjali": "Quiet songs full of rain, for a still evening.", "hungry_stones": "A ghost story in an old white palace."},
+    "kn": {"gitanjali": "ಶಾಂತ ಸಂಜೆಗೆ ಮಳೆ ತುಂಬಿದ ಹಾಡುಗಳು.", "hungry_stones": "ಹಳೆಯ ಬಿಳಿ ಅರಮನೆ, ಒಂದು ದೆವ್ವದ ಕಥೆ."},
 }
+TOO_MUCH = {"en": "An old white palace that wakes at night.", "kn": "ರಾತ್ರಿ ಎಚ್ಚರಗೊಳ್ಳುವ ಹಳೆಯ ಬಿಳಿ ಅರಮನೆ."}
 SPOKEN = {"en": "Quiet poems for a rainy evening", "kn": "ಮಳೆಯ ಸಂಜೆಗೆ ಶಾಂತವಾದ ಕವಿತೆಗಳು"}
 WEBM = b"\x1a\x45\xdf\xa3"
 
@@ -51,10 +52,11 @@ class RealAsking(Alone):
             clock=self.clock, way=self.wire.way(),
         )  # fmt: skip
 
-    def chooses(self, *books, after=0.1):
+    def chooses(self, *books, after=0.1, whys=None):
         """What the model gives back to the next request. In Kannada it is first asked for her words in English."""
+        whys = whys or WHY[self.code]
         into = [] if self.code == "en" else [written("Something quiet")]
-        self.typed.writings += [*into, (after, chose(*((one, WHY[self.code].get(one, "?")) for one in books)))]
+        self.typed.writings += [*into, (after, chose(*((one, whys.get(one, "?")) for one in books)))]
 
     def in_the_store(self):
         with sqlite3.connect(self.folder / "club.db") as db:
@@ -115,6 +117,14 @@ def test_what_she_presses_and_types_goes_all_the_way_and_brings_books_of_the_she
     assert alone.her is None, "none of it makes her a person"
     assert SECRET not in alone.in_the_store() and not any(SECRET in line for line in alone.log.lines)
     assert SECRET not in (alone.folder / "ledger.jsonl").read_text(encoding="utf-8")
+
+
+def test_a_sentence_that_says_more_of_the_ghost_story_than_may_be_said_gives_way_to_the_books_own(open_app):
+    alone = open_app()
+    page, too_much = to_the_shelf(alone), TOO_MUCH[alone.code]
+    alone.chooses("hungry_stones", "gitanjali", whys={"hungry_stones": too_much, "gitanjali": too_much})
+    types(page, TYPED)
+    assert shown(page) == [("hungry_stones", ROWS["hungry_stones"].says[alone.code]), ("gitanjali", too_much)], "of every other book it stands"
 
 
 def test_what_she_says_aloud_comes_into_the_field_and_brings_its_books(open_app):
