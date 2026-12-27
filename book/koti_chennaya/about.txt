@@ -1,0 +1,9 @@
+The book is "ಕೋಟಿ ಚೆನ್ನಯ", in English letters "{book}". It was written in Kannada.
+Its writer is {writer}, born on 22 February 1874 at Bantwal, near the west coast of India; he died in 1937. He wrote short stories, essays, poems and rhymes for children in Kannada, and is also known as Kavishishya. He was a teacher and an inspector of schools. He is credited with beginning the new Kannada literature that is called Navodaya.
+It was printed in 1924, by the Balasahitya Mandala. A scan of that printing, 77 pages, lies in the Internet Archive.
+It tells an old story of the Tulu country, the coast around Mangalore, in prose. The same story is sung there as a long epic in the Tulu language.
+It is named after two brothers, Koti and Chennaya. They are honoured in the Tulu country to this day, and shrines there, called garadis, bear their names.
+It is set at Padumale, where a chief lives who is called the Ballala.
+The Kannada that is read here is the book's own, of 1924: Sarvam's Document AI read it from the scan, and nine words were put right with the scan beside them. The English is this app's own. This app reads the book in parts, and calls each of them a milestone.
+A film named "Koti Chennaya" was made of the story in the Tulu language, in 2007. It won the National Film Award for the best film in Tulu.
+{svaram} is the voice of this app. It reads the book aloud, answers whoever is lost or wants to know something, and never tells what comes next. Here one can hear the book or read it, stop at any time, and ask. {has}

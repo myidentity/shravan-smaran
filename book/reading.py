@@ -41,8 +41,9 @@ class Night(OneNight):
         return self, *(one for one in self.beside if not one.nights[0].missing(self.ready()))
 
     def book_at(self, line):
-        """The book in which a line stands. The number before a book's first line is where somebody stands who has not begun it."""
-        return next((one for one in reversed(self.books) if one is self or line >= one.book.line - 1), self)
+        """The book in which a line stands. The number before a book's first line is where somebody stands who has not begun it. A line of a book that is not here is no other's: it is
+        answered as if nobody had heard of it, and never by the book that comes before it."""
+        return self.book_numbered(number_at(line)) or self
 
     def book_numbered(self, number):
         """The book that the store and the messages call so, or None where it is not here."""

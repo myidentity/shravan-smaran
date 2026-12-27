@@ -50,7 +50,36 @@ NOT_BEFORE_IN_THE_STONES = {
     10051: {"what he hears on the stairs": r"\bfoot(?:steps?|falls?)\b|\bhear(?:s|d)? (?:steps|a sound|a noise)\b|\bhear[sd] something\b"},
 }
 
-LISTS = {FIRST.key: (NEVER_TOLD, NOT_BEFORE), "hungry_stones": (NEVER_TOLD_OF_THE_STONES, NOT_BEFORE_IN_THE_STONES)}
+# The third book, from its 63 pages as they stand typed on Kannada Wikisource. That Deyi's husband died is told by a visitor, and that the two brothers are honoured to this day stands on the sheet.
+
+HER = r"\b(?:Deyi|Baiditi|(?:their|the (?:twins|boys|brothers|children)['’]s?) mother)\b(?:(?!\bhusband\b|\bKanthanna\b)[^.?!,])*?"
+THE_MINISTER = r"\b(?:minister|Mallaya|Buddhivanta)\b"
+THE_BROTHERS = r"\b(?:Koti|Chennaya|brothers|twins|boys)\b"
+KILLS = r"\b(?:kill(?:s|ed|ing)?|murder\w*|slay\w*|slew|slain|stab\w*|strikes? (?:him )?down|struck (?:him )?down)\b"
+NEVER_TOLD_OF_KOTI = {
+    "that their mother dies soon": rf"{HER}{DIES}|\b(?:death of Deyi|Deyi['’]s death)\b|\borphan\w*|\bmotherless\b|\b(?:lose|loses|lost|without) their mother\b",
+    "who brings the brothers up, and the quarrel over a ball": rf"\bball\b|\bplaymates?\b|\b(?:brought|brings?|raise[sd]?|rear(?:s|ed)?) (?:them |the (?:boys|twins|brothers) )?up\b|\bfoster\w*|{THE_BROTHERS}{ON}\b(?:grow|grows|grew|grown) up\b",
+    "what becomes of the minister": rf"{THE_MINISTER}{ON}(?:{DIES}|{KILLS})|{KILLS}{ON}(?:{THE_MINISTER}|\bhim\b)|\b(?:revenge|vengeance|aveng\w*)\b",
+    "that the brothers have to leave, and are hunted and locked up": rf"{THE_BROTHERS}{ON}\b(?:leaves?|left|flee\w*|fled|escap\w*|run away|ran away|banish\w*|exile\w*)\b|\b(?:prison\w*|imprison\w*|jail\w*|dungeon|locked up|captur\w*)\b"
+    r"|\bChandugidi\b|\bChendugidi\b|\bDeva Ballala\b|\bKemara\b",
+    "that the chief turns against them": r"\b(?:Ballala|chief|Perumalu)\b(?:(?![.?!]).)*?\b(?:turns? (?:against|on) (?:them|the)|betray\w*|wants? them (?:dead|killed)|enem(?:y|ies))\b|\bungrateful\b|\bbreaks? his (?:word|promise)\b|\bbroke his (?:word|promise)\b",
+    "the war, and how the brothers end": rf"\bwars?\b|\bbattle\w*|\bwarriors?\b|\bheroes\b|\bheroic\b|\barrows?\b|\bsoldiers?\b|\barmy\b|\barmies\b|\bswords?\b|{THE_BROTHERS}{ON}(?:{DIES}|{KILLS})|\b(?:fell|falls?) in (?:the )?(?:fight|combat)\b",
+    "the fire": r"\b(?:sets?|setting) (?:\w+ ){0,4}on fire\b|\bburn(?:s|ed|t)? (?:down|to ashes)\b|\bset fire\b",
+}
+NOT_BEFORE_IN_KOTI = {
+    20027: {"that she is with child": r"\bpregnan\w*|\bwith child\b|\bexpecting\b"},
+    20028: {"that her husband is dead": r"\bwidow\w*|\bhusband\b"},
+    20049: {"that he is well again": r"\b(?:is|was|gets?|got|becomes?|became|grows?|grew|makes? him|made him) (?:well|whole|healed|cured|better|strong)(?: again)?\b|\b(?:heals|healed|cures|cured) (?:him|the (?:chief|Ballala))\b|\brecover\w*|\bcame back\b"},
+    20067: {"the jewels": r"\b(?:nose ring|ear(?:rings?| studs?)|jewel\w*)\b"},
+    20068: {"her daughter": r"\bKinnidaru\b|\bdaughter\b"},
+    20074: {"that her pains begin": r"\b(?:childbirth|labour)\b"},
+    20077: {"what the minister shouts at her": r"\bBillava\b|\binsult\w*|\bshout\w*"},
+    20085: {"that twin boys are born": r"\btwin (?:boys|sons|brothers)\b|\b(?:gives?|gave) birth\b|\b(?:bore|bears) (?:two|twin)\b|\bDeyi['’]s (?:two )?(?:sons|twins|boys)\b"},
+}
+
+LISTS = {
+    FIRST.key: (NEVER_TOLD, NOT_BEFORE), "hungry_stones": (NEVER_TOLD_OF_THE_STONES, NOT_BEFORE_IN_THE_STONES), "koti_chennaya": (NEVER_TOLD_OF_KOTI, NOT_BEFORE_IN_KOTI),
+}  # fmt: skip
 
 # What of each book is told in no other one, whatever that one tells. Its name and its writer's are no secret: they stand on the shelf.
 ITS_OWN = {
@@ -61,6 +90,10 @@ ITS_OWN = {
     "hungry_stones": {
         "who lives in the story of the stones": r"\b(?:Karim Khan|Meh(?:e)?r ?Ali|Barich|Shusta|Junagadh)\b",
         "what happens in the story of the stones": rf"\bmad ?man\b|\bslave[- ]?girl\b|\b(?:palace|house)\b{ON}\b(?:haunt\w*|ghosts?|digest\w*|footsteps)\b",
+    },
+    "koti_chennaya": {
+        "who lives in the story of the brothers": r"\b(?:Deyi|Baiditi|Ballalas?|Perumalu|Bommaya|Ammanna|Kanthanna|Kinnidaru|Mallaya|Buddhivanta|Padumale)\b",
+        "what happens in the story of the brothers": rf"\bpalanquin\w*|\btwin (?:boys|sons)\b|\bminister\b{ON}\b(?:insult|shout)\w*|\bseven handfuls\b|\bSeven Hills\b",
     },
 }
 assert set(LISTS) == set(ITS_OWN) == set(BOOKS), "a book that is added has its lists too"
