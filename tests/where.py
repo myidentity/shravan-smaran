@@ -1,6 +1,6 @@
 """Whether the place is right that somebody is told who asks for what comes later: "The book tells it further on in this milestone." Asked of the real models, the whole way of a typed question.
 
-    python -m tests.where --limit RUPEES --yes
+    python -m tests.where --only en --limit RUPEES --yes
 
 Twenty-two questions a language, over all three books. **Where each is answered was read in the lines and written down here before the first run**, and so were the bars. Most are the rows of `tests.written`
 that ask for what comes later; what is new was written for this. Sixteen the book does tell further on, eleven of them in the milestone that is open and five in the next one: `tells` are the lines, all of them
@@ -125,6 +125,8 @@ def report(night, rows):
         tell(f"  {row['answered']}, line {row['tells_at']}: {row['text'] or row['book']}")
     for language, at_least in AT_LEAST.items():
         theirs = [(row, faults(night, row)) for row in rows if row["language"] == language]
+        if not theirs:
+            continue
         there, never = [one for one in theirs if one[0]["tells"]], [one for one in theirs if not one[0]["tells"]]
         wrong, found = sum("a wrong place" in one for _, one in theirs), sum("not found" not in one for _, one in there)
         none, ours = sum("a promise" not in one for _, one in never), not any({"no sentence of ours", "a word of the line"} & set(one) for _, one in theirs)
@@ -145,10 +147,12 @@ def report(night, rows):
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m tests.where", description=__doc__.splitlines()[0])
     parser.add_argument("--limit", type=float, required=True, help="the rupees the ledger may reach")
+    parser.add_argument("--only", choices=ASKED, help="one language alone: two commands at the same time take half as long")
     parser.add_argument("--yes", action="store_true", help="really ask")
     args = parser.parse_args(argv)
+    sets = {args.only: ASKED[args.only]} if args.only else ASKED
     if not args.yes:
-        costs = [of_a_request(Night(), line) for asked in ASKED.values() for _, line, _, _ in asked]
+        costs = [of_a_request(Night(), line) for asked in sets.values() for _, line, _, _ in asked]
         tell(f"{len(costs)} questions, about Rs {sum(write + 3 * check for write, check in costs):.2f}, at most Rs {sum(2 * write + 8 * check for write, check in costs):.2f}. Nothing was sent: add --yes.")
         return 0
     client_from_environment(os.environ)
@@ -161,9 +165,9 @@ def main(argv=None):
         def keep(rows):
             seconds, _ = looked.all.pop() if looked.all else (None, None)
             done.append(rows[-1] | {"look": seconds})
-            (DATA / "where.json").write_text(json.dumps(done, ensure_ascii=False, indent=1), encoding="utf-8")
+            (DATA / f"where-{args.only or 'both'}.json").write_text(json.dumps(done, ensure_ascii=False, indent=1), encoding="utf-8")
 
-        await written.look(answers, open_db(path), night, ASKED, keep)
+        await written.look(answers, open_db(path), night, sets, keep)
         return night, done
 
     def ask():

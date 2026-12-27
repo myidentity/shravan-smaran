@@ -23,7 +23,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from book.books import book_of
+from book.books import FIRST as FIRST_BOOK, book_of, number_at
 from book.ledger import DATA
 from book.reading import Night
 from book.sarvam import client_from_environment, run_plainly, tell
@@ -261,18 +261,18 @@ class Seen:
         self.sure, self.drafts, self.proved = None, [], None
 
 
-def _reader(db, language, night):
-    """Somebody who reads alone, in a store of her own."""
+def _reader(db, language, night, line):
+    """Somebody who reads alone, in a store of her own, and stands at this line."""
     club = db.execute(
         "INSERT INTO clubs (link, name, inviter_key_hash, made_at, alone) VALUES (?, '', '', ?, 1)", (f"look-{language}-{new_number()}", time.time())
     ).lastrowid
     sql = "INSERT INTO people (club, inviter, colour, language, line, furthest, way, place) VALUES (?, 1, 0, ?, ?, ?, 'eye', 'text')"
-    return db.execute(sql, (club, language, night.first, night.last)).lastrowid
+    return db.execute(sql, (club, language, line if number_at(line) == FIRST_BOOK.number else night.first, night.last)).lastrowid
 
 
 async def _ask(answers, db, night, language, asked, seen):
     kind, line, tells, question = asked
-    person = _reader(db, language, night)  # each question by somebody new: none is a second one of the same pause
+    person = _reader(db, language, night, line)  # each question by somebody new: none is a second one of the same pause
     link = db.execute("SELECT link FROM clubs JOIN people ON people.club = clubs.id WHERE people.id = ?", (person,)).fetchone()[0]
     number, came = new_number(), asyncio.get_running_loop().create_future()
     sql = "INSERT INTO asks (number, person, stop, line, language, pressed_at, way, typed) VALUES (?, ?, 0, ?, ?, ?, 'eye', ?)"

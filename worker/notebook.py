@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from book.books import A_BOOKS_LINES, number_at
 from server.db import new_number
+from server.places import line_in
 from server.settings import club_room, own_room
 from worker.spending import Whose
 
@@ -111,6 +112,10 @@ class Notebook:
         sql = "SELECT number, person, stop, line, language, way, typed FROM asks WHERE number = ? AND person = ?"
         row = self._db.execute(sql, (number, self._person)).fetchone()
         return Ask(*row) if row else None
+
+    def stands_at(self, ask):
+        """Their line at this moment in the book of a press. It stands in an earlier night than the press's, which is their furthest, where they hear that one once more."""
+        return line_in(self._db, self._person, number_at(ask.line)) or ask.line
 
     def heard(self):
         """Words of theirs were heard: a sign of life for the server, which learns only the moment."""

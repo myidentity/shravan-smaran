@@ -10,6 +10,7 @@ import logging
 from worker.alarm import Alarm, now
 from worker.asking import OutOfMoney
 from worker.echo_guard import what_is_hers
+from worker.judge import place_of
 from worker.voice import VoiceFailed
 
 log = logging.getLogger(__name__)
@@ -208,14 +209,14 @@ class Talk:
             self._fail(question)
 
     async def _answer(self, question, text):
-        answer = await self._judge.answer(self.ask, text)
+        answer = await self._judge.answer(self.ask, text, ahead=True)
         await self._let_her_finish()
         speech = self._voice.speech(answer.text, self.ask.language)
         has_voice = await self._begins(speech)
         if not self._notebook.write_answer(question, answer.kind, answer.text):
             raise LookupError("the question has an answer already")
         self._words, self._question = [], None
-        await self._say(question, answer.kind, answer.text, speech, has_voice)
+        await self._say(question, answer.kind, answer.text, speech, has_voice, **place_of(answer))
 
     async def _say_again(self, question, kind, text):
         speech = self._voice.speech(text, self.ask.language)
@@ -234,11 +235,11 @@ class Talk:
             return False
         return True
 
-    async def _say(self, question, kind, text, speech, has_voice):
+    async def _say(self, question, kind, text, speech, has_voice, **place):
         self._phase, self._saying = SPEAKING, question
         self._ends.hold()
         self._closes.stop()
-        self._tell("answer", q=question, text=text, kind=kind)
+        self._tell("answer", q=question, text=text, kind=kind, **place)
         if has_voice:
             try:
                 await self._voice.play(speech)

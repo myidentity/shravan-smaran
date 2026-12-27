@@ -98,14 +98,14 @@ def test_what_is_told_stands_in_the_store_before(run):
     ("checks", "kind"), [([looks(later=0.9, told=0.1)], "held"), ([looks(told=0.1)], "not_told"), ([refused(500)], "no_check")]
 )
 def test_a_fixed_sentence_has_no_line_no_sound_and_no_request_for_them(run, checks, kind):
-    """Before "not told" one request asks whether a line answers the question itself; here none does."""
+    """Before "not told" one request asks whether a line that she has read answers the question itself, and before both one asks where a later line does (`test_worker_ahead.py`); here none does."""
     async def walk(desk):
         desk.take(desk.press())
 
     desk = run(walk, sarvam=Sarvam(checks=checks))
     (message,) = desk.messages
     assert (message["kind"], message["book"], message["sound"]) == (kind, None, None) and message["text"]
-    assert len(desk.sarvam.asked_to_check) == (2 if kind == "not_told" else 1)
+    assert len(desk.sarvam.asked_to_check) == {"not_told": 3, "held": 2, "no_check": 1}[kind]
     assert (desk.stored()[0]["sound"], desk.stored()[0]["rests_on"]) == (None, None)
 
 

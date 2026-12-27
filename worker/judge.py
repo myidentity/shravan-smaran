@@ -8,13 +8,14 @@ import re
 from dataclasses import dataclass, replace
 
 from book.about import about_at
+from worker.ahead import NOWHERE, where_told
 from worker.asking import OutOfMoney
 from worker.checks import check
 from worker.into_language import put_into
 from worker.not_met import named_too_early, names_a_stranger
 from worker.of_a_book import from_english, takes_for_ours
 from worker.rests import RestsOn, rests_on
-from worker.told import sentences, told_to
+from worker.told import milestone, sentences, told_to
 from worker.under_way import UnderWay
 from worker.writer import can_be_spoken, first_sentence, without_sentence, write
 
@@ -46,6 +47,13 @@ class Answer:
     rests_on: RestsOn | None = None  # of a LINE
     proved: str = ""  # of an ANSWER in writing: the English that was proved
     by_the_sheet: bool = False  # it says something of the book itself: no line of the book stands under it
+    may_come: bool = False  # of a HELD or NOT_TOLD: no line up to hers tells it, so that a later one may
+    tells_at: int | None = None  # of a HELD: the later line that tells it, for the page to count the minutes by; no word of it is said
+
+
+def place_of(answer):
+    """What the page is told beside the words of an answer that names a place, and of no other."""
+    return {} if answer.tells_at is None else {"tells_at": answer.tells_at}
 
 
 def decide(later, told, about):
@@ -87,8 +95,8 @@ class Judge:
         self._only_the_book_in = only_the_book_in
         self._under_way = UnderWay()
 
-    async def answer(self, ask, question):
-        """The one thing that may be said to this question. Raises OutOfMoney, and nothing else."""
+    async def answer(self, ask, question, ahead=False):
+        """The one thing that may be said to this question. `ahead`: where it asks for what comes later, she is told in which milestone the book tells it. Raises OutOfMoney, and nothing else."""
         told = self._told(ask, question)
         writing = self._begin_to_write(told.to_write)
         checking = self._begin(self._check(told.state, told.questions), CHECK_SILENT)
@@ -97,7 +105,22 @@ class Judge:
             answer = await self._for_the_reader(told, ask, answer)
         if answer.kind == NOT_TOLD and ask.in_writing and (line := await self._line(told, ask)):
             answer = Answer(LINE, rests_on=line)
+        if ahead and answer.may_come and (found := await self._ahead(told, ask, answer.kind)):
+            return found
         return answer if answer.kind in (ANSWER, LINE) else Answer(answer.kind, self._sentences(ask.language)[answer.kind])
+
+    async def _ahead(self, told, ask, kind):
+        """What is said where the lines after hers were looked through: in which milestone the book tells it, or that it stands in nothing that is here; None where nobody can say. What the book "has not told yet"
+        stays so unless a place was found. "This milestone" is the one that she has open now."""
+        place = await where_told(told, ask, self._night, lambda state, asked: self._begin(self._check(state, asked), CHECK_SILENT))
+        if place is None or (place == NOWHERE and kind != HELD):
+            return None
+        words = self._sentences(ask.language)
+        if place == NOWHERE:
+            return Answer(HELD, words["held_nowhere"])
+        if place.night == self._night.of(self._notebook.stands_at(ask)).number:
+            return Answer(HELD, words["held_here"], tells_at=place.line)
+        return Answer(HELD, words["held_in"].format(night=milestone(self._night, ask.language, place.night)), tells_at=place.line)
 
     async def line_under(self, ask, question, answer):
         """The line of the book (a `worker.rests.RestsOn`) that stands under a real answer in writing, or None. `answer`: as it was
@@ -156,12 +179,12 @@ class Judge:
         try:
             looks = await asyncio.shield(checking)
             later = looks["later"].noul
-            kind = decide(later, looks["told"].noul, looks["about"].probabilities)
+            kind, may_come = decide(later, looks["told"].noul, looks["about"].probabilities), looks["told"].noul < A_GUESS
             if kind != NOT_HEARD and (looks["itself"].noul >= ITSELF or about.is_asked_of(told.question)):
                 kind = THE_BOOK  # also where it may ask for what comes later: the sheet does not have that
             unknown = _unknown_of(about, told.question, later, language)
             if kind not in (ANSWER, TO_PROVE, THE_WORLD, THE_BOOK):
-                return Answer(kind)
+                return Answer(kind, may_come=kind == HELD or (kind == NOT_TOLD and may_come))
             text = await self._that_may_be_said(told, ask, await asyncio.shield(writing))
             if text is None:
                 return Answer(NOT_TOLD)

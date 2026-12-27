@@ -56,14 +56,15 @@ def of_a_talk(room, evening=False):
 
 
 def most_of_a_question(night):
-    """The rupees that a question can need at one moment: its writing and its check, both with every line that is here of the longest of the books. `night`: the book, as everybody
-    holds it, with the others beside it: whoever has come to the end of one is given all of it, and of no other."""
+    """The rupees that a question can need at one moment, with every line that is here of the longest of the books: its writing, and beside it the look for the line that tells it (`worker/rests.py`,
+    `worker/ahead.py`), in which each line stands twice, so that it costs more than the check. `night`: the book, as everybody holds it, with the others beside it: whoever has come to the end of one is
+    given all of it, and of no other."""
 
-    def given(language):
-        return BESIDE_THE_LINES + max(size(*book.up_to(book.nights[-1].last, language).values()) for book in night.books)
+    def given(language, times=1):
+        return BESIDE_THE_LINES + times * max(size(*book.up_to(book.nights[-1].last, language).values()) for book in night.books)
 
     writing = max((conversations_cost(given(language), MOST_TOKENS_OUT) for language in night.ready()), default=0.0)
-    return writing + prism_cost(given("en"))
+    return writing + prism_cost(given("en", times=2))
 
 
 class Spending:
