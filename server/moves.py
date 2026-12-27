@@ -10,6 +10,7 @@ from server.figures import figure_for
 from server.names import clean_name
 from server.nights import in_the_middle, night_of_the_room, place_in
 from server.ways import APART, EVENING, LETTERS, way_of
+from worker.contact import says_where
 
 READING_PLACES = ("reading", "paused", "asking")  # these have the person's own call room
 MOST_PEOPLE = 12  # in one club, the inviter among them
@@ -92,6 +93,8 @@ class Moves:
             if not found.been and not _keeps_a_place(found):
                 self._must_have_a_place(found.club)
             if name is not None:
+                if may_be_found(self.store.club(found.club)) and says_where(name):
+                    raise Refused("no name for a club that anybody may find")
                 self.store.set_name(person, clean_name(name))
             self.store.set_been(person)
             self._leave_the_end(found)

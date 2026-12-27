@@ -18,11 +18,11 @@ MOST_IN_VIEW = 60  # lines; no screen holds more
 
 
 class NotNow(Refused):
-    """Something is used up. `why`: which of the words of `MESSAGES.md` the page is told."""
+    """Something is used up. `why`: which of the words of `MESSAGES.md` the page is told; `which`: of what it is said, where it may be of more than one thing."""
 
-    def __init__(self, why):
+    def __init__(self, why, which=None):
         super().__init__(why)
-        self.why = why
+        self.why, self.which = why, which
 
 
 class AloneMoves:

@@ -15,6 +15,7 @@ from pathlib import Path
 from aiohttp import web
 
 from server.nights import told_in_a_club
+from server.ours import OURS
 from server.state import where
 from tests.made_night import CALLED, LATER, LATER_IN_TWO, starts_in
 from tests.made_pictures import files_in, table_for
@@ -302,7 +303,7 @@ class StandInServer(HasCards, HasNights):
         return {
             "t": "state",
             "languages": {"ready": ["en", "kn"], "not_yet": ["mr", "hi", "ta", "te", "bn", "gu"]},
-            "club": {"name": self.name, "kind": self.kind, "hour": self.hour, "inviter": self._told_inviter(), "door": self.way_in, "about": self.about},
+            "club": {"name": self.name, "kind": self.kind, "hour": self.hour, "inviter": self._told_inviter(), "door": self.way_in, "about": self.about, "ours": self._which_of_ours()},
             "you": self.you and {**self.you, "line": self._her_line()},
             "inside": bool(here),
             "people": [] if place == "door" else [{**one, **where(self._in_store(one), self._club_night(), place == "room")} for one in self.people],
@@ -320,6 +321,10 @@ class StandInServer(HasCards, HasNights):
             "door": None if self.you else {**self.door, "shut": self.way_in == "shut"},
             "page": {**self.page, "doors": self.doors} if self.you and place == "door" else None,
         }
+
+    def _which_of_ours(self):
+        """As `server/ours.py` has it."""
+        return next((own.word for own in OURS if own.name == self.name), None) if self.way_in == "ours" else None
 
     def _told_inviter(self):
         """In a club that anybody may find nobody is named to who is nobody there yet; one of the app's own has nobody who started it."""

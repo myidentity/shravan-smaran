@@ -8,7 +8,7 @@ from tests.back_key import COUNTS, back_key, is_left_by_the_next
 from tests.page_browser import LOW, settle, wait_for
 from tests.page_clubs_browser import browser, clubs, names, opens, opens_the_sheet, says, shown, tap, word  # noqa: F401
 from tests.page_clubs_screens import REASONS, reasons
-from tests.page_clubs_server import KANNADA, LINK, LONGEST, MOTHERS, OWN, SLOW, SUNDAY, THE_APPS
+from tests.page_clubs_server import A_SUNDAY, KANNADA, LINK, LONGEST, MOTHERS, OWN, SLOW, SUNDAY, THE_APPS, row
 from tests.page_evening_screens import holds
 
 pytestmark = pytest.mark.browser
@@ -35,8 +35,9 @@ def on_the_sheet(clubs, opens, club, code="en", **how):  # noqa: F811
 def test_it_says_what_the_board_said_what_one_will_meet_and_that_anybody_may_read_there(clubs, opens, code, club, kind):  # noqa: F811
     page = on_the_sheet(clubs, opens, club, code)
     row = next(one for one in clubs.visit["shelf"]["clubs"] if one["id"] == club)
-    assert page.locator(".plank .club-name").inner_text() == row["name"] and page.locator(".plank .by-us").count() == row["ours"]
-    assert page.locator(".wall > .its-words").all_inner_texts() == ([row["about"]] if row["about"] else [])
+    name, about = (word(code, f"ours.{row['ours']}.{one}") for one in ("name", "about")) if row["ours"] else (row["name"], row["about"])
+    assert page.locator(".plank .club-name").inner_text() == name and page.locator(".plank .by-us").count() == bool(row["ours"])
+    assert page.locator(".wall > .its-words").all_inner_texts() == ([about] if about else [])
     assert page.locator(".its-way b").inner_text() == word(code, "ways", "starting")[kind][0] and page.locator(".its-way p span").inner_text() == word(code, f"in_it.{kind}")
     assert page.locator(".anybody-reads").inner_text() == word(code, "anybody_reads") and page.locator(".foot button").all_inner_texts() == [word(code, "come_along")]
     assert page.locator(".wall .meta b").inner_text() == word(code, "nights", "alone")[row["night"] - 1] and page.locator(".wall .stands").count() == 1
@@ -177,9 +178,11 @@ def test_whoever_turns_out_to_be_in_a_club_is_told_so_and_led_to_her_own(clubs, 
 
 
 def test_what_a_starter_wrote_stands_under_a_club_that_was_found_where_no_other_sentence_does(clubs, opens):  # noqa: F811
-    clubs.brings = {"how": "found", "clubs": [{"id": KANNADA, "why": THE_APPS[1]["about"]}, {"id": SUNDAY, "why": None}, {"id": SLOW, "why": REASONS["en"][SLOW]}]}
+    fathers = row("w-1", "ಅಪ್ಪಂದಿರ ಬಳಗ", about="ಮಕ್ಕಳಿಗೆ ಓದಿ ಹೇಳುವ ಅಪ್ಪಂದಿರಿಗೆ.")
+    clubs.stands([fathers, A_SUNDAY, *THE_APPS])
+    clubs.brings = {"how": "found", "clubs": [{"id": "w-1", "why": fathers["about"]}, {"id": SUNDAY, "why": None}, {"id": SLOW, "why": REASONS["en"][SLOW]}]}
     page = opens("en")
     says(page, "Kannada")
     page.wait_for_selector(".three-of-them")
-    assert shown(page) == [(KANNADA, THE_APPS[1]["about"]), (SUNDAY, None), (SLOW, REASONS["en"][SLOW])]
+    assert shown(page) == [("w-1", fathers["about"]), (SUNDAY, None), (SLOW, REASONS["en"][SLOW])]
     assert page.locator(".its-club .its-words").evaluate_all("all => all.map((one) => one.lang)") == ["kn"] and page.locator(".reason").count() == 1

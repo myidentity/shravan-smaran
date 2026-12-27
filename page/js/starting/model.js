@@ -27,7 +27,7 @@ export class Starting {
     this.about = ""; // what such a club is for
     this.chosen = null; // {weekday, half_hour}: a day keeps its name also when a page stays open over midnight
     this.notice = null; // the key of a sentence
-    this.wrong = null; // "name" or "about": which of the two that sentence is of
+    this.wrong = null; // "name", "about" or "her", her own first name: of which of them that sentence is
     this.busy = false;
     this.link = null; // of the club, once it is made
     this.copied = null; // whether the letter was copied; null: not tried

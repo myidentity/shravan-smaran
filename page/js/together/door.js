@@ -8,7 +8,7 @@ export class Door {
   /** `club`: the page's model (`../club.js`); `link`: this club's. */
   constructor(club, link) {
     this.club = club;
-    this.other = otherClub(link); // {address, name, colour} of the club that this phone is in already
+    this.other = otherClub(link); // {address, name, ours, colour} of the club that this phone is in already
     this.wasHer = null; // whether that was who stands here now; null: not asked yet
     this.who = null; // the number of the name they have pressed
     this.isElse = false; // "Somebody else"
@@ -88,6 +88,7 @@ export class Door {
     const said = { code: club.language, ...(this.writes ? { name: club.name.trim(), colour: this.figure } : { who: this.chosen.id }) };
     if (this.wasHer) said.own = this.hers;
     const before = club.kept.get("secret");
+    this.notice = null;
     club.change({ busy: "be", trouble: false });
     const { answer, why } = await club.connection.ask("be", said);
     club.busy = null;
@@ -108,6 +109,7 @@ export class Door {
 
   refused(why) {
     if (why === "taken") this.notice = "taken";
+    else if (why === "words") this.notice = "cannot_stand"; // her name stays in the field
     else if (why === "full") this.club.full = true;
     else if (why === "shut") this.wasShut = true;
     else if (why === "in_club") Object.assign(this, { notice: "why.in_club", wasHer: null });
@@ -119,5 +121,5 @@ function otherClub(link) {
   const held = clubHere();
   if (held === null || held === link) return null;
   const kept = keepFor(held);
-  return { address: `/c/${encodeURIComponent(held)}`, name: kept.get("name") ?? null, colour: kept.get("colour") ?? null };
+  return { address: `/c/${encodeURIComponent(held)}`, name: kept.get("name") ?? null, ours: kept.get("ours"), colour: kept.get("colour") ?? null };
 }

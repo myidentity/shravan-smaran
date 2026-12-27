@@ -94,7 +94,7 @@ async def test_a_row_says_what_it_must_and_nothing_of_who_reads_there(shelf):
     page = await shelf.visit()
     (row,) = page.state["shelf"]["clubs"]
     assert set(row) == A_ROW
-    assert {**row, "id": None} == {"id": None, "name": "Late readers", "kind": "apart", "languages": ["en", "kn"], "night": 1, "about": ABOUT, "ours": False}
+    assert {**row, "id": None} == {"id": None, "name": "Late readers", "kind": "apart", "languages": ["en", "kn"], "night": 1, "about": ABOUT, "ours": None}
     told = json.dumps(page.told)
     assert not any(secret in told for secret in ("Asha", "Zubeida", club.link)), "no reader's name, and not the address"
     assert not {"people", "many", "count", "letters", "link", "hour"} & {key for one in page.state["shelf"]["clubs"] for key in one}
@@ -122,6 +122,7 @@ async def test_a_club_of_ours_has_the_languages_it_was_made_for_until_somebody_r
     shelf.ours()
     rows = {row["name"]: row for row in await shelf.on_it()}
     assert all(row["ours"] and row["night"] == 1 and row["kind"] == "letters" for row in rows.values())
+    assert {row["ours"] for row in rows.values()} == {"slow", "kannada", "mothers", "each"}, "by this word the page has its name and its sentence in its own language"
     assert sorted(len(row["languages"]) for row in rows.values()) == [1, 1, 1, 2]
     club = next(shelf.store.club(one.id) for one in shelf.store.all("SELECT id FROM clubs WHERE language = 'en,kn'"))
     shelf.joins(club, "Zubeida", code="kn")
@@ -142,7 +143,15 @@ async def test_whoever_is_in_a_club_already_is_told_an_empty_shelf(shelf):
     shelf.ours()
     shelf.opens("Late readers")
     page = await shelf.visit(shelf.secret)
-    assert page.state["club"] == {"name": "Late readers"} and page.state["shelf"] == {"clubs": [], "examples": {"en": [], "kn": []}, "asks": False}
+    assert page.state["club"] == {"name": "Late readers", "ours": None} and page.state["shelf"] == {"clubs": [], "examples": {"en": [], "kn": []}, "asks": False}
+
+
+async def test_a_club_of_somebodys_that_is_called_as_one_of_the_apps_own_is_none_of_them(shelf):
+    """What its starter wrote stands there as it was written, in whatever language the page is."""
+    club = shelf.opens("Slow readers")
+    (row,) = await shelf.on_it()
+    assert (row["name"], row["about"], row["ours"]) == ("Slow readers", ABOUT, None)
+    assert (await shelf.at_the_door(club)).state["club"]["ours"] is None
 
 
 # "Come along"

@@ -11,6 +11,7 @@ import pytest
 
 from server.club import main as make_club
 from server.live import Times
+from server.ours import OURS
 from tests.back_key import back_key
 from tests.clubs_stand_ins import AtTheClubs
 from tests.made_call import running
@@ -55,6 +56,11 @@ class Shelf:
         logging.getLogger().removeHandler(self.log)
         self.running.__exit__(None, None, None)
 
+    def called(self, name):
+        """One of the app's own, as this page calls it."""
+        word = next(own.word for own in OURS if own.name == name)
+        return self.phone.words["clubs"]["ours"][word]["name"]
+
     def write(self, *what):
         with sqlite3.connect(self.folder / "club.db", timeout=5) as db:
             db.execute(*what)
@@ -79,17 +85,18 @@ def test_from_the_shelf_by_an_example_to_a_club_back_to_her_place_and_along_to_i
     phone, page = shelf.phone, shelf.phone.page
     phone.open(f"{shelf.app.address}/club")
     page.locator(".its-club").first.wait_for()
-    first_ones = {"kn": [KANNADA, OWN], "en": [THEIRS, SLOW, MOTHERS, OWN]}[shelf.code]
+    kannada, own = shelf.called(KANNADA), shelf.called(OWN)
+    first_ones = {"kn": [kannada, own], "en": [THEIRS, SLOW, MOTHERS, OWN]}[shelf.code]
     assert names(page)[: len(first_ones)] == first_ones and len(names(page)) == 5
     page.wait_for_timeout(300)
     assert [len(texts) for texts in shelf.wire.asked] == [5], "one request made all their vectors before she asked"
 
     tap(page, "example")
     page.locator(".three-of-them").wait_for()
-    assert [why for _, why in shown(page)] == [WHYS[shelf.code][KANNADA], WHYS[shelf.code][OWN]] and names(page) == [KANNADA, OWN]
+    assert [why for _, why in shown(page)] == [WHYS[shelf.code][KANNADA], WHYS[shelf.code][OWN]] and names(page) == [kannada, own]
     found = page.locator(".its-club").nth(1).get_attribute("data-value")
     place = opens_the_sheet(page, found)
-    assert page.locator(".plank .club-name").inner_text() == OWN
+    assert page.locator(".plank .club-name").inner_text() == own
     back_key(page)
     page.locator(".three-of-them").wait_for()
     assert page.evaluate(PLACE) == place
@@ -165,7 +172,7 @@ def test_what_goes_wrong_at_sarvam_is_told_and_asked_again_it_goes_through(shelf
     page.wait_for_timeout(850)
     page.locator(".choice [data-press=ask_shelf]").click()
     page.locator(".three-of-them").wait_for()
-    assert names(page) == [KANNADA, OWN] and phone.errors == []
+    assert names(page) == [shelf.called(KANNADA), shelf.called(OWN)] and phone.errors == []
     nothing_of_what_she_asked_is_kept(shelf)
 
 
@@ -178,5 +185,5 @@ def test_what_she_says_aloud_comes_into_the_field_and_brings_its_clubs(shelf):
     page.wait_for_timeout(900)
     tap(page, "done_speaking")
     page.locator(".three-of-them").wait_for()
-    assert page.locator("textarea").input_value() == said and names(page) == [KANNADA, OWN]
+    assert page.locator("textarea").input_value() == said and names(page) == [shelf.called(KANNADA), shelf.called(OWN)]
     assert re.search(r"^said\.", shelf.typed.heard[0]["file"][0]) and said not in shelf.in_the_store()

@@ -15,6 +15,7 @@ from server.figures import free
 from server.guarded import WHY, asker_of
 from server.hour import in_india
 from server.moves import Refused
+from server.ours import word_of
 from server.pages import CLUB, Page
 from worker.guard import NOT, OVER, PASSES
 
@@ -46,7 +47,7 @@ class Starting:
     def told(self, her):
         """What stands in `visit` beside the evening's: whether clubs are started here, in which one she is already, what day it is. `her`: her own row, or None."""
         club = self._moves.club_of(her)
-        return {"clubs": True, "club": club and {"name": club.name}, "india": in_india(self._clock())}
+        return {"clubs": True, "club": club and {"name": club.name, "ours": word_of(club)}, "india": in_india(self._clock())}
 
     # Starting one
 
@@ -64,7 +65,7 @@ class Starting:
         try:
             yield
         except NotNow as no:
-            page.tell("sorry", n=n, why=no.why)
+            page.tell("sorry", n=n, why=no.why, **({"which": no.which} if no.which else {}))
         except Refused:
             page.tell("sorry", n=n)
         except sqlite3.Error as problem:

@@ -102,7 +102,7 @@ def test_whoever_reads_here_already_is_asked_first_whether_that_was_them(club, p
 
 
 def test_a_name_in_other_letters_than_the_page_has_is_shown_as_it_was_written(club, phone):  # noqa: F811
-    club.at_its_door("ours", name="ಕನ್ನಡ ಓದುಗರು", about="ಕನ್ನಡದಲ್ಲಿ ಓದುತ್ತೇವೆ, ಕನ್ನಡದಲ್ಲೇ ಬರೆಯುತ್ತೇವೆ.")
+    club.at_its_door("open", name="ಕನ್ನಡ ಓದುಗರು", about="ಕನ್ನಡದಲ್ಲಿ ಓದುತ್ತೇವೆ, ಕನ್ನಡದಲ್ಲೇ ಬರೆಯುತ್ತೇವೆ.")  # started by somebody, who called it as one of the app's own is called
     page = phone()
     name = page.locator("h1 .club-name")
     assert name.inner_text() == "ಕನ್ನಡ ಓದುಗರು" and name.get_attribute("lang") == "kn" and name.is_visible()
@@ -115,6 +115,27 @@ def test_by_invitation_the_door_is_the_one_it_always_was(club, phone):  # noqa: 
     page = phone(wait="main:not(.awaited)")
     assert "Rajesh would like to read a book with you." in seen(page) and page.locator("[data-press=i_am]").count() == 1
     assert page.locator("[data-press=back_to_clubs]").count() == 0 and words_in("en")["clubs"]["anybody_reads"] not in seen(page)
+
+
+# A name that says where somebody is to be found
+
+
+@CODES
+def test_a_name_that_cannot_stand_there_is_said_not_to_and_stays_in_the_field(club, phone, code):  # noqa: F811
+    club.at_its_door("open")
+    club.whys["be"] = "words"
+    page = phone(locale=f"{code}-IN", wait="main.open-door")
+    live(page)
+    page.fill("#name", "98860 12345")
+    press(page, "be")
+    page.wait_for_selector(".notice:not(:empty)")
+    assert page.locator(".notice").inner_text() == words_in(code)["open_club"]["cannot_stand"] and page.input_value("#name") == "98860 12345"
+    del club.whys["be"]
+    page.fill("#name", "Farida")
+    page.wait_for_timeout(850)
+    press(page, "be")
+    page.wait_for_selector("main.our-club")
+    assert [said["name"] for said in club.said("be")] == ["98860 12345", "Farida"]
 
 
 # Where nobody has started it

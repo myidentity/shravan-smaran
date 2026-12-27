@@ -86,7 +86,7 @@ const crew = ({ friends }, say) => html`<ul class="crew" data-key="friends">${fr
 
 const nameField = (id, kind, label) => html`<input id="${id}" class="${kind}" type="text" maxlength="40" autocomplete="${id === "her-name" ? "given-name" : "off"}" enterkeyhint="done" aria-label="${label}">`;
 
-const herRow = ({ her }, say) => html`<div class="my-name" data-key="her">${turns(windowOf(her.colour), "her", null, say)}<label><small>${say.starting("your_first_name")}</small>${
+const herRow = ({ her, wrong }, say) => html`<div class="my-name ${wrong === "her" && "is-wrong"}" data-key="her">${turns(windowOf(her.colour), "her", null, say)}<label><small>${say.starting("your_first_name")}</small>${
   nameField("her-name", "your-name", say.starting("your_first_name"))}</label></div>`;
 
 const changes = (press, word, under = null, label = null) => html`<button class="changes" type="button" data-press="${press}" ${label && html`aria-label="${label}, ${word}"`}>${under && html`<small>${under}</small>`}<b>${

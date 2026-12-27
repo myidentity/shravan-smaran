@@ -111,7 +111,7 @@ def test_what_she_wrote_stays_while_she_goes_back_and_comes_again(club, starts):
 
 
 @CODES
-@pytest.mark.parametrize("which", ["name", "about"])
+@pytest.mark.parametrize("which", ["name", "about", "her"])
 def test_when_it_cannot_stand_there_it_is_said_the_right_one_is_marked_and_her_words_stay(club, starts, code, which):
     club.whys["start_club"], club.which["start_club"] = "words", which
     page = starts(locale=f"{code}-IN")
@@ -121,9 +121,14 @@ def test_when_it_cannot_stand_there_it_is_said_the_right_one_is_marked_and_her_w
     says(page, words_in(code)["open_club"]["cannot_stand"])
     assert page.input_value("#what-for") == KNIT and page.input_value("#her-name") == "Asha"
     assert page.locator(".plank.is-wrong").count() == (which == "name") and page.locator(".what-for.is-wrong").count() == (which == "about")
+    assert page.locator(".my-name.is-wrong").count() == (which == "her")
     assert (page.locator("#what-for").get_attribute("aria-invalid") == "true") == (which == "about")
-    page.fill("#what-for", "For who knits.")
+    if which == "her":
+        page.fill("#her-name", "Usha")
+    else:
+        page.fill("#what-for", "For who knits.")
     assert page.locator(".is-wrong").count() == 0 and words_in(code)["open_club"]["cannot_stand"] not in words(page)
+    page.fill("#what-for", "For who knits.")
     club.whys.clear()
     press(page, "start_the_club")
     until(page, "location.pathname.startsWith('/c/')")

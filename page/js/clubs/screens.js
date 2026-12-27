@@ -37,8 +37,8 @@ function own(text, kind) {
 
 /** All of it is one press, which opens its sheet. `why`: what speaks for it where it was asked for, in the place of its starter's sentence; it may be that very sentence. */
 function board(club, say, why = null) {
-  const isTheirs = why === null || why === club.about;
-  const label = [club.name, why ?? club.about, wayOf(club, say), readIn(club, say), nightName(say, club.night), club.ours && say.clubs("by_us")].filter(Boolean).map((one) => one.replace(/[.\s]+$/, "")).join(". ");
+  const isTheirs = why === null || why === (club.written ?? club.about);
+  const label = [club.name, isTheirs ? club.about : why, wayOf(club, say), readIn(club, say), nightName(say, club.night), club.ours && say.clubs("by_us")].filter(Boolean).map((one) => one.replace(/[.\s]+$/, "")).join(". ");
   return html`<li data-key="${club.id}"><button type="button" class="its-club" data-press="one_club" data-value="${club.id}" aria-label="${label}">${way(club.kind)}<span class="word-on">${
     own(club.name, "club-name")}${isTheirs ? club.about && own(club.about, "its-words") : html`<span class="reason">${why}</span>`}<span class="in-its-way">${wayOf(club, say)}</span><span class="of-it">${
     readIn(club, say) && html`<span>${readIn(club, say)}</span> `}<span>${nightName(say, club.night)}</span></span>${byUs(club, say)}</span>${draw("sign", "next")}</button></li>`;

@@ -255,7 +255,7 @@ link the own room at `/` is named, and what is asked and talked there is counted
 
 The page of `/club` also starts a club. Nothing is written before the last press.
 
-`visit` has four things more: `shelf`, see "The shelf of clubs"; `"clubs": true`, for this server starts clubs; `"club": null`, or `{"name": "..."}` of the club in which she is already, and then she can start none here; `"india": {"weekday": 4, "half_hours": 42}`: today in
+`visit` has four things more: `shelf`, see "The shelf of clubs"; `"clubs": true`, for this server starts clubs; `"club": null`, or `{"name": "...", "ours": null}` of the club in which she is already, and then she can start none here; `"india": {"weekday": 4, "half_hours": 42}`: today in
 India, 0 for Monday, and how many half hours of it are over, for the days and hours that can be chosen.
 
 | `t` | With it | From | What the server does |
@@ -409,12 +409,13 @@ A full club stands on the shelf no more, and stands there again when a place is 
 `visit` has it as `shelf`, and the message `clubs` holds the same, told to this one page whenever what it was told last is not so any more and one of its presses shows that:
 
 ```json
-{"clubs": [{"id": "pXk3v0aTq1M", "name": "Slow readers", "kind": "letters", "languages": ["en"], "night": 1, "about": "No hurry. A few lines...", "ours": true}],
+{"clubs": [{"id": "pXk3v0aTq1M", "name": "Slow readers", "kind": "letters", "languages": ["en"], "night": 1, "about": "No hurry. A few lines...", "ours": "slow"}],
  "examples": {"en": ["Somebody to write to, without a fixed hour"], "kn": ["..."]}, "asks": true}
 ```
 
 - **Nothing else of it, in no message to `/club`:** no name of anybody who reads there, no number of them, no letter, not the address. `id` is a random word that the server holds in memory; after its next start every club has another.
 - `languages`: those its readers read in; of a club in which nobody is yet, those it was made for. `night`: the first that not everybody in it has finished, by their furthest lines; the first where nobody is. `about`: its starter's sentence, 80 letters at most, or null.
+- `ours`: null, or for one of the app's own a word (`server/ours.py`). **The page shows such a club under the name and the sentence that `page/words` has for that word, in the language that is read there,** wherever it is shown; `name` and `about` are what lies in the store. What somebody wrote who started a club stays as it was written. `state.club` has `ours` too, and so has `visit.club`.
 - `examples`: what can be asked, to press; each stands there only while the club of the app's own that it brings does. `asks`: whether the shelf can be asked now.
 - Those that readers started come first, the newest of them first; then the app's own. Whoever is in a club already is told an empty shelf: a person is in one club.
 
@@ -434,12 +435,13 @@ A full club stands on the shelf no more, and stands there again when a place is 
 ### Starting one that anybody may find
 
 `start_club` with `"open": true` and `about` (a sentence, or null), from the same screen. It has no `friends`: nobody waits by name in such a club. **Its name and its sentence pass the guard before anything is written** (`worker/guard.py`): code looks for an address, a mail and a
-telephone number, then a model is asked whether it insults, asks for money, speaks of a body or of love-making, or names somebody in full. `sorry` with `why`: `"words"` (it cannot stand there; `which` says of which it is said, `"name"` or `"about"`), `"wait"` (the guard has not answered; pressed again
+telephone number, then a model is asked whether it insults, asks for money, speaks of a body or of love-making, or names somebody in full. `sorry` with `why`: `"words"` (it cannot stand there; `which` says of which it is said, `"name"`, `"about"`, or `"her"`, her own first name), `"wait"` (the guard has not answered; pressed again
 in a minute it may have), `"day"` (five looks a day from one address are over). What has passed once is not looked at again, and neither the name nor the sentence of a club can be changed after its start.
 
 `set_door` | `n`, `door` | from `door`, by whoever started a club with a `door` of the table | sets it. The one it has already: `ok`.
 
 - `state.club.door` is the word, and `state.club.about` the sentence, to everybody who has the address. **Whoever is nobody yet in a club that is not `invited` is told no name:** `club.inviter` is null, and `door.names` empty. `door.shut`: nobody new comes in; `be` is then `sorry` with `why` `"shut"`.
+- **A first name under which somebody comes into a club that is not `invited`, or starts an open one, is looked at by code alone** (`worker/contact.py`): with an address, a mail or a telephone number in it `be` is `sorry` with `why` `"words"`. No model is asked about a name, so an insult is not seen.
 - `state.club.inviter` is null to everybody in a club of the app's own.
 - `state.page.doors`: what whoever started it can make of it now, in the order in which it is offered, like `["off", "shut"]`; null for everybody else, and in a club that is `invited`.
 - `language` and `come_in` from somebody unknown, and `let_in_again`, are refused in every club that is not `invited`: they would make a guest, or a name that waits.

@@ -38,7 +38,7 @@ const invited = (club, say, app) => top(club, say, app, together(say.starting("w
 /** A sentence that needs saying, where every screen says it. */
 export const said = (club, say) => {
   const { sentence } = club.door;
-  return sentence ? html`<p class="notice" role="status" data-key="notice">${say.starting(sentence)}</p>` : notice({ notice: wrong(club), server: club.connection }, say);
+  return sentence ? html`<p class="notice" role="status" data-key="notice">${sentence === "cannot_stand" ? say.open_club(sentence) : say.starting(sentence)}</p>` : notice({ notice: wrong(club), server: club.connection }, say);
 };
 
 export const thisIsMe = (club, say) => button({ press: "be", word: say.starting("this_is_me"), kind: "main", off: !club.door.canComeIn });

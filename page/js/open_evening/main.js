@@ -3,6 +3,7 @@
 import { clear, fit, forget } from "../alone/fits.js";
 import { colourBar } from "../bar.js";
 import { hearBackKey } from "../back_key.js";
+import { inThisLanguage } from "../clubs/ours.js";
 import { appeared, pressed, tooEarly } from "../guard.js";
 import { put } from "../html.js";
 import { keepFor } from "../keep.js";
@@ -50,6 +51,7 @@ function draw() {
   say.letters = (key, values) => words(`letters.${key}`, values);
   say.shelf = (key, values) => words(`shelf.${key}`, values);
   say.clubs = (key, values) => words(`clubs.${key}`, values);
+  inThisLanguage(say.clubs, [...evening.clubs.stand.clubs, evening.clubs.one, evening.visit?.club]);
   evening.starting.say = say;
   evening.callThem(say.evening("title"), say.evening("names"));
   document.documentElement.lang = code;

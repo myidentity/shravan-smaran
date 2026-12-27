@@ -93,6 +93,13 @@ async def test_whatever_else_came_is_said_of_neither(shelf, name, about, why):
     assert await shelf.starts(page) == {"t": "sorry", "n": page.n, "why": why}
 
 
+async def test_nor_does_who_starts_it_have_a_name_that_says_where_they_are_to_be_found(shelf):
+    page = await shelf.visit()
+    assert await shelf.starts(page, her={"name": "98860 12345", "colour": 0}) == {"t": "sorry", "n": page.n, "why": "words", "which": "her"}
+    assert shelf.guard.looks == [] and shelf.nothing_was_made()
+    assert (await shelf.starts(page, her={"name": "98860 12345", "colour": 0}, open=False))["t"] == "ok", "among people who know each other nothing is said of it"
+
+
 async def test_without_a_guard_no_club_is_open(shelf):
     shelf.live.guard = None
     page = await shelf.visit()

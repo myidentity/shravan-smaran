@@ -34,7 +34,7 @@ async def test_whoever_is_nobody_there_yet_is_told_no_name_in_no_message(shelf, 
     await page.press("here")
     told = json.dumps(page.told)
     assert "Asha" not in told and "Zubeida" not in told
-    assert page.state["club"] == {"name": "Late readers", "kind": kind, "hour": None, "inviter": None, "door": door, "about": ABOUT}
+    assert page.state["club"] == {"name": "Late readers", "kind": kind, "hour": None, "inviter": None, "door": door, "about": ABOUT, "ours": None}
     assert page.state["door"]["names"] == [] and page.state["door"]["shut"] == (door == "shut")
     assert page.state["people"] == [] and page.state["page"] is None
 
@@ -42,7 +42,7 @@ async def test_whoever_is_nobody_there_yet_is_told_no_name_in_no_message(shelf, 
 async def test_by_invitation_the_door_tells_what_it_always_has(shelf):
     page = await shelf.at_the_door(shelf.invites("Four from school"))
     assert page.state["club"]["inviter"]["name"] == "Asha" and [one["name"] for one in page.state["door"]["names"]] == ["Nikhil"]
-    assert (page.state["club"]["door"], page.state["club"]["about"], page.state["door"]["shut"]) == ("invited", None, False)
+    assert (page.state["club"]["door"], page.state["club"]["about"], page.state["club"]["ours"], page.state["door"]["shut"]) == ("invited", None, None, False)
 
 
 @pytest.mark.parametrize("door", ["open", "off", "ours"])
@@ -51,6 +51,37 @@ async def test_they_come_in_under_a_name_of_their_own_and_then_they_see_who_is_t
     assert (await page.press("be", code="en", name="Farida", colour=4))["t"] == "ok"
     await page.press("here")
     assert page.state["you"]["name"] == "Farida" and {one["name"] for one in page.state["page"]["people"]} == {"Asha", "Zubeida"}
+
+
+NO_NAMES = ["98860 12345", "೯೮೮೬೦ ೧೨೩೪೫", "asha@example.com", "www.example.com"]
+
+
+@pytest.mark.parametrize("name", NO_NAMES)
+@pytest.mark.parametrize("door", ["open", "off", "ours"])
+async def test_what_says_where_somebody_is_to_be_found_is_no_name_there(shelf, door, name):
+    """By code alone: nobody waits for a model at a door, and an insult that somebody gives as a name is not seen."""
+    club = with_door(shelf, door)
+    page = await shelf.at_the_door(club)
+    assert await page.press("be", code="en", name=name, colour=4) == {"t": "sorry", "n": page.n, "why": "words"}
+    assert page.state["you"] is None and len(shelf.store.people(club.id)) == 2
+    assert (await page.press("be", code="en", name="Farida", colour=4))["t"] == "ok"
+
+
+@pytest.mark.parametrize("name", NO_NAMES)
+async def test_in_a_club_by_invitation_nothing_is_said_of_a_name(shelf, name):
+    club = shelf.invites()
+    page = await shelf.at_the_door(club)
+    assert (await page.press("be", code="en", name=name, colour=4))["t"] == "ok"
+    assert name in [one.name for one in shelf.store.people(club.id)]
+
+
+@pytest.mark.parametrize(("door", "said"), [("open", "sorry"), ("invited", "ok")])
+async def test_nor_is_it_one_that_somebody_without_a_name_gives_on_the_way_in(shelf, door, said):
+    club = shelf.opens("Late readers", kind="together")
+    _, secret = shelf.joins(club, "")
+    shelf.store.write("UPDATE clubs SET door = ? WHERE id = ?", door, club.id)
+    page = await shelf.at_the_door(club, secret)
+    assert (await page.press("come_in", name="98860 12345"))["t"] == said
 
 
 async def test_nobody_new_comes_in_where_it_is_shut_and_whoever_is_in_it_still_does(shelf):
@@ -128,6 +159,7 @@ async def test_in_a_club_of_the_apps_own_nobody_can_set_anything(shelf):
     _, secret = shelf.joins(club, "Zubeida")
     page = await shelf.at_the_door(club, secret)
     assert page.state["club"]["inviter"] is None and page.state["page"]["doors"] is None and not page.state["you"]["inviter"]
+    assert page.state["club"]["ours"] == "slow" and (await shelf.visit(secret)).state["club"] == {"name": "Slow readers", "ours": "slow"}
     assert (await page.press("set_door", door="off"))["t"] == "sorry"
     assert (await page.press("leave_club"))["t"] == "ok"
     assert club.name in await shelf.names(), "it stays when everybody has left it"

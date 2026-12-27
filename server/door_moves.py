@@ -11,6 +11,7 @@ from server.messages import is_word
 from server.moves import MOST_PEOPLE, Refused
 from server.names import clean_about, clean_name
 from server.ways import LETTERS, STARTED_ON_THE_PAGE, way_of
+from worker.contact import says_where
 
 CLUBS_A_PERSON = 3  # in a day
 CLUBS_AN_ADDRESS = 10
@@ -72,6 +73,8 @@ class DoorMoves:
         name, (own_name, own_figure) = _name(wanted.get("name")), _somebody(her)
         if not name or not own_name:
             raise NotNow("name")
+        if wanted.get("open") and says_where(own_name):
+            raise NotNow("words", which="her")
         return wanted["code"], name, (own_name, own_figure), [(friend, figure) for friend, figure in map(_somebody, friends) if friend]
 
     def _started_just_now(self, her, name, wanted):
@@ -151,6 +154,8 @@ class DoorMoves:
         if self.moves.is_full(club):
             raise NotNow("full")
         name, figure = _name(said.get("name", "")), self.moves.figure_in(club, said.get("colour"))
+        if may_be_found(self.store.club(club)) and says_where(name):  # by code alone: nobody waits for a model at a door
+            raise NotNow("words")
         if own is None:
             return self.store.add_at_door(club, name, figure, self.moves.night.first)
         self.store.move_to_club(own.id, club, name, figure)

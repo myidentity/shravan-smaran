@@ -9,6 +9,7 @@ from server.alone import NotNow
 from server.doors import OURS
 from server.moves import Refused
 from server.ours import OURS as THE_APPS_OWN
+from server.ours import word_of
 from server.readers import _must_be_typed as must_be_typed
 from server.settings import own_room
 from server.ways import way_of
@@ -49,7 +50,7 @@ class ClubShelf:
             "languages": self._languages(club, there),
             "night": self._night(there),
             "about": club.about,
-            "ours": club.door == OURS,
+            "ours": word_of(club),
         }
 
     def _languages(self, club, there):

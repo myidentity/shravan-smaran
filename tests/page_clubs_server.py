@@ -14,11 +14,11 @@ AT_ITS_LONGEST = {  # a name of 40 letters and a sentence of 80, or a letter or 
 }  # fmt: skip
 
 
-def row(word, name, kind="letters", languages=("en",), night=1, about=None, ours=False):
+def row(word, name, kind="letters", languages=("en",), night=1, about=None, ours=None):
     return {"id": word, "name": name, "kind": kind, "languages": list(languages), "night": night, "about": about, "ours": ours}
 
 
-THE_APPS = [row(word, own.name, "letters", own.languages, 1, own.about, True) for word, own in zip((SLOW, KANNADA, MOTHERS, OWN), OURS)]
+THE_APPS = [row(word, own.name, "letters", own.languages, 1, own.about, own.word) for word, own in zip((SLOW, KANNADA, MOTHERS, OWN), OURS)]
 A_SUNDAY = row(SUNDAY, "Sunday readers", "together")
 
 

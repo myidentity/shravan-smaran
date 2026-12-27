@@ -36,20 +36,23 @@ def test_the_clubs_stand_in_the_servers_order_those_first_in_which_her_language_
 def test_a_board_says_its_name_what_it_is_for_its_way_its_languages_its_milestone_and_who_started_it_and_nothing_else(clubs, opens):  # noqa: F811
     page = opens("en")
     said = {one.get_attribute("data-value"): (one.inner_text().replace("\n", "|"), one.get_attribute("aria-label")) for one in page.locator(".its-club").all()}
-    assert said[OWN][0] == f"Each in their own language|{THE_APPS[3]['about']}|Apart, and we write|English and KannadaMilestone One|Started by Shravan Smaran"
+    assert said[OWN][0] == "Each in their own language|Write in yours. Everybody reads it in theirs.|Apart, and we write|English and KannadaMilestone One|Started by Shravan Smaran"
     assert said[SUNDAY] == ("Sunday readers|Together|EnglishMilestone One", "Sunday readers. Together. English. Milestone One")
     assert said["w-longest"][1] == f"{clubs.visit['shelf']['clubs'][0]['name']}. For who reads on the way home, tired, and wants to talk about it on the weekend. Apart, then we talk. English and Kannada. Milestone Two"
 
 
+BOTH = "Write in yours. ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲೇ ಬರೆಯಿರಿ."  # as somebody may write who starts a club
+
+
 @pytest.mark.parametrize("code", ["en", "kn"])
 def test_a_name_and_a_sentence_stand_as_they_were_written_each_with_the_mark_of_its_letters(clubs, opens, code):  # noqa: F811
-    clubs.stands([row("w-1", "ಅಪ್ಪಂದಿರ ಬಳಗ", about="We are 3 — ಅಪ್ಪಂದಿರು, ಮತ್ತು all of us read."), row("w-2", "आई", about="12."), *THE_APPS])
+    clubs.stands([row("w-1", "ಅಪ್ಪಂದಿರ ಬಳಗ", about="We are 3 — ಅಪ್ಪಂದಿರು, ಮತ್ತು all of us read."), row("w-2", "आई", about="12."), row("w-3", "Each in theirs", about=BOTH), *THE_APPS])
     page = opens(code)
-    first, second, own = (page.locator(f'.its-club[data-value="{one}"] .word-on > .own') for one in ("w-1", "w-2", OWN))
+    first, second, own = (page.locator(f'.its-club[data-value="{one}"] .word-on > .own') for one in ("w-1", "w-2", "w-3"))
     assert first.evaluate_all(MARKS) == [["kn", "ಅಪ್ಪಂದಿರ ಬಳಗ"], ["kn", "We are 3 — ಅಪ್ಪಂದಿರು, ಮತ್ತು all of us read."]] and second.evaluate_all(MARKS) == [["und-Deva", "आई"], ["en", "12."]]
     assert page.locator('.its-club[data-value="w-1"] .own .own').evaluate_all(MARKS) == [["en", "We are 3 —"], ["kn", " ಅಪ್ಪಂದಿರು, ಮತ್ತು"], ["en", " all of us read."]]
     assert own.last.evaluate("one => one.lang") == "kn" and own.first.evaluate("one => one.lang") == "en"
-    assert own.last.inner_text() == THE_APPS[3]["about"], "both halves are seen, whatever language the page is in"
+    assert own.last.inner_text() == BOTH, "both halves are seen, whatever language the page is in"
 
 
 def test_what_a_starter_wrote_can_never_become_markup(clubs, opens):  # noqa: F811

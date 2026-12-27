@@ -4,6 +4,7 @@ import { clear, fit, forget } from "../alone/fits.js";
 import { runsOn } from "../alone/screens/question.js";
 import { stillNoAnswer } from "../asking.js";
 import { Club } from "../club.js";
+import { inThisLanguage } from "../clubs/ours.js";
 import { hearBackKey } from "../back_key.js";
 import { appeared, pressed, tooEarly } from "../guard.js";
 import { colourBar } from "../bar.js";
@@ -56,6 +57,7 @@ const opensLetters = opensThem(club, forLetters, PRESSES);
 function isUsed() {
   useClub(link);
   club.kept.set("name", club.state.club.name);
+  club.kept.set("ours", club.state.club.ours ?? undefined);
   club.kept.set("colour", club.you.colour);
   return true;
 }
@@ -78,6 +80,7 @@ function draw() {
   say.leaving = (key, values) => words(`leaving.${key}`, values);
   say.clubs = (key, values) => words(`clubs.${key}`, values);
   say.open_club = (key, values) => words(`open_club.${key}`, values);
+  inThisLanguage(say.clubs, [club.state?.club, club.door?.other]);
   if (club.you && !used && club.kept.get("secret")) used = isUsed();
   if (club.state && !club.you && club.kept.get("been")) isNobody(club.kept), (used = false);
   if (club.noClub) forgetClub(link);
