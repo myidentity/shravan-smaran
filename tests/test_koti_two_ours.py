@@ -1,11 +1,14 @@
 """Nobody and nothing of the second milestone is Svaram's own or the listener's: by which words an answer shows it, and what a card is made of."""
 
+import re
+
 import pytest
 
 from book.books import BOOKS
 from book.night import lines_of_the_book
 from tests.never_told import told_too_early
-from worker.of_a_book import of, takes_for_ours
+from tests.test_words_alone import words_of
+from worker.of_a_book import from_english, of, takes_for_ours
 
 BOOK = BOOKS["koti_chennaya"]
 
@@ -36,6 +39,17 @@ def test_one_that_names_them_or_says_their_own_words_is_not(language, text):
 def test_whoever_wrote_it_so_is_told_the_names_of_both_milestones():
     said = of(BOOK).once_more.format(said="your field", language="English")
     assert all(name in said for name in ("Deyi", "the Ballala", "the minister", "Koti", "Chennaya", "Sayina Baidya")) and told_too_early(said, 20088) == []
+
+
+def test_what_is_put_into_kannada_is_given_the_words_of_the_fields():
+    """Without them "plough" came as a word that is none, and the machine read a hanging out of it."""
+    given = from_english(words_of("kn")["svaram"], BOOK)["words"]
+    words = {english: (theirs, found) for english, theirs, found in given}
+    kannada = " ".join(lines_of_the_book("kn", book=BOOK).values())
+    assert {"plough", "sow", "ox", "bank", "astrologer", "uncle"} <= set(words) and all(re.search(words[one][1], kannada) for one in ("plough", "sow", "ox", "bank", "astrologer", "uncle"))
+    for text in ("He ploughs his field.", "They sowed on one day.", "He beats the oxen."):
+        assert [english for english, *_ in given if re.search(rf"\b{english}", text)] in (["plough"], ["sow"], ["ox"])
+    assert not [english for english, *_ in given if re.search(rf"\b{english}", "The Ballala of Padumale was well again.", re.IGNORECASE)]
 
 
 def test_whoever_writes_the_cards_is_shown_what_a_plain_point_is():
