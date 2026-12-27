@@ -46,6 +46,7 @@ def test_each_end_gives_its_own_three_and_not_a_line_earlier(made):
     assert made.has() == GIVEN[1] and {(card["book"], card["night"]) for card in made.shown()["cards"]} == {(BOOK.key, 1)}
     made.reads(TWOS_FIRST)
     made.reads(TWOS_LAST - 1)
+    made.cards.look(made.her)  # as the server looks when she comes back
     assert made.has() == GIVEN[1]
     made.reads(TWOS_LAST)
     assert made.has() == [*GIVEN[1], *GIVEN[2]]
