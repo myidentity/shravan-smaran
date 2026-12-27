@@ -141,7 +141,7 @@ def test_from_the_first_into_the_second_to_its_end_and_back(opens, code, way):
         tap(page, "leave")
     page.wait_for_selector(".phone.home")
     assert page.locator(".home h1").inner_text() == words["back"]["finished"].format(night=one) and SECOND_CALLED[code] in page.locator(".nights").inner_text()
-    assert words["back"]["not_here_yet"] in page.locator(".nights").inner_text() and page.locator(".with-others, [data-press=to_letters]").count() == 0
+    assert page.locator(".wall .of-the-rest").inner_text() == words["back"]["goes_on"] and page.locator("[data-press=suits]").count() == 0 and page.locator(".with-others, [data-press=to_letters]").count() == 0
     tap(page, "share_kept")
     page.wait_for_selector(".picture img")
     tap(page, "leave_kept")

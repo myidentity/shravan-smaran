@@ -89,6 +89,19 @@ def comes_along(page):
     tap(page, "come_along")
 
 
+def test_the_answer_reaches_her_also_when_the_shelf_was_told_anew_while_she_waited(clubs, opens):  # noqa: F811
+    """Somebody has come into the club meanwhile: it is the same club, and the sheet says why she cannot come along today."""
+    clubs.silent.add("come_along")
+    page = on_the_sheet(clubs, opens, SLOW)
+    comes_along(page)
+    wait_for(page, lambda: clubs.said("come_along"))
+    clubs.stands([{**one, "empty": False} for one in THE_APPS], tell=True)
+    wait_for(page, lambda: page.locator(".nobody-in-it").count() == 0)
+    clubs.say({"t": "sorry", "n": clubs.said("come_along")[0]["n"], "why": "day"})
+    page.wait_for_selector(".notice:not(:empty)")
+    assert page.locator(".one-club").count() == 1 and page.locator(".foot [data-press=back_to_clubs]").count() == 1
+
+
 def test_come_along_asks_once_by_the_clubs_word_and_leads_to_its_address(clubs, opens):  # noqa: F811
     page = on_the_sheet(clubs, opens, SUNDAY)
     page.wait_for_timeout(850)

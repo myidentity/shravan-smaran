@@ -34,8 +34,8 @@ export const pair = (...buttons) => html`<div class="pair" data-key="pair">${but
 export const back = (say, press) => button({ press, sign: "back", label: say("label.back"), kind: "round" });
 /** To the picture of what she kept: where the night has a card, whether one waits today or not. */
 export const shareKept = ({ cards }, say, kind = "plain") => cards.any.has && button({ press: "share_kept", sign: "give", word: say.back("share"), kind });
-/** At the end of another book than the first one: a club has that one, so nothing here leads to people. */
-export const toTheShelf = (say, kind = "main") => say.of && button({ press: "shelf", sign: "shelf", word: say.shelf("whole"), kind });
+/** Where nothing more of the open book is here. */
+export const toTheShelf = (say, kind = "main") => button({ press: "shelf", sign: "shelf", word: say.shelf("whole"), kind });
 export const andThen = (say, kind = "main") => button({ press: "go_on", sign: "play", word: say("and_then"), kind, last: true });
 
 /** In a club only this reader sees it: a lock, and the words for whoever has the screen read out. Whoever reads alone has nobody to hide it from. */

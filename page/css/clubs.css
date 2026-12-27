@@ -34,6 +34,7 @@
 .of-it > span + span::before { content: "\00b7"; margin: 0 7px; font-weight: 700; }
 .its-club .of-it, .by-us { color: var(--ink-soft); }
 .by-us { font-size: 15px; }
+.its-club .nobody-in-it { margin-top: 6px; font-weight: 600; }
 :root[lang="kn"] .its-club { font-size: 15px; line-height: 1.44; }
 :root[lang="kn"] .by-us { font-size: 14px; }
 
@@ -73,8 +74,11 @@
 .one-club .its-words + .meta { margin-top: 6px; }
 .one-club .meta:first-of-type { margin-top: 0; }
 .its-way { margin-top: 12px; }
+.one-club .nobody-in-it { margin-top: 10px; font-size: 17px; font-weight: 600; line-height: 1.32; }
 .anybody-reads { margin-top: 10px; font-size: 16px; line-height: 1.32; text-wrap: pretty; }
 @media (max-height: 600px) { /* a low phone: why she cannot come along has the place of what she would meet */
+  .one-club .nobody-in-it { margin-top: 7px; font-size: 16px; }
+  .one-club:has(.nobody-in-it) .its-way span { display: none; } /* that nobody is there matters more to who would come in */
   .one-club .wall:has(.notice:not(:empty)) .its-way { display: none; }
 }
 

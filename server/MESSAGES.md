@@ -409,13 +409,14 @@ A full club stands on the shelf no more, and stands there again when a place is 
 `visit` has it as `shelf`, and the message `clubs` holds the same, told to this one page whenever what it was told last is not so any more and one of its presses shows that:
 
 ```json
-{"clubs": [{"id": "pXk3v0aTq1M", "name": "Slow readers", "kind": "letters", "languages": ["en"], "night": 1, "about": "No hurry. A few lines...", "ours": "slow"}],
+{"clubs": [{"id": "pXk3v0aTq1M", "name": "Slow readers", "kind": "letters", "languages": ["en"], "night": 1, "about": "No hurry. A few lines...", "ours": "slow", "empty": true}],
  "examples": {"en": ["Somebody to write to, without a fixed hour"], "kn": ["..."]}, "asks": true}
 ```
 
 - **Nothing else of it, in no message to `/club`:** no name of anybody who reads there, no number of them, no letter, not the address. `id` is a random word that the server holds in memory; after its next start every club has another.
 - `languages`: those its readers read in; of a club in which nobody is yet, those it was made for. `night`: the first that not everybody in it has finished, by their furthest lines; the first where nobody is. `about`: its starter's sentence, 80 letters at most, or null.
 - `ours`: null, or for one of the app's own a word (`server/ours.py`). **The page shows such a club under the name and the sentence that `page/words` has for that word, in the language that is read there,** wherever it is shown; `name` and `about` are what lies in the store. What somebody wrote who started a club stays as it was written. `state.club` has `ours` too, and so has `visit.club`.
+- `empty`: whether nobody is in it at this moment, which can be so of one of the app's own alone: nobody has come yet, or everybody has left. Yes or no, and never how many. The page says it in words. **No model and no vector is given it.**
 - `examples`: what can be asked, to press; each stands there only while the club of the app's own that it brings does. `asks`: whether the shelf can be asked now.
 - Those that readers started come first, the newest of them first; then the app's own. Whoever is in a club already is told an empty shelf: a person is in one club.
 
@@ -625,7 +626,7 @@ this moment; `"people"`: too many new people from there in this minute; `"people
  "you": {"language": "kn", "way": "ear", "place": "paused", "book": "shyamchi_aai", "line": 260, "furthest": 262, "finished": false, "ask": null},
  "books": [{"id": "shyamchi_aai", "stage": "inside"}, {"id": "hungry_stones", "stage": "not_begun"}],
  "nights": [{"number": 1, "stage": "inside", "first": 252, "line": 260, "minutes": 7, "left": 6, "called": null}],
- "over": null, "cards": {"has": false, "today": false}, "club_light": false}
+ "goes_on": true, "over": null, "cards": {"has": false, "today": false}, "club_light": false}
 ```
 
 - In the place of `state`, whole, after `hello` and after every change that shows. `you` is null until she is a person; `ask` as in `state`.
@@ -638,6 +639,8 @@ this moment; `"people"`: too many new people from there in this minute; `"people
 - `nights`: the nights that she may open, the first one first: a later one stands there only for who has finished the one before it, and not at all where it is not here. Empty until she is a person. `stage`: `not_begun`, `inside` or
   `finished`, by `furthest`. `first`: its first line. `line`: where "And then?" goes on in it: her place in the night she has open, in another one `furthest` inside it, else its first line. `minutes`: how long it is in her language.
   `left`: how much of it is left from `line` on, null unless `stage` is `inside`. `called`: what the part is called, in her language; null for the first book's Night One, which the page has in its own words. A page learns such a name here, from `state.night`, from `night_cards` and from the address of a night of another book.
+- `goes_on`: whether the open book has more than its nights that are here (`goes_on` in `book/books.py`), or ends with the last of them; null until she is a person. **By itself it says nothing of where she is:** the page may say
+  that the book goes on, or that it is at its end, only when the last row of `nights` is `finished`, for a night that is here and that she may open now has its row there. Just after the last line the page has not heard that yet.
 - "Where were we?" is the page's own work: the book's lines `line - 1` and `line` out of the night's own address, and nothing for whoever has `furthest` before its first line.
 
 ### Her call

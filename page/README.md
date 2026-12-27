@@ -58,7 +58,10 @@ club's link is the last part of its address. They have one look and share all th
 - `js/shelf/covers.js`, `covers_india.js`, `covers_england.js`: a cover for each book, drawn by code, with its title and its writer as large as they have room for. It is the same drawing wherever the
   book stands: on its first screen, beside a sentence of it, on a card, in the hands of who holds it on the picture of what she kept. What the moon of a part shows, for another book than the first, stands with its cover.
 
-**Coming back** (at `/`, for whoever has finished a night). At the end of another book than the first the shelf stands where the letters of a club would: a club has the first one.
+- `js/alone/onward.js`: what the end of a milestone says of the rest of the book, and where it leads on: to the next one where that is here; else to her club's letters (after the first book alone: a club has that one), to the
+  cards of today, to the shelf. Whether the book goes on the server says (`goes_on`); the page says nothing of it before that.
+
+**Coming back** (at `/`, for whoever has finished a night). While something of the book that is here waits, it asks when in her day the book suits her; where nothing does, that is said in the place of the question.
 
 - `css/back.css`, `js/back/`: how far she has come, the nights as moons, each as full as she has come in it (`drawings.js`), and when in her day the book suits her. `hour.js`: which of the four, `screens.js`, `presses.js`, `drawings.js`.
 - `css/kept.css`, `js/kept/`: the picture of what she kept from a night, one for each that she has finished, made on the phone and sent by its own way of sending. `model.js`: its cards, the name on it, the file; `picture.js`: how it
@@ -103,7 +106,7 @@ Whoever opens `/club` by its address and is in a club already finds one quiet li
 - `js/starting/model.js`: what has been chosen so far, in memory only, and the one press that makes the club; `days.js`: the days and half hours in India's time, `chooser.js`: how they
   stand there to be chosen, here and on the club's page; `screens.js`: one function for each screen;
   `added.js`: who has been added so far, by name, over the field in which the next one is typed; `presses.js`: what each press and each field does; `drawings.js`: the place that is still free, and the three ways to read.
-- `js/starting/anybody.js`: the choice "Anybody may find this club", and what the club is for, in the place of the friends' names; what the guard says of it.
+- `js/starting/anybody.js`: the choice "Anybody may find this club", and what the club is for, in the place of the friends' names; what the guard says of it; and, while it is on, what its starter can do later on the club's page.
 - `js/starting/invitation.js`: the sentence and the address that are sent, by the phone's own way or copied; `letter.js`: the letter that stands there where the phone has none.
   Both also for the club's page.
 

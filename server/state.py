@@ -38,8 +38,8 @@ def state_for(club, people, person, left_out, languages, ask, stirred, talk, eno
     }
 
 
-def reader_for(person, book, finished, nights, books, ask, languages, over, cards, club_light):
-    """`person`: her row with her place in the book she has open (`places.py`), or None while nobody has begun here. `book`: the `id` of that book; `books`: how far she is in each. `finished`: she has finished the night she has open, and has not begun it anew. `nights`: those she may open (`nights.py`). `over`: what is used up for today. `cards`: as
+def reader_for(person, book, finished, nights, goes_on, books, ask, languages, over, cards, club_light):
+    """`person`: her row with her place in the book she has open (`places.py`), or None while nobody has begun here. `book`: the `id` of that book; `books`: how far she is in each. `finished`: she has finished the night she has open, and has not begun it anew. `nights`: those she may open (`nights.py`); `goes_on`: whether that book does after the last of its nights that are here. `over`: what is used up for today. `cards`: as
     in `state_for`. `club_light`: somebody else of her club has written, and she has not had its page since."""
     you = person and {
         "language": person.language,
@@ -51,7 +51,7 @@ def reader_for(person, book, finished, nights, books, ask, languages, over, card
         "finished": finished,
         "ask": ask,
     }
-    return {"t": "reader", "languages": languages, "you": you, "books": books, "nights": nights, "over": over, "cards": cards, "club_light": club_light}
+    return {"t": "reader", "languages": languages, "you": you, "books": books, "nights": nights, "goes_on": goes_on, "over": over, "cards": cards, "club_light": club_light}
 
 
 def without_time(state):

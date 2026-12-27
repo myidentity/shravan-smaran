@@ -46,6 +46,21 @@ def test_it_is_off_until_she_turns_it_on_and_then_nobody_waits_by_name(club, sta
     assert page.input_value("#her-name") == "Asha" and [message["t"] for message in club.heard] == ["hello"], "nothing has been sent"
 
 
+@CODES
+@pytest.mark.parametrize("way", ["together", "apart", "letters"])
+def test_what_she_can_do_later_stands_there_while_it_is_on_and_only_then(club, starts, code, way):
+    page, later = starts(locale=f"{code}-IN"), words_in(code)["open_club"]["later"]
+    ready(page, "Meera")
+    assert page.locator(".later").count() == 0
+    press(page, "step_back")
+    page.locator(f"[data-value={way}]").click()
+    press(page, "next")
+    press(page, "anybody_finds")
+    assert page.locator(".finds + .later").all_inner_texts() == [later]
+    press(page, "anybody_finds")
+    assert page.locator(".later").count() == 0 and later not in words(page)
+
+
 def test_beside_seven_names_it_stands_beside_eight_there_is_no_room_and_with_one_taken_away_it_is_there_again(club, starts):
     page = starts()
     ready(page, *(f"Friend {k}" for k in range(7)))

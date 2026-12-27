@@ -1,5 +1,6 @@
 """When in her day the book suits her: none before she presses, one of the four at most, the same press takes it off. It is kept on her phone with the day in India on which she first
-chose, and told to nobody. From the day after on, one sentence greets her with it."""
+chose, and told to nobody. From the day after on, one sentence greets her with it. The question stands where something of the book waits for her: here Milestone Two does. Where nothing does,
+`test_page_goes_on.py`."""
 
 import json
 from datetime import datetime, timedelta
@@ -52,7 +53,7 @@ def drawn_again(page, server):
 
 
 def test_none_before_she_presses_one_at_most_and_the_same_press_takes_it_off(alone, opens):  # noqa: F811
-    page = bring("none_chosen", alone, "en", opens)
+    page = bring("two_waits", alone, "en", opens)
     assert page.locator("[data-press=suits]").evaluate_all("all => all.map((one) => one.dataset.value)") == FOUR
     assert page.locator("[data-press=suits]").all_inner_texts() == ["Going to work", "After dinner", "Before sleep", "Any time"]
     assert chosen(page) == [] and held(page) is None
@@ -65,7 +66,7 @@ def test_none_before_she_presses_one_at_most_and_the_same_press_takes_it_off(alo
 
 
 def test_it_stands_chosen_when_she_comes_back(alone, opens):  # noqa: F811
-    page = bring("none_chosen", alone, "en", opens)
+    page = bring("two_waits", alone, "en", opens)
     tap(page, "suits", "sleep")
     page.reload()
     page.wait_for_selector(".phone.home")
@@ -129,7 +130,7 @@ def test_on_the_day_she_chose_it_no_sentence_stands_there(alone, opens, which): 
 
 
 def test_with_the_last_card_of_the_day_the_sentence_speaks_of_the_book(alone, opens):  # noqa: F811
-    page = bring("later_cards", alone, "en", opens)
+    page = bring("two_waits_the_day_after", alone, "en", opens)
     assert greets(page) == "Before you sleep? Your cards are here."
     alone.held = [{**one, "due": 3} for one in alone.held]
     alone.tell_state()
@@ -220,7 +221,7 @@ def held_by_this_phone(page):
 
 @pytest.mark.parametrize("code", ["en", "kn"])
 def test_the_words_of_the_four_and_of_what_is_under_them(alone, opens, code):  # noqa: F811
-    page = bring("none_chosen", alone, code, opens)
+    page = bring("two_waits", alone, code, opens)
     back = words_in(code)["back"]
     assert page.locator(".home h2").inner_text() == back["when"] and page.locator(".waits").inner_text() == back["waits"]
     assert page.locator("[data-press=suits]").all_inner_texts() == list(back["hours"].values())

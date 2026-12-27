@@ -59,7 +59,9 @@ def test_each_night_says_how_far_she_is_and_what_its_press_does(alone, opens, cl
     assert page.locator(".phone h1").all_inner_texts() == [says]
     assert [{key: row[key] for key in row if key != "part" or row["part"]} for row in moons(page)] == [{**ONE, **one}, second, {key: THREE[key] for key in THREE if key != "part"}]
     assert page.locator(".main").all_inner_texts() == [main]
-    assert "Where were we?" not in everything(page) and "is not here yet" in page.locator(".nights li:last-child").inner_text()
+    is_all = main == "Share what you kept"  # nothing that is here waits: then it is said in one sentence under the moons
+    assert "Where were we?" not in everything(page) and ("is not here yet" in page.locator(".nights li:last-child").inner_text()) == (not is_all)
+    assert page.locator(".wall .of-the-rest").all_inner_texts() == (["The book goes on. Its next milestone is not here yet."] if is_all else [])
 
 
 @pytest.mark.parametrize("way", ["ear", "eye"])
