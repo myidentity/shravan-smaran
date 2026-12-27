@@ -2,6 +2,7 @@
 "Begin", asks it one question, comes to its end, turns its cards, looks at what she kept, goes along the shelf, and finds the first book where she left it. By ear in English and by eye in Kannada, every step
 pressed and the page never loaded again."""
 
+import asyncio
 import json
 import re
 import sqlite3
@@ -22,8 +23,6 @@ from tests.test_walk_alone import ANSWER, Alone
 from tests.test_walk_cards import AtNoon
 from tests.test_walk_night_two import RestsOn, asks_in_writing, everything_given, reads_on_to
 from tests.test_walk_shelf import Asked
-from worker.judge import CHECK_SILENT
-from worker.rests import rests_on
 
 pytestmark = pytest.mark.browser
 ROW = next(book for book in load_shelf().books if book.id == KEY)
@@ -36,7 +35,7 @@ class AtTheShelf(Alone):
 
     def _written(self, app):
         written = super()._written(app)
-        written.shelf = SimpleNamespace(is_open=lambda: True)
+        written.shelf = SimpleNamespace(is_open=lambda: True, close=lambda: asyncio.sleep(0))
         return written
 
     def in_the_second(self):
@@ -50,26 +49,10 @@ class AtTheShelf(Alone):
         return tuple(self.her[name] for name in ("line", "furthest"))
 
 
-def lines_of_the_book_that_is_asked(monkeypatch):
-    """A stand-in for two lines of `worker/`, which look into the first book for the line under every answer: it can go when they ask `night.line(language, number)`."""
-
-    def as_told(night, ask, answered):
-        return {"kind": answered.kind, "text": answered.text, "book": night.line(ask.language, answered.rests_on), "sound": answered.sound}
-
-    async def line(judge, told, ask, answer):
-        found = await rests_on(told, answer, ask, lambda state, asked: judge._begin(judge._check(state, asked), CHECK_SILENT))
-        return found if found and judge._night.line(ask.language, found.line) else None
-
-    for where in ("in_writing", "written"):
-        monkeypatch.setattr(f"worker.{where}.as_told", as_told)
-    monkeypatch.setattr("worker.judge.Judge._line", line)
-
-
 @pytest.fixture
 def opens(tmp_path, with_every_voice, browser, monkeypatch):  # noqa: F811
     monkeypatch.setattr("tests.test_walk_alone.Clock", AtNoon)
     monkeypatch.setattr("tests.test_walk_alone.Sarvams", RestsOn)
-    lines_of_the_book_that_is_asked(monkeypatch)
     there = []
 
     def begin(code):
