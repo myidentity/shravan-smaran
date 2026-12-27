@@ -1,13 +1,13 @@
 # The pictures of the books, and how they are made
 
-Ten watercolours of Night One of *Shyamchi Aai*, twelve of its Night Two, and twelve of the first part of *The Hungry Stones*, one for each
+Ten watercolours of Night One of *Shyamchi Aai*, twelve of its Night Two, twelve of the first part of *The Hungry Stones* and eleven of its second, one for each
 moment of the part the app reads. They are drawn by code that an AI wrote: shapes, colours and the filters that turn a flat
 shape into a wash. No picture-making model was used, and no picture of anybody else's. The same code gives the same picture every time.
 
 ```bash
 .venv/bin/python -m book.wash                          # all ten of Night One, over the files the app reads
 .venv/bin/python -m book.wash --night 2                # all twelve of Night Two
-.venv/bin/python -m book.wash --book hungry_stones     # all twelve of The Hungry Stones
+.venv/bin/python -m book.wash --book hungry_stones     # all twelve of the first part of The Hungry Stones; with --night 2 the eleven of the second
 .venv/bin/python -m book.wash 03 07 --night 2 --into /some/folder
 .venv/bin/python -m book.wash paper stroke             # what the page needs: page/css/paper.webp and stroke.webp
 ```
@@ -70,6 +70,25 @@ yellow cap on every picture, the aunt's a red one.
 Two come back by ear: `07` at line 10037, where the palace is said to be deserted, and `05` at line 10043, where the evening by the river begins.
 `tests/test_wash_stones.py` names for each the line that has told the last thing on it, and looks that nobody is on those where the book says there is nobody.
 
+## The Hungry Stones, its second part
+
+| Picture | What is on it | First at line | Function |
+|---|---|---|---|
+| `01` | he sits again in his long chair on the lowest step; the sun is gone | 10053 | `he_sits_again` in `evening_river.py` |
+| `02` | the river in the evening, and nobody | 10056 | `the_river_and_nobody` in `evening_river.py` |
+| `03` | the edge of the wood, where the crickets are | 10065 | `edge_of_the_wood` in `evening_river.py` |
+| `04` | the wind: the water waves like long hair, the trees bend | 10069 | `the_wind_comes` in `evening_river.py` |
+| `05` | the pot over the fire, the ghee and four spices for a good dinner | 10076 | `for_a_good_dinner` in `kitchen.py` |
+| `06` | in the morning he drives himself to his work | 10078 | `to_his_work` in `tamtam.py` |
+| `07` | home in the dusk, on the road under its trees, the palace at its end | 10083 | `road_home` in `tamtam.py` |
+| `08` | the great hall: three rows of pillars, carved arches | 10085 | `the_great_hall` in `great_hall.py` |
+| `09` | the hall at dusk, its doors and windows open, and nobody | 10090 | `all_its_doors` in `great_hall.py` |
+| `10` | he stands small between the pillars, in the dark | 10093 | `alone_among_the_pillars` in `great_hall.py` |
+| `11` | he laughs aloud in the dark hall | 10100 | `he_laughs` in `great_hall.py` |
+
+Two come back by ear: `02` at line 10072, where all of it is gone like a scent on the wind, and `06` at line 10099, where he counts up what he is by day. **Nobody is on them but him:** in this part he hears people
+and sees nobody, and no picture knows better than he: no foot, no shadow, no ring on the water, no fountain that runs, no lamp in the palace. `tests/test_wash_stones_two.py` counts the heads.
+
 ## The programs
 
 | File | What it does |
@@ -85,11 +104,13 @@ Two come back by ear: `07` at line 10037, where the palace is said to be deserte
 | `white_palace.py` | what the pictures of The Hungry Stones stand on: the dry hills, the palace, its stair, the wood, by day and at dusk |
 | `barich.py`, `halls.py`, `shusta.py`, `talks.py` | its pictures: before the palace, inside it, in the open country, and where people talk |
 | `travellers.py`, `bathers.py` | who is on them |
+| `evening_river.py`, `kitchen.py`, `tamtam.py`, `great_hall.py` | the pictures of its second part: by the river, in the kitchen, on the road, in the hall |
+| `stranger_alone.py` | he who is on these, on his feet |
 | `lights.py` | the brass lamp, the lanterns, and the light round them |
 | `stroke.py` | the one brush stroke beside the sentence that is being read |
 
 What matters on a picture stands between 260 and 440 of its 480 px: on a low phone the sky is cut away first, and the last 24 px lie behind the panel.
-`tests/test_wash.py` and `tests/test_wash_stones.py` make every picture again and hold it against its file. Who changes a drawing makes its file again with it.
+`tests/test_wash.py`, `tests/test_wash_stones.py` and `tests/test_wash_stones_two.py` make every picture again and hold it against its file. Who changes a drawing makes its file again with it.
 
 ## What the pictures add
 
@@ -131,5 +152,12 @@ In The Hungry Stones:
 - that the servants are five, their turbans, bundles and lanterns
 - the folding table with a ledger and the lamp in the room by night
 - the pith hat beside the long chair; how the chair is made
+
+In its second part:
+
+- the kitchen: the clay hearth, the pot of copper, which spices they are, the lamp on the shelf
+- his cart with its red box and the brown horse; the hills and the fields on the way to his work; which trees stand along the road, and that one sees the palace from it
+- how the pillars, the arches and the flowers on them look, and that the arches are scalloped as those of the bath; the seven doors of the hall by day and the three at dusk, their wooden wings, the rail outside
+- that he keeps his hat on as he listens, and has it in his hand when he laughs
 
 The rooms, the clothes and the faces are guesses too, and many of the faces are alike.

@@ -24,7 +24,7 @@
 
 ## The shelf
 
-Twenty more books stand on the shelf of the app, by their names. **Of eighteen of them no text is in this repo or in the app;** of "The Hungry Stones" and of "Koti Chennaya" the app has only the first part, and this repo of the first the pages of the whole story as they came (above), of the other five pages; what is said of each is this repo's own sentence. They are free because their writers died in 1965 or
+Twenty more books stand on the shelf of the app, by their names. **Of eighteen of them no text is in this repo or in the app;** of "The Hungry Stones" and of "Koti Chennaya" the app has only the beginning, two parts of the first and one of the second, and this repo of the first the pages of the whole story as they came (above), of the other five pages; what is said of each is this repo's own sentence. They are free because their writers died in 1965 or
 earlier, or because they are ancient; each text lies, in the language it was written in, where the last column says. All pages were looked at on 26 December 2026, those of "Koti Chennaya" on the 27th. The covers are drawn by code and are this repo's own.
 
 | Book | Writer | Written in | Where its text lies |
@@ -52,13 +52,13 @@ earlier, or because they are ancient; each text lies, in the language it was wri
 
 ## The pictures
 
-- The ten watercolours of Night One and the twelve of Night Two (`book/shyamchi_aai/pictures/`), the twelve of the first part of "The Hungry Stones"
+- The ten watercolours of Night One and the twelve of Night Two (`book/shyamchi_aai/pictures/`), the twelve of the first part of "The Hungry Stones" and the eleven of its second
   (`book/hungry_stones/pictures/`), the paper and the brush stroke of the page are this repo's own work, and so are
   the programs that paint them (`book/wash/`): all under the repo's licence, like the code. They are drawn by code that an AI wrote. No
   picture-making model was used, and no picture of anybody else's.
 - **What they add to the book's lines is made up:** the wet cloth on her brow, the slates, the shawls and caps in the ring, the tall brass lamp,
   Krishna's pennant. Nobody who knows a Konkan house of 1900 has looked at them. In the second book: his clothes, the
-  waiting room's lamp and clock, the clerk's shelves, the shape of the palace. Nobody who knows Hyderabad of 1890 has looked at them.
+  waiting room's lamp and clock, the clerk's shelves, the shape of the palace; in its second part his cart, the kitchen, the pillars and doors of the hall. Nobody who knows Hyderabad of 1890 has looked at them.
 - The 22 pictures of "Koti Chennaya" (`book/koti_chennaya/pictures/`) are no paintings: they are pieces of the scan named above, black and white made into ink and paper by code.
 
 ## The tools
