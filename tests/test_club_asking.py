@@ -238,7 +238,7 @@ async def test_one_asking_costs_eighteen_paise_at_most_and_no_more_than_was_set_
     rows = {f"club_{k}": {**row(letter * 40, "letters", ("en", "kn"), 3, letter * 80, True), "id": f"club_{k}"} for k in range(1, 6)}
     sarvam, wire = AtTheClubs(writings=[written("w" * 900), written(json.dumps({"clubs": [{"id": one, "why": (letter if language == "kn" else "k") * 90} for one in rows]}))]), Wire()
     kit, vectors = Kit(sarvam, wire.way(), purse_in(tmp_path)), {one: HERE[book] for one, book in zip(rows, FIVE)}
-    assert len(await find(kit, rows, vectors, letter * 300, language, of=Clubs)) == 3
+    assert len((await find(kit, rows, vectors, letter * 300, language, of=Clubs))[0]) == 3
     first = {}
     for line in map(json.loads, (tmp_path / "ledger.jsonl").read_text().splitlines()):
         first.setdefault(line["request"], line["rupees"])  # what each can cost at the most

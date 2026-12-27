@@ -15,7 +15,7 @@ from book.shelf import load_shelf
 from book.vectors import load_vectors
 from worker.asking import OutOfMoney
 from worker.shelf_ear import LONGEST_SPOKEN, written_down
-from worker.suits import ABOUT_WORDS, Kit, find, most_of_an_asking
+from worker.suits import ABOUT_WORDS, MOST_BROUGHT, Brought, Kit, find, most_of_an_asking
 
 log = logging.getLogger(__name__)
 
@@ -33,14 +33,15 @@ class _Asked:
 
 class Asking:
     """`client`: Sarvam's kit; `way`: `book.vectors.Vectors`; `turns`: the line of requests; `spending`: a `worker.spending.Spending`; `most_in_line`: how many may stand in it before nobody is
-    taken any more. An `asker` is a `worker.spending.AtTheShelf`. Everything is used inside one running loop."""
+    taken any more; `here`: the ids of the books that can be read here (`book.shelf.can_be_read`). An `asker` is a `worker.spending.AtTheShelf`. Everything is used inside one running loop."""
 
     called = "books"  # what is brought, in what is told
 
-    def __init__(self, client, way, turns, spending, most_in_line, shelf=None, vectors=None):
+    def __init__(self, client, way, turns, spending, most_in_line, shelf=None, vectors=None, here=()):
         self._client, self._way, self._turns, self._spending, self._most_in_line = client, way, turns, spending, most_in_line
         self._shelf = shelf or load_shelf()
         self._vectors = _of_today(self._shelf) if vectors is None else vectors
+        self._here = frozenset(here)
         self._needs = self._most_of_one()
         self._asked = {}  # {(address, language, words): _Asked} of the last minute
         self._tasks = set()  # what thinks, and each request that is under way
@@ -50,8 +51,10 @@ class Asking:
         return max(most_of_an_asking(self._shelf, language) for language in ABOUT_WORDS)
 
     async def _find(self, kit, text, language, each):
-        """The `worker.suits.Brought` of a request."""
-        return await find(kit, self._shelf, self._vectors, text, language, each=each)
+        """(the `worker.suits.Brought` of a request, the id of what is named beside them as the nearest, or None)."""
+        found, order = await find(kit, self._shelf, self._vectors, text, language, each=each)
+        found = example_first(found, self._shelf, self._here, text, language)
+        return found, nearest_here(found, order, self._here)
 
     def is_open(self):
         """Whether anybody can ask at all today."""
@@ -94,12 +97,12 @@ class Asking:
             del self._asked[key]
 
     async def _think(self, key, one, text, language, asker, until):
-        how, brought = FAILED, []
+        how, brought, near = FAILED, [], None
         turn = self._turns.next(places=1)
         try:
             await turn.comes(TOO_LONG)
             kit = Kit(turn.client(self._client), SimpleNamespace(of=turn.counted(self._way.of)), self._spending.shelf_purse(asker))
-            came = await self._find(kit, text, language, partial(self._to_its_end, until))
+            came, near = await self._find(kit, text, language, partial(self._to_its_end, until))
             how, brought = FOUND if came else NONE, [{"id": found.id, "why": found.why} for found in came]
         except OutOfMoney:
             how = OVER
@@ -107,7 +110,7 @@ class Asking:
             log.warning("the shelf gave no answer: %s", type(problem).__name__)
         finally:
             turn.end()
-        one.told = {"how": how, self.called: brought}
+        one.told = {"how": how, self.called: brought} | ({"near": near} if near else {})
         if how not in (FOUND, NONE):
             self._forget(key, one)  # asked again it is tried again
         for tell in one.waits:
@@ -157,6 +160,24 @@ class Asking:
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
         await self._way.close()
+
+
+def example_first(found, shelf, here, text, language):
+    """What was found; where these words are an example of the shelf's, its book at the head, also when the model has left it out: the example was written for it. Without a sentence of the model's it
+    has its row's own. Only while it can be read here, as the example itself is shown only then."""
+    asked = " ".join(text.split())
+    its = next((one["id"] for one in shelf.examples if one["id"] in here and asked in one["says"].values()), None)
+    if its is None:
+        return found
+    first = next((one for one in found if one.id == its), None) or Brought(its, next(book for book in shelf.books if book.id == its).says[language], None)
+    return [first, *(one for one in found if one.id != its)][:MOST_BROUGHT]
+
+
+def nearest_here(found, order, here):
+    """The id of the nearest book that can be read here, where books were found and none of them can be; else None. `order`: the ids of all of them, the nearest first."""
+    if not found or any(one.id in here for one in found):
+        return None
+    return next((one for one in order if one in here), None)
 
 
 def _key(text, language, asker):

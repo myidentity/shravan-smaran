@@ -74,10 +74,14 @@ def test_from_the_first_screen_along_the_shelf_and_into_the_book(alone):
 
     tap(page, "example", "1")
     page.wait_for_selector(".three-found")
-    assert alone.asked.texts == [(code, shelf.examples[0]["says"][code])]
-    assert page.locator(".three-found .its-book").evaluate_all("all => all.map((one) => one.dataset.value)") == ["hungry_stones"]
+    [its] = [one for one in shelf.examples if one["id"] == "shyamchi_aai"]  # the only book that this server has, so the only example
+    assert alone.asked.texts == [(code, its["says"][code])] and page.locator("[data-press=example]").count() == 0
+    assert page.locator(".three-found .its-book").evaluate_all("all => all.map((one) => one.dataset.value)") == ["shyamchi_aai"]
     alone.is_hers(page)
-    tap(page, "one_book")
+    tap(page, "whole_shelf")
+    page.wait_for_selector(".books li")
+    assert page.locator("[data-press=example]").count() == 1
+    tap(page, "one_book", "hungry_stones")
     page.wait_for_selector(".one-book")
     brought = next(book for book in shelf.books if book.id == "hungry_stones")
     assert page.locator(".wall h1").inner_text() == brought.name[code] and words["back"]["not_here_yet"] in page.locator(".wall").inner_text()
@@ -85,8 +89,6 @@ def test_from_the_first_screen_along_the_shelf_and_into_the_book(alone):
 
     page.wait_for_timeout(850)
     page.locator(".wall .main").click()
-    page.wait_for_selector(".three-found")
-    tap(page, "whole_shelf")
     page.wait_for_selector(".books li")
     page.wait_for_timeout(850)
     page.locator(".its-book[data-press=open_book]").click()

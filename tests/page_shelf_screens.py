@@ -8,7 +8,7 @@ from pathlib import Path
 
 from tests.page_alone_screens import _tap, first_screen, pictures
 from tests.page_cards_screens import all_done, none_yet
-from tests.page_shelf_server import MOST_LETTERS
+from tests.page_shelf_server import MOST_LETTERS, THIRD_BOOK
 
 REASONS = {
     "en": {"shyamchi_aai": "A boy remembers his mother, one short piece at a time.", "hungry_stones": "A tax collector moves alone into an old white palace that everybody else avoids.",
@@ -24,8 +24,14 @@ AT_LENGTH = {code: (f"{text}, " * 12)[:MOST_LETTERS] for code, text in MOOD.item
 LONGEST_NAME = "experiments_with_truth"
 
 
-def books(code, *names, reasons=REASONS):
-    return {"how": "found", "books": [{"id": name, "why": reasons[code][name]} for name in names]}
+NOT_HERE = {  # of three books that cannot be read
+    "en": {"sherlock_holmes": "It tells of a detective and his friend, Dr. Watson.", "panchatantra": "Animals talk, trick and help each other.", "gitanjali": REASONS["en"]["gitanjali"]},
+    "kn": {"sherlock_holmes": "ಒಬ್ಬ ಪತ್ತೇದಾರ ಮತ್ತು ಅವನ ಗೆಳೆಯನ ಹನ್ನೆರಡು ಕಥೆಗಳು.", "panchatantra": "ಇದು ಮಗುವಿಗಾಗಿ ಮಾತನಾಡುವ ಪ್ರಾಣಿಗಳ ಕಥೆಗಳನ್ನು ಹೇಳುತ್ತದೆ.", "gitanjali": REASONS["kn"]["gitanjali"]},
+}  # fmt: skip
+
+
+def books(code, *names, reasons=REASONS, **near):
+    return {"how": "found", "books": [{"id": name, "why": reasons[code][name]} for name in names], **near}
 
 
 def says(page, text):
@@ -57,6 +63,12 @@ def the_shelf(server, code):
     return to_the_shelf
 
 
+def three_examples(server, code):
+    """As where all three books can be read."""
+    server.here_too = {THIRD_BOOK: 2}
+    return to_the_shelf
+
+
 def its_end(server, code):
     return lambda page: (to_the_shelf(page), page.evaluate("document.querySelector('.rolls').scrollTop = 99999"))
 
@@ -76,6 +88,15 @@ def found_three_at_length(server, code):
 
 def found_one(server, code):
     return _asked(server, code, books(code, "hungry_stones"), MOOD[code], ".three-found")
+
+
+def found_one_that_is_not_here(server, code):
+    """And the nearest that is, before it."""
+    return _asked(server, code, books(code, "sherlock_holmes", reasons=NOT_HERE, near="hungry_stones"), {"en": "A detective and his friend", "kn": "ಒಬ್ಬ ಪತ್ತೇದಾರ ಮತ್ತು ಅವನ ಗೆಳೆಯ"}[code], ".three-found")
+
+
+def found_three_that_are_not_here(server, code):
+    return _asked(server, code, books(code, *NOT_HERE[code], reasons=NOT_HERE, near="shyamchi_aai"), AT_LENGTH[code], ".three-found")
 
 
 def nothing_suits(server, code):
@@ -142,9 +163,9 @@ def _a_book(name):
 
 
 ASKING = [
-    she_speaks, the_phone_asks, looking, found_three, found_three_at_length, found_one, nothing_suits, too_long, too_long_and_no_words, used_up, mic_refused, nothing_heard,
+    she_speaks, the_phone_asks, looking, found_three, found_three_at_length, found_one, found_one_that_is_not_here, found_three_that_are_not_here, nothing_suits, too_long, too_long_and_no_words, used_up, mic_refused, nothing_heard,
 ]  # fmt: skip
-WHOLE = [the_shelf, its_end, words_at_length, after_it_is_used_up, cannot_be_asked, did_not_come]
+WHOLE = [the_shelf, three_examples, its_end, words_at_length, after_it_is_used_up, cannot_be_asked, did_not_come]
 SHEETS = {"the_longest_sheet": _a_book(LONGEST_NAME), "the_sheet_of_an_ancient_one": _a_book("thirukkural"), "a_short_sheet": _a_book("godaan")}
 SCREENS = {screen.__name__: screen for screen in [*WHOLE, *ASKING]} | SHEETS
 WITH_THE_FOOT = {screen.__name__: screen for screen in (first_screen, all_done, none_yet)}  # built before: they have the fourth place now

@@ -120,7 +120,7 @@ def test_the_first_row_takes_its_name_its_writer_and_its_sentence_from_the_pages
 
 
 def test_a_page_is_told_what_it_shows_and_nothing_else_of_a_row(shelf_of):
-    told = shelf_of(FIRST, SECOND).told("kn", {"shyamchi_aai": 2})
+    told = shelf_of(FIRST, SECOND, examples=[{"id": "shyamchi_aai", "says": EXAMPLES[0]["says"]}]).told("kn", {"shyamchi_aai": 2})
     assert told == {
         "books": [
             {**told["books"][0], "id": "shyamchi_aai", "language": "ಮರಾಠಿ", "years": "1899 ರಿಂದ 1950", "nights": 2},
@@ -129,6 +129,12 @@ def test_a_page_is_told_what_it_shows_and_nothing_else_of_a_row(shelf_of):
         "examples": ["ನೀರಿನ ಬಗ್ಗೆ ಏನಾದರೂ"],
     }
     assert set(told["books"][0]) == {"id", "name", "writer", "years", "language", "says", "nights"}
+
+
+@pytest.mark.parametrize(("here", "says"), [({}, []), ({"the_well": 1}, ["Something about water"]), ({"shyamchi_aai": 2}, ["A mother"]), ({"shyamchi_aai": 2, "the_well": 1}, ["Something about water", "A mother"])])
+def test_an_example_is_told_only_while_its_book_can_be_read(shelf_of, here, says):
+    shelf = shelf_of(FIRST, SECOND, examples=[*EXAMPLES, {"id": "shyamchi_aai", "says": {"en": "A mother", "kn": "ಒಬ್ಬ ತಾಯಿ"}}])
+    assert shelf.told("en", here)["examples"] == says
 
 
 # Which can be read

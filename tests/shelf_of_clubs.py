@@ -39,7 +39,8 @@ def _at_the_most(rows, language):
 async def _asked(kit, watched, rows, vectors, language, place, request):
     """One asking as the app does it. `watched`: a purse that notes each request."""
     (text, suits, first), purse, began = request, watched(kit.purse), time.monotonic()
-    came = example_first(await find(kit._replace(purse=purse), rows, vectors, text, language, of=Clubs), rows, text)
+    found, _ = await find(kit._replace(purse=purse), rows, vectors, text, language, of=Clubs)
+    came = example_first(found, rows, text)
     return {
         "language": language, "request": text, "place": place, "suits": sorted(suits), "first": first,
         "clubs": [rows[one.id]["name"] for one in came], "sentences": [one.why for one in came], "thrown_out": {rows[one.id]["name"]: one.wrote for one in came if one.wrote is not None},

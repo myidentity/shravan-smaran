@@ -51,8 +51,8 @@ class Shelf:
     examples: tuple  # {"id": the book that it must bring, "says": {language: the request}}
 
     def told(self, language, here):
-        """What a page is told. `here`: see `can_be_read`."""
-        return {"books": [_told(book, language, here) for book in self.books], "examples": [one["says"][language] for one in self.examples]}
+        """What a page is told. `here`: see `can_be_read`. An example whose book cannot be read would lead whoever presses it to "is not here yet"."""
+        return {"books": [_told(book, language, here) for book in self.books], "examples": [one["says"][language] for one in self.examples if one["id"] in here]}
 
 
 def _told(book, language, here):

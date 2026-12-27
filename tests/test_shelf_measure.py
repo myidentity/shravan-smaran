@@ -117,8 +117,9 @@ async def test_all_forty_two_are_asked_as_the_app_asks_and_all_that_came_is_kept
     kit.client.checks[:] = [held(hungry_stones=0.9, alice=0.1)] * 42
     await measure_whole(kit, ("en", "kn"), kept.extend)
     assert len(kept) == 42 and [row["example"] for row in kept[:21]] == [True] * 3 + [False] * 18
-    english = [row for row in kept if row["language"] == "en"]
-    assert all(row["books"] == ["hungry_stones", "alice"] and row["thrown_out"] == {"alice": "Too much is said."} for row in english)
+    assert [row["books"][0] for row in kept[:3]] == [row["suits"][0] for row in kept[:3]] and all(row["model_first"] == ["hungry_stones"] for row in kept), "an example's book is put first by code, and the measure says what the model had put there"
+    english = [row for row in kept if row["language"] == "en" and row["suits"] not in (["shyamchi_aai"], ["koti_chennaya"])]
+    assert len(english) == 19 and all(row["books"] == ["hungry_stones", "alice"] and row["thrown_out"] == {"alice": "Too much is said."} for row in english)
     assert all([step["product"] for step in row["steps"]] == ["embeddinggemma-2", "sarvam-105b-conversations", "sarvam-prism"] and row["rupees"] > 0 for row in english)
     said = capsys.readouterr().err
     assert "BELOW  en: where nothing suits nothing comes, 4 of 4: 0" in said and "\nen: the middle of the times" in said

@@ -63,3 +63,9 @@ def test_every_book_of_which_anything_is_here_stands_on_the_shelf_under_the_same
     """There is one table of what is here, `book/books.py`: its keys are ids of the shelf, and the first is the first."""
     ids = [book.id for book in SHELF.books]
     assert set(BOOKS) <= set(ids) and FIRST.key == ids[0] == "shyamchi_aai"
+
+
+def test_each_example_was_written_for_a_book_that_is_read_here_and_each_for_another_one():
+    """Whether everything of it is here is asked anew by every server (`can_be_read`); of a book outside the table nothing can be."""
+    brings = [one["id"] for one in SHELF.examples]
+    assert len(brings) == len(set(brings)) == 3 and set(brings) <= set(BOOKS)

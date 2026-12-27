@@ -6,11 +6,11 @@ from tests.back_key import COUNTS, back_key, is_left_by_the_next
 from tests.page_alone_browser import alone, browser, has, opens, tap  # noqa: F401
 from tests.page_browser import settle, wait_for
 from tests.page_shelf_screens import AT_LENGTH, books, says, to_the_shelf
-from tests.page_shelf_server import GHOST, found
+from tests.page_shelf_server import GHOST, THIRD_BOOK, found
 
 pytestmark = pytest.mark.browser
 WHOLE = ".books:not(:has(.told-you))"
-EXAMPLES = ["A love story with a ghost in it", "Stories with talking animals, for a child", "A detective and his friend"]
+EXAMPLES = ["A love story with a ghost in it", "A story about a mother, to hear with mine", "An old folk tale about a healer"]
 TOO_LONG = "That took too long. Ask again."
 
 
@@ -28,7 +28,8 @@ def shown(page):
 
 @pytest.fixture
 def shelf(alone, opens):  # noqa: F811
-    """The shelf is open on her phone."""
+    """The shelf is open on her phone, and all three books can be read: so there are three examples."""
+    alone.here_too = {THIRD_BOOK: 2}
     page = opens(script=COUNTS)
     to_the_shelf(page)
     page.wait_for_timeout(850)

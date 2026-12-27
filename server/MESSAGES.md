@@ -475,7 +475,7 @@ Every other book is not here yet, and nobody can say when.
 
 - In the order of the shelf; the first is the one that the app began with. `language`: the one it was written in, by its name in the reader's language. `says`: one sentence of what it is. `nights`: how many of its nights are here; null for a book that is not.
 - `comes_from`, of a book whose row has it and of no other: where the app has this book from, as `{"short": "...", "says": ["...", "..."]}`: `short` stands on the press of its first screen that opens the rest. The page has no words of its own for it.
-- `examples`: three requests to press. `asks`: whether the shelf can be asked now; false without a key, or when the day's rupees are used up: then there is no field.
+- `examples`: requests to press, three at most. Each was written for a book of its own, and stands there only while that book can be read here. `asks`: whether the shelf can be asked now; false without a key, or when the day's rupees are used up: then there is no field.
 - What makes a book free, where its text stands and what a request is held against (`moods`) is in the file and in no message.
 
 ### Asking the shelf
@@ -492,6 +492,9 @@ By anybody at `/`, also by who is nobody yet, from wherever she is; she is made 
 ```
 
 - `how`: `found`, with one book to three, the best first; `none`: nothing on the shelf suits; `over`: the rupees came to their end on the way; `failed`: no answer came. `books` is empty but for `found`.
+- **What an example asks brings its own book first,** by code and whatever the model has put first or left out, with the sentence that was written for it or the row's own.
+- `near`, only with `found` and only where none of `books` can be read here: the `id` of the book that lies nearest to what was asked among those that can. It is known already from the order in which the five were taken: no request is
+  sent for it and no model says anything of it. The page shows it first, with its row's own sentence, under words that say what it is; a page that was made before shows what it showed. Never with `none`: where nothing suits, no book is named.
 - **A book in it is always one of the shelf's:** the page draws it by its `id`, never by words that a model wrote. `why`: 90 letters at most, in her language; it says no more than the book's own row does, or it is the row's own sentence.
 - The recording: what the phone gives, twelve seconds and 1 MB at most, posted to `/shelf/heard/<word>` as the body itself, no form, with the phone's own `Content-Type` (`audio/webm`, `audio/mp4`, `audio/ogg`, `audio/aac`, `audio/wav`). Answers `{"text": "..."}`, empty where nothing was heard; 404 for a word that is not known, or was used; 413 for a longer one; 415 for what is no sound; 503 when no words came, or a newer asking took its place. The words go into her field, and are asked like typed ones.
 - **Kept nowhere:** not in the store, in no log and no error, and in the ledger only what it cost, as `shelf`. The words of the last minute are held in memory, by their address's mark.

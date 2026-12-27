@@ -27,6 +27,7 @@ from pathlib import Path
 
 from sarvamai import AsyncSarvamAI
 
+from book.books import BOOKS
 from book.ledger import DATA, LEDGER
 from book.prices import conversations_cost, hearing_cost, vectors_cost
 from book.sarvam import KEY_NAME, Plain, client_from_environment, run_plainly, tell
@@ -36,6 +37,7 @@ from tests.shelf_of_clubs import measure_clubs
 from tests.shelf_of_clubs import what_it_costs as what_the_clubs_cost
 from tests.shelf_requests import NOTHING, ONE, REQUESTS, SOME
 from worker.asking import NotTaken, Purse
+from worker.shelf import example_first, nearest_here
 from worker.shelf_ear import KINDS, LONGEST_SPOKEN, written_down
 from worker.suits import NEAREST, Kit, by_nearness, find, put_into_english
 
@@ -111,7 +113,7 @@ def ways_of(languages):
 async def _near(kit, vectors, code, way, book, text):
     began = time.monotonic()
     english = await put_into_english(kit.client, kit.purse, text) if way == IN_ENGLISH else None
-    order = await by_nearness(kit.way, kit.purse, vectors, english or text, None)
+    order = await by_nearness(kit.way, kit.purse, vectors, english or text)
     return {"language": code, "way": way, "book": book, "request": text, "in_english": english, "place": order.index(book) + 1, "nearest": order[:NEAREST], "ms": _since(began)}
 
 
@@ -147,12 +149,14 @@ def near_costs(languages):
 
 
 async def _asked(kit, shelf, vectors, language, text, kind=None, suits=(), place=None):
-    """One asking as the app does it. `place`: which request it is; one of the first three stands under the field."""
+    """One asking as the app does it where every book of the table can be read. `place`: which request it is; one of the first three stands under the field."""
     watched, began = Watched(kit.purse), time.monotonic()
-    came = await find(kit._replace(purse=watched), shelf, vectors, text, language)
+    found, order = await find(kit._replace(purse=watched), shelf, vectors, text, language)
+    came = example_first(found, shelf, BOOKS, text, language)
     return {
         "language": language, "request": text, "kind": kind, "suits": list(suits), "example": place is not None and place < EXAMPLES,
         "books": [book.id for book in came], "sentences": [book.why for book in came], "thrown_out": {book.id: book.wrote for book in came if book.wrote is not None},
+        "model_first": [book.id for book in found[:1]], "near": nearest_here(came, order, BOOKS),
         "ms": _since(began), "rupees": round(sum(step["rupees"] for step in watched.steps), 5), "steps": watched.steps,
     }  # fmt: skip
 
@@ -186,6 +190,10 @@ def report_asked(rows):
         tell(f"\n{mark}{row['language']}  {row['request']}  {row['ms']} ms, Rs {row['rupees']:.4f}" + (f"  named: {', '.join(row['suits']) or 'nothing'}" if row["kind"] else ""))
         for book, sentence in zip(row["books"], row["sentences"]):
             tell(f"  {book}: {sentence}" + (f"  (the row's own; thrown out: {row['thrown_out'][book]!r})" if book in row["thrown_out"] else ""))
+        if row["near"]:
+            tell(f"  none of them can be read here; the nearest that can: {row['near']}")
+        if row["example"] and row["model_first"] != row["books"][:1]:
+            tell(f"  put first by code; the model had first: {', '.join(row['model_first']) or 'nothing'}")
         if not row["books"]:
             tell("  nothing")
 

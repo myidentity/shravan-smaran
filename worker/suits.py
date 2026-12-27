@@ -117,16 +117,17 @@ async def as_it_goes(request):
 
 
 async def find(kit, shelf, vectors, text, language, each=as_it_goes, of=Books):
-    """[Brought] of the books that suit, the best first; empty when none does. `language`: the one she reads in, whatever she asks in. `vectors`: {id: its vector}. `each` awaits one
-    request. `of`: `Books`, or the clubs."""
+    """([Brought] of the books that suit, the best first; empty when none does, [the id of every book, the one that lies nearest to the request first]). `language`: the one she reads in,
+    whatever she asks in. `vectors`: {id: its vector}. `each` awaits one request. `of`: `Books`, or the clubs."""
     on_the_shelf = of.rows(shelf)
     english = None if is_english(text, language) else await each(put_into_english(kit.client, kit.purse, text, of.into_english))
-    rows = {one: on_the_shelf[one] for one in await each(by_nearness(kit.way, kit.purse, vectors, english or text))}
+    order = await each(by_nearness(kit.way, kit.purse, vectors, english or text))
+    rows = {one: on_the_shelf[one] for one in order[:NEAREST]}
     chosen = chosen_from(await each(_choose(kit, rows, text, english, language, of)), rows, of)
     if not chosen:
-        return []
+        return [], order
     of_that_kind, stand = await _looked_at(kit, on_the_shelf, chosen, english or text, language, shelf, each, of)
-    return [Brought(one, chosen[one], None) if one in stand else Brought(one, of.own(on_the_shelf[one], language), chosen[one]) for one in of_that_kind]
+    return [Brought(one, chosen[one], None) if one in stand else Brought(one, of.own(on_the_shelf[one], language), chosen[one]) for one in of_that_kind], order
 
 
 def is_english(text, language):
@@ -141,10 +142,10 @@ async def put_into_english(client, purse, text, task=INTO_ENGLISH):
     return (await write(client, purse, messages, MOST_OF_A_TRANSLATION))[:LONGEST_REQUEST]
 
 
-async def by_nearness(way, purse, vectors, text, most=NEAREST):
-    """The ids of the books that lie nearest to this request, the nearest first. `way`: `book.vectors.Vectors`; `vectors`: {id: its vector}."""
+async def by_nearness(way, purse, vectors, text):
+    """The ids of all the books, the one that lies nearest to this request first. `way`: `book.vectors.Vectors`; `vectors`: {id: its vector}."""
     (vector,) = await as_numbers(way, purse, [A_REQUEST + text])
-    return nearest(vector, vectors, most)
+    return nearest(vector, vectors)
 
 
 async def as_numbers(way, purse, words):
