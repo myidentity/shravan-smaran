@@ -100,14 +100,13 @@ or of Kannada has read them.**
 | 10013 | Kannada | a word that is none | rapt with devotion |
 | 10045 | Kannada | the sand lay "crosswise", in the light of midday | on the other bank, in the late light |
 
-In the second part it was twelve lines, three in English and nine in Kannada, each after one more paid pass, by the same AI and under the same reserve:
+In the second part it was eleven lines, three in English and eight in Kannada, each after one more paid pass, by the same AI and under the same reserve:
 
 | Line | Language | What had been wrong | What it says now |
 |---|---|---|---|
 | 10060 | English | what was invisible then "is" so now | as they were invisible to me, so I too, it seemed, was invisible to them |
 | 10086 | English | the hall "fills its vast emptiness" | it is filled with it, and resounds |
 | 10092 | English | a sentence without a beginning | it was as if the scent entered my nostrils |
-| 10058 | Kannada | a word that is none; the women ran with "smiling faces", and nobody saw them | with playful laughter |
 | 10065 | Kannada | a wrong form of "all their talk" | the right one |
 | 10069 | Kannada | a form of "rose" that is none | the right one |
 | 10083 | Kannada | the sound of his wheels startled him | it startles the lonely road |

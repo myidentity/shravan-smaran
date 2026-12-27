@@ -124,10 +124,10 @@ def put_right(language):
     return {int(number): tuple(more) for number, *more in rows}
 
 
-BY_HAND = {"en": [10060, 10086, 10092], "kn": [10058, 10065, 10069, 10083, 10086, 10089, 10092, 10095, 10099]}  # the lines that were still wrong after the paid passes
+BY_HAND = {"en": [10060, 10086, 10092], "kn": [10065, 10069, 10083, 10086, 10089, 10092, 10095, 10099]}  # the lines that were still wrong after the paid passes
 AS_SARVAM_LEFT_IT = {  # each whole text after the last paid pass, the capitals of two English lines and one full stop set by code
     "en": "271cf3928610a0e3e10c2ae3279489a0619413cf0c35ac3bd1ce9691e5dd9bbc",
-    "kn": "684cccfca34deef326aaabf6835fc96a46978945dc4b4d0986b7fbcdecba952f",
+    "kn": "f8904981669e84259b8bbc885cc1bb2f34458f86ac6b6efbaa3940c0a8256bdb",
 }
 
 
