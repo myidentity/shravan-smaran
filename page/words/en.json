@@ -600,9 +600,7 @@
   "come_along": "Come along",
   "gone": "That club is not here any more.",
   "label": {
-   "clubs": "The clubs",
-   "one": "{name}. {way}. {languages}. {milestone}",
-   "free": "A place that is still free"
+   "clubs": "The clubs"
   }
  }
 }

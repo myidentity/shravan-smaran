@@ -1,4 +1,4 @@
-// The first screen, for whoever has nobody to read with; and that the evening is over for today.
+// The first screen, for whoever has nobody to read with, where no club stands that anybody may join (`../../clubs/screens.js` has the shelf of them); and that the evening is over for today.
 
 import { draw } from "../../alone/parts.js";
 import { back, book, button, crown, field, foot, frame, isDark, lean, notice, seeking, together } from "../../alone/screens/frame.js";
@@ -10,7 +10,7 @@ import { halves, nameOf, THREE } from "./parts.js";
 const asLine = (evening) => ({ notice: evening.trouble ? "did_not_work" : null, server: evening.connection });
 
 /** Whoever is in a club already starts none here. */
-export const startAClub = (evening, say) => evening.startsClubs && evening.starting.canStart && button({ press: "start_a_club", sign: "club", word: say.evening("start_own"), kind: "plain" });
+export const startAClub = (evening, say, kind = "plain") => evening.startsClubs && evening.starting.canStart && button({ press: "start_a_club", sign: "club", word: say.evening("start_own"), kind });
 
 /** One quiet line for her, in the place of that press. Only where this phone can open her club: she may have come into it on another one. */
 const toHerClub = ({ visit }, say) => visit?.club && herClub() !== null && html`<button type="button" class="to-her-club" data-press="to_her_club"><u>${

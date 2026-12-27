@@ -9,6 +9,7 @@ import { keepFor } from "../keep.js";
 import { room } from "../keyboard.js";
 import { loadsAnew } from "../made.js";
 import { pictures } from "../pictures.js";
+import { keepsShelf } from "../shelf/page.js";
 import { fitAdded } from "../starting/added.js";
 import { fillFields, hearFields } from "../starting/presses.js";
 import { hasWords, loadWords, speaker } from "../words.js";
@@ -47,6 +48,8 @@ function draw() {
   say.evening = (key, values) => words(`evening.${key}`, values);
   say.starting = (key, values) => words(`starting.${key}`, values);
   say.letters = (key, values) => words(`letters.${key}`, values);
+  say.shelf = (key, values) => words(`shelf.${key}`, values);
+  say.clubs = (key, values) => words(`clubs.${key}`, values);
   evening.starting.say = say;
   evening.callThem(say.evening("title"), say.evening("names"));
   document.documentElement.lang = code;
@@ -56,12 +59,13 @@ function draw() {
   clear(app);
   colourBar(app);
   pictures.ready(evening.night, evening.state ? evening.line : evening.night?.last);
-  const waits = evening.busy && [...app.querySelectorAll("button[data-press]")].find(({ dataset }) => evening.pressedOn === dataset.press);
+  const waits = (evening.busy || evening.clubs.isComing) && [...app.querySelectorAll("button[data-press]")].find(({ dataset }) => evening.pressedOn === dataset.press);
   if (waits) waits.setAttribute("aria-busy", "true");
   if (app.querySelector("button")) first = false;
-  if (focused?.matches?.("button") && !focused.isConnected) app.querySelector("button.main")?.focus({ preventScroll: true });
+  if (focused?.matches?.("button") && !focused.isConnected) (app.querySelector("[data-head]") ?? app.querySelector("button.main"))?.focus({ preventScroll: true });
   fillFields(app, evening.starting);
   fitAdded(app, say);
+  shelfStands();
   layForTheKey();
 }
 
@@ -80,6 +84,7 @@ function run(button) {
 
 /** The arrow of the first screen leads to her book, on another page: the key by itself goes back to where she has come from. */
 const layForTheKey = hearBackKey(app, run, ({ dataset }) => dataset.press === "back");
+const shelfStands = keepsShelf(app, evening.clubs, run);
 
 app.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-press]");
