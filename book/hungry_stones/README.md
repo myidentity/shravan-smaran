@@ -23,7 +23,7 @@ checked them, and there are mistakes in them. The voice is made by AI too.**
 | `night-01.people.txt` | who lives in the story, by the names of `names.json`, one on a line |
 | `night-01.called.json` | what the app calls the part |
 | `night-01.part-1.pictures.json`, `pictures/` | at which line each picture comes, and the twelve pictures |
-| `night-01.part-1.cards.json` | the three cards of the part, their numbers from 10001 on |
+| `night-01.part-1.cards.json` | the three cards of the part, their numbers from 10001 on; those of the second part go on after them |
 | `night-01.made.json` | which part has text and which has sound, in which language |
 
 The other files of the second part are called as those of the first, `night-02.` in place of `night-01.`; it has eleven pictures, and nobody lives in it under a name, so its `people.txt` is empty.
@@ -136,6 +136,12 @@ hill", for "the hills near by"). In the second part, in English: 10055 (it halts
 lines are short enough to stand on a card in every language, so the writer is told which. Four makings gave one card, a thin one; the fourth broke off when Sarvam refused more requests. Three cards of the fourth had been proved and fell by nothing but
 their title; they went on from its record with a title asked for anew (`--titles RECORD`), through every check again: these are the three, on lines 10033, 10034 and 10052. No word of them was changed by hand. The AI that
 wrote this code read them against the Bengali, and no person has. The second had a title at first that said the half which is not the point, "They work until evening time"; it was asked for another one, and has it since the next morning.
+
+## The three cards of the second part
+
+They were made in the same way with `--night 2`, their numbers going on after those of the first: 10005, 10008 and 10009, on lines 10060, 10077 and 10080. Sixteen of the 48 lines are short enough to stand on a card. Three makings gave
+six cards that stood by every check, of 48; two other cards were asked for other titles, and none held. Three of the six were dropped in the reading, because they say one feeling twice or stop short of what the line tells. No word was changed by hand. The machine that puts the Kannada
+back into English doubted the title of 10009 and the question and the title of 10008; the AI that wrote this code read them, found the same said, a little stiffly, and kept them. No person has read them.
 
 ## The sheet of facts
 

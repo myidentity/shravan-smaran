@@ -1,0 +1,140 @@
+{
+ "cards": [
+  {
+   "number": 10004,
+   "line": 10054,
+   "question": {
+    "en": "What strange feeling filled the stranger's body?",
+    "kn": "ಆ ಅಪರಿಚಿತನ ದೇಹದಲ್ಲಿ ಯಾವ ವಿಚಿತ್ರ ಭಾವನೆ ತುಂಬಿತ್ತು?"
+   },
+   "title": {
+    "en": "Thrill mixed with fear",
+    "kn": "ಭಯದ ಜೊತೆಗೆ ರೋಮಾಂಚನ"
+   },
+   "points": [
+    {
+     "en": "The stranger felt a thrill mixed with fear fill his whole body.",
+     "kn": "ಆ ಅಪರಿಚಿತನಿಗೆ ಭಯದ ಜೊತೆಗೆ ಒಂದು ರೋಮಾಂಚನ ಅವನ ಇಡೀ ದೇಹವನ್ನು ಆವರಿಸಿತು."
+    },
+    {
+     "en": "The stranger names this feeling as a mix of little fear and wonderful thrill.",
+     "kn": "ಆ ಅಪರಿಚಿತನು ಈ ಭಾವನೆಯನ್ನು ಸ್ವಲ್ಪ ಭಯ ಮತ್ತು ಅದ್ಭುತ ರೋಮಾಂಚನದ ಮಿಶ್ರಣ ಎಂದು ಹೆಸರಿಸಿದ."
+    }
+   ],
+   "drawing": "book",
+   "dropped": true
+  },
+  {
+   "number": 10005,
+   "line": 10060,
+   "question": {
+    "en": "Why does the stranger think the women do not see him?",
+    "kn": "ಆ ಅಪರಿಚಿತನಿಗೆ ಮಹಿಳೆಯರು ತನ್ನನ್ನು ನೋಡುವುದಿಲ್ಲ ಎಂದು ಏಕೆ ಅನಿಸುತ್ತದೆ?"
+   },
+   "title": {
+    "en": "Mutual invisibility holds",
+    "kn": "ಪರಸ್ಪರ ಕಾಣಿಸದಿರುವುದು ಉಳಿಯುತ್ತದೆ"
+   },
+   "points": [
+    {
+     "en": "The stranger says the bathers seemed not to notice him at all.",
+     "kn": "ಆ ಅಪರಿಚಿತ ಹೇಳುವ ಪ್ರಕಾರ, ಸ್ನಾನ ಮಾಡುತ್ತಿದ್ದವರಿಗೆ ಅವನನ್ನು ಗಮನಿಸಿದಂತೆಯೂ ಕಾಣಲಿಲ್ಲ."
+    },
+    {
+     "en": "The stranger says he too seemed invisible to them.",
+     "kn": "ಆ ಅಪರಿಚಿತ ತಾನು ಕೂಡ ಅವರಿಗೆ ಕಾಣಿಸದಂತೆ ಇದ್ದಂತೆ ಅನ್ನಿಸಿತು ಎನ್ನುತ್ತಾನೆ."
+    }
+   ],
+   "drawing": "path",
+   "dropped": false
+  },
+  {
+   "number": 10007,
+   "line": 10064,
+   "question": {
+    "en": "What does the stranger wish to do at the silent riverbank?",
+    "kn": "ಆ ಅಪರಿಚಿತ ಮೌನವಾದ ನದಿ ದಡದಲ್ಲಿ ಏನು ಮಾಡಲು ಬಯಸುತ್ತಾನೆ?"
+   },
+   "title": {
+    "en": "Desire to see grows",
+    "kn": "ನೋಡಬೇಕೆಂಬ ಆಸೆ ಬೆಳೆಯುತ್ತದೆ"
+   },
+   "points": [
+    {
+     "en": "The stranger feels a great desire to see well before him.",
+     "kn": "ಆ ಅಪರಿಚಿತನಿಗೆ ತನ್ನ ಮುಂದಿರುವ ದೃಶ್ಯವನ್ನು ಚೆನ್ನಾಗಿ ನೋಡುವ ದೊಡ್ಡ ಆಸೆ ಇದೆ."
+    }
+   ],
+   "drawing": "book",
+   "dropped": true
+  },
+  {
+   "number": 10006,
+   "line": 10077,
+   "question": {
+    "en": "What happens to the matter when the stranger wakes next morning?",
+    "kn": "ಮರುದಿನ ಬೆಳಿಗ್ಗೆ ಆ ಅಪರಿಚಿತ ಎಚ್ಚರವಾದಾಗ ಆ ವಿಷಯಕ್ಕೆ ಏನಾಗುತ್ತದೆ?"
+   },
+   "title": {
+    "en": "The matter seems amusing",
+    "kn": "ಈ ವಿಷಯ ತಮಾಷೆಯಾಗಿ ಕಾಣುತ್ತಿದೆ"
+   },
+   "points": [
+    {
+     "en": "Next morning the whole matter seems most amusing to the stranger.",
+     "kn": "ಮರುದಿನ ಬೆಳಿಗ್ಗೆ ಆ ಅಪರಿಚಿತನಿಗೆ ಇಡೀ ವಿಷಯ ತುಂಬಾ ತಮಾಷೆಯಾಗಿ ಕಂಡಿತು."
+    },
+    {
+     "en": "The stranger names the whole matter as most amusing.",
+     "kn": "ಆ ಅಪರಿಚಿತ ಆ ಇಡೀ ವಿಷಯವನ್ನು ತುಂಬಾ ತಮಾಷೆಯದು ಎಂದು ಹೆಸರಿಸಿದ."
+    }
+   ],
+   "drawing": "book",
+   "dropped": true
+  },
+  {
+   "number": 10008,
+   "line": 10077,
+   "question": {
+    "en": "How does the stranger judge the strange event the next morning?",
+    "kn": "ಮರುದಿನ ಬೆಳಿಗ್ಗೆ ಆ ಅಪರಿಚಿತ ಆ ವಿಚಿತ್ರ ಘಟನೆಯನ್ನು ಹೇಗೆ ನಿರ್ಣಯಿಸುತ್ತಾನೆ?"
+   },
+   "title": {
+    "en": "The event seems amusing",
+    "kn": "ಆ ಘಟನೆ ತಮಾಷೆಯಾಗಿ ಕಾಣುತ್ತಿದೆ"
+   },
+   "points": [
+    {
+     "en": "The stranger finds the whole matter most amusing the next morning.",
+     "kn": "ಮರುದಿನ ಬೆಳಿಗ್ಗೆ ಆ ಅಪರಿಚಿತನಿಗೆ ಇಡೀ ವಿಷಯ ತುಂಬಾ ತಮಾಷೆಯಾಗಿ ಕಂಡಿತು."
+    },
+    {
+     "en": "He puts on a sun hat and drives his carriage to his inspection work.",
+     "kn": "ಅವನು ಸೂರ್ಯನ ಟೋಪಿಯನ್ನು ಹಾಕಿಕೊಂಡು ತನ್ನ ಗಾಡಿಯನ್ನು ತನ್ನ ತಪಾಸಣಾ ಕೆಲಸಕ್ಕೆ ಓಡಿಸುತ್ತಾನೆ."
+    }
+   ],
+   "drawing": "bird",
+   "dropped": false
+  },
+  {
+   "number": 10009,
+   "line": 10080,
+   "question": {
+    "en": "What pulls the stranger toward his home that evening?",
+    "kn": "ಆ ಸಂಜೆ ಅಪರಿಚಿತನನ್ನು ಅವನ ಮನೆಯ ಕಡೆಗೆ ಎಳೆದುಕೊಳ್ಳುವುದು ಯಾವುದು?"
+   },
+   "title": {
+    "en": "An unseen pull draws him",
+    "kn": "ಕಾಣದ ಸೆಳೆತ ಅವನನ್ನು ಎಳೆಯುತ್ತದೆ"
+   },
+   "points": [
+    {
+     "en": "Something begins to pull the stranger toward his home in the evening.",
+     "kn": "ಸಂಜೆ ಆ ಅಪರಿಚಿತನನ್ನು ಅವನ ಮನೆಯ ಕಡೆಗೆ ಎಳೆಯಲು ಏನೋ ಶುರುವಾಗುತ್ತದೆ."
+    }
+   ],
+   "drawing": "home",
+   "dropped": false
+  }
+ ]
+}

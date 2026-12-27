@@ -8,6 +8,7 @@ import pytest
 
 from book.about import about_at
 from book.books import BOOKS
+from book.cards import load_cards
 from book.night import lines_of_the_book
 from book.reading import WORDS, Night
 from book.shelf import load_shelf
@@ -174,6 +175,16 @@ def test_the_three_cards_of_the_first_part_tell_nothing_that_it_has_not_told_and
         assert told_too_early(text, LAST_OF_ONE) == [] == told_of_another(text, LAST_OF_ONE), card.number
         assert not re.search(r"\b(?:I|me|my|you|your)\b", written), "nobody of the book is the reader's or Svaram's own"
         assert "ಯಾರೋ" not in repr((card.question["kn"], card.title["kn"], card.points)), "nor are the steps somebody's"
+
+
+def test_the_three_cards_of_the_second_part_tell_nothing_that_comes_later_and_each_what_the_first_part_has_not_told(second):
+    cards = [card for card in load_cards(second.folder / "night-02.part-1.cards.json") if not card.dropped]
+    assert [(card.number, card.line) for card in cards] == [(10005, 10060), (10008, 10077), (10009, 10080)]
+    for card in cards:
+        written = "\n".join([card.question["en"], card.title["en"], *(point["en"] for point in card.points)])
+        assert told_too_early(f"{written}\n{LINES[card.line]}", LAST_LINE) == [] == told_of_another(written, LAST_LINE), card.number
+        assert told_too_early(written, LAST_OF_ONE) != [], "so no screen may show it to whoever has not come so far"
+        assert not re.search(r"\b(?:I|me|my|you|your)\b", written) and "ಯಾರೋ" not in repr((card.question["kn"], card.title["kn"], card.points))
 
 
 def test_nor_do_the_shelf_svarams_own_sentences_its_parts_name_and_what_the_models_are_told_of_it(second):
