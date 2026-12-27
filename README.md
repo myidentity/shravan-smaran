@@ -5,13 +5,13 @@
 A book that reads to you, shows you each moment, and answers when you are lost. Alone, or with people you know, each in your own language.
 
 People do not stop reading because books got worse. There is no time, the mind wanders, the thread is lost, nobody reads with them, and a week later
-it is forgotten. Shravan Smaran answers each of these, with two books so far, and a shelf of eighteen more that it means to read:
+it is forgotten. Shravan Smaran answers each of these, with three books so far, and a shelf of eighteen more that it means to read:
 
 - **It reads to you** while your hands are busy, or you read the words yourself. "And then?" ("ಆಮೇಲೆ?" in Kannada) brings you back into the story,
   and tomorrow you go on from where you stopped.
-  The storyteller, the mother and the boy Shyam each have a voice of their own ([whose is which](book/shyamchi_aai/README.md#who-speaks-and-in-which-voice)); in "The Hungry Stones" so has the stranger who tells it.
+  The storyteller, the mother and the boy Shyam each have a voice of their own ([whose is which](book/shyamchi_aai/README.md#who-speaks-and-in-which-voice)); in "The Hungry Stones" so has the stranger who tells it, and in "Koti Chennaya" each of the seven who speak.
 - **It shows you each moment.** Under the sentence that is being read stands a watercolour of it, so that your eyes have somewhere to rest. The
-  pictures are our own, drawn for these books by code.
+  watercolours are our own, drawn for these books by code. In "Koti Chennaya" it is the page itself: the paragraph as it was printed in 1924.
 - **It answers** when you are lost, in your own language, and never tells you what comes next.
 - **It brings your people.** Those you know hear it with you, a grandmother in Kannada and her grandson in English, like a call; nobody has homework.
 - **It stays with you.** A few small cards bring it back in the days after, and what you kept from a part of it you can send to somebody you know, as a picture.
@@ -32,13 +32,13 @@ These three are the heart of the app. **All three work: the first for somebody w
 3. **Smaran.** Small cards, so that the book stays. Whoever has reached a milestone gets three of the part before it. A card asks, you try to remember and turn it over: "I forgot"
    brings it back tomorrow, "I remembered" after 3 days, then after 7, 16 and 35. From the next day on what you asked the book comes back too.
 
-**Nothing to read?** Under "Shelf" stand twenty books. Say what you are in the mood for, in your own words, and up to three of them come forward, each with a reason. Two of the twenty can be read here so far. [How it finds them](#the-shelf).
+**Nothing to read?** Under "Shelf" stand twenty-one books. Say what you are in the mood for, in your own words, and up to three of them come forward, each with a reason. Three of them can be read here so far. [How it finds them](#the-shelf).
 
 **Nobody to read with?** Under "Club" there is an evening that is always open. The book reads the end of Milestone One to you and to Leela, Arun and Dev, and then you talk. **The app plays all
 three; they are not real people,** and every screen that shows one of them says so. [What they are](#the-open-evening).
 
 Wherever the book is read, the story leads: one sheet of pale paper, the sentence that is being read as the largest thing on it, and under it the
-picture of its moment. In "Shyam's Mother" ten watercolours stand for what can be read of Milestone One and twelve for what can be read of Milestone Two, and change at sixteen and at seventeen places; in "The Hungry Stones" twelve, at fourteen; whoever reads the
+picture of its moment. In "Shyam's Mother" ten watercolours stand for what can be read of Milestone One and twelve for what can be read of Milestone Two, and change at sixteen and at seventeen places; in "The Hungry Stones" twelve, at fourteen; in "Koti Chennaya" there are none, but 22 pieces of the scan of its printing; whoever reads the
 words herself finds them in the text, like plates in a book.
 
 ## Built so far
@@ -85,6 +85,9 @@ words herself finds them in the text, like plates in a book.
 - **27 December:** a second book opens: the first part of "The Hungry Stones" by Rabindranath Tagore, a story told in a waiting room at night, put from the Bengali into English and Kannada, seven and eight minutes, with twelve watercolours of its own and
   three cards. Ask the shelf for "a love story with a ghost in it", and it comes forward and can be begun. The stranger who tells it has a voice of his own. Each book keeps your place for itself, and Svaram answers from the one that is open ([the shelf](#the-shelf)). One reader was walked from "Shyam's Mother" into it and back with the real
   LiveKit and Sarvam, once in English and once in Kannada, on a browser driven by a script: a question asked aloud in each book was answered 2.1 to 2.8 seconds after its end, and in both her place was where she had left it.
+  Then a third book, and it comes from a scan: the first part of "Koti Chennaya" by Panje Mangesh Rao, an old story of the Tulu country, printed in 1924 and read from the scan of that printing by Sarvam's Document AI. It is the first book here in the language it was written in: the Kannada is
+  the book's own, put right in nine places with the scan beside it, and the English is made by AI. 88 lines, nine and a half minutes in Kannada and nine and twenty seconds in English, eight voices, three cards, and under each sentence the paragraph of the printed page from which it was read
+  ([how a scan becomes lines](#a-book-from-a-scan)). With it stands a shelf of 21 books.
 
 ## Run it
 
@@ -111,7 +114,7 @@ The languages are `mr` Marathi, `en` English, `kn` Kannada, `hi` Hindi, `ta` Tam
 You need [FFmpeg](https://ffmpeg.org), and a [LiveKit](https://livekit.io) project (the free plan is enough) for whatever is asked or said aloud.
 Fill in `.env` after [.env.example](.env.example). The sound is not in git: the second command makes it, for English, from the text
 that is here. It costs about Rs 9; without `--yes` it only says so. For Kannada the same with `--lang kn`. The third makes the voices of its three cards, for about Rs 3: without them the shelf says of "Shyam's Mother" too that it is not here yet. The fourth to the sixth make Milestone Two (`--night 2`: in code and files a part is a night), for about Rs 29: it is in the app only when all of its sound is
-there, in both languages, its cards' voices too; without them everything is as with one milestone. The last three before the start make the sound of "The Hungry Stones", for about Rs 25: without all of it the shelf says that it is not here yet.
+there, in both languages, its cards' voices too; without them everything is as with one milestone. The next three make the sound of "The Hungry Stones", for about Rs 25, and the last three before the start that of "Koti Chennaya", for about Rs 29: without all of its sound the shelf says of a book that it is not here yet.
 
 ```bash
 set -a; . ./.env; set +a
@@ -123,6 +126,9 @@ set -a; . ./.env; set +a
 .venv/bin/python -m book.record --book hungry_stones --lang en --part 1 --yes
 .venv/bin/python -m book.record --book hungry_stones --lang kn --part 1 --yes
 .venv/bin/python -m worker.smaran.night --book hungry_stones --sounds --limit 50 --yes
+.venv/bin/python -m book.record --book koti_chennaya --lang en --part 1 --yes
+.venv/bin/python -m book.record --book koti_chennaya --lang kn --part 1 --yes
+.venv/bin/python -m worker.smaran.night --book koti_chennaya --sounds --limit 50 --yes
 .venv/bin/python run.py start --limit 50        # the server and Svaram; at most Rs 50 in all
 .venv/bin/python run.py stop
 ```
@@ -174,19 +180,34 @@ It never tells what comes later in the book. It never says of a book that is not
 
 ## The shelf
 
-Twenty books: sixteen were written in ten languages of India, four in English. **Two can be read here: "Shyam's Mother", and the first part of "The Hungry Stones".** The other eighteen are books that this app means to read; no text of theirs is in this repository, and nobody can say when
-one of them comes. Each is free: its writer died in 1965 or earlier, or it is ancient. [book/shelf.json](book/shelf.json) says of each why it is, and where its text stands in the language it was written in, with the page's revision and the day it was looked at.
+Twenty-one books: seventeen were written in ten languages of India, four in English. **Three can be read here: "Shyam's Mother", and the first part of "The Hungry Stones" and of "Koti Chennaya".** The other eighteen are books that this app means to read; no text of theirs is in this repository, and nobody can say when
+one of them comes. Each is free: its writer died in 1965 or earlier, or it is ancient. [book/shelf.json](book/shelf.json) says of each why it is, and where its text stands in the language it was written in, with the page's revision and the day it was looked at. Where the text is no page of free texts but a scan, it says too what the scan's host says of its rights: code refuses a row without it.
 The covers are drawn by code.
 
-**Each book keeps your place for itself.** Open the other one, read in it, finish it: in the first you are where you left it, and its cards come on their days. `/` opens the book you had open last. A question is answered from the book that is open, and from
-no line of the other. The second book is for whoever reads alone: clubs, talks, letters and the open evening are of "Shyam's Mother".
+**Each book keeps your place for itself.** Open another one, read in it, finish it: in the first you are where you left it, and its cards come on their days. `/` opens the book you had open last. A question is answered from the book that is open, and from
+no line of another. The second and the third book are for whoever reads alone: clubs, talks, letters and the open evening are of "Shyam's Mother".
 
 **Say what you are in the mood for,** or type it: "A love story with a ghost in it". What you ask becomes numbers (`embeddinggemma-2`), and so has each book once; the five that lie nearest are given to `sarvam-105b-conversations`, which takes up to three and says of each in one sentence why.
 Then `sarvam-prism` looks at each: is this book of the kind that was asked for, and is the sentence true by what the shelf's file says of it? A book that is not of the kind is left out; a sentence that is not true gives way to the file's own. What is not on the shelf cannot
-be shown, because the page draws a book by its key in that file and never by words that a model wrote. If nothing suits, the shelf says so. What is asked in another language than English is put into English first: asked in Kannada as it was, the ghost story lay thirteenth of twenty.
+be shown, because the page draws a book by its key in that file and never by words that a model wrote. If nothing suits, the shelf says so. What is asked in another language than English is put into English first: asked in Kannada as it was, the ghost story lay thirteenth of the twenty that stood there then.
 
 How well, by `python -m tests.shelf`: twenty requests in each language, written before any was tried. Ten of ten that one book suits brought it, in English and in Kannada; six of six that several suit brought two or more of them; four of four that nothing here suits brought nothing. An asking took half a second in the middle and cost one to two paise.
 These are the numbers of the third run: what the first two showed was mended, so the same forty requests have helped to make it, and others may do less well. An AI wrote the Kannada ones, and no reader of Kannada has read them or the sentences that came.
+
+## A book from a scan
+
+"Koti Chennaya" comes from the pictures of its pages. A scan of the printing of 1924 lies in the Internet Archive; twenty of its 77 pages were given to **Sarvam's Document AI** (`sarvam-vision`) in one job, for Rs 10, and eight seconds later their text was there, block by block, each with its place on
+the page, what it is taken for (a paragraph, a head, a page number) and how sure Sarvam is. From there it goes on by commands ([the book's README](book/koti_chennaya/README.md) has all of it):
+
+1. `book.fetch` brings the pages that the book is made of, as Sarvam gave them.
+2. `book.cut` joins the blocks to one text and cuts it into lines, by a table that was written by hand beside the scan. The table says what no code can know: which blocks are the story, and where a word goes on over the end of a printed line, for this printing breaks its words there without a hyphen.
+3. The same table says what was put right: nine words of some 770, seven of them slips of the reading and two of the printer. Each was found by holding the reading against the same pages as people had typed them on Kannada Wikisource, or by looking at the scan; where those two differed, twenty times of
+   twenty-eight it was the reading that had what stands on the page.
+4. `book.scan_pictures` cuts the pictures out of the scan: under each sentence stands the paragraph from which it was read.
+5. After that it is a book like the others: names, English, voices, cards.
+
+**How sure Sarvam says it is does not find the mistakes:** the two blocks with the plainest slips ("ಸಮಾಪದ" for "ಸಮೀಪದ") have 0.94. What a scan needs a person for, or an AI that is as slow as one: to prove that the book is free, to say where a part begins and ends, to look at the page where a word seems wrong, to write who is
+who and who speaks, and to say what nobody may be told too early. No reader of Kannada has read these lines.
 
 ## The open evening
 
@@ -228,10 +249,10 @@ Whoever is sent the address sees the app's name, one sentence and a picture of t
 
 ### The cards
 
-The three cards of a milestone are part of the book, the same for everybody, in one file each that is here in git ([Milestone One's](book/shyamchi_aai/night-01.part-2.cards.json), [Milestone Two's](book/shyamchi_aai/night-02.part-1.cards.json), [those of "The Hungry Stones"](book/hungry_stones/night-01.part-1.cards.json)). `python -m worker.smaran.night`,
+The three cards of a milestone are part of the book, the same for everybody, in one file each that is here in git ([Milestone One's](book/shyamchi_aai/night-01.part-2.cards.json), [Milestone Two's](book/shyamchi_aai/night-02.part-1.cards.json), [those of "The Hungry Stones"](book/hungry_stones/night-01.part-1.cards.json), [those of "Koti Chennaya"](book/koti_chennaya/night-01.part-1.cards.json)). `python -m worker.smaran.night`,
 with `--night 2` for the second, made them once. A model writes six in English from the lines, another looks at each point (do the lines tell it, does it add anything), what passes is put into Kannada, and a
 machine puts the Kannada back into English. Then each English card is read against the lines, and dropped if it is not so, or not good; no word is changed by hand. The AI that builds
-this app, Claude, has done this reading, and no person yet. Of the last 42 that were written for Milestone One ten came through, and seven of those were dropped in the reading; of 72 for Milestone Two nine, and six of those were dropped. Of 96 for "The Hungry Stones" one came through; its three are cards that fell by nothing but their title and were given another one, through every check again. The command is not needed to run the app. Their voice is not in git; this makes it, for about Rs 3 a milestone:
+this app, Claude, has done this reading, and no person yet. Of the last 42 that were written for Milestone One ten came through, and seven of those were dropped in the reading; of 72 for Milestone Two nine, and six of those were dropped. Of 96 for "The Hungry Stones" one came through; its three are cards that fell by nothing but their title and were given another one, through every check again. Of 48 for "Koti Chennaya" five stood in the end, and two were dropped in the reading. The command is not needed to run the app. Their voice is not in git; this makes it, for about Rs 3 a milestone:
 
 ```bash
 .venv/bin/python -m worker.smaran.night --sounds --limit 50 --yes
@@ -262,7 +283,7 @@ LiveKit's free plan has 5,000 minutes a month, and counts everybody in a call.
 ### The book
 
 The book has commands of its own, in the order they are run in
-[book/shyamchi_aai](book/shyamchi_aai/README.md); with `--book hungry_stones` they make [the second book](book/hungry_stones/README.md). They need [FFmpeg](https://ffmpeg.org) on the machine. Seven lines of
+[book/shyamchi_aai](book/shyamchi_aai/README.md); with `--book hungry_stones` they make [the second book](book/hungry_stones/README.md), and with `--book koti_chennaya` [the third](book/koti_chennaya/README.md), whose lines come out of a scan. They need [FFmpeg](https://ffmpeg.org) on the machine. Seven lines of
 the night in English, then in Kannada, are in [sample.m4a](book/shyamchi_aai/sample.m4a); all other sound is made by
 the commands and stays out of git.
 
@@ -280,7 +301,7 @@ They send nothing to Sarvam or LiveKit and cost nothing. Some drive a real brows
 `python -m tests.open_evening --help` does one visit to the open evening in the same way, for about a rupee and a half.
 `python -m tests.alone_day --help` does two days of one person alone in the same way, the second with the server's clock a day ahead, for about three rupees.
 `python -m tests.alone_two_books --help` takes one person from one book into the other and back, for about a rupee.
-`python -m tests.shelf --help` asks the shelf forty times, for about sixty paise, and `python -m tests.about --help` asks Svaram about the book, and with `--only shelf` about the shelf.
+`python -m tests.shelf --help` asks the shelf forty-two times, for about sixty paise, and `python -m tests.about --help` asks Svaram about the book, and with `--only shelf` about the shelf.
 `python -m tests.two_letters --help` lets two people of a club that writes send each other a letter, in English and Kannada, for a few paise; it prints no word of a letter and deletes its store.
 
 ## Which file uses which Sarvam product
@@ -289,7 +310,8 @@ They send nothing to Sarvam or LiveKit and cost nothing. Some drive a real brows
 |---|---|---|
 | `book/say.py`, `book/record.py` | `bulbul:v4-flash` | says a sentence in Svaram's voice, and every line of the book: the storyteller's in that voice, and what somebody in the story says in theirs |
 | `book/translate.py`, `book/text.py` | `sarvam-105b` | puts a sentence, and the book, into another language, and reads its own work again |
-| `book/find_names.py` | `sarvam-105b` | finds the book's names and spells each in eight scripts |
+| `book/find_names.py` | `sarvam-105b` | finds the book's names and spells each in the scripts that the book is put into |
+| `book/scanned.py` cuts what came of it | Document AI, `sarvam-vision` | read the scan of "Koti Chennaya". The call itself was made once, and is not in this repository yet |
 | `book/ear.py`, `book/heard.py` | `saaras:v4` | hears whether a line starts at its second, for every other line; and whether each line of another voice than the storyteller's says all its words |
 | `book/apart.py` | `bulbul:v4-flash`, `saaras:v4` | lets the voices of a part say the same three lines, to measure whether they can be told apart |
 | `worker/ear.py` | `saaras:v4`, live | hears a question, only while that person's microphone is open |
@@ -326,9 +348,9 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
 
 ## What does not work yet
 
-- **Eighteen of the twenty books on the shelf cannot be read here,** so most of what the shelf brings when you ask it cannot be opened either; under each stands that it is not here yet. What stands on their covers was drawn from what an AI knows of them; of the books in Indian languages nobody who has read them has looked at it, or at the sentences.
+- **Eighteen of the twenty-one books on the shelf cannot be read here,** so most of what the shelf brings when you ask it cannot be opened either; under each stands that it is not here yet. What stands on their covers was drawn from what an AI knows of them; of the books in Indian languages nobody who has read them has looked at it, or at the sentences.
 - Asked about the shelf in Kannada, Svaram is not always right: of ten questions seven were answered well, one was answered beside the point, one ended in "please ask me again", and once it said that there is no book in Kannada, though one stands there. In English nine of ten were right.
-- No cards from what a club talked about. No list of all your cards, and no reminder: they wait in the app until you open it. Milestone Three of "Shyam's Mother" is not here yet, nor Milestone Two of "The Hungry Stones", and the first screen says so. Whoever read alone and was in a club before clubs could be started on the page is still two
+- No cards from what a club talked about. No list of all your cards, and no reminder: they wait in the app until you open it. Milestone Three of "Shyam's Mother" is not here yet, nor Milestone Two of "The Hungry Stones" or of "Koti Chennaya", and the first screen says so. Whoever read alone and was in a club before clubs could be started on the page is still two
   people to the app, each with cards of their own; who starts a club or comes into one now stays one person, with their place, their questions and their cards.
 - **A card can be wrong.** The three of each milestone were read against the lines in English, by the AI that builds this app and by no person; what the checks had let through held one untrue point ("women would laugh at
   his mother": they would laugh at him). A card of your own question is read by nobody. It shows only an answer that was checked against the lines, one given aloud is asked again in writing for
@@ -356,7 +378,10 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
   refused every check after 200 within about half a minute: that is some 65 remarks, more than one talk makes, but all talks of the app share it.
 - **Of "The Hungry Stones" only the first part can be read,** in English and Kannada: 52 lines, seven minutes and eight. No club can read it, nobody can talk or write about it here, and it is in none of the other six languages. Its text was put into both by Sarvam's model from the Bengali; seven lines
   were put right by the AI that wrote this code ([which](book/hungry_stones/README.md)). No reader of Bengali or of Kannada has read any of it, and nobody has listened to it from beginning to end. What its twelve pictures add is made up.
-- Of the 42 nights of "Shyam's Mother" a part of two can be read, in English and Kannada: the second half of Night One, about six minutes, and the second half of Night Two, about nine. The half of Night Two before it is not told. The app calls each of these two parts a milestone. **Only they and the part of "The Hungry Stones" have pictures,** ten and twelve of them, and twelve. Their faces are
+- **Of "Koti Chennaya" only the first part can be read,** in its own Kannada and in English: 88 lines, the first five pages of the printing. It is in no other language, and what was said above of clubs, letters and talks holds for it too. A slip of the reading that the typed pages share, or that makes another good
+  word, can still stand in the Kannada. In its middle a minister shouts an insult at a woman in labour that names her community; the app reads it as the book has it.
+- **No scan can be brought through the app,** and nothing in this repository sends one to be read: the reading of this one was made once, beside it.
+- Of the 42 nights of "Shyam's Mother" a part of two can be read, in English and Kannada: the second half of Night One, about six minutes, and the second half of Night Two, about nine. The half of Night Two before it is not told. The app calls each of these two parts a milestone. **Only they and the part of "The Hungry Stones" have watercolours,** ten and twelve of them, and twelve. Their faces are
   much alike: the mother and the aunt of Milestone Two share one, and are told apart by the colour of the sari. What the pictures add to the book's lines ([all of it](book/wash/README.md)) is made up,
   and nobody who knows a Konkan house or harbour of 1900 has looked at them. There is no picture on a card, on the first screen or in a talk.
 - Where you stopped is kept for the browser you read in. Another phone begins anew. When the book suits you, which cards stand on your picture and the name on it are kept in that browser only.
@@ -368,7 +393,7 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
   answers and in 1 of 16 Kannada ones, by a machine's reading of the Kannada. Asked in the middle of Milestone Two (`python -m tests.written --set 6`), it answered ten of ten English questions about what had been read and nine of ten Kannada ones, and told nothing of
   five a language about what comes later; one English answer held half a sentence that no line tells. In the middle of the part of
   "The Hungry Stones" (`--set 7`, twice) it answered seven of seven in each language and told nothing of four about what comes later; one English answer was untrue both times: that the travellers wait at the station because the first train is late. It is
-  the second. Asked ten things about that book itself (`python -m tests.about --book hungry_stones`, twice) it had nine or ten right in each language, and told none of eight that stay closed. Asked who translated it first, it names the translator of 1910 as the first, and its sheet
+  the second. In "Koti Chennaya" (`--set 8`, once) it answered six of six in each language, three of the Kannada ones with the book's own line, and told nothing of four about what comes later; in one Kannada answer "handfuls" had become a word that does not mean it. Asked ten things about that book itself (`python -m tests.about --book hungry_stones`, twice) it had nine or ten right in each language, and told none of eight that stay closed. Asked who translated it first, it names the translator of 1910 as the first, and its sheet
   says only that he made one; asked in English whether Milestone Two can be heard here, it said once that only Milestone One can be heard, and once "We haven’t come to that yet". An answer about a word, a custom or a place that names nobody of the story is not checked, for no line tells it.
 - It says "we haven't come to that yet" to some questions that it could answer, and does not understand Kannada that is typed in Latin letters.
 - Aloud, Svaram is told only the lines up to yours, but it is not without fault. In "The Hungry Stones" it said aloud, in Kannada, that the traveller met his kinsman and a gentleman on the
@@ -380,13 +405,13 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
   are mistakes in them.** Six Kannada lines of Milestone Two were put right by hand, by the AI that wrote this code and not by Sarvam's model
   ([which](book/shyamchi_aai/README.md)). Nobody has listened to the recordings from beginning to end.
 - **Who speaks each line was decided by an AI that read the Marathi, and no reader of Marathi or Kannada has checked it.** All voices are made by AI, and nobody had heard them side by side before they were put in. In the six other
-  languages in which the second half of Night One is recorded, and in the first half of Night One everywhere, one voice reads everything. In "The Hungry Stones" the traveller and the stranger have a voice each ([how that was measured](book/hungry_stones/README.md#who-speaks-and-in-which-voice)).
+  languages in which the second half of Night One is recorded, and in the first half of Night One everywhere, one voice reads everything. In "Koti Chennaya" who speaks was decided from the Kannada, by the same AI. In "The Hungry Stones" the traveller and the stranger have a voice each ([how that was measured](book/hungry_stones/README.md#who-speaks-and-in-which-voice)).
 
 ## Where things are
 
 | Folder | What it is for |
 |---|---|
-| `book/` | the texts, the names, the pictures, and the scripts that make text, sound and pictures (`book/wash/`) |
+| `book/` | the texts, the names, the pictures, and the scripts that make text, sound and pictures (`book/wash/` paints them, `book/scan_pictures.py` cuts them out of a scan) |
 | `server/` | the page's server, the web socket, the store |
 | `worker/` | Svaram: in a private call, in a club's talk, and in writing; and the making of cards |
 | `page/` | what the browser gets, and the app's words, one file a language |

@@ -53,8 +53,8 @@ worker's program reads that table (`worker/handover.py`). Nobody gets a card of 
 
 More than one book can be read here. The first is the one that the app began with; `book/books.py` is the one table of all.
 
-- **A line says its book by its number:** the first book has 1 to 9999, the second begins at 10001. A card of a book does the same. So whatever is asked with a line is answered by that book alone (`book/reading.py`), and no line of
-  one can be given for a line of the other. 10000 is where somebody stands who has not begun the second.
+- **A line says its book by its number:** the first book has 1 to 9999, the second begins at 10001, the third at 20001. A card of a book does the same. So whatever is asked with a line is answered by that book alone (`book/reading.py`), and no line of
+  one can be given for a line of the other. 10000 is where somebody stands who has not begun the second, 20000 the third.
 - **In a message, and in an address, a book is called by its `id`,** the one it has on the shelf. In the store it is a number (`Book.number`).
 - **A night has its number inside its book:** Night One is number 1 in each. Wherever a number of a night stands below, it is one of the book that is named beside it, or else of the one she has open; in a club's messages, and in `night_cards` without a `book`, of the first.
 - **Another book is here** when everything of its first part is, in every language that can be chosen: what "Night Two is here" asks for below, and its sheet and its names. If one file is missing it is not here: no message speaks of

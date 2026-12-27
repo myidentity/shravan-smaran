@@ -51,7 +51,7 @@ link, for everybody, and the inviter's own.
 | `addresses.py` | where a page comes from, as a mark that nobody can turn back into an address |
 | `smaran/` | somebody's cards: which come today and what a press does (`cards.py`), when a card comes back (`days.py`), what a page is told of them (`telling.py`), the address of a night's card's voice (`sound.py`). What somebody asked comes from `worker/smaran/own.py` |
 | `book_sound.py` | the sound of a part, under an address that changes with its bytes, so that no phone plays a sound by the times of another |
-| `app.py` | the addresses. It also hands out the book's pictures, which lie beside the texts of each book (`book/shyamchi_aai/pictures/`, `book/hungry_stones/pictures/`) and not under `page/` |
+| `app.py` | the addresses. It also hands out the book's pictures, which lie beside the texts of each book (`book/shyamchi_aai/pictures/`, `book/hungry_stones/pictures/`, `book/koti_chennaya/pictures/`) and not under `page/` |
 | `starting.py`, `door_moves.py` | starting a club on the page, and coming into one at its door: who is told what; and each in the store, whole or not at all |
 | `leaving.py` | leaving a club, in the store and on every page: what stays hers, what stays theirs, and who starts things after her |
 | `figures.py` | which figure somebody has on every page: one for each of a club, for good |

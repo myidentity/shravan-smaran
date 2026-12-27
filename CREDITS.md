@@ -12,19 +12,25 @@
   of that printing (their revisions stand in `book/hungry_stones/source/pages.json`), under
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); by the pages' histories the work of Atudu, Shahriar Kabir Pavel, Mohaguru and
   Bodhisattwa. Three English and four Kannada lines of it were put right by the AI that wrote this code, not by Sarvam's model.
-- The translations in `book/shyamchi_aai/` and `book/hungry_stones/` are made from these texts by AI and are offered under the same licence,
+- ***Koti Chennaya*** by **Panje Mangesh Rao** (1874 to 1937), printed in Kannada in 1924 by the Balasahitya Mandala. The text and the pictures of its first part come from the scan of that printing in the
+  [Internet Archive](https://archive.org/details/dli.osmania.3186), item `dli.osmania.3186`, which came there from the Osmania University Digital Library. The item names no rights; Wikimedia Commons marks
+  [the file made from it](https://commons.wikimedia.org/wiki/File:ಕೋಟಿ_ಚೆನ್ನಯ-ಪಂಜೆ_ಮಂಗೇಶರಾವ್.pdf) "Public domain". It was read by Sarvam's Document AI and put right in nine places. To hold the reading against them, the same five pages lie in
+  `book/koti_chennaya/source/typed/` as people typed them on [Kannada Wikisource](https://kn.wikisource.org/wiki/ಕೋಟಿ_ಚೆನ್ನಯ), revision 236040, and its pages 10 to 14 (their revisions stand in `pages.json` there), under
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); by the pages' histories the work of Soorya Hebbar, Gshguru and Akasmita.
+- The translations in `book/shyamchi_aai/`, `book/hungry_stones/` and `book/koti_chennaya/` are made from these texts by AI and are offered under the same licence,
   CC BY-SA 4.0. The MIT licence is for the code, the pictures and the programs that paint them.
 - **No reader of these languages has checked the translations, and there are mistakes in them.** They are not the
   authors', nor Wikibooks', nor Wikisource's.
 
 ## The shelf
 
-Nineteen more books stand on the shelf of the app, by their names. **Of eighteen of them no text is in this repo or in the app;** of "The Hungry Stones" the app has only its first part, and this repo the pages of the whole story as they came (above); what is said of each is this repo's own sentence. They are free because their writers died in 1965 or
-earlier, or because they are ancient; each text lies, in the language it was written in, where the last column says. All pages were looked at on 26 December 2026. The covers are drawn by code and are this repo's own.
+Twenty more books stand on the shelf of the app, by their names. **Of eighteen of them no text is in this repo or in the app;** of "The Hungry Stones" and of "Koti Chennaya" the app has only the first part, and this repo of the first the pages of the whole story as they came (above), of the other five pages; what is said of each is this repo's own sentence. They are free because their writers died in 1965 or
+earlier, or because they are ancient; each text lies, in the language it was written in, where the last column says. All pages were looked at on 26 December 2026, those of "Koti Chennaya" on the 27th. The covers are drawn by code and are this repo's own.
 
 | Book | Writer | Written in | Where its text lies |
 |---|---|---|---|
 | The Hungry Stones | Rabindranath Tagore, died 1941 ([where that stands](<https://en.wikipedia.org/wiki/Rabindranath_Tagore>)) | Bengali | [Bengali Wikisource](<https://bn.wikisource.org/wiki/গল্প-দশক/ক্ষুধিত_পাষাণ>), revision 1624859 |
+| Koti Chennaya | Panje Mangesh Rao, died 1937 ([where that stands](<https://en.wikipedia.org/wiki/Panje_Mangesh_Rao>)) | Kannada | [Internet Archive](<https://archive.org/details/dli.osmania.3186>), a scan; what its hosts say of its rights stands above |
 | Gitanjali | Rabindranath Tagore, died 1941 ([where that stands](<https://en.wikipedia.org/wiki/Rabindranath_Tagore>)) | Bengali | [Bengali Wikisource](<https://bn.wikisource.org/wiki/গীতাঞ্জলি_(১৯১৩)>), revision 1971770 |
 | Godaan | Premchand, died 1936 ([where that stands](<https://en.wikipedia.org/wiki/Premchand>)) | Hindi | [Hindi Wikisource](<https://hi.wikisource.org/wiki/गो-दान>), revision 480191 |
 | Panchatantra | Vishnu Sharma, ancient ([where that stands](<https://en.wikipedia.org/wiki/Panchatantra>)) | Sanskrit | [Sanskrit Wikisource](<https://sa.wikisource.org/wiki/पञ्चतन्त्रम्>), revision 260609 |
@@ -53,13 +59,14 @@ earlier, or because they are ancient; each text lies, in the language it was wri
 - **What they add to the book's lines is made up:** the wet cloth on her brow, the slates, the shawls and caps in the ring, the tall brass lamp,
   Krishna's pennant. Nobody who knows a Konkan house of 1900 has looked at them. In the second book: his clothes, the
   waiting room's lamp and clock, the clerk's shelves, the shape of the palace. Nobody who knows Hyderabad of 1890 has looked at them.
+- The 22 pictures of "Koti Chennaya" (`book/koti_chennaya/pictures/`) are no paintings: they are pieces of the scan named above, black and white made into ink and paper by code.
 
 ## The tools
 
 - **[Sarvam AI](https://www.sarvam.ai)**: every voice is `bulbul:v4-flash`: Svaram and the storyteller are its speaker `aparna_en_companion`, those who speak in the story have others, named in
-  `voices.json` of each book ([the first's](book/shyamchi_aai/voices.json), [the second's](book/hungry_stones/voices.json)), and the three of the open evening others again. The
+  `voices.json` of each book ([the first's](book/shyamchi_aai/voices.json), [the second's](book/hungry_stones/voices.json), [the third's](book/koti_chennaya/voices.json)), and the three of the open evening others again. The
   translation is `sarvam-105b`, `saaras:v4` listens to a question and checks the recordings,
-  `sarvam-105b-conversations` writes Svaram's answers, `sarvam-prism` judges them, and `embeddinggemma-2` finds the books of the shelf that lie near a request. They are called through Sarvam's
+  `sarvam-105b-conversations` writes Svaram's answers, `sarvam-prism` judges them, `embeddinggemma-2` finds the books of the shelf that lie near a request, and the Document AI (`sarvam-vision`) read the scan of "Koti Chennaya". They are called through Sarvam's
   own Python kit, [`sarvamai`](https://pypi.org/project/sarvamai/), and, live, through LiveKit's
   [Sarvam plugin](https://pypi.org/project/livekit-plugins-sarvam/).
 - **[LiveKit](https://livekit.io)** (Apache 2.0): the calls. Its Python packages `livekit`, `livekit-api` and
@@ -70,7 +77,8 @@ earlier, or because they are ancient; each text lies, in the language it was wri
 - **[FFmpeg](https://ffmpeg.org)**: joins the recorded lines into one file.
 - **[pytest](https://pytest.org)**, with [pytest-asyncio](https://pypi.org/project/pytest-asyncio/), runs the tests, and
   **[Playwright](https://playwright.dev/python/)** drives the pretend phones in them; its Chromium also lays the washes of the pictures on, and
-  **[Pillow](https://python-pillow.org)** writes their files.
+  **[Pillow](https://python-pillow.org)** (MIT-CMU) writes their files.
+- **[pypdfium2](https://github.com/pypdfium2-team/pypdfium2)** (BSD-3-Clause and Apache 2.0) draws the pages of a scan, with Google's PDFium.
 
 ## The letters
 

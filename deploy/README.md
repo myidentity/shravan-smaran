@@ -52,7 +52,16 @@ The files here hold made-up places: `example.org`, the user `app`, `/home/app`. 
    **It can be opened only when all of this lies there for English and Kannada.** If one file is missing the shelf says that this book is not here yet, and everything else goes on as before; whoever had it open finds the first book open, and their place in the
    second is kept.
 
-   The pictures need nothing: the ten files of Night One and the twelve of Night Two (`book/shyamchi_aai/pictures/`, 2.5 MB together), the twelve of the second book (`book/hungry_stones/pictures/`) and the page's paper come
+   The third book the same, into `data/sound/koti_chennaya/night-01/<language>/part-1.m4a`, and the voices of its three cards beside it, twelve files, of the cards 20002, 20003 and 20005:
+
+   ```bash
+   .venv/bin/python -m book.record --book koti_chennaya --lang en --part 1 --yes
+   .venv/bin/python -m worker.smaran.night --book koti_chennaya --sounds --limit 50 --yes
+   ```
+
+   What was said of the second holds for it. Neither of the two needs the other. The scan it was read from is not needed to run the app: its pictures and its lines come with the code.
+
+   The pictures need nothing: the ten files of Night One and the twelve of Night Two (`book/shyamchi_aai/pictures/`, 2.5 MB together), the twelve of the second book (`book/hungry_stones/pictures/`), the 22 of the third (`book/koti_chennaya/pictures/`, 1.3 MB) and the page's paper come
    with the code. So do the books of the shelf and their vectors (`book/shelf.json`, `book/shelf_vectors.json`): asking the shelf wants the key, and nothing else.
 
    The voice of Night One's three cards is made in the same way, once for all languages that have their sound: six files a language beside the part's,
