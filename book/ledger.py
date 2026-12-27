@@ -8,7 +8,7 @@ A row that a person's question made also says `day` (`book/day.py`), `whose` it 
 said in a club says which `club`, and in an open evening `visits` too. A letter that was put into another language says
 `letters`, the sum of whoever pays for it, and `letters_club`, that of their club; its `club` is there to be read and is not
 added up: letters never use up what a club may ask and say. What was asked of the shelf says `shelf`, with `shelf_person` and `shelf_address`, and counts in no sum of what
-somebody asks Svaram.
+somebody asks Svaram. A scan that the app's keeper had read says with `scans` on which day, and has no `day`: it takes nothing from what readers may use up.
 """
 
 import fcntl
@@ -110,7 +110,7 @@ def _name(day, **one):
 
 def _sums_of(row):
     day = row.get("day")
-    names = [_name(None)]
+    names = [_name(None), *([_name(None, scans=row["scans"])] if row.get("scans") else [])]
     if day:
         kinds = LETTERS if row.get("letters") else SHELF if row.get("shelf") else QUESTIONS
         names += [_name(day), *(_name(day, **{kind: row[kind]}) for kind in kinds if row.get(kind))]

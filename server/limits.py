@@ -38,6 +38,7 @@ class Limits:
     rupees_for_shelf_a_person: float = 1.0
     rupees_for_shelf_an_address: float = 3.0
     rupees_for_shelf: float = 5.0
+    rupees_for_scans: float = 20.0
     only_the_book_in: str = ""
     only_when_asked_in: str = ""  # a language in which one harmless remark is corrected in the measure (`tests/facts.py`) belongs here
 
@@ -83,6 +84,7 @@ WHAT = {
     "rupees_for_shelf_a_person": "rupees at Sarvam that asking the shelf for a book may cost for one person in a day; whoever is nobody yet counts as one person with all such from their address",
     "rupees_for_shelf_an_address": "the same for one address",
     "rupees_for_shelf": "the same for everybody; it is a part of the rupees of the day, and stops before those that are kept for asking in writing",
+    "rupees_for_scans": "rupees at Sarvam that reading scans may cost in a day, on the keeper's page alone; they are no part of the rupees of the day",
     "only_the_book_in": "languages, like kn or kn,mr, in which an answer in writing is the book's own line and nothing that a model wrote",
     "only_when_asked_in": "languages in which Svaram puts nobody right by itself in a talk: what is said in them is written down and not checked",
 }

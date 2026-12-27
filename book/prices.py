@@ -26,6 +26,9 @@ PRISM_RS_PER_MILLION_TOKENS_IN = 4.00
 # embeddinggemma-2, a text as numbers (docs.sarvam.ai, Embeddings API, read 2026-12-26): only what goes in is billed
 VECTORS_RS_PER_MILLION_TOKENS_IN = 2.00
 
+# sarvam-vision, Document AI: Parse, a scan as text (docs.sarvam.ai, Pricing, read 2026-12-27), by the page. Whether a page that could not be read is billed is not said there
+SCAN_RS_PER_PAGE = 0.50
+
 
 def speech_cost(characters):
     return characters * SPEECH_RS_PER_1000_CHARACTERS / 1000
@@ -53,6 +56,10 @@ def prism_cost(tokens_in):
 
 def vectors_cost(tokens_in):
     return tokens_in * VECTORS_RS_PER_MILLION_TOKENS_IN / 1_000_000
+
+
+def scan_cost(pages):
+    return pages * SCAN_RS_PER_PAGE
 
 
 def rupees(amount):

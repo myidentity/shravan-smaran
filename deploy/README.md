@@ -180,6 +180,7 @@ says the same.
 | `--rupees-for-shelf-a-person` | (1) Rupees at Sarvam for asking the shelf for a book, for one person in a day. Whoever is nobody yet counts as one person with all such from their address. Used up, the shelf itself is still there |
 | `--rupees-for-shelf-an-address` | (3) The same for one address |
 | `--rupees-for-shelf` | (5) The same for everybody: a part of the rupees of the day, which ends before those that are kept for questions in writing |
+| `--rupees-for-scans` | (20) Rupees at Sarvam for reading scans on the keeper's page, in a day. They are no part of the rupees of the day: what the keeper has read takes nothing from the readers |
 | `--only-the-book-in` | (none) A language, `kn` say, in which an answer in writing should be the book's own sentence and nothing that a model wrote |
 | `--only-when-asked-in` | (none) A language in which Svaram should put nobody right by itself in a talk, and answer only when asked |
 
