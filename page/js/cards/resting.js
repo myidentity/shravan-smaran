@@ -11,7 +11,7 @@ import { places } from "./foot.js";
 const THREE = ["--at:19%;--low:76px;--slow:3.4s", "--at:51%;--low:118px;--slow:2.9s", "--at:82%;--low:62px;--slow:3.8s"];
 const TWO = ["--at:33%;--low:56px;--slow:4.6s", "--at:68%;--low:82px;--slow:5.2s"];
 const ONE = ["--at:51%;--low:96px;--slow:3.4s"];
-const TO_COME = ["--at:19%;--low:70px;--slow:3.4s", "--at:51%;--low:104px;--slow:2.9s", "--at:82%;--low:58px;--slow:3.8s"];
+const TO_COME = ["--at:19%;--low:70px;--drop:0;--slow:3.4s", "--at:51%;--low:100px;--drop:0;--slow:2.9s", "--at:82%;--low:58px;--drop:0;--slow:3.8s"]; // on a high phone no lower: what is said over them has two rows more
 
 const tree = (small) => html`<ul class="in-tree" aria-hidden="true" data-key="tree">${small}</ul>`;
 const pictures = (cards, lit) => tree(cards.map(({ drawing, book }, k) => html`<li style="${[ONE, TWO, THREE][cards.length - 1][k]}">${scene(drawing, lit, book)}</li>`));

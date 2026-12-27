@@ -168,6 +168,8 @@ async def _nothing():
 
 # Straight into it
 
+GOES_ON = {"ear": "And then?", "eye": "Read on"}
+
 
 @pytest.mark.parametrize("way", ["ear", "eye"])
 @pytest.mark.parametrize("been", [None, 10024])
@@ -177,7 +179,7 @@ def test_from_its_row_in_an_answer_it_goes_straight_in(alone, opens, way, been):
     page = opens()
     found(page, alone, SECOND_BOOK, "gitanjali")
     begin = page.locator("[data-press=read_book]")
-    assert begin.all_inner_texts() == [{None: "Begin", 10024: "And then?"}[been]] and begin.get_attribute("data-value") == SECOND_BOOK
+    assert begin.all_inner_texts() == [{None: "Begin", 10024: GOES_ON[way]}[been]] and begin.get_attribute("data-value") == SECOND_BOOK
     tap(page, "read_book")
     first = been or START
     wait_for(page, lambda: alone.you["book"] == SECOND_BOOK and alone.you["place"] == {"ear": "reading", "eye": "text"}[way])
@@ -192,12 +194,12 @@ def test_from_its_row_in_an_answer_it_goes_straight_in(alone, opens, way, been):
 
 @pytest.mark.parametrize("way", ["ear", "eye"])
 def test_from_the_second_back_into_the_first_and_at_the_end_of_a_milestone_into_the_next(alone, opens, way):  # noqa: F811
-    """She has finished Milestone One of the first book, and Two waits: "And then?" on the shelf does not read its last line once more."""
+    """She has finished Milestone One of the first book, and Two waits: the press on the shelf does not read its last line once more."""
     alone.read(a_book(), a_second())
     alone.be(line=10024, way=way, book=SECOND_BOOK).been(FIRST_BOOK, alone.last, finished=True)
     page = opens()
     found(page, alone, FIRST_BOOK)
-    assert page.locator("[data-press=read_book]").inner_text() == "And then?"
+    assert page.locator("[data-press=read_book]").inner_text() == GOES_ON[way]
     tap(page, "read_book")
     wait_for(page, lambda: alone.you["book"] == FIRST_BOOK and alone.you["line"] == alone.last + 1 and alone.you["furthest"] > alone.last)
     assert alone.elsewhere[SECOND_BOOK]["line"] == 10024

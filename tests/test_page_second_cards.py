@@ -71,7 +71,7 @@ def test_those_of_an_evening_are_said_to_be_of_it_and_the_second_books_never(alo
     to_the_cards(page)
     assert page.locator(".about").inner_text() == f"You reached Milestone One. {THREE}"
     through(page, 3)
-    wait_for(page, lambda: page.locator(".about").inner_text() == f"From the evening at the banyan tree. {THREE}")
+    wait_for(page, lambda: page.locator(".about").inner_text() == "Three small cards from Milestone One. Some of it you may not have heard yet.")
 
 
 def test_a_card_whose_picture_is_a_book_shows_its_own_and_so_it_hangs_in_the_tree(alone, opens):  # noqa: F811

@@ -50,7 +50,7 @@ def test_by_ear_it_leads_to_what_she_kept_and_to_the_shelf(alone, opens, club, c
 def test_by_eye_too(alone, opens, club):  # noqa: F811
     page = at_its_last_line(alone, opens, "eye", club)
     page.wait_for_selector(".at-the-last-line [data-press=shelf]")
-    assert wall(page) == ["share_kept", "shelf"] and REACHED["en"] in page.locator(".wall").inner_text()
+    assert wall(page) == ["share_kept", "ask", "shelf"] and REACHED["en"] in page.locator(".wall").inner_text()
 
 
 @pytest.mark.parametrize(("later", "beside"), [(True, []), (None, ["shelf"])], ids=["two_is_here", "nothing_more_is_here"])

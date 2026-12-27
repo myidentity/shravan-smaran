@@ -207,7 +207,7 @@ def test_by_eye_the_end_stays_under_the_text_and_leads_to_the_cards_and_back(alo
         tap(page, "remembered")
     page.wait_for_selector(".page")
     page.wait_for_function("() => !document.querySelector('.wall button[data-press=\"cards\"]')")
-    assert wall(page) == "You reached Milestone One. Share what you kept", "nothing more for today: what she kept stays"
+    assert wall(page) == "You reached Milestone One. Share what you kept Ask the book", "nothing more for today: what she kept stays"
     assert alone.you["place"] == "text" and heard_of(alone, "leave", "ended") == []
 
 

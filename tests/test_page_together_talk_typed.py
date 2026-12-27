@@ -76,7 +76,8 @@ def test_again_asks_the_phone_once_more_for_what_was_pressed(club, opens, press,
     page.evaluate("phone.answer = 'yes'")
     tap(page, "mic_again")
     page.wait_for_selector(f'button[data-press="{open_now}"]')
-    assert is_open(page) and page.locator(FIELD).count() == 0
+    wait_for(page, lambda: is_open(page))  # the press stands there while the phone is still asked
+    assert page.locator(FIELD).count() == 0
     assert [one["tap"] for one in page.evaluate("phone.asked")] == [True, True]
 
 
@@ -270,3 +271,19 @@ def test_somebody_else_who_asks_sees_as_ever_that_they_ask_and_not_what(club, op
     svaram(page, "asked", person=3)
     page.wait_for_selector("text=Meera asks Svaram")
     assert page.locator(FIELD).count() == 0
+
+
+UNSETTLED = """() => { let times = 0; Object.defineProperty(HTMLTextAreaElement.prototype, "scrollHeight", { configurable: true, get: () => (times++ % 2 ? 41 : 57) }); }"""
+
+
+def test_a_field_that_measures_differently_after_each_drawing_does_not_stop_the_page(club, opens):  # noqa: F811
+    """On a low phone a drawing may set the words smaller, and then the field is lower, and then they have room again as they were: it settles at the higher one."""
+    page = no_microphone(into_the_talk(club, opens))
+    page.evaluate(UNSETTLED)
+    page.locator(FIELD).fill("Why did he not go round the tree?")
+    page.wait_for_timeout(200)
+    page.locator(FIELD).press("End")
+    page.keyboard.type(" And then?")
+    assert in_the_field(page) == "Why did he not go round the tree? And then?" and page.locator(FIELD).evaluate("one => one.style.height") == "59px", "the higher one, and the line under it"
+    sends(page, WHY)
+    is_taken(page)

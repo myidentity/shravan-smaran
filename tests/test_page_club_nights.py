@@ -74,7 +74,7 @@ def test_who_has_not_begun_night_two_fetches_nothing_of_it(club, phone, make, ki
 def test_beside_the_talk_stands_what_she_can_read_next(club, phone, make, says, started):  # noqa: F811
     make(club, "en", started=started)
     page = opened(phone)
-    assert [press for press in presses(page) if press not in ("who", "when")] == [*(["invite"] if started else []), *(["read_on"] if says else []), "come_in"]
+    assert [press for press in presses(page) if press not in ("who", "when")] == [*(["read_on"] if says else []), "come_in", *(["invite"] if started else [])]
     assert page.locator("[data-press=read_on]").all_inner_texts() == ([says] if says else []) and page.locator(".main").inner_text() == "Go to the talk"
 
 

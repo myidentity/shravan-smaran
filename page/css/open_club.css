@@ -79,14 +79,14 @@ button.place.its-door { display: block; min-height: 48px; padding: 2px 0 6px 6px
   .for-all:has(.changes) .promise-box { display: none; } /* the club's name is what stays */
   .open-door .who-are-you { margin-top: 6px; }
   /* the row under the club's name takes its room from the letters in the tree */
-  .writes:has(.its-door) .hang-letters:not(.of-many) li { flex-basis: 106px; font-size: 16px; }
+  .writes:has(.its-door) .hang-letters:not(.of-many) li { --most: 106px; font-size: 16px; }
   .writes:has(.its-door) .opens { display: none; } /* the lock says it, and the names under the letters stay in view */
   .starts:has(.changes):has(.notice:not(:empty), .long-name) .promise-box { display: none; } /* the club's name is what stays */
   .phone.led.crowd-of-it:has(.its-door) .promise-box .promise { font-size: 22px; } /* the day and what for, on one row */
   .led.crowd-of-it:has(.its-door) .promise br { display: none; }
 }
 @media (max-height: 660px) {
-  .by-herself .hang-letters li { flex-basis: min(92px, 38vw - 45px); } /* what is said over it, that nobody else is in the club, takes two rows more */
+  .by-herself .hang-letters li { --most: min(92px, 38vw - 45px); } /* what is said over it, that nobody else is in the club, takes two rows more */
   .by-herself .promise-box p { font-size: 15px; }
   .starts .names { --seat: 62px; }
   .starts:has(.changes) .promise-box, .for-all:has(.what-for + .notice, .long-name) .promise-box { display: none; }

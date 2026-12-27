@@ -29,12 +29,15 @@ const FIELD = ".talk textarea.ask";
 /** To be called once: what stands in the field is hers, and no drawing touches it. `press(button)` does what a finger on it would. Gives what is to be called after each drawing. */
 export function keepsTheField(app, club, press) {
   const { writing } = club.discussion;
-  let field = null;
+  let field = null, measured = null;
 
-  /** As high as what stands in it, and never higher than the style allows. When that changes everything around it is measured again. */
+  /** As high as what stands in it, and never higher than the style allows. When that changes everything around it is measured again, which may set its words smaller, and then it would be lower, and then
+   * there would be room for them as they were: so for the same words on the same phone it only grows. */
   function grow() {
     field.style.height = "auto";
-    const high = field.scrollHeight + field.offsetHeight - field.clientHeight;
+    const needs = field.scrollHeight + field.offsetHeight - field.clientHeight, of = `${innerWidth} ${field.value}`;
+    const high = of === measured ? Math.max(needs, writing.high) : needs;
+    measured = of;
     field.style.height = `${high}px`;
     if (high === writing.high) return;
     writing.high = high;

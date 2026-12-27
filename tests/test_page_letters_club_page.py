@@ -4,11 +4,14 @@ import json
 
 import pytest
 
+from tests import page_letters_screens
+from tests.page_browser import LOW, PHONE
 from tests.page_club_screens import FOUR, TWELVE, of_the_club, stands
 from tests.page_letters_screens import MOTHER, SHY, TREE, at_the_page, closed, theirs
 from tests.page_letters_server import club  # noqa: F401
 from tests.page_server import LINK
 from tests.page_together_browser import browser, live, phone, until, wait_for, words  # noqa: F401
+from tests.page_together_screens import bring
 from tests.test_page_club_page import headline, presses, tap
 
 pytestmark = pytest.mark.browser
@@ -215,3 +218,17 @@ def test_from_the_nights_end_the_page_opens_the_letters_or_the_writing_or_neithe
     assert "inviter" not in club.said("hello")[0], "the word is no secret of hers"
     if mine == "begun":
         assert club.said("letters") == [] and page.locator(".notice:not(:empty)").count() == 0
+
+
+BEHIND = """() => {
+  const wall = document.querySelector(".wall").getBoundingClientRect().top;
+  return [...document.querySelectorAll(".hang-letters .its-name")].filter((one) => one.getClientRects().length).map((one) => one.getBoundingClientRect()).filter((one) => one.bottom > wall).map((one) => Math.round(one.bottom - wall));
+}"""
+
+
+@pytest.mark.parametrize("size", [PHONE, LOW], ids=["phone", "low"])
+@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("name", list(page_letters_screens.SCREENS))
+def test_whose_letter_it_is_can_be_read_under_it(club, phone, name, code, size):  # noqa: F811
+    page = bring(name, club, code, phone, page_letters_screens.SCREENS, size=size)
+    assert page.evaluate(BEHIND) == [], "the lower half of a name stands behind the wall"

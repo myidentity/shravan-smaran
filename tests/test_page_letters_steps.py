@@ -3,13 +3,14 @@ the main press says what it does."""
 
 import pytest
 
+from tests import page_club_nights_screens
 from tests import page_letters_screens as screens
 from tests.page_club_screens import FOUR, TWELVE, stands
 from tests.page_letters_screens import MOTHER, TREE, at_the_page, closed, theirs
 from tests.page_letters_server import club  # noqa: F401
 from tests.page_server import a_night
 from tests.page_together_browser import browser, phone, until, words  # noqa: F401
-from tests.page_together_screens import YOU, _dark
+from tests.page_together_screens import YOU, _dark, bring
 from tests.test_page_club_page import presses
 from tests.test_page_letters_club_page import opened
 
@@ -104,14 +105,22 @@ def test_a_connection_that_is_looked_for_has_a_row_under_the_steps(club, phone):
     assert "It opens when" not in words(page) and of(page) == {"lit": [1], "ticks": [], "left": ["2 minutes left", None, None]}
 
 
-@pytest.mark.parametrize(("mine", "in_one_row"), [("not_begun", False), ("begun", True)])
-def test_who_started_it_has_the_invitation_over_the_first_press_and_beside_the_later_one(club, phone, mine, in_one_row):  # noqa: F811
-    """"Read Night One" has no room beside it."""
+@pytest.mark.parametrize("mine", ["not_begun", "begun"])
+def test_who_started_it_has_the_invitation_as_a_line_under_the_press(club, phone, mine):  # noqa: F811
+    """Somebody has come: to send it once more is not what she does first."""
     at_the_page(club, "en", mine=mine, started=True)
     page = opened(phone)
-    assert presses(page)[-2:] == ["invite", "read_on"]
+    assert presses(page)[-2:] == ["read_on", "invite"]
     send, on = (page.locator(f"[data-press={name}]").bounding_box() for name in ("invite", "read_on"))
-    assert (send["y"] == on["y"]) is in_one_row and send["y"] <= on["y"]
+    assert send["y"] >= on["y"] + on["height"]
+
+
+def test_where_a_second_press_stands_over_the_main_one_it_is_beside_that_and_as_quiet(club, phone):  # noqa: F811
+    """Under them it would take the row in which the letters hang."""
+    page = bring("two_nights_of_twelve_who_started_it", club, "en", phone, page_club_nights_screens.SCREENS)
+    send, older, main = (page.locator(f"[data-press={name}]").bounding_box() for name in ("invite", "letters", "read_on"))
+    assert send["x"] + send["width"] <= older["x"] and older["y"] <= send["y"] + send["height"] / 2 <= older["y"] + older["height"] < main["y"]
+    assert page.locator("[data-press=invite]").evaluate("one => one.matches('.with-others')")
 
 
 @pytest.mark.parametrize(("mine", "started", "says"), [("begun", True, True), ("not_begun", False, True), ("not_begun", True, False)])

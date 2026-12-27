@@ -107,7 +107,7 @@ def test_done_shows_at_once_that_it_is_thought_about(reader, club):
     svaram(reader, club, t="heard", text="Who is she?")
     press(reader, "done")
     assert reader.locator(THINKS).count() == 1
-    assert told(reader) == [{"t": "done", "ask": 41}]
+    assert told(reader) == [{"t": "done", "ask": 41, "to": ["svaram"]}]
     svaram(reader, club, t="nothing")
     assert "I did not hear that. Say it again." in words(reader)
     assert not closed(reader)
@@ -122,7 +122,7 @@ def test_done_waits_for_svaram_to_be_there(club, phone):
     press(page, "done")
     assert told(page) == []
     page.evaluate("call.join('svaram')")
-    assert told(page) == [{"t": "done", "ask": 41}]
+    assert told(page) == [{"t": "done", "ask": 41, "to": ["svaram"]}]
 
 
 def test_done_pressed_before_the_server_has_given_a_number_is_said_with_it(reader, club):
@@ -134,7 +134,7 @@ def test_done_pressed_before_the_server_has_given_a_number_is_said_with_it(reade
     assert told(reader) == []
     club.move("asking", ask=41)
     club.say({"t": "ok", "n": club.said("ask")[0]["n"]})
-    wait_for(reader, lambda: told(reader) == [{"t": "done", "ask": 41}])
+    wait_for(reader, lambda: told(reader) == [{"t": "done", "ask": 41, "to": ["svaram"]}])
 
 
 def test_a_voice_that_fails_leaves_the_answer_to_read(reader, club):
@@ -154,7 +154,7 @@ def test_and_then_goes_on_with_the_book_in_the_same_tap(reader, club):
     assert closed(reader)
     assert not reader.evaluate("book().paused")
     assert reader.locator("button[data-press=pause]").count() == 1
-    assert told(reader) == [{"t": "hush"}]
+    assert told(reader) == [{"t": "hush", "to": ["svaram"]}]
 
 
 def test_the_way_back_while_they_ask_leads_to_the_stopped_book(reader, club):
@@ -164,7 +164,7 @@ def test_the_way_back_while_they_ask_leads_to_the_stopped_book(reader, club):
     reader.wait_for_selector(".place-kept")
     wait_for(reader, lambda: club.you["place"] == "paused")
     until(reader, "call.unpublished.length === 1")
-    assert told(reader) == [{"t": "hush"}]
+    assert told(reader) == [{"t": "hush", "to": ["svaram"]}]
 
 
 def test_what_was_to_be_told_of_a_question_that_is_over_does_not_reach_svaram_in_the_next_one(club, phone):
@@ -239,7 +239,7 @@ def test_after_three_seconds_it_says_so_and_after_ten_they_may_ask_again(reader,
     reader.wait_for_selector("button[data-press=retry]")
     live(reader)
     press(reader, "retry")
-    assert told(reader) == [{"t": "retry", "q": 7}]
+    assert told(reader) == [{"t": "retry", "q": 7, "to": ["svaram"]}]
     until(reader, "!document.body.innerText.includes('No answer yet')")
 
 

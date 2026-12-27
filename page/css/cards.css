@@ -151,6 +151,7 @@
   .keep .text { padding: 14px 18px 16px; }
   .in-tree li { top: calc(var(--low) * 0.7); width: 90px; height: 100px; margin-left: -45px; }
   .in-tree .scene { height: 78px; }
+  .resting .in-tree .to-come { top: calc(var(--low) * 0.4); width: 76px; height: 80px; margin-left: -38px; } /* what one is stands over them: they end above her head */
 }
 @media (max-height: 655px) {
   .turned .three li, :root[lang="kn"] .turned .three li { font-size: 16px; line-height: 1.36; }

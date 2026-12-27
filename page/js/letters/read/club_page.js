@@ -26,7 +26,7 @@ export function writingClub(club, say) {
   const { head: [first, under], shown, opens = false } = whatStandsThere(club, about, say);
   const { main, plain = null, isShort = false } = whatToDo(club, about, shown[0].night, say);
   const { send, quiet } = invitation(club, say);
-  const beside = plain && send ? ofWords(send, plain) : plain || send;
+  const beside = plain && (send || quiet) ? ofWords(send || quiet, plain) : plain || send;
   const isPlain = shown.length === 1 && shown[0].night === standing(club).night; // else each night has its name beside its letters, and no sun behind that
   return frame({
     kind: ["our-club rosy writes", club.you.inviter && "led", people.length > FEW && "crowd-of-it", plain && "two-things", isAlone(club) && "by-herself"].filter(Boolean).join(" "),
@@ -34,12 +34,13 @@ export function writingClub(club, say) {
     field: field(html`${isPlain && !shown[0].row && draw("view", "low", "bare")}${inTheTree(club, shown, isPlain, say)}`),
     wall: html`${everybody(club, say, people, mine, { kind: people.length <= FEW ? "one-row" : "", below: theWay(club, about, say) })}${
       club.connection.isDark ? html`<p class="meta" data-key="meta">${seeking(say)}</p>` : opens && html`<p class="opens" data-key="opens">${say.letters("it_opens")}</p>`}${
-      notice(asReader(club), say, { dark: false })}${send && !plain && isShort ? foot(pair(send, main)) : foot(beside, main)}${atTheFoot(club, quiet, say)}`,
+      notice(asReader(club), say, { dark: false })}${send && !plain && isShort ? foot(pair(send, main)) : foot(beside, main)}${atTheFoot(club, !plain && quiet, say)}`,
     tabs: places(club.cards, say, "club"),
   });
 }
 
-/** Under the presses: in a club by invitation, that nobody else reads what is written there; and beside it, small, the invitation, once somebody has come. */
+/** Under the presses: in a club by invitation, that nobody else reads what is written there; and beside it, small, the invitation, once somebody has come. Where a second press
+ * stands over the main one, the invitation is beside that: as small, and the letters keep their room. */
 function atTheFoot(club, quiet, say) {
   if (mayBeFound(club)) return quiet;
   return html`<div class="who-reads" data-key="who-reads"><p>${say.letters("who_reads")}</p>${quiet}</div>`;

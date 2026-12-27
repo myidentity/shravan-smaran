@@ -188,7 +188,6 @@ def test_it_works_without_the_calls_library(alone, opens):
     until(page, "!book().paused")
     page.evaluate("phone.answer = 'no'")
     tap(page, "ask")
-    tap(page, "type")
     ask(page, "Who?")
     page.wait_for_selector("text=She has malaria.")
     assert re.search("The book answers", page.locator("#app").inner_text())
