@@ -8,7 +8,7 @@ import pytest
 
 from tests.stand_in import refused, written
 from tests.worker_stand_ins import (
-    ANNA, BINA, Sarvam, club_in, looks, notebook_of, now, play, press, proof, purse_in, spend_everything, stands_on,
+    ANNA, BINA, NO_LINE_ANSWERS_IT, Sarvam, club_in, looks, notebook_of, now, play, press, proof, purse_in, spend_everything, stands_on,
 )
 from worker.asking import OutOfMoney
 from worker.judge import Judge
@@ -275,11 +275,87 @@ def test_if_no_line_tells_it_either_the_book_has_not_told_it_yet(ask_judge, line
     assert ask_judge(sarvam, way="eye")[:2] == ("not_told", EN["not_told"])
 
 
+# Before "The book hasn't told us that yet." is shown, the lines are asked once more: "Why is his mother ill?" got that sentence at the very line that names the illness.
+
+UNTOLD = looks(told=0.14)
+
+
+def asked_for_a_line(sarvam):
+    return [check["questions"]["line"]["instructions"] for check in sarvam.asked_to_check if "line" in check["questions"]]
+
+
+@pytest.mark.parametrize(
+    ("checks", "text"),
+    [([UNTOLD], TWO), ([looks()], EN["not_told"]), ([looks(), NOT_PROVED, NOT_PROVED, NO_LINE_ANSWERS_IT], TWO)],
+    ids=["no line seemed to tell it", "the writer did not find it", "its answer was not proved"],
+)
+def test_in_writing_a_line_that_answers_the_question_itself_stands_in_the_place_of_not_told(ask_judge, checks, text):
+    sarvam = Sarvam(checks=[*checks, stands_on({5: 0.9})], writings=[written(text)])
+    assert ask_judge(sarvam, way="eye")[:2] == ("line", "") and ask_judge.found[-1].line == 5
+    assert asked_for_a_line(sarvam)[-1] == 'A reader asked: "Where is it?" Which one line answers this most plainly?'
+
+
+@pytest.mark.parametrize("person", [ANNA, BINA])
+@pytest.mark.parametrize("line", [stands_on({5: 0.89}), NO_LINE_ANSWERS_IT, stands_on({1: 0.99}, none=0.0), stands_on({8: 0.99}, none=0.0), refused(500)])
+def test_only_a_sure_one_that_she_can_have_heard(ask_judge, person, line):
+    sarvam = Sarvam(checks=[UNTOLD, line])
+    assert ask_judge(sarvam, person=person, way="eye")[0] == "not_told" and len(asked_for_a_line(sarvam)) == 1
+
+
+def test_for_what_comes_later_for_the_friends_and_aloud_no_line_is_looked_for(ask_judge):
+    for check, way, kind in ((looks(told=0.14, later=0.4), "eye", "held"), (looks(about="friends"), "eye", "not_heard"), (UNTOLD, "ear", "not_told")):
+        sarvam = Sarvam(checks=[check])
+        assert ask_judge(sarvam, way=way)[0] == kind and len(sarvam.asked_to_check) == 1
+
+
+# What a word or a custom is, in writing. It needs no line; what it says of the book or of somebody in it does.
+
+OF_THE_WORLD = looks(told=0.0, about="world")
+A_VOW = "A vow is a solemn promise to do something for a sacred purpose."
+IN_THE_STORY = "Shyam's mother took one so that his father would come home."  # told by the opening alone
+OF_THE_BOOK = "The book says that a vow brings good fortune."
+
+
 def test_in_writing_too_an_answer_about_the_world_needs_a_proof_only_if_it_names_somebody(ask_judge):
-    plain = Sarvam(checks=[looks(told=0.0, about="world")], writings=[written("A key opens a lock. It is made of brass.")])
+    plain = Sarvam(checks=[OF_THE_WORLD], writings=[written("A key opens a lock. It is made of brass.")])
     assert ask_judge(plain, way="eye")[0] == "answer" and len(plain.asked_to_check) == 1
-    names = Sarvam(checks=[looks(told=0.0, about="world"), NOT_PROVED, stands_on({}, none=0.9)], writings=[written("Shyam had one.")])
+    names = Sarvam(checks=[OF_THE_WORLD, NOT_PROVED, NOT_PROVED], writings=[written("Shyam had one."), written("Shyam had two.")])
     assert ask_judge(names, way="eye")[0] == "not_told"
+
+
+def test_whoever_asks_what_a_word_means_is_told_it_though_the_rest_of_the_answer_is_not_proved(ask_judge):
+    sarvam = Sarvam(checks=[OF_THE_WORLD, NOT_PROVED], writings=[written(f"{A_VOW} {IN_THE_STORY}")])
+    assert ask_judge(sarvam, way="eye")[:2] == ("answer", A_VOW) and len(sarvam.asked_to_check) == 2 and len(sarvam.asked_to_write) == 1
+
+
+@pytest.mark.parametrize("text", [OF_THE_BOOK, f"{OF_THE_BOOK} {A_VOW}", "In this story it is a promise.", "In the story one keeps it for three days."])
+def test_what_it_says_of_the_book_is_proved_like_everything_else(ask_judge, text):
+    sarvam = Sarvam(checks=[OF_THE_WORLD, proof()], writings=[written(text)])
+    assert ask_judge(sarvam, way="eye")[:2] == ("answer", text) and len(sarvam.asked_to_check) == 2
+
+
+def test_an_old_story_is_not_this_one(ask_judge):
+    sarvam = Sarvam(checks=[OF_THE_WORLD], writings=[written("In an old story she won her husband back from the god of death.")])
+    assert ask_judge(sarvam, way="eye")[0] == "answer" and len(sarvam.asked_to_check) == 1
+
+
+def test_where_nothing_of_it_is_proved_it_is_asked_for_once_more_without_the_book(ask_judge):
+    sarvam = Sarvam(checks=[OF_THE_WORLD, NOT_PROVED, NOT_PROVED], writings=[written(f"{OF_THE_BOOK} {IN_THE_STORY}"), written(A_VOW)])
+    assert ask_judge(sarvam, way="eye")[:2] == ("answer", A_VOW)
+    *_, before, fault = sarvam.asked_to_write[1]["messages"]
+    assert before["content"] == f"{OF_THE_BOOK} {IN_THE_STORY}" and "in general" in fault["content"] and "in English" in fault["content"]
+
+
+@pytest.mark.parametrize("again", [OF_THE_BOOK, IN_THE_STORY, EN["not_told"], ""])
+def test_and_what_still_speaks_of_the_book_then_is_not_shown(ask_judge, again):
+    sarvam = Sarvam(checks=[OF_THE_WORLD, NOT_PROVED, NOT_PROVED], writings=[written(OF_THE_BOOK), written(again)])
+    assert ask_judge(sarvam, way="eye")[:2] == ("not_told", EN["not_told"]) and len(sarvam.asked_to_write) == 2
+
+
+def test_a_question_about_the_story_is_not_asked_for_once_more_in_general(ask_judge):
+    sarvam = Sarvam(checks=[looks(), NOT_PROVED, NOT_PROVED], writings=[written(TWO)])
+    ask_judge(sarvam, way="eye")
+    assert len(sarvam.asked_to_write) == 1
 
 
 @pytest.mark.parametrize("proofs", [[refused(500)], [refused(429)] * 2, [(4.5, proof())], [NOT_PROVED, refused(500)]])

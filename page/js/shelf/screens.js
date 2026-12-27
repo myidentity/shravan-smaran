@@ -77,11 +77,13 @@ function straight(book, reader, say) {
   return button({ press: "read_book", value: book.id, word, label: `${book.name}. ${word}`, kind: "begins" });
 }
 
-/** Up to three, each with what speaks for it. */
+/** Up to three, each with what speaks for it. Where none of them can be read here, one more stands before them under a sentence of its own: the nearest that can, with its row's words. */
 function found(reader, say) {
+  const { near, found: some } = reader.shelf, rows = near ? [{ book: near, why: near.says }, ...some] : some;
   const one = ({ book, why }) => press(book, reader, say, html`<span class="stands-there">${coverOf(book, reader)}${lamp(book, reader)}</span><span class="why word-on"><span class="reason">${why}</span>${under(book, say)}</span>`,
     { why, beside: straight(book, reader, say) });
-  return whole(reader, say, html`${out(say, { press: "whole_shelf", word: say.shelf("whole") })}${itsField(reader, say)}`, html`<ul class="three-found" aria-label="${say.shelf("label.books")}" data-key="found">${reader.shelf.found.map(one)}</ul>`);
+  return whole(reader, say, html`${out(say, { press: "whole_shelf", word: say.shelf("whole") })}${itsField(reader, say)}${near && sentence(...say.shelf("nearest"))}`,
+    html`<ul class="three-found" aria-label="${say.shelf("label.books")}" data-key="found">${rows.map(one)}</ul>`);
 }
 
 /** A sentence over the whole shelf. `does`: the press in words. Where nothing can be asked any more there is no field. */

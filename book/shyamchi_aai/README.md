@@ -32,8 +32,8 @@ reader of the language has checked it, and there are mistakes in it. The voices 
 
 The other files of Night Two are called as those of Night One, `night-02.` in place of `night-01.`, and its part is `part-1`.
 
-Night One has two parts. Part one is lines 1 to 251; part two begins at line 252, "I am going to tell a memory about
-that", and is a story by itself.
+Night One has two parts. Part one is lines 1 to 251; part two begins at line 252, "I am going to tell you a memory of
+my mother and the Savitri vow.", and is a story by itself.
 
 **Of Night Two only a part is here:** sentences 112 to 220 of its page, from Ram's question about the wedding to the
 page's end. It is one part, number 1, lines 355 to 463. The 111 sentences before it, the page's title among them, are in
@@ -70,7 +70,8 @@ The last eight cost, and send nothing until you add `--yes`. One ledger in `data
 before the sum passes its `--limit`. The sound stays in `data/`, outside git.
 
 A line that says something else than the Marathi goes back to the model: `--doubt 300` has it read once more, `--anew 300`
-has it made from the start. No line is written by hand, but for [six of Night Two](#six-lines-of-night-two-that-were-put-right-by-hand).
+has it made from the start. No line is written by hand, but for [some of Night One](#lines-of-night-one-that-were-put-right-by-hand) and
+[six of Night Two](#six-lines-of-night-two-that-were-put-right-by-hand).
 
 **What was chosen by hand.** One spelling: the model wrote the port of Night Two as Harne, and it was changed to Harnai, as
 it is called in English. The meanings of some old or rare words, which the model is told for the English
@@ -110,7 +111,7 @@ beforehand. The machine's ear then heard each of the 84 new lines in each langua
 
 Every odd-numbered line, of Night One and of the part of Night Two, was listened to for four seconds from the second where it should start, by Sarvam's
 `saaras:v4`. A start matches when 0.7 or more of the words heard are words said there. In part two of Night One and in Night Two, in English and Kannada, that was the recording in one voice. Since the others have theirs the storyteller's lines are the
-same recordings at new seconds, and code has found every line of the four at its second to within a thousandth.
+same recordings at new seconds, but for five that were [put right by hand](#lines-of-night-one-that-were-put-right-by-hand) later, and code has found every line of the four at its second to within a thousandth.
 
 | | Night One, part one | Night One, part two | Night Two | Lines that did not match |
 |---|---|---|---|---|
@@ -125,6 +126,40 @@ In each of the eleven the words heard are the right line's, heard or spelled a l
 of Night One cut one line late on purpose, 16 of 20 starts failed, so the check does see a wrong start. For Night Two nothing
 was cut again: what was heard at each start was held against the line before it, and 49 of 54 failed in English, 50 of 54
 in Kannada. The check says nothing about whether a translation is right, and no person has listened from beginning to end.
+
+## Lines of Night One that were put right by hand
+
+An AI that was given the app to use as a stranger would, stopped at these lines of part two: it lost who speaks, or what is meant. **Seven English lines and eight Kannada ones were put right by the AI that wrote this code,
+not by Sarvam's model, and recorded anew. No reader of Kannada has read them, and no person has listened to them.** `night-01.en.second-read.tsv` and `night-01.kn.second-read.tsv` hold each as it was and as it is, and a test finds one more.
+Whoever makes this text anew (`book.text --anew`) loses them.
+
+**Lines 252 and 253 say something else than the Marathi.** There they point back at the line before them, which the app reads to nobody:
+
+| Line | The Marathi | As it was | As it is |
+|---|---|---|---|
+| 252 | मी त्यासंबंधीचीच एक आठवण सांगणार आहे. ("I am going to tell a memory about just that.") | I am going to tell a memory about that. | I am going to tell you a memory of my mother and the Savitri vow. |
+| | | ಆ ಸಂಬಂಧದ ಒಂದು ನೆನಪನ್ನು ನಾನು ಹೇಳಲಿದ್ದೇನೆ. | ನನ್ನ ತಾಯಿ ಮತ್ತು ಸಾವಿತ್ರಿ ವ್ರತದ ಬಗ್ಗೆ ಒಂದು ನೆನಪನ್ನು ನಾನು ನಿಮಗೆ ಹೇಳುತ್ತೇನೆ. |
+| 253 | आतापर्यंतची ही प्रस्तावनाच होती. ("All this so far was only the introduction.") | This was merely the introduction so far. | It happened like this. |
+| | | ಇಲ್ಲಿಯವರೆಗೆ ಇದೊಂದು ಪೀಠಿಕೆಯಷ್ಟೇ ಆಗಿತ್ತು. | ಅದು ನಡೆದದ್ದು ಹೀಗೆ. |
+
+The others were held against the Marathi:
+
+| Line | What had been wrong | As it was | As it is |
+|---|---|---|---|
+| 261 | the boy calls his mother by the word for "a mother" | ನಾನು ತಾಯಿಯ ಬಳಿಗೆ ಹೋಗಿ, 'ಏನು ತಾಯಿ?' ಎಂದು ಕೇಳಿದೆ. | ನಾನು ತಾಯಿಯ ಬಳಿಗೆ ಹೋಗಿ, 'ಏನಮ್ಮಾ?' ಎಂದು ಕೇಳಿದೆ. |
+| 263 | whose feet | Shall I press the feet? | Shall I press your feet? |
+| 265 | the feet are wretched, not she or he, and she asks how much one can press them | Wretched, how many days must I press it daily still? | These wretched feet, how long can you go on pressing them, day after day? |
+| | the same: "Poor thing, how many days" | ಪಾಪ, ಪ್ರತಿದಿನ ಎಷ್ಟು ದಿನ ಒತ್ತಬೇಕು? | ಈ ಹಾಳಾದ ಕಾಲುಗಳನ್ನು ದಿನಾ ಎಷ್ಟು ಅಂತ ಒತ್ತುವುದು? |
+| 266 | a mother does not say "sir" to her small son | ನೀನು ಕೂಡ ಸುಸ್ತಾಗಿರಬೇಕು, ಅಯ್ಯಾ. | ನಿನಗೂ ಸುಸ್ತಾಗಿರಬೇಕು, ಕಂದಾ. |
+| 270 | the same, and what she says sounded like a question | ಅಮ್ಮ ಮತ್ತೆ ಹೇಳಿದರು, "ಶ್ಯಾಮ್, ನೀನು ದಿನವಿಡೀ ಕೆಲಸ ಮಾಡಿ ಸುಸ್ತಾಗುತ್ತೀಯಾ, ಅಯ್ಯಾ. | ಅಮ್ಮ ಮತ್ತೆ ಹೇಳಿದರು, "ಶ್ಯಾಮ್, ನೀನು ದಿನವಿಡೀ ಕೆಲಸ ಮಾಡಿ ಸುಸ್ತಾಗುತ್ತೀಯ, ಕಂದಾ. |
+| 273 | he asks whether he ever said no | "Mother, haven't I ever said no?" | "Mother, have I ever said no?" |
+| 274 | the storyteller's words stood in quotation marks | "I said." | I said. |
+| 275 | she is moved, and her answer goes on after "No" | Mother said with emotion, "No." | Mother was deeply moved. She said, 'No. |
+| 276 | words that make no sentence. The new one says "no" with the word that he asks with in 273 | ನೀನು ಎಂದಿಗೂ ಇಲ್ಲೆ ಅಂತ ಹೇಳ್ತಾ ಇಲ್ಲೆ, ನೋಡು, ನಾಳೆಯಿಂದ ವಟಸಾವಿತ್ರಿ ವ್ರತ ಶುರುವಾಗ್ತದೆ. | ನೀನು ಎಂದೂ ಬೇಡ ಅನ್ನುವುದಿಲ್ಲ. ನೋಡು, ನಾಳೆಯಿಂದ ವಟಸಾವಿತ್ರಿ ವ್ರತ ಶುರುವಾಗುತ್ತದೆ. |
+| 340 | God was arrested. The Marathi says that Pundalik bound him and brought him; "by his devotion" was added, for that is how the legend means it | ದೇವರನ್ನು ಬಂಧಿಸಿ ತರುವಂತಾದನು. | ಅವನು ತನ್ನ ಭಕ್ತಿಯಿಂದ ದೇವರನ್ನೇ ಕಟ್ಟಿ ಕರೆತಂದನು. |
+
+The machine's ear heard the beginning of all fifteen where they should be, and each line of the mother's and the boy's among them, and Kannada line 252, from beginning to end. The other lines are the recordings that they were, at new seconds. Measured with the new ones, no two of the three voices stand nearer to each other than 3.9 semitones in either language. None of the three cards that are given
+rests on a line of these tables.
 
 ## Six lines of Night Two that were put right by hand
 

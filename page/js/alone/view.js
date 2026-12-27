@@ -1,11 +1,13 @@
 // Which screen it is. One function for each; the first that fits is drawn.
 
 import { home } from "../back/screens.js";
+import { html } from "../html.js";
 import { screen as ofACard } from "../cards/screens.js";
 import { screen as ofWhatSheKept } from "../kept/screens.js";
 import { screen as ofTheShelf } from "../shelf/screens.js";
 import { draw } from "./parts.js";
 import { ended, listening, stopped } from "./screens/book.js";
+import { allOfIt, piece } from "./screens/aside.js";
 import { again, awaited, first } from "./screens/first.js";
 import { answered, listens, over, thinks, typing } from "./screens/question.js";
 import { asked, text } from "./screens/text.js";
@@ -14,7 +16,16 @@ const IN_THE_BOOK = { reading: listening, paused: stopped, ended, text };
 const itsCards = (reader, say, app) => ofACard(reader.cards, say, app, (...how) => draw("reader", ...how));
 const PHASES = { field: typing, sending: typing, listening: listens, thinking: thinks, answer: answered };
 
-export const screen = (reader, say, app) => pick(reader)(reader, say, app);
+const OVER = { comes_from: [first], piece: [listening, stopped, ended, text] }; // what may stand over a screen (`reader.aside`), and over which
+
+/** What stands over a screen goes when that one does, as at the end, where her cards come. */
+export function screen(reader, say, app) {
+  const under = pick(reader);
+  if (reader.aside && !OVER[reader.aside.what].includes(under)) reader.aside = null;
+  const { what, address } = reader.aside ?? {};
+  if (what === "comes_from" && reader.books.comesFrom) return allOfIt(reader, say, app);
+  return what === "piece" ? html`${piece(address, say)}${under(reader, say, app)}` : under(reader, say, app);
+}
 
 function pick(reader) {
   const { place, question, way } = reader;

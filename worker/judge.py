@@ -4,6 +4,7 @@ order, and nothing is given back before it has.
 
 import asyncio
 import logging
+import re
 from dataclasses import dataclass, replace
 
 from book.about import about_at
@@ -27,7 +28,8 @@ NOT_KNOWN = "not_known"  # of the book itself, its writer or this app: the sheet
 LINE = "line"  # in writing only: the book's own line is the whole answer
 ENGLISH = "en"  # in which every answer in writing is written and proved: there the proof was measured to hold
 TO_PROVE = "to prove"
-THE_WORLD = "the world"  # needs no line, unless the answer names somebody of the story
+THE_WORLD = "the world"  # needs no line, unless the answer names somebody of the story, or in writing says something of the book
+SAYS_OF_THE_BOOK = re.compile(r"\b(?:the|this) book\b|\b(?:in|of) (?:the|this) story\b", re.IGNORECASE)  # an old story, of a word or a vow, is another one
 THE_BOOK = "the book"  # the book itself: proved by the sheet about it (`book/about.py`), never by a line
 
 FRIENDS = 0.5
@@ -93,6 +95,8 @@ class Judge:
         answer = await self._decided(told, ask, checking, writing)
         if answer.kind == ANSWER and ask.in_writing:
             answer = await self._for_the_reader(told, ask, answer)
+        if answer.kind == NOT_TOLD and ask.in_writing and (line := await self._line(told, ask)):
+            answer = Answer(LINE, rests_on=line)
         return answer if answer.kind in (ANSWER, LINE) else Answer(answer.kind, self._sentences(ask.language)[answer.kind])
 
     async def line_under(self, ask, question, answer):
@@ -142,8 +146,8 @@ class Judge:
             log.warning("an answer was not put into %s: %s", language, type(problem).__name__)
             return None
 
-    async def _line(self, told, ask, answer):
-        """Only one that the book has in her language: nobody is shown a line in another."""
+    async def _line(self, told, ask, answer=None):
+        """The line under this answer; without one, the line that answers the question itself. Only one that the book has in her language: nobody is shown a line in another."""
         found = await rests_on(told, answer, ask, lambda state, asked: self._begin(self._check(state, asked), CHECK_SILENT))
         return found if found and self._night.line(ask.language, found.line) else None
 
@@ -172,7 +176,7 @@ class Judge:
                 return await self._by_the_sheet(told, text, about) or unknown
             if self._needs_no_proof(kind, ask, text, language) or await self._proved(told, text):
                 return Answer(ANSWER, text)
-            return await self._less(told, ask, text) if ask.in_writing else Answer(NOT_TOLD)
+            return await self._less(told, ask, text, kind) if ask.in_writing else Answer(NOT_TOLD)
         except OutOfMoney:
             raise
         except Exception as problem:  # whatever went wrong: an answer that was not checked is not said
@@ -195,7 +199,9 @@ class Judge:
         """Of somebody who comes only in a later night, or in another book, the lines must tell it, whatever she asked: what a model knows of them from elsewhere is the story to come."""
         if names_a_stranger(self._night, ask.line, text, language):
             return False
-        return not self._night.names_somebody(text, language, ask.line) if kind == THE_WORLD else kind == ANSWER and not ask.in_writing
+        if kind == THE_WORLD:
+            return not (self._night.names_somebody(text, language, ask.line) or (ask.in_writing and SAYS_OF_THE_BOOK.search(text)))
+        return kind == ANSWER and not ask.in_writing
 
     async def _by_the_sheet(self, told, text, about):
         """The answer about the book itself as far as the sheet has it: whole, or its first sentence, or None."""
@@ -207,16 +213,25 @@ class Judge:
                 return Answer(ANSWER, one, by_the_sheet=True)
         return None
 
-    async def _less(self, told, ask, text):
-        """What may be said of an answer in writing that says more than the lines: its first sentence, or the line alone, or nothing."""
+    async def _less(self, told, ask, text, kind):
+        """What may be said of an answer in writing that says more than the lines: its first sentence, or what a word is in general, or the line alone, or nothing."""
         first = first_sentence(text)
-        if first != text and await self._proved(told, first):
+        if first != text and (self._needs_no_proof(kind, ask, first, told.code) or await self._proved(told, first)):
             return Answer(ANSWER, first)
+        if kind == THE_WORLD and (general := await self._in_general(told, ask, text)):
+            return Answer(ANSWER, general)
         line = await self._line(told, ask, first)
         return Answer(LINE, rests_on=line) if line else Answer(NOT_TOLD)
 
+    async def _in_general(self, told, ask, text):
+        """What a word or a custom is, asked for once more without the book; None where that still says something of the book, or of anybody in it."""
+        text = await self._that_may_be_said(told, ask, await asyncio.shield(self._begin_to_write(told.in_general(text))))
+        if not text or not can_be_spoken(text, told.code) or about_at(self._night, ask.line).is_spoken_of(text, told.code):
+            return None
+        return text if self._needs_no_proof(THE_WORLD, ask, text, told.code) else None
+
     async def _proved(self, told, text):
-        looks = await asyncio.shield(self._begin(self._check(told.state, told.proof_of(text)), CHECK_SILENT))
+        looks = await asyncio.shield(self._begin(self._check(told.proves, told.proof_of(text)), CHECK_SILENT))
         return holds(looks)
 
     def _check(self, state, questions):

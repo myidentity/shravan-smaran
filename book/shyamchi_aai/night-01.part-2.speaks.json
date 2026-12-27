@@ -5,7 +5,7 @@
  },
  "261": {
   "en": [["teller", "I went to my mother and asked,"], ["shyam", "\"What is it, mother?\""]],
-  "kn": [["teller", "ನಾನು ತಾಯಿಯ ಬಳಿಗೆ ಹೋಗಿ,"], ["shyam", "'ಏನು ತಾಯಿ?'"], ["teller", "ಎಂದು ಕೇಳಿದೆ."]]
+  "kn": [["teller", "ನಾನು ತಾಯಿಯ ಬಳಿಗೆ ಹೋಗಿ,"], ["shyam", "'ಏನಮ್ಮಾ?'"], ["teller", "ಎಂದು ಕೇಳಿದೆ."]]
  },
  "262": "shyam",
  "263": "shyam",
@@ -18,13 +18,13 @@
  "267": "mother",
  "270": {
   "en": [["teller", "Mother said again,"], ["mother", "\"Shyam, you get tired working all day, dear."]],
-  "kn": [["teller", "ಅಮ್ಮ ಮತ್ತೆ ಹೇಳಿದರು,"], ["mother", "\"ಶ್ಯಾಮ್, ನೀನು ದಿನವಿಡೀ ಕೆಲಸ ಮಾಡಿ ಸುಸ್ತಾಗುತ್ತೀಯಾ, ಅಯ್ಯಾ."]]
+  "kn": [["teller", "ಅಮ್ಮ ಮತ್ತೆ ಹೇಳಿದರು,"], ["mother", "\"ಶ್ಯಾಮ್, ನೀನು ದಿನವಿಡೀ ಕೆಲಸ ಮಾಡಿ ಸುಸ್ತಾಗುತ್ತೀಯ, ಕಂದಾ."]]
  },
  "271": "mother",
  "272": "shyam",
  "273": "shyam",
  "275": {
-  "en": [["teller", "Mother said with emotion,"], ["mother", "\"No.\""]],
+  "en": [["teller", "Mother was deeply moved. She said,"], ["mother", "'No."]],
   "kn": [["teller", "ಅಮ್ಮ ಭಾವುಕರಾಗಿ ಹೇಳಿದರು,"], ["mother", "\"ಇಲ್ಲ."]]
  },
  "276": "mother",

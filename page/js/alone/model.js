@@ -48,6 +48,7 @@ export class Reader {
     this.anew = null; // whether she has begun a night again that she has finished, as this page knows it before the server says so
     this.waiting = 0; // presses that have no answer yet
     this.told = null; // the last screen the server has heard of
+    this.aside = null; // what stands over the screen for as long as she looks at it (`screens/aside.js`): {what: "comes_from"}, or {what: "piece", address}
     this.untold = []; // what she has seen while there was no line
     this.nights = new Nights(() => this.follow());
     this.book = new Book({ moved: () => this.moved(), ended: () => this.ended(), heldBack: (yes) => this.change({ held: yes }) });

@@ -54,17 +54,17 @@
    }
   },
   {
-   "id": "panchatantra",
+   "id": "shyamchi_aai",
    "says": {
-    "en": "Stories with talking animals, for a child",
-    "kn": "ಮಾತನಾಡುವ ಪ್ರಾಣಿಗಳ ಕಥೆಗಳು, ಮಗುವಿಗೆ"
+    "en": "A story about a mother, to hear with mine",
+    "kn": "ಅಮ್ಮನ ಜೊತೆ ಕೇಳಲು, ಒಬ್ಬ ಅಮ್ಮನ ಕಥೆ"
    }
   },
   {
-   "id": "sherlock_holmes",
+   "id": "koti_chennaya",
    "says": {
-    "en": "A detective and his friend",
-    "kn": "ಒಬ್ಬ ಪತ್ತೇದಾರ ಮತ್ತು ಅವನ ಗೆಳೆಯ"
+    "en": "An old folk tale about a healer",
+    "kn": "ಮದ್ದು ಬಲ್ಲ ಒಬ್ಬ ಹೆಂಗಸಿನ ಹಳೆಯ ಜನಪದ ಕಥೆ"
    }
   }
  ],
@@ -159,7 +159,27 @@
    "language": "kn",
    "says": {
     "en": "A chief treads on a thorn, and one woman alone can heal him.",
-    "kn": "ಒಬ್ಬ ನಾಯಕ ಮುಳ್ಳನ್ನು ತುಳಿಯುತ್ತಾನೆ; ಅವನನ್ನು ಗುಣಪಡಿಸಬಲ್ಲವಳು ಒಬ್ಬಳೇ ಮಹಿಳೆ."
+    "kn": "ಒಬ್ಬ ಬಲ್ಲಾಳ ಮುಳ್ಳನ್ನು ತುಳಿಯುತ್ತಾನೆ; ಅವನನ್ನು ಗುಣಪಡಿಸಬಲ್ಲವಳು ಒಬ್ಬಳೇ ಮಹಿಳೆ."
+   },
+   "comes_from": {
+    "en": {
+     "short": "The printing of 1924, read from a scan",
+     "says": [
+      "This is the book as the Balasahitya Mandala printed it in 1924.",
+      "Its scan lies in the Internet Archive, and came there from the Osmania University Digital Library.",
+      "Sarvam’s Document AI read the scan, and an AI put 26 places right.",
+      "The English is a translation by AI. No reader of Kannada has checked either."
+     ]
+    },
+    "kn": {
+     "short": "1924ರ ಮುದ್ರಣ, ಸ್ಕ್ಯಾನ್‌ನಿಂದ ಓದಿದ್ದು",
+     "says": [
+      "ಇದು 1924ರಲ್ಲಿ ಬಾಲಸಾಹಿತ್ಯ ಮಂಡಲ ಅಚ್ಚು ಹಾಕಿದ ಪುಸ್ತಕ.",
+      "ಇದರ ಸ್ಕ್ಯಾನ್ ಇಂಟರ್ನೆಟ್ ಆರ್ಕೈವ್‌ನಲ್ಲಿದೆ. ಅಲ್ಲಿಗೆ ಅದು ಉಸ್ಮಾನಿಯಾ ವಿಶ್ವವಿದ್ಯಾಲಯದ ಡಿಜಿಟಲ್ ಗ್ರಂಥಾಲಯದಿಂದ ಬಂದಿದೆ.",
+      "ಸ್ಕ್ಯಾನ್ ಓದಿದ್ದು ಸರ್ವಂನ ಡಾಕ್ಯುಮೆಂಟ್ ಎಐ. ಅದರಲ್ಲಿ 26 ಕಡೆ ಇನ್ನೊಂದು ಎಐ ಸರಿಪಡಿಸಿದೆ.",
+      "ಕನ್ನಡ ಬಲ್ಲ ಯಾರೂ ಇದನ್ನು ಪರಿಶೀಲಿಸಿಲ್ಲ."
+     ]
+    }
    },
    "moods": "an old tale sung on the west coast, a chief and a healer, medicine and envy, two brothers, for all ages, Kannada of 1924",
    "free": {

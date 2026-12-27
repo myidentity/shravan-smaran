@@ -3,6 +3,7 @@ two persons: whatever a model is told about somebody's question is built by `tol
 """
 
 import json
+import re
 from dataclasses import dataclass
 
 from book.about import about_at
@@ -129,12 +130,26 @@ PROOF_BY_THE_SHEET = {
 
 RESTS_ON = 'A reader asked: "{question}" and is told: "{answer}" Which one line tells this most plainly?'
 NO_LINE, NO_LINE_TELLS = "none", "no single line tells it, or it needs none: what a word means, a custom, a place."
+ANSWERED_BY = 'A reader asked: "{question}" Which one line answers this most plainly?'  # without an answer: before a reader is told that the book has not told it yet
+NO_LINE_ANSWERS = "no line answers it: the lines tell only something near it, or nothing of it."
 LINES_AT_ONCE = 250  # a choice holds 255 at most
 
+
+# How two people are related is asked in Kannada with a word that says "what must she become to them?", and was answered so: "She becomes the mother of Koti and Chennaya". Only where it ends the
+# question: "ಏನಾಗಬೇಕು ಅಂತ ಆಸೆ?" does ask what somebody wants to become.
+ASKS_HOW_RELATED = re.compile(r"ಏನಾಗಬೇಕು[\s?.!]*$")
+HOW_RELATED = (
+    '\n\nIn this question "ಏನಾಗಬೇಕು" asks how the one is related to the other: "What is she to them?" Say what somebody is to the other, as in "She is their mother.", and not what anybody becomes or '
+    "has to become."
+)
 
 WITHOUT_IT = (
     'You wrote "{said}". The book has not come to that name yet. Write the same answer once more, in {language}, without it and '
     "without anything that you know of it. Write only the answer."
+)
+IN_GENERAL = (
+    "The reader asks what this is in general. Write it once more in {language}, in one or two plain sentences, from general knowledge alone, with nothing of the book, of its story or of anybody in it. "
+    "Write only the answer."
 )
 
 
@@ -144,14 +159,15 @@ class Told:
 
     question: str
     to_write: list  # the messages for the model that writes the answer
-    state: str  # for the model that checks: who is who, and the same lines in English
+    state: str  # for the model that checks, before an answer: who is who, and the same lines in English
     questions: dict  # what the checking model is asked before anything may be said
     language: str  # the name of the answer's language, for the model
     code: str  # and its code
     who: str
-    lines: dict  # {number: line in English} of everything that may be told
+    lines: dict  # {number: line in English}: one of these stands under an answer
     about: str = ""  # what is known of the book itself, for the model that checks
     book: object = FIRST  # the one they are asked of (`book/books.py`)
+    proves: str = ""  # as `state`, for the proof of a finished answer: in writing only the lines that somebody at her place can have heard here
 
     def once_more(self, answer, said):
         """The messages that ask for the answer again. `said`: the words in it that make somebody of the book ours."""
@@ -160,6 +176,10 @@ class Told:
     def without(self, answer, name):
         """The same where a name stands in it that the book has not come to."""
         return self._again(answer, WITHOUT_IT.format(said=name, language=self.language))
+
+    def in_general(self, answer):
+        """The same where a word or a custom was asked for, and what came leans on the book with something that nothing proves."""
+        return self._again(answer, IN_GENERAL.format(language=self.language))
 
     def _again(self, answer, fault):
         return [*self.to_write, {"role": "assistant", "content": answer}, {"role": "user", "content": fault}]
@@ -170,7 +190,7 @@ class Told:
         return "\n".join(message["content"] for message in self.to_write if message["role"] != "system")
 
     def proof_of(self, answer):
-        """What the checking model is asked about a finished answer, with the same state."""
+        """What the checking model is asked about a finished answer, with `proves`."""
         asked = TO_BE_TOLD.format(question=self.question, answer=answer)
         return {name: yes_or_no(asked + question) for name, question in (PROOF | {"adds": f"Does the answer {of(self.book).adds}?"}).items()}
 
@@ -181,12 +201,18 @@ class Told:
     def rests_on(self, answer):
         """[(state, questions)]: which line of the book stands under this answer, one request for each stretch of the lines that may be
         told. There is no other line in them, so none that comes later can be chosen."""
-        asked = RESTS_ON.format(question=self.question, answer=answer)
+        return self._which_line(RESTS_ON.format(question=self.question, answer=answer), NO_LINE_TELLS)
+
+    def answered_by(self):
+        """The same of the question alone: which line answers it."""
+        return self._which_line(ANSWERED_BY.format(question=self.question), NO_LINE_ANSWERS)
+
+    def _which_line(self, asked, none):
         numbers = list(self.lines)
         for start in range(0, len(numbers), LINES_AT_ONCE):
             stretch = {f"{number:03}": self.lines[number] for number in numbers[start : start + LINES_AT_ONCE]}
             state = STATE.format(who=self.who, lines=as_told(self.book, dict(zip(numbers[start:], stretch.values())), lambda number, words: f"{number:03}\t{words}"))
-            choice = {"type": "choice", "instructions": asked, "criteria": stretch | {NO_LINE: NO_LINE_TELLS}}
+            choice = {"type": "choice", "instructions": asked, "criteria": stretch | {NO_LINE: none}}
             yield state, {"line": choice}
 
 
@@ -209,16 +235,18 @@ def told_to(ask, question, night, notebook):
         others=about.others,
         about=about.text((ask.language,)),
         lines=_lines(night, ask.line, ask.language),
-    ) + about.beside(question, words["language"])
+    ) + about.beside(question, words["language"]) + (HOW_RELATED if ASKS_HOW_RELATED.search(question) else "")
     messages = [{"role": "system", "content": instruction}]
     for earlier, answer, line in exchanges:
         answer = answer or night.up_to(line, ask.language)[line]
         messages += [{"role": "user", "content": earlier}, {"role": "assistant", "content": answer}]
     messages.append({"role": "user", "content": question})
-    state = STATE.format(who=who, lines=_lines(night, ask.line, "en"))
+    everything, heard = night.up_to(ask.line, "en"), night.heard_up_to(ask.line, "en")
+    state = STATE.format(who=who, lines=as_told(book, everything, language="en"))
+    proves = STATE.format(who=who, lines=as_told(book, heard, language="en")) if ask.in_writing else state  # aloud it stays as it was measured
     return Told(
-        question, messages, state, _questions(question), words["language"], ask.language, who, night.up_to(ask.line, "en"),
-        SHEET.format(others=about.others, about=about.text()), book,
+        question, messages, state, _questions(question), words["language"], ask.language, who, heard if ask.in_writing else everything,
+        SHEET.format(others=about.others, about=about.text()), book, proves,
     )  # fmt: skip
 
 

@@ -87,6 +87,20 @@ def test_nor_one_that_says_too_much_or_what_nobody_knows(shelf_of, way, to):
         shelf_of(FIRST, changed(SECOND, *way, to=to))
 
 
+COMES_FROM = {code: {"short": "From a well", "says": ["Somebody wrote it down."]} for code in ("en", "kn")}
+
+
+def test_where_a_book_comes_from_is_told_where_its_row_says_it(shelf_of):
+    first, second = shelf_of(FIRST, changed(SECOND, "comes_from", to=COMES_FROM)).told("kn", {})["books"]
+    assert "comes_from" not in first and second["comes_from"] == COMES_FROM["kn"]
+
+
+@pytest.mark.parametrize(("way", "to"), [(("kn",), None), (("kn", "short"), " "), (("en", "says"), []), (("en", "says"), ["", "It has a rope."]), (("en", "says"), "One sentence.")])
+def test_and_is_never_half_there(shelf_of, way, to):
+    with pytest.raises(Plain, match="the_well may not stand on the shelf: where it comes from"):
+        shelf_of(FIRST, changed(changed(SECOND, "comes_from", to=COMES_FROM), "comes_from", *way, to=to))
+
+
 def test_no_book_stands_there_twice_and_an_example_brings_one_that_is_there(shelf_of):
     with pytest.raises(Plain, match="twice"):
         shelf_of(FIRST, SECOND, SECOND)
@@ -106,7 +120,7 @@ def test_the_first_row_takes_its_name_its_writer_and_its_sentence_from_the_pages
 
 
 def test_a_page_is_told_what_it_shows_and_nothing_else_of_a_row(shelf_of):
-    told = shelf_of(FIRST, SECOND).told("kn", {"shyamchi_aai": 2})
+    told = shelf_of(FIRST, SECOND, examples=[{"id": "shyamchi_aai", "says": EXAMPLES[0]["says"]}]).told("kn", {"shyamchi_aai": 2})
     assert told == {
         "books": [
             {**told["books"][0], "id": "shyamchi_aai", "language": "ಮರಾಠಿ", "years": "1899 ರಿಂದ 1950", "nights": 2},
@@ -115,6 +129,12 @@ def test_a_page_is_told_what_it_shows_and_nothing_else_of_a_row(shelf_of):
         "examples": ["ನೀರಿನ ಬಗ್ಗೆ ಏನಾದರೂ"],
     }
     assert set(told["books"][0]) == {"id", "name", "writer", "years", "language", "says", "nights"}
+
+
+@pytest.mark.parametrize(("here", "says"), [({}, []), ({"the_well": 1}, ["Something about water"]), ({"shyamchi_aai": 2}, ["A mother"]), ({"shyamchi_aai": 2, "the_well": 1}, ["Something about water", "A mother"])])
+def test_an_example_is_told_only_while_its_book_can_be_read(shelf_of, here, says):
+    shelf = shelf_of(FIRST, SECOND, examples=[*EXAMPLES, {"id": "shyamchi_aai", "says": {"en": "A mother", "kn": "ಒಬ್ಬ ತಾಯಿ"}}])
+    assert shelf.told("en", here)["examples"] == says
 
 
 # Which can be read

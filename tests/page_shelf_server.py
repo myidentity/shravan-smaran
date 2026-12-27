@@ -11,6 +11,7 @@ CODES = ("en", "kn")
 MOST_LETTERS = 300
 MOST_BYTES = 1_000_000  # of one recording
 SHELF = ("ask_shelf", "hear_shelf")
+THIRD_BOOK = "koti_chennaya"
 GHOST = {"id": "hungry_stones", "why": "A tax collector moves alone into an old white palace that everybody else avoids."}
 
 
@@ -18,6 +19,7 @@ class HasShelf:
     def _begin_shelf(self):
         self.shelf_asks = True  # whether the shelf can be asked at all
         self.shelf_is_away = False  # nothing comes from its address
+        self.here_too = {}  # {the id of a book that the shelf says can be read, beside those that this server has: how many of its nights}
         self.shelves_asked = []  # the language, each time a page has fetched the shelf
         self.brings = {"how": "found", "books": [GHOST]}  # what an asking brings; None: nothing comes
         self.brings_after = 0.05
@@ -32,12 +34,12 @@ class HasShelf:
         app.router.add_post("/shelf/heard/{word}", self._heard)
 
     async def _shelf(self, request):
-        """The real shelf, with as many nights of each book as are here."""
+        """The real shelf, with as many nights of each book as are here: so its examples too are those of the books that are."""
         code = request.match_info["language"]
         self.shelves_asked.append(code)
         if self.shelf_is_away:
             return web.Response(status=503)
-        here = {name: len(book.nights) for name, book in self.books_here().items()}
+        here = {name: len(book.nights) for name, book in self.books_here().items()} | self.here_too
         return web.json_response({**load_shelf().told(code, here), "asks": self.shelf_asks})
 
     async def _take_of_the_shelf(self, message):
@@ -83,5 +85,6 @@ class HasShelf:
         return web.Response(status=503) if self.hears is None else web.Response(text=json.dumps({"text": self.hears}), content_type="application/json")
 
 
-def found(q, how="found", books=()):
-    return {"t": "shelf_found", "q": q, "how": how, "books": list(books)}
+def found(q, how="found", books=(), **near):
+    """`near`: as the server says it, only where none of the books can be read."""
+    return {"t": "shelf_found", "q": q, "how": how, "books": list(books), **near}

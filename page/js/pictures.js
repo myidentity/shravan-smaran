@@ -56,16 +56,16 @@ class Pictures {
   }
 
   /** What stands under the words: the picture of the moment if it has come, and the one before it while that fades. A node keeps
-   * its key, so a drawing in the middle of a fade begins nothing anew. To a screen reader it is decoration. */
-  scene() {
+   * its key, so a drawing in the middle of a fade begins nothing anew. To a screen reader it is decoration. `press`: what opens it, where it can be opened. */
+  scene(press = null) {
     const one = (address, how) => this.has(address) && html`<span class="pic ${how}" data-key="${address}"><img alt="" src="${this.url(address)}"></span>`;
-    return html`<div class="moment" data-key="moment">${this.before && one(this.before, "out")}${one(this.now, "in")}</div>`;
+    return html`<div class="moment" data-key="moment">${this.before && one(this.before, "out")}${one(this.now, "in")}${this.has(this.now) && press}</div>`;
   }
 
   /** By eye a picture stands once in the text, like a plate in a book. Its room is there before its image has come. Whoever draws the text asks for
-   * it in time with `want`, and closes the plate of one that cannot be had (alone/plates.js). */
-  plate(address) {
-    return html`<figure class="plate" data-key="plate ${address}">${this.has(address) && html`<img alt="" src="${this.url(address)}">`}</figure>`;
+   * it in time with `want`, and closes the plate of one that cannot be had (alone/plates.js). `press`: as above. */
+  plate(address, press = null) {
+    return html`<figure class="plate" data-key="plate ${address}">${this.has(address) && html`<img alt="" src="${this.url(address)}">${press}`}</figure>`;
   }
 }
 

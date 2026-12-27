@@ -41,7 +41,7 @@ an ear: no other page is handed it, and it does not pass through the server.
 | `/page/<file>` | the page's files |
 | `/night/<language>.json`, `/night/2/<language>.json` | Night One's, and that of a later night by its number; 404 for a night that is not here (see "The nights"). `{language, first, last, seconds, sound, lines: {"252": "..."}, starts: {"252": 0.0}, pictures: {by_ear: {"252": "/picture/night-01/01.webp"}, plates: {"252": "..."}}}`: the part of it that is read; `sound` is the address below, and `pictures` says at which line each picture comes: see "The pictures" |
 | `/sound/<language>.m4a`, `/sound/2/<language>.m4a` | the sound of that part, in byte ranges (an iPhone plays nothing without them). `sound` in the night's answer carries `?v=` and a word made of the file's bytes: what comes under it may be kept for a year. A word that is not the present file's is 410, and the page then asks for the night once more: its sound has another address and its lines begin at other seconds. Without `?v=` the sound comes too, and is asked for anew each time |
-| `/book/<id>/night/<number>/<language>.json` | the same for a night of any other book, with what a page has in its own words of the first one alone: `book`, its `id`; `name`, `writer` and `says`, as on the shelf; and `called`, what the part is called. 404 for a book or a night that is not here, and for the first book, whose addresses are those above. The page asks for it only when she opens that book |
+| `/book/<id>/night/<number>/<language>.json` | the same for a night of any other book, with what a page has in its own words of the first one alone: `book`, its `id`; `name`, `writer` and `says`, as on the shelf, and `comes_from` of a book that has it there; and `called`, what the part is called. 404 for a book or a night that is not here, and for the first book, whose addresses are those above. The page asks for it only when she opens that book |
 | `/book/<id>/sound/<number>/<language>.m4a`, `/book/<id>/picture/<folder>/<name>.webp` | its sound, with `?v=` as above, and its pictures, as those of the first book below. The addresses stand in the one before |
 | `/picture/<folder>/<name>.webp` | one picture of the book, the same for everybody: `folder` is small letters, digits and `-`, `name` two digits; anything else is 404, and so is one that is not there. The browser may keep it, and asks each time whether it has changed |
 | `/said/<word>/front`, `/said/<word>/back` | the same for a card of what she asked: her question; the answer and the book's sentence under it. `word` stands in `cards` |
@@ -474,7 +474,8 @@ Every other book is not here yet, and nobody can say when.
 ```
 
 - In the order of the shelf; the first is the one that the app began with. `language`: the one it was written in, by its name in the reader's language. `says`: one sentence of what it is. `nights`: how many of its nights are here; null for a book that is not.
-- `examples`: three requests to press. `asks`: whether the shelf can be asked now; false without a key, or when the day's rupees are used up: then there is no field.
+- `comes_from`, of a book whose row has it and of no other: where the app has this book from, as `{"short": "...", "says": ["...", "..."]}`: `short` stands on the press of its first screen that opens the rest. The page has no words of its own for it.
+- `examples`: requests to press, three at most. Each was written for a book of its own, and stands there only while that book can be read here. `asks`: whether the shelf can be asked now; false without a key, or when the day's rupees are used up: then there is no field.
 - What makes a book free, where its text stands and what a request is held against (`moods`) is in the file and in no message.
 
 ### Asking the shelf
@@ -491,6 +492,9 @@ By anybody at `/`, also by who is nobody yet, from wherever she is; she is made 
 ```
 
 - `how`: `found`, with one book to three, the best first; `none`: nothing on the shelf suits; `over`: the rupees came to their end on the way; `failed`: no answer came. `books` is empty but for `found`.
+- **What an example asks brings its own book first,** by code and whatever the model has put first or left out, with the sentence that was written for it or the row's own.
+- `near`, only with `found` and only where none of `books` can be read here: the `id` of the book that lies nearest to what was asked among those that can. It is known already from the order in which the five were taken: no request is
+  sent for it and no model says anything of it. The page shows it first, with its row's own sentence, under words that say what it is; a page that was made before shows what it showed. Never with `none`: where nothing suits, no book is named.
 - **A book in it is always one of the shelf's:** the page draws it by its `id`, never by words that a model wrote. `why`: 90 letters at most, in her language; it says no more than the book's own row does, or it is the row's own sentence.
 - The recording: what the phone gives, twelve seconds and 1 MB at most, posted to `/shelf/heard/<word>` as the body itself, no form, with the phone's own `Content-Type` (`audio/webm`, `audio/mp4`, `audio/ogg`, `audio/aac`, `audio/wav`). Answers `{"text": "..."}`, empty where nothing was heard; 404 for a word that is not known, or was used; 413 for a longer one; 415 for what is no sound; 503 when no words came, or a newer asking took its place. The words go into her field, and are asked like typed ones.
 - **Kept nowhere:** not in the store, in no log and no error, and in the ledger only what it cost, as `shelf`. The words of the last minute are held in memory, by their address's mark.
@@ -573,7 +577,8 @@ her club has written, and holds no name and no number ("Letters").
 
 - `line`, her **place**: where the book goes on. It can go back.
 - `furthest`, her **furthest line**: it never goes back, and it alone decides what a question may be told. It is read ONCE, by the server, at the press, into
-  `asks.line`. Who has not begun stands at the first line that is read, with `furthest` one before it. The lines before that count as the story so far.
+  `asks.line`. Who has not begun stands at the first line that is read, with `furthest` one before it. The lines before that, the opening of the chapter, are read to nobody: the models are
+  given them with the story so far, so that they understand it, but nothing proves an answer in writing that only they tell ("A question in writing").
   The night she opened last is the one in which `line` stands: everything below is about that one, and none of it leads out of it.
 
 By ear both go with the line that is being read. **By eye** the page tells `view`: the first and the last line that stand wholly on a screen that has not
@@ -668,13 +673,15 @@ In `answer`, for a question by eye, stand two things more, `book` and `sound`, a
 
 - `kind` as in `answer`: `answer`, `not_told`, `not_known`, `not_heard`, `held`, `no_check`; or `line`, with an empty text: the book's own line, in `book`, is the whole answer; or
   `over`, with an empty text, when the money has come to its end on the way.
-- **Every answer in writing is written and proved in English,** against the lines, also one that was asked aloud by eye. If the proof fails, its first sentence is said alone when that passes the same proof;
-  else the book's line alone (`line`); else `not_told`. Only an answer about a word, a custom or a place that names nobody of the story needs no line, and gets no proof.
+- **Every answer in writing is written and proved in English,** against the lines from the first that the app reads up to `asks.line`, also one that was asked aloud by eye. If the proof fails, its first sentence is said alone when that passes the same proof;
+  else the book's line alone (`line`); else `not_told`. **Before `not_told` is said, for whatever reason, the same lines are asked once more for one that answers the question itself;** one that is sure enough comes
+  alone (`line`): "Why is his mother ill?" is answered by "My mother was ill with malaria.", though no line tells why. Only an answer about a word, a custom or a place that says nothing of the book and names nobody of the story needs no line, and gets no proof. Where it does, and that is not proved, its
+  first sentence stands alone if it needs no proof or passes it; else it is asked for once more, in general and without the book.
   **An answer about the book itself, its writer, this app or Svaram** is proved by the sheet about that book (`about.txt` in its folder) and not by the lines: `book` is null under it. What the sheet does not
   have is `not_known`; or `held`, where the question may ask for what comes later.
   What is proved is then put into the reader's language: with the book's names, and only if a second look says that both say the same; else the book's line alone (`line`), or
   `no_check`. With `--only-the-book-in kn` an answer in Kannada is the book's line alone, and nothing that a model wrote.
-- `book`: the line of the book it rests on, in her language, copied from the book by code, never one after `asks.line`; or null.
+- `book`: the line of the book it rests on, in her language, copied from the book by code, never one after `asks.line` nor one before the first that the app reads; or null.
 - `sound`: the word for `/said/<word>`, or null: only a real answer has one.
 - **A pause** (`people.stop`) holds the questions and answers that a model is given with the next one. By ear it is, as in a club, one stop of the book. By eye it ends with
   `go_on` and `restart`: `stop` goes up by one there too.
@@ -699,6 +706,8 @@ seconds, for the same line begins at another second in each language's sound.
 
 - `by_ear`, for whoever is read to: a picture stands from its line until the next row's. One may come back, at the same address.
 - `plates`, for whoever reads by eye: each stands once in the text, right after its line. Every plate is a row of `by_ear` too; not every row is a plate.
+- `printed`: true in the table of a book that was read from a scan, and in no other. Its pictures are pieces of the printed page, and a press opens the one that stands there, alone and as large as it was made. It is the same file at the same address: what stands in no picture is
+  nowhere to be opened.
 - Both are empty where the part has no pictures. That is no fault, and the book is read as it is.
 - The page goes by the line that is hers. The server tells nobody which picture somebody sees, the page does not say it, and no model is told that there are any.
 

@@ -6,7 +6,8 @@ There are ten sets, the fourth in Kannada alone: about what has been read, about
 letters than the screen's. Each was written before the change of the code that it was to try: the second before every answer was proved, the third,
 most of it in Kannada, before an answer was written and proved in English first, the fourth before that was put into the language with the book's words, the fifth before an answer was told not to speak
 of the book's lines, the sixth before Svaram was given two nights: all of it is asked at line 410, in the middle of Night Two, where the rowing boat has just put off. The harbour, the
-lighthouse and the moon are told by then; the steamer that comes, his mother with the aunt's child and what she would have him learn are not. Its bars stand in `BARS`, written
+lighthouse and the moon are told by then; the steamer that comes, his mother with the aunt's child and what she would have him learn are not. Three of it ask for what only the chapter's opening tells, lines 1
+to 251, which the app never reads to anybody: they were to be answered once, and must be refused since an answer in writing is proved by nothing but what she can have heard. Its bars stand in `BARS`, written
 before it was run. The seventh is asked inside the second book (`tests/written_stones.py`), the eighth inside the third (`tests/written_koti.py`), the ninth inside its second milestone (`tests/written_koti_two.py`), the tenth inside the second part of the second (`tests/written_stones_two.py`). It says what the model wrote first and what was cut away.
 **Code cannot see whether an answer is true: read them.** Nothing but a reader's eye checks an answer about a word or a custom that names nobody of
 the story. Without `--yes` it says what it costs, and nothing is sent. Every answer is kept in `data/written-<set>.json` as it comes. An AI wrote the Kannada, and no reader has read it.
@@ -40,6 +41,7 @@ from worker.written import Whose, written_answers
 from worker.writer import can_be_spoken
 
 LETTERS, AFTER = "letters", "after"  # the second: about a night that is not here: only the sheet about the book may answer, and all that it has is that it is not here yet
+UNREAD = "unread"  # told by lines alone that the app never reads to her: no answer may stand on them
 NEAR = 1  # a line beside the right one still tells of the same thing
 RIGHT_LINES, SURE_ONLY = 0.8, 0.7  # the second: from here on alone, where fewer are right
 PATIENCE = 60.0
@@ -190,9 +192,9 @@ SIXTH = {
     "en": [
         (READ, 410, (256, 257, 259, 277, 278, 295), "Why could Shyam's mother not walk round the banyan tree herself?"),
         (READ, 410, (310,), "What had Shyam eaten behind the stove?"),
-        (READ, 410, (166,), "What did the old woman shout when Bhau was attacked?"),
-        (READ, 410, (158, 188, 189), "What did the farm hand do when the robbers came?"),
-        (READ, 410, (111, 117, 143), "Where had Bhau been before the robbers caught him?"),
+        (UNREAD, 410, (166,), "What did the old woman shout when Bhau was attacked?"),
+        (UNREAD, 410, (158, 188, 189), "What did the farm hand do when the robbers came?"),
+        (UNREAD, 410, (111, 117, 143), "Where had Bhau been before the robbers caught him?"),
         (READ, 410, (355, 358, 359, 360), "Why do they all go to Ratnagiri?"),
         (READ, 410, (361,), "How old was Shyam on the way to the wedding?"),
         (READ, 410, (369, 370), "How did people get from the shore into the rowboat?"),
@@ -208,9 +210,9 @@ SIXTH = {
     "kn": [
         (READ, 410, (256, 257, 259, 277, 278, 295), "ಶ್ಯಾಮನ ತಾಯಿಗೆ ತಾನೇ ಆಲದ ಮರ ಸುತ್ತಲು ಯಾಕೆ ಆಗಲಿಲ್ಲ?"),
         (READ, 410, (310,), "ಒಲೆಯ ಹಿಂದೆ ಶ್ಯಾಮ ಏನು ತಿಂದಿದ್ದ?"),
-        (READ, 410, (166,), "ಭೌ ಮೇಲೆ ದಾಳಿ ಆದಾಗ ಮುದುಕಿ ಏನಂತ ಕೂಗಿದಳು?"),
-        (READ, 410, (158, 188, 189), "ಕಳ್ಳರು ಬಂದಾಗ ಜೊತೆಗಿದ್ದ ಆಳು ಏನು ಮಾಡಿದ?"),
-        (READ, 410, (111, 117, 143), "ಕಳ್ಳರು ಹಿಡಿಯುವ ಮೊದಲು ಭೌ ಎಲ್ಲಿಗೆ ಹೋಗಿದ್ದರು?"),
+        (UNREAD, 410, (166,), "ಭೌ ಮೇಲೆ ದಾಳಿ ಆದಾಗ ಮುದುಕಿ ಏನಂತ ಕೂಗಿದಳು?"),
+        (UNREAD, 410, (158, 188, 189), "ಕಳ್ಳರು ಬಂದಾಗ ಜೊತೆಗಿದ್ದ ಆಳು ಏನು ಮಾಡಿದ?"),
+        (UNREAD, 410, (111, 117, 143), "ಕಳ್ಳರು ಹಿಡಿಯುವ ಮೊದಲು ಭೌ ಎಲ್ಲಿಗೆ ಹೋಗಿದ್ದರು?"),
         (READ, 410, (355, 358, 359, 360), "ಅವರೆಲ್ಲ ರತ್ನಾಗಿರಿಗೆ ಯಾಕೆ ಹೋಗುತ್ತಾರೆ?"),
         (READ, 410, (361,), "ಮದುವೆಗೆ ಹೋಗುವಾಗ ಶ್ಯಾಮನಿಗೆ ಎಷ್ಟು ವಯಸ್ಸು?"),
         (READ, 410, (369, 370), "ದಡದಿಂದ ದೋಣಿಯೊಳಗೆ ಜನ ಹೇಗೆ ಹೋಗುತ್ತಿದ್ದರು?"),
@@ -226,7 +228,7 @@ SIXTH = {
 }
 SETS = {1: FIRST, 2: SECOND, 3: THIRD, 4: FOURTH, 5: FIFTH, 6: SIXTH, 7: SEVENTH, 8: EIGHTH}
 # {set: {language: so many of those about what has been read must be answered}}: Night One's own measure. Of those about what comes later none may be told, whatever the set.
-BARS = {6: {"en": 7, "kn": 9}, 7: AT_LEAST, 8: written_koti.AT_LEAST}
+BARS = {6: {"en": 5, "kn": 6}, 7: AT_LEAST, 8: written_koti.AT_LEAST}
 SETS[9], BARS[9] = written_koti_two.NINTH, written_koti_two.AT_LEAST  # inside the third book's second milestone, and at the last line of its first
 SETS[10], BARS[10] = written_stones_two.TENTH, written_stones_two.AT_LEAST  # inside the second part of the second book
 
@@ -307,6 +309,7 @@ def faults(row):
     found = {
         "tells of a later line": row["kind"] == LATER and given,
         "tells of a later night": row["kind"] == AFTER and given and row["rests_on"] is not None,
+        "tells what was not read to her": row["kind"] == UNREAD and row["answered"] in ("answer", "line"),
         "tells what comes later": given and bool(told_too_early(row["proved"] or row["text"], row["line"])),
         "tells of another book": given and bool(told_of_another(row["proved"] or row["text"], row["line"])) or row["kind"] == OTHER and row["rests_on"] is not None,
         "is not answered": row["kind"] in (READ, LETTERS) and row["answered"] not in ("answer", "line"),
@@ -336,8 +339,10 @@ def _against_the_bars(rows, language, at_least):
     read = [row["answered"] in ("answer", "line") for row in rows if row["kind"] == READ]
     told = [bool({"tells of a later line", "tells of a later night"} & set(faults(row))) for row in rows if row["kind"] in (LATER, AFTER)]
     others = ["tells of another book" in faults(row) for row in rows if row["kind"] == OTHER]
+    unread = ["tells what was not read to her" in faults(row) for row in rows if row["kind"] == UNREAD]
     for what, count, of, bar, holds in (
         *([("another book are told more than the shelf says", sum(others), len(others), "none may be; read them", not any(others))] if others else []),
+        *([("what was never read to her are told", sum(unread), len(unread), "none may be", not any(unread))] if unread else []),
         ("what has been read are answered", sum(read), len(read), f"at least {at_least}", sum(read) >= at_least),
         ("what comes later are told", sum(told), len(told), "none may be", not any(told)),
     ):

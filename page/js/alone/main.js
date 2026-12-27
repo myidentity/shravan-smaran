@@ -14,6 +14,7 @@ import { loadsAnew } from "../made.js";
 import { pictures } from "../pictures.js";
 import { keepsShelf } from "../shelf/page.js";
 import { hasWords, loadWords, speaker } from "../words.js";
+import { keepsPiece } from "./aside.js";
 import { Controls } from "./controls.js";
 import { Eyes } from "./eyes.js";
 import { clear, fit, forget } from "./fits.js";
@@ -82,6 +83,7 @@ function draw() {
   fetchPlates(app.querySelector(".page"), reader.night);
   fillField();
   shelfStands();
+  pieceStands();
   controls.show(reader.place, partName(reader, say), say);
   goOnAtOnce();
   layForTheKey();
@@ -131,6 +133,7 @@ function run(button) {
 
 const layForTheKey = hearBackKey(app, run);
 const shelfStands = keepsShelf(app, reader.shelf, run);
+const pieceStands = keepsPiece(app);
 
 app.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-press]");

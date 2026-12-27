@@ -114,6 +114,7 @@ def _decided(**answers):
     return SimpleNamespace(answers=answers, usage=SimpleNamespace(input_tokens=1000))
 
 
+NO_LINE_ANSWERS_IT = stands_on({5: 0.05}, none=0.9)  # what comes back, if a test says nothing else, when it is asked which line answers the question itself
 AT_ONCE = 5  # requests; Sarvam refuses the sixth
 
 
@@ -130,7 +131,7 @@ class Sarvam:
 
     async def _check(self, **request):
         self.asked_to_check.append(request)
-        usual = {"tells": proof(), "same": same(), "line": stands_on({5: 0.9})}
+        usual = {"tells": proof(), "same": same(), "line": NO_LINE_ANSWERS_IT if "answers this" in repr(request["questions"].get("line")) else stands_on({5: 0.9})}
         return await self._next(self.checks, next((usual[name] for name in request["questions"] if name in usual), looks()))
 
     async def _write(self, **request):

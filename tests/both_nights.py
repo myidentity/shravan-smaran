@@ -12,10 +12,10 @@ ONES_LAST, TWOS_FIRST, TWOS_LAST = 354, 355, 463
 NEW_IN_TWO = ("Harnai", "Ratnagiri", "Suvarnadurg", "Chandrasen", "Namdev", "Dnyanoba", "Tukaram", "Varkari")  # names that no line of Night One has
 
 
-def the_book_of(nights, folder):
-    """The real texts, opened with both nights here, or with Night One alone."""
+def the_book_of(nights, folder, texts=FOLDER):
+    """The real texts, opened with both nights here, or with Night One alone. `texts`: another folder of the same files."""
     sounds = folder / "sound" / "night-01"
-    book = Night(folder=FOLDER, sounds=sounds, part=PARTS[1])
+    book = Night(folder=texts, sounds=sounds, part=PARTS[1])
     for number in range(1, nights + 1):
         there = sounds.with_name(f"night-{number:02d}")
         cards = [card.number for card in Night().numbered(1).cards()] if number == 1 else [11, 17, 18]

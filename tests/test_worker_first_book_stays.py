@@ -1,6 +1,8 @@
-"""What every model is told of the first book, to the letter: the fingerprints were taken of the code as it was before a second book could be read, and hold with that book beside it too."""
+"""What every model is told of the first book, to the letter: the fingerprints were taken of the code as it was before a second book could be read, and hold with that book beside it too.
+They are older than the lines of Milestone One that were put right by hand (`tests/test_night_one_by_hand.py`), so those are taken back here: nothing but these lines has changed in what is told."""
 
 import hashlib
+from dataclasses import replace
 
 import pytest
 
@@ -8,6 +10,7 @@ from book.about import about_at
 from book.books import FIRST
 from book.reading import Night
 from tests.both_nights import PARTS, the_book_of
+from tests.by_hand import the_folder_as_it_was
 from tests.made_second import second_in
 from tests.worker_stand_ins import ANNA, BINA, club_in, notebook_of, press
 from worker.into_language import asked_to_put
@@ -34,7 +37,7 @@ FINGERPRINTS = {
 @pytest.fixture(scope="module", params=["alone", "with the second beside it"])
 def book(request, tmp_path_factory):
     folder = tmp_path_factory.mktemp("first")
-    book = the_book_of(2, folder)
+    book = the_book_of(2, folder, the_folder_as_it_was(folder / "texts"))
     if request.param != "alone":
         book = Night(folder=book.folder, sounds=book.sounds, part=PARTS[1], beside=(second_in(folder / "beside"),))
         assert len(book.books) == 2
@@ -42,13 +45,15 @@ def book(request, tmp_path_factory):
 
 
 def asked_at(folder, book, line, person, way):
-    """Everything that is given for one question of hers with one before it in the same pause, and all that may be asked after it."""
+    """Everything that is given for one question of hers with one before it in the same pause, and all that may be asked after it. In writing the line under an answer is chosen among fewer lines
+    today, and the answer is proved by fewer (`test_worker_told.py`); how it is asked for is the same, and so it is asked here among all of them."""
     notebook = notebook_of(club_in(folder), person)
     before = notebook.ask(press(notebook._db, person, line=line, way=way))
     notebook.write_answer(notebook.write_question(before, "Who is Bhaurao?"), "answer", "He is Shyam's father.")
     given = told_to(notebook.ask(press(notebook._db, person, line=line, way=way)), "Why does she walk round it?", book, notebook)
     after = [given.once_more("Your mother is ill.", "Your mother"), given.without("Tukaram said so.", "Tukaram"), given.proof_of("She is ill."), given.proof_by_the_sheet("It is a book.")]
-    return repr([given.to_write, given.state, given.questions, given.who, given.about, after, list(given.rests_on("She is ill."))])
+    among_all = replace(given, lines=book.up_to(line, "en"))
+    return repr([given.to_write, given.state, given.questions, given.who, given.about, after, list(among_all.rests_on("She is ill."))])
 
 
 def everything(folder, book):
@@ -95,7 +100,7 @@ def test_who_asks_for_the_shelf_is_told_as_before_while_no_second_book_is_here(t
     """With one here the shelf says that both can be read, and so does the other one's row, and only that differs. The fingerprint is older than the third book's row: with that row taken out
     it is the same to the letter."""
     question, told = "Which other books do you have?", {}
-    first = the_book_of(2, tmp_path / "book")
+    first = the_book_of(2, tmp_path / "book", the_folder_as_it_was(tmp_path / "texts"))
     beside = Night(folder=first.folder, sounds=first.sounds, part=PARTS[1], beside=(second_in(tmp_path / "beside"),))
     for name, book in (("alone", first), ("both", beside)):
         told[name] = [about_at(book, 300).text(("en", "kn"))]
