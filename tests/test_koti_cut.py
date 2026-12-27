@@ -143,6 +143,15 @@ def test_an_old_spelling_is_no_slip():
     assert "ಕೋಟೇಶ್ವರ ದೇವರೆ ಬದಿಕಲ್ಲು" in LINES[20087] and "ಚೆನ್ನಿಗ ದೇವರ ಬದಿಕಲ್ಲು" in LINES[20088], "the first is a doubt, and stands as the page has it"
 
 
+def test_the_readme_names_every_word_that_was_put_right_and_every_place_where_the_typed_pages_differ():
+    readme = (BOOK.folder / "README.md").read_text(encoding="utf-8")
+    assert all(f"| {row['read']} | {row['stands']} | {row['whose']} |" in readme for row in TABLE["put_right"])
+    right = [row.split(" | ")[1] for row in readme.split("### Where the reading and the typed pages differ")[1].split("## How it is made")[0].splitlines() if row.startswith("| 200")]
+    whole = " ".join(LINES.values())
+    assert len(right) == 20 and [word for one in right for word in one.split(", ") if word not in whole] == []
+    assert "No reader of Kannada has checked" in readme
+
+
 def test_too_few_sentences_or_another_number_of_lines_are_refused():
     with pytest.raises(Plain, match="sentence 84"):
         lines_of_a_scan(PAGES, TABLE, Taken(first=1, last=84, line=20001, cut_into=89))

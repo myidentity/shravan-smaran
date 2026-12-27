@@ -146,7 +146,7 @@ BOOKS = {
             line=20001,
             nights={1: OneNight(1, parts={1: KOTI.lines}, read=1, taken=KOTI)},
             into=("en",),
-            at_once=8,
+            at_once=11,
             apart="koti_chennaya",
             scanned=Scanned(
                 scan="50d8abf351c0",

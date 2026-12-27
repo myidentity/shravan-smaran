@@ -1,11 +1,12 @@
 """What the translating model is told. Kept apart from the code that sends it, so that it can be read on its own.
 
-What it is told of the first book and of its Marathi stands here, that of the second in `book/prompts_stones.py`: `TOLD` puts each beside its book.
+What it is told of the first book and of its Marathi stands here, that of the second in `book/prompts_stones.py`, that of the third
+in `book/prompts_koti.py`: `TOLD` puts each beside its book.
 """
 
 from dataclasses import dataclass
 
-from book import prompts_stones
+from book import prompts_koti, prompts_stones
 from book.books import FIRST
 from book.languages import LANGUAGES
 
@@ -168,6 +169,7 @@ TOLD = {
     "hungry_stones": Told(
         prompts_stones.THE_STORY, prompts_stones.OF_THE_NIGHT, prompts_stones.BENGALI_TO_MIND, prompts_stones.WORDS_FOR_ENGLISH, prompts_stones.NOT_PLAIN
     ),
+    "koti_chennaya": Told(prompts_koti.THE_STORY, prompts_koti.OF_THE_NIGHT, prompts_koti.KANNADA_TO_MIND, prompts_koti.WORDS_FOR_ENGLISH, prompts_koti.NOT_PLAIN),
 }
 
 

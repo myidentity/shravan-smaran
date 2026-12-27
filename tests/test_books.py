@@ -24,16 +24,17 @@ from worker.smaran.night import Command
 SECOND = ["--book", "hungry_stones"]
 
 
-def test_there_are_two_books_and_a_books_key_is_the_name_of_its_folder():
-    assert list(BOOKS) == ["shyamchi_aai", "hungry_stones"] and FIRST is BOOKS["shyamchi_aai"]
-    assert [book.folder.name for book in BOOKS.values()] == list(BOOKS) and [book.original for book in BOOKS.values()] == ["mr", "bn"]
+def test_there_are_three_books_and_a_books_key_is_the_name_of_its_folder():
+    assert list(BOOKS) == ["shyamchi_aai", "hungry_stones", "koti_chennaya"] and FIRST is BOOKS["shyamchi_aai"]
+    assert [book.folder.name for book in BOOKS.values()] == list(BOOKS) and [book.original for book in BOOKS.values()] == ["mr", "bn", "kn"]
 
 
 def test_a_line_says_its_book_by_its_number():
-    """The first keeps 1 to 9999, the second begins at 10001; 0 and 10000 are where somebody stands who has not begun."""
+    """The first keeps 1 to 9999, the second begins at 10001, the third at 20001; 0, 10000 and 20000 are where somebody stands who has not begun."""
     assert [book_of(line).key for line in (0, 1, 463, 464, 9999)] == ["shyamchi_aai"] * 5
-    assert [book_of(line).key for line in (10000, 10001, 10463)] == ["hungry_stones"] * 3
-    assert [book.line for book in BOOKS.values()] == [1, 10001]
+    assert [book_of(line).key for line in (10000, 10001, 10463, 19999)] == ["hungry_stones"] * 4
+    assert [book_of(line).key for line in (20000, 20001, 20088)] == ["koti_chennaya"] * 3
+    assert [book.line for book in BOOKS.values()] == [1, 10001, 20001] and [book.number for book in BOOKS.values()] == [1, 2, 3]
 
 
 def test_the_second_book_begins_at_10001_and_not_after_463():

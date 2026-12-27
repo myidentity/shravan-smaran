@@ -31,6 +31,9 @@
   {"block": "p5-b5", "line": 4, "word": "ನಾಮಕರಣವಾಯಿತು."}
  ],
  "runs_on": [["p3-b7", "p4-b2"]],
+ "not_pictured": [
+  {"block": "p5-b4", "from": 7, "to": 13, "why": "a man shouts an insult at a woman in labour: it is read as the book has it, and no picture is made of it"}
+ ],
  "put_right": [
   {"block": "p1-b4", "read": "ಎಣ್ಮರಲ್ಲಿ", "stands": "ಎಣ್ಮೂರಲ್ಲಿ", "whose": "Sarvam's", "why": "the printing has the long U: Enmur, the third place"},
   {"block": "p1-b5", "read": "ಸಮಾಪದ", "stands": "ಸಮೀಪದ", "whose": "Sarvam's", "why": "the printing writes MI with its length in an old form, which was read as MA"},

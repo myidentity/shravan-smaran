@@ -97,6 +97,24 @@ def paragraphs_of(pages, table):
     return paragraphs
 
 
+def _without_spaces(text):
+    return "".join(text.split())
+
+
+def where_lines_begin(pages, table, lines):
+    """{the number of a line: the block in which it begins}. `lines`: {number: line} as the table cuts them out of these pages."""
+    blocks, ends, so_far = blocks_in(pages), [], 0
+    for name in table["blocks"]:
+        put_right = [row for row in table["put_right"] if row["block"] == name]
+        so_far += len(_without_spaces(_put_right(name, _joined(name, blocks[name], [row for row in table["goes_on"] if row["block"] == name]), put_right)))
+        ends.append((so_far, name))
+    found, letters = {}, 0
+    for number, line in lines.items():
+        found[number] = next(name for end, name in ends if letters < end)
+        letters += len(_without_spaces(line))
+    return found
+
+
 def lines_of_a_scan(pages, table, taken):
     """The lines of what is taken of it."""
     return lines_taken(sentences_in("\n".join(paragraphs_of(pages, table).values())), taken)

@@ -3,7 +3,7 @@
     python -m book.find_names --find  --yes    a model lists the names it sees in Night One (`--night 2`: in Night Two); prints them
     python -m book.find_names --spell --yes    a model spells each name of `names.mr.tsv` that `names.json` does not have yet
 
-`--book hungry_stones` is for the second book, whose list is `names.bn.tsv`; the first if left out.
+`--book hungry_stones` is for the second book, whose list is `names.bn.tsv`, `--book koti_chennaya` for the third (`names.kn.tsv`); the first if left out.
 
 Both cost; without --yes they send nothing and show the count and the cost. Between the two steps the list is looked
 over against the text and kept in `names.mr.tsv`: names that were missed go in, ordinary words go out. It
@@ -63,6 +63,7 @@ def find_task(book=FIRST):
 TAKEN_FOR_A_WORD = {
     FIRST.key: "भाऊ is what a man is called, not 'brother'",
     "hungry_stones": "শুস্তা is what a river is called; মামুদ is Mahmud, a king, and জুনাগড় the city of Junagadh",
+    "koti_chennaya": "ಕೋಟಿ is what a boy is called, never the number; ಪಂಜ is a village; ಬುದ್ಧಿವಂತ and ಬೈದಿತಿ are written as they are said, as titles",
 }
 
 
@@ -110,8 +111,10 @@ IN_ENGLISH = {
 }  # fmt: skip
 
 
-# A name that ends in one bare consonant after a vowel (खोत, not धर्म) is said without an A at its end.
+# A name that ends in one bare consonant after a vowel (खोत, not धर्म) is said without an A at its end, in Marathi and in Bengali. In Kannada it is said:
+# Chennaya, Ballala.
 ENDS_IN_A_BARE_CONSONANT = re.compile("[^\u094d][क-ह]$")
+SAYS_THE_LAST_A = ("kn",)
 
 
 GNYA, WAYS_TO_SAY_IT = "ज्ञ", ("द्न", "ज्न", "ग")  # Dnyanoba, as Marathi says it; Jnanoba; Gyanoba
@@ -128,12 +131,14 @@ def _in_plain_letters(name, spelling):
     return name.replace("ब", ""), spelling.lower().replace("z", "j").replace("b", "")
 
 
-def _same_in_english(name, spelling):
-    """Whether an English spelling has the name's consonants; an N more or less before another consonant may be."""
-    ours = "".join(letter for letter in spelling.lower().replace("m", "n") if letter in "kgcjtdnpbrls")
+def _same_in_english(name, spelling, m_is_n=True):
+    """Whether an English spelling has the name's consonants; an N more or less before another consonant may be. `m_is_n`: every M counts as an N, as it was
+    decided for the names of the first book. Where it is false, only the one before a P or a B does: Mallaya is not Nullaya."""
+    ours = "".join(letter for letter in re.sub("m" if m_is_n else "m(?=[pb])", "n", spelling.lower()) if letter in "kgcjtdnpbrlsm")
+    in_english = IN_ENGLISH if m_is_n else IN_ENGLISH | {"म": "m"}
     inner = re.compile("n(?=[^n])")
     for way in WAYS_TO_SAY_IT:
-        theirs = "".join(IN_ENGLISH.get(letter, "") for letter in name.replace(GNYA, way))
+        theirs = "".join(in_english.get(letter, "") for letter in name.replace(GNYA, way))
         if ours == theirs or inner.sub("", ours) == inner.sub("", theirs):
             return True
     return False
@@ -153,15 +158,16 @@ def _consonants(word, language, flap="ड"):
 def spelling_fault(name, spelling, language, original="mr"):
     """What is wrong with one spelling of a name, or None. `original`: the language in which `name` is written."""
     tongue, asked, loosely = LANGUAGES[language], name, _loosely if original == "bn" else str
-    if original == "bn":
+    if original != "mr":  # the letters are compared in Devanagari, in which Marathi is written
         name = in_devanagari(name, original).replace("ँ", "ं")
     latin = language != "en" and any(letter.isascii() and letter.isalpha() for letter in spelling)
     if latin or foreign_letter(spelling, tongue) or not has_own_letter(spelling, tongue):
         return f"it must be written in the {tongue.script_name} script and no other"
     if language == "en":
-        if not _same_in_english(*(_in_plain_letters(name, spelling) if original == "bn" else (name, spelling))):
+        if not _same_in_english(*(_in_plain_letters(name, spelling) if original == "bn" else (name, spelling)), m_is_n=original != "kn"):
             return f"{spelling} does not have the consonants of {asked}"
-        if "aa" in spelling.lower() or (ENDS_IN_A_BARE_CONSONANT.search(name) and spelling.endswith("a")):
+        an_a_more = original not in SAYS_THE_LAST_A and ENDS_IN_A_BARE_CONSONANT.search(name) and spelling.endswith("a")
+        if "aa" in spelling.lower() or an_a_more:
             return f"{spelling} has an A too many"
     else:
         if loosely(_consonants(name, language)) not in (loosely(_consonants(spelling, language, flap)) for flap in "डर"):
