@@ -64,8 +64,9 @@ def read(page):
 
 
 def test_from_the_rights_to_what_was_read_and_nothing_is_sent_before_its_price_is_pressed(page, server, sarvam):
-    loaded = []
+    loaded, asked = [], []
     page.on("domcontentloaded", lambda page: loaded.append(page.url))
+    page.on("request", lambda one: asked.append(f"{one.url} {one.headers} {one.post_data_buffer if len(one.post_data_buffer or b'') < 5000 else b''}"))
     assert page.url == f"{server.address}/keeper", "the word does not stay in the address"
 
     # The rights come first: without them there is nowhere to lay a file.
@@ -104,6 +105,7 @@ def test_from_the_rights_to_what_was_read_and_nothing_is_sent_before_its_price_i
     assert "31 blocks were found; 7 are no text of the book and are left out." in text(page) and "2 blocks" in text(page)
     assert "What is not marked can be wrong too. Read it beside the scan." in text(page)
     assert len(sarvam.sent) == 1 and loaded == []
+    assert len(asked) > 20 and not [one for one in asked if "a name that nobody is told" in one], "the file's own name leaves the browser with nothing"
 
 
 def test_every_line_that_sarvam_read_stands_beside_its_own_frame(page, sarvam):
@@ -173,10 +175,10 @@ def test_two_presses_and_a_server_that_is_started_anew_between_make_one_job(page
     page.wait_for_selector(".waits")
     wait_for(page, lambda: sarvam.jobs)
     server.restart()
+    page.wait_for_selector(".ended")
+    assert "Open the keeper’s address with its word once more." in text(page) and "second" not in text(page), "no seconds go on where nobody can say how it stands"
     sarvam.pending = 0
-    page.wait_for_timeout(300)
-    page.goto(page.url)  # the new server asks for the word again
-    page = on_a_laptop(page.context.browser, server)
+    page = on_a_laptop(page.context.browser, server)  # the new server asks for the word again
     page.goto(f"{server.address}/keeper#{name_of(PDF)}")
     page.wait_for_selector(".spread")
     assert len(sarvam.sent) == 1 and server.keeper.ledger.spent() == 2.5

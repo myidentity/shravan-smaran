@@ -61,6 +61,7 @@ async function follow(name) {
     if (!told.job?.under_way) return void change(show(await scanOf(name)));
     change({ scan: { ...desk.scan, ...told }, since: Date.now(), fault: null });
   } catch (refusal) {
+    if (refusal.isGone) return change({ scan: { ...desk.scan, job: { under_way: false, says: refusal.message, again: false } } }); // nobody can say how it stands
     change({ fault: refusal.message });
   }
   setTimeout(follow, LOOK, name);

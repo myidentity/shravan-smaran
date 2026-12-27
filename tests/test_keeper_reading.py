@@ -1,16 +1,21 @@
 """The price, the press, what the page is told while Sarvam reads and afterwards, and that nothing of the book stands in any log."""
 
 import asyncio
+import hashlib
 import io
 import json
 import logging
 import shutil
+import time
 from pathlib import Path
 
 import pytest
 
 from book.books import BOOKS
 from book.cut import frozen_file, read_rows
+from book.sarvam import Plain
+from server.keeper import keepers_page
+from server.limits import Limits
 from tests.keeper_server import THE_WORD, a_keeper, let_in
 from tests.made_scan import RIGHTS, a_pdf, name_of
 from tests.made_third import three_books_in, together
@@ -144,6 +149,37 @@ async def test_todays_rupees_are_said_when_they_are_used_up(tmp_path, made_night
         await desk.brings(PDF)
         status, told = await desk.ask("POST", f"scan/{NAME}/read", json={"rupees": 2.5, "after": 0})
         assert status == 409 and "Nothing was sent" in told["says"] and keeper.sarvam.sent == []
+
+
+async def test_a_server_that_is_started_anew_sees_to_the_job_before_anybody_opens_the_page(tmp_path, made_night, sarvam):
+    sarvam.pending = 10_000
+    async with running(tmp_path, made_night, keeper=a_keeper(tmp_path, made_night, sarvam)) as server:
+        kept = a_keeper(tmp_path, made_night, sarvam).scans  # the same folder, looked at from outside
+        desk = Desk(server, None, await let_in(server))
+        await desk.brings(PDF)
+        await desk.ask("POST", f"scan/{NAME}/read", json={"rupees": 2.5, "after": 0})
+        await asyncio.sleep(0.05)
+        club = server.link, server.key
+    assert kept.job(NAME, 1)["status"] == "pending" and not kept.has_reading(NAME, 1)
+    sarvam.pending = 0
+    async with running(tmp_path, made_night, keeper=a_keeper(tmp_path, made_night, sarvam), club=club):
+        async with asyncio.timeout(3):
+            while not kept.has_reading(NAME, 1):
+                await asyncio.sleep(0.01)
+    assert len(sarvam.sent) == 1
+
+
+async def test_the_program_gives_the_reading_of_scans_its_own_rupees_a_day(tmp_path, made_night, monkeypatch):
+    monkeypatch.setattr("server.keeper.LEDGER", tmp_path / "ledger.jsonl")
+    scans = a_keeper(tmp_path, made_night).scans
+    with scans.coming() as path:
+        path.write_bytes(PDF)
+        scans.keep(path, hashlib.sha256(PDF).hexdigest(), {"name": "x", "writer": "y", "language": "kn"}, 5)
+    about = {"key": "no-key", "night": made_night, "limit": 100.0, "clock": time.time, "behind_a_proxy": False, "scans": scans}
+    keeper = keepers_page(THE_WORD, limits=Limits(rupees_for_scans=2.4), **about)
+    with pytest.raises(Plain, match="Rs 2.40"):
+        keeper._desk._reader.press(NAME, 2.5, 0)
+    assert keepers_page(None, limits=Limits(), **about) is None and not (tmp_path / "ledger.jsonl").exists()
 
 
 # The scan of the book that stands on the shelf

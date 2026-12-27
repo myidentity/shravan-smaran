@@ -37,3 +37,7 @@ def test_every_number_says_what_it_is():
 def test_the_numbers_of_letters():
     usual = Limits()
     assert (usual.letters_a_person, usual.rupees_for_letters_a_person, usual.rupees_for_letters_a_club) == (20, 1.0, 3.0)
+
+
+def test_the_keepers_scans_have_twenty_rupees_a_day_of_their_own():
+    assert Limits().rupees_for_scans == 20.0 and parsed(["--rupees-for-scans", "30"]).rupees_for_scans == 30.0

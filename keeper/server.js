@@ -1,13 +1,20 @@
 // What the page asks of the server. Every answer that is no answer is one plain sentence, thrown as `Refused`.
 
-export class Refused extends Error {}
+/** `isGone`: the server does not know this browser, or this scan, any more. */
+export class Refused extends Error {
+  constructor(says, isGone = false) {
+    super(says);
+    this.isGone = isGone;
+  }
+}
 
 const NO_ANSWER = "The app does not answer just now. Try again.";
+const GONE = "This page is shut, or the scan is not here. Open the keeper’s address with its word once more.";
 
 async function told(answer) {
   const said = await answer.json().catch(() => null);
   if (answer.ok && said) return said;
-  throw new Refused(said?.says ?? (answer.status === 404 ? "This is not here any more. Open the page anew by the keeper’s address." : NO_ANSWER));
+  throw answer.status === 404 ? new Refused(GONE, true) : new Refused(said?.says ?? NO_ANSWER);
 }
 
 async function ask(address, asked) {
