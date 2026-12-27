@@ -1,5 +1,6 @@
 """Which books of the shelf suit what somebody asks for, one request to Sarvam after the other: the request becomes numbers, the rows that lie nearest are taken, a model chooses among them and
 says why, and another looks whether each is of the kind that is asked for, and holds each sentence against its row. Who asks, who pays and how long it may take is said in `shelf.py`; here is nobody's name, and nothing is kept.
+The clubs go the same way (`clubs_asked.py`): what the requests have to know of what stands on a shelf is said in one place, `Books` here and `Clubs` there.
 
 What she asks is given to a model as a part of what it looks at, never of what it is told to do; and whatever a model says, only a book that it was given comes back.
 """
@@ -64,6 +65,38 @@ OF_THAT_KIND = 'Somebody who is looking for something to read says: {request} Is
 SAID_NOWHERE = re.compile(r"\b(?:librar|royalt|copyright|soon\b|locked|price|AI\b|search|recommend|results?\b|vot(?:e|ing)|notif)|ಗ್ರಂಥಾಲಯ|ಲೈಬ್ರರಿ|ಶೀಘ್ರ|ಬೇಗನೆ ಬರ|ಶಿಫಾರಸು|ಹುಡುಕ", re.IGNORECASE)
 
 
+class Books:
+    """What the requests have to know of the books. The clubs have the same in `clubs_asked.py`."""
+
+    called = "books"  # in what a model is given, and in what it gives back
+    into_english, choose, holds, of_that_kind = INTO_ENGLISH, CHOOSE, HOLDS, OF_THAT_KIND
+    beside = {}  # what holds for every row, and stands beside them where they are checked
+    signs = 200  # bytes that a question about one takes beside its words: its name twice, and signs
+
+    @staticmethod
+    def rows(shelf):
+        """{its id: what stands there}"""
+        return {book.id: book for book in shelf.books}
+
+    @staticmethod
+    def row(book, language):
+        """What a model is given of one."""
+        return _row(book, language)
+
+    @staticmethod
+    def name(book):
+        return book.name["en"]
+
+    @staticmethod
+    def own(book, language):
+        """What stands under it where no sentence of a model's may."""
+        return book.says[language]
+
+    @staticmethod
+    def may_stand(why, book, language, shelf):
+        return _may_stand(why, book, language, shelf)
+
+
 class Kit(NamedTuple):
     """What the requests go through. `client`: Sarvam's kit; `way`: `book.vectors.Vectors`; `purse`: what pays."""
 
@@ -82,17 +115,17 @@ async def as_it_goes(request):
     return await request
 
 
-async def find(kit, shelf, vectors, text, language, each=as_it_goes):
+async def find(kit, shelf, vectors, text, language, each=as_it_goes, of=Books):
     """[Brought] of the books that suit, the best first; empty when none does. `language`: the one she reads in, whatever she asks in. `vectors`: {id: its vector}. `each` awaits one
-    request."""
-    on_the_shelf = {book.id: book for book in shelf.books}
-    english = None if is_english(text, language) else await each(put_into_english(kit.client, kit.purse, text))
+    request. `of`: `Books`, or the clubs."""
+    on_the_shelf = of.rows(shelf)
+    english = None if is_english(text, language) else await each(put_into_english(kit.client, kit.purse, text, of.into_english))
     rows = {one: on_the_shelf[one] for one in await each(by_nearness(kit.way, kit.purse, vectors, english or text))}
-    chosen = chosen_from(await each(_choose(kit, rows, text, english, language)), rows)
+    chosen = chosen_from(await each(_choose(kit, rows, text, english, language, of)), rows, of)
     if not chosen:
         return []
-    of_that_kind, stand = await _looked_at(kit, on_the_shelf, chosen, english or text, language, shelf, each)
-    return [Brought(one, chosen[one], None) if one in stand else Brought(one, on_the_shelf[one].says[language], chosen[one]) for one in of_that_kind]
+    of_that_kind, stand = await _looked_at(kit, on_the_shelf, chosen, english or text, language, shelf, each, of)
+    return [Brought(one, chosen[one], None) if one in stand else Brought(one, of.own(on_the_shelf[one], language), chosen[one]) for one in of_that_kind]
 
 
 def is_english(text, language):
@@ -101,37 +134,42 @@ def is_english(text, language):
     return language == "en" and foreign_letter(text, LANGUAGES["en"]) is None
 
 
-async def put_into_english(client, purse, text):
+async def put_into_english(client, purse, text, task=INTO_ENGLISH):
     """What she asks for, in English."""
-    messages = [{"role": "system", "content": INTO_ENGLISH}, {"role": "user", "content": text}]
+    messages = [{"role": "system", "content": task}, {"role": "user", "content": text}]
     return (await write(client, purse, messages, MOST_OF_A_TRANSLATION))[:LONGEST_REQUEST]
 
 
 async def by_nearness(way, purse, vectors, text, most=NEAREST):
     """The ids of the books that lie nearest to this request, the nearest first. `way`: `book.vectors.Vectors`; `vectors`: {id: its vector}."""
-    words = A_REQUEST + text
-    with purse.take(VECTOR_MODEL, vectors_cost(size(words))) as entry:
-        (vector,), tokens = await asked(lambda: way.of([words]))
-        entry.settle(f"{tokens} tokens", vectors_cost(tokens))
+    (vector,) = await as_numbers(way, purse, [A_REQUEST + text])
     return nearest(vector, vectors, most)
+
+
+async def as_numbers(way, purse, words):
+    """The vector of each of these texts, in one request."""
+    with purse.take(VECTOR_MODEL, vectors_cost(size(*words))) as entry:
+        vectors, tokens = await asked(lambda: way.of(words))
+        entry.settle(f"{tokens} tokens", vectors_cost(tokens))
+    return vectors
 
 
 # Choosing
 
 
-def asked_to_choose(rows, text, english, language):
+def asked_to_choose(rows, text, english, language, of=Books):
     """The messages. Her words stand in the JSON of the second one, as a value of it: a quotation mark in them ends nothing."""
     into = LANGUAGES[language]
-    task = CHOOSE.format(language=into.name, script=into.script_name, letters=LETTERS_ASKED_FOR, words=ABOUT_WORDS[language])
+    task = of.choose.format(language=into.name, script=into.script_name, letters=LETTERS_ASKED_FOR, words=ABOUT_WORDS[language])
     wish = {"they_say": text} | ({"in_english": english} if english else {})
-    given = json.dumps({**wish, "books": [_row(book, language) for book in rows.values()]}, ensure_ascii=False)
+    given = json.dumps({**wish, of.called: [of.row(one, language) for one in rows.values()]}, ensure_ascii=False)
     return [{"role": "system", "content": task}, {"role": "user", "content": given}]
 
 
-def shape_of(ids):
+def shape_of(ids, of=Books):
     """What may come back: books of these alone, each with its sentence."""
-    book = {"type": "object", "properties": {"id": {"type": "string", "enum": list(ids)}, "why": {"type": "string"}}, "required": ["id", "why"], "additionalProperties": False}
-    return {"type": "object", "properties": {"books": {"type": "array", "maxItems": MOST_BROUGHT, "items": book}}, "required": ["books"], "additionalProperties": False}
+    one = {"type": "object", "properties": {"id": {"type": "string", "enum": list(ids)}, "why": {"type": "string"}}, "required": ["id", "why"], "additionalProperties": False}
+    return {"type": "object", "properties": {of.called: {"type": "array", "maxItems": MOST_BROUGHT, "items": one}}, "required": [of.called], "additionalProperties": False}
 
 
 def _row(book, language):
@@ -141,15 +179,15 @@ def _row(book, language):
     return row
 
 
-async def _choose(kit, rows, text, english, language):
-    return await write(kit.client, kit.purse, asked_to_choose(rows, text, english, language), MOST_OF_A_CHOICE, shape_of(rows))
+async def _choose(kit, rows, text, english, language, of):
+    return await write(kit.client, kit.purse, asked_to_choose(rows, text, english, language, of), MOST_OF_A_CHOICE, shape_of(rows, of))
 
 
-def chosen_from(answer, rows):
+def chosen_from(answer, rows, of=Books):
     """{id: the sentence} in the model's order. A book that was not among those it was given is not taken, whatever the shape has promised, nor one twice."""
     try:
-        books = json.loads(answer)["books"]
-        said = [(str(one["id"]), " ".join(str(one["why"]).split())) for one in books]
+        chosen = json.loads(answer)[of.called]
+        said = [(str(one["id"]), " ".join(str(one["why"]).split())) for one in chosen]
     except (ValueError, KeyError, TypeError):
         raise Plain(NOT_UNDERSTOOD) from None
     chosen = {}
@@ -175,15 +213,15 @@ def _names(book):
     return *book.name.values(), *book.also, *book.writer.values()
 
 
-async def _looked_at(kit, books, chosen, request, language, shelf, each):
-    """(the ids of the books that are of the kind she asks for, the ids of those whose sentence stands), by one request to the checking model. `chosen`: {id: its sentence}; `request`: in English.
+async def _looked_at(kit, there, chosen, request, language, shelf, each, of):
+    """(the ids of the books that are of the kind she asks for, the ids of those whose sentence stands), by one request to the checking model. `chosen`: {id: its sentence}; `request`: in English; `there`: {id: what stands on the shelf}.
     When it cannot be asked every book stays, and no sentence of a model's."""
-    fine = [one for one, why in chosen.items() if _may_stand(why, books[one], language, shelf)]
+    fine = [one for one, why in chosen.items() if of.may_stand(why, there[one], language, shelf)]
     request = json.dumps(request, ensure_ascii=False)
-    questions = {f"kind_{one}": yes_or_no(OF_THAT_KIND.format(request=request, name=books[one].name["en"])) for one in chosen}
-    questions |= {f"why_{one}": yes_or_no(HOLDS.format(name=books[one].name["en"], language=LANGUAGES[language].name, why=chosen[one])) for one in fine}
+    questions = {f"kind_{one}": yes_or_no(of.of_that_kind.format(request=request, name=of.name(there[one]))) for one in chosen}
+    questions |= {f"why_{one}": yes_or_no(of.holds.format(name=of.name(there[one]), language=LANGUAGES[language].name, why=chosen[one])) for one in fine}
     try:
-        answers = await each(check(kit.client, kit.purse, _state([books[one] for one in chosen], language), questions))
+        answers = await each(check(kit.client, kit.purse, _state([there[one] for one in chosen], language, of), questions))
         return [one for one in chosen if answers[f"kind_{one}"].noul >= OF_ITS_KIND], [one for one in fine if answers[f"why_{one}"].noul >= SAYS_NO_MORE]
     except TimeoutError:
         raise  # the time of the whole asking is over
@@ -192,20 +230,20 @@ async def _looked_at(kit, books, chosen, request, language, shelf, each):
         return list(chosen), []
 
 
-def _state(books, language):
-    return json.dumps({"rows": [_row(book, language) for book in books]}, ensure_ascii=False)
+def _state(some, language, of=Books):
+    return json.dumps({"rows": [of.row(one, language) for one in some], **of.beside}, ensure_ascii=False)
 
 
 # What it can cost
 
 
-def most_of_an_asking(shelf, language):
+def most_of_an_asking(shelf, language, of=Books):
     """The rupees that one asking can need, by the bytes of what is sent: the longest rows, the longest request, and all the tokens that a model may give back."""
     longest = "\N{GRINNING FACE}" * LONGEST_REQUEST
-    books = sorted(shelf.books, key=lambda book: -size(_state([book], language)))
-    rows = {book.id: book for book in books[:NEAREST]}
-    chooses = conversations_cost(size(*(message["content"] for message in asked_to_choose(rows, longest, longest, language))), MOST_OF_A_CHOICE)
-    a_question = size(HOLDS, OF_THAT_KIND, longest) + BYTES_A_LETTER * LONGEST_WHY + 200  # the two of one book; its name twice, and signs
-    holds = prism_cost(size(_state(books[:MOST_BROUGHT], language)) + MOST_BROUGHT * a_question)
-    into = conversations_cost(size(INTO_ENGLISH, longest), MOST_OF_A_TRANSLATION)
+    there = of.rows(shelf)
+    ids = sorted(there, key=lambda one: -size(_state([there[one]], language, of)))[:NEAREST]
+    chooses = conversations_cost(size(*(message["content"] for message in asked_to_choose({one: there[one] for one in ids}, longest, longest, language, of))), MOST_OF_A_CHOICE)
+    a_question = size(of.holds, of.of_that_kind, longest) + BYTES_A_LETTER * LONGEST_WHY + of.signs  # the two of one book
+    holds = prism_cost(size(_state([there[one] for one in ids[:MOST_BROUGHT]], language, of)) + MOST_BROUGHT * a_question)
+    into = conversations_cost(size(of.into_english, longest), MOST_OF_A_TRANSLATION)
     return into + vectors_cost(size(A_REQUEST, longest)) + chooses + holds

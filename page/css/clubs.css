@@ -11,9 +11,10 @@
 .of-clubs .examples button { min-height: 44px; text-align: left; white-space: normal; line-height: 1.24; }
 .at-foot { padding-top: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; }
 .at-foot .foot { margin-top: 0; }
+.at-foot .notice { margin: 0 0 10px; }
 
 /* ---- the boards, each on the cords of the one above it ---- */
-.clubs-hung { position: relative; display: grid; gap: 16px; margin: 0 16px; padding-bottom: 26px; }
+.clubs-hung { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 0 16px; padding-bottom: 26px; }
 .clubs-hung > li { position: relative; }
 .clubs-hung > li::before { content: ""; position: absolute; left: 34px; right: 34px; bottom: 100%; height: 16px; border: solid var(--cord); border-width: 0 6px; }
 .clubs-hung > li:first-child::before { height: 90px; }
@@ -27,7 +28,7 @@
 .club-name[lang="kn"] { font: 700 19px/1.42 "Noto Serif Kannada", serif; }
 .club-name[lang="en"] { font: 400 21px/1.2 "Young Serif", serif; }
 .its-club .club-name { margin-bottom: 3px; } /* in the letters in which its starter wrote it, whatever this reader's language is */
-.its-words { font-size: 17px; line-height: 1.3; text-wrap: pretty; }
+.its-words { font-size: 17px; line-height: 1.3; text-wrap: pretty; overflow-wrap: anywhere; }
 .its-words[lang="kn"] { font-size: 16px; line-height: 1.46; }
 .its-club .in-its-way { margin-top: 6px; font-weight: 650; }
 .of-it > span + span::before { content: "\00b7"; margin: 0 7px; font-weight: 700; }
@@ -39,7 +40,7 @@
 /* ---- the evening: a stage of its own colour, the three on their strings, and what they are ---- */
 .the-evening { display: flex; align-items: stretch; gap: 12px; padding: 14px 16px 14px 12px; color: var(--on-field); background: var(--sunny); border-radius: var(--round-card); }
 .the-evening .puppets { position: static; inset: auto; flex: none; width: 132px; padding: 0; align-items: center; }
-.the-evening .puppet { width: 52px; margin: 0 -4px; }
+.the-evening .puppet { width: calc(100% + 8px); margin: 0 -4px; }
 .the-evening > .word-on { flex: 1; min-width: 0; }
 .the-evening h2 { margin-bottom: 4px; font: var(--head-weight) 21px/1.18 var(--head); }
 :root[lang="kn"] .the-evening h2 { font-size: 18px; line-height: 1.42; }
@@ -73,3 +74,19 @@
 .one-club .meta:first-of-type { margin-top: 0; }
 .its-way { margin-top: 12px; }
 .anybody-reads { margin-top: 10px; font-size: 16px; line-height: 1.32; text-wrap: pretty; }
+@media (max-height: 600px) { /* a low phone: why she cannot come along has the place of what she would meet */
+  .one-club .wall:has(.notice:not(:empty)) .its-way { display: none; }
+}
+
+/* ---- a narrower phone, and a narrow one: the three hang closer, and what is pressed is set smaller ---- */
+@media (max-width: 375px) {
+  .the-evening { gap: 8px; padding-right: 12px; }
+  .the-evening .puppets { width: 116px; }
+  .the-evening .main { padding: 0 12px; font-size: 18px; }
+}
+@media (max-width: 345px) {
+  .the-evening .puppets { width: 92px; }
+  .the-evening h2 { font-size: 19px; }
+  :root[lang="kn"] .the-evening h2 { font-size: 16px; }
+  .at-foot .main { padding: 0 12px; font-size: 18px; }
+}

@@ -1,4 +1,5 @@
-"""Asking the shelf, between a page and `worker/shelf.py`: `MESSAGES.md`, "Asking the shelf". Anybody at `/` may, also who is nobody yet, and is made nobody by it.
+"""Asking the shelf, between a page and `worker/shelf.py`: `MESSAGES.md`, "Asking the shelf". Anybody at `/` may, also who is nobody yet, and is made nobody by it. The shelf of clubs at `/club` is
+asked by a road like this one, which has the same address for recordings (`club_shelf.py`).
 
 A page has one thing under way here at a time: whatever it sends after that takes its place, and nothing is told of the older one. What is asked and what is said passes through, and is kept nowhere.
 """
@@ -20,8 +21,8 @@ COMES_IN_WITHIN = 20.0  # seconds: a recording of twelve
 class _UnderWay:
     """What a page has asked, or is about to say."""
 
-    def __init__(self, code=None, asker=None):
-        self.code, self.asker = code, asker
+    def __init__(self, asking=None, code=None, asker=None):
+        self.asking, self.code, self.asker = asking, code, asker
         self.leave = lambda: None  # what ends it
         self.left, self.task = False, None
 
@@ -32,6 +33,13 @@ class ShelfRoad:
     def __init__(self, asking, ready):
         self._asking, self._ready = asking, ready
         self._recordings = {}  # {the word for one recording: _UnderWay}
+        self._tells = None
+
+    def beside(self, asking, tells):
+        """The road to another shelf. `tells(page, number, told)` gives a page what was found for it."""
+        road = ShelfRoad(asking, self._ready)
+        road._recordings, road._tells = self._recordings, tells
+        return road
 
     def take(self, page, message, asker):
         """What is answered to `ask_shelf` or `hear_shelf`. `asker`: a `worker.spending.AtTheShelf`. The text has been looked at."""
@@ -51,6 +59,8 @@ class ShelfRoad:
         def found(told):
             if page.at_the_shelf is mine:
                 page.at_the_shelf = None
+                if self._tells:
+                    return self._tells(page, number, told)
                 page.tell("shelf_found", q=number, **told)
 
         mine.leave = self._asking.take(text, code, asker, found)
@@ -65,7 +75,7 @@ class ShelfRoad:
 
     def _about_to_speak(self, page, message, asker):
         self._must_be_taken(asker, speaks=True)
-        word, mine = secrets.token_urlsafe(32), _UnderWay(message["code"], asker)
+        word, mine = secrets.token_urlsafe(32), _UnderWay(self._asking, message["code"], asker)
 
         def leave():
             self._recordings.pop(word, None)
@@ -95,7 +105,7 @@ class ShelfRoad:
         return web.json_response({"text": text})
 
     async def _in_words(self, mine, sound, kind):
-        mine.task = asyncio.get_running_loop().create_task(self._asking.hear(sound, kind, mine.code, mine.asker))
+        mine.task = asyncio.get_running_loop().create_task(mine.asking.hear(sound, kind, mine.code, mine.asker))
         await asyncio.wait({mine.task})
         return None if mine.task.cancelled() else mine.task.result()
 

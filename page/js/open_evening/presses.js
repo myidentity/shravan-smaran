@@ -1,5 +1,6 @@
 // What the buttons of the open evening do, beside those of `../presses.js`. What must happen in the tap itself (the microphone, the first sound) stands before any await.
 
+import { PRESSES as OF_THE_CLUBS } from "../clubs/presses.js";
 import { clubAddress, FROM_CLUB } from "../keep.js";
 import { goOn, PRESSES as OF_A_CLUB } from "../presses.js";
 import { PRESSES as OF_STARTING } from "../starting/presses.js";
@@ -11,6 +12,7 @@ const { svaram_done, hear_them } = OF_THE_TALK;
 
 export const PRESSES = {
   ...OF_STARTING,
+  ...OF_THE_CLUBS,
   talk, stop_talking, mic_again, pause, listen, leave, svaram_done, hear_them,
 
   // The first screen, and the end
