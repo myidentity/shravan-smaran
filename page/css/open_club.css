@@ -1,0 +1,64 @@
+/* A club that anybody may find: the choice at starting it, its door without a name, and what its starter has behind the club's name on its page; and, in every club, taking somebody out of it.
+   Loaded last. No colour of its own: every one is a name of bench.css. */
+
+/* ---- "Who comes along?": one sentence, and whether it is so ---- */
+.finds { width: 100%; justify-content: space-between; gap: 12px; min-height: 58px; margin-top: 10px; padding: 7px 14px 8px 16px; text-align: left; white-space: normal; font-weight: 400; background: var(--paper-low); border-radius: 18px; }
+.finds b { display: block; font-size: 18px; font-weight: 650; line-height: 1.2; }
+.finds small { display: block; font-size: 15px; line-height: 1.3; color: var(--ink-soft); }
+:root[lang="kn"] .finds b { font-size: 16.500px; line-height: 1.36; }
+:root[lang="kn"] .finds small { font-size: 14px; line-height: 1.36; }
+.switch { position: relative; flex: none; width: 54px; height: 32px; border-radius: 16px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); transition: background-color 0.18s; }
+.switch .sign { position: absolute; left: 5px; top: 5px; width: 22px; height: 22px; padding: 3px; border-radius: 50%; stroke-width: 3.4; color: transparent; background: var(--line); transition: transform 0.18s; }
+[aria-checked="true"] > .switch { background: var(--open); box-shadow: inset 0 0 0 2px var(--on-open); }
+[aria-checked="true"] > .switch .sign { transform: translateX(22px); color: var(--open); background: var(--on-open); }
+
+/* what it is for: a field with its question in it, in the place of the names */
+.what-for { position: relative; display: grid; padding: 9px 16px 10px; background: var(--paper-low); border: 2px solid var(--line); border-radius: 18px; }
+.what-for label { font-size: 16px; line-height: 1.3; color: var(--ink-soft); }
+.what-for textarea { width: 100%; padding: 0; font: 600 18px/1.3 var(--text); color: var(--ink); background: none; border: 0; outline: 0; resize: none; field-sizing: content; max-height: calc(3 * 1.3em); }
+:root[lang="kn"] .what-for textarea { font-size: 16.500px; line-height: 1.46; max-height: calc(3 * 1.46em); }
+.what-for textarea::placeholder { font-weight: 400; color: var(--ink-soft); opacity: 0.85; }
+.what-for:has(textarea:focus) { outline: 3px solid var(--open); outline-offset: 2px; }
+.what-for.is-wrong, .plank.is-wrong { box-shadow: 0 0 0 3px var(--fig); }
+.what-for + .my-name { margin-top: 10px; }
+.what-for + .notice { margin: 9px 4px 0; }
+.for-all .names { --seat: calc(84px + (100dvh - 664px) * 0.1); }
+
+/* ---- the club's page, for who started it: its name leads to who may find it, and says how that is now ---- */
+button.place.its-door { display: block; min-height: 48px; padding: 2px 0 6px 6px; margin: -2px 0; text-align: left; white-space: normal; border-radius: 12px; }
+.its-door b { display: block; font: inherit; }
+.its-door small { display: inline-flex; align-items: center; gap: 2px; font: 500 15px/1.3 var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+:root[lang="kn"] .its-door small { font-size: 14px; }
+.its-door .sign { width: 15px; height: 15px; stroke-width: 2.6; }
+
+/* the small screen behind it: the board hangs in the tree, or it was taken down and leans on the wall */
+.who-finds .plank { --hang: calc(16px + (100dvh - 664px) * 0.26); }
+.is-down .plank { top: auto; bottom: -5px; translate: -50% 0; rotate: -4deg; transform-origin: 0 100%; }
+.is-down .plank::before, .is-down .plank::after { content: none; }
+.is-down .field::before, .is-down .field::after { content: ""; position: absolute; z-index: 1; top: 0; width: 6px; height: calc(62px + (100dvh - 664px) * 0.16); background: var(--cord); border-radius: 0 0 3px 3px; }
+.is-down .field::before { left: 92px; }
+.is-down .field::after { right: 92px; height: calc(54px + (100dvh - 664px) * 0.12); }
+
+/* ---- the door: the club leads, and nobody is named ---- */
+.open-door .saying-first .club-name { display: block; font-size: inherit; }
+.open-door .club-name[lang="kn"] { font-family: "Noto Serif Kannada", serif; font-weight: 700; line-height: 1.42; }
+.open-door .club-name[lang="en"] { font-family: "Young Serif", serif; font-weight: 400; }
+.open-door .saying-first.long-name { font-size: calc(var(--promise-size) - 12px); }
+.open-door .promise-box p { margin-top: 2px; font-size: 17px; }
+.open-door .about { font-size: 17px; line-height: 1.32; text-wrap: pretty; }
+:root[lang="kn"] .open-door .about { font-size: 16px; line-height: 1.44; }
+.open-door .pair { align-items: stretch; }
+.open-door .pair .plain { flex: 0 1 auto; padding: 0 16px; font-size: 16px; }
+.open-door .pair .main { flex: 1 1 0; padding: 0 10px; font-size: 20px; }
+
+@media (max-height: 740px) {
+  /* the choice and the field take their room from the figures, never from the words */
+  .starts .promise-box { padding: 8px 6px 4px; }
+  .starts .plank { --hang: 4px; padding: 9px 20px 11px; }
+  .starts .names { --seat: 78px; }
+  .for-all .for-anybody { display: none; }
+  .open-door .who-are-you { margin-top: 6px; }
+  /* the row under the club's name takes its room from the letters in the tree */
+  .writes:has(.its-door) .hang-letters:not(.of-many) li { flex-basis: 106px; font-size: 16px; }
+  .writes:has(.its-door.long-name) .opens { display: none; } /* the lock says it */
+}
