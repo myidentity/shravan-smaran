@@ -39,7 +39,7 @@ def test_a_line_says_its_book_by_its_number():
 
 def test_the_second_book_begins_at_10001_and_not_after_463():
     one = BOOKS["hungry_stones"].nights
-    assert list(one) == [1] and one[1].lines[0] == 10001 and one[1].parts == {1: one[1].lines} and one[1].read == 1
+    assert list(one) == [1, 2] and one[1].lines[0] == 10001 and all(one[night].parts == {1: one[night].lines} and one[night].read == 1 for night in one)
     assert all(book_of(line) is book for book in BOOKS.values() for of_it in book.nights.values() for line in (of_it.lines[0], of_it.lines[-1]))
 
 

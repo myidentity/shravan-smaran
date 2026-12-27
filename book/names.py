@@ -55,6 +55,14 @@ FIXED_WORDS = {
     ("hungry_stones", "kn"): (
         Name({"bn": "প্রাসাদ", "kn": "ಅರಮನೆ"}, ("প্রাসাদ",)),  # the palace, as the part is called too
         Name({"bn": "মাশুল", "kn": "ಸುಂಕ"}, ("মাশুল",)),  # the duty on cotton
+        Name({"bn": "বৃহৎ ঘর", "kn": "ಸಭಾಂಗಣ"}, ("ঘরটি", "ঘরে"), not_in=(10038,)),  # the great hall, as the second part is called; in line 10038 it is his room
+        Name({"bn": "দিলশুস্তা", "kn": "ಶುಸ್ತಾ"}, ("দিলশুস্তা",)),  # the river, where the printing has its name wrong: in line 10068
+        Name({"bn": "শুস্কা", "kn": "ಶುಸ್ತಾ"}, ("শুস্কা",)),  # and in line 10071
+        Name({"bn": "সোলার টুপি", "kn": "ಹ್ಯಾಟ್"}, ("সোলার টুপি", "সোলাটুপি")),  # his sun hat
+        Name({"bn": "টম্‌টম্‌", "kn": "ಜಟಕಾ"}, ("টম্‌টম্‌",)),  # his cart
+        Name({"bn": "ঝিল্লি", "kn": "ಜೀರುಂಡೆ"}, ("ঝিল্লি",)),  # crickets
+        Name({"bn": "বারান্দা", "kn": "ವರಾಂಡ"}, ("বারান্দা",)),  # the veranda
+        Name({"bn": "সারস", "kn": "ಸಾರಸ"}, ("সারস",)),  # the crane
     ),
 }
 
