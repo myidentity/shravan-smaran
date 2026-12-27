@@ -93,6 +93,18 @@ def test_a_watercolour_is_no_press(alone, opens, way, book):  # noqa: F811
     assert page.locator(".piece").count() == 0
 
 
+@pytest.mark.parametrize("way", ["ear", "eye"])
+def test_a_picture_that_does_not_come_is_no_press_to_an_empty_page(alone, opens, way):  # noqa: F811
+    printed(alone).be(line=START, way=way, book=SECOND_BOOK)
+    for file in (alone.folder / "second" / "pictures").rglob("*.webp"):
+        file.unlink()
+    page = opens()
+    tap(page, "go_on")
+    page.wait_for_selector(".moment" if way == "ear" else ".page [data-line]")
+    page.wait_for_timeout(700)
+    assert not has(page, "piece") and page.locator(".pic img, .plate img").count() == 0
+
+
 # It stands there alone, as it was made
 
 
