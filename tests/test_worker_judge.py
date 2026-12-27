@@ -346,10 +346,16 @@ def test_where_nothing_of_it_is_proved_it_is_asked_for_once_more_without_the_boo
     assert before["content"] == f"{OF_THE_BOOK} {IN_THE_STORY}" and "in general" in fault["content"] and "in English" in fault["content"]
 
 
-@pytest.mark.parametrize("again", [OF_THE_BOOK, IN_THE_STORY, EN["not_told"], ""])
-def test_and_what_still_speaks_of_the_book_then_is_not_shown(ask_judge, again):
+@pytest.mark.parametrize("again", [OF_THE_BOOK, IN_THE_STORY, EN["not_told"], "", "Sane Guruji kept one all his life.", "ಅದು ಒಂದು ಪ್ರತಿಜ್ಞೆ."])
+def test_and_what_still_speaks_of_the_book_or_of_its_writer_or_is_in_other_letters_is_not_shown(ask_judge, again):
     sarvam = Sarvam(checks=[OF_THE_WORLD, NOT_PROVED, NOT_PROVED], writings=[written(OF_THE_BOOK), written(again)])
     assert ask_judge(sarvam, way="eye")[:2] == ("not_told", EN["not_told"]) and len(sarvam.asked_to_write) == 2
+
+
+def test_nor_what_makes_her_mother_ours(ask_judge):
+    ours = "My mother keeps one every year."
+    sarvam = Sarvam(checks=[OF_THE_WORLD, NOT_PROVED, NOT_PROVED], writings=[written(OF_THE_BOOK), written(ours), written(ours)])
+    assert ask_judge(sarvam, way="eye")[:2] == ("not_told", EN["not_told"]) and len(sarvam.asked_to_write) == 3
 
 
 def test_a_question_about_the_story_is_not_asked_for_once_more_in_general(ask_judge):
