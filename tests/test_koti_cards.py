@@ -53,6 +53,7 @@ def test_no_word_of_the_book_brings_a_name_into_the_kannada_that_the_english_has
     for english, theirs, found in given["words"]:
         assert names_in_it(theirs, "kn", BOOK) == names_in_it(english, "en", BOOK) == [], english
         assert re.search(found, theirs), english
+    assert [row[1] for row in given["of_the_book"] if row[0] == "milestone"] == ["ಮೈಲಿಗಲ್ಲು"], "else a model writes the English word in Kannada letters"
     asked, came = "How did the chief reward Deyi for saving his life?", "ತನ್ನ ಪ್ರಾಣ ಉಳಿಸಿದ್ದಕ್ಕೆ ನಾಯಕನು ದೇಯಿಗೆ ಏನು ಬಹುಮಾನ ಕೊಟ್ಟನು?"
     assert "chief = ನಾಯಕ" in asked_to_put(asked, "kn", given, book=BOOK)[0]["content"]
     assert _fault_of(came, asked, "kn", given, BOOK) is None and _fault_of(came.replace("ನಾಯಕನು", "ಅವನು"), asked, "kn", given, BOOK) == "a word of the book"

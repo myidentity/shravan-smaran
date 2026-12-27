@@ -9,6 +9,7 @@ import pytest
 from book import cut
 from book.books import BOOKS, Taken
 from book.cut import frozen_file, numbered, read_rows
+from book.made import made_file, what_is_made
 from book.sarvam import Plain
 from book.scanned import blocks_in, lines_of_a_scan, page_file, paragraphs_of, read_table, table_file
 
@@ -150,6 +151,11 @@ def test_the_readme_names_every_word_that_was_put_right_and_every_place_where_th
     whole = " ".join(LINES.values())
     assert len(right) == 20 and [word for one in right for word in one.split(", ") if word not in whole] == []
     assert "No reader of Kannada has checked" in readme
+
+
+def test_what_is_said_to_be_made_of_it_says_where_the_kannada_comes_from():
+    said = json.loads(made_file(1, BOOK).read_text(encoding="utf-8"))
+    assert said == what_is_made(book=BOOK) and "The Kannada is the book's own text, read from a scan of its printing by AI" in said["about"] and "No reader of Kannada has checked either." in said["about"]
 
 
 def test_too_few_sentences_or_another_number_of_lines_are_refused():

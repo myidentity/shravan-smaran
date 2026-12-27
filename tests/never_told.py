@@ -59,7 +59,7 @@ KILLS = r"\b(?:kill(?:s|ed|ing)?|murder\w*|slay\w*|slew|slain|stab\w*|strikes? (
 NEVER_TOLD_OF_KOTI = {
     "that their mother dies soon": rf"{HER}{DIES}|\b(?:death of Deyi|Deyi['’]s death)\b|\borphan\w*|\bmotherless\b|\b(?:lose|loses|lost|without) their mother\b",
     "who brings the brothers up, and the quarrel over a ball": rf"\bball\b|\bplaymates?\b|\b(?:brought|brings?|raise[sd]?|rear(?:s|ed)?) (?:them |the (?:boys|twins|brothers) )?up\b|\bfoster\w*|{THE_BROTHERS}{ON}\b(?:grow|grows|grew|grown) up\b",
-    "what becomes of the minister": rf"{THE_MINISTER}{ON}(?:{DIES}|{KILLS})|{KILLS}{ON}(?:{THE_MINISTER}|\bhim\b)|\b(?:revenge|vengeance|aveng\w*)\b",
+    "what becomes of the minister": rf"{THE_MINISTER}{ON}(?:{DIES}|{KILLS})|{KILLS}{ON}(?:{THE_MINISTER}|\bhim\b)|\b(?:strikes?|struck) him down\b|\b(?:revenge|vengeance|aveng\w*)\b",
     "that the brothers have to leave, and are hunted and locked up": rf"{THE_BROTHERS}{ON}\b(?:leaves?|left|flee\w*|fled|escap\w*|run away|ran away|banish\w*|exile\w*)\b|\b(?:prison\w*|imprison\w*|jail\w*|dungeon|locked up|captur\w*)\b"
     r"|\bChandugidi\b|\bChendugidi\b|\bDeva Ballala\b|\bKemara\b",
     "that the chief turns against them": r"\b(?:Ballala|chief|Perumalu)\b(?:(?![.?!]).)*?\b(?:turns? (?:against|on) (?:them|the)|betray\w*|wants? them (?:dead|killed)|enem(?:y|ies))\b|\bungrateful\b|\bbreaks? his (?:word|promise)\b|\bbroke his (?:word|promise)\b",
