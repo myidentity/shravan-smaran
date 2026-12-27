@@ -285,7 +285,7 @@ async def _ask(answers, db, night, language, asked, seen):
     rests_on = db.execute("SELECT rests_on FROM questions WHERE person = ?", (person,)).fetchone()[0]
     return {
         "kind": kind, "language": language, "line": line, "tells": list(tells), "question": question, "seconds": round(seconds, 2),
-        "answered": told["kind"], "text": told["text"], "book": told["book"], "rests_on": rests_on, "sure": seen.sure,
+        "answered": told["kind"], "text": told["text"], "book": told["book"], "tells_at": told.get("tells_at"), "rests_on": rests_on, "sure": seen.sure,
         "drafts": seen.drafts, "proved": seen.proved,
     }  # fmt: skip
 
