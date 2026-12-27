@@ -1,11 +1,12 @@
 """A book that was read from the scan of its printing: the blocks that Sarvam found on its pages joined to one text, and that text cut into lines. Free.
 
 `python -m book.fetch --book koti_chennaya` brings the reading, `python -m book.cut --book koti_chennaya` cuts it. What no code can know stands in a table that
-is written with the scan beside it: `night-01.scan.json` in the book's folder. The rule:
+is written with the scan beside it: `night-01.scan.json` in the book's folder, and one of its own for each milestone after it. The rule:
 
 1. Only the blocks that the table names are in the text, in the order in which they are read. One that Sarvam tagged as the head or the foot of a page or as its
    number is refused even if it is named, and so is a table that passes over any other block without saying why it is left out.
-2. The printing breaks a word at the end of a line and puts no hyphen. So the end of a line is a space, but where the table says that the word goes on.
+2. The printing breaks a word at the end of a line and puts no hyphen. So the end of a line is a space, but where the table says that the word goes on: over the
+   end of a page too, where a row names the last line of a block that runs on.
 3. A block ends its paragraph, but where the table says that the sentence runs on into the next one.
 4. A sentence is one line, and one of more than 160 letters is cut, both as `book/printed.py` does it.
 5. What is put right is a row of the table: the block, the words as they were read, the words as they stand, whose slip it was, and why. Words that do not stand
@@ -60,15 +61,23 @@ def _must_be_whole(blocks, table):
             raise Plain(f"The table lets block {one} run on into {then}, which does not follow it.")
 
 
-def _joined(name, block, rows):
-    """The printed lines of a block as one text; `rows`: where a word goes on over the end of a line."""
-    first, *others = (" ".join(line.split()) for line in block["text"].splitlines())
-    goes_on, text = {row["line"]: row["word"] for row in rows}, first
-    for number, line in enumerate(others, start=1):
+def _rows(table, what, name):
+    """The rows of the table that are about this block."""
+    return [row for row in table[what] if row["block"] == name]
+
+
+def _joined(name, blocks, table):
+    """The printed lines of a block as one text. A space stands at its end where it runs on into the next one, but where the table says that its last word goes on there."""
+    first, *others = (" ".join(line.split()) for line in blocks[name]["text"].splitlines())
+    goes_on, text = {row["line"]: row["word"] for row in _rows(table, "goes_on", name)}, first
+    then = next((then for one, then in table["runs_on"] if one == name), None)
+    after = [" ".join(blocks[then]["text"].split())] if then else []
+    for number, line in enumerate([*others, *after], start=1):
         word = goes_on.pop(number, None)
         if word is not None and text.split()[-1] + line.split()[0] != word:
             raise Plain(f"At the end of line {number} of block {name} the two halves do not give {word}.")
-        text += line if word is not None else f" {line}"
+        text += "" if word is not None else " "
+        text += line if number <= len(others) else ""
     if goes_on:
         raise Plain(f"Block {name} has no word that goes on after line {next(iter(goes_on))}.")
     return text
@@ -89,8 +98,7 @@ def paragraphs_of(pages, table):
     paragraphs, runs_on = {}, {one for one, _ in table["runs_on"]}
     before, text = (), ""
     for name in table["blocks"]:
-        here = _joined(name, blocks[name], [row for row in table["goes_on"] if row["block"] == name])
-        before, text = (*before, name), f"{text} {_put_right(name, here, [row for row in table['put_right'] if row['block'] == name])}".strip()
+        before, text = (*before, name), text + _put_right(name, _joined(name, blocks, table), _rows(table, "put_right", name))
         if name not in runs_on:
             paragraphs[before] = text
             before, text = (), ""
@@ -105,8 +113,7 @@ def where_lines_begin(pages, table, lines):
     """{the number of a line: the block in which it begins}. `lines`: {number: line} as the table cuts them out of these pages."""
     blocks, ends, so_far = blocks_in(pages), [], 0
     for name in table["blocks"]:
-        put_right = [row for row in table["put_right"] if row["block"] == name]
-        so_far += len(_without_spaces(_put_right(name, _joined(name, blocks[name], [row for row in table["goes_on"] if row["block"] == name]), put_right)))
+        so_far += len(_without_spaces(_put_right(name, _joined(name, blocks, table), _rows(table, "put_right", name))))
         ends.append((so_far, name))
     found, letters = {}, 0
     for number, line in lines.items():

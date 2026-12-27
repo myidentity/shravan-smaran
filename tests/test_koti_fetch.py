@@ -69,6 +69,6 @@ def test_a_scan_that_is_not_here_or_is_another_file_is_said_plainly(tmp_path):
 def test_the_real_reading_is_of_the_file_that_the_table_names():
     kept = json.loads((BOOK.folder / "source" / "pages.json").read_text(encoding="utf-8"))
     assert kept["scan"] == {"sha256": "50d8abf351c0b91b8a33277091d6bcbeecbfd63a1a78c2f9c58954ea7fd863d9", "bytes": 1742794} and BOOK.scanned.scan == "50d8abf351c0"
-    assert [kept[f"page_{number:03d}"]["read"][:10] for number in range(1, 6)] == ["2026-12-27"] * 5
+    assert list(kept) == ["scan", *(f"page_{number:03d}" for number in range(1, 10))] and {kept[page]["read"][:10] for page in list(kept)[1:]} == {"2026-12-27"}
     typed = json.loads((BOOK.folder / "source" / "typed" / "pages.json").read_text(encoding="utf-8"))
-    assert list(typed) == ["title", "10", "11", "12", "13", "14"] and all(page["revision"] for page in typed.values())
+    assert list(typed) == ["title", "10", "11", "12", "13", "14", "15", "16", "17", "18"] and all(page["revision"] for page in typed.values())

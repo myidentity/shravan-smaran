@@ -57,7 +57,7 @@ class Printed:
     api: str
     title: str  # the page that puts them together
     page: str  # how a page of the printing is called, with {} for its number
-    pages: range
+    pages: range | dict  # or, where a book's milestones are brought one after the other, {night: its pages}
     digits: str  # nought to nine, as those numbers are written
 
 
@@ -66,7 +66,7 @@ class Scanned:
     """Where a book stands that Sarvam read from the scan of its printing (`book/scanned.py`)."""
 
     scan: str  # the first twelve letters of the file's SHA-256, which is what its folder in data/scans is called
-    pages: range  # the pages of it that the book is made of
+    pages: dict  # {night: the pages of it that this night was cut from}
     typed: Printed  # the same pages as people typed them on Wikisource, to hold the reading against
 
 
@@ -109,6 +109,8 @@ ONE, TWO = Taken(first=1, last=354, line=1), Taken(first=112, last=220, line=355
 STONES = Taken(first=2, last=44, line=10001, cut_into=52)
 # From the chief who treads on a thorn to the day on which the two heroes of the book are given their names: pages 1 to 5 of the printing.
 KOTI = Taken(first=1, last=83, line=20001, cut_into=88)
+# And on to the day on which both fields are sown: pages 6 to 9, whose sentences are counted anew. The last page goes on after it, and that is in no file of lines.
+KOTI_TWO = Taken(first=1, last=57, line=20089, cut_into=64)
 
 BOOKS = {
     book.key: book
@@ -144,18 +146,18 @@ BOOKS = {
             "koti_chennaya",
             original="kn",
             line=20001,
-            nights={1: OneNight(1, parts={1: KOTI.lines}, read=1, taken=KOTI)},
+            nights={1: OneNight(1, parts={1: KOTI.lines}, read=1, taken=KOTI), 2: OneNight(2, parts={1: KOTI_TWO.lines}, read=1, taken=KOTI_TWO)},
             into=("en",),
             at_once=11,
             apart="koti_chennaya",
             scanned=Scanned(
                 scan="50d8abf351c0",
-                pages=range(1, 6),
+                pages={1: range(1, 6), 2: range(6, 10)},
                 typed=Printed(
                     api="https://kn.wikisource.org/w/api.php",
                     title="ಕೋಟಿ ಚೆನ್ನಯ",
                     page="ಪುಟ:ಕೋಟಿ ಚೆನ್ನಯ-ಪಂಜೆ ಮಂಗೇಶರಾವ್.pdf/{}",
-                    pages=range(10, 15),
+                    pages={1: range(10, 15), 2: range(15, 19)},
                     digits="೦೧೨೩೪೫೬೭೮೯",
                 ),
             ),

@@ -1,6 +1,6 @@
 """The pictures of a book that was read from a scan: pieces of that very scan, one for each paragraph, and one of the page on which the story begins. Free.
 
-    python -m book.scan_pictures --book koti_chennaya
+    python -m book.scan_pictures --book koti_chennaya              (and --night 2)
 
 Where another book has a watercolour there stands the printed page: at the foot of the picture, where the sheet always shows it, the paragraph from which the
 sentence was read, in full ink, and around it whatever else stands on the page, paler. Where a paragraph stands says the box that Sarvam gave for it. By eye the
@@ -85,7 +85,7 @@ def _make(args, data):
     scan = data / "scans" / book.scanned.scan / "scan.pdf"
     if not scan.exists():
         raise Plain(f"There is no {scan}.")
-    pages = [json.loads(page_file(book.folder, number).read_text(encoding="utf-8")) for number in book.scanned.pages]
+    pages = [json.loads(page_file(book.folder, number).read_text(encoding="utf-8")) for number in book.scanned.pages[night]]
     table, blocks = read_table(book, night), blocks_in(pages)
     page_of = {block["block_id"]: page["page_num"] for page in pages for block in page["blocks"]}
     title = min(block["coordinates"]["y1"] for name, block in blocks.items() if page_of[name] == page_of[table["blocks"][0]])
