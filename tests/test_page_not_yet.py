@@ -226,16 +226,28 @@ def test_where_another_milestone_tells_it_what_is_left_of_this_one_is_said(alone
     assert told(page) == [sentence("en", "held_in"), *([text] if text else [])]
 
 
+STOPS_AT_THE_LAST = """(last) => new Promise((done) => {
+  book().currentTime = 59 * 6.3 + 0.05;
+  const looks = setInterval(() => {
+    if (Number(document.querySelector(".now")?.dataset.key) !== last) return;
+    clearInterval(looks);
+    document.querySelector("[data-press=pause]").click();
+    done();
+  }, 20);
+})"""
+
+
 def test_at_its_last_line_nothing_of_it_is_left(alone, opens):  # noqa: F811
     stands(alone, FIRST_BOOK, two=True, at=0, line=FIRST + 58)
     answers(alone, "en", "held_in", FIRST + 63)
     page = opens()
     tap(page, "go_on")
     until(page, "!book().paused")
-    page.evaluate("book().currentTime = 59 * 6.3 + 0.2")
-    wait_for(page, lambda: alone.you["line"] == alone.last)
+    page.wait_for_timeout(600)
+    page.evaluate(STOPS_AT_THE_LAST, alone.last)
+    wait_for(page, lambda: alone.you["place"] == "paused" and alone.you["line"] == alone.last)
     types(page, AHEAD["en"])
-    assert told(page) == [sentence("en", "held_in")]
+    assert told(page) == [sentence("en", "held_in")] and main(page) == ("go_on", "Read on"), "it has not come to its end"
 
 
 @pytest.mark.parametrize(("which", "tells_at", "where", "minutes"), [("held_here", LINE + 38, "here", 4), ("held_in", FIRST + 63, "left", 5)])

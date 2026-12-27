@@ -24,11 +24,12 @@ def sentence(code, which, night=2):
 
 
 def types(page, question):
-    """She asks in writing, whichever way "Ask the book" leads first."""
+    """She asks in writing, whichever way "Ask the book" leads first; and a phone that gives no microphone brings the field by itself, while "Type instead" is still looked at."""
     _tap(page, "ask")
     page.wait_for_selector("textarea, .wall [data-press=type]")
+    page.wait_for_timeout(850)
     if not page.locator("textarea").count():
-        _tap(page, "type")
+        page.locator(".wall [data-press=type]").click()
     page.locator("textarea").fill(question)
     _tap(page, "send")
     page.wait_for_selector(".quoted")
