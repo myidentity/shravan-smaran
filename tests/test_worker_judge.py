@@ -275,6 +275,32 @@ def test_if_no_line_tells_it_either_the_book_has_not_told_it_yet(ask_judge, line
     assert ask_judge(sarvam, way="eye")[:2] == ("not_told", EN["not_told"])
 
 
+# "Why is his mother ill?", asked at the line that says what she is ill with, was taken for something that no line tells. In writing every answer is proved anyhow, so the proof decides, and not that first look.
+
+DOUBTED = looks(told=0.14)
+
+
+@pytest.mark.parametrize(
+    ("proofs", "given"),
+    [([proof()], ("answer", TWO)), ([NOT_PROVED, proof()], ("answer", PLAIN_ANSWER)), ([NOT_PROVED, NOT_PROVED, stands_on({5: 0.99})], ("not_told", EN["not_told"]))],
+)
+def test_in_writing_what_no_line_seems_to_tell_is_answered_if_the_answer_is_proved_and_no_line_stands_for_it(ask_judge, proofs, given):
+    sarvam = Sarvam(checks=[DOUBTED, *proofs], writings=[written(TWO)])
+    assert ask_judge(sarvam, way="eye")[:2] == given
+    assert not any("line" in check["questions"] for check in sarvam.asked_to_check), "a line that a model picks for an answer that was not proved is no answer to a question that was doubted"
+
+
+def test_what_the_writer_itself_does_not_find_is_not_told_and_not_proved(ask_judge):
+    sarvam = Sarvam(checks=[DOUBTED], writings=[written(EN["not_told"])])
+    assert ask_judge(sarvam, way="eye")[:2] == ("not_told", EN["not_told"]) and len(sarvam.asked_to_check) == 1
+
+
+def test_aloud_and_for_what_comes_later_the_first_look_decides_as_before(ask_judge):
+    aloud, later = Sarvam(checks=[DOUBTED]), Sarvam(checks=[looks(told=0.14, later=0.4)])
+    assert ask_judge(aloud)[0] == "not_told" and ask_judge(later, way="eye")[0] == "held"
+    assert len(aloud.asked_to_check) == len(later.asked_to_check) == 1
+
+
 def test_in_writing_too_an_answer_about_the_world_needs_a_proof_only_if_it_names_somebody(ask_judge):
     plain = Sarvam(checks=[looks(told=0.0, about="world")], writings=[written("A key opens a lock. It is made of brass.")])
     assert ask_judge(plain, way="eye")[0] == "answer" and len(plain.asked_to_check) == 1
