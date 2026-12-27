@@ -109,6 +109,7 @@
 .asks .quoted + .answer, .asks .quoted + .book { margin-top: 10px; }
 .asks .answer { line-height: 1.34; }
 .asks .answer.long { font-size: 19px; }
+.sheet .told .beside-it { margin-top: 10px; font: 500 18px/1.34 var(--text); color: var(--ink-soft); }
 .asks .told { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; padding-bottom: 14px; }
 .asks .told.runs-on { padding-bottom: 34px; mask-image: linear-gradient(black calc(100% - 40px), transparent); }
 .asks .book { min-height: 0; margin: 12px 3px 6px 0; }
@@ -146,6 +147,7 @@
 .sheet .wall .quoted { font-size: 16px; }
 .sheet .wall .answer { font-size: 21px; line-height: 1.32; }
 .sheet .wall .answer.long { font-size: 18px; }
+.sheet .wall .told .beside-it { margin-top: 6px; font-size: 16.5px; }
 .sheet .wall .by { min-height: 44px; font-size: 17px; }
 .sheet .wall .by .voice-of { margin-right: 0; }
 .sheet .wall .by .plain { margin-left: auto; min-height: 44px; padding: 0 14px 0 11px; font-size: 16px; gap: 6px; border-width: 1.8px; }

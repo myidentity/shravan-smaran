@@ -5,6 +5,7 @@
 import { mayAskAgain, stillNoAnswer } from "../../asking.js";
 import { html } from "../../html.js";
 import { small } from "../../shelf/covers.js";
+import { besideIt, isNotYet, leadsOn } from "../not_yet.js";
 import { draw } from "../parts.js";
 import { LETTERS } from "../question.js";
 import { back, button, field, foot, lock, noMic, notice, outOfIt } from "./frame.js";
@@ -92,7 +93,7 @@ export function told(reader, say) {
   const isHeard = question.speaking || reader.said?.isHeard;
   const hear = sound && kind !== "line" && button({ press: "hear_it", sign: "ear", word: say("hear_it") });
   return html`<p class="quoted" data-key="asked">“${question.question}”</p>${by(voiceOf(isHeard ? "heard" : "stands"), say(kind === "line" ? "from_the_book" : "answers"), hear)}
-    <div class="told" tabindex="0" data-key="told">${writtenAnswer(question)}${rests(question, say)}</div>`;
+    <div class="told" tabindex="0" data-key="told">${writtenAnswer(question)}${isNotYet(reader) && besideIt(reader, say)}${rests(question, say)}</div>`;
 }
 
 /** After each drawing: an answer that is too long for its place fades out at its foot, so that one sees there is more. */
@@ -100,13 +101,16 @@ export function runsOn(app) {
   for (const one of app.querySelectorAll(".told")) one.classList.toggle("runs-on", one.scrollHeight > one.clientHeight + 1);
 }
 
-/** What can be done under an answer in writing. */
-export const under = (reader, say) => [type(say, "plain", "ask_more"), outOfIt(reader, say)];
+/** Out of an answer; under "We haven't come to that yet", which asks whether to read on, the press says yes to it. */
+const onFrom = (reader, say) => (isNotYet(reader) ? leadsOn(reader, say) : outOfIt(reader, say));
 
-/** By ear: an answer that Svaram says aloud, or one in writing. "We haven't come to that yet" is one of them (`held`). */
+/** What can be done under an answer in writing. */
+export const under = (reader, say) => [type(say, "plain", "ask_more"), onFrom(reader, say)];
+
+/** By ear: an answer that Svaram says aloud, or one in writing. */
 export function answered(reader, say) {
   const { question } = reader;
-  const presses = question.how === "aloud" ? [button({ press: "speak", sign: "mic", word: say("ask_more") }), outOfIt(reader, say)] : under(reader, say);
+  const presses = question.how === "aloud" ? [button({ press: "speak", sign: "mic", word: say("ask_more") }), onFrom(reader, say)] : under(reader, say);
   return sheet(reader, say, { inside: told(reader, say), wall: html`${notice(reader, say)}${foot(...presses)}` });
 }
 

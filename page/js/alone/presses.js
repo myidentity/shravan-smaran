@@ -17,14 +17,14 @@ export const PRESSES = {
   ...OF_THE_SHELF,
   ...OF_WHAT_STANDS_OVER,
 
-  // The places at the foot: from any of them to any other
-  shelf: (reader) => (reader.cards.close(), reader.shelf.open()),
-  cards: (reader) => (reader.shelf.close(), OF_THE_CARDS.cards(reader)),
+  // The places at the foot: from any of them to any other. From under an answer at the end of a milestone (`not_yet.js`) too, where her microphone may still be open
+  shelf: (reader) => (outOfTheQuestion(reader), reader.cards.close(), reader.shelf.open()),
+  cards: (reader) => (outOfTheQuestion(reader), reader.shelf.close(), OF_THE_CARDS.cards(reader)),
   book: (reader) => (reader.shelf.close(), OF_THE_CARDS.book(reader)),
 
   club: () => location.assign(clubAddress()),
   to_her_club: () => location.assign(clubAddress()),
-  to_letters: (_, night) => goToTheLetters(night),
+  to_letters: (reader, night) => (outOfTheQuestion(reader), goToTheLetters(night)),
   not_you: () => (changeOver(), location.reload()), // as whoever opens this phone's own book
 
   // Two books
@@ -168,6 +168,11 @@ function turnTo(reader, id) {
   reader.shelf.close();
   reader.cards.close();
   return reader.books.turnTo(id);
+}
+
+/** From under an answer to another place: the question is over, as after "Back". */
+function outOfTheQuestion(reader) {
+  if (reader.question) PRESSES.back(reader);
 }
 
 /** Whatever belongs to a question is over. */
