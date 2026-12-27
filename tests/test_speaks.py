@@ -5,7 +5,7 @@ import json
 import pytest
 
 from book import record
-from book.books import FIRST
+from book.books import BOOKS, FIRST
 from book.night import part_in, write_json
 from book.sarvam import Plain
 from book.say import VOICE
@@ -13,6 +13,7 @@ from book.speaks import load_speaks, read_by, speaks_file
 from book.voices import TELLER, load_voices
 from tests.made_book import KEY, lay
 from tests.stand_in import never_called
+from worker.open_evening.voices import VOICES as EVENING
 
 PARTS = {1: 2, 2: 1}  # {night: the part that the app reads}
 OWED = ("en", "kn")
@@ -121,3 +122,20 @@ def test_a_cut_line_says_who_said_it_in_the_storytellers_voice(night):
     for row in table(night).values():
         for who, words in [piece for pieces in ({} if isinstance(row, str) else row).values() for piece in pieces]:
             assert (words[0] in marks) == (who != TELLER), words
+
+
+# That of the second book, in whose first part two people say "I"
+
+
+def test_the_stranger_tells_his_own_story_and_everything_before_it_is_the_travellers():
+    stones = BOOKS["hungry_stones"]
+    texts = {language: part_in(language, 1, book=stones) for language in OWED}
+    speaks = load_speaks(speaks_file(1, stones.folder), texts["en"], load_voices(stones), texts)
+    assert speaks == dict.fromkeys(range(10020, 10053), "stranger") and max(texts["en"]) == 10052
+    assert texts["en"][10019] == "That night I did not sleep anymore." and texts["en"][10020].startswith("Because of a difference of opinion"), "the one ends and the other begins"
+
+
+def test_no_voice_of_a_character_is_heard_in_two_books_or_at_the_open_evening():
+    """Whoever goes from one book into the other would take the stranger for somebody of Shyam's village."""
+    of_characters = [set(load_voices(book).values()) - {VOICE} for book in BOOKS.values()]
+    assert set.isdisjoint(*of_characters) and set.union(*of_characters).isdisjoint(EVENING.values())

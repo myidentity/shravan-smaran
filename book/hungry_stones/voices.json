@@ -1,0 +1,4 @@
+{
+ "teller": {"voice": "aparna_en_companion", "why": "Svaram's own voice, which reads every book here; it reads the traveller, who tells how they met the stranger on the train."},
+ "stranger": {"voice": "rustom_en_suspense", "why": "A man's voice that Sarvam made for suspense, nearly as slow as the storyteller's, for one who tells strangers at night what happened to him."}
+}

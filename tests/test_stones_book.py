@@ -19,7 +19,7 @@ from tests.stand_in import StandIn, written
 BOOK = BOOKS["hungry_stones"]
 NUMBERS, BENGALI = numbers_of(1, book=BOOK), lines_in("bn", book=BOOK)
 MADE_IN = ("en", "kn")
-MEASURED = {"en": 426, "kn": 495}  # seconds of the part: 7 minutes 6, and 8 minutes 15
+MEASURED = {"en": 422, "kn": 483}  # seconds of the part: 7 minutes 2, and 8 minutes 3
 
 
 @pytest.mark.parametrize("language", MADE_IN)
