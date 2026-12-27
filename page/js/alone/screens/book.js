@@ -17,7 +17,7 @@ export function listening(reader, say) {
     : foot(button({ press: "again", sign: "again", word: say("again") }), ask(say), button({ press: "pause", sign: "stop", word: say("stop"), kind: "main" }));
   return paper({
     row: html`${back(say, "leave")}${voiceOf(held || !night ? "stands" : "heard")}${ways(reader, say)}`,
-    field: told(reader),
+    field: told(reader, "", say),
     wall: html`${place(reader, say)}${notice(reader, say, { dark: false })}${presses}`,
   });
 }
@@ -36,7 +36,7 @@ export function stopped(reader, say) {
 /** The sentence she stopped at, with the one after it where there is room (`told` in sheet.js, with other words above it). */
 export function kept(reader, say, below = "") {
   const { night, line, language } = reader;
-  const scene = moment(reader);
+  const scene = moment(reader, say);
   const [one, two] = say("stopped");
   const key = `kept ${language} ${line} ${innerWidth} ${innerHeight} ${pictures.has(pictures.now)} ${below}`;
   const level = levelOf(key);
@@ -54,7 +54,7 @@ export function ended(reader, say) {
   return paper({
     kind: "the-end",
     row: html`${back(say, "leave")}${voiceOf("stands")}`,
-    field: html`${field(html`<h1 class="headline" data-key="over">${over}</h1><p class="answer" data-key="here">${ofTheRest(reader.follows, say) ?? here}</p>`, "asks")}${moment(reader)}`,
+    field: html`${field(html`<h1 class="headline" data-key="over">${over}</h1><p class="answer" data-key="here">${ofTheRest(reader.follows, say) ?? here}</p>`, "asks")}${moment(reader, say)}`,
     wall: html`${notice(reader, say)}${foot(
       pair(button({ press: "read", word: say("read_myself") }), button({ press: "restart", word: say("from_beginning"), kind: "quiet" })),
       share && main && pair(share, question),

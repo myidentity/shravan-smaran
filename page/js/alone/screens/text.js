@@ -15,7 +15,7 @@ function page(reader, say) {
   const lines = [];
   for (let n = night?.first; n <= night?.last; n++) {
     lines.push(html`<p data-key="${n}" data-line="${n}" ${n === listened && html`class="kept"`}>${night.text(n)}${
-      n === listened && html`<small>${say("listened_so_far")}</small>`}</p>${plateAt(night, n)}`);
+      n === listened && html`<small>${say("listened_so_far")}</small>`}</p>${plateAt(night, n, say)}`);
   }
   return html`<article class="page" tabindex="0" aria-label="${partName(reader, say)}" data-key="page"><p class="running" data-key="running">${partName(reader, say)}</p>
     <div class="text">${lines}</div>${night && end(reader, say)}</article>`;

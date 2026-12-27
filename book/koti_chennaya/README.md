@@ -32,6 +32,9 @@ printing; nine are here. The Internet Archive names no rights for the item; Wiki
 [the file made from it](https://commons.wikimedia.org/wiki/File:ಕೋಟಿ_ಚೆನ್ನಯ-ಪಂಜೆ_ಮಂಗೇಶರಾವ್.pdf) "Public domain". Its writer died in 1937 ([English Wikipedia](https://en.wikipedia.org/wiki/Panje_Mangesh_Rao), revision 1392114129), more than sixty years ago, so
 the book is free in India. The printing's title page says "All Rights Reserved by the Publishers", which was true in 1924.
 
+The app says it too: on the book's first screen one line names the printing, and a press on it opens a small sheet with the publisher, the two hosts of the scan, who read it, in how many places it was put right, and that no reader of Kannada has checked it. Its words stand in this book's row of
+[shelf.json](../shelf.json) (`comes_from`); an AI wrote them in both languages, and no reader of Kannada has read them either.
+
 ## How a scan becomes lines
 
 `book/scanned.py` holds the whole rule. In short: only the blocks that the table names are in the text, and none that Sarvam took for the head, the foot or the number of a page. A sentence is one line. The end of a printed line is a
@@ -55,6 +58,7 @@ The table was written by the AI that wrote this code, with the scan beside it, a
 | 20076 | ನುಲ್ಲಯ | ಮಲ್ಲಯ | the printer's | the page itself says Nullaya; the minister is Mallaya |
 
 Nothing else was changed, and an old spelling is no slip. One word is doubted and stands as the page has it: "ದೇವರೆ" in line 20087, where the sentence after it has "ದೇವರ". The row of dots in line 20011 has twelve as it was read and sixteen on the page.
+**One line looks like a slip and is none:** "ಬೊಮ್ಮಯ್ಯ ಬಲ್ಲಾಯನ ಬಲಿಯಾಯಿತು", 20016. That AI looked at it once more on the scan: the printing has these letters, clear and whole, and so have the reading and the typed page. He is no Ballala: a "ಬಲ್ಲಾಯ" is a diviner, and "ಬಲಿ" is the offering that he makes.
 
 ### Where the reading and the typed pages differ
 
@@ -143,9 +147,12 @@ write down or took for another word; code finds each of them in the sound, as lo
 Where another book has a watercolour there stands the printed page: the very paragraph from which the sentence was read, in full ink, and what stands around it paler (`book/scan_pictures.py`). They come at the first line of each paragraph, and one of the page that opens the story at the first; whoever reads by eye finds that one in the text.
 Black and white of the scan became ink and paper; nothing else was changed, and seven printed lines are left out of every picture (above). Whoever reads in English sees the Kannada page too.
 
+A press on such a picture opens it alone, as wide as it was made (780 dots), to be moved by the finger. It is the same file that stands small under the sentence, or in the text: nothing was cut anew, and the printed lines that stand in no picture are not shown there either.
+
 ## The three cards
 
-Made as those of the other books, on lines 20018, 20023 and 20066. Two more stood and were dropped, for asking only what a Ballala is. No word was changed by hand. The AI that wrote this code read them against the lines, and no person has.
+Made as those of the other books, on lines 20018, 20023 and 20066. Two more stood and were dropped, for asking only what a Ballala is. **One word was changed by hand,** on the card of line 20023 and in Kannada alone: its question and its title called the chief "ನಾಯಕ", the model's word, which reads as the hero of a story. They call him "ಬಲ್ಲಾಳ" now, the book's own word, and the card's two Kannada sides
+were spoken anew. The sentence on the shelf had the same word and has the same one now. For "chief" in an answer, which must bring no name that the English has not, the models are given "ಅಧಿಕಾರಿ", an officer: the word by which line 20004 says what a Ballala is. The AI that wrote this code read them against the lines, and no person has.
 
 ## Milestone Two: pages 6 to 9
 

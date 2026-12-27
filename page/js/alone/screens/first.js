@@ -6,6 +6,7 @@ import { NAMES } from "../../languages.js";
 import { places } from "../../cards/foot.js";
 import { draw } from "../parts.js";
 import { levelOf } from "../fits.js";
+import { whence } from "./aside.js";
 import { book, button, crown, field, foot, frame, goesOn, isDark, lean, minutesLeft, nightOf, notice, pair, partName, seeking, together } from "./frame.js";
 
 const STAY = { en: 3, kn: 2 }; // words at the end of the promise that a row does not break
@@ -60,6 +61,7 @@ export function first(reader, say, app) {
     wall: html`${lean(draw("reader", "chin", "closed", "phones"), `left:30px;--wide:${she};--tilt:9deg`)}
       ${book(say, app, `--wide:${its};right:40px`)}
       ${!reader.notice && html`<p class="about" data-key="about">${say("about")}</p>`}
+      ${whence(reader.books)}
       <p class="meta" data-key="meta"><b>${nightOf(reader, say)}</b><span>${partName(reader, say)}</span><span>${minutes(reader, say)}</span></p>
       ${notice(reader, say)}
       ${foot(

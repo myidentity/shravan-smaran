@@ -1,6 +1,7 @@
 """The pictures of the third book: the printed page itself, a piece of its scan for each paragraph. At which lines they come, that each shows its own paragraph, and what stands in none."""
 
 import json
+from dataclasses import replace
 
 import pytest
 from PIL import Image
@@ -72,6 +73,29 @@ def test_a_page_drawn_otherwise_shows_its_box_at_the_foot():
     page = Image.new("L", (1560, 2400), 0)
     picture = picture_of(page, {"y1": 1000, "y2": 1200})
     assert picture.size == SIZE and near(picture.getpixel((400, FOOT - 50)), INK, 3) and near(picture.getpixel((400, FOOT - 200)), PALE, 3) and near(picture.getpixel((400, FOOT + 20)), PALE, 3)
+
+
+@pytest.mark.parametrize(("night", "opens"), [(1, True), (2, False)])
+def test_the_command_opens_the_story_with_the_first_milestone_alone(tmp_path, monkeypatch, night, opens):
+    """What it makes, out of pages that are all ink: the table that lies in the repo, to the byte. A milestone that does not open the story has no picture more, and none that hangs at the page's title.
+    And whatever stands in no picture is gone from its page before a picture is cut from it."""
+    book, drawn = replace(BOOK, folder=tmp_path / "book"), []
+    (book.folder / "source").mkdir(parents=True)
+    for name in (*(f"source/page_{number:03d}.json" for number in BOOK.scanned.pages[night]), f"night-0{night}.scan.json", f"night-0{night}.kn.tsv"):
+        (book.folder / name).write_bytes((BOOK.folder / name).read_bytes())
+    scan = tmp_path / "data" / "scans" / BOOK.scanned.scan / "scan.pdf"
+    scan.parent.mkdir(parents=True)
+    scan.touch()
+    monkeypatch.setattr(scan_pictures, "chosen", lambda args: (book, night))
+    monkeypatch.setattr(scan_pictures, "drawn", lambda *_: Image.new("L", (1759, 2720), 0))
+    monkeypatch.setattr(scan_pictures, "picture_of", lambda page, box, begins=None: drawn.append((begins, page.getextrema()[1] == 255)) or Image.new("RGB", (8, 8)))
+    assert scan_pictures.main(["--book", BOOK.key, "--night", str(night)], data=tmp_path / "data") == 0
+    made, there = (pictures_file(1, folder, night) for folder in (book.folder, BOOK.folder))
+    assert made.read_bytes() == there.read_bytes()
+    begins, has_a_gap = zip(*drawn)
+    assert len(drawn) == {1: 22, 2: 14}[night] and (begins[0] is not None) == opens and begins[1:] == (None,) * (len(drawn) - 1)
+    of_a_page = [name[:2] for name in json.loads((book.folder / f"night-0{night}.scan.json").read_text(encoding="utf-8"))["blocks"]]
+    assert list(has_a_gap)[opens:] == [page in {1: ("p5",), 2: ("p6", "p9")}[night] for page in of_a_page]
 
 
 def test_the_command_says_plainly_what_is_missing(tmp_path, capsys):

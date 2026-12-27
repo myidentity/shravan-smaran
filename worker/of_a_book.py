@@ -46,7 +46,7 @@ ONCE_MORE_OF_THE_CHIEF = (
 OF_THE_CHIEFS_COUNTRY = {  # the second row of each: what the second milestone brings
     "en": "daughter|husband|wife|mother|brother|sister|sons?|children|twins|minister|chief|bearers|servants|palanquin|foot|womb"
     "|uncle|ball|ox|oxen|fields?|Kambula|seeds?|coconuts?|astrologer|house|homes?|hands?",
-    "kn": "ಮಗಳು|ಗಂಡ|ಹೆಂಡತಿ|ತಾಯಿ|ಅಣ್ಣ|ತಂಗಿ|ಮಕ್ಕಳು|ಮಂತ್ರಿ|ನಾಯಕ|ಆಳುಗಳು|ದಂಡಿಗೆ|ಪಾದ|ಕಾಲು"
+    "kn": "ಮಗಳು|ಗಂಡ|ಹೆಂಡತಿ|ತಾಯಿ|ಅಣ್ಣ|ತಂಗಿ|ಮಕ್ಕಳು|ಮಂತ್ರಿ|ನಾಯಕ|ಅಧಿಕಾರಿ|ಆಳುಗಳು|ದಂಡಿಗೆ|ಪಾದ|ಕಾಲು"
     "|ಮಾವ|ಚೆಂಡ|ಎತ್ತ|ಗದ್ದೆ|ಕಂಬುಳ|ಬೀಜ|ತೆಂಗಿನ|ಜೋಯಿಸ|ಮನೆ|ಕೈ",
 }
 THEY_DID = f"healed|won|lost|played|ploughed|sowed|sent|beat|{HAPPENED}"

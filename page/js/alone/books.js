@@ -68,6 +68,11 @@ export class Books {
     return this.reader.night ?? this.reader.shelf.told?.books.find(({ id }) => id === this.open) ?? null;
   }
 
+  /** Where the open one comes from, as its row of the shelf says it: {short, says}. Null for the first one, and for any whose row says nothing of it. */
+  get comesFrom() {
+    return (this.open && this.known?.comes_from) || null;
+  }
+
   /** On her first screen nothing true can be said of the open book yet: its lines have not come, or only the server knows where she is in it. */
   get isOpening() {
     const { you, night } = this.reader;
