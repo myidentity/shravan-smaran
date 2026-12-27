@@ -19,7 +19,7 @@
 .piece .moved:focus-visible { outline: 3px solid var(--fig); outline-offset: -3px; }
 .piece .print { position: relative; width: 780px; margin: 0 auto; }
 .piece .print::after { content: ""; position: absolute; inset: 0; background: var(--picture-tint); mix-blend-mode: multiply; pointer-events: none; }
-.piece img { display: block; width: 780px; height: auto; aspect-ratio: 780 / 960; }
+.piece img { display: block; width: 100%; aspect-ratio: 780 / 960; }
 
 /* ---- where a book comes from: one quiet line under what the book is ---- */
 .comes-from { display: flex; justify-content: flex-start; width: 100%; min-height: 48px; margin: -9px 0 -14px; padding: 0; font-size: 15.5px; font-weight: 500; color: var(--ink-soft); }
