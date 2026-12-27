@@ -10,6 +10,7 @@ import pytest
 
 from book.vectors import A_BOOK, A_REQUEST
 from server.limits import Limits
+from server.ours import OURS
 from tests.clubs_stand_ins import BUS, KANNADA, OWN, ROWS, SLOW, STREET, SUNDAY, WHY, WORD, AtTheClubs, a_wire, row
 from tests.shelf_stand_ins import FIVE, HERE, AtTheShelf, Wire, beside
 from tests.stand_in import refused, written
@@ -139,6 +140,41 @@ def test_a_club_that_is_not_of_that_kind_does_not_come(run):
     assert run(looks_and_asks, sarvam=AtTheClubs(SLOW, checks=[check])).told == [{"how": "none", "clubs": []}]
 
 
+# An example of the app's own
+
+
+@pytest.mark.parametrize(("asked", "language", "club"), [(asked, language, own.name) for own in OURS if own.asked for language, asked in own.asked.items()])
+def test_what_an_example_asks_brings_its_club_first_whatever_the_model_puts_first(run, asked, language, club):
+    async def walk(desk):
+        desk.take(f" {asked} ", language=language)
+
+    others = [name for name in (SLOW, KANNADA, OWN) if name != club]
+    assert run(walk, sarvam=AtTheClubs(*others, club)).names == [club, *others]
+
+
+def test_any_other_request_keeps_the_order_that_the_model_gave(run):
+    async def walk(desk):
+        desk.take(f"{WISH}, please")
+
+    assert run(walk, sarvam=AtTheClubs(OWN, SLOW)).names == [OWN, SLOW]
+
+
+def test_a_club_of_somebody_elses_with_that_name_is_not_put_first(run):
+    async def walk(desk):
+        desk.rows = [{**one, "ours": False} for one in desk.rows]
+        desk.take()
+
+    assert run(walk, sarvam=AtTheClubs(OWN, SLOW)).names == [OWN, SLOW]
+
+
+def test_an_example_whose_club_does_not_suit_or_stands_there_no_more_brings_what_was_found(run):
+    async def walk(desk):
+        desk.rows = [one for one in desk.rows if one["name"] != SLOW]
+        desk.take()
+
+    assert run(walk, sarvam=AtTheClubs(OWN, KANNADA)).names == [OWN, KANNADA]
+
+
 # What a model is given
 
 
@@ -166,6 +202,7 @@ def test_her_words_and_those_of_a_starter_are_no_part_of_what_the_model_is_told_
 @pytest.mark.parametrize("language", ["en", "kn"])
 def test_what_the_model_is_told_speaks_of_clubs_of_no_night_and_of_nobody_who_reads_there(language):
     task = Clubs.choose
+    assert "The Kannada word for such a club is ಬಳಗ, and no other." in task
     assert "book to read" not in task and "at most {letters}" in task and "how many" in task and not re.search(r"\bnights?\b", " ".join((task, Clubs.holds, Clubs.of_that_kind, Clubs.into_english)), re.IGNORECASE)
 
 

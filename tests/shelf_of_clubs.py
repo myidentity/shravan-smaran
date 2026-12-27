@@ -10,7 +10,7 @@ from book.sarvam import tell
 from server.ours import OURS
 from tests.club_requests import MADE_UP, REQUESTS
 from worker.asking import size
-from worker.clubs_asked import Clubs, words_of
+from worker.clubs_asked import Clubs, example_first, words_of
 from worker.suits import as_numbers, find, most_of_an_asking
 
 ONE_SUITS = 6  # so many of the ten are for one club, those that stand under the field among them: they come first
@@ -39,7 +39,7 @@ def _at_the_most(rows, language):
 async def _asked(kit, watched, rows, vectors, language, place, request):
     """One asking as the app does it. `watched`: a purse that notes each request."""
     (text, suits, first), purse, began = request, watched(kit.purse), time.monotonic()
-    came = await find(kit._replace(purse=purse), rows, vectors, text, language, of=Clubs)
+    came = example_first(await find(kit._replace(purse=purse), rows, vectors, text, language, of=Clubs), rows, text)
     return {
         "language": language, "request": text, "place": place, "suits": sorted(suits), "first": first,
         "clubs": [rows[one.id]["name"] for one in came], "sentences": [one.why for one in came], "thrown_out": {rows[one.id]["name"]: one.wrote for one in came if one.wrote is not None},
