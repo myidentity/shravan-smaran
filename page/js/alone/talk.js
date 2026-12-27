@@ -53,10 +53,16 @@ export class Talk {
       Object.assign(reader, { place: "reading", question: null, notice: words }); // the book never stops for it
       return reader.follow();
     }
-    reader.question = words ? no(words) : null;
-    if (!words) reader.complain();
+    reader.question = this.instead(words);
+    if (!reader.question) reader.complain();
     reader.follow();
     reader.bring();
+  }
+
+  /** What stands there when she cannot be heard, for `words`, or for a reason that nobody knows. By eye it is always the field, with what she had typed; by ear it is said, and the field is a press away. */
+  instead(words) {
+    if (this.reader.way === "eye" && words !== NO.all) return field(this.typed, words ?? "did_not_work");
+    return words ? no(words) : null;
   }
 
   /** From the question to where it was asked from, without a word to the server. */
@@ -150,8 +156,7 @@ export class Talk {
     this.back();
     const said = question.phase === "listening" ? question.heard : question.question;
     if (words === NO.all) reader.question = no(words);
-    else if (question.phase !== "answer" && (said || words)) reader.question = said ? field(said, words) : no(words);
-    else if (question.phase !== "answer") reader.question = null;
+    else if (question.phase !== "answer") reader.question = said ? field(said, words) : this.instead(words);
     if (told) reader.tell("pause");
     else reader.draw();
   }
