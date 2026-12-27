@@ -3,12 +3,25 @@
 
 const MOST = 60; // more lines than this are no screen
 
-/** What a screen that stands still counts for: {line, furthest, ahead}. */
+/** What a screen before her eyes counts for, standing still or going by slowly: {line, furthest, ahead}. */
 export function look({ line, furthest }, first, last) {
   const many = last - first + 1;
   if (many < 1 || many > MOST) return { line, furthest, ahead: false };
   if (first - furthest - 1 > many) return { line, furthest, ahead: true };
   return { line: first, furthest: Math.max(furthest, last), ahead: false };
+}
+
+/** `untold`, with one more view that the server has not heard: as few as bring it to the same two numbers, or there would be one for each second in which she scrolls without a line. `from`: her
+ * furthest line before this view; `night`: the last line of the night in which it is. */
+export function withView(untold, { first, last }, from, night) {
+  const before = untold.at(-1), view = { first, last, from, night };
+  return before && isNeedless(before, view) ? withView(untold.slice(0, -1), view, before.from, night) : [...untold, view];
+}
+
+/** `view` counts also without the one before it, and nothing is lost: not how far she came with that, nor that it was the night's last line. */
+function isNeedless(before, view) {
+  const alone = look({ line: null, furthest: before.from }, view.first, view.last);
+  return before.night === view.night && alone.line === view.first && alone.furthest >= before.last && (before.last < before.night || view.last === before.night);
 }
 
 /** The next press that has to be told so that the server is where this page is, or null when it is there, or cannot be brought.

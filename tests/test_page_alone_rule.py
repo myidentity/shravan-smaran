@@ -36,6 +36,43 @@ def test_what_a_still_screen_counts_for(rule, line, furthest, view, then):
     assert (now["line"], now["furthest"], now["ahead"]) == then
 
 
+LAST = 60  # of the night
+
+
+@pytest.mark.parametrize(
+    ("views", "kept"),
+    [
+        ([(10, 15), (11, 16), (12, 17), (16, 21)], [(16, 21)]),  # one after the other, slowly: the newest says it all
+        ([(10, 15), (13, 18), (22, 27), (29, 34)], [(13, 18), (22, 27), (29, 34)]),  # each needed, or the next would be looking ahead
+        ([(10, 15), (16, 21), (12, 17)], [(16, 21), (12, 17)]),  # back again: how far she came stays
+        ([(10, 15), (16, 21), (14, 19), (12, 17), (11, 16)], [(16, 21), (11, 16)]),  # and so it does however slowly she goes back
+        ([(10, 15), (16, 21), (12, 17), (14, 21)], [(14, 21)]),
+        ([(50, 55), (55, 60), (52, 57), (50, 55)], [(55, 60), (50, 55)]),
+    ],
+)
+def test_without_a_line_as_few_views_are_kept_as_bring_the_server_to_the_same_numbers(rule, views, kept):
+    first = views[0][0] - 1
+    untold, now = [], {"line": first, "furthest": first}
+    for one in views:
+        view = dict(zip(("first", "last"), one, strict=True))
+        untold = rule("numbers", "withView", untold, view, now["furthest"], LAST)
+        now = rule("numbers", "look", now, *one)
+        assert not now["ahead"]
+    assert [(view["first"], view["last"]) for view in untold] == kept
+    there = {"line": first, "furthest": first}
+    for view in untold:
+        there = rule("numbers", "look", there, view["first"], view["last"])
+    assert there == now
+
+
+def test_a_night_that_was_finished_without_a_line_is_not_lost_when_she_goes_back_in_it_or_on_into_the_next(rule):
+    """`furthest` was there before: she has begun it anew, and only the view of its last line says that she has come to its end again."""
+    at_its_end = rule("numbers", "withView", [], {"first": 55, "last": 60}, 60, 60)
+    back = rule("numbers", "withView", at_its_end, {"first": 52, "last": 57}, 60, 60)
+    on = rule("numbers", "withView", at_its_end, {"first": 61, "last": 66}, 60, 90)
+    assert [view["first"] for view in back] == [55, 52] and [view["first"] for view in on] == [55, 61]
+
+
 HERE = {"place": "reading", "way": "ear", "line": FIRST + 3, "code": "en"}
 
 

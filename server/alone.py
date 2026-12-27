@@ -139,8 +139,8 @@ class AloneMoves:
                 raise Refused("not a line she can be at")
 
     def view(self, person, first, last):
-        """What stands still before her eyes counts as read, unless more lines than her screen holds were left out before it: then she
-        is looking ahead, and nothing moves."""
+        """What is before her eyes, standing still or going by slowly, counts as read, unless more lines than her screen holds were left out
+        before it: then she is looking ahead, and nothing moves."""
         with self.store.change():
             her = self._from(person, "text")
             self._must_be_a_view(her, first, last)

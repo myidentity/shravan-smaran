@@ -10,7 +10,7 @@ import { Shelf } from "../shelf/model.js";
 import { Book } from "../sound.js";
 import { Books } from "./books.js";
 import { Line } from "./line.js";
-import { look, nextPress } from "./numbers.js";
+import { look, nextPress, withView } from "./numbers.js";
 import { NO, field, no, sending, taken, written } from "./question.js";
 import { Said } from "./said.js";
 import { Talk } from "./talk.js";
@@ -38,7 +38,7 @@ export class Reader {
     this.furthest = null;
     this.ahead = null; // {first, last}: the screen she is only looking ahead at
     this.opening = null; // the line at which the text is to open
-    this.last = null; // the last line that stood whole on her screen, by eye
+    this.last = null; // the last line that stood whole on her screen when it rested, by eye; 0 while it has not rested yet
     this.listened = null; // the line where the listening stopped, for whoever then reads herself
     this.question = null; // see question.js
     this.notice = null; // a sentence that stands until her next press
@@ -273,7 +273,7 @@ export class Reader {
   /** Tells how far she has come meanwhile, in the way that counts where the server has her. */
   recount() {
     if (this.here?.place === "reading" && this.line !== null) this.server.tell("at", { line: this.line });
-    if (this.here?.place === "text") this.untold = this.untold.filter((view) => !this.server.tell("view", view));
+    if (this.here?.place === "text") this.untold = this.untold.filter(({ first, last }) => !this.server.tell("view", { first, last }));
   }
 
   /** A newer page of hers has taken over: this one falls silent and does not come back by itself. */
@@ -376,14 +376,15 @@ export class Reader {
 
   // By eye
 
-  /** What stands on her screen, still for a second or at a press. */
-  sees(view) {
+  /** What stands on her screen: still for a second, or at a press; or going by slowly (`moves`). That counts too, but which line ends her screen is not looked at then: with the last one another panel
+   * comes, or goes, and that moves the text. */
+  sees(view, moves = false) {
     if (!view || this.place !== "text") return;
     const { line, furthest, ahead } = look(this, view.first, view.last);
-    const told = `${view.first} ${view.last}`;
-    const news = line !== this.line || furthest !== this.furthest || ahead !== Boolean(this.ahead) || view.last !== this.last;
-    Object.assign(this, { line, furthest, ahead: ahead ? view : null, last: view.last });
-    if (told !== this.told && !this.server.tell("view", view) && !ahead) this.untold = [...this.untold, view];
+    const told = `${view.first} ${view.last}`, last = moves ? this.last ?? 0 : view.last, from = this.furthest;
+    const news = line !== this.line || furthest !== this.furthest || ahead !== Boolean(this.ahead) || last !== this.last;
+    Object.assign(this, { line, furthest, ahead: ahead ? view : null, last });
+    if (told !== this.told && !this.server.tell("view", view) && !ahead) this.untold = withView(this.untold, view, from, this.night.last);
     this.told = told;
     if (view.last === this.night.last && !ahead) this.anew = false;
     if (news) this.draw();

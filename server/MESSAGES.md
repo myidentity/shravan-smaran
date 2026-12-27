@@ -577,7 +577,9 @@ her club has written, and holds no name and no number ("Letters").
   The night she opened last is the one in which `line` stands: everything below is about that one, and none of it leads out of it.
 
 By ear both go with the line that is being read. **By eye** the page tells `view`: the first and the last line that stand wholly on a screen that has not
-moved for one second, or at the moment of a press. For a view of `last - first + 1` lines the server does this, and nobody else decides it:
+moved for one second, or at the moment of a press; and while she moves the text, once a second, where in that second and in the one before it the text has gone
+by no further than a third of the height in which it is read, for that is reading, and a flick is not. For a view of `last - first + 1` lines the server does
+this, and nobody else decides it:
 
 - fewer than so many lines, or just so many, lie between `furthest` and `first`: `line` becomes `first`, and `furthest` becomes `last` if that is further;
 - more lie there: she is **looking ahead**, and neither moves. The page knows the same from its own two numbers and shows "I have read this far", which
@@ -608,7 +610,7 @@ As in "Page to server": `n`, `ok`, `sorry`, `here`, `stir`, `replaced`. `sorry` 
 | `go_on` | `n`, `way`, `line`?, `night`?, `book`? | anywhere | the book goes on, by ear (`reading`) or by eye (`text`): "And then?", and changing over. Keeps `way`; ends the pause. `line`: the one marked on her screen, only from `reading`. `night`: another one than she has open: `line` becomes her place in it, which is `furthest` where she is inside it, else its first line ("Begin": `furthest` stays until that line is heard or shown). `sorry` for a night that is not here, or while the one before it is not finished. `book`: another one than she has open is opened first, and `night` is one of its own: straight from the shelf into it |
 | `restart` | `n`, `way`, `night`?, `book`? | anywhere | "From the beginning", "Once more": `line` becomes the first of that night, or of the one she has open, then as `go_on`. `furthest` stays. `book` and `sorry` as there |
 | `at` | `line` | `reading` | both numbers go along; not to a line before her place, nor out of the night she has open: 354 never runs on into 355, nor 463 into 10001 |
-| `view` | `first`, `last` | `text` | the rule above. No answer. At most once a second, but at once before a press and when the page is hidden or closed |
+| `view` | `first`, `last` | `text` | the rule above. No answer. At most once a second while she moves the text, and not the same twice; at once before a press and when the page is hidden or closed. Without a line the page keeps as few of them as lead to the same two numbers, and tells those first |
 | `night_cards` | `n`, `night`, `book`? | `door`, `ended`, `text`, by who has finished that night of that book (left out: of the first) | answers with `night_cards`: see "What she kept". It writes nothing. Else `sorry`; also in a club and at an open evening |
 | `read_far` | `n`, `first`, `last` | `text` | `line` becomes `first`, `furthest` `last` if that is further |
 | `pause` | `n`, `line`? | `reading`, `asking` | to `paused`; from an `asking` by eye to `text` |

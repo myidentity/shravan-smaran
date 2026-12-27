@@ -40,7 +40,7 @@ const reader = new Reader({
   draw: () => draw(),
 });
 pictures.changed = () => draw();
-const eyes = new Eyes(() => reader.sees(eyes.seen()));
+const eyes = new Eyes((moves) => reader.sees(eyes.seen(), moves));
 const controls = new Controls((names) => {
   const button = names.map((name) => app.querySelector(`button[data-press="${name}"]:not([data-value])`)).find(Boolean);
   if (button) run(button);
@@ -120,7 +120,7 @@ function run(button) {
   const { press, value } = button.dataset;
   if (reader.cards.isTooLate() && press !== "leave") return void draw();
   pressed(button);
-  reader.sees(eyes.seen()); // at a press what stands on the screen counts at once
+  eyes.rests(); // at a press what stands on the screen counts at once
   if (reader.place !== "door") reader.server.tell("stir");
   reader.talk.rest.stir();
   running = true;
@@ -174,9 +174,9 @@ function resized() {
 addEventListener("resize", resized);
 window.visualViewport?.addEventListener("resize", resized);
 document.fonts?.addEventListener("loadingdone", resized);
-addEventListener("pagehide", () => reader.sees(eyes.seen()));
+addEventListener("pagehide", () => eyes.rests());
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) return reader.sees(eyes.seen());
+  if (document.hidden) return eyes.rests();
   eyes.wait();
   reader.server.check();
 });

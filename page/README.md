@@ -40,8 +40,9 @@ club's link is the last part of its address. They have one look and share all th
 - `js/alone/books.js`: which book is open, and her place in every other one. Of the first book the page has the words, the cover and the moons itself, and an open first one is `null` everywhere; of another one
   its night says them (`name`, `writer`, `says`, `called`), and until that has come the shelf does. `say.of` is the `id` of the open book for whoever draws a screen (`main.js`). A night's number never stands
   alone as a key, for Milestone One is number 1 in every book: the book stands beside it.
-- `js/alone/eyes.js`: which lines stand on the screen, when it has stood still, that she stays at her line, and when the last line has been before her: the panel that
-  then comes neither covers it nor goes again; `fits.js`: a long sentence on a low phone, also under "Where were we?".
+- `js/alone/eyes.js`: which lines stand on the screen, and when they count: when it has stood still for a second, at a press, and once a second while she moves the text no faster than a third of what stands there
+  in that second; never in a flick, nor in the second in which one runs out. That she stays at her line, for which a text that glides is not stopped; and when the last line has been before her: the panel that
+  then comes, when she rests, neither covers it nor goes again; `fits.js`: a long sentence on a low phone, also under "Where were we?".
 - `js/alone/talk.js`: a question aloud; `question.js`: the steps of a question, aloud or in writing; `said.js`: an answer that is said on a press.
 - `js/alone/controls.js`: the phone's own controls; `parts.js`: the drawings; `plates.js`: the pictures in the text, for who reads by eye.
 

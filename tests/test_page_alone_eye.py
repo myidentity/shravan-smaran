@@ -2,6 +2,7 @@
 
 import pytest
 
+from tests.finger import goes_by
 from tests.page_alone_browser import STILL, alone, browser, has, opens, scroll_to, seen, settle, tap  # noqa: F401
 from tests.page_browser import LOW, _font, until, wait_for
 from tests.page_server import FIRST, a_night
@@ -32,16 +33,27 @@ def test_nothing_counts_until_the_page_has_stood_still_for_a_second(text, alone)
     assert alone.made == 1 and alone.you["place"] == "text" and text.evaluate("book().paused")
 
 
-def test_a_finger_that_keeps_moving_is_not_reading(text, alone):
+def test_a_finger_that_keeps_moving_fast_is_not_reading(text, alone):
     text.wait_for_timeout(STILL)
-    said = len(alone.said("view"))
-    for step in range(8):
-        scroll_to(text, FIRST + 1 + step)
+    said, before = len(alone.said("view")), dict(alone.you)
+    for step in range(10):
+        scroll_to(text, FIRST + 3 + 3 * step)
         text.wait_for_timeout(300)
-    assert len(alone.said("view")) == said
+    assert len(alone.said("view")) == said and alone.you == before
     text.wait_for_timeout(STILL)
     assert len(alone.said("view")) == said + 1
-    assert alone.you["line"] == FIRST + 8
+    assert alone.said("view")[-1]["first"] == FIRST + 30
+
+
+def test_a_finger_that_keeps_moving_slowly_is_reading(text, alone):
+    text.wait_for_timeout(STILL)
+    said, furthest = len(alone.said("view")), alone.you["furthest"]
+    goes_by(text, 60, 500, times=8)
+    assert 2 <= len(alone.said("view")) - said <= 5, "she has not rested yet"
+    assert alone.you["line"] > FIRST and alone.you["furthest"] > furthest
+    text.wait_for_timeout(STILL)
+    lines = seen(text)
+    assert (alone.you["line"], alone.you["furthest"]) == (lines[0], lines[-1])
 
 
 def test_a_fling_to_the_end_counts_for_nothing_until_she_says_so(text, alone):
