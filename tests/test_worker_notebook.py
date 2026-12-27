@@ -22,6 +22,15 @@ def test_the_press_of_somebody_else_is_not_read(db):
     assert notebook_of(db, BINA).ask(999) is None
 
 
+def test_where_they_stand_now_is_said_of_the_book_that_they_asked_about(db):
+    """They have gone back in each, and the press goes by how far they had come."""
+    db.execute("UPDATE people SET line = 5 WHERE id = ?", (ANNA,))
+    db.execute("INSERT INTO places (person, book, line, furthest) VALUES (?, 2, 10003, 10060)", (ANNA,))
+    notebook = notebook_of(db, ANNA)
+    stands = {line: notebook.stands_at(notebook.ask(press(db, ANNA, line=line))) for line in (12, 10060, 20040)}
+    assert stands == {12: 5, 10060: 10003, 20040: 20040}, "in a third, where they have no place, it is the line of the press"
+
+
 def test_the_line_stays_the_one_of_the_press(db):
     number = press(db, ANNA, line=5)
     db.execute("UPDATE people SET line = 12 WHERE id = ?", (ANNA,))

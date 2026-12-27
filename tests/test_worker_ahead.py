@@ -122,6 +122,15 @@ def test_a_milestone_is_found_by_all_its_lines_together(ask):
     assert theirs[20] not in repr(asked)
 
 
+def test_beside_the_lines_that_were_chosen_stand_a_few_that_say_who_he_is(ask):
+    """Three before each and one after it: "He hid it" alone says nothing of who, nor of what."""
+    sarvam = Sarvam(checks=[COMES_LATER, stands_on({17: 0.9}), there(0.9)])
+    ask(sarvam)
+    state, near = sarvam.asked_to_check[2]["state"], range(14, 19)
+    everything = LINES["en"] | LINES_OF_TWO["en"]
+    assert [n for n, words in everything.items() if words in state] == list(near) and WHO_IN_TWO in state
+
+
 def test_a_line_with_next_to_nothing_of_the_choice_is_not_held_up_as_the_answer(ask):
     """It would only stand in the way of the one that tells it."""
     sarvam = Sarvam(checks=[COMES_LATER, stands_on({16: 0.9, 17: 0.04}), there(0.9)])
