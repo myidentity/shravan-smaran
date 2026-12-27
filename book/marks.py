@@ -7,7 +7,7 @@ A speech of the third book is spread over several lines, and a model that puts t
 1. Every mark of speech is a curly one.
 2. A speech opens and closes in the lines in which it does so in the book's own language. A mark that the model set where the book has none goes; one that it left
    out cannot be guessed, and the line is named. A speech that the book sets between single marks has single ones.
-3. A line that goes on after a comma or a semicolon begins with a small letter, and so does one of `GOES_ON`.
+3. A line that goes on after a comma or a semicolon begins with a small letter, and so does one of `GOES_ON`; but one that opens a speech keeps its own. One that comes after the end of a sentence begins with a large one.
 4. One spelling is the same in every line: `SPELLED`.
 
 What was changed stands in the second read's file, each line under "marks".
@@ -25,6 +25,7 @@ BY = "marks: code, and no word changed"
 HEAD = "line\tas it was\tas it is\tput right by\n"
 GOES_ON = {"koti_chennaya": (20066, 20080)}  # lines in which a sentence goes on after a cry or a question that somebody shouted
 SPELLED = {"labor": "labour"}
+ENDS_A_SENTENCE = re.compile("[.?!][”’']?$")
 DOUBLE = re.compile("[“”\"]")
 AN_OPENING_ONE, A_CLOSING_ONE = re.compile(r"(?<![^\s(—])'(?=\S)"), re.compile(r"(?<=[^\s])'(?![^\s,.;:!?)])")  # and no apostrophe inside a word
 
@@ -46,8 +47,8 @@ def put_marks(line, written):
         wanted = "‘’" * (len(places) // 2)
     if len(places) > len(wanted) and places[0] == 0 and not wanted.startswith("“"):
         line, places = line[1:], [place - 1 for place in places[1:]]
-    if len(places) > len(wanted) and places[-1] == len(line) - 1 and not wanted.endswith("”"):
-        line, places = line[:-1], places[:-1]
+    if len(places) > len(wanted) and line[places[-1] + 1 :] in ("", ".") and not wanted.endswith("”"):
+        line, places = line[: places[-1]] + line[places[-1] + 1 :], places[:-1]
     if len(places) != len(wanted):
         raise Plain(f"There is no mark, or one too many, for each that the book has in: {line}")
     letters = list(line)
@@ -60,10 +61,11 @@ def with_marks(lines, written, goes_on=()):
     """All lines, each with its marks, its first letter as small as it should be, and its spelling."""
     changed = {}
     for number, line in lines.items():
-        now = put_marks(line, written[number])
-        if number in goes_on or written.get(number - 1, "").endswith((",", ";")):
+        now, before = put_marks(line, written[number]), written.get(number - 1, "")
+        small = number in goes_on or before.endswith((",", ";")) and not now.startswith("“")
+        if small or ENDS_A_SENTENCE.search(before):
             first = re.search(r"\w", now).start()
-            now = now[:first] + now[first].lower() + now[first + 1 :]
+            now = now[:first] + (now[first].lower() if small else now[first].upper()) + now[first + 1 :]
         for one, other in SPELLED.items():
             now = re.sub(rf"\b{one}\b", other, now)
         changed[number] = now

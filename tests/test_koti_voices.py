@@ -1,4 +1,4 @@
-"""Who speaks each line of the third book's part, and in which voice: the chief, Deyi, three visitors, the lady of the house and the minister."""
+"""Who speaks each line of the third book's first milestone, and in which voice: the chief, Deyi, three visitors, the lady of the house and the minister. Of the second: `test_koti_two_voices.py`."""
 
 import json
 from collections import Counter
@@ -28,14 +28,14 @@ def who_speaks(number):
 
 def test_seven_speak_beside_the_storyteller_in_45_of_the_88_lines():
     assert Counter(who for number in SPEAKS for who in who_speaks(number)) == LINES_OF and len(SPEAKS) == 45
-    assert set(VOICES) == {TELLER, *LINES_OF} and len(set(VOICES.values())) == 8
+    assert list(VOICES)[:8] == [TELLER, "chief", "deyi", "lady", "minister", "first_visitor", "second_visitor", "third_visitor"] and set(LINES_OF) == set(list(VOICES)[1:8])
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_in_every_line_somebody_reads_every_letter_in_the_order_of_the_line(language):
     read = voices_of(BOOK, 1, 1, language, TEXTS[language])
     assert all("".join("".join(words for _, words in pieces).split()) == "".join(TEXTS[language][number].split()) for number, pieces in read.items())
-    assert set(voice for pieces in read.values() for voice, _ in pieces) == set(VOICES.values())
+    assert set(voice for pieces in read.values() for voice, _ in pieces) == {VOICES[who] for who in (TELLER, *LINES_OF)}, "nobody of the second milestone reads here"
 
 
 def test_the_minister_shouts_four_lines_and_deyi_answers_him():

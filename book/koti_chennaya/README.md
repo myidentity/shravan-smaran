@@ -192,6 +192,24 @@ above. **In the other sixteen the reading is right:**
 | 20150 | ಕೊಟ್ಟದ್ದಾಯಿತು | ಕೊಟ್ಟಿದ್ದಾಯಿತು |
 | 20152 | ಬುದ್ಧಿವಂತನ | ಬುದ್ದಿವಂತನ |
 
+### Its English
+
+Made and read again by `sarvam-105b` as the first one's; over these long sentences the model thought past its limit, so eleven of the lines were asked for three at a time (`--at-a-time 3`), and eleven others were made a second
+time. The AI that wrote this code then read every line against the Kannada. **Five were still wrong and were put right by hand, by that AI and not by Sarvam's model:**
+
+| Line | What had been wrong | What it says now |
+|---|---|---|
+| 20093 | "He sent a cow for milk": the milk that the cow is for was lost | for the milk a cow, if the cow went dry a buffalo, ... all this he had given, and sent him home |
+| 20122 | two words were left as they are in Kannada: "a muhurta", "the village Joisa" | to ask for an auspicious day for the Kambula, and was going to the village astrologer |
+| 20123 | the same: "the Joisa's house" | To go to the astrologer's house, he had to cross the Eraje field |
+| 20125 | it began a speech that Koti has begun in the line before | Ask for the auspicious day for our Kambula too,” he said, and they gave a coconut ... |
+| 20126 | "as soon as his head disappeared from her sight": there is no woman there | as soon as Koti's head had disappeared from his sight |
+
+And in ten lines code set the marks of speech where the Kannada line has them, and the first letter large or small as the sentence before it asks for. Clumsy, and left as they are: 20098 ("that is all" for a word that only says
+"as you know"), 20112 (who quarrels over whose chicken), 20119 ("only the fire ... did not go out"), 20142 ("the Billavas' Kambula finished ploughing"), 20144 (it does not say that the brothers speak: their voice does).
+
+That some say Deyi died of a spell, and that nobody knows, stands in line 20090 as the book has it. No picture shows those printed lines, no card is made of them, and the shelf says nothing of them.
+
 ## The sheet of facts
 
 Each sentence of `about.txt` rests on a page that was opened on 27 December 2026: the writer on English Wikipedia, "Panje Mangesh Rao" (revision 1392114129); the year, the publisher and the 77 pages on the Internet Archive's item and on Wikimedia Commons (revision 1078983632); the epic, the shrines and the honour in which

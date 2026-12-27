@@ -66,7 +66,7 @@ def test_the_words_of_the_second_part_stand_in_no_line_of_the_first():
     """So nothing that is told of them was ever told of a line of the first, nor of what happens after it: its own row says no more than it did."""
     first, told = "\n".join(KANNADA.values()), TOLD[BOOK.key]
     of_the_first = " ".join([told.story, told.of_the_night[1], told.to_mind, *(meaning for word, meaning in told.words.items() if word in first)])
-    assert sum(word in first for word in told.words) == 102 and len(told.words) == 194 and not re.search(r"\bball\b|\bdie[sd]?\b|\bspell on\b|\boxen\b|\buncle\b", of_the_first)
+    assert sum(word in first for word in told.words) == 102 and len(told.words) == 196 and not re.search(r"\bball\b|\bdie[sd]?\b|\bspell on\b|\boxen\b|\buncle\b", of_the_first)
 
 
 def test_the_list_holds_31_names_and_each_stands_in_the_lines_the_first_28_as_they_were():

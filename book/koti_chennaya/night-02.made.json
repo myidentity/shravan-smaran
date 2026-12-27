@@ -1,0 +1,93 @@
+{
+ "about": "The Kannada is the book's own text, read from a scan of its printing by AI (Sarvam's Document AI) and put right in the places that the book's README names. Every other language is a translation made by AI (Sarvam's sarvam-105b) and read again by AI. No reader of Kannada has checked either. The voice is made by AI (Sarvam's bulbul:v4-flash).",
+ "parts": {
+  "1": {
+   "lines": [
+    20089,
+    20152
+   ]
+  }
+ },
+ "languages": {
+  "mr": {
+   "name": "Marathi",
+   "parts": {
+    "1": {
+     "text": false,
+     "sound": false,
+     "minutes": null
+    }
+   }
+  },
+  "en": {
+   "name": "English",
+   "parts": {
+    "1": {
+     "text": true,
+     "sound": false,
+     "minutes": null
+    }
+   }
+  },
+  "kn": {
+   "name": "Kannada",
+   "parts": {
+    "1": {
+     "text": true,
+     "sound": false,
+     "minutes": null
+    }
+   }
+  },
+  "hi": {
+   "name": "Hindi",
+   "parts": {
+    "1": {
+     "text": false,
+     "sound": false,
+     "minutes": null
+    }
+   }
+  },
+  "ta": {
+   "name": "Tamil",
+   "parts": {
+    "1": {
+     "text": false,
+     "sound": false,
+     "minutes": null
+    }
+   }
+  },
+  "te": {
+   "name": "Telugu",
+   "parts": {
+    "1": {
+     "text": false,
+     "sound": false,
+     "minutes": null
+    }
+   }
+  },
+  "bn": {
+   "name": "Bengali",
+   "parts": {
+    "1": {
+     "text": false,
+     "sound": false,
+     "minutes": null
+    }
+   }
+  },
+  "gu": {
+   "name": "Gujarati",
+   "parts": {
+    "1": {
+     "text": false,
+     "sound": false,
+     "minutes": null
+    }
+   }
+  }
+ }
+}
