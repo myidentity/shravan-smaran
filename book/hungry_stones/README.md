@@ -68,18 +68,18 @@ the lines stand as they are printed, and the translations say Shusta.
 ```
 
 With `--night 2` each does the same for the second part. The last six cost, and send nothing until you add `--yes`. `sarvam-105b` finds and spells the names and makes and reads the texts, `bulbul:v4-flash` speaks them,
-`saaras:v4` listens. The sound is in `data/sound/hungry_stones/night-01/`, outside git.
+`saaras:v4` listens. The sound is in `data/sound/hungry_stones/night-01/` and `night-02/`, outside git.
 
 ## Who speaks, and in which voice
 
 Two people say "I" here, and each has a voice of his own, the same in both languages: the lines up to 10019 are read by the storyteller of every book (`aparna_en_companion`), and from 10020 on the stranger tells his story himself, 33 lines
 (`rustom_en_suspense`, a man's voice that Sarvam made for suspense). Nobody else is quoted word for word. Four men's voices were tried on three lines each. Code measured how high the two are (`book/pitch.py`); three semitones were asked for: 8.6 lie between them
 in English and 8.5 in Kannada on those three lines, 9.2 and 7.4 on all lines of the part. The machine's ear then heard each of the 33 new lines from beginning to end: 33 say their words in English and 32 in Kannada; in 10047 it wrote as two words what the line
-has as one. **No person had heard the two voices side by side before they were put in.**
+has as one. **No person had heard the two voices side by side before they were put in.** In the second part every line is the stranger's, in the same voice.
 
 ## What the machine's ear found
 
-The part lasts 7 minutes 3 seconds in English and 8 minutes 3 in Kannada. What follows is of the first recording, in one voice; the storyteller's lines are still the same, and code has found every line of the new files at its second.
+The first part lasts 7 minutes 3 seconds in English and 8 minutes 3 in Kannada, the second 7 minutes 31 and 7 minutes 49. What follows is of the first recording, in one voice; the storyteller's lines are still the same, and code has found every line of the new files at its second.
 Every odd-numbered line was listened to for four seconds from the second where it
 should start. A start matches when 0.7 or more of the words heard are words said there: **26 of 26 matched in English, 26 of 26 in Kannada.** The even lines among
 those put right by hand and the last line were heard too, and matched. With the English cut one line late on purpose, 0 of 20 did, so the check does see a wrong
