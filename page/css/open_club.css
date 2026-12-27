@@ -76,6 +76,8 @@ button.place.its-door { display: block; min-height: 48px; padding: 2px 0 6px 6px
   .led.crowd-of-it:has(.its-door) .promise br { display: none; }
 }
 @media (max-height: 660px) {
+  .by-herself .hang-letters li { flex-basis: min(92px, 38vw - 45px); } /* what is said over it, that nobody else is in the club, takes two rows more */
+  .by-herself .promise-box p { font-size: 15px; }
   .starts .names { --seat: 62px; }
   .starts:has(.changes) .promise-box, .for-all:has(.what-for + .notice, .long-name) .promise-box { display: none; }
   .starts:has(.changes):has(.notice:not(:empty)) .plank { --hang: 0px; padding: 5px 20px 7px; }

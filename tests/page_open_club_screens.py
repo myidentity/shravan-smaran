@@ -138,6 +138,18 @@ def page_of_ours(club, code):
     club.name, club.about = OURS[code]
 
 
+def page_of_ours_alone_in_it(club, code):
+    """Whoever comes first into one of the app's own finds nobody there."""
+    page_of_ours(club, code)
+    club.page = {**club.page, "people": [], "mine": "not_begun"}
+
+
+def page_of_ours_alone_and_written(club, code):
+    page_of_ours_alone_in_it(club, code)
+    club.page["mine"] = "finished"
+    club.has(0, "x", code, you=True)
+
+
 def _behind_its_name(door):
     def screen(club, code):
         club.on_its_page(code, door)

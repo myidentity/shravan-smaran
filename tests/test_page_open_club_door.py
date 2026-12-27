@@ -130,6 +130,24 @@ def test_the_page_of_a_club_without_anybody_who_started_it_breaks_nowhere(club, 
     assert page.locator(".its-door, [data-press=who], [data-press=invite], [data-press=when]").count() == 0
 
 
+@CODES
+@pytest.mark.parametrize(("mine", "has_written"), [("not_begun", False), ("finished", True)])
+def test_whoever_is_the_only_one_in_a_club_that_nobody_started_is_told_so(club, phone, code, mine, has_written):  # noqa: F811
+    """Else "write to each other", and "they read it", would be said of people who are not there."""
+    club.on_its_page(code, "ours", started=False)
+    others = club.page["people"]
+    club.page = {**club.page, "people": [], "mine": mine}
+    if has_written:
+        club.has(0, "x", code, you=True)
+    page = phone(locale=f"{code}-IN", wait="main.our-club")
+    said = words_in(code)
+    alone = said["open_club"]["only_you_are_in"]
+    assert alone in seen(page) and said["letters"]["only_you"][1] not in seen(page)
+    club.page = {**club.page, "people": others}
+    club.tell_state()
+    until(page, f"!document.body.innerText.replace(/\\s+/g, ' ').includes({json.dumps(alone)})")  # somebody has come
+
+
 def test_somebody_who_was_there_and_has_no_name_finds_the_way_in_without_an_inviter(club, phone):  # noqa: F811
     club.at_its_door("ours", kind="together").be("en", name="")
     page = phone(wait="main.door")

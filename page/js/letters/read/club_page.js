@@ -6,7 +6,7 @@ import { button, field, foot, frame, minutesLeft, notice, pair, seeking } from "
 import { places } from "../../cards/foot.js";
 import { html } from "../../html.js";
 import { moonName, nightName } from "../../night.js";
-import { mayInvite } from "../../together/doors.js";
+import { mayBeFound, mayInvite } from "../../together/doors.js";
 import { nameOf } from "../../together/people.js";
 import { asReader } from "../../together/reader.js";
 import { beginNight, everybody, known, nameAndWayOut, nightHere, ofWords, readOn, standing } from "../../together/screens/club_page.js";
@@ -23,14 +23,14 @@ const FEW = 5; // others who stand in one row
 export function writingClub(club, say) {
   const { people, mine } = known(club);
   const about = concerns(club);
-  const { head, shown, opens = false } = whatStandsThere(club, about, say);
+  const { head: [first, under], shown, opens = false } = whatStandsThere(club, about, say);
   const { main, plain = null, isShort = false } = whatToDo(club, about, shown[0].night, say);
   const send = mayInvite(club) && button({ press: "invite", sign: "give", word: say.starting("send") });
   const beside = plain && send ? ofWords(send, plain) : plain || send;
   const isPlain = shown.length === 1 && shown[0].night === standing(club).night; // else each night has its name beside its letters, and no sun behind that
   return frame({
-    kind: ["our-club rosy writes", club.you.inviter && "led", people.length > FEW && "crowd-of-it", plain && "two-things"].filter(Boolean).join(" "),
-    crown: crown(club, say, head),
+    kind: ["our-club rosy writes", club.you.inviter && "led", people.length > FEW && "crowd-of-it", plain && "two-things", isAlone(club) && "by-herself"].filter(Boolean).join(" "),
+    crown: crown(club, say, [first, isAlone(club) ? say.open_club("only_you_are_in") : under]),
     field: field(html`${isPlain && !shown[0].row && draw("view", "low", "bare")}${inTheTree(club, shown, isPlain, say)}`),
     wall: html`${everybody(club, say, people, mine, { kind: people.length <= FEW ? "one-row" : "", below: theWay(club, about, say) })}${
       club.connection.isDark ? html`<p class="meta" data-key="meta">${seeking(say)}</p>` : opens && html`<p class="opens" data-key="opens">${say.letters("it_opens")}</p>`}${
@@ -38,6 +38,9 @@ export function writingClub(club, say) {
     tabs: places(club.cards, say, "club"),
   });
 }
+
+/** Whether whoever came into a club that anybody may find has nobody else in it: then nothing is said of the others that takes them for being there. Whoever started it knows that. */
+const isAlone = (club) => mayBeFound(club) && !club.you.inviter && !club.replaced && Boolean(club.state.page) && known(club).people.length === 0;
 
 /** The number of the night that concerns her now, on which the main press and the three steps are: the one she stands in. When she has finished it and may begin the next, it is the next: but
  * first comes what somebody has written to her that is new, and while her own words are missing, whoever can read them already. A page that a newer one has replaced knows nothing of the others. */

@@ -70,11 +70,13 @@ FOR_ALL_OF_THEM = {
         "Apart, and we write": "each reads when it suits, and they write to each other; there is no hour at which they meet",
     },
 }
-# What the app says nowhere of a club, and so no sentence of a model's: such a one gives way to its starter's own. First how the thing works and who may be there, then he and she, numbers, promises.
+# What the app says nowhere of a club, and so no sentence of a model's: such a one gives way to its starter's own. First how the thing works and who may be there, then he and she, numbers, promises, and
+# that a club reads or writes, which only people do.
 SAID_NOWHERE = re.compile(
     r"\b(?:public|private|members?|strangers?|moderat\w*|report\w*|block\w*|librar\w*|search\w*|recommend\w*|results?|AI|links?|address\w*|soon|nights?|prices?|free of charge|consent|notif\w*)\b"
     r"|\b(?:he|she|his|hers?|him)\b"
     r"|\d|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozens?|hundreds?|many|several|few|lots? of)\s+(?:\w+\s+){0,2}(?:people|persons?|readers?|others|friends|mothers|fathers|women|men|voices)\b"
+    r"|\b(?:it|club)\s+(?:reads|writes|hears|talks|listens|meets)\b"
     r"|\b(?:answers?|repl(?:y|ies)|writes? back|always|promis\w*|guarantee\w*|certainly)\b"
     r"|ಸಾರ್ವಜನಿಕ|ಖಾಸಗಿ|ಸದಸ್ಯ|ಅಪರಿಚಿತ|ವರದಿ|ಗ್ರಂಥಾಲಯ|ಲೈಬ್ರರಿ|ಹುಡುಕ|ಶಿಫಾರಸು|ಫಲಿತಾಂಶ|ಲಿಂಕ್|ವಿಳಾಸ|ಶೀಘ್ರ|ಬೇಗ|ರಾತ್ರಿ|ಬೆಲೆ|ಒಪ್ಪಿಗೆ|ಅವನ|ಅವಳ|[೦-೯]|ಇಬ್ಬರ|ಮೂವರ|ನಾಲ್ವರ|ಐವರ|ಹಲವರ|ಅನೇಕ|(?<![ಀ-೿])(?:ಮಂದಿ|ಜನ(?!್ಮ))|ಉತ್ತರ|ಖಂಡಿತ|ಯಾವಾಗಲೂ",
     re.IGNORECASE,

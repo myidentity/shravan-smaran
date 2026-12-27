@@ -640,6 +640,7 @@
   "why_nobody_new": "{name} is out. While the club is open, {name} can come in again.",
   "yes": "Yes",
   "leave_open": "No, leave it open",
-  "door_shut": "Nobody new comes in here now."
+  "door_shut": "Nobody new comes in here now.",
+  "only_you_are_in": "Only you are in this club now. When somebody writes, a light burns at “Club”."
  }
 }

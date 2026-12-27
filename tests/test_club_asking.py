@@ -108,6 +108,7 @@ def test_where_no_club_stands_nothing_is_sent_and_nothing_suits(run):
         "Four readers write to each other here.", "There are 7 of them, and no hurry.", "Many people read slowly here.", "Asha reads here, and she likes letters.", "He started it for slow readers.",
         "A public club without hurry.", "Every member writes.", "You will find a stranger to write to.", "Somebody always answers.", "They answer within a day.", "I recommend this club.",
         "The first result for slow readers.", "They are at Night One.", "A club that comes soon.", "It is free, at no price.", "Like Sunday readers, but without hurry.", "No hurry. " * 10, "", "ಅವಸರ ಇಲ್ಲ.",
+        "It reads apart and writes, with no fixed hour.", "This club reads and writes in Kannada.", "The club talks after each milestone.",
     ],
 )  # fmt: skip
 def test_a_sentence_that_says_more_than_the_row_gives_way_to_its_starters_own(run, why):

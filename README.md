@@ -249,7 +249,7 @@ The guard does not read the first names under which people come in, nor hear wha
 Whoever started a club, of any kind, can take somebody out of it. Their letters stay, as when somebody leaves. **What is not there:** whoever was taken out still has the address, and can come again while the club lets anybody in. Nobody but its starter looks after a club.
 
 Four of the clubs are the app's own, so that the first who comes finds one: "Slow readers", "ಕನ್ನಡ ಓದುಗರು" (Kannada readers), "Mothers and children" and "Each in their own language". In all four people write to each other. The app puts nobody into them and writes nothing there: whoever comes first is alone
-until somebody else comes. Nobody started them, so nobody can take anybody out of them. This makes them, once; a second time it makes none:
+until somebody else comes, and the club's page says so. The shelf does not say whether anybody is in a club. Nobody started them, so nobody can take anybody out of them. This makes them, once; a second time it makes none:
 
 ```bash
 .venv/bin/python -m server.club --ours
