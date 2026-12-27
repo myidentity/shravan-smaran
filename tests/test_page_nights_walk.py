@@ -84,10 +84,8 @@ def ask(page, server, way):
     """In writing, in the middle of it; and on from there."""
     if way == "ear":
         tap(page, "pause")
-        tap(page, "ask")
-        tap(page, "type")
-    else:
-        tap(page, "ask")
+    tap(page, "ask")
+    tap(page, "type")
     page.locator("textarea").fill("?")
     tap(page, "send")
     page.wait_for_selector(".told")

@@ -44,6 +44,7 @@ def test_an_evening_alone(code, alone, opens):
     assert alone.you["place"] == "text" and seen(page)[0] == alone.you["line"]
     furthest = alone.you["furthest"]
     tap(page, "ask")
+    tap(page, "type")
     page.locator("textarea").fill("?")
     tap(page, "send")
     tap(page, "go_on")
@@ -61,5 +62,5 @@ def test_an_evening_alone(code, alone, opens):
     tap(page, "pause")
     tap(page, "enough")
     page.wait_for_selector(".phone.home button[data-press=go_on]")  # she has finished the night once: how far she has come, and on from where she is
-    assert alone.made == 1 and alone.paid == 2 and len(alone.said("ask")) == 2 and len(alone.said("hello")) == 1
+    assert alone.made == 1 and alone.paid == 2 and len(alone.said("ask")) == 3 and len(alone.said("hello")) == 1
     assert "undefined" not in everything(page) and "null" not in everything(page)

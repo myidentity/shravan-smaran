@@ -8,7 +8,7 @@ SILENT = {  # the text has no voice; every other screen says how it is
 SAYS = {
     "heard": "listening listening_to_a_long_line no_connection no_more_questions_while_listening answered_aloud a_long_answer_aloud not_yet",
     "thinks": "thinking a_long_question_that_is_thought_about no_answer_yet",
-    "open": "asking_aloud asking_aloud_before_a_word not_heard a_long_question_aloud",
+    "open": "asking_aloud asking_aloud_before_a_word not_heard a_long_question_aloud asking_aloud_ahead",
 }
 
 ON_PAPER = """() => {
