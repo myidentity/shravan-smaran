@@ -36,29 +36,29 @@ def test_the_fifth_is_near_and_the_sixth_is_not():
     assert near_counts(rows) == {("en", AS_IT_IS): (2, 3), ("kn", AS_IT_IS): (0, 1), ("kn", IN_ENGLISH): (1, 1)}
 
 
-async def test_the_ten_requests_go_as_they_are_and_the_kannada_ones_in_english_too(tmp_path):
-    ten = [row for row in REQUESTS if row[0] == "one"]
-    right = {A_REQUEST + text: HERE[ids[0]] for _, ids, english, kannada in ten for text in (english, kannada)}
+async def test_the_eleven_requests_for_one_book_go_as_they_are_and_the_kannada_ones_in_english_too(tmp_path):
+    of_one = [row for row in REQUESTS if row[0] == "one"]
+    right = {A_REQUEST + text: HERE[ids[0]] for _, ids, english, kannada in of_one for text in (english, kannada)}
     wire, kept = Wire(right), []
-    kit = kit_in(tmp_path, wire, [written(ids and english) for _, ids, english, _ in ten])
+    kit = kit_in(tmp_path, wire, [written(ids and english) for _, ids, english, _ in of_one])
     await measure_near(kit, ("en", "kn"), kept.extend)
-    assert near_counts(kept) == {("en", AS_IT_IS): (10, 10), ("kn", AS_IT_IS): (10, 10), ("kn", IN_ENGLISH): (10, 10)}
-    assert len(wire.asked) == 30 and len(kit.client.asked_to_write) == 10
-    assert {row["in_english"] for row in kept if row["way"] == IN_ENGLISH} == {row[2] for row in ten}
+    assert near_counts(kept) == {("en", AS_IT_IS): (11, 11), ("kn", AS_IT_IS): (11, 11), ("kn", IN_ENGLISH): (11, 11)}
+    assert len(wire.asked) == 33 and len(kit.client.asked_to_write) == 11
+    assert {row["in_english"] for row in kept if row["way"] == IN_ENGLISH} == {row[2] for row in of_one}
     assert all(len(row["nearest"]) == 5 for row in kept)
 
 
 async def test_one_that_fails_does_not_lose_the_others(tmp_path, capsys):
     kept = []
     await measure_near(kit_in(tmp_path, Wire(goes_wrong=[500])), ("en",), kept.extend)
-    assert len(kept) == 9 and "1 of 10 did not come" in capsys.readouterr().err
+    assert len(kept) == 10 and "1 of 11 did not come" in capsys.readouterr().err
 
 
 async def test_one_that_sarvam_did_not_take_is_asked_anew(tmp_path, monkeypatch):
     monkeypatch.setattr(shelf, "ONCE_MORE_AFTER", 0)
     kept = []
     await measure_near(kit_in(tmp_path, Wire(goes_wrong=[429, 429, 429])), ("en",), kept.extend)
-    assert len(kept) == 10
+    assert len(kept) == 11
 
 
 @pytest.mark.parametrize("languages", [("en",), ("kn",), ("en", "kn")])
@@ -104,7 +104,7 @@ def test_the_bars_are_eight_and_seven_of_ten_all_three_examples_four_of_six_none
     assert enough == [k != below for k in range(5)]
 
 
-async def test_all_forty_are_asked_as_the_app_asks_and_all_that_came_is_kept(tmp_path, capsys):
+async def test_all_forty_two_are_asked_as_the_app_asks_and_all_that_came_is_kept(tmp_path, capsys):
     wire, kept = Wire({"query: ": beside("hungry_stones", "gitanjali", "alice", "godaan", "devdas")}), []
     kit = kit_in(tmp_path, wire)
     usual, chosen = kit.client._write, chose(("hungry_stones", "A palace at night."), ("alice", "Too much is said."))
@@ -114,9 +114,9 @@ async def test_all_forty_are_asked_as_the_app_asks_and_all_that_came_is_kept(tmp
         return await usual(**request)
 
     kit.client.chat.completions = write
-    kit.client.checks[:] = [held(hungry_stones=0.9, alice=0.1)] * 40
+    kit.client.checks[:] = [held(hungry_stones=0.9, alice=0.1)] * 42
     await measure_whole(kit, ("en", "kn"), kept.extend)
-    assert len(kept) == 40 and [row["example"] for row in kept[:20]] == [True] * 3 + [False] * 17
+    assert len(kept) == 42 and [row["example"] for row in kept[:21]] == [True] * 3 + [False] * 18
     english = [row for row in kept if row["language"] == "en"]
     assert all(row["books"] == ["hungry_stones", "alice"] and row["thrown_out"] == {"alice": "Too much is said."} for row in english)
     assert all([step["product"] for step in row["steps"]] == ["embeddinggemma-2", "sarvam-105b-conversations", "sarvam-prism"] and row["rupees"] > 0 for row in english)

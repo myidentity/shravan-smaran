@@ -79,6 +79,9 @@ def test_a_point_of_the_first_books_cards_is_checked_with_the_measured_questions
     ]
 
 
+OF_THE_THIRD = "“Koti Chennaya” by Panje Mangesh Rao, written in Kannada: A chief treads on a thorn, and one woman alone can heal him."
+
+
 def fingerprint(text):
     return hashlib.sha256(text.encode()).hexdigest()[:16]
 
@@ -89,7 +92,8 @@ def test_every_model_is_told_of_the_first_book_what_it_was_told_before_there_was
 
 
 def test_who_asks_for_the_shelf_is_told_as_before_while_no_second_book_is_here(tmp_path):
-    """With one here the shelf says that both can be read, and so does the other one's row, and only that differs."""
+    """With one here the shelf says that both can be read, and so does the other one's row, and only that differs. The fingerprint is older than the third book's row: with that row taken out
+    it is the same to the letter."""
     question, told = "Which other books do you have?", {}
     first = the_book_of(2, tmp_path / "book")
     beside = Night(folder=first.folder, sounds=first.sounds, part=PARTS[1], beside=(second_in(tmp_path / "beside"),))
@@ -101,7 +105,11 @@ def test_who_asks_for_the_shelf_is_told_as_before_while_no_second_book_is_here(t
             notebook = notebook_of(club_in(folder), person)
             given = told_to(notebook.ask(press(notebook._db, person, line=300, way=way)), question, book, notebook)
             told[name] += [given.to_write, given.about, given.proof_by_the_sheet("Godaan.")]
-    assert fingerprint(repr(told["alone"])) == "3c72f47471e074a0"
+    without = repr(told["alone"]).replace("a shelf of 21 books", "a shelf of 20 books")
+    for its in (f"{OF_THE_THIRD}\\n", "“Koti Chennaya” is “ಕೋಟಿ ಚೆನ್ನಯ” by ಪಂಜೆ ಮಂಗೇಶರಾವ್; "):
+        assert its in without
+        without = without.replace(its, "")
+    assert "Koti" not in without and fingerprint(without) == "3c72f47471e074a0"
     both = repr(told["both"]).replace("“Shyam’s Mother” and “The Hungry Stones” can be heard", "Only “Shyam’s Mother” can be heard")
     says_so = " This one is here: it can be heard and read."
     assert says_so in both and both.replace(says_so, "") == repr(told["alone"])

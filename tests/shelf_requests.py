@@ -1,5 +1,5 @@
-"""What people might ask of the shelf: twenty requests in each language, each with the book or books that it should bring. They were written before any of them was tried, and none is changed by
-what came. The first three are the examples that stand under the field."""
+"""What people might ask of the shelf: twenty-one requests in each language, each with the book or books that it should bring. They were written before any of them was tried, and none is changed by
+what came. The first three are the examples that stand under the field. The last came with the third book that can be read here."""
 
 ONE, SOME, NOTHING = "one", "some", "nothing"
 
@@ -25,4 +25,5 @@ REQUESTS = [
     (NOTHING, (), "How do I learn to code in Python?", "ಪೈಥಾನ್ ಪ್ರೋಗ್ರಾಮಿಂಗ್ ಕಲಿಯುವುದು ಹೇಗೆ?"),
     (NOTHING, (), "Recipes for a wedding dinner", "ಮದುವೆ ಊಟದ ಅಡುಗೆ ವಿಧಾನಗಳು"),
     (NOTHING, (), "The latest cricket scores", "ಇವತ್ತಿನ ಕ್ರಿಕೆಟ್ ಸ್ಕೋರ್"),
+    (ONE, ("koti_chennaya",), "An old folk tale about a woman who knows medicine", "ಮದ್ದು ಬಲ್ಲ ಒಬ್ಬ ಹೆಂಗಸಿನ ಹಳೆಯ ಜನಪದ ಕಥೆ"),
 ]

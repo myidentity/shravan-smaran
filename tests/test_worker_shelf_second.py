@@ -94,16 +94,17 @@ async def test_a_sentence_in_kannada_is_looked_at_as_it_is_shown(scene):  # noqa
 
 
 def test_of_every_other_book_anything_may_stand_that_its_row_says():
-    assert list(kept_back.OF) == [KEY] and set(kept_back.OF[KEY]) == {"en", "kn"} and len(SHELF.books) == 20
+    assert list(kept_back.OF) == [KEY, "koti_chennaya"] and all(set(one) == {"en", "kn"} for one in kept_back.OF.values()) and len(SHELF.books) == 21
     for book in SHELF.books:
-        if book.id != KEY:
+        if book.id not in kept_back.OF:
             for language, some in GIVES_WAY.items():
                 assert [why for why in some if not _may_stand(why, book, language, SHELF)] == [], book.id
 
 
 def test_no_request_to_a_model_is_another_one_than_before():
-    """The fingerprint was taken of the code before a word was kept back."""
-    rows = {book.id: book for book in load_shelf().books}
+    """The fingerprint was taken of the code before a word was kept back, and before the third book had its row: without that one it is still the same."""
+    rows = {book.id: book for book in load_shelf().books if book.id != "koti_chennaya"}
+    assert len(rows) == 20
     asked = [suits.asked_to_choose(rows, A_GHOST, A_GHOST if code != "en" else None, code) for code in ("en", "kn")] + [suits._state(rows.values(), code) for code in ("en", "kn")]
     asked += [suits.HOLDS, suits.OF_THAT_KIND, suits.INTO_ENGLISH, suits.shape_of(rows)]
     assert hashlib.sha256(repr(asked).encode()).hexdigest()[:16] == "215dbfc5944fe55d"

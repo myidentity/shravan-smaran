@@ -34,7 +34,20 @@ OF = {
             _words("ಇದು ಇದೆ ಈ ಒಂದು ಒಬ್ಬ ಮತ್ತು ಅವರ ಅವರು ನೀವು ನಿಮ್ಮ ನಿಮಗೆ ಕೇಳಿದ ಕೇಳಿದಂತೆ ಹಳೆಯ ಹಳೇ ಬಿಳಿ ಬಿಳಿಯ ಸಣ್ಣ ಹೇಳುತ್ತದೆ ಬರೆದ ಬರೆದದ್ದು ಬರೆದರು ಬರೆದಿದ್ದಾರೆ"),
             ("ಕಥೆ", "ಕತೆ", "ಅರಮನೆ", "ಪುಸ್ತಕ", "ಕೃತಿ", "ಇದರ", "ತೆರಿಗೆ", "ಅಧಿಕಾರಿ", "ಬಂಗಾಳಿ", "ರವೀಂದ್ರನಾಥ", "ಟ್ಯಾಗೋರ", "ಟಾಗೋರ"),
         ),
-    }
+    },
+    # An old legend: a model knows how it ends, and that the two brothers are its heroes.
+    "koti_chennaya": {
+        "en": OnlyThis(
+            re.compile(r"\bfolk ?(?:tales?|story|stories)\b|\btreads? on a thorn\b|\bcan heal\b|\bfor (?:all|every) ages?\b|\btwo brothers\b|\bwest coast\b", re.IGNORECASE),
+            _words("a an the it its is this that and also so as in into by of for from with to who you your him his he her she wish wished ask asked asks suits fits matches matching about where one alone only"
+                   " book story stories tale tales old sung told short chief healer woman women medicine thorn envy knows know tulu country kannada written wrote writer work works tells panje mangesh rao"),
+        ),
+        "kn": OnlyThis(
+            re.compile("ಮುಳ್ಳನ್ನು ತುಳಿ(?:ಯುತ್ತಾನೆ|ದ)|ಗುಣಪಡಿಸಬಲ್ಲ(?:ವಳು)?"),
+            _words("ಇದು ಇದೆ ಈ ಒಂದು ಒಬ್ಬ ಒಬ್ಬಳು ಒಬ್ಬಳೇ ಮತ್ತು ಅವರ ಅವರು ಅವನ ಅವನನ್ನು ನೀವು ನಿಮ್ಮ ನಿಮಗೆ ಕೇಳಿದ ಕೇಳಿದಂತೆ ಹಳೆಯ ಹಳೇ ಬಗ್ಗೆ ಹೇಳುತ್ತದೆ ಬರೆದ ಬರೆದದ್ದು ಬರೆದರು ಬರೆದಿದ್ದಾರೆ"),
+            ("ಕಥೆ", "ಕತೆ", "ಪುಸ್ತಕ", "ಕೃತಿ", "ಇದರ", "ಜನಪದ", "ಜಾನಪದ", "ನಾಯಕ", "ಮುಳ್ಳ", "ಮದ್ದ", "ಔಷಧ", "ಮಹಿಳೆ", "ಹೆಂಗಸ", "ಅಸೂಯೆ", "ತುಳು", "ಕನ್ನಡ", "ಪಂಜೆ", "ಮಂಗೇಶರಾವ"),
+        ),
+    },
 }
 
 
