@@ -1,0 +1,75 @@
+/* The shelf of clubs: boards that hang in the banyan one under the other, each with a club on it; the evening of the three puppets first; the place where one says what would suit one; and a club's
+   own sheet. Loaded after shelf.css, whose field, examples and tree's edge stand here too. No colour of its own: every one is a name of bench.css. */
+
+.of-clubs { --field: var(--rose); } /* where people are the field is rose, where books are it is dusk */
+.of-clubs .bough { margin-bottom: 40px; }
+.of-clubs .row h1 { text-wrap: balance; }
+.of-clubs .mood textarea { font-size: 18px; }
+:root[lang="kn"] .of-clubs .mood textarea { font-size: 17px; }
+.of-clubs .mood textarea::placeholder { color: var(--ink-soft); opacity: 1; }
+.of-clubs .examples { gap: 8px; }
+.of-clubs .examples button { min-height: 44px; text-align: left; white-space: normal; line-height: 1.24; }
+.at-foot { padding-top: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; }
+.at-foot .foot { margin-top: 0; }
+
+/* ---- the boards, each on the cords of the one above it ---- */
+.clubs-hung { position: relative; display: grid; gap: 16px; margin: 0 16px; padding-bottom: 26px; }
+.clubs-hung > li { position: relative; }
+.clubs-hung > li::before { content: ""; position: absolute; left: 34px; right: 34px; bottom: 100%; height: 16px; border: solid var(--cord); border-width: 0 6px; }
+.clubs-hung > li:first-child::before { height: 90px; }
+.its-club { position: relative; width: 100%; justify-content: flex-start; align-items: flex-start; gap: 14px; padding: 14px 14px 14px 16px; text-align: left; white-space: normal; font-size: 16px; font-weight: 400; line-height: 1.3; color: var(--ink); background: var(--paper); border-radius: var(--round-card); }
+.its-club > .way-sign { width: 50px; height: 50px; margin-top: 2px; }
+.its-club > .sign { position: absolute; right: 12px; top: 17px; color: var(--ink-soft); } /* only the name keeps clear of it */
+.its-club .club-name { padding-right: 20px; }
+.its-club > .word-on { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.its-club > .word-on > span { display: block; }
+.club-name { font: var(--head-weight) 21px/1.2 var(--head); text-wrap: pretty; }
+.club-name[lang="kn"] { font: 700 19px/1.42 "Noto Serif Kannada", serif; }
+.club-name[lang="en"] { font: 400 21px/1.2 "Young Serif", serif; }
+.its-club .club-name { margin-bottom: 3px; } /* in the letters in which its starter wrote it, whatever this reader's language is */
+.its-words { font-size: 17px; line-height: 1.3; text-wrap: pretty; }
+.its-words[lang="kn"] { font-size: 16px; line-height: 1.46; }
+.its-club .in-its-way { margin-top: 6px; font-weight: 650; }
+.of-it > span + span::before { content: "\00b7"; margin: 0 7px; font-weight: 700; }
+.its-club .of-it, .by-us { color: var(--ink-soft); }
+.by-us { font-size: 15px; }
+:root[lang="kn"] .its-club { font-size: 15px; line-height: 1.44; }
+:root[lang="kn"] .by-us { font-size: 14px; }
+
+/* ---- the evening: a stage of its own colour, the three on their strings, and what they are ---- */
+.the-evening { display: flex; align-items: stretch; gap: 12px; padding: 14px 16px 14px 12px; color: var(--on-field); background: var(--sunny); border-radius: var(--round-card); }
+.the-evening .puppets { position: static; inset: auto; flex: none; width: 132px; padding: 0; align-items: center; }
+.the-evening .puppet { width: 52px; margin: 0 -4px; }
+.the-evening > .word-on { flex: 1; min-width: 0; }
+.the-evening h2 { margin-bottom: 4px; font: var(--head-weight) 21px/1.18 var(--head); }
+:root[lang="kn"] .the-evening h2 { font-size: 18px; line-height: 1.42; }
+.the-evening p { font-size: 15px; line-height: 1.3; }
+:root[lang="kn"] .the-evening p { font-size: 14px; line-height: 1.42; }
+.the-evening .main { width: 100%; min-height: 48px; margin-top: 10px; font-size: 19px; }
+.the-evening.is-over { padding: 14px 18px; }
+.the-evening.is-over p { font: var(--head-weight) 19px/1.3 var(--head); }
+:root[lang="kn"] .the-evening.is-over p { font-size: 17px; line-height: 1.42; }
+
+/* ---- up to three, each with what speaks for it: larger than all else that is said of it ---- */
+.its-club .reason { font-size: 18px; line-height: 1.28; text-wrap: pretty; }
+:root[lang="kn"] .its-club .reason { font-size: 16.500px; line-height: 1.44; }
+
+/* ---- the sheet of one club: its name on its board, a place kept free, the book that is read ---- */
+.one-club .plank { width: calc(100% - 2 * var(--side)); --hang: calc(8px + (100dvh - 664px) * 0.2); overflow-wrap: anywhere; }
+.one-club .plank > span { display: block; text-wrap: balance; }
+.one-club .club-name { font-size: 30px; }
+.one-club .club-name[lang="kn"] { font-size: 25px; }
+.one-club .long-name .club-name { font-size: 25px; }
+.one-club .long-name .club-name[lang="kn"] { font-size: 21px; }
+.one-club .by-us { margin-top: 4px; font-size: 16px; }
+.its-way { display: flex; align-items: center; gap: 14px; }
+.its-way b { display: block; font-size: 20px; font-weight: 650; line-height: 1.25; }
+.its-way span { display: block; font-size: 17px; line-height: 1.3; text-wrap: pretty; }
+:root[lang="kn"] .its-way b { font-size: 18px; line-height: 1.4; }
+:root[lang="kn"] .its-way span { font-size: 16px; line-height: 1.44; }
+.one-club .its-words { font-size: 18px; }
+:root .one-club .its-words[lang="kn"] { font-size: 17px; }
+.one-club .its-words + .meta { margin-top: 6px; }
+.one-club .meta:first-of-type { margin-top: 0; }
+.its-way { margin-top: 12px; }
+.anybody-reads { margin-top: 10px; font-size: 16px; line-height: 1.32; text-wrap: pretty; }
