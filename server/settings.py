@@ -2,6 +2,7 @@
 
 import hashlib
 import os
+import re
 from dataclasses import dataclass
 
 from book.ledger import DATA
@@ -40,6 +41,17 @@ def agent_name(env):
     if not name.startswith(PREFIX) or name == PREFIX:
         raise Plain(f"AGENT_NAME must be set, and must begin with {PREFIX}: nothing was started.")
     return name
+
+
+KEEPERS_WORD, LETTERS_OF_IT = "KEEPERS_WORD", 20  # at least so many
+
+
+def keepers_word(env):
+    """The word that opens the keeper's page (`keeper.py`), or None: then there is no such page for anybody."""
+    word = (env.get(KEEPERS_WORD) or "").strip()
+    if word and not re.fullmatch(rf"[A-Za-z0-9_-]{{{LETTERS_OF_IT},}}", word):
+        raise Plain(f"{KEEPERS_WORD} must have at least {LETTERS_OF_IT} letters, all of them from A to Z, digits, - or _: nothing was started.")
+    return word or None
 
 
 def _word_of(link):

@@ -245,7 +245,7 @@ async def running(tmp_path, night, times=CALM, calls=None, club=None, hour=None,
     (page / "club.html").write_text(NO_CLUB_YET, encoding="utf-8")
     (page / "app.js").write_text("let a", encoding="utf-8")
     calls, written = calls or StandInCalls(), written or MadeWritten()
-    about = {name: limits.pop(name) for name in ("clock", "behind_a_proxy") if name in limits}
+    about = {name: limits.pop(name) for name in ("clock", "behind_a_proxy", "keeper") if name in limits}
     limits = Limits(**limits)
     app = create_app(night=night, db_path=path, calls=calls, written=written, times=times, page=page, limits=limits, **about)
     runner = web.AppRunner(app, access_log=None, shutdown_timeout=0.2)

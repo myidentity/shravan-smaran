@@ -52,5 +52,5 @@ def draw_page(path, number, into):
         document.close()
     into.parent.mkdir(parents=True, exist_ok=True)
     part = into.with_suffix(".part")
-    picture.save(part, "WEBP", quality=QUALITY, method=4)
+    picture.save(part, "WEBP", quality=QUALITY, method=2)  # a page is waited for: the next method makes it no smaller and takes three times as long
     part.replace(into)

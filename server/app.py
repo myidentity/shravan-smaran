@@ -32,9 +32,9 @@ LIVE = web.AppKey("live", Live)
 ADDRESS_OF = web.AppKey("address_of", AddressOf)
 
 
-def create_app(*, night, db_path, calls, written, times=Times(), page=PAGE, clock=time.time, limits=Limits(), behind_a_proxy=False):
+def create_app(*, night, db_path, calls, written, times=Times(), page=PAGE, clock=time.time, limits=Limits(), behind_a_proxy=False, keeper=None):
     """The whole server. `night`: the first book, as everybody holds it, with the others beside it. `calls`: LiveKit, or a stand-in. `written`: `worker.written.WrittenAnswers`, or a
-    stand-in. `page`: the folder of the page's files. `limits`: how much may be used up."""
+    stand-in. `page`: the folder of the page's files. `limits`: how much may be used up. `keeper`: a `server.keeper.Keeper`, or None where there is no keeper's page."""
     app = web.Application()
     store = app[STORE] = Store(db_path)
     cards = Cards(store, night, clock, Own(store.db, night), written)
@@ -64,6 +64,8 @@ def create_app(*, night, db_path, calls, written, times=Times(), page=PAGE, cloc
     app.router.add_get(ADDRESS, CardSound(night).answer)
     app.router.add_get("/ws", _socket)
     app.router.add_static("/page", page)
+    if keeper:
+        keeper.stands_in(app)
     app.on_response_prepare.append(_headers)
     app.on_startup.append(lambda app: _run(live.start))
     app.on_shutdown.append(lambda app: _run(live.stop))

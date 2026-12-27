@@ -18,9 +18,10 @@ from book.sarvam import KEY_NAME, Plain, run_plainly, tell
 from server.app import create_app
 from server.calls import Calls
 from server.db import open_db
+from server.keeper import keepers_page
 from server.limits import add_limits, limits_of
 from server.live import Times
-from server.settings import DB, PORT, agent_name, keep_files_private, livekit
+from server.settings import DB, PORT, agent_name, keep_files_private, keepers_word, livekit
 from worker.written import written_answers
 
 HOST = "127.0.0.1"
@@ -54,9 +55,9 @@ def _must_have_sarvams_key(env):
         raise Plain(f"No Sarvam key was found: put yours into the environment as {KEY_NAME} and run this again.")
 
 
-async def _in_the_loop(make_written, args, limits, about):
-    """What answers in writing is made and used inside one running loop."""
-    return create_app(written=make_written(), db_path=args.db, limits=limits, behind_a_proxy=args.behind_a_proxy, **about)
+async def _in_the_loop(make_written, make_keeper, args, limits, about):
+    """What answers in writing, and what reads scans, is made and used inside one running loop."""
+    return create_app(written=make_written(), keeper=make_keeper(), db_path=args.db, limits=limits, behind_a_proxy=args.behind_a_proxy, **about)
 
 
 def _say_which_nights(night):
@@ -79,13 +80,16 @@ def _is_not_here(gone):
 def _serve(args, env, night, times, written_answers, clock):
     calls, limit, limits = Calls(livekit(env), agent_name(env)), _rupees(args.limit), limits_of(args)
     _must_have_sarvams_key(env)
+    word = keepers_word(env)
     night.pictures()  # a table that is wrong is said here, and not to the first reader
     open_db(args.db, may_bring_over=True).close()  # one that cannot be used is said before anything has begun
     make_written = partial(written_answers, env, db_path=args.db, night=night, limit=limit, limits=limits, clock=clock)
+    make_keeper = partial(keepers_page, word, key=env[KEY_NAME].strip(), night=night, limit=limit, limits=limits, clock=clock, behind_a_proxy=args.behind_a_proxy)
     _say_which_nights(night)
+    tell("The keeper's page is here, for whoever has its word." if word else "There is no keeper's page: KEEPERS_WORD is not set.")
     try:
         web.run_app(
-            _in_the_loop(make_written, args, limits, {"night": night, "calls": calls, "times": times, "clock": clock}),
+            _in_the_loop(make_written, make_keeper, args, limits, {"night": night, "calls": calls, "times": times, "clock": clock}),
             host=HOST,
             port=args.port,
             shutdown_timeout=STOPPING,

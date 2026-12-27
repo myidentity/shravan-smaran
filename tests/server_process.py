@@ -6,6 +6,7 @@ import logging
 import sys
 from pathlib import Path
 
+from book import scans
 from book.reading import Night
 from server.__main__ import main
 from server.live import Times
@@ -15,5 +16,6 @@ from tests.made_written import MadeWritten
 if __name__ == "__main__":
     logging.basicConfig(level=logging.DEBUG)
     folder = Path(sys.argv[1])
+    scans.SCANS = folder / "scans"  # the keeper's page takes up what lies there: never what lies in `data/`
     night = Night(folder=folder / "texts", sounds=folder / "sounds", part=PART)
     sys.exit(main(sys.argv[2:], night=night, times=Times(count=0.3), written_answers=lambda env, **about: MadeWritten()))
