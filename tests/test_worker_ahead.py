@@ -122,6 +122,14 @@ def test_a_milestone_is_found_by_all_its_lines_together(ask):
     assert theirs[20] not in repr(asked)
 
 
+def test_a_line_with_next_to_nothing_of_the_choice_is_not_held_up_as_the_answer(ask):
+    """It would only stand in the way of the one that tells it."""
+    sarvam = Sarvam(checks=[COMES_LATER, stands_on({16: 0.9, 17: 0.04}), there(0.9)])
+    assert said(ask(sarvam)) == ("held", IN_TWO, 16)
+    asked = sarvam.asked_to_check[2]["questions"]["there 0 0"]["instructions"]
+    assert f'"{LINES_OF_TWO["en"][16]}"' in asked and LINES_OF_TWO["en"][17] not in asked
+
+
 def test_of_two_milestones_that_tell_it_the_first_is_named(ask):
     both = stands_on({9: 0.2, 17: 0.6}, none=0.1)
     assert said(ask(Sarvam(checks=[COMES_LATER, both, there(0.9, 0.9)]))) == ("held", HERE, 9)

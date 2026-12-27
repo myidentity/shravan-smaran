@@ -66,6 +66,18 @@ def test_it_is_written_and_proved_in_english_and_then_put_into_her_language_with
     assert LINES["en"][7] in repr(sarvam.asked_to_write[0]) and LINES["en"][8] not in sarvam.everything_asked, "no line after the one of the press"
 
 
+@pytest.mark.parametrize("check", [looks(later=0.9, told=0.1), looks(told=0.1)], ids=["it comes later", "it is not told"])
+def test_nobody_looks_for_a_card_where_the_book_tells_it_later(run, check):
+    """No card is made of such an answer, so it would be paid for nothing."""
+    async def walk(desk):
+        desk.number = aloud(desk)
+        ask_again(desk, desk.number)
+
+    desk = run(walk, sarvam=Sarvam(checks=[check]))
+    assert came(desk, desk.number)[0] == "none"
+    assert LINES["en"][8] not in desk.sarvam.everything_asked, "no line after hers was given to anybody"
+
+
 def test_what_no_line_tells_gives_way_to_the_books_own_sentence(run):
     async def walk(desk):
         desk.number = aloud(desk)
