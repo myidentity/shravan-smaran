@@ -4,7 +4,7 @@ change, made whole or not at all; all that decides it is looked at inside of it,
 
 from book.day import day_of
 from server.alone import NotNow
-from server.doors import SHUT
+from server.doors import SHUT, may_be_found
 from server.figures import figure_for
 from server.hour import hour_on
 from server.messages import is_word
@@ -31,7 +31,7 @@ class DoorMoves:
         code, name, (own_name, own_figure), friends = self._read(wanted)
         way = wanted["kind"]
         with self.store.change():
-            if link := self._started_just_now(her, name, way):
+            if link := self._started_just_now(her, name, wanted):
                 return link, her, None
             self._must_start_one(her, mark)
             now, first = self.moves.clock(), self.moves.night.first
@@ -53,6 +53,17 @@ class DoorMoves:
             self.store.add_address_club(self.allowance.day(), mark)
         return link, her, secret
 
+    def is_made(self, her, wanted):
+        """Whether this very press has made its club already."""
+        return self._started_just_now(her, self._read(wanted)[1], wanted) is not None
+
+    def may_start(self, her, wanted, mark):
+        """Gives (the name, the sentence) of one that anybody may find, just as they would stand there. What cannot be started now is said here, before anybody looks at them, and once more when it is made."""
+        _, name, _, _ = self._read(wanted)
+        self._must_start_one(her, mark)
+        self._hour(wanted["kind"], wanted.get("hour"))
+        return name, clean_about(wanted.get("about"))
+
     def _read(self, wanted):
         her, friends = wanted.get("her"), wanted.get("friends")
         self._must_be_ready(wanted.get("code"))
@@ -63,11 +74,11 @@ class DoorMoves:
             raise NotNow("name")
         return wanted["code"], name, (own_name, own_figure), [(friend, figure) for friend, figure in map(_somebody, friends) if friend]
 
-    def _started_just_now(self, her, name, way):
+    def _started_just_now(self, her, name, wanted):
         """The link of the club that this very press has made already, or None."""
         club = her and self.store.club(self.store.person(her).club)
-        same = club and club.made_by == her and (club.name, way_of(club)) == (name, way) and self.moves.clock() - club.made_at < THE_SAME_PRESS
-        return club.link if same else None
+        same = club and club.made_by == her and (club.name, way_of(club), may_be_found(club)) == (name, wanted["kind"], bool(wanted.get("open")))
+        return club.link if same and self.moves.clock() - club.made_at < THE_SAME_PRESS else None
 
     def _must_start_one(self, her, mark):
         if her is not None and self.club_of(self.store.person(her)):
