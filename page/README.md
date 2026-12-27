@@ -63,6 +63,8 @@ club's link is the last part of its address. They have one look and share all th
 
 - **A play sign stands only on a press after which something is heard** (`andThen` in `js/alone/screens/frame.js`). For whoever reads by eye the same press opens the text and says "Read on" (`goesOn`), and out of a question it leads back (`outOfIt`). The club's page is not told in which way somebody reads, so its presses
   into the book have the sign of the book. `tests/test_page_play_signs.py` goes through the screens.
+- `js/alone/not_yet.js`: under "We haven't come to that yet" the press says "Read on"; at the end of a milestone it opens the next one by its name, or is the end's own where none is here. The sentence says where the book tells
+  it and holds no number; how many minutes that is from her line now, by the sound, the page says under it to whoever listens. Nothing goes on by itself.
 - `js/alone/onward.js`: what the end of a milestone says of the rest of the book, and where it leads on: to the next one where that is here; else to her club's letters (after the first book alone: a club has that one), to the
   cards of today, to the shelf. Whether the book goes on the server says (`goes_on`); the page says nothing of it before that.
 
