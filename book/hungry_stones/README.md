@@ -100,11 +100,10 @@ or of Kannada has read them.**
 | 10013 | Kannada | a word that is none | rapt with devotion |
 | 10045 | Kannada | the sand lay "crosswise", in the light of midday | on the other bank, in the late light |
 
-In the second part it was thirteen lines, four in English and nine in Kannada, each after one more paid pass, by the same AI and under the same reserve:
+In the second part it was twelve lines, three in English and nine in Kannada, each after one more paid pass, by the same AI and under the same reserve:
 
 | Line | Language | What had been wrong | What it says now |
 |---|---|---|---|
-| 10055 | English | a sentence that did not hold together | it seemed to me, as clearly as if I saw it, that |
 | 10060 | English | what was invisible then "is" so now | as they were invisible to me, so I too, it seemed, was invisible to them |
 | 10086 | English | the hall "fills its vast emptiness" | it is filled with it, and resounds |
 | 10092 | English | a sentence without a beginning | it was as if the scent entered my nostrils |
@@ -128,7 +127,7 @@ palace and the duty on cotton, and seven for the second: the hall, the hat, the 
 There will be other mistakes that nobody has seen. The AI doubts these lines and left them as they are: in Kannada 10009 (the stranger is spoken of without
 respect here), 10024 and 10046 (the word for the steps to the river also means hills), 10029 (the feet strike the stone, where their tread is meant) and 10041
 (the stomach is left out); in English 10002 (it does not say who took him for that), 10010 ("no claim to science", for "no knowledge of it") and 10048 ("the nearer
-hill", for "the hills near by"). In the second part, in English: 10061 and 10062 (stiff), 10064, 10078 ("behind a horse" says what a carriage is), 10083 (the road is "tree-shadow-dense"), 10088 (the hall is a room here), 10089 ("paths", for passages) and
+hill", for "the hills near by"). In the second part, in English: 10055 (it halts), 10061 and 10062 (stiff), 10064, 10078 ("behind a horse" says what a carriage is), 10083 (the road is "tree-shadow-dense"), 10088 (the hall is a room here), 10089 ("paths", for passages) and
 10095 (it explains the nahabat, which the Bengali only names); in Kannada: 10056, 10061, 10067 (he looks behind the curtain, where he only would like to), 10068 (the close air is damp, and its last words hang loose), 10074 (the goddess is a ruinous woman),
 10078, 10080 (it does not say that something pulls) and 10098.
 
