@@ -9,7 +9,7 @@ it is forgotten. Shravan Smaran answers each of these, with two books so far, an
 
 - **It reads to you** while your hands are busy, or you read the words yourself. "And then?" ("ಆಮೇಲೆ?" in Kannada) brings you back into the story,
   and tomorrow you go on from where you stopped.
-  The storyteller, the mother and the boy Shyam each have a voice of their own ([whose is which](book/shyamchi_aai/README.md#who-speaks-and-in-which-voice)).
+  The storyteller, the mother and the boy Shyam each have a voice of their own ([whose is which](book/shyamchi_aai/README.md#who-speaks-and-in-which-voice)); in "The Hungry Stones" so has the stranger who tells it.
 - **It shows you each moment.** Under the sentence that is being read stands a watercolour of it, so that your eyes have somewhere to rest. The
   pictures are our own, drawn for these books by code.
 - **It answers** when you are lost, in your own language, and never tells you what comes next.
@@ -83,7 +83,7 @@ words herself finds them in the text, like plates in a book.
   Then a voice for each who speaks in the two milestones, in English and Kannada: the mother, the boy Shyam and six more. Which line is whose was decided by reading the Marathi with an AI's help. That the
   storyteller, the mother and the boy can be told apart, and that each new line says its words, was measured by code and heard by a machine, not by a person.
 - **27 December:** a second book opens: the first part of "The Hungry Stones" by Rabindranath Tagore, a story told in a waiting room at night, put from the Bengali into English and Kannada, seven and eight minutes, with twelve watercolours of its own and
-  three cards. Ask the shelf for "a love story with a ghost in it", and it comes forward and can be begun. Each book keeps your place for itself, and Svaram answers from the one that is open ([the shelf](#the-shelf)). One reader was walked from "Shyam's Mother" into it and back with the real
+  three cards. Ask the shelf for "a love story with a ghost in it", and it comes forward and can be begun. The stranger who tells it has a voice of his own. Each book keeps your place for itself, and Svaram answers from the one that is open ([the shelf](#the-shelf)). One reader was walked from "Shyam's Mother" into it and back with the real
   LiveKit and Sarvam, once in English and once in Kannada, on a browser driven by a script: a question asked aloud in each book was answered 2.1 to 2.8 seconds after its end, and in both her place was where she had left it.
 
 ## Run it
@@ -380,7 +380,7 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
   are mistakes in them.** Six Kannada lines of Milestone Two were put right by hand, by the AI that wrote this code and not by Sarvam's model
   ([which](book/shyamchi_aai/README.md)). Nobody has listened to the recordings from beginning to end.
 - **Who speaks each line was decided by an AI that read the Marathi, and no reader of Marathi or Kannada has checked it.** All voices are made by AI, and nobody had heard them side by side before they were put in. In the six other
-  languages in which the second half of Night One is recorded, and in the first half of Night One everywhere, one voice reads everything. So it is with "The Hungry Stones", whose two tellers sound alike so far.
+  languages in which the second half of Night One is recorded, and in the first half of Night One everywhere, one voice reads everything. In "The Hungry Stones" the traveller and the stranger have a voice each ([how that was measured](book/hungry_stones/README.md#who-speaks-and-in-which-voice)).
 
 ## Where things are
 
