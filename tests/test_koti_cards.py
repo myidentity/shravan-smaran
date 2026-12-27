@@ -9,9 +9,10 @@ import pytest
 from book.books import BOOKS
 from book.cards import LONGEST, Card
 from book.one_night import OneNight
-from book.reading import WORDS, Night
+from book.reading import WORDS
 from tests.made_cards import CARDS
 from tests.made_second import second_in
+from tests.made_third import third_in
 from tests.test_words_alone import words_of
 from worker.into_language import _fault_of, asked_to_put, names_in_it
 from worker.of_a_book import from_english
@@ -37,8 +38,9 @@ def test_the_line_of_a_book_that_was_written_in_kannada_is_shown_once_in_kannada
     assert [row.split()[0] for row in there] == ["en", "kn"] and written_in_kannada.lines("kn")[line] in there[1]
 
 
-def test_the_writer_is_told_which_lines_have_room_and_to_make_no_card_of_the_insult():
-    night = Night(book=BOOK).in_the_making(1)
+def test_the_writer_is_told_which_lines_have_room_and_to_make_no_card_of_the_insult(tmp_path):
+    night = third_in(tmp_path).in_the_making(1)  # with a sound of its own: which languages can be chosen is asked of the sound, and git carries none
+    assert night.ready() == ["en", "kn"]
     given, room = for_the_part(night), with_room(night)
     told = given.to_write[0]["content"]
     assert len(room) == 52 and all(max(len(night.lines(code)[n]) for code in ("en", "kn")) <= LONGEST["line"] for n in room)
