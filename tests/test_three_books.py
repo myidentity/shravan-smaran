@@ -1,47 +1,19 @@
 """Three books at hand, the third with its own texts and with files that stand for its sound: each line is answered by its own book alone, also where one of them lacks a file."""
 
 import shutil
-from dataclasses import replace
 
 import pytest
 
 from book.books import BOOKS
-from book.cards import GIVEN, SIDES, load_cards, sound_file
 from book.reading import Night
-from tests.made_night import TWO_LAST, night_in
-from tests.made_second import second_in
+from tests.made_night import TWO_LAST
+from tests.made_third import three_books_in, together
 from tests.never_told import told_of_another
-
-THIRD = BOOKS["koti_chennaya"]
-
-
-def third_in(folder):
-    """The third book's own files, copied, and a file for each sound that it needs."""
-    texts, sounds = folder / "third-texts", folder / "third-sounds"
-    shutil.copytree(THIRD.folder, texts)
-    given = [card for card in load_cards(texts / "night-01.part-1.cards.json") if not card.dropped]
-    assert len(given) == GIVEN
-    for language in ("en", "kn"):
-        (sounds / language).mkdir(parents=True)
-        for path in (sounds / language / "part-1.m4a", *(sound_file(sounds, language, card.number, side) for card in given for side in SIDES)):
-            path.write_bytes(b"stands for a sound")
-    return Night(folder=texts, sounds=sounds, part=1, book=replace(THIRD, folder=texts))
-
-
-def with_three(folder):
-    first, second, third = night_in(folder / "first"), second_in(folder / "beside"), third_in(folder)
-    return first, second, third
-
-
-def together(first, *beside):
-    """Opened anew: a book keeps what it has once found of its files."""
-    fresh = [Night(folder=one.folder, sounds=one.sounds, part=one.part, book=one.book) for one in beside]
-    return Night(folder=first.folder, sounds=first.sounds, part=first.part, beside=fresh)
 
 
 @pytest.fixture(scope="module")
 def made(tmp_path_factory):
-    return with_three(tmp_path_factory.mktemp("three"))
+    return three_books_in(tmp_path_factory.mktemp("three"))
 
 
 def test_each_line_and_each_card_is_answered_by_its_own_book(made):

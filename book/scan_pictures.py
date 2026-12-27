@@ -4,7 +4,8 @@
 
 Where another book has a watercolour there stands the printed page: at the foot of the picture, where the sheet always shows it, the paragraph from which the
 sentence was read, in full ink, and around it whatever else stands on the page, paler. Where a paragraph stands says the box that Sarvam gave for it. By eye the
-story's first page alone stands in the text. Printed lines that the book's table names as `not_pictured` stand in no picture, not even palely. The scan is asked for in `data/scans/`; the pictures and their table lie beside the book's texts, as everywhere.
+story's first page alone stands in the text. Printed lines that the book's table names as `not_pictured` stand in no picture, not even palely. The scan is asked
+for in `data/scans/`; the pictures and their table lie beside the book's texts, as everywhere.
 """
 
 import argparse

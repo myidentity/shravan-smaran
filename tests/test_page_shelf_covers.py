@@ -14,6 +14,7 @@ pytestmark = pytest.mark.browser
 BOOKS = {
     "shyamchi_aai": (("Shyam’s Mother", "Sane Guruji"), ("ಶ್ಯಾಮನ ತಾಯಿ", "ಸಾನೆ ಗುರೂಜಿ")),
     "hungry_stones": (("The Hungry Stones", "Rabindranath Tagore"), ("ಕ್ಷುಧಿತ ಪಾಷಾಣ", "ರವೀಂದ್ರನಾಥ ಟ್ಯಾಗೋರ್")),
+    "koti_chennaya": (("Koti Chennaya", "Panje Mangesh Rao"), ("ಕೋಟಿ ಚೆನ್ನಯ", "ಪಂಜೆ ಮಂಗೇಶರಾವ್")),
     "gitanjali": (("Gitanjali", "Rabindranath Tagore"), ("ಗೀತಾಂಜಲಿ", "ರವೀಂದ್ರನಾಥ ಟ್ಯಾಗೋರ್")),
     "godaan": (("Godaan", "Premchand"), ("ಗೋದಾನ", "ಪ್ರೇಮಚಂದ್")),
     "panchatantra": (("Panchatantra", "Vishnu Sharma"), ("ಪಂಚತಂತ್ರ", "ವಿಷ್ಣು ಶರ್ಮ")),
@@ -79,7 +80,7 @@ STAND = """async ({ books, code }) => {
 def test_every_book_of_the_shelf_has_a_drawing_and_another_has_none(opens):  # noqa: F811
     page = opens()
     drawn = dict(zip([*BOOKS, "nobody_drew_it", "toString"], page.evaluate(ART, [*BOOKS, "nobody_drew_it", "toString"]), strict=True))
-    assert len(BOOKS) == 21
+    assert len(BOOKS) == 22
     assert [name for name in BOOKS if not (drawn[name]["has"] and drawn[name]["art"] and drawn[name]["cover"])] == []
     for name in ("nobody_drew_it", "toString"):
         assert drawn[name] == {"has": False, "art": None, "cover": None}

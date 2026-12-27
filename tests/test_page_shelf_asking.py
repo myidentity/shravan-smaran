@@ -205,7 +205,7 @@ def test_the_books_that_were_found_stand_there_in_their_order_each_with_what_spe
     assert shelf.locator(".its-book").first.get_attribute("aria-label").count(f"Because of {names[0]}. Written in ") == 1
     assert shelf.locator(".choice button").inner_text() == "The whole shelf"
     tap(shelf, "whole_shelf")
-    assert shelf.locator(".books li").count() == 20 and shelf.locator("textarea").input_value() == "" and has(shelf, "example")
+    assert shelf.locator(".books li").count() == 21 and shelf.locator("textarea").input_value() == "" and has(shelf, "example")
 
 
 @pytest.mark.parametrize("size", [(390, 844), (390, 664)], ids=["844", "664"])
@@ -267,7 +267,7 @@ def test_where_nothing_suits_it_says_so_over_the_whole_shelf(alone, shelf):  # n
     alone.brings = {"how": "none"}
     says(shelf, "a manual for my motorbike")
     shelf.wait_for_selector("[data-press=ask_anew]")
-    assert told(shelf).split("\n") == ["Nothing here is quite that.", "This is the whole shelf."] and shelf.locator(".books li").count() == 20
+    assert told(shelf).split("\n") == ["Nothing here is quite that.", "This is the whole shelf."] and shelf.locator(".books li").count() == 21
     tap(shelf, "ask_anew")
     assert shelf.locator("textarea").input_value() == "" and shelf.evaluate("document.activeElement.matches('textarea')") and has(shelf, "example")
 
@@ -344,7 +344,7 @@ def test_when_all_the_asking_of_the_day_is_used_up_it_says_so_and_asks_no_more(a
     says(shelf, "a ghost")
     shelf.wait_for_selector(".told-you:not(.looks)")
     assert told(shelf).split("\n") == ["That is all the asking for today.", "The shelf is here."]
-    assert shelf.locator("textarea, .sends, .mic, .examples").count() == 0 and shelf.locator(".books li").count() == 20
+    assert shelf.locator("textarea, .sends, .mic, .examples").count() == 0 and shelf.locator(".books li").count() == 21
     shelf.wait_for_timeout(3500)
     assert len(asked(alone)) == 1
     tap(shelf, "whole_shelf")
@@ -358,7 +358,7 @@ def test_when_all_the_asking_of_the_day_is_used_up_it_says_so_and_asks_no_more(a
 def cannot_be_asked_is_what_stands_there(page):
     """The shelf with a name over it, and no word about asking."""
     assert page.locator(".told-you, textarea, .sends, .mic, .examples, button.round").count() == 0
-    assert page.locator(".crown").inner_text() == "The whole shelf" and page.locator(".books li").count() == 20
+    assert page.locator(".crown").inner_text() == "The whole shelf" and page.locator(".books li").count() == 21
 
 
 def test_a_shelf_that_cannot_be_asked_has_no_field_and_no_word_about_it(alone, opens):  # noqa: F811

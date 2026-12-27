@@ -37,9 +37,9 @@ def test_every_book_stands_there_in_the_order_of_the_file_and_six_are_seen_whole
     to_the_shelf(page)
     rows = load_shelf().books
     assert [name for name, _, _ in on_it(page)] == [book.id for book in rows]
-    assert len(rows) == 20 and rows[0].id == "shyamchi_aai"
+    assert len(rows) == 21 and rows[0].id == "shyamchi_aai"
     assert page.evaluate(STANDS_WHOLE) >= 6 and page.evaluate("document.querySelector('.rolls').scrollTop") == 0
-    assert page.locator(".books .stood").count() == 20, "each has its cover"
+    assert page.locator(".books .stood").count() == 21, "each has its cover"
 
 
 @CODES
