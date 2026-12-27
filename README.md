@@ -82,6 +82,9 @@ words herself finds them in the text, like plates in a book.
   And whoever does not know what to read says or types what they are in the mood for, and is shown up to three of them, each with a reason ([the shelf](#the-shelf)).
   Then a voice for each who speaks in the two milestones, in English and Kannada: the mother, the boy Shyam and six more. Which line is whose was decided by reading the Marathi with an AI's help. That the
   storyteller, the mother and the boy can be told apart, and that each new line says its words, was measured by code and heard by a machine, not by a person.
+- **27 December:** a second book opens: the first part of "The Hungry Stones" by Rabindranath Tagore, a story told in a waiting room at night, put from the Bengali into English and Kannada, seven and eight minutes, with twelve watercolours of its own and
+  three cards. Ask the shelf for "a love story with a ghost in it", and it comes forward and can be begun. Each book keeps your place for itself, and Svaram answers from the one that is open ([the shelf](#the-shelf)). One reader was walked from "Shyam's Mother" into it and back with the real
+  LiveKit and Sarvam, once in English and once in Kannada, on a browser driven by a script: a question asked aloud in each book was answered 2.1 to 2.8 seconds after its end, and in both her place was where she had left it.
 
 ## Run it
 
@@ -368,7 +371,8 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
   the second. Asked ten things about that book itself (`python -m tests.about --book hungry_stones`, twice) it had nine or ten right in each language, and told none of eight that stay closed. Asked who translated it first, it names the translator of 1910 as the first, and its sheet
   says only that he made one; asked in English whether Milestone Two can be heard here, it said once that only Milestone One can be heard, and once "We haven’t come to that yet". An answer about a word, a custom or a place that names nobody of the story is not checked, for no line tells it.
 - It says "we haven't come to that yet" to some questions that it could answer, and does not understand Kannada that is typed in Latin letters.
-- Aloud, Svaram is told only the lines up to yours, but it is not without fault. The book's "malaria had been clinging to her"
+- Aloud, Svaram is told only the lines up to yours, but it is not without fault. In "The Hungry Stones" it said aloud, in Kannada, that the traveller met his kinsman and a gentleman on the
+  train; he was travelling with the kinsman. The book's "malaria had been clinging to her"
   came back turned round in four of five answers, as "she had been clinging to her" or "to it". Of 80 typed questions, half of them about what comes after the line
   where the book stood, it left 13 of the 40 about lines already read unanswered, and answered 4 of the 40 about later: two of those said only that
   the book has not told it, one kept to the lines read, and one told of a yes that the boy had not yet given.
