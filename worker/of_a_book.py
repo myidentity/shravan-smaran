@@ -92,7 +92,9 @@ No advice, no praise, nothing about the reader.""",
         ours=THEIR_WORDS,
         rests_on="""\
 Few lines of this author are short enough to stand on a card. So each of your cards rests on one of the lines that follow, each on another one: it asks for
-what that line tells, and answers from it and from the lines around it. Copy its number whole, all its figures. Take those of which there is something to tell.
+what that line tells, and answers from it and from the lines around it. Copy its number whole, all its figures. Take those of which there is something to tell,
+and a turn of the story before a feeling: what happens to him, what he does, what a place is like. The points tell it plainly, one thing each: "The boy hears a knock."
+"He opens the door, and nobody is there."
 {lines}
 
 Each title is a small sentence that says who does what: "The boy hides a key".""",

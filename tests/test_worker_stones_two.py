@@ -39,6 +39,11 @@ def test_most_lines_in_which_he_says_i_did_would_be_caught_if_svaram_said_them()
     assert len(his) == 24 and len(caught) >= 14, caught
 
 
+def test_the_writer_of_its_cards_is_told_to_take_a_turn_of_the_story_before_a_feeling():
+    """Of the first that came for the second part three were about one shiver. Many points said that he "names" a thing: an example shows how one tells it."""
+    assert "a turn of the story before a feeling" in OF[BOOK.key].rests_on and "The points tell it plainly" in OF[BOOK.key].rests_on
+
+
 def test_no_answer_may_say_whether_what_he_tells_is_true():
     assert "Never say whether what the stranger tells is true" in OF[BOOK.key].people and "nor whether what the stranger tells is true" in OF[BOOK.key].on_cards
     assert '"it seems to him", and never that it was so' in OF[BOOK.key].on_cards
