@@ -15,7 +15,7 @@ WHY = {
 
 def row(name, kind="letters", languages=("en",), night=1, about=None, ours=False):
     """As the server tells it; its `id` is a random word, which has nothing of its name."""
-    return {"id": f"word-of-{len(name)}-{sum(map(ord, name))}", "name": name, "kind": kind, "languages": list(languages), "night": night, "about": about, "ours": ours}
+    return {"id": f"word-of-{len(name)}-{sum(map(ord, name))}", "name": name, "kind": kind, "languages": list(languages), "night": night, "about": about, "ours": ours, "empty": False}
 
 
 ROWS = [

@@ -603,6 +603,7 @@
    "letters": "Their letters open once you have reached that milestone."
   },
   "anybody_reads": "Anybody may find this club and read what is written in it.",
+  "empty": ["Nobody is in it right now.", "You can make a start."],
   "come_along": "Come along",
   "gone": "That club is not here any more.",
   "label": {
@@ -613,6 +614,7 @@
   "anybody": "Anybody may find this club",
   "anybody_on": "come in, and read what is written in it",
   "anybody_off": "You can choose this only now.",
+  "later": "Later, on your club’s page, you can take it off the shelf, let nobody new come in, or take somebody out.",
   "what_for": "What is this club for?",
   "may_be_empty": "You may leave it empty.",
   "start": "Start the club",
@@ -633,6 +635,7 @@
    "off": "It is not on the shelf of clubs. Whoever has your invitation still comes in.",
    "shut": "Everybody who is in it stays. Your invitation lets nobody in now."
   },
+  "takes_out": "To take somebody out, press on them on your club’s page.",
   "take_off": "Take it off the shelf",
   "put_back": "Put it back on the shelf",
   "let_nobody": "Let nobody new come in",

@@ -103,7 +103,7 @@ Whoever opens `/club` by its address and is in a club already finds one quiet li
 - `js/starting/model.js`: what has been chosen so far, in memory only, and the one press that makes the club; `days.js`: the days and half hours in India's time, `chooser.js`: how they
   stand there to be chosen, here and on the club's page; `screens.js`: one function for each screen;
   `added.js`: who has been added so far, by name, over the field in which the next one is typed; `presses.js`: what each press and each field does; `drawings.js`: the place that is still free, and the three ways to read.
-- `js/starting/anybody.js`: the choice "Anybody may find this club", and what the club is for, in the place of the friends' names; what the guard says of it.
+- `js/starting/anybody.js`: the choice "Anybody may find this club", and what the club is for, in the place of the friends' names; what the guard says of it; and, while it is on, what its starter can do later on the club's page.
 - `js/starting/invitation.js`: the sentence and the address that are sent, by the phone's own way or copied; `letter.js`: the letter that stands there where the phone has none.
   Both also for the club's page.
 

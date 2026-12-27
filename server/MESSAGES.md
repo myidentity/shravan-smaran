@@ -409,13 +409,14 @@ A full club stands on the shelf no more, and stands there again when a place is 
 `visit` has it as `shelf`, and the message `clubs` holds the same, told to this one page whenever what it was told last is not so any more and one of its presses shows that:
 
 ```json
-{"clubs": [{"id": "pXk3v0aTq1M", "name": "Slow readers", "kind": "letters", "languages": ["en"], "night": 1, "about": "No hurry. A few lines...", "ours": "slow"}],
+{"clubs": [{"id": "pXk3v0aTq1M", "name": "Slow readers", "kind": "letters", "languages": ["en"], "night": 1, "about": "No hurry. A few lines...", "ours": "slow", "empty": true}],
  "examples": {"en": ["Somebody to write to, without a fixed hour"], "kn": ["..."]}, "asks": true}
 ```
 
 - **Nothing else of it, in no message to `/club`:** no name of anybody who reads there, no number of them, no letter, not the address. `id` is a random word that the server holds in memory; after its next start every club has another.
 - `languages`: those its readers read in; of a club in which nobody is yet, those it was made for. `night`: the first that not everybody in it has finished, by their furthest lines; the first where nobody is. `about`: its starter's sentence, 80 letters at most, or null.
 - `ours`: null, or for one of the app's own a word (`server/ours.py`). **The page shows such a club under the name and the sentence that `page/words` has for that word, in the language that is read there,** wherever it is shown; `name` and `about` are what lies in the store. What somebody wrote who started a club stays as it was written. `state.club` has `ours` too, and so has `visit.club`.
+- `empty`: whether nobody is in it at this moment, which can be so of one of the app's own alone: nobody has come yet, or everybody has left. Yes or no, and never how many. The page says it in words. **No model and no vector is given it.**
 - `examples`: what can be asked, to press; each stands there only while the club of the app's own that it brings does. `asks`: whether the shelf can be asked now.
 - Those that readers started come first, the newest of them first; then the app's own. Whoever is in a club already is told an empty shelf: a person is in one club.
 

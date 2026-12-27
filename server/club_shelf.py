@@ -1,5 +1,5 @@
 """The shelf of clubs, as a page of `/club` is told it, asking it, and "Come along": `MESSAGES.md`, "The shelf of clubs". A row says how a club reads and what it is for, and nothing of who reads
-there. What is asked goes by the road of the shelf of books (`shelf.py`) to `worker/clubs_asked.py`, and is kept nowhere."""
+there but whether anybody does. What is asked goes by the road of the shelf of books (`shelf.py`) to `worker/clubs_asked.py`, and is kept nowhere."""
 
 import secrets
 from collections import Counter
@@ -51,6 +51,7 @@ class ClubShelf:
             "night": self._night(there),
             "about": club.about,
             "ours": word_of(club),
+            "empty": not there,
         }
 
     def _languages(self, club, there):

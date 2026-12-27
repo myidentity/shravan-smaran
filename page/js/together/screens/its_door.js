@@ -17,7 +17,7 @@ export function itsDoor(club, say) {
     kind: `our-club rosy who-finds ${door !== "open" && "is-down"}`,
     crown: crown({ row: back(say, "our_page"), more: html`<div class="promise-box" data-key="head"><h1 class="saying-first" role="status">${say.open_club(`door_head.${door}`)}</h1></div>` }),
     field: field(html`${draw("view", "low", "bare")}<p class="plank" data-key="plank"><b class="own" lang="${writtenIn(name)}">${name}</b></p>`),
-    wall: html`<p class="about" data-key="about">${say.open_club(`door_says.${door}`)}</p>${wrongNow(club, say)}${
+    wall: html`<p class="about" data-key="about">${say.open_club(`door_says.${door}`)} ${say.open_club("takes_out")}</p>${wrongNow(club, say)}${
       foot(doors.map((one) => PRESS[one](door)).map((press) => button({ press, word: say.open_club(press) })), button({ press: "our_page", sign: "club", word: say.starting("to_our_club"), kind: "main" }))}`,
   });
 }
