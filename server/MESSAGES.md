@@ -680,8 +680,8 @@ In `answer`, for a question by eye, stand two things more, `book` and `sound`, a
   **An answer about the book itself, its writer, this app or Svaram** is proved by the sheet about that book (`about.txt` in its folder) and not by the lines: `book` is null under it. What the sheet does not
   have is `not_known`; or `held`, where the question may ask for what comes later.
 - **Before `held` is said** of a question about the story, asked aloud too, the lines after `asks.line` are looked through, as far as the book is here (`worker/ahead.py`), and `text` says where the book tells it: further on in the
-  milestone that she has open, in another one by its name, or that it cannot be seen in what is here. Where nobody can say, for it stayed in doubt, took more than two seconds, or no money was left, `text` is the
-  sentence that asks whether to read on. So it is before a `not_told` of which no line up to hers tells anything; there only a place that was found changes the answer, into `held`. No answer has a word of
+  milestone that she has open, in another one by its name, or that it cannot be seen in what is here. Where nobody could look, for it took more than two seconds, something went wrong, or no money was left, `text` is the
+  sentence that asks whether to read on. So it is before a `not_told`, unless a line up to hers may tell it and only the answer was not good enough; there only a place that was found changes the answer, into `held`. No answer has a word of
   the line that was found, and no model that writes is given one. In a club's talk, at an open evening, and where a question is asked again for its card, nothing is looked for.
 - `tells_at`: beside a `held` that names a place, and beside nothing else: the number of that line, for the page to say how many minutes it is from where she is. It is not kept: an answer that is told once more from the
   store, after a line that died, comes without it, and says everything but the minutes.

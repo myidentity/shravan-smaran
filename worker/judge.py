@@ -47,7 +47,7 @@ class Answer:
     rests_on: RestsOn | None = None  # of a LINE
     proved: str = ""  # of an ANSWER in writing: the English that was proved
     by_the_sheet: bool = False  # it says something of the book itself: no line of the book stands under it
-    may_come: bool = False  # of a HELD or NOT_TOLD: no line up to hers tells it, so that a later one may
+    may_come: bool = False  # of a HELD or NOT_TOLD: no line up to hers tells it, as far as the check or the writer sees, so that a later one may
     tells_at: int | None = None  # of a HELD: the later line that tells it, for the page to count the minutes by; no word of it is said
 
 
@@ -190,7 +190,7 @@ class Judge:
                 return Answer(NOT_TOLD)
             for fixed in (NOT_TOLD, NOT_KNOWN, NOT_HEARD):
                 if text and not without_sentence(text, words[fixed]):
-                    return unknown if kind == THE_BOOK and fixed != NOT_HEARD else Answer(fixed)
+                    return unknown if kind == THE_BOOK and fixed != NOT_HEARD else Answer(fixed, may_come=fixed == NOT_TOLD)  # the one that writes has every line up to hers, and found none
             for fixed in (NOT_TOLD, NOT_KNOWN, NOT_HEARD):
                 text = without_sentence(text, words[fixed])
             if not can_be_spoken(text, language):

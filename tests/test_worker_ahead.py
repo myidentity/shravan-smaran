@@ -27,8 +27,9 @@ QUESTION = "Does the well fill up?"
 
 
 def there(*sure):
-    """What comes back when it is asked whether the lines that were chosen do tell it: for one milestone, or for two."""
-    return SimpleNamespace(answers={f"there {k}": SimpleNamespace(noul=one) for k, one in enumerate(sure)}, usage=SimpleNamespace(input_tokens=300))
+    """What comes back when it is asked, in three ways, whether the lines that were chosen do tell it: for one milestone, or for two. `sure`: the same for the three ways, or one for each."""
+    three = [one if isinstance(one, tuple) else (one,) * 3 for one in sure]
+    return SimpleNamespace(answers={f"there {k} {way}": SimpleNamespace(noul=one) for k, ways in enumerate(three) for way, one in enumerate(ways)}, usage=SimpleNamespace(input_tokens=300))
 
 
 @pytest.fixture
@@ -99,12 +100,16 @@ def test_at_the_last_line_of_all_that_is_here_nothing_is_asked(ask):
 
 def test_the_lines_that_were_chosen_must_tell_it(ask):
     """"If the master beats me" was the surest line for "Does the teacher beat him?"."""
-    assert said(ask(Sarvam(checks=[COMES_LATER, stands_on({9: 0.95}, none=0.01), there(0.39)]))) == ("held", NOWHERE, None)
+    assert said(ask(Sarvam(checks=[COMES_LATER, stands_on({9: 0.95}, none=0.01), there(0.64)]))) == ("held", NOWHERE, None)
+    assert said(ask(Sarvam(checks=[COMES_LATER, stands_on({9: 0.95}, none=0.01), there(0.65)]))) == ("held", HERE, 9)
 
 
-@pytest.mark.parametrize("doubt", [0.4, 0.79])
-def test_where_that_stays_in_doubt_nothing_is_said_of_where_it_is(ask, doubt):
-    assert said(ask(Sarvam(checks=[COMES_LATER, stands_on({9: 0.95}), there(doubt)]))) == ("held", TODAY, None)
+@pytest.mark.parametrize(("ways", "text"), [((0.9, 0.9, 0.2), HERE), ((0.2, 0.9, 0.9), HERE), ((0.97, 0.5, 0.4), NOWHERE)])
+def test_that_is_asked_in_three_ways_and_their_middle_counts(ask, ways, text):
+    sarvam = Sarvam(checks=[COMES_LATER, stands_on({9: 0.95}), there(ways)])
+    assert ask(sarvam).text == text and len(sarvam.asked_to_check) == 3, "in one request"
+    asked = sarvam.asked_to_check[2]["questions"]
+    assert len(asked) == 3 and all(QUESTION in one["instructions"] and LINES["en"][9] in one["instructions"] for one in asked.values())
 
 
 def test_a_milestone_is_found_by_all_its_lines_together(ask):
@@ -113,15 +118,14 @@ def test_a_milestone_is_found_by_all_its_lines_together(ask):
     assert said(ask(sarvam)) == ("held", IN_TWO, 17)
     asked = sarvam.asked_to_check[2]
     theirs = LINES_OF_TWO["en"]
-    assert f'"{theirs[16]} {theirs[17]} {theirs[18]}"' in asked["questions"]["there 0"]["instructions"], "the three together, in the book's order"
-    assert QUESTION in asked["questions"]["there 0"]["instructions"] and theirs[20] not in repr(asked)
+    assert f'"{theirs[16]} {theirs[17]} {theirs[18]}"' in asked["questions"]["there 0 0"]["instructions"], "the three together, in the book's order"
+    assert theirs[20] not in repr(asked)
 
 
 def test_of_two_milestones_that_tell_it_the_first_is_named(ask):
     both = stands_on({9: 0.2, 17: 0.6}, none=0.1)
     assert said(ask(Sarvam(checks=[COMES_LATER, both, there(0.9, 0.9)]))) == ("held", HERE, 9)
     assert said(ask(Sarvam(checks=[COMES_LATER, both, there(0.1, 0.9)]))) == ("held", IN_TWO, 17)
-    assert said(ask(Sarvam(checks=[COMES_LATER, both, there(0.5, 0.9)]))) == ("held", TODAY, None), "in doubt whether the first tells it, the second is not named"
     assert said(ask(Sarvam(checks=[COMES_LATER, stands_on({9: 0.1, 17: 0.7}, none=0.1), there(0.9)]))) == ("held", IN_TWO, 17), "so little is no place"
 
 
@@ -200,8 +204,14 @@ def test_what_the_book_has_not_told_yet_is_looked_for_too_and_only_a_place_chang
     between = [NO_LINE_ANSWERS_IT] if way == "eye" else []  # in writing the lines that she has read are asked first
     found = Sarvam(checks=[looks(told=0.1), *between, stands_on({17: 0.9}), there(0.9)])
     assert said(ask(found, way=way)) == ("held", IN_TWO, 17)
-    for checks in ([NO_LINE_ANSWERS_IT], [stands_on({17: 0.9}), there(0.5)], [refused(500)]):
+    for checks in ([NO_LINE_ANSWERS_IT], [stands_on({17: 0.9}), there(0.1)], [refused(500)]):
         assert said(ask(Sarvam(checks=[looks(told=0.1), *between, *checks]), way=way)) == ("not_told", NOT_TOLD, None)
+
+
+def test_so_it_is_where_the_one_that_writes_found_no_line_that_tells_it(ask):
+    """The check thought that one might."""
+    sarvam = Sarvam(checks=[looks(told=0.6), stands_on({17: 0.9}), there(0.9)], writings=[written(NOT_TOLD)])
+    assert said(ask(sarvam)) == ("held", IN_TWO, 17)
 
 
 def test_where_a_line_of_hers_may_tell_it_and_the_answer_was_not_good_enough_nothing_later_is_looked_for(ask):

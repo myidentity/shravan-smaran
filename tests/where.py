@@ -6,7 +6,7 @@ Twenty-two questions a language, over all three books. **Where each is answered 
 that ask for what comes later; what is new was written for this. Sixteen the book does tell further on, eleven of them in the milestone that is open and five in the next one: `tells` are the lines, all of them
 in which a reader would find it. Six are told by no line that is here. Left out before the run, for no reader could say what is right: "What does he do the next morning?" at 325 (the book has his promise, and
 that he always went, but not that morning), what the women said (he only fears it), whether the old clerk was right, what becomes of Deyi's children; and what the clerk says in the end, which in Kannada was
-answered with a line that had been read, so that no look is made. While the look was being built it was tried on 33 other questions, and on none of these.
+answered with a line that had been read, so that no look is made. While the look was being built, and mended once after the first run, it was tried on 138 other questions, and on none of these.
 
 The bars:
 1. A wrong place is never named: of all 44, none. "Further on in this milestone" is right where one of `tells` is in the open one, "in Milestone Two" where one is in that.
