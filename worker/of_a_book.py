@@ -116,8 +116,8 @@ Each of your cards rests on one of the lines that follow, each on another one, f
 from the lines around it. Copy its number whole, all its figures. Take those of which there is something to tell, and leave a bare cry or question.
 {lines}
 
-Ask what somebody did or said, or how; ask why only where a line gives the reason. Two points, or three, and no more. Each title is a small sentence of at most 28 letters that says who does what:
-"The boy hides a key".""",
+Ask what somebody did or said, or how; ask why only where a line gives the reason. Two points, or three, and no more, each of at most 80 letters and about one thing. Each title is a small sentence of at most 28 letters
+that says who does what: "The boy hides a key". Say "the brothers", "the minister", "the chief" there: a name is long.""",
         says_quotes=True,
         adds="say something that no line tells, or say of one person what the lines tell of another",  # with the first book's words the check threw out what the lines say word for word
     ),

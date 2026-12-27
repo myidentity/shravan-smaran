@@ -52,6 +52,12 @@ def test_what_is_put_into_kannada_is_given_the_words_of_the_fields():
     assert not [english for english, *_ in given if re.search(rf"\b{english}", "The Ballala of Padumale was well again.", re.IGNORECASE)]
 
 
+@pytest.mark.parametrize("key", [key for key in BOOKS if key != "koti_chennaya"])
+def test_no_other_books_answers_are_given_them(key):
+    given = from_english(words_of("kn")["svaram"], BOOKS[key])
+    assert not {"plough", "sow", "ox", "bank", "astrologer", "uncle"} & {row[0] for rows in given.values() if isinstance(rows, list) for row in rows}
+
+
 def test_whoever_writes_the_cards_is_shown_what_a_plain_point_is():
     assert '"The bearers carried the palanquin."' in of(BOOK).on_cards and 'never "the lines" or "the story"' in of(BOOK).on_cards
 
@@ -60,6 +66,7 @@ def test_whoever_writes_them_is_told_what_let_most_of_the_first_ones_fall():
     """Of 24 cards five fell for a "why" that no line answers, five for a title without room, and most had five or six points."""
     told = of(BOOK).rests_on
     assert "ask why only where a line gives the reason" in told and "Two points, or three, and no more" in told and "at most 28 letters" in told and "{lines}" in told
+    assert 'Say "the brothers", "the minister", "the chief" there' in told and "at most 80 letters" in told, "with the two names a title has no room left"
 
 
 def test_no_card_is_made_of_an_insult_a_spell_or_a_death():
