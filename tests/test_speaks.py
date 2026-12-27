@@ -138,4 +138,5 @@ def test_the_stranger_tells_his_own_story_and_everything_before_it_is_the_travel
 def test_no_voice_of_a_character_is_heard_in_two_books_or_at_the_open_evening():
     """Whoever goes from one book into the other would take the stranger for somebody of Shyam's village."""
     of_characters = [set(load_voices(book).values()) - {VOICE} for book in BOOKS.values()]
-    assert set.isdisjoint(*of_characters) and set.union(*of_characters).isdisjoint(EVENING.values())
+    everybody = set.union(*of_characters)
+    assert len(of_characters) == 3 and sum(map(len, of_characters)) == len(everybody) and everybody.isdisjoint(EVENING.values())
