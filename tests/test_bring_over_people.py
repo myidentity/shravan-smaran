@@ -160,7 +160,8 @@ def test_who_reads_the_second_book_stands_in_both_where_they_stood(eight):
     both, only = eight.reader_of(eight.secrets["in both books, the second open"]), eight.reader_of(eight.secrets["the second book alone, finished"])
     assert (both.id, both.line, both.furthest, both.book) == (STONES, 354, 354, 2) and (only.id, only.furthest, only.book) == (ONLY_STONES, 251, 2)
     in_each = {person: [(row.line, row.furthest, row.in_book) for _, row in places.in_each(person)] for person in (STONES, ONLY_STONES)}
-    assert in_each == {STONES: [(354, 354, 0), (10020, 10020, 1)], ONLY_STONES: [(252, 251, 0), (10048, 10052, 0)]}
+    third = (20001, 20000, 0)  # it came later: nobody of theirs has begun it
+    assert in_each == {STONES: [(354, 354, 0), (10020, 10020, 1), third], ONLY_STONES: [(252, 251, 0), (10048, 10052, 0), third]}
     assert set(cards_of(eight, STONES)) == {9, 1, 8} and len(cards_of(eight, ONLY_STONES)) == 3 and all(card > 10000 for card in cards_of(eight, ONLY_STONES))
 
 
