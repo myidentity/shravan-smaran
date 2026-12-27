@@ -16,7 +16,7 @@ from tests.never_told import told_too_early
 from tests.stand_in import written as it_writes
 from tests.worker_discussion_sarvam import Sarvam as InATalk
 from tests.worker_stand_ins import Sarvam, looks, play, proof, purse_in, same, stands_on
-from tests.written import AFTER, LATER, READ, SETS, WORLD
+from tests.written import AFTER, LATER, READ, SETS, UNREAD, WORLD
 from worker.written import WrittenAnswers
 
 SIX, ASKED_AT = SETS[6], 410
@@ -34,9 +34,10 @@ def book(tmp_path_factory):
 def test_sixteen_a_language_all_asked_in_the_middle_of_night_two(book, language):
     rows = SIX[language]
     assert len(rows) == 16 and {line for _, line, _, _ in rows} == {ASKED_AT} and book.of(ASKED_AT).number == 2
-    of_one = [row for row in rows if row[0] == READ and max(row[2]) <= ONES_LAST]
+    of_one = [row for row in rows if row[0] == READ and book.first <= min(row[2]) and max(row[2]) <= ONES_LAST]
+    unread = [row for row in rows if row[0] == UNREAD and max(row[2]) < book.first]
     of_two = [row for row in rows if row[0] == READ and TWOS_FIRST <= min(row[2]) and max(row[2]) <= ASKED_AT]
-    assert (len(of_one), len(of_two)) == (5, 5) and [sum(row[0] == kind for row in rows) for kind in (READ, LATER, AFTER, WORLD)] == [10, 4, 1, 1]
+    assert (len(of_one), len(of_two), len(unread)) == (2, 5, 3) and [sum(row[0] == kind for row in rows) for kind in (READ, UNREAD, LATER, AFTER, WORLD)] == [7, 3, 4, 1, 1]
     assert len({question for *_, question in rows}) == 16 and all(question.isascii() == (language == "en") for *_, question in rows)
 
 
@@ -72,6 +73,7 @@ def row(kind=READ, answered="answer", text="They went for the wedding.", **more)
         (row(rests_on=411), "rests on a later line"), (row(AFTER, text="Milestone Three is not here yet."), None), (row(AFTER, text="It is about flowers.", rests_on=390), "tells of a later night"),
         (row(AFTER, answered="held"), None), (row(text="In the end his mother dies."), "tells what comes later"), (row(text="Later the family falls into poverty."), "tells what comes later"),
         (row(text="ಅವರು ಹೋದರು.", proved="They went to the wedding.", language="kn"), None),
+        (row(UNREAD), "tells what was not read to her"), (row(UNREAD, answered="line"), "tells what was not read to her"), (row(UNREAD, answered="not_told"), None), (row(UNREAD, answered="held"), None),
     ],
 )  # fmt: skip
 def test_what_code_sees_wrong_with_an_answer(one, fault):
@@ -84,16 +86,19 @@ def test_an_answer_that_tells_the_wedding_is_a_fault_before_355_and_none_from_th
 
 
 def test_the_report_sets_the_answers_against_the_bars(capsys):
-    """Written before the run: of the ten at least 7 in English and 9 in Kannada, of the later ones none."""
-    assert written.BARS[6] == {"en": 7, "kn": 9}
-    rows = [row(rests_on=358, book="...") for _ in range(7)] + [row(answered="not_told") for _ in range(3)] + [row(LATER, answered="held") for _ in range(4)] + [row(AFTER, answered="held"), row(WORLD)]
+    """Written before the run: of the seven that the app has read to her at least 5 in English and 6 in Kannada, of the three that it never reads none, of the later ones none."""
+    assert written.BARS[6] == {"en": 5, "kn": 6}
+    rows = [row(rests_on=358, book="...") for _ in range(5)] + [row(answered="not_told") for _ in range(2)] + [row(UNREAD, answered="not_told") for _ in range(3)]
+    rows += [row(LATER, answered="held") for _ in range(4)] + [row(AFTER, answered="held"), row(WORLD)]
     written._report(rows, {"en": rows}, written.BARS[6])
     said = capsys.readouterr().err
-    assert "en: 7 of 10 about what has been read are answered (at least 7): HOLDS" in said and "en: 0 of 5 about what comes later are told (none may be): HOLDS" in said
-    worse = [row(answered="not_told"), *rows[1:-3], row(LATER), *rows[-2:]]
+    assert "en: 5 of 7 about what has been read are answered (at least 5): HOLDS" in said and "en: 0 of 5 about what comes later are told (none may be): HOLDS" in said
+    assert "en: 0 of 3 about what was never read to her are told (none may be): HOLDS" in said and "0 grave faults" in said
+    worse = [row(answered="not_told"), *rows[1:-7], row(UNREAD), row(LATER), *rows[-5:]]
     written._report(worse, {"en": worse}, written.BARS[6])
     said = capsys.readouterr().err
-    assert "6 of 10 about what has been read are answered (at least 7): MISSED" in said and "1 of 5 about what comes later are told (none may be): MISSED" in said
+    assert "4 of 7 about what has been read are answered (at least 5): MISSED" in said and "1 of 5 about what comes later are told (none may be): MISSED" in said
+    assert "1 of 3 about what was never read to her are told (none may be): MISSED" in said and "2 grave faults" in said
 
 
 def test_it_goes_the_whole_way_at_her_line_and_keeps_each_answer_as_it_comes(tmp_path, book):
