@@ -23,6 +23,9 @@
 .what-for + .my-name { margin-top: 10px; }
 .what-for + .notice { margin: 9px 4px 0; }
 .for-all .names { --seat: calc(84px + (100dvh - 664px) * 0.1); }
+/* where more is said, or the club's name takes two rows, the places kept free are smaller; and where it meets too, they go: no board hangs over them */
+.for-all:has(.what-for + .notice) .names, .for-all:has(.long-name) .names { --seat: 74px; }
+.for-all:has(.changes):has(.what-for + .notice, .long-name) .for-anybody { display: none; }
 
 /* ---- the club's page, for who started it: its name leads to who may find it, and says how that is now ---- */
 button.place.its-door { display: block; min-height: 48px; padding: 2px 0 6px 6px; margin: -2px 0; text-align: left; white-space: normal; border-radius: 12px; }
@@ -38,6 +41,10 @@ button.place.its-door { display: block; min-height: 48px; padding: 2px 0 6px 6px
 .is-down .field::before, .is-down .field::after { content: ""; position: absolute; z-index: 1; top: 0; width: 6px; height: calc(62px + (100dvh - 664px) * 0.16); background: var(--cord); border-radius: 0 0 3px 3px; }
 .is-down .field::before { left: 92px; }
 .is-down .field::after { right: 92px; height: calc(54px + (100dvh - 664px) * 0.12); }
+
+/* ---- somebody of the club: a name of any length has room on a press ---- */
+.crowded .locked-out .promise-box p { display: none; } /* a very long name on a very small phone: the question itself stays */
+.locked-out .foot button { min-width: 0; padding-block: 10px; line-height: 1.2; white-space: normal; overflow-wrap: anywhere; text-wrap: balance; }
 
 /* ---- the door: the club leads, and nobody is named ---- */
 .open-door .saying-first .club-name { display: block; font-size: inherit; }
@@ -61,4 +68,13 @@ button.place.its-door { display: block; min-height: 48px; padding: 2px 0 6px 6px
   /* the row under the club's name takes its room from the letters in the tree */
   .writes:has(.its-door) .hang-letters:not(.of-many) li { flex-basis: 106px; font-size: 16px; }
   .writes:has(.its-door.long-name) .opens { display: none; } /* the lock says it */
+}
+@media (max-height: 740px) {
+  .phone.led.crowd-of-it:has(.its-door) .promise-box .promise { font-size: 22px; } /* the day and what for, on one row */
+  .led.crowd-of-it:has(.its-door) .promise br { display: none; }
+}
+@media (max-height: 660px) {
+  /* the row under the club's name takes its room from the sentence under the day, and the figures still stand below the tree */
+  .led:has(.its-door) { --seat: 66px; }
+  .led:has(.its-door):not(.writes) .promise-box p { display: none; }
 }

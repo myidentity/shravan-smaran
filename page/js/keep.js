@@ -106,6 +106,12 @@ export function herClub() {
   return link !== null && keepFor(link).get("secret") === keepFor(ALONE).get("secret") ? link : null;
 }
 
+/** The same for whoever has the book at "/", where the server says that they are in no club any more. */
+export function leaveHerClub() {
+  const link = herClub();
+  if (link !== null) leaveClub(link);
+}
+
 const beside = () => [read(BESIDE)].flat().filter((one) => one.secret);
 
 function write(place, what) {

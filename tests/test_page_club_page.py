@@ -148,8 +148,13 @@ def test_only_who_started_it_can_send_the_invitation_set_the_day_and_free_a_name
 
 
 def test_a_guest_without_a_name_cannot_be_freed(club, phone):
+    """They can be taken out of the club (`test_page_open_club_starter.py`): so there is a press, and behind it no letting in again."""
     stands(club, "en", [FOUR[0], of_the_club(2, name="")], started=True)
-    assert presses(phone(wait="main.our-club")).count("who") == 1
+    page = phone(wait="main.our-club")
+    page.wait_for_timeout(850)
+    page.locator('[data-press="who"][data-value="3"]').click()
+    page.wait_for_selector(".locked-out")
+    assert presses(page) == ["take_out", "our_page"]
 
 
 def test_the_invitation_holds_her_name_the_clubs_and_its_address_and_nothing_else(club, phone):

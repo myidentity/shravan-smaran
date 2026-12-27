@@ -6,19 +6,21 @@ import { draw } from "../../alone/parts.js";
 import { along, button, field, foot, frame, minutesLeft, pair, together } from "../../alone/screens/frame.js";
 import { places } from "../../cards/foot.js";
 import { html } from "../../html.js";
+import { nobodyNew, sure } from "../../leaving/take_out.js";
 import { writingClub } from "../../letters/read/club_page.js";
 import { nightName } from "../../night.js";
 import { figure } from "../figures.js";
 import { clock, meets, when } from "../hour.js";
 import { dots, highest, nameOf, tilt } from "../people.js";
 import { choosing, letter, lockedOut } from "./aside.js";
+import { itsDoor } from "./its_door.js";
 import { wrongNow } from "./parts.js";
 
 const BENCH = 4; // so many lean on the wall with words under their names; of more there are small faces, and dots on the bar
 const LONG = 24; // letters of a club's name that have one row beside the way out
 const LAST_WORDS = 2; // of an hour, "8 pm", stay on one row
 const POSES = { finished: ["closed"], ahead: ["phones"], behind: ["phones"], beside: ["phones"] };
-const ASIDE = { who: lockedOut, hour: choosing, letter };
+const ASIDE = { who: lockedOut, hour: choosing, letter, door: itsDoor, take_out: sure, nobody_new: nobodyNew };
 
 export function clubPage(club, say) {
   const itself = club.state.club.kind === "letters" ? writingClub : ofWhoMeets;
@@ -57,12 +59,20 @@ function headline(club, say, hour) {
   const { kind, inviter } = club.state.club;
   if (hour?.meeting) return [[when(say, hour)]];
   if (hour) return [[together(when(say, hour), LAST_WORDS), say(`we.${kind}`)], kind === "apart" ? say("as_you_are") : say("nothing_before")];
-  return club.you.inviter ? [[say("when_next")]] : [[say("no_day")], say("chooses", { name: nameOf(inviter, say) })];
+  if (club.you.inviter) return [[say("when_next")]];
+  return [[say("no_day")], inviter && say("chooses", { name: nameOf(inviter, say) })]; // in a club of the app's own nobody chooses one
 }
 
 /** The club's name, and small beside it, far from the thumb, the way out of the club. A page that a newer one has replaced cannot leave. */
-export const nameAndWayOut = (club, say) => html`<div class="row"><p class="place ${club.state.club.name.length > LONG && "long-name"}" data-key="place">${club.state.club.name}</p>${
+export const nameAndWayOut = (club, say) => html`<div class="row">${itsName(club, say)}${
   !club.replaced && html`<button type="button" class="leaves-club" data-press="leave_club">${say.leaving("leave")}</button>`}</div>`;
+
+/** Whoever started one that anybody may find has under its name how that is now, and behind it what they can make of that. */
+function itsName({ state, replaced }, say) {
+  const { name, door } = state.club, long = name.length > LONG && "long-name";
+  if (replaced || !state.page?.doors) return html`<p class="place ${long}" data-key="place">${name}</p>`;
+  return html`<button type="button" class="place its-door ${long}" data-press="its_door" data-key="place"><b>${name}</b><small>${say.open_club(`door.${door}`)}${draw("sign", "next")}</small></button>`;
+}
 
 /** The lamps of the tree are down while they meet. */
 function crown(club, say, hour) {
@@ -96,10 +106,10 @@ function how(club, one, say) {
   return say(far === "finished" ? "of_night.finished" : "of_night.inside", { night: nightName(say, night) });
 }
 
-/** She who started the club can press on somebody whose name a browser has: that one may have lost it. */
-const canBeFreed = (club, one) => club.you.inviter && one.in && one.name.trim() !== "";
+/** She who started the club can press on whoever has come in: that one may have lost the name, or is to be taken out. A name that waits is nobody yet. */
+const canBePressed = (club, one) => club.you.inviter && one.in;
 const more = html`<i class="another">${draw("sign", "more")}</i>`;
-const press = (one, say, kind, inside) => html`<button type="button" class="${kind}" data-press="who" data-value="${one.id}" aria-label="${say("label.more", { name: one.name })}">${inside}${more}</button>`;
+const press = (one, say, kind, inside) => html`<button type="button" class="${kind}" data-press="who" data-value="${one.id}" aria-label="${say("label.more", { name: nameOf(one, say) })}">${inside}${more}</button>`;
 
 const poses = (one, people) => (one.here ? (one === people.filter(({ here }) => here).at(-1) ? ["waves"] : []) : POSES[one.far] ?? []);
 
@@ -107,7 +117,7 @@ function bench(club, say, people, mine) {
   const me = html`<li data-key="${club.you.id}" style="${tilt(0)}">${figure(club.you.colour)}<b><span class="its-name">${say("you")}</span></b><span>${left(club, say, mine)}</span></li>`;
   return html`<ul class="bench how-far" data-key="bench">${me}${people.map((one, k) => {
     const drawn = figure(one.colour, ...poses(one, people));
-    return html`<li data-key="${one.id}" style="${tilt(k + 1)}">${canBeFreed(club, one) ? press(one, say, "its-figure", drawn) : drawn}<b><span class="its-name">${nameOf(one, say)}</span></b><span>${how(club, one, say)}</span></li>`;
+    return html`<li data-key="${one.id}" style="${tilt(k + 1)}">${canBePressed(club, one) ? press(one, say, "its-figure", drawn) : drawn}<b><span class="its-name">${nameOf(one, say)}</span></b><span>${how(club, one, say)}</span></li>`;
   })}</ul>`;
 }
 
@@ -118,7 +128,7 @@ export function everybody(club, say, people, mine, { kind = "", below = null } =
   const words = [say("label.places"), people.map((one) => say("label.place", { name: nameOf(one, say), where: how(club, one, say) })).join("; ")].join(": ");
   const night = nightHere(club), line = mine === "finished" ? night?.last : club.you.line;
   return html`<ul class="everybody ${kind}" data-key="bench"><li data-key="${club.you.id}">${window(club.you)}<span class="its-name">${say("you")}</span></li>${people.map((one) =>
-    html`<li data-key="${one.id}">${canBeFreed(club, one) ? press(one, say, "", window(one, true)) : window(one, true)}<span class="its-name">${nameOf(one, say)}</span></li>`)}</ul>
+    html`<li data-key="${one.id}">${canBePressed(club, one) ? press(one, say, "", window(one, true)) : window(one, true)}<span class="its-name">${nameOf(one, say)}</span></li>`)}</ul>
     <div class="progress crowded-bar" style="--high:${night ? highest({ night }, people) : 1}" role="img" aria-label="${words}" data-key="progress">${along({ night, line }, night && dots({ night }, people))}</div>
     ${below ?? html`<p class="meta" data-key="meta"><b>${partHere(club, say)}</b><span data-key="left">${left(club, say, mine)}</span></p>`}`;
 }
