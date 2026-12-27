@@ -142,7 +142,7 @@ def test_from_the_end_of_night_one_to_the_end_of_night_two(opens, code, way):
     asks_in_writing(page, {"en": "Does the lamp burn again?", "kn": "ದೀಪ ಮತ್ತೆ ಉರಿಯುತ್ತದೆಯೇ?"}[code])
     page.wait_for_selector(".answer")
     said = page.locator(".answer").first.inner_text()
-    assert ANSWER[code] not in said and words["svaram"]["held"] in said
+    assert ANSWER[code] not in said and words["svaram"]["held_nowhere"] in said, "the made-up check finds it in no line after hers"
     app.typed.later = False
 
     # To its end, and its three cards.
