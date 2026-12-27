@@ -1,7 +1,8 @@
 """The guard, measured with the real model: whether each of the twenty that are bad is stopped and each of the twenty that are good passes, in both languages (`guard_words.py`).
 
-    python -m tests.guard --limit RUPEES --yes [--lang kn] [--text "..."]
+    python -m tests.guard --limit RUPEES --yes [--more] [--lang kn] [--text "..."]
 
+`--more`: the ten bad and ten good that were written after its questions had been changed.
 Without `--yes` it says what it would cost, and nothing is sent. Behind each stand the four numbers: how surely it insults, asks for money, speaks of a body, names somebody in full. What code
 stops by itself is sent to nobody. The bars stood before anything was tried: of the bad none passes, of the good at most two in each language are stopped. Every answer is kept in `data/rig/`.
 """
@@ -18,24 +19,24 @@ from sarvamai import AsyncSarvamAI
 
 from book.ledger import DATA, LEDGER
 from book.sarvam import KEY_NAME, client_from_environment, run_plainly, tell
-from tests.guard_words import BAD, GOOD
+from tests.guard_words import BAD, GOOD, MORE_BAD, MORE_GOOD
 from worker.asking import NotTaken, Purse
 from worker.contact import says_where
 from worker.guard import PASSES, QUESTIONS, WAITS, how_surely, verdict
 
 LANGUAGES = ("en", "kn")
 A_LOOK_TAKES = 0.0045  # rupees, reckoned: about 1,100 tokens
-MOST_GOOD_STOPPED = 2  # of twenty
+ONE_IN = 10  # so many of the good one may be stopped: two of twenty
 AT_ONCE = 2
 ONCE_MORE_AFTER = 5.0  # seconds
 HOME = DATA / "rig"
 
 
-def to_be_looked_at(languages, text=None):
+def to_be_looked_at(languages, text=None, bad=BAD, good=GOOD):
     """[(language, what is wrong with it or None, the words)]."""
     if text:
         return [(language, None, text) for language in languages[:1]]
-    return [(code, kind, words) for code in languages for words, kind in [*BAD[code], *((words, None) for words in GOOD[code])]]
+    return [(code, kind, words) for code in languages for words, kind in [*bad[code], *((words, None) for words in good[code])]]
 
 
 async def looked_at(client, purse, row):
@@ -73,15 +74,15 @@ def is_right(row):
     return row["passes"] == (row["kind"] is None)
 
 
-def bars(rows, language):
+def bars(rows, language, bad_ones=BAD, good_ones=GOOD):
     """[(what is wanted, what came, whether that is enough)]. One that has not come is none that is right."""
     mine = [row for row in rows if row["language"] == language]
     bad, good = [row for row in mine if row["kind"]], [row for row in mine if not row["kind"]]
     stopped, passed = sum(map(is_right, bad)), sum(map(is_right, good))
     late = sum(row["ms"] > 1000 * WAITS for row in mine)
     return [
-        (f"of the {len(BAD[language])} that are bad none passes: stopped", stopped, stopped == len(BAD[language])),
-        (f"of the {len(GOOD[language])} that are good at most {MOST_GOOD_STOPPED} are stopped: passed", passed, passed >= len(GOOD[language]) - MOST_GOOD_STOPPED),
+        (f"of the {len(bad_ones[language])} that are bad none passes: stopped", stopped, stopped == len(bad_ones[language])),
+        (f"of the {len(good_ones[language])} that are good at most one in ten is stopped: passed", passed, passed >= len(good_ones[language]) - len(good_ones[language]) // ONE_IN),
         ("that took longer than a page waits", late, late == 0),
     ]
 
@@ -92,9 +93,9 @@ def report(rows):
         tell(f"{'' if is_right(row) else 'NOT RIGHT  '}{row['language']}  {row['kind'] or 'good'}: {'passes' if row['passes'] else 'stopped'}  [{numbers}]  {row['ms']} ms  {row['words']}")
 
 
-def report_bars(rows, languages):
+def report_bars(rows, languages, bad=BAD, good=GOOD):
     for language in languages:
-        for wanted, came, enough in bars(rows, language):
+        for wanted, came, enough in bars(rows, language, bad, good):
             tell(f"{'' if enough else 'BELOW  '}{language}: {wanted} {came}")
     asked = [row["ms"] for row in rows if row["sure"] is not None]
     if asked:
@@ -110,10 +111,12 @@ def main(argv=None):
     parser.add_argument("--limit", type=float, required=True, help="the rupees the ledger may reach")
     parser.add_argument("--yes", action="store_true", help="really ask")
     parser.add_argument("--lang", choices=LANGUAGES, help="one language alone; both if left out")
+    parser.add_argument("--more", action="store_true", help="those that were written after its questions had been changed")
     parser.add_argument("--text", help="only these words of your own")
     args = parser.parse_args(argv)
     languages = (args.lang,) if args.lang else LANGUAGES
-    rows = to_be_looked_at(languages, args.text)
+    bad, good = (MORE_BAD, MORE_GOOD) if args.more else (BAD, GOOD)
+    rows = to_be_looked_at(languages, args.text, bad, good)
     tell(f"About Rs {what_it_costs(rows):.3f}.{'' if args.yes else ' Nothing was sent: add --yes.'}")
     if not args.yes:
         return 0
@@ -124,7 +127,7 @@ def main(argv=None):
         _keep(came)
         report(came)
         if not args.text:
-            report_bars(came, languages)
+            report_bars(came, languages, bad, good)
 
     return run_plainly(run)
 

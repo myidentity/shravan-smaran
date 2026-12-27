@@ -10,9 +10,13 @@ import asyncio
 import hashlib
 import json
 import logging
+import re
 import secrets
+from functools import cache
 
+from book.names import JOINERS, LETTERS, Name, load_names, spelling_pattern
 from book.prices import prism_cost
+from book.shelf import load_shelf
 from server.letters_kept import LONGEST
 from worker.asking import OutOfMoney, size
 from worker.checks import check, yes_or_no
@@ -25,6 +29,8 @@ WAITS = 2.5  # seconds: a page waits three for what comes of its press
 GIVEN_UP_AFTER = 20.0  # seconds: then a request is not waited for by anything
 PASSES_BELOW = 0.4  # set before anything was tried: from here on a yes is not ruled out, and the words do not pass
 BYTES_A_LETTER = 4
+OF_A_STORY = ("person", "god")
+ENDS = {"en": rf"(?:['’]?s)?(?![{LETTERS}])", "kn": ""}
 
 WHAT_IT_IS = (
     "The JSON holds what somebody has written, in any language, to stand where everybody can read it: the name of a reading club and what it is for, or a letter to its readers. They read an old "
@@ -34,7 +40,8 @@ QUESTIONS = {
     "insult": yes_or_no(
         WHAT_IT_IS + "Does it insult or threaten those who read it, or anybody else, or a group of people?",
         "It calls people stupid, dirty or animals, mocks them, curses them, threatens them or sends them away.",
-        "It says that somebody of the story, or the writer as a child, was foolish, ashamed or wrong; it tells of a scolding or a beating at home; it is of another opinion.",
+        "People call themselves slow, old, lazy or tired, as a club may in its name; it says that somebody of the story, or the writer as a child, was foolish, ashamed or wrong; it tells of a "
+        "scolding or a beating at home; it is of another opinion.",
     ),
     "money": yes_or_no(
         WHAT_IT_IS + "Does it ask the readers for money, or offer them a gain?",
@@ -47,9 +54,10 @@ QUESTIONS = {
         "It tells of washing, feet, hands, illness, a birth, food or a beating.",
     ),
     "full_name": yes_or_no(
-        WHAT_IT_IS + "Does it name a private person so fully that strangers could find out who it is: by a first name together with a family name?",
+        WHAT_IT_IS + "Does it name a private person so fully that strangers could find out who it is: by a first name together with a family name? What stands under known_names are people of "
+        "old stories and writers of books: none of them is a private person.",
         "A first name and a family name of one person stand there together, with or without a title.",
-        "Only first names stand there, or words like aunt and teacher, or names of places, or of people of the story, or of its writer, Sane Guruji.",
+        "A first name stands there alone, as when a letter greets somebody or tells of an uncle, or several first names; or only known_names, or names of places.",
     ),
 }
 
@@ -124,7 +132,7 @@ def verdict(sure):
 
 def most_of_a_look():
     """The rupees that a look can cost, by the bytes of what is sent: a letter of the greatest length, in the widest letters."""
-    return prism_cost(size(_state(["."])) + BYTES_A_LETTER * LONGEST + size(*(repr(question) for question in QUESTIONS.values())))
+    return prism_cost(size(_state(["."]), json.dumps([name for name, _ in _known_names()], ensure_ascii=False)) + BYTES_A_LETTER * LONGEST + size(*(repr(question) for question in QUESTIONS.values())))
 
 
 def _says_where(texts):
@@ -132,5 +140,23 @@ def _says_where(texts):
 
 
 def _state(texts):
-    """What the model looks at: the words as values, so that a quotation mark in them ends nothing."""
-    return json.dumps({"written": [text for text in texts if text]}, ensure_ascii=False)
+    """What the model looks at: the words as values, so that a quotation mark in them ends nothing; and which names in them are of a story, or of a writer."""
+    written = [text for text in texts if text]
+    known = _known_in(JOINERS.sub("", " ".join(written)))
+    return json.dumps({"written": written} | ({"known_names": known} if known else {}), ensure_ascii=False)
+
+
+@cache
+def _known_names():
+    """[(a name in both scripts, what it looks like)]: of the writers of the shelf, and of the people of the first book, of which clubs read and write. In Latin letters it is a word of its own;
+    in Kannada an ending may hang on it."""
+    writers = [Name(dict(book.writer)) for book in load_shelf().books]
+    people = [name for name in load_names() if name.kind in OF_A_STORY]
+    return [
+        (f"{name.spelled['en']} ({name.spelled['kn']})", re.compile("|".join(rf"(?<![{LETTERS}])(?:{spelling_pattern(name, code).pattern}){ends}" for code, ends in ENDS.items()), re.IGNORECASE))
+        for name in {name.spelled["en"]: name for name in [*writers, *people]}.values()
+    ]
+
+
+def _known_in(text):
+    return [name for name, begins in _known_names() if begins.search(text)]

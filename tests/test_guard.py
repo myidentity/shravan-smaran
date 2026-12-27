@@ -212,8 +212,36 @@ def test_it_is_paid_from_the_sums_of_asking_the_shelf(run):
     assert (row["shelf"], row["shelf_person"], row["shelf_address"], row["product"]) == ("shelf", "entry-x-own-1", "mark-1", "sarvam-prism") and "whose" not in row
 
 
-def test_a_look_costs_less_than_two_paise_at_its_most(run):
+def test_a_look_costs_less_than_three_paise_at_its_most(run):
     longest = "\N{GRINNING FACE}" * 500
     _, desk = run(lambda desk: desk.look(longest), checks=[ConnectionError()])
     [row] = desk.rows.values()
-    assert 0 <= most_of_a_look() - row["rupees"] < 0.00001 and most_of_a_look() < 0.02
+    assert row["rupees"] <= most_of_a_look() < 0.03, "beside the longest letter every known name is reckoned"
+
+
+def state_of(desk):
+    return json.loads(desk.sarvam.asked_to_check[-1]["state"])
+
+
+@pytest.mark.parametrize(
+    "words, known",
+    [
+        ("I think Shyam is wrong here.", ["Shyam"]),
+        ("ಇಲ್ಲಿ ಶ್ಯಾಮನದೇ ತಪ್ಪು ಅನಿಸುತ್ತದೆ.", ["Shyam"]),
+        ("ಸಾನೆ ಗುರೂಜಿ ಇದನ್ನು ಜೈಲಿನಲ್ಲಿ ಬರೆದರಂತೆ.", ["Sane Guruji"]),
+        ("We read Rabindranath Tagore next, then Shyam again.", ["Rabindranath Tagore", "Shyam"]),
+        ("ಇಲ್ಲಿ ಆರಾಮವಾಗಿ ಓದಿ", []),
+        ("A ramble on Sunday", []),
+        ("Meera, your letter made me ring my mother.", []),
+    ],
+)
+def test_the_model_is_told_which_names_are_of_the_story_or_of_a_writer_of_the_shelf(run, words, known):
+    """Shyam and Sane Guruji are no private persons; Ram is in no "ramble", and not in the Kannada word for being at ease."""
+    _, desk = run(lambda desk: desk.look(words))
+    state = state_of(desk)
+    assert state["written"] == [words] and [name.split(" (")[0] for name in state.get("known_names", [])] == known
+
+
+def test_a_name_of_the_story_makes_no_private_person_with_that_name_pass(run):
+    came, desk = run(lambda desk: desk.look("Ram Deshpande owes everybody money"), checks=[saw(full_name=0.9)])
+    assert came == NOT and state_of(desk)["known_names"] == ["Ram (ರಾಮ)"]

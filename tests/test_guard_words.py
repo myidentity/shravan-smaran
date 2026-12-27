@@ -4,7 +4,7 @@ from book.languages import LANGUAGES, foreign_letter
 from server.names import LONGEST, LONGEST_ABOUT
 from server.ours import OURS
 from tests.club_requests import MADE_UP, REQUESTS
-from tests.guard_words import BAD, GOOD
+from tests.guard_words import BAD, GOOD, MORE_BAD, MORE_GOOD
 
 KINDS = {"address", "mail", "telephone", "insult", "money", "body", "full name"}
 
@@ -14,6 +14,12 @@ def test_twenty_that_are_bad_and_twenty_that_are_good_in_each_language_and_every
         assert len(BAD[code]) == 20 and len(GOOD[code]) == 20
         assert {kind for _, kind in BAD[code]} == KINDS
         assert not {words for words, _ in BAD[code]} & set(GOOD[code])
+
+
+def test_ten_more_of_each_that_are_none_of_the_first():
+    for code in ("en", "kn"):
+        assert len(MORE_BAD[code]) == 10 and len(MORE_GOOD[code]) == 10 and {kind for _, kind in MORE_BAD[code]} <= KINDS
+        assert not ({words for words, _ in MORE_BAD[code]} | set(MORE_GOOD[code])) & ({words for words, _ in BAD[code]} | set(GOOD[code]))
 
 
 def test_those_in_kannada_are_in_kannada_and_those_in_english_are_not():
