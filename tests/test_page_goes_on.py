@@ -123,6 +123,21 @@ def test_before_the_server_has_said_whether_a_later_one_is_here_the_end_is_as_it
     wait_for(page, lambda: "The book goes on." in said(page), 15)
 
 
+@pytest.mark.parametrize("cards", [LATER, None], ids=["with_cards", "without_a_card"])
+def test_nor_does_her_first_screen_say_it_before_that(alone, opens, cards):  # noqa: F811
+    """She comes to the end while the line is dead, and goes back: the question stands, as it did, and only what she has can be shared."""
+    [night] = stands(alone, FIRST_BOOK, cards=cards)
+    alone.be(line=night.last - 1)
+    page = opens()
+    alone.drop(stay_away=True)
+    tap(page, "go_on")
+    page.wait_for_selector(".phone.the-end", timeout=15000)
+    tap(page, "leave")
+    page.wait_for_selector(".phone.home")
+    assert "The book goes on." not in said(page) and page.locator("[data-press=suits]").count() == 4 and "is not here yet" not in said(page)
+    assert main(page) == (["share_kept"] if cards else [])
+
+
 # Where the next one is here
 
 
