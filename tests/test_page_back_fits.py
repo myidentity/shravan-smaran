@@ -27,7 +27,7 @@ RULER = """() => {
     }
     if (press.scrollWidth > press.clientWidth + 1 && !press.matches(".its-moon")) faults.push(`${says(press)} runs over`);
   }
-  const words = all("h1, h2, .name, .promise-box p, .nights b, .nights li > span, .does, .was-read, .moon, .waits, .notice, .meta b, .meta span, .own-words, .not-you");
+  const words = all("h1, h2, .name, .promise-box p, .nights b, .nights li > span, .does, .was-read, .moon, .waits, .of-the-rest, .notice, .meta b, .meta span, .own-words, .not-you");
   const apart = (a, b) => a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 3 || b.bottom <= a.top + 3; // a row of letters is higher than they are
   const goes = (a, b) => a.contains(b) || b.contains(a) || [a, b].every((one) => one.closest(".its-moon"));
   for (const one of words) {
@@ -40,7 +40,7 @@ RULER = """() => {
     if (box(one).top < edge.bottom - 9) faults.push(`behind the tree: ${says(one)} ${box(one).top} ${edge.bottom}`);
     if (box(one).bottom > wall.top + 2) faults.push(`behind the wall: ${says(one)}`);
   }
-  for (const one of all(".home .waits, .home .notice, .home .times, .home h2")) if (box(one).top < wall.top || box(one).bottom > tabs.top - 4) faults.push(`out of the wall: ${says(one)}`);
+  for (const one of all(".home .waits, .home .of-the-rest, .home .notice, .home .times, .home h2")) if (box(one).top < wall.top || box(one).bottom > tabs.top - 4) faults.push(`out of the wall: ${says(one)}`);
   const main = all(".main");
   if (main.length > 1 || (main[0] && Math.abs(tabs.top - box(main[0]).bottom - (high > 740 ? 14 : 12)) > 1)) faults.push(`${main.length} main presses, ${tabs.top - box(main[0]).bottom}`);
   return faults;

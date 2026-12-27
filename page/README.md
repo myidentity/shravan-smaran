@@ -58,7 +58,10 @@ club's link is the last part of its address. They have one look and share all th
 - `js/shelf/covers.js`, `covers_india.js`, `covers_england.js`: a cover for each book, drawn by code, with its title and its writer as large as they have room for. It is the same drawing wherever the
   book stands: on its first screen, beside a sentence of it, on a card, in the hands of who holds it on the picture of what she kept. What the moon of a part shows, for another book than the first, stands with its cover.
 
-**Coming back** (at `/`, for whoever has finished a night). At the end of another book than the first the shelf stands where the letters of a club would: a club has the first one.
+- `js/alone/onward.js`: what the end of a milestone says of the rest of the book, and where it leads on: to the next one where that is here; else to her club's letters (after the first book alone: a club has that one), to the
+  cards of today, to the shelf. Whether the book goes on the server says (`goes_on`); the page says nothing of it before that.
+
+**Coming back** (at `/`, for whoever has finished a night). While something of the book that is here waits, it asks when in her day the book suits her; where nothing does, that is said in the place of the question.
 
 - `css/back.css`, `js/back/`: how far she has come, the nights as moons, each as full as she has come in it (`drawings.js`), and when in her day the book suits her. `hour.js`: which of the four, `screens.js`, `presses.js`, `drawings.js`.
 - `css/kept.css`, `js/kept/`: the picture of what she kept from a night, one for each that she has finished, made on the phone and sent by its own way of sending. `model.js`: its cards, the name on it, the file; `picture.js`: how it

@@ -266,10 +266,10 @@ It was tried on sixty sentences a language, half of them bad (`python -m tests.g
 language, where five good ones were stopped; the last twenty a language were written after that. Half of its answers came within 70 milliseconds, the slowest took 0.7 seconds. The Kannada was written by the AI that builds this app, and read by no reader of Kannada.
 Of the first name under which somebody comes in, code alone looks for an address, a mail and a telephone number: nobody waits for a model at a door. What is said in a talk the guard does not hear. "Find me on Instagram as asha reads" passes it, for no address stands there; and a day and an hour written in digits alone can be taken for a telephone number.
 
-Whoever started a club, of any kind, can take somebody out of it. Their letters stay, as when somebody leaves. **What is not there:** whoever was taken out still has the address, and can come again while the club lets anybody in. Nobody but its starter looks after a club.
+Whoever started a club, of any kind, can take somebody out of it. Their letters stay, as when somebody leaves. Whoever turns on "Anybody may find this club" reads there what they can do later: take it off the shelf, let nobody new come in, take somebody out. **What is not there:** whoever was taken out still has the address, and can come again while the club lets anybody in. Nobody but its starter looks after a club.
 
 Four of the clubs are the app's own, so that the first who comes finds one: "Slow readers", "Kannada readers", "Mothers and children" and "Each in their own language", each under a name and a sentence in the language that you read in; what somebody wrote who started a club stays as it was written. In all four people write to each other. The app puts nobody into them and writes nothing there: whoever comes first is alone
-until somebody else comes, and the club's page says so. The shelf does not say whether anybody is in a club. Nobody started them, so nobody can take anybody out of them. This makes them, once; a second time it makes none:
+until somebody else comes, and the club's page says so. A club in which nobody is says so on the shelf, also when everybody has left it again; how many are in one it never says. Nobody started them, so nobody can take anybody out of them. This makes them, once; a second time it makes none:
 
 ```bash
 .venv/bin/python -m server.club --ours
@@ -293,7 +293,9 @@ headline and the book's own sentence, and your first name if you want it there. 
 a friend, and no club's address; with it goes one sentence and the address of the app's first page. The server is told that the picture was opened, and nothing of what becomes of it. A card of the book can also be
 sent from its back, as plain words: its headline, the book's sentence and the same address. A card of your own question cannot.
 
-**It reminds you of nothing.** "When suits you?" (going to work, after dinner, before sleep, any time) is kept on your phone and told to nobody. All it does is one sentence, from the day after on. No days are
+**Where you have read all that is here of a book,** the end and the first screen say that the book goes on and that its next milestone is not here yet, and lead on: to your cards where some wait today, to what you kept, to the whole shelf. Where the next milestone is here, the end leads to it.
+
+**It reminds you of nothing.** "When suits you?" (going to work, after dinner, before sleep, any time) stands there while a milestone that is here waits for you. It is kept on your phone and told to nobody. All it does is one sentence, from the day after on. No days are
 counted, no badge, no notification, no "you missed".
 
 Whoever is sent the address sees the app's name, one sentence and a picture of the banyan in a messenger, the same for every address, so that it never says whose club it is.

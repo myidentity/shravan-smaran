@@ -506,6 +506,8 @@
  "back": {
   "finished": "You reached {night}.",
   "begin": "Begin",
+  "goes_on": "The book goes on. Its next milestone is not here yet.",
+  "is_over": "This is the end of the book.",
   "not_here_yet": "is not here yet",
   "once_more": "Once more",
   "when": "One a day: when suits you?",

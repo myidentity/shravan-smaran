@@ -81,6 +81,7 @@ class Book:
     apart: str = ""  # its folder inside data/sound, data/text and the others; the first book's nights lie there themselves
     printed: Printed | None = None
     scanned: Scanned | None = None
+    goes_on: bool = True  # whether the book has more than the app will ever read of it here: False once its last line is the last one of its last night
     folder: Path = field(default=None)
 
     def __post_init__(self):

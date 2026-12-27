@@ -24,6 +24,10 @@ HAS = {  # by how many nights are here. To whoever reads, a part of a book is a 
     1: "This app has Milestone One of the book; Milestone Two is not here yet.",
     2: "This app has Milestone One and Milestone Two of the book; Milestone Three is not here yet.",
 }
+HAS_ALL = {  # the same of a book that does not go on after them (`Book.goes_on`)
+    1: "This app has the whole book, in one milestone.",
+    2: "This app has the whole book, in two of them: Milestone One and Milestone Two.",
+}
 
 
 @dataclass(frozen=True)
@@ -115,12 +119,12 @@ class About:
         self._words = words
         self._here = self._begun = 1
         self._readable = ()
-        self._key = FIRST.key
+        self._key, self._goes_on = FIRST.key, FIRST.goes_on
 
-    def of_the_book(self, key):
-        """The same for the book of this key, whose sheet it is."""
+    def of_the_book(self, key, goes_on=True):
+        """The same for the book of this key, whose sheet it is. `goes_on`: as `book/books.py` has it."""
         other = copy.copy(self)
-        other._key = key
+        other._key, other._goes_on = key, goes_on
         return other
 
     def with_nights(self, here, begun, readable=()):
@@ -154,7 +158,7 @@ class About:
         others = [code for code in languages if code != "en"]
         names = [IN_THE_LANGUAGE.format(language=LANGUAGES[code].name, **self.names(code)) for code in others]
         shelf = [other_books.told(self._readable, self._key), *(other_books.written_in(code, self._key) for code in others)] if self._readable else []
-        return "\n".join([self._sheet.format(**self.names("en"), has=HAS[self._here]), *names, *shelf])
+        return "\n".join([self._sheet.format(**self.names("en"), has=(HAS if self._goes_on else HAS_ALL)[self._here]), *names, *shelf])
 
     def is_spoken_of(self, text, language):
         """Whether a text says something of the book as a book, of its writer, of a book of the shelf, or of a night that has not been begun. Then it has to stand on the sheet."""
@@ -210,4 +214,4 @@ def about_at(night, line):
     """What is known of the book as a book where somebody stands at this line. The sheet goes by the nights that are here, and is the same for everybody; what a question
     or an answer may say of a night beside it goes by the line. The first book can always be read, and so can the one that somebody has open, whatever else is here. `night`: the book, as `book/reading.py` has it."""
     book = night.book_at(line)
-    return book.about.of_the_book(book.book.key).with_nights(len(book.nights), night.of(line).number, {night.book.key, book.book.key, *can_be_read(night)})
+    return book.about.of_the_book(book.book.key, book.book.goes_on).with_nights(len(book.nights), night.of(line).number, {night.book.key, book.book.key, *can_be_read(night)})

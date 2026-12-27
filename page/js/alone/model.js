@@ -28,6 +28,7 @@ export class Reader {
     this.books = new Books(this); // which one is open. `rows`, `line`, `furthest` and `anew` below are of that one
     this.fromClub = false; // a press in her club has led here
     this.rows = []; // what the server last said of the nights that she may open, each with the language in which it said it (`reader.nights`)
+    this.goesOn = null; // whether the open book has more than its nights that are here, once the server has said it
     this.over = null; // what is used up today
     this.place = "door"; // where she is, as this page shows it
     this.way = null; // "ear" or "eye"
@@ -121,6 +122,18 @@ export class Reader {
     return this.rows.filter((row) => this.stageOf(row) === "finished").at(-1) ?? null;
   }
 
+  /** She has finished everything of the open book that is here: "goes_on", or "over" where the book ends with it. Null where something of it waits for her, and while the server has not said it: just
+   * after the last line nobody knows yet whether a later night is here. */
+  get rests() {
+    if (this.goesOn === null || this.rows.at(-1)?.stage !== "finished") return null;
+    return this.goesOn ? "goes_on" : "over";
+  }
+
+  /** The same at the end of the night she has open, or "waits" where another one comes after it here. */
+  get follows() {
+    return this.rows.indexOf(this.open) < this.rows.length - 1 ? "waits" : this.rests;
+  }
+
   /** This browser has been here, and the server has not said yet where she was. */
   get isAwaited() {
     return !this.you && !this.replaced && this.place === "door" && Boolean(this.kept.get("secret")) && !this.server.greeted;
@@ -187,13 +200,13 @@ export class Reader {
     this.draw();
   }
 
-  takeReader({ languages, you, books, nights = [], over, cards, club_light: isLit }) {
+  takeReader({ languages, you, books, nights = [], goes_on: goesOn = null, over, cards, club_light: isLit }) {
     const first = !this.server.greeted, rows = nights.map((row) => ({ ...row, language: you?.language }));
     Object.assign(this, { languages, you, over, fromClub: false });
-    this.books.take({ books, you, rows });
+    this.books.take({ books, you, rows, goesOn });
     if (first && this.server.fresh && you && this.place === "door" && this.waiting === 0) this.books.turnTo(you.book); // what she had open last, unless a press of hers is just opening another
     if (you && !this.books.isHere) this.books.goBackTo(you.book);
-    if (this.here || !you) this.rows = rows;
+    if (this.here || !you) Object.assign(this, { rows, goesOn });
     if (first && this.server.fresh && this.here) this.adopt(you);
     else if (this.here && this.furthest === null) this.stand(you); // opened here, and only now said
     if (first && !you && this.kept.get("secret")) forgetHer(this.kept); // the server knows nobody by it any more

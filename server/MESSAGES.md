@@ -626,7 +626,7 @@ this moment; `"people"`: too many new people from there in this minute; `"people
  "you": {"language": "kn", "way": "ear", "place": "paused", "book": "shyamchi_aai", "line": 260, "furthest": 262, "finished": false, "ask": null},
  "books": [{"id": "shyamchi_aai", "stage": "inside"}, {"id": "hungry_stones", "stage": "not_begun"}],
  "nights": [{"number": 1, "stage": "inside", "first": 252, "line": 260, "minutes": 7, "left": 6, "called": null}],
- "over": null, "cards": {"has": false, "today": false}, "club_light": false}
+ "goes_on": true, "over": null, "cards": {"has": false, "today": false}, "club_light": false}
 ```
 
 - In the place of `state`, whole, after `hello` and after every change that shows. `you` is null until she is a person; `ask` as in `state`.
@@ -639,6 +639,8 @@ this moment; `"people"`: too many new people from there in this minute; `"people
 - `nights`: the nights that she may open, the first one first: a later one stands there only for who has finished the one before it, and not at all where it is not here. Empty until she is a person. `stage`: `not_begun`, `inside` or
   `finished`, by `furthest`. `first`: its first line. `line`: where "And then?" goes on in it: her place in the night she has open, in another one `furthest` inside it, else its first line. `minutes`: how long it is in her language.
   `left`: how much of it is left from `line` on, null unless `stage` is `inside`. `called`: what the part is called, in her language; null for the first book's Night One, which the page has in its own words. A page learns such a name here, from `state.night`, from `night_cards` and from the address of a night of another book.
+- `goes_on`: whether the open book has more than its nights that are here (`goes_on` in `book/books.py`), or ends with the last of them; null until she is a person. **By itself it says nothing of where she is:** the page may say
+  that the book goes on, or that it is at its end, only when the last row of `nights` is `finished`, for a night that is here and that she may open now has its row there. Just after the last line the page has not heard that yet.
 - "Where were we?" is the page's own work: the book's lines `line - 1` and `line` out of the night's own address, and nothing for whoever has `furthest` before its first line.
 
 ### Her call

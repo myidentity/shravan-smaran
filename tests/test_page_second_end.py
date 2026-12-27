@@ -1,4 +1,4 @@
-"""The end of the second book's part: "You reached Milestone One.", its moon, the next that is not here yet; it offers its cards, its picture and the shelf, and nothing of a club."""
+"""The end of the second book's part: "You reached Milestone One.", its moon, and that the next one is not here yet; it offers its cards, its picture and the shelf, and nothing of a club."""
 
 import pytest
 
@@ -53,14 +53,14 @@ def test_by_eye_too(alone, opens, club):  # noqa: F811
     assert wall(page) == ["share_kept", "shelf"] and REACHED["en"] in page.locator(".wall").inner_text()
 
 
-def test_the_first_books_end_has_no_press_to_the_shelf_and_leads_to_her_club(alone, opens):  # noqa: F811
-    """As it was, also for who has the second book here."""
-    alone.read(a_book())
+@pytest.mark.parametrize(("later", "beside"), [(True, []), (None, ["shelf"])], ids=["two_is_here", "nothing_more_is_here"])
+def test_the_first_books_end_leads_to_her_club_and_has_the_shelf_beside_it_where_nothing_more_is_here(alone, opens, later, beside):  # noqa: F811
+    alone.read(a_book(), later)
     alone.be(line=alone.last, finished=False).hold(*NIGHT, due=3)
     page = opens(script=of_a_club())
     tap(page, "go_on")
     page.wait_for_selector(".phone.the-end")
-    assert wall(page) == ["read", "restart", "share_kept", "ask", "to_letters"]
+    assert wall(page) == ["read", "restart", "share_kept", "ask", *beside, "to_letters"] and page.locator(".wall .main").get_attribute("data-press") == "to_letters"
 
 
 @pytest.mark.parametrize("code", ["en", "kn"])
@@ -71,7 +71,8 @@ def test_her_first_screen_has_its_moon_and_the_next_one_is_not_here_yet(alone, o
     page = opens(wait=".phone.home", locale=f"{code}-IN")
     assert head(page) == REACHED[code]
     [its, following] = page.locator(".nights li").all_inner_texts()
-    assert {"en": ("The white house", "is not here yet"), "kn": ("ಬಿಳಿ ಮನೆ", "ಇನ್ನೂ ಬಂದಿಲ್ಲ")}[code] == (its.split("\n")[-1], following.split("\n")[-1])
+    assert {"en": ("The white house", "Two"), "kn": ("ಬಿಳಿ ಮನೆ", "ಮೈಲಿಗಲ್ಲು 2")}[code] == (its.split("\n")[-1], following)
+    assert {"en": "The book goes on. Its next milestone is not here yet.", "kn": "ಪುಸ್ತಕ ಮುಂದುವರಿಯುತ್ತದೆ. ಮುಂದಿನ ಮೈಲಿಗಲ್ಲು ಇನ್ನೂ ಬಂದಿಲ್ಲ."}[code] == page.locator(".wall .of-the-rest").inner_text()
     drawn = page.locator(".moon.full").evaluate("(one) => [one.querySelector('clipPath').id, one.innerHTML.length, one.innerHTML.includes('M49 62h22l27 46H22z')]")
     assert drawn[0] == f"moon-{SECOND_BOOK}-1" and drawn[2], "the palace, and not the banyan tree of the first book"
     assert presses(page).split()[:1] == ["language"] and page.locator(".wall .main").get_attribute("data-press") == "share_kept"
