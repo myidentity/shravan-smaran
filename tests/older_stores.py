@@ -1,10 +1,10 @@
-"""Stores of earlier versions, each written by the code of its time with made-up people: `store_5.sql`, `store_6.sql` and `store_7.sql`. And how a test looks at a store as a file."""
+"""Stores of earlier versions, each written by the code of its time with made-up people: `store_5.sql` to `store_8.sql`. And how a test looks at a store as a file."""
 
 import re
 import sqlite3
 from pathlib import Path
 
-DUMPS = {version: Path(__file__).with_name(f"store_{version}.sql").read_text(encoding="utf-8") for version in (5, 6, 7)}
+DUMPS = {version: Path(__file__).with_name(f"store_{version}.sql").read_text(encoding="utf-8") for version in (5, 6, 7, 8)}
 
 
 class Older:

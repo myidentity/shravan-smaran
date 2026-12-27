@@ -1,4 +1,4 @@
-"""The people of `store_5.sql`, `store_6.sql` and `store_7.sql` after the bringing-over: every place, card and club, and what each secret opens."""
+"""The people of `store_5.sql` to `store_8.sql` after the bringing-over: every place, card and club, and what each secret opens."""
 
 import sqlite3
 
@@ -6,6 +6,7 @@ import pytest
 
 from book.reading import Night
 from server.db import open_db
+from server.places import Places
 from server.smaran.cards import Cards
 from server.store import Store
 from server.ways import way_of
@@ -14,9 +15,10 @@ from tests.server_cards import FRIDAY, AskedAgain
 from tests.server_club import Clock
 from worker.smaran.own import Own
 
-MID, DONE, INVITER, VASANT, KAMALA = 1, 2, 3, 4, 5  # the people of all three
-MEERA, ASHA, RAVI, VISITOR, VISIT = 6, 7, 8, 9, 10  # those of version 6 and 7
-INSIDE, BOTH, USHA, MOHAN = 14, 15, 16, 17  # those of version 7 only
+MID, DONE, INVITER, VASANT, KAMALA = 1, 2, 3, 4, 5  # the people of all
+MEERA, ASHA, RAVI, VISITOR, VISIT = 6, 7, 8, 9, 10  # those of version 6 and later
+INSIDE, BOTH, USHA, MOHAN = 14, 15, 16, 17  # those of version 7 and later
+STONES, ONLY_STONES, DEV, TARA = 18, 19, 20, 21  # those of version 8 only
 SATURDAY = FRIDAY + 24 * 60 * 60
 CALLED = {  # what the stores call the same secret
     5: {"link": "the club's link", "Sunanda": "in the club: the inviter", "Vasant": "in the club: Vasant", "Kamala": "in the club: Kamala"},
@@ -31,23 +33,30 @@ def brought_over(old):
     return store
 
 
-@pytest.fixture(params=[5, 6, 7])
+@pytest.fixture(params=[5, 6, 7, 8])
 def store(request, tmp_path):
     opened = brought_over(Older(tmp_path, request.param))
     yield opened
     opened.close()
 
 
-@pytest.fixture(params=[6, 7])
+@pytest.fixture(params=[6, 7, 8])
 def six(request, tmp_path):
     opened = brought_over(Older(tmp_path, request.param))
     yield opened
     opened.close()
 
 
+@pytest.fixture(params=[7, 8])
+def seven(request, tmp_path):
+    opened = brought_over(Older(tmp_path, request.param))
+    yield opened
+    opened.close()
+
+
 @pytest.fixture
-def seven(tmp_path):
-    opened = brought_over(Older(tmp_path, 7))
+def eight(tmp_path):
+    opened = brought_over(Older(tmp_path, 8))
     yield opened
     opened.close()
 
@@ -89,7 +98,7 @@ def test_each_card_is_there_the_forgotten_the_remembered_and_her_own(store):
     assert cards.summary(DONE)["has"] is True
 
 
-# In version 6 and 7
+# In version 6 and later
 
 
 def test_a_club_that_reads_apart_still_does_with_its_day_and_whoever_started_it(six):
@@ -124,7 +133,7 @@ def test_an_open_evening_that_is_over_is_over_and_its_visitor_has_the_cards(six)
     assert len(held) == 3 and set(held.values()) == {(0, "2027-01-16", False)}
 
 
-# In version 7 only
+# In version 7 and later
 
 
 def test_who_has_gone_on_into_night_two_is_where_she_was(seven):
@@ -141,6 +150,25 @@ def test_what_a_club_wrote_after_both_nights_stands_in_each_language_and_as_seen
     assert [(one.night, one.person, one.language, one.back_at is None, bool(one.words)) for one in letters] == [(1, USHA, "en", True, True), (1, USHA, "en", False, False), (2, MOHAN, "kn", True, True)]
     assert [(one.letter, one.language, one.tries) for one in seven.all("SELECT * FROM letter_words")] == [(1, "kn", 1)]
     assert {one.person: one.letter for one in seven.all("SELECT * FROM letters_seen")} == {MOHAN: 2, USHA: 3}
+
+
+# In version 8 only
+
+
+def test_who_reads_the_second_book_stands_in_both_where_they_stood(eight):
+    places = Places(eight, Night())
+    both, only = eight.reader_of(eight.secrets["in both books, the second open"]), eight.reader_of(eight.secrets["the second book alone, finished"])
+    assert (both.id, both.line, both.furthest, both.book) == (STONES, 354, 354, 2) and (only.id, only.furthest, only.book) == (ONLY_STONES, 251, 2)
+    in_each = {person: [(row.line, row.furthest, row.in_book) for _, row in places.in_each(person)] for person in (STONES, ONLY_STONES)}
+    assert in_each == {STONES: [(354, 354, 0), (10020, 10020, 1)], ONLY_STONES: [(252, 251, 0), (10048, 10052, 0)]}
+    assert set(cards_of(eight, STONES)) == {9, 1, 8} and len(cards_of(eight, ONLY_STONES)) == 3 and all(card > 10000 for card in cards_of(eight, ONLY_STONES))
+
+
+def test_a_club_that_was_started_on_the_page_still_waits_for_its_evening_and_for_a_name(eight):
+    club = eight.club_of(eight.secrets["the link of the club that was started on the page and reads together"])
+    assert (way_of(club), club.name, club.made_by, club.hour) == ("together", "Two and a half", DEV, 1_800_284_400.0)
+    assert [(one.id, one.name, one.colour, one.inviter, one.named) for one in eight.people(club.id)] == [(DEV, "Dev", 7, 1, 0), (TARA, "Tara", 8, 0, 1)]
+    assert eight.held(club.id) == {DEV}
 
 
 # In version 5 only

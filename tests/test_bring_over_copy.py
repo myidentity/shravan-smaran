@@ -13,7 +13,7 @@ from server.db import VERSION, open_db
 from tests.older_stores import Older, everything, lay, line_in, read_on, version
 
 
-@pytest.fixture(params=[5, 6, 7])
+@pytest.fixture(params=[5, 6, 7, 8])
 def old(request, tmp_path):
     return Older(tmp_path, request.param)
 
