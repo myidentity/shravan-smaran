@@ -7,7 +7,7 @@ import pytest
 
 from tests.guard_stand_ins import MadeGuard
 from tests.server_club_shelf import ABOUT, ASHA, NIKHIL, Shelf, running
-from worker.guard import NO_ANSWER, NOT, OVER
+from worker.guard import NO_ANSWER, NOT, OVER, PASSES
 
 WANTED = {"code": "en", "kind": "letters", "name": "Late readers", "her": ASHA, "friends": [], "hour": None, "open": True, "about": ABOUT}
 
@@ -21,6 +21,10 @@ class Open(Shelf):
         """The answer to the press."""
         page = page or await self.visit()
         return await page.press("start_club", **{**WANTED, **other})
+
+    def looked_at(self):
+        assert all(len(texts) == 1 for texts, _ in self.guard.looks)
+        return [texts[0] for texts, _ in self.guard.looks]
 
     def clubs(self):
         return [(club.name, club.door, club.about) for club in self.store.all("SELECT * FROM clubs WHERE alone = 0 AND name <> 'The well readers' ORDER BY id")]
@@ -51,27 +55,42 @@ async def test_what_has_passed_stands_on_the_shelf_in_one_change_and_she_is_told
     assert (await shelf.starts(page, kind=kind))["t"] == "ok"
     assert told(page)[-3:] == ["who", "started", "ok"] and shelf.clubs() == [("Late readers", "open", ABOUT)]
     assert await shelf.names() == ["Late readers"]
-    assert [texts for texts, _ in shelf.guard.looks] == [("Late readers", ABOUT)]
+    assert shelf.looked_at() == ["Late readers", ABOUT], "each by itself: so it can be said which of them cannot stand there"
 
 
 async def test_the_guard_looks_at_just_the_words_that_will_stand_there(shelf):
     await shelf.starts(name="  Late \n readers\u202e ", about="x" * 81)
-    [(texts, _)] = shelf.guard.looks
-    assert texts == ("Late readers", "x" * 80) == shelf.clubs()[0][::2]
+    assert tuple(shelf.looked_at()) == ("Late readers", "x" * 80) == shelf.clubs()[0][::2]
 
 
 async def test_a_sentence_may_be_left_out(shelf):
     for about in (None, "", "  ", 7):
         await shelf.starts(about=about, name=f"Readers {about}")
-    assert [texts[1] for texts, _ in shelf.guard.looks] == [None] * 4 and [about for *_, about in shelf.clubs()] == [None] * 4
+    assert shelf.looked_at() == ["Readers None", "Readers", "Readers", "Readers 7"] and [about for *_, about in shelf.clubs()] == [None] * 4
 
 
 @pytest.mark.parametrize("answer, why", [(NOT, "words"), (NO_ANSWER, "wait"), (OVER, "day"), (None, "wait"), ("something else", "wait")])
-async def test_whatever_is_not_a_pass_makes_nothing_at_all(shelf, answer, why):
-    shelf.guard.answer = answer
+@pytest.mark.parametrize("of", ["the name", "the sentence", "both"])
+async def test_whatever_is_not_a_pass_of_both_makes_nothing_at_all(shelf, answer, why, of):
+    shelf.guard.of = {text: answer for text, place in (("Late readers", "the name"), (ABOUT, "the sentence")) if of in (place, "both")}
+    page = await shelf.visit()
+    said = await shelf.starts(page)
+    assert {**said, "which": None} == {"t": "sorry", "n": page.n, "why": why, "which": None}
+    assert shelf.nothing_was_made() and await shelf.names() == [] and page.secret is None
+
+
+@pytest.mark.parametrize("name, about, which", [(NOT, PASSES, "name"), (PASSES, NOT, "about"), (NOT, NOT, "name"), (NOT, NO_ANSWER, "name"), (NO_ANSWER, NOT, "about"), (OVER, NOT, "about")])
+async def test_a_no_says_whether_it_is_of_the_name_or_of_the_sentence(shelf, name, about, which):
+    shelf.guard.of = {"Late readers": name, ABOUT: about}
+    page = await shelf.visit()
+    assert await shelf.starts(page) == {"t": "sorry", "n": page.n, "why": "words", "which": which}
+
+
+@pytest.mark.parametrize("name, about, why", [(NO_ANSWER, PASSES, "wait"), (PASSES, OVER, "day"), (OVER, NO_ANSWER, "day")])
+async def test_whatever_else_came_is_said_of_neither(shelf, name, about, why):
+    shelf.guard.of = {"Late readers": name, ABOUT: about}
     page = await shelf.visit()
     assert await shelf.starts(page) == {"t": "sorry", "n": page.n, "why": why}
-    assert shelf.nothing_was_made() and await shelf.names() == [] and page.secret is None
 
 
 async def test_without_a_guard_no_club_is_open(shelf):
@@ -86,7 +105,7 @@ async def test_nothing_is_written_while_the_guard_looks(shelf):
     page.n += 1
     await page.send(t="start_club", n=page.n, **WANTED)
     assert (await page.press("here"))["t"] == "ok"
-    assert len(shelf.guard.looks) == 1 and shelf.nothing_was_made()
+    assert len(shelf.guard.looks) == 2 and shelf.nothing_was_made()
     await shelf.all_looks_are_over()
     assert len(shelf.clubs()) == 1
 
@@ -134,7 +153,7 @@ async def test_the_press_whose_answer_was_lost_gives_the_same_club_and_needs_no_
     page = await shelf.visit()
     await shelf.starts(page)
     again = await shelf.visit(page.secret)
-    assert (await shelf.starts(again))["t"] == "ok" and len(shelf.clubs()) == 1 and len(shelf.guard.looks) == 1
+    assert (await shelf.starts(again))["t"] == "ok" and len(shelf.clubs()) == 1 and len(shelf.guard.looks) == 2
 
 
 async def test_a_club_by_invitation_of_a_moment_ago_is_not_taken_for_the_open_one(shelf):
@@ -153,7 +172,7 @@ async def test_when_the_page_has_gone_meanwhile_nothing_is_made(shelf):
         while len(shelf.live.pages) > 0:
             await asyncio.sleep(0.005)
     await shelf.all_looks_are_over()
-    assert len(shelf.guard.looks) == 1 and shelf.nothing_was_made()
+    assert len(shelf.guard.looks) == 2 and shelf.nothing_was_made()
 
 
 @pytest.mark.parametrize("on_the_same_line", [True, False])
@@ -178,7 +197,7 @@ async def test_a_look_is_paid_by_whoever_starts_it_and_by_the_address(shelf):
     await shelf.starts()
     reader = await shelf.server.reader()
     await shelf.starts(await shelf.visit(reader.secret), name="Early readers")
-    (_, nobody), (_, somebody) = shelf.guard.looks
+    (_, nobody), _, (_, somebody), _ = shelf.guard.looks
     assert nobody.room is None and nobody.mark and somebody.mark == nobody.mark
     assert somebody.room.endswith(f"-{reader.number}") and somebody.room.startswith("entry-")
 
@@ -189,7 +208,7 @@ async def test_five_looks_a_day_from_one_address_and_on_the_next_day_again(shelf
     shelf.guard.answer = NOT
     page = await shelf.visit()
     assert [(await shelf.starts(page, name=f"Readers {k}"))["why"] for k in range(6)] == ["words"] * 5 + ["day"]
-    assert len(shelf.guard.looks) == 5
+    assert len(set(shelf.looked_at()) - {ABOUT}) == 5
     now += 24 * 60 * 60
     assert (await shelf.starts(page, name="Readers 6"))["why"] == "words"
 
@@ -203,5 +222,11 @@ async def test_the_same_words_are_one_look_however_often_nobody_answers(shelf):
 async def test_what_the_guard_knows_already_uses_up_none_of_the_five(shelf):
     page = await shelf.visit()
     shelf.guard.answer = NOT
-    shelf.guard.known = {(f"Readers {k}", ABOUT) for k in range(6)}
+    shelf.guard.known = {(f"Readers {k}",) for k in range(6)} | {(ABOUT,)}
     assert [(await shelf.starts(page, name=f"Readers {k}"))["why"] for k in range(6)] == ["words"] * 6
+
+
+async def test_a_name_that_it_knows_with_a_sentence_that_it_does_not_is_one_of_the_five(shelf):
+    page = await shelf.visit()
+    shelf.guard.answer, shelf.guard.known = NOT, {("Late readers",)}
+    assert [(await shelf.starts(page, about=f"For {k}"))["why"] for k in range(6)] == ["words"] * 5 + ["day"]

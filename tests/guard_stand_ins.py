@@ -23,10 +23,10 @@ class Prism(Sarvam):
 
 
 class MadeGuard:
-    """`looks`: every look that was asked for, as (texts, asker). `answer`: what each gives. `hold()`: from now on none is answered before `let_go()`. `known`: texts of which it knows the answer."""
+    """`looks`: every look that was asked for, as (texts, asker). `answer`: what each gives, but for the texts of `of`: {a text: what comes of it}. `hold()`: from now on none is answered before `let_go()`. `known`: texts of which it knows the answer."""
 
     def __init__(self, answer=PASSES):
-        self.answer, self.looks, self.known = answer, [], set()
+        self.answer, self.of, self.looks, self.known = answer, {}, [], set()
         self._go = asyncio.Event()
         self._go.set()
 
@@ -42,7 +42,7 @@ class MadeGuard:
     async def look(self, texts, asker):
         self.looks.append((tuple(texts), asker))
         await self._go.wait()
-        return self.answer
+        return self.of.get(texts[0], self.answer)
 
     async def close(self):
         pass

@@ -1,5 +1,6 @@
 """Starting a club on the page, and coming into one at its door: `MESSAGES.md`, "Starting a club, and coming in", and "Starting one that anybody may find". What it does to the store: `door_moves.py`."""
 
+import asyncio
 import logging
 import sqlite3
 from collections import defaultdict
@@ -15,11 +16,12 @@ from server.guarded import WHY, asker_of
 from server.hour import in_india
 from server.moves import Refused
 from server.pages import CLUB, Page
-from worker.guard import PASSES
+from worker.guard import NOT, OVER, PASSES
 
 log = logging.getLogger("server")  # numbers, never a name or a link
 
 LOOKS_AN_ADDRESS = 5  # in a day, at the names of clubs that anybody may find
+IN_THIS_ORDER = ("name", "about")  # the two are looked at: `DoorMoves.may_start` gives them so
 
 
 @dataclass(eq=False)
@@ -49,7 +51,7 @@ class Starting:
     # Starting one
 
     def take(self, page, message):
-        """`start_club`, and its answer: `who` and `started` come before the `ok`. One that anybody may find is answered later, once the guard has looked at its words."""
+        """`start_club`, and its answer: `who` and `started` come before the `ok`. One that anybody may find is answered later, once the guard has looked at its name and its sentence."""
         with self._says_why_not(page, message["n"]):
             if page.word is None or page.person is not None:
                 raise Refused("no hello yet, or in an evening")
@@ -95,16 +97,19 @@ class Starting:
 
     async def _looks_and_starts(self, press, message, words, asker):
         """Her page may have gone while the guard looked, or have said hello anew: then nobody waits for this club, and nothing is made."""
-        try:
-            answer = await self._live.guard.look(words, asker)
+        guard = self._live.guard
+        try:  # each by itself: so the page can be told which of them cannot stand there, and a name that has passed is not looked at again with another sentence
+            looked = await asyncio.gather(*(guard.look((text,), asker) for text in words if text))
         finally:
             self._presses.remove(press)
         page = press.page
         if press.is_over or page not in self._live.pages:
             return
         with self._says_why_not(page, message["n"]):
-            if answer != PASSES:
-                raise NotNow(WHY.get(answer, "wait"))
+            if NOT in looked:
+                return page.tell("sorry", n=message["n"], why=WHY[NOT], which=IN_THIS_ORDER[looked.index(NOT)])
+            if any(answer != PASSES for answer in looked):
+                raise NotNow(WHY[OVER] if OVER in looked else "wait")
             self._start(page, message)
 
     def says_hello(self, word):
@@ -114,7 +119,7 @@ class Starting:
 
     def _must_have_a_look_left(self, mark, words):
         """The same words are one look, however often nobody has answered."""
-        if self._live.guard.knows(words):
+        if all(self._live.guard.knows((text,)) for text in words if text):
             return
         if self._day != (today := day_of(self._clock())):
             self._looked, self._day = defaultdict(set), today
