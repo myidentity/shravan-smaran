@@ -214,6 +214,8 @@ somebody's hand, and reading costs money. In this order:
 3. **The price,** Rs 0.50 a page. Nothing is sent before it is pressed, and one press is one job, also when the server is stopped in between. A file that was read before is known by its bytes, and its reading opens at once, for nothing.
 4. **What was read,** beside each page of the scan. What Sarvam took for a head, a foot or a page's number stands there pale, as left out. A piece of which Sarvam was less than 0.80 sure is marked with its number. The page says too that what is not marked can be wrong.
 
+The twenty pages of "Koti Chennaya" were read twice on one day, the second time through this page, in five seconds. Both readings have the same 142 pieces at the same places, and 24,692 letters and signs; they differ in four places, one sign of a vowel and three spaces, and in none on the five pages of which the book is made.
+
 It knows the scan of "Koti Chennaya", shows the lines that were cut from it, and leads to the book. Of any other scan it says that it is not on the shelf yet, and what is still missing: **no press makes a book of a scan.** Somebody has to read it beside the page, to say where a part begins and ends and at
 which line's end a word goes on, to write what the app must know of it (its names, who speaks, what may not be told too early), to run the commands, and to start the app anew.
 

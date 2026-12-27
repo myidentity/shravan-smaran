@@ -30,7 +30,7 @@ function widthOf(line) {
 export function reading(desk) {
   const { scan } = desk, { reading: read, row, book } = scan;
   return html`<section class="about-it" data-key="about-it"><div class="what"><h1>${row.name}</h1>
-    <p class="facts">${row.writer}. ${many(scan.pages, "page")}, read by Sarvam on ${read.read_on}${read.seconds ? `, in ${many(read.seconds, "second")}` : ""}.${read.of > 1 ? ` This is its reading ${read.number} of ${read.of}; the others are kept.` : ""}</p>
+    <p class="facts">${row.writer}. ${many(scan.pages, "page")}, read by Sarvam on ${read.read_on}${read.seconds ? `, in ${many(read.seconds, "second")}` : ""}.${read.of > 1 ? ` This is its reading ${read.number} of ${read.of}; ${read.of === 2 ? "the other one is" : "the others are"} kept.` : ""}</p>
     <p class="facts">${many(read.blocks, "block")} were found; ${read.blocks - read.kept} are no text of the book and are left out. <mark>${many(read.unsure, "block")}</mark> of which Sarvam was less than 0.80 sure
       ${read.unsure === 1 ? "is" : "are"} marked with ${read.unsure === 1 ? "its" : "their"} number. What is not marked can be wrong too. Read it beside the scan.</p>
     ${scan.job ? job(desk, again) : again(desk)}${fault(desk)}</div>

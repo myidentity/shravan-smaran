@@ -224,7 +224,7 @@ def test_the_same_file_opens_its_reading_at_once_and_reading_it_again_lies_besid
     press(page, "read")
     page.wait_for_selector(".waits")
     assert page.locator(".spread").count() == 5, "the reading that is there stays to be seen"
-    wait_for(page, lambda: "This is its reading 2 of 2; the others are kept." in text(page))
+    wait_for(page, lambda: "This is its reading 2 of 2; the other one is kept." in text(page))
     assert page.locator('.block[data-block="p1-b4"]').inner_text().startswith("ಬಾಹು") and len(sarvam.sent) == 2
     page.reload()
     page.wait_for_selector(".spread")
