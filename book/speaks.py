@@ -2,7 +2,8 @@
 
 `night-01.part-2.speaks.json`: {line: who speaks it}, by the names of `voices.json`. A line that is not in it is the storyteller's. A line that the storyteller
 begins and somebody else ends is cut: {line: {language: [[who, words], ...]}}, its pieces in their order. In a language for which it has no pieces the
-storyteller reads it whole. No letter of the text is in the table alone: the pieces of a line, a space between each two, must be that line.
+storyteller reads it whole. No letter of the text is in the table alone: the pieces of a line, a space between each two, must be that line. Where the line goes on
+close behind a dash, as an old printing sets it, nothing stands between them.
 """
 
 import json
@@ -37,9 +38,23 @@ def _fault(number, row, numbers, voices, texts):
     if unknown := [who for who in speakers if who not in voices]:
         return f"line {number} is spoken by {unknown[0]}, who has no voice"
     for language, pieces in pieces_in.items():
-        if " ".join(words for _, words in pieces) != texts.get(language, {}).get(number) or not all(words.strip() for _, words in pieces):
+        if not _are([words for _, words in pieces], texts.get(language, {}).get(number)):
             return f"the pieces of line {number} in {language} are not that line, letter for letter"
     return None
+
+
+def _are(pieces, line):
+    """Whether these pieces are this line."""
+    rest = line
+    for words in pieces:
+        if not words.strip() or not rest or not rest.startswith(words):
+            return False
+        rest = rest[len(words) :]
+        if rest.startswith(" "):
+            rest = rest[1:]
+        elif rest and not words.endswith("—"):
+            return False
+    return rest == ""
 
 
 def read_by(speaks, language, lines, voices):

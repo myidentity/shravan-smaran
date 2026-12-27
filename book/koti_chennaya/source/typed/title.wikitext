@@ -1,0 +1,16 @@
+{{default layout|Layout 2}}
+
+{{header
+ | title      = ಕೋಟಿ ಚೆನ್ನಯ
+ | author     = ಪಂಜೆ ಮಂಗೇಶರಾವ್
+ | translator = 
+ | section    = 
+ | previous   = 
+ | next       = 
+ | year       = 1924
+ | notes      = {{featured download|pagename={{PAGENAME}}|pdf={{PAGENAME}}.pdf}}
+}}
+
+<pages index="ಕೋಟಿ_ಚೆನ್ನಯ-ಪಂಜೆ_ಮಂಗೇಶರಾವ್.pdf" include=4 /> 
+<pages index="ಕೋಟಿ_ಚೆನ್ನಯ-ಪಂಜೆ_ಮಂಗೇಶರಾವ್.pdf" include=5-9 />
+<pages index="ಕೋಟಿ_ಚೆನ್ನಯ-ಪಂಜೆ_ಮಂಗೇಶರಾವ್.pdf" include=10-72 />

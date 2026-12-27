@@ -59,7 +59,12 @@ def joined(pages):
 
 def sentences_of(pages):
     """The sentences of the pages, the title first."""
-    paragraphs = (" ".join(paragraph.split()) for paragraph in joined(pages).splitlines())
+    return sentences_in(joined(pages))
+
+
+def sentences_in(text):
+    """The sentences of a text that has each paragraph on a line of its own."""
+    paragraphs = (" ".join(paragraph.split()) for paragraph in text.splitlines())
     return [sentence.strip() for paragraph in paragraphs if paragraph for sentence in SENTENCE.findall(paragraph)]
 
 
@@ -76,7 +81,11 @@ def pieces_of(sentence):
 
 def lines_of_a_printing(pages, taken):
     """The lines of what is taken of it."""
-    sentences = sentences_of(pages)
+    return lines_taken(sentences_of(pages), taken)
+
+
+def lines_taken(sentences, taken):
+    """The lines of those sentences that are taken."""
     if len(sentences) < taken.last:
         raise Plain(f"The pages have {len(sentences)} sentences, and sentence {taken.last} is to be the last one taken.")
     lines = [piece for sentence in sentences[taken.first - 1 : taken.last] for piece in pieces_of(sentence)]

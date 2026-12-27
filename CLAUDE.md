@@ -5,16 +5,16 @@ hear it together and talk about it; or of one that never meets, where each reads
 reads in their own language with the writer's own words under them. In the talk Svaram is silent but where it finds a fact of the story told wrong, which it does fewer than half of the
 times. Whoever has nobody to read with finds an open evening, with three whom the app plays and who are said to be played on every screen.
 Small cards of what they read, and of what they asked, come back on their days. A part of a book is a `night` in code, files and
-messages, and a milestone to whoever reads (`tests/milestones.py` holds every screen to it). Wherever the book is read, a watercolour of the moment stands
-under the sentence. The README says what does not exist yet.
+messages, and a milestone to whoever reads (`tests/milestones.py` holds every screen to it). Wherever the book is read, a picture of the moment stands
+under the sentence: a watercolour, or in a book that was read from a scan the printed paragraph itself. The README says what does not exist yet.
 
 ## The folders
 
 - `book/`: the texts, the names, the shelf of books (`shelf.json`), and the scripts that make text and sound. **`book/books.py` is the one table of the books that can be read here:** a line, and
-  a card, says its book by its number (the first has 1 to 9999, the second begins at 10001), and whatever is asked with a line is answered by that book alone (`book/reading.py`). Every call to Sarvam here goes through
+  a card, says its book by its number (the first has 1 to 9999, the second begins at 10001, the third at 20001), and whatever is asked with a line is answered by that book alone (`book/reading.py`). Every call to Sarvam here goes through
   `book/sarvam.py`; every price is in `book/prices.py`, with the date it was read; every rupee goes through
   `book/ledger.py`. How a book is made, in order: `book/shyamchi_aai/README.md`. `book/wash/` paints the pictures; `book/pictures.py` reads at
-  which line each comes. Who speaks each line of a part, and in which voice: `book/speaks.py`, `book/voices.py`.
+  which line each comes. A book that was read from a scan is cut by `book/scanned.py` and its own table, `book/scan_pictures.py` cuts its pictures (`book/koti_chennaya/README.md`), and `book/shelf.py` refuses a row without what the scan's host says of its rights. Who speaks each line of a part, and in which voice: `book/speaks.py`, `book/voices.py`.
 - `server/`: the page's server, the web socket, the store. `server/MESSAGES.md` is the agreement between page, server and
   worker: change it first, then the code.
 - `worker/`: Svaram, in a private room and in writing; `worker/discussion/`: in a club's talk. `told.py` holds the one function that builds what a model is
@@ -22,7 +22,7 @@ under the sentence. The README says what does not exist yet.
 - `page/`: what the browser gets: plain HTML, CSS and modules, no build step. All words in `page/words/`, one file a language. Two looks: the bench
   (`css/bench.css`) and, wherever the book itself is read, its own sheet (`css/sheet.css`). Every colour is named in `bench.css`.
 - `deploy/`: how it runs on a machine; every option of the two programs is explained there, and a test looks that none is missing.
-- `tests/`: the tests. `made_night.py` is a book of two nights, of ten lines and of eight, with made-up pictures (`made_pictures.py`), `made_second.py` a second book of six lines beside it, `real_night.py` the book's own lines
+- `tests/`: the tests. `made_night.py` is a book of two nights, of ten lines and of eight, with made-up pictures (`made_pictures.py`), `made_second.py` a second book of six lines beside it, `made_third.py` the third book's own texts with a made-up sound, `real_night.py` the book's own lines
   and pictures with a made-up sound, `stand_in.py` and `worker_stand_ins.py` stand in for Sarvam,
   `made_call.py` for LiveKit, `phone.py` is a pretend phone.
 

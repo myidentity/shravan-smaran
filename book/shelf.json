@@ -135,6 +135,49 @@
    }
   },
   {
+   "id": "koti_chennaya",
+   "name": {
+    "en": "Koti Chennaya",
+    "kn": "ಕೋಟಿ ಚೆನ್ನಯ"
+   },
+   "also": [
+    "Koti Chennayya",
+    "Koti-Chennaya",
+    "Koti and Chennayya",
+    "ಕೋಟಿ ಚೆನ್ನಯ್ಯ",
+    "ಕೋಟಿ-ಚೆನ್ನಯ"
+   ],
+   "writer": {
+    "en": "Panje Mangesh Rao",
+    "kn": "ಪಂಜೆ ಮಂಗೇಶರಾವ್"
+   },
+   "years": {
+    "en": "1874 to 1937",
+    "kn": "1874 ರಿಂದ 1937"
+   },
+   "died": 1937,
+   "language": "kn",
+   "says": {
+    "en": "A chief treads on a thorn, and one woman alone can heal him.",
+    "kn": "ಒಬ್ಬ ನಾಯಕ ಮುಳ್ಳನ್ನು ತುಳಿಯುತ್ತಾನೆ; ಅವನನ್ನು ಗುಣಪಡಿಸಬಲ್ಲವಳು ಒಬ್ಬಳೇ ಮಹಿಳೆ."
+   },
+   "moods": "an old tale sung on the west coast, a chief and a healer, medicine and envy, two brothers, for all ages, Kannada of 1924",
+   "free": {
+    "says": "Its writer died in 1937.",
+    "address": "https://en.wikipedia.org/wiki/Panje_Mangesh_Rao"
+   },
+   "source": {
+    "site": "Internet Archive",
+    "page": "dli.osmania.3186",
+    "address": "https://archive.org/details/dli.osmania.3186",
+    "revision": "50d8abf351c0",
+    "seen": "2026-12-27",
+    "lies_there": "a scan of the printing of 1924, 77 pages; twenty of them were read, file pages 10 to 29, which are the first twenty of the printing; the revision here is the beginning of the SHA-256 of those twenty",
+    "rights": "The Internet Archive names none for the item; Wikimedia Commons marks the file made from it “Public domain”, for a writer who died in 1937.",
+    "rights_at": "https://commons.wikimedia.org/wiki/File:ಕೋಟಿ_ಚೆನ್ನಯ-ಪಂಜೆ_ಮಂಗೇಶರಾವ್.pdf"
+   }
+  },
+  {
    "id": "gitanjali",
    "name": {
     "en": "Gitanjali",

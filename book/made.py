@@ -1,7 +1,7 @@
 """One small file for each night that says what is made of it: which part has text and which has sound, in which language.
 
 Whatever offers a language to a reader looks here first. `python -m book.made` writes it anew, with `--night 2` that of
-Night Two, with `--book hungry_stones` that of the second book; the commands that make text and sound do so by themselves.
+Night Two, with `--book hungry_stones` that of the second book, and so on; the commands that make text and sound do so by themselves.
 """
 
 import argparse
@@ -24,6 +24,11 @@ ABOUT = (
     "The {original} is the book's own text. Every other language is a translation made by AI (Sarvam's sarvam-105b) and "
     "read again by AI; no reader of the language has checked it. The voice is made by AI (Sarvam's bulbul:v4-flash)."
 )
+FROM_A_SCAN = (
+    "The {original} is the book's own text, read from a scan of its printing by AI (Sarvam's Document AI) and put right in the places that the book's README names. "
+    "Every other language is a translation made by AI (Sarvam's sarvam-105b) and read again by AI. No reader of {original} has checked either. "
+    "The voice is made by AI (Sarvam's bulbul:v4-flash)."
+)
 
 
 def what_is_made(folder=None, night=1, book=FIRST):
@@ -41,7 +46,7 @@ def what_is_made(folder=None, night=1, book=FIRST):
             }
         languages[language.code] = {"name": language.name, "parts": parts}
     return {
-        "about": ABOUT.format(original=LANGUAGES[book.original].name),
+        "about": (FROM_A_SCAN if book.scanned else ABOUT).format(original=LANGUAGES[book.original].name),
         "parts": {str(part): {"lines": [numbers[0], numbers[-1]]} for part, numbers in its_parts.items()},
         "languages": languages,
     }

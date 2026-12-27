@@ -1,0 +1,132 @@
+{
+ "cards": [
+  {
+   "number": 20001,
+   "line": 20004,
+   "question": {
+    "en": "What rank sits above four or six village headmen?",
+    "kn": "ನಾಲ್ಕು ಅಥವಾ ಆರು ಊರಿನ ಗೌಡರ ಮೇಲೆ ಯಾವ ಹುದ್ದೆ ಇರುತ್ತದೆ?"
+   },
+   "title": {
+    "en": "Ballala above headmen",
+    "kn": "ಬಲ್ಲಾಳನು ಗೌಡರ ಮೇಲೆಯಿದ್ದಾನೆ"
+   },
+   "points": [
+    {
+     "en": "A Ballala is an officer.",
+     "kn": "ಬಲ್ಲಾಳನು ಒಬ್ಬ ಅಧಿಕಾರಿ."
+    },
+    {
+     "en": "He stands over four or six village headmen.",
+     "kn": "ಅವನು ನಾಲ್ಕೈದು ಅಥವಾ ಆರು ಊರಿನ ಗೌಡರ ಮೇಲೆ ಅಧಿಕಾರ ಚಲಾಯಿಸುತ್ತಾನೆ."
+    },
+    {
+     "en": "The Ballala of Padumale is Perumalu.",
+     "kn": "ಪಡುಮಲೆಯ ಬಲ್ಲಾಳನೇ ಪೆರುಮಾಳು."
+    }
+   ],
+   "drawing": "book",
+   "dropped": true
+  },
+  {
+   "number": 20004,
+   "line": 20004,
+   "question": {
+    "en": "What title did the officer above village headmen hold?",
+    "kn": "ಹಳ್ಳಿಯ ಮುಖ್ಯಸ್ಥರಿಗಿಂತ ಮೇಲಿರುವ ಅಧಿಕಾರಿಯ ಬಿರುದು ಏನಾಗಿತ್ತು?"
+   },
+   "title": {
+    "en": "Ballala above headmen",
+    "kn": "ಬಲ್ಲಾಳನು ಗೌಡರ ಮೇಲೆಯಿದ್ದಾನೆ"
+   },
+   "points": [
+    {
+     "en": "A Ballala was an officer over four or six village headmen.",
+     "kn": "ಬಲ್ಲಾಳನು ನಾಲ್ಕು ಅಥವಾ ಆರು ಊರಿನ ಮುಖಂಡರ ಮೇಲಧಿಕಾರಿಯಾಗಿದ್ದನು."
+    },
+    {
+     "en": "The lines call this officer a Ballala.",
+     "kn": "ಸಾಲುಗಳಲ್ಲಿ ಈ ಅಧಿಕಾರಿಗೆ ಬಲ್ಲಾಳ ಎಂದು ಕರೆಯುತ್ತಾರೆ."
+    }
+   ],
+   "drawing": "book",
+   "dropped": true
+  },
+  {
+   "number": 20002,
+   "line": 20018,
+   "question": {
+    "en": "Why did the Ballala need a healer urgently?",
+    "kn": "ಬಲ್ಲಾಳನಿಗೆ ತುರ್ತಾಗಿ ವೈದ್ಯರೇಕೆ ಬೇಕಾಗಿತ್ತು?"
+   },
+   "title": {
+    "en": "The Ballala's worsening wound",
+    "kn": "ಬಲ್ಲಾಳನ ಗಾಯ ಹೆಚ್ಚಾಗುತ್ತಿರುವುದು"
+   },
+   "points": [
+    {
+     "en": "A sharp kasarka thorn pierced the Ballala's foot.",
+     "kn": "ಕಾಸರಕ ಮುಳ್ಳು ಬಲ್ಲಾಳನ ಪಾದಕ್ಕೆ ಚುಚ್ಚಿತು."
+    },
+    {
+     "en": "The pain shot to his head and he collapsed.",
+     "kn": "ನೋವು ಅವನ ತಲೆಗೆ ಹರಿದು ಅವನು ಕುಸಿದುಬಿದ್ದನು."
+    },
+    {
+     "en": "Day by day the burning pain, swelling and red pus increased more and more.",
+     "kn": "ದಿನೇ ದಿನೇ ಉರಿಯುವ ನೋವು, ಊತ ಮತ್ತು ಕೆಂಪು ಕೀವು ಹೆಚ್ಚಾಗುತ್ತಲೇ ಹೋಯಿತು."
+    }
+   ],
+   "drawing": "path",
+   "dropped": false
+  },
+  {
+   "number": 20005,
+   "line": 20023,
+   "question": {
+    "en": "Why did the chief urgently summon Deyi?",
+    "kn": "ನಾಯಕನು ದೇಯಿಯನ್ನು ಏಕೆ ತುರ್ತಾಗಿ ಕರೆಸಿದನು?"
+   },
+   "title": {
+    "en": "Chief summons Deyi",
+    "kn": "ನಾಯಕ ದೇಯಿಯನ್ನು ಕರೆಸುತ್ತಾನೆ"
+   },
+   "points": [
+    {
+     "en": "Sayina Baidya once gave medicine for such thorn wounds.",
+     "kn": "ಸಾಯಿನ ಬೈದ್ಯನು ಒಮ್ಮೆ ಇಂತಹ ಮುಳ್ಳಿನ ಗಾಯಗಳಿಗೆ ಮದ್ದು ಕೊಟ್ಟಿದ್ದನು."
+    },
+    {
+     "en": "Sayina Baidya grew old and blind, so people suggested Deyi.",
+     "kn": "ಸಾಯಿನ ಬೈದ್ಯನಿಗೆ ವಯಸ್ಸಾಗಿ ಕಣ್ಣು ಕಾಣಿಸಲಿಲ್ಲ, ಹಾಗಾಗಿ ಜನರು ದೇಯಿಯನ್ನು ಸೂಚಿಸಿದರು."
+    }
+   ],
+   "drawing": "home",
+   "dropped": false
+  },
+  {
+   "number": 20003,
+   "line": 20066,
+   "question": {
+    "en": "How did the Ballala show his deep gratitude?",
+    "kn": "ಬಲ್ಲಾಳನು ತನ್ನ ಆಳವಾದ ಕೃತಜ್ಞತೆಯನ್ನು ಹೇಗೆ ತೋರಿಸಿದನು?"
+   },
+   "title": {
+    "en": "The Ballala's gift of honour",
+    "kn": "ಬಲ್ಲಾಳನ ಗೌರವದ ಕಾಣಿಕೆ"
+   },
+   "points": [
+    {
+     "en": "The Ballala told Deyi he would do her an honour nobody has done.",
+     "kn": "ಬಲ್ಲಾಳನು ದೇಯಿಗೆ, ಯಾರೂ ಮಾಡದ ಗೌರವವನ್ನು ಅವಳಿಗೆ ಮಾಡುವುದಾಗಿ ಹೇಳಿದನು."
+    },
+    {
+     "en": "The Ballala put a tray of betel leaves in Deyi's hand.",
+     "kn": "ಬಲ್ಲಾಳನು ದೇಯಿಯ ಕೈಯಲ್ಲಿ ವೀಳ್ಯದೆಲೆಗಳ ತಟ್ಟೆಯನ್ನು ಇಟ್ಟನು."
+    }
+   ],
+   "drawing": "hands",
+   "dropped": false
+  }
+ ]
+}

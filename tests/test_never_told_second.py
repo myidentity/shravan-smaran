@@ -18,7 +18,7 @@ from worker.told import INSTRUCTION
 KEY, FIRST_LINE, LAST_LINE = "hungry_stones", 10001, 10052
 THERE, WHO_SHE_WAS, HOLDS_HIM, CRIES, THE_CLERK_TELLS, THE_END = NEVER_TOLD_OF_THE_STONES
 BATH, WARNING, SERVANTS, BAD_NAME, TAKES_HOLD, STEPS = [what for one in NOT_BEFORE_IN_THE_STONES.values() for what in one]
-IN_THE_FIRST, IN_THE_SECOND = [tuple(own) for own in ITS_OWN.values()]
+IN_THE_FIRST, IN_THE_SECOND, _ = [tuple(own) for own in ITS_OWN.values()]
 
 
 @pytest.fixture(scope="module")
@@ -34,7 +34,7 @@ def first(tmp_path_factory):
 
 
 def test_the_lists():
-    assert list(LISTS) == ["shyamchi_aai", KEY] and len(NEVER_TOLD_OF_THE_STONES) == 6 and list(NOT_BEFORE_IN_THE_STONES) == [10027, 10031, 10034, 10036, 10039, 10051]
+    assert list(LISTS) == ["shyamchi_aai", KEY, "koti_chennaya"] and len(NEVER_TOLD_OF_THE_STONES) == 6 and list(NOT_BEFORE_IN_THE_STONES) == [10027, 10031, 10034, 10036, 10039, 10051]
 
 
 # Held against the text

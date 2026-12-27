@@ -78,6 +78,6 @@ def test_without_one_file_of_it_everything_is_as_with_the_first_book_alone(tmp_p
         shutil.move(kept, path)
 
 
-def test_the_app_itself_looks_for_the_real_one_and_a_made_up_book_does_not():
-    assert [one.book.key for one in Night().beside] == [KEY]
+def test_the_app_itself_looks_for_the_real_ones_and_a_made_up_book_does_not():
+    assert [one.book.key for one in Night().beside] == [KEY, "koti_chennaya"] and Night().beside[1].folder == BOOKS["koti_chennaya"].folder
     assert Night().beside[0].folder == BOOKS[KEY].folder and Night().beside[0].sounds.parts[-3:] == ("sound", "hungry_stones", "night-01")

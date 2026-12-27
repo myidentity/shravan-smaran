@@ -124,6 +124,19 @@ const pedlar = () => `<circle cx="42" cy="66" r="27" fill="${CREAM}" opacity=".5
   <path d="M33 58C20 54 8 61 8 73c0 9 8 13 16 12 9-1 13-8 12-15-1-5-1-9-3-12z" fill="#8F5634"/><path d="M33 58c-3-1-6-1-8 0l6 6z" fill="#6B3F22"/><path d="M14 68c4-5 9-6 14-4" stroke="#6B3F22" stroke-width="1.800" fill="none" stroke-linecap="round"/><path d="M50 63c4 6 6 10 9 14" stroke="#2A5C86" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60.500" cy="79" r="2.800" fill="#B9774A"/>
   <path d="M62 80l4 2" stroke="#A5673D" stroke-width="2.600" stroke-linecap="round"/><path d="M61 92c0-8 3-12 7-12s7 4 7 12z" fill="#CC2B56"/><path d="M65 91v3M71 91v3" stroke="#A5673D" stroke-width="2.600" stroke-linecap="round"/><circle cx="68" cy="75" r="5.500" fill="${NIGHT}"/><path d="M72 77c4 0 5 4 3 7" stroke="${NIGHT}" stroke-width="2.600" fill="none" stroke-linecap="round"/><circle cx="73" cy="77.500" r="1.700" fill="${SUN}"/>`;
 
+/** A palanquin waits by a coconut palm, its curtain drawn, and before it stands a bare twig with long thorns. Nobody is there. */
+const palanquin = () => {
+  const frond = ([turn, long]) => `<path d="M0 0C${long * 0.4} ${-long * 0.34} ${long * 0.82} ${-long * 0.2} ${long} ${long * 0.24}C${long * 0.74} ${long * 0.02} ${long * 0.36} ${long * 0.02} 0 4z" transform="rotate(${turn})"/>`;
+  const thorn = ([x, y, dx, dy]) => `<path d="M${x} ${y - 1.4}L${x + dx} ${y + dy}L${x} ${y + 1.4}z"/>`;
+  return `<circle cx="20" cy="66" r="19" fill="${SUN}"/><path d="M-20 91c34-5 90-5 124 0v43H-20z" fill="#2B1033"/>
+    <path d="M72 94c1-12-1-23-5-34" stroke="#8F5634" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M69.500 88h5.500M69.500 81h5M68.500 74h5M66.500 67h5" stroke="#6B3F22" stroke-width="1.300"/>
+    <g transform="translate(66 58)"><g fill="#B3C944">${[[-196, 17], [-150, 17], [-32, 16]].map(frond).join("")}</g><g fill="#1E4B2C">${[[-174, 20], [-122, 14], [-62, 14], [-4, 18], [26, 17]].map(frond).join("")}</g></g>
+    <g fill="#E2553D">${dots([[63, 62.500, 2.700], [68.500, 63.500, 2.900], [66, 60, 2.400]])}</g>
+    <path d="M-8 69C6 64 38 64 52 69" stroke="${NIGHT}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M7 73c2-8 11-10 15-10s13 2 15 10z" fill="#CC2B56"/><path d="M7 73h30" stroke="${CREAM}" stroke-width="2.200" stroke-linecap="round"/>
+    <path d="M9 74h26v14H9z" fill="${CREAM}"/><path d="M9 74h8c0 6-2 10-8 11.500zM35 74h-8c0 6 2 10 8 11.500z" fill="#CC2B56"/><path d="M18 74h8v14h-8z" fill="${PLUM}"/><path d="M7 86.500h30v3.500H7z" fill="#C99A4E"/><path d="M10 90v2.500M34 90v2.500" stroke="#C99A4E" stroke-width="2.600" stroke-linecap="round"/>
+    <path d="M51 93c1-6-2-10-1-15" stroke="${CREAM}" stroke-width="2" fill="none" stroke-linecap="round"/><g fill="${CREAM}">${[[50.500, 90, 8, -4], [50.500, 86.500, -8, -5], [50, 83, 7.500, -4.500], [50, 79.500, -5, -6]].map(thorn).join("")}</g>`;
+};
+
 /** The train comes: it is new, and he finds a grand old word for it. */
 const engine = () => `<path d="M-20 91h124v43H-20z" fill="#2B1033"/><g transform="translate(4.200 7.500) scale(.86)"><g fill="${CREAM}">${dots([[57, 50, 5], [66, 48, 7.500], [76, 52, 8], [87, 48, 8.500]])}</g>
   <path d="M20 89 12 99M64 89l8 10" stroke="#C99A4E" stroke-width="2.600"/><path d="M37 44h10l2 12H35z" fill="${NIGHT}"/><path d="M34 42h16v4H34z" fill="${SUN}"/><path d="M18 60h48v24H18z" fill="${PLUM}"/><circle cx="42" cy="70" r="18" fill="${NIGHT}"/><circle cx="42" cy="70" r="14" fill="${PLUM}"/><circle cx="42" cy="70" r="14" fill="none" stroke="${SUN}" stroke-width="1.800"/>
@@ -131,6 +144,7 @@ const engine = () => `<path d="M-20 91h124v43H-20z" fill="#2B1033"/><g transform
 
 export const INDIA = {
   hungry_stones: { ground: "#6449AE", drawn: palace() },
+  koti_chennaya: { ground: "#5F7D2A", drawn: palanquin() },
   gitanjali: { ground: "#17777C", drawn: boat() },
   godaan: { ground: "#F2A51F", ink: NIGHT, drawn: cow() },
   panchatantra: { ground: "#FFC94D", ink: NIGHT, drawn: riders() },

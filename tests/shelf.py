@@ -1,4 +1,4 @@
-"""Asking the shelf, measured with the real models: which books come to the forty requests of `shelf_requests.py`, and what stands under them.
+"""Asking the shelf, measured with the real models: which books come to the forty-two requests of `shelf_requests.py`, and what stands under them.
 
     python -m tests.shelf --limit RUPEES --yes --only near|one|whole [--lang kn]
     python -m tests.shelf --limit RUPEES --yes --only heard --lang en RECORDING ...
@@ -6,7 +6,7 @@
 
 - `--only near`: for the ten requests that one named book suits, whether that book is among the five that lie nearest: for the request as it is, and for the Kannada one put into English first.
 - `--only one`: one asking, with what each of its requests cost and how long it took. `--text "..."` asks something of your own.
-- `--only whole`: all forty, and beside what came the bars that were set before any was tried.
+- `--only whole`: all forty-two, and beside what came the bars that were set before any was tried.
 - `--only heard`: recordings (`.webm`, `.m4a`, `.ogg`), and the words that come of each.
 - `--clubs`: the shelf of clubs in its place (`shelf_of_clubs.py`): ten requests a language, and its own bars.
 

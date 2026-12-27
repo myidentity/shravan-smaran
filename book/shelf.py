@@ -1,13 +1,15 @@
 """The shelf: the books that the app means to read, in one file (`shelf.json`), and which of them can be read here.
 
 A book stands there only if two things are proved in its own row: that it is free (its writer died in 1965 or earlier, sixty years after which a book is free in India, or it is ancient), and
-where its text lies in the language it was written in. A row that lacks a part of its proof is refused, and with it the file.
+where its text lies in the language it was written in. Where that is a scan and no page of free texts, the row also says what its host says of its rights. A row that lacks a
+part of its proof is refused, and with it the file.
 """
 
 import json
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from book.sarvam import Plain
 
@@ -17,6 +19,8 @@ LAST_YEAR = 1965  # a writer who died later is not free yet
 ANCIENT = "ancient"
 READ_IN = ("en", "kn")
 MOST_WORDS = {"says": 14, "moods": 30}  # in English
+# Where every text is free, and says so itself. Whatever lies elsewhere, as a scan does, needs a word of its host.
+OF_FREE_TEXTS = ("wikisource.org", "wikibooks.org", "gutenberg.org")
 OF_THE_SOURCE = ("site", "page", "address", "revision", "seen", "lies_there")
 IN_THE_WORDS = {"name": "book", "writer": "writer", "says": "about"}  # what the first book is called stands in the page's own words, so that nothing says it otherwise
 
@@ -90,16 +94,32 @@ def _book(row, languages, own):
     )  # fmt: skip
 
 
-def _fault(row, languages):
-    """What is wrong with a row, or None."""
+def rights_fault(row):
+    """What is missing for a book to be free, or None: the year in which its writer died, a page that says it, where its text lies, and what the host of a scan says."""
     source, free, died = row.get("source") or {}, row.get("free") or {}, row.get("died")
-    if not isinstance(row.get("id"), str) or not row["id"].isascii() or not row["id"].replace("_", "").isalnum() or row["id"] != row["id"].lower():
-        return "its id is not plain"
     if died != ANCIENT and not (type(died) is int and died <= LAST_YEAR):
         return f"its writer did not die in {LAST_YEAR} or earlier"
     if not free.get("says") or not _is_address(free.get("address")):
         return "nothing says why it is free"
-    if [one for one in OF_THE_SOURCE if not source.get(one)] or not _is_address(source["address"]):
+    if not _is_address(source.get("address")):
+        return "its text has no source, or not all of one"
+    if not _among_free_texts(source["address"]) and not (source.get("rights") and _is_address(source.get("rights_at"))):
+        return "nothing says what the host of its scan says of its rights"
+    return None
+
+
+def _among_free_texts(address):
+    host = urlsplit(address).hostname or ""
+    return any(host == one or host.endswith(f".{one}") for one in OF_FREE_TEXTS)
+
+
+def _fault(row, languages):
+    """What is wrong with a row, or None."""
+    if not isinstance(row.get("id"), str) or not row["id"].isascii() or not row["id"].replace("_", "").isalnum() or row["id"] != row["id"].lower():
+        return "its id is not plain"
+    if fault := rights_fault(row):
+        return fault
+    if [one for one in OF_THE_SOURCE if not row["source"].get(one)]:
         return "its text has no source, or not all of one"
     if row.get("language") not in languages:
         return "its language has no name"

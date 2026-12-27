@@ -234,6 +234,6 @@ def test_whoever_starts_the_server_is_told_which_books_are_here_and_what_the_oth
 
 def test_the_words_of_another_book_that_go_along_with_a_kannada_answer_are_whole():
     given = json.loads(json.dumps(words_of("kn")["svaram"]["from_english"]["of_other_books"]))
-    assert list(given) == ["2"] == [str(book.number) for key, book in BOOKS.items() if key != FIRST]
+    assert list(given) == ["2", "3"] == [str(book.number) for key, book in BOOKS.items() if key != FIRST]
     for one in given.values():
         assert {"words", "of_the_book", "examples"} <= set(one) and all(len(row) == 3 and re.search(row[2], row[1]) for row in [*one["words"], *one["of_the_book"]])

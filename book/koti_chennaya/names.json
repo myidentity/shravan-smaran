@@ -1,0 +1,282 @@
+[
+ {
+  "kind": "place",
+  "spelled": {
+   "kn": "ತುಳು",
+   "en": "Tulu"
+  },
+  "stands_as": [
+   "ತುಳು"
+  ]
+ },
+ {
+  "kind": "person",
+  "spelled": {
+   "kn": "ಬಂಗ",
+   "en": "Banga"
+  },
+  "stands_as": [
+   "ಬಂಗರು"
+  ]
+ },
+ {
+  "kind": "person",
+  "spelled": {
+   "kn": "ಚೌಟ",
+   "en": "Chauta"
+  },
+  "stands_as": [
+   "ಚೌಟರು"
+  ]
+ },
+ {
+  "kind": "person",
+  "spelled": {
+   "kn": "ಆಜಿಲ",
+   "en": "Ajila"
+  },
+  "stands_as": [
+   "ಆಜಿಲ"
+  ]
+ },
+ {
+  "kind": "person",
+  "spelled": {
+   "kn": "ಸಾವಂತ",
+   "en": "Savanta"
+  },
+  "stands_as": [
+   "ಸಾವಂತರು"
+  ]
+ },
+ {
+  "kind": "office",
+  "spelled": {
+   "kn": "ಬಲ್ಲಾಳ",
+   "en": "Ballala"
+  },
+  "stands_as": [
+   "ಬಲ್ಲಾಳ"
+  ]
+ },
+ {
+  "kind": "place",
+  "spelled": {
+   "kn": "ಉಪ್ಪಿನಂಗಡಿ",
+   "en": "Uppinangadi"
+  },
+  "stands_as": [
+   "ಉಪ್ಪಿನಂಗಡಿ"
+  ]
+ },
+ {
+  "kind": "place",
+  "spelled": {
+   "kn": "ಪಡುಮಲೆ",
+   "en": "Padumale"
+  },
+  "stands_as": [
+   "ಪಡುಮಲೆ"
+  ]
+ },
+ {
+  "kind": "place",
+  "spelled": {
+   "kn": "ಪಂಜ",
+   "en": "Panja"
+  },
+  "stands_as": [
+   "ಪಂಜದಲ್ಲಿ"
+  ]
+ },
+ {
+  "kind": "place",
+  "spelled": {
+   "kn": "ಎಣ್ಮೂರು",
+   "en": "Enmuru"
+  },
+  "stands_as": [
+   "ಎಣ್ಮೂರಲ್ಲಿ"
+  ]
+ },
+ {
+  "kind": "person",
+  "spelled": {
+   "kn": "ಪೆರುಮಾಳು",
+   "en": "Perumalu"
+  },
+  "stands_as": [
+   "ಪೆರುಮಾಳು"
+  ]
+ },
+ {
+  "kind": "person",
+  "spelled": {
+   "kn": "ಬೊಮ್ಮಯ್ಯ",
+   "en": "Bommaya"
+  },
+  "stands_as": [
+   "ಬೊಮ್ಮಯ"
+  ]
+ },
+ {
+  "kind": "person",
+  "spelled": {
+   "kn": "ಅಮ್ಮಣ್ಣ",
+   "en": "Ammanna"
+  },
+  "stands_as": [
+   "ಅಮ್ಮಣ್ಣ"
+  ]
+ },
+ {
+  "kind": "person",
+  "spelled": {
+   "kn": "ಸಾಯಿನ",
+   "en": "Sayina"
+  },
+  "stands_as": [
+   "ಸಾಯಿನ"
+  ]
+ },
+ {
+  "kind": "community",
+  "spelled": {
+   "kn": "ಬೈದ್ಯ",
+   "en": "Baidya"
+  },
+  "stands_as": [
+   "ಬೈದ್ಯ"
+  ]
+ },
+ {
+  "kind": "person",
+  "spelled": {
+   "kn": "ದೇಯಿ",
+   "en": "Deyi"
+  },
+  "stands_as": [
+   "ದೇಯಿ"
+  ]
+ },
+ {
+  "kind": "community",
+  "spelled": {
+   "kn": "ಬೈದಿತಿ",
+   "en": "Baiditi"
+  },
+  "stands_as": [
+   "ಬೈದಿತಿ"
+  ]
+ },
+ {
+  "kind": "person",
+  "spelled": {
+   "kn": "ಕಾಂತಣ್ಣ",
+   "en": "Kanthanna"
+  },
+  "stands_as": [
+   "ಕಾಂತಣ್ಣ"
+  ]
+ },
+ {
+  "kind": "person",
+  "spelled": {
+   "kn": "ಮಲ್ಲಯ",
+   "en": "Mallaya"
+  },
+  "stands_as": [
+   "ಮಲ್ಲಯ"
+  ]
+ },
+ {
+  "kind": "office",
+  "spelled": {
+   "kn": "ಬುದ್ಧಿವಂತ",
+   "en": "Buddhivanta"
+  },
+  "stands_as": [
+   "ಬುದ್ಧಿವಂತ"
+  ]
+ },
+ {
+  "kind": "person",
+  "spelled": {
+   "kn": "ಕಿನ್ನಿದಾರು",
+   "en": "Kinnidaru"
+  },
+  "stands_as": [
+   "ಕಿನ್ನಿದಾರು"
+  ]
+ },
+ {
+  "kind": "person",
+  "spelled": {
+   "kn": "ಪಯ್ಯ",
+   "en": "Payya"
+  },
+  "stands_as": [
+   "ಪಯ್ಯ"
+  ]
+ },
+ {
+  "kind": "custom",
+  "spelled": {
+   "kn": "ಕಂಬುಳ",
+   "en": "Kambula"
+  },
+  "stands_as": [
+   "ಕಂಬುಳ"
+  ]
+ },
+ {
+  "kind": "community",
+  "spelled": {
+   "kn": "ಬಿಲ್ಲವ",
+   "en": "Billava"
+  },
+  "stands_as": [
+   "ಬಿಲ್ಲರ"
+  ]
+ },
+ {
+  "kind": "god",
+  "spelled": {
+   "kn": "ಕೋಟೇಶ್ವರ",
+   "en": "Koteshwara"
+  },
+  "stands_as": [
+   "ಕೋಟೇಶ್ವರ"
+  ]
+ },
+ {
+  "kind": "person",
+  "spelled": {
+   "kn": "ಕೋಟಿ",
+   "en": "Koti"
+  },
+  "stands_as": [
+   "ಕೋಟಿ"
+  ]
+ },
+ {
+  "kind": "god",
+  "spelled": {
+   "kn": "ಚೆನ್ನಿಗ",
+   "en": "Chenniga"
+  },
+  "stands_as": [
+   "ಚೆನ್ನಿಗ"
+  ]
+ },
+ {
+  "kind": "person",
+  "spelled": {
+   "kn": "ಚೆನ್ನಯ",
+   "en": "Chennaya"
+  },
+  "stands_as": [
+   "ಚೆನ್ನಯ"
+  ]
+ }
+]

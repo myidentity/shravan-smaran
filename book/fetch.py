@@ -1,8 +1,10 @@
-"""Fetch a book's pages, as they are, through MediaWiki's own API: the first book's from Marathi Wikibooks, the second's from Bengali Wikisource. Free.
+"""Fetch a book's pages, as they are, through MediaWiki's own API: the first book's from Marathi Wikibooks, the second's from Bengali Wikisource. The third
+book's come out of the reading of its scan, which lies in data/scans/ (`book/scanned.py`), and as people typed them from Kannada Wikisource. Free.
 
     python -m book.fetch                         (Night One)
     python -m book.fetch --night 2
     python -m book.fetch --book hungry_stones    (all pages of the printing, in one request)
+    python -m book.fetch --book koti_chennaya    (the pages of the reading that the book is made of)
 
 One request a page, 1.5 seconds apart: Wikimedia refuses bursts. What comes is written down untouched, with the
 page's revision number and date; no hand edits it afterwards. What is kept of the other nights stays, and so does the
@@ -10,6 +12,7 @@ contents page: it is asked for only while it is not there.
 """
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -18,8 +21,10 @@ import time
 import httpx
 
 from book.books import BOOKS, FIRST, name_of
+from book.ledger import DATA
 from book.printed import file_of
 from book.sarvam import Plain, run_plainly, tell
+from book.scanned import page_file
 
 API = "https://mr.wikibooks.org/w/api.php"
 CLIENT_NAME = "shravan-smaran-book-fetcher/1.0"
@@ -108,7 +113,10 @@ def fetch_book(title, nights, folder, get=get_page, sleep=time.sleep):
 
 def fetch_printing(book, get=get_pages):
     """Write every page of a printing into the book's `source/`, and the page that puts them together. All of them, or none. Says the same of each."""
-    printed = book.printed
+    return _fetch_pages(book.printed, book.folder / "source", get)
+
+
+def _fetch_pages(printed, into, get):
     titles = {number: printed.page.format(str(number).translate(str.maketrans("0123456789", printed.digits))) for number in printed.pages}
     there = {page["title"]: page for page in get(printed.api, [printed.title, *titles.values()])["query"]["pages"] if "revisions" in page}
     if missing := [title for title in (printed.title, *titles.values()) if title not in there]:
@@ -116,11 +124,30 @@ def fetch_printing(book, get=get_pages):
     fetched = {}
     for name, title in {"title": printed.title, **titles}.items():
         text, fetched[str(name)] = _in(there[title])
-        file = file_of(book.folder, name)
-        file.parent.mkdir(parents=True, exist_ok=True)
-        file.write_text(text, encoding="utf-8")
-    _write_json(book.folder / "source" / "pages.json", fetched)
+        into.mkdir(parents=True, exist_ok=True)
+        (into / file_of(into, name).name).write_text(text, encoding="utf-8")
+    _write_json(into / "pages.json", fetched)
     return fetched
+
+
+def fetch_scan(book, data=DATA, get=get_pages):
+    """Write the pages of the reading that the book is made of into its `source/`, letter for letter as Sarvam gave them, and into `source/typed/` the same
+    pages as people typed them. Says which file was read, and when."""
+    there = data / "scans" / book.scanned.scan
+    read = {number: there / "read" / f"page_{number:03d}.json" for number in book.scanned.pages}
+    if missing := [number for number, file in read.items() if not file.exists()]:
+        raise Plain(f"There is no reading of page {missing[0]} in {there}.")
+    scan = (there / "scan.pdf").read_bytes()
+    if not (sha := hashlib.sha256(scan).hexdigest()).startswith(book.scanned.scan):
+        raise Plain(f"The scan in {there} is another file than the one that was read.")
+    typed = _fetch_pages(book.scanned.typed, book.folder / "source" / "typed", get)
+    fetched = {"scan": {"sha256": sha, "bytes": len(scan)}}
+    for number, file in read.items():
+        page = file.read_text(encoding="utf-8")
+        page_file(book.folder, number).write_text(page, encoding="utf-8")
+        fetched[f"page_{number:03d}"] = {"read": json.loads(page)["created_at"]}
+    _write_json(book.folder / "source" / "pages.json", fetched)
+    return typed
 
 
 def main(argv=None):
@@ -131,7 +158,10 @@ def main(argv=None):
 
     def fetch():
         book = BOOKS[args.book]
-        got = fetch_printing(book) if book.printed else fetch_book(BOOK, nights=args.night or [1], folder=book.folder)
+        if book.scanned:
+            got = fetch_scan(book)
+        else:
+            got = fetch_printing(book) if book.printed else fetch_book(BOOK, nights=args.night or [1], folder=book.folder)
         for name, page in got.items():
             tell(f"{name}: {page['page']}, revision {page['revision']} of {page['revision_date']}")
 

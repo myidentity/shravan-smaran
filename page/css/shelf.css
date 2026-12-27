@@ -38,7 +38,7 @@
 .its-book .word-on span { display: block; }
 .its-book .waits-for { color: var(--on-field-soft); font-weight: 400; }
 :root[lang="kn"] .its-book { font-size: 13.500px; line-height: 1.36; }
-:root[lang="kn"] .books .word-on { margin-inline: 0; } /* its words are longer: they stand on two rows, or they would run into those beside them */
+:root[lang="kn"] .books .word-on { margin-inline: -2px; font-size: 13.2px; } /* its words are longer: the longest stand on two rows, or they would run into those beside them; "written in Bengali" just fits on one, so that two rows of books are seen whole */
 
 /* the book that can be read: a root lets a lamp down onto it, as at the foot onto the place one is in */
 .lamp-on { position: absolute; right: -13px; top: -19px; z-index: 1; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; color: var(--on-open); background: var(--open); box-shadow: inset 0 0 0 2px var(--on-open); }

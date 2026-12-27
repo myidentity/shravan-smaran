@@ -34,6 +34,21 @@ THEIR_WORDS = {
         rf"(?<![{KANNADA}])(?:(?:ನನ್ನ|ನಮ್ಮ|ನಿಮ್ಮ|ನಿನ್ನ)\s+(?:[{KANNADA}]+\s+)?(?:{THEIRS['kn']})|ನಾ(?:ನು|ವು)\s[^.?!।]*?{DID}(?![{KANNADA}])|(?:ನನಗೆ|ನಮಗೆ)\s[^.?!।]*?(?:ಲಿಲ್ಲ|ಯಿತು|ತ್ತು)(?![{KANNADA}]))"
     ),
 }
+
+# The third: a storyteller tells it and never says "I"; whoever speaks in it does, between quotation marks.
+
+ONCE_MORE_OF_THE_CHIEF = (
+    'You wrote "{said}". Nobody in the book is your own, nor the listener\'s. Write the same answer once more, in {language}, and name whom you mean: '
+    "Deyi, the Ballala, the minister, Deyi's daughter. Write only the answer."
+)
+OF_THE_CHIEFS_COUNTRY = {
+    "en": "daughter|husband|wife|mother|brother|sister|sons?|children|twins|minister|chief|bearers|servants|palanquin|foot|womb",
+    "kn": "ಮಗಳು|ಗಂಡ|ಹೆಂಡತಿ|ತಾಯಿ|ಅಣ್ಣ|ತಂಗಿ|ಮಕ್ಕಳು|ಮಂತ್ರಿ|ನಾಯಕ|ಆಳುಗಳು|ದಂಡಿಗೆ|ಪಾದ|ಕಾಲು",
+}
+THE_CHIEFS_WORDS = {
+    "en": re.compile(rf"\b(?:my|your|our)\s+(?:\w+\s+)?(?:{OF_THE_CHIEFS_COUNTRY['en']})\b|\b(?:I|we)\s+(?:\w+ly\s+|never\s+)?(?:(?:did|could)(?:\s+not|n['’]t)\s+\w+|healed|{HAPPENED})\b", re.IGNORECASE),
+    "kn": re.compile(rf"(?<![{KANNADA}])(?:(?:ನನ್ನ|ನಮ್ಮ|ನಿಮ್ಮ|ನಿನ್ನ)\s+(?:[{KANNADA}]+\s+)?(?:{OF_THE_CHIEFS_COUNTRY['kn']})|ನಾ(?:ನು|ವು)\s[^.?!।]*?{DID}(?![{KANNADA}]))"),
+}
 IN_QUOTES = re.compile(r"“[^”]*”|\"[^\"]*\"|‘[^’]*’(?!\w)")  # what somebody in the book says, in their own words
 
 
@@ -81,6 +96,25 @@ Each title is a small sentence that says who does what: "The boy hides a key".""
         says_quotes=True,
         says_i=((10001, {"en": "The traveller", "kn": "ಪ್ರಯಾಣಿಕ"}), (10020, {"en": "The stranger", "kn": "ಅಪರಿಚಿತ"})),
         adds="say something that no line tells, or say of one person what the lines tell of another",
+    ),
+    "koti_chennaya": OfABook(
+        people="""\
+The people of the story belong to the story: name them ("Deyi", "the Ballala", "the minister"). Never say "I", "my", "you" or "your" of somebody in the book. The Ballala is
+the chief, and Perumalu is his name. Speak of everybody with respect, as the story's own country does: tell what the minister shouted only when it is asked for, and
+in the book's words.""",
+        once_more=ONCE_MORE_OF_THE_CHIEF,
+        on_cards="""\
+Nobody in the lines is the reader or you: name them ("Deyi", "the Ballala"), never "I", "you", "my" or "your". The lines are only the beginning of a story: say nothing of what may come of it.
+Make no card of what the minister shouts at Deyi, nor of who she is by birth. No advice, no praise, nothing about the reader.""",
+        ours=THE_CHIEFS_WORDS,
+        rests_on="""\
+Each of your cards rests on one of the lines that follow, each on another one, for only these are short enough to stand on a card: it asks for what that line tells, and answers from it and
+from the lines around it. Copy its number whole, all its figures. Take those of which there is something to tell, and leave a bare cry or question.
+{lines}
+
+Each title is a small sentence that says who does what: "The boy hides a key".""",
+        says_quotes=True,
+        adds="say something that no line tells, or say of one person what the lines tell of another",  # with the first book's words the check threw out what the lines say word for word
     ),
 }
 

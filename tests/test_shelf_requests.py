@@ -4,9 +4,9 @@ from book.shelf import load_shelf
 from tests.shelf_requests import NOTHING, ONE, REQUESTS, SOME
 
 
-def test_there_are_twenty_in_each_language_ten_six_and_four():
-    assert [[row[0] for row in REQUESTS].count(kind) for kind in (ONE, SOME, NOTHING)] == [10, 6, 4]
-    assert len({row[2] for row in REQUESTS}) == len({row[3] for row in REQUESTS}) == 20
+def test_there_are_twenty_one_in_each_language_eleven_six_and_four():
+    assert [[row[0] for row in REQUESTS].count(kind) for kind in (ONE, SOME, NOTHING)] == [11, 6, 4]
+    assert len({row[2] for row in REQUESTS}) == len({row[3] for row in REQUESTS}) == 21
     assert all(0 < len(text) <= 300 for row in REQUESTS for text in row[2:])
 
 

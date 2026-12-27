@@ -64,7 +64,7 @@ def test_whatever_leads_away_closes_the_microphone_and_nothing_is_sent(alone, sh
     shelf.wait_for_timeout(500)
     assert alone.recordings == [] and [message["text"] for message in alone.said("ask_shelf")] == ([] if way != "example" else ["A love story with a ghost in it"])
     if way in ("arrow", "key"):
-        assert has(shelf, "example") and shelf.locator(".books li").count() == 20 and is_left_by_the_next(shelf)
+        assert has(shelf, "example") and shelf.locator(".books li").count() == 21 and is_left_by_the_next(shelf)
 
 
 def test_words_that_come_after_the_arrow_are_not_asked(alone, shelf):  # noqa: F811

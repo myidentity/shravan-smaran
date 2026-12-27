@@ -1,0 +1,48 @@
+{
+ "scan": "50d8abf351c0",
+ "blocks": [
+  "p1-b4", "p1-b5",
+  "p2-b2", "p2-b3", "p2-b4", "p2-b5",
+  "p3-b2", "p3-b3", "p3-b4", "p3-b5", "p3-b6", "p3-b7",
+  "p4-b2", "p4-b3", "p4-b4", "p4-b5", "p4-b6",
+  "p5-b2", "p5-b3", "p5-b4", "p5-b5"
+ ],
+ "left_out": {
+  "p1-b1": "the title of the book",
+  "p1-b2": "the title of its first part",
+  "p1-b3": "the title of the chapter"
+ },
+ "goes_on": [
+  {"block": "p1-b5", "line": 2, "word": "ಸಮಾಪದ"},
+  {"block": "p2-b3", "line": 5, "word": "ಮಾಡುವುದೇನು?"},
+  {"block": "p2-b3", "line": 9, "word": "ಜನರೆಲ್ಲಾ"},
+  {"block": "p2-b4", "line": 2, "word": "ಮಾಡುತಿದ್ದನು."},
+  {"block": "p2-b5", "line": 1, "word": "ಒಳ್ಳೆದುದು."},
+  {"block": "p3-b2", "line": 3, "word": "ಆಳುಗಳು"},
+  {"block": "p3-b4", "line": 3, "word": "ಹೇಚಿಕೊಂಡು"},
+  {"block": "p3-b5", "line": 2, "word": "ಬಸುರಿಂದ"},
+  {"block": "p3-b7", "line": 1, "word": "ದಿನದಿಂದ"},
+  {"block": "p4-b2", "line": 3, "word": "ಬಲ್ಲಾಳನಾದನು."},
+  {"block": "p4-b2", "line": 4, "word": "ಬೈದಿತಿಯ"},
+  {"block": "p4-b2", "line": 6, "word": "ಮಂತ್ರಿಯಾಗಿದ್ದ"},
+  {"block": "p4-b3", "line": 2, "word": "ಹೊರಡಬೇಕೆಂದಿದ್ದೇನೆ."},
+  {"block": "p4-b6", "line": 2, "word": "ಮಾತಾಡಿಕೊಂಡದ್ದನ್ನು"},
+  {"block": "p5-b5", "line": 1, "word": "ಪೆರುಮಾಳು"},
+  {"block": "p5-b5", "line": 4, "word": "ನಾಮಕರಣವಾಯಿತು."}
+ ],
+ "runs_on": [["p3-b7", "p4-b2"]],
+ "not_pictured": [
+  {"block": "p5-b4", "from": 7, "to": 13, "why": "a man shouts an insult at a woman in labour: it is read as the book has it, and no picture is made of it"}
+ ],
+ "put_right": [
+  {"block": "p1-b4", "read": "ಎಣ್ಮರಲ್ಲಿ", "stands": "ಎಣ್ಮೂರಲ್ಲಿ", "whose": "Sarvam's", "why": "the printing has the long U: Enmur, the third place"},
+  {"block": "p1-b5", "read": "ಸಮಾಪದ", "stands": "ಸಮೀಪದ", "whose": "Sarvam's", "why": "the printing writes MI with its length in an old form, which was read as MA"},
+  {"block": "p1-b5", "read": "ಹೋಗುತ್ತಿದ್ದಾಗ", "stands": "ಹೋಗುತಿದ್ದಾಗ", "whose": "Sarvam's", "why": "the printing has the older spelling, with one T"},
+  {"block": "p3-b3", "read": "ಏಳ್ಳಲೆಗೆ", "stands": "ಏಳ್ಮಲೆಗೆ", "whose": "Sarvam's", "why": "the printing has an M under the L: the seven hills, as the three hills after it"},
+  {"block": "p4-b3", "read": "'ನನಗೆ", "stands": "ನನಗೆ", "whose": "Sarvam's", "why": "a speck on the page, much smaller than a quotation mark of this printing; nothing closes it"},
+  {"block": "p4-b5", "read": "ಬೇಕೋ?", "stands": "ಬೇಕೊ?", "whose": "Sarvam's", "why": "the printing has the short O"},
+  {"block": "p4-b6", "read": "ಹೋಗುತ್ತಿದ್ದ", "stands": "ಹೋಗುತಿದ್ದ", "whose": "Sarvam's", "why": "the printing has the older spelling, with one T"},
+  {"block": "p5-b2", "read": "ಇದಾ'ಳೆ", "stands": "ಇದಾಳೆ", "whose": "the printer's", "why": "a broken piece of type stands inside the word"},
+  {"block": "p5-b4", "read": "ನುಲ್ಲಯ", "stands": "ಮಲ್ಲಯ", "whose": "the printer's", "why": "the page itself says Nullaya; it is Mallaya, the minister, as on page 4 and in the head of page 5"}
+ ]
+}

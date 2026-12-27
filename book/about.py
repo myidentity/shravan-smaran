@@ -46,6 +46,15 @@ BOOKS = {
         has_nights=False,
         parts=20,
     ),
+    # "Koti" and "Chennaya" each stand in its last lines, and so may "Koti and Chennaya" in an answer about them: only the two names together, as the book is called, are the book.
+    "koti_chennaya": OfABook(
+        {
+            "en": "Koti[- ]Chennayy?a|Panje|Mangesha?|Kavishishya|Navodaya|Bantwal|Mangalore|Balasahitya|[Gg]arodis?|[Gg]aradis?|Document AI",
+            "kn": "ಕೋಟಿ[ -]ಚೆನ್ನಯ(?:್ಯ)?(?!ರ)|ಪಂಜೆ|ಮಂಗೇಶ|ಕವಿಶಿಷ್ಯ|ನವೋದಯ|ಬಂಟ್?ವಾಳ|ಮಂಗಳೂರ|ಬಾಲಸಾಹಿತ್ಯ|ಗರಡಿ",
+        },
+        has_nights=False,
+        parts=20,
+    ),
 }
 # Words by which a text shows that it speaks of this very book as a book, or of its writer. None of them stands in the lines of the book.
 OF_THIS_BOOK = r"(?i:\b(?:this|the) book\b[^.]*\b(?:wrote|written|published|translated|film)\b|\b(?:the|its|this book[’']s) (?:author|writer)\b)"
