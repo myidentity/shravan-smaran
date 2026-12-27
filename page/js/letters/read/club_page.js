@@ -6,6 +6,7 @@ import { button, field, foot, frame, minutesLeft, notice, pair, seeking } from "
 import { places } from "../../cards/foot.js";
 import { html } from "../../html.js";
 import { moonName, nightName } from "../../night.js";
+import { mayInvite } from "../../together/doors.js";
 import { nameOf } from "../../together/people.js";
 import { asReader } from "../../together/reader.js";
 import { beginNight, everybody, known, nameAndWayOut, nightHere, ofWords, readOn, standing } from "../../together/screens/club_page.js";
@@ -24,7 +25,7 @@ export function writingClub(club, say) {
   const about = concerns(club);
   const { head, shown, opens = false } = whatStandsThere(club, about, say);
   const { main, plain = null, isShort = false } = whatToDo(club, about, shown[0].night, say);
-  const send = club.you.inviter && button({ press: "invite", sign: "give", word: say.starting("send") });
+  const send = mayInvite(club) && button({ press: "invite", sign: "give", word: say.starting("send") });
   const beside = plain && send ? ofWords(send, plain) : plain || send;
   const isPlain = shown.length === 1 && shown[0].night === standing(club).night; // else each night has its name beside its letters, and no sun behind that
   return frame({

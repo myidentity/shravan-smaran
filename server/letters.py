@@ -3,18 +3,26 @@
 it is written first and told afterwards, and nobody waits for the road into another language.
 """
 
-import asyncio
 import logging
 import sqlite3
 from collections import defaultdict
 
 from book.day import day_of
 from server.alone import NotNow
+from server.doors import may_be_found
+from server.guarded import WHY, asker_of
 from server.letters_kept import cleaned
 from server.messages import WITHOUT_ANSWER
 from server.moves import Refused
+from worker.guard import PASSES
 
 log = logging.getLogger("server")  # numbers of clubs, people and letters, never a word of one
+
+LATER = object()
+
+
+def _letter_in(message):
+    return (message.get(name) for name in ("night", "typed", "words"))
 
 
 class Letters:
@@ -30,9 +38,16 @@ class Letters:
 
     def take(self, page, message):
         """One of the four. The answer comes first: nobody's "Send" waits for what the others are told, or for another language."""
+        do = getattr(self, f"_{message['t']}")
+        if message["t"] == "send_letter" and page.club is not None and may_be_found(self._store.club(page.club)):
+            do = self._send_once_it_was_looked_at
+        self._answer(page, message, do)
+
+    def _answer(self, page, message, do):
+        """`do(page, message)` gives (what is to be done after the answer, about what), None, or LATER where the answer is to come from somebody else."""
         t, n = message["t"], message.get("n")
         try:
-            then = getattr(self, f"_{t}")(page, message)
+            then = do(page, message)
         except NotNow as no:
             return page.tell("sorry", n=n, why=no.why)
         except Refused:
@@ -42,6 +57,8 @@ class Letters:
             then, answer = None, "sorry"
         else:
             answer = "ok"
+        if then is LATER:
+            return
         if t not in WITHOUT_ANSWER:
             page.tell(answer, n=n)
         if then is not None:
@@ -56,10 +73,37 @@ class Letters:
         page.letters = page.letters_told = None
 
     def _send_letter(self, page, message):
-        letter, is_new = self.kept.send(page.person, page.club, *(message.get(name) for name in ("night", "typed", "words")))
+        return self._send(page.person, page.club, message)
+
+    def _send(self, person, club, message):
+        letter, is_new = self.kept.send(person, club, *_letter_in(message))
         if is_new:
-            log.info("club %s: person %s has written letter %s", page.club, page.person, letter.id)
+            log.info("club %s: person %s has written letter %s", club, person, letter.id)
         return (self._sent, letter) if is_new else None
+
+    # In a club that anybody may find: strangers read there, so a letter is looked at before it is written into the store, from which alone anybody is told of it
+
+    def _send_once_it_was_looked_at(self, page, message):
+        person, club = page.person, page.club
+        words = self.kept.to_be_looked_at(person, club, *_letter_in(message))
+        if words is None:
+            return None  # the press before, whose answer was lost
+        if self._live.guard is None:
+            raise NotNow("wait")
+        asker = asker_of(self._store, person, self._live.alone.addresses.mark(page.address))
+        self._live.runs(self._look_and_send(page, message, person, club, words, asker))
+        return LATER
+
+    async def _look_and_send(self, page, message, person, club, words, asker):
+        """She may have finished with the page meanwhile, or have left the club: whether she may write there is asked anew, of her and not of her page."""
+        looked = await self._live.guard.look((words,), asker)
+
+        def send(page, message):
+            if looked != PASSES:
+                raise NotNow(WHY.get(looked, "wait"))
+            return self._send(person, club, message)
+
+        self._answer(page, message, send)
 
     def _take_back(self, page, message):
         self.kept.take_back(page.person, page.club, message.get("letter"))
@@ -170,9 +214,7 @@ class Letters:
             return
         for letter in self.kept.begin_asking(letters, language):
             self._spent.pop((letter["id"], language), None)
-            errand = asyncio.get_running_loop().create_task(self._put(letter, language, (payer, club)))
-            self._live.errands.add(errand)  # they end with the server
-            errand.add_done_callback(self._live.errands.discard)
+            self._live.runs(self._put(letter, language, (payer, club)))
 
     async def _put(self, letter, language, payer):
         friends = list(dict.fromkeys(one.name.split()[0] for one in self._store.people(letter["club"]) if one.name))

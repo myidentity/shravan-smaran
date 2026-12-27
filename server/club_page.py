@@ -79,7 +79,7 @@ class ClubPage:
     # What only she who started the club can change
 
     def set_hour(self, page, days, half_hour):
-        club = self._must_have_started_it(page)
+        club = self.must_have_started_it(page)
         if way_of(self._store.club(club)) == LETTERS:
             raise Refused("who write to each other never meet")
         no_day = days is None and half_hour is None
@@ -87,7 +87,7 @@ class ClubPage:
 
     def let_in_again(self, page, person):
         """Frees a name: the browser that has it has it no more, and what was asked under it is deleted, all in one change. Only then her pages are let go."""
-        club = self._must_have_started_it(page)
+        club = self.must_have_started_it(page)
         if may_be_found(self._store.club(club)):
             raise Refused("no name waits at the door of a club that anybody may find")
         her = self._store.person(person) if is_count(person) else None
@@ -104,7 +104,7 @@ class ClubPage:
 
     def set_door(self, page, door):
         """Whether anybody finds it, and whether anybody new comes in."""
-        number = self._must_have_started_it(page)
+        number = self.must_have_started_it(page)
         with self._store.change():
             club = self._store.club(number)
             if may_be_found(club) and door == club.door:
@@ -113,7 +113,7 @@ class ClubPage:
                 raise Refused("not what can be made of it")
             self._store.set_door(number, door)
 
-    def _must_have_started_it(self, page):
+    def must_have_started_it(self, page):
         """Gives the number of the club."""
         her = self._store.person(page.person)
         if not her.inviter or her.place != "door":

@@ -33,6 +33,7 @@ const OF_THE_EVENING = {
   another_figure: ({ door }) => door.another(),
   be: ({ door }) => door.comeIn(),
   to_the_club: ({ door }) => location.assign(door.other.address),
+  back_to_clubs: () => location.assign("/club"),
   somebody_else({ door }) {
     door.somebodyElse();
     document.getElementById("name")?.focus(); // in the tap itself, or the phone's keyboard stays closed

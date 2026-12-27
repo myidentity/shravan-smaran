@@ -136,6 +136,8 @@ class StandInServer(HasCards, HasNights):
         self.silent, self.refused = set(), set()
         self.becomes = []  # said before the state: this browser is somebody now
         self.whys = {}  # a press that is refused, and the reason that is given for it
+        self.which = {}  # the same: which of the texts it is said of
+        self.way_in, self.about, self.doors = "invited", None, None  # `club.door`, `club.about` and `page.doors` of server/MESSAGES.md
         self.knows_own = True  # the secret of her own book, which a guest may bring
         self.open = True
         self.library = threading.Event()  # set: the call's library may come
@@ -300,7 +302,7 @@ class StandInServer(HasCards, HasNights):
         return {
             "t": "state",
             "languages": {"ready": ["en", "kn"], "not_yet": ["mr", "hi", "ta", "te", "bn", "gu"]},
-            "club": {"name": self.name, "kind": self.kind, "hour": self.hour, "inviter": self.inviter},
+            "club": {"name": self.name, "kind": self.kind, "hour": self.hour, "inviter": self._told_inviter(), "door": self.way_in, "about": self.about},
             "you": self.you and {**self.you, "line": self._her_line()},
             "inside": bool(here),
             "people": [] if place == "door" else [{**one, **where(self._in_store(one), self._club_night(), place == "room")} for one in self.people],
@@ -315,9 +317,13 @@ class StandInServer(HasCards, HasNights):
             "all_here": self.all_here and place == "room",
             "speaks_up": self.speaks_up,
             "svaram_spent": self.svaram_spent,
-            "door": None if self.you else self.door,
-            "page": self.page if self.you and place == "door" else None,
+            "door": None if self.you else {**self.door, "shut": self.way_in == "shut"},
+            "page": {**self.page, "doors": self.doors} if self.you and place == "door" else None,
         }
+
+    def _told_inviter(self):
+        """In a club that anybody may find nobody is named to who is nobody there yet; one of the app's own has nobody who started it."""
+        return None if self.way_in == "ours" or (self.way_in != "invited" and not self.you) else self.inviter
 
     async def _take(self, message):
         if message["t"] == "stir":
@@ -343,6 +349,7 @@ class StandInServer(HasCards, HasNights):
             await self._send({"t": "pass", "n": n, "room": message["room"], "name": message["room"], "url": "ws://x", "token": "t"})
         elif n is not None:
             why = {"why": self.whys[kind]} if kind in self.whys else {}
+            why |= {"which": self.which[kind]} if kind in self.which else {}
             await self._send({"t": "sorry" if works is False else "ok", "n": n, **why})
 
     def _change(self, message, places, **changes):

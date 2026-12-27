@@ -63,6 +63,13 @@ def _letters_of(words, code):
     return sum(ord(one) in script and one not in DANDAS and one not in ASSAMESE and unicodedata.category(one)[0] in "LM" for one in words)
 
 
+def _that_is_a_letter(typed, words):
+    """Its words, cleaned."""
+    if not isinstance(words, str) or not is_count(typed):
+        raise Refused("no letter")
+    return cleaned(words)
+
+
 def _marks_for(nights):
     """A question mark for each of them."""
     return ", ".join("?" * len(nights))
@@ -100,27 +107,36 @@ class LettersKept:
 
     # Sending, and taking back
 
+    def to_be_looked_at(self, person, club, night, typed, words):
+        """What would be kept of these words now, for whoever looks at them before they are; None if this very letter stands here already. Raises as `send` does."""
+        words = _that_is_a_letter(typed, words)
+        return None if self._that_stands(person, club, night, typed, words) else words
+
     def send(self, person, club, night, typed, words):
         """Gives (the letter, whether it is new). The same `typed` from the same person is the press before, whose answer was lost: it is the letter that stands here."""
-        if not isinstance(words, str) or not is_count(typed):
-            raise Refused("no letter")
-        words = cleaned(words)
+        words = _that_is_a_letter(typed, words)
         with self._store.change():
-            self.must_read(person, club, night)
-            if known := self._store.one("SELECT * FROM letters WHERE person = ? AND typed = ?", person, typed):
+            if known := self._that_stands(person, club, night, typed, words):
                 return known, False
-            if not words:
-                raise NotNow("nothing")
-            if len(words) > LONGEST:
-                raise NotNow("long")
-            if self.left_today(person) == 0:
-                raise NotNow("day")
             her = self._store.person(person)
             letter = self._store.write(
                 "INSERT INTO letters (number, club, night, person, name, figure, language, words, typed, sent_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 new_number(), club, night, person, her.name, her.colour, language_of(words, her.language, self.ready), words, typed, self._clock(),
             ).lastrowid  # fmt: skip
             return self._letter(letter), True
+
+    def _that_stands(self, person, club, night, typed, words):
+        """The letter of this press, or None for one that can be sent now; else why it cannot."""
+        self.must_read(person, club, night)
+        if known := self._store.one("SELECT * FROM letters WHERE person = ? AND typed = ?", person, typed):
+            return known
+        if not words:
+            raise NotNow("nothing")
+        if len(words) > LONGEST:
+            raise NotNow("long")
+        if self.left_today(person) == 0:
+            raise NotNow("day")
+        return None
 
     def _letter(self, letter):
         return self._store.one("SELECT * FROM letters WHERE id = ?", letter)

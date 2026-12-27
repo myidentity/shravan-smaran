@@ -1,0 +1,99 @@
+"""Whether words say where somebody is to be found outside of this app: a web address, a mail, a telephone number, in whichever way a person types them. Code alone, before any model is asked
+(`guard.py`). Years, dates, hours and sums of money are none of these, nor is a full stop that has no space behind it.
+"""
+
+import re
+import unicodedata
+
+from book.names import LETTERS
+from server.names import UNSEEN
+
+A_LETTER = f"(?:(?!_)[{LETTERS}])"
+NO_LETTER_BEFORE, NO_LETTER_AFTER = rf"(?<![{LETTERS}])", rf"(?![{LETTERS}])"
+
+
+def _one_of(*words):
+    return "(?:" + "|".join(unicodedata.normalize("NFKC", word) for word in words) + ")"
+
+
+# A web address
+
+DOT = _one_of("dot", "ಡಾಟ್")
+NEVER_A_WORD = _one_of("com", "org", "ಕಾಮ್", "ಕಾಂ", "ಆರ್ಗ್")  # how an address ends that no sentence begins with, whatever stands around its point
+ALSO_A_WORD = _one_of("net", "info", "biz", "co", "io", "ly", "gl", "gg", "tv", "app", "dev", "xyz", "site", "online", "shop", "store", "club", "live", "link", "page", "blog", "chat", "edu", "gov", "uk", "in", "me")
+IN_KANNADA = _one_of("ನೆಟ್", "ಇನ್", "ಕೋ", "ಭಾರತ")
+GOES_ON = _one_of("the", "a", "an", "her", "his", "my", "our", "your", "their", "its", "this", "that", "each", "every", "one", "between", "front")  # "a dot in the middle"
+ADDRESSES = [
+    re.compile(pattern)
+    for pattern in (
+        rf"(?i)://|{NO_LETTER_BEFORE}(?:https?|www){NO_LETTER_AFTER}",
+        rf"(?i){A_LETTER}\s*[\[({{]?\s*(?:\.|{NO_LETTER_BEFORE}{DOT})\s*[\])}}]?\s*{NEVER_A_WORD}{NO_LETTER_AFTER}",
+        rf"{A_LETTER}\.(?:{ALSO_A_WORD}|{ALSO_A_WORD.upper()}|{IN_KANNADA}){NO_LETTER_AFTER}",  # with a capital it is the next sentence: "She came home.In the evening"
+        rf"(?i)[\[({{]\s*(?:\.|{DOT})\s*[\])}}]\s*(?:{ALSO_A_WORD}|{IN_KANNADA}){NO_LETTER_AFTER}",
+        rf"(?i){NO_LETTER_BEFORE}{DOT}\s+(?:{ALSO_A_WORD}|{IN_KANNADA}){NO_LETTER_AFTER}(?!\s+{GOES_ON}{NO_LETTER_AFTER})",
+        rf"(?i){A_LETTER}\.[a-z]{{2,}}/\w",
+    )
+]
+LETTER_BY_LETTER = re.compile(r"(?<!\S)\S(?: \S){3,}(?!\S)")
+
+# A mail, or a name by which somebody is found elsewhere
+
+PROVIDERS = _one_of("g-?mail", "hotmail", "yahoo", "outlook", "rediff(?:mail)?", "icloud", "proton(?:mail)?", "ಜಿ-?ಮೇಲ್", "ಯಾಹೂ")
+MAILS = [
+    re.compile(pattern, re.IGNORECASE)
+    for pattern in (
+        rf"@{A_LETTER}|{A_LETTER}@\S",
+        r"[\[({]\s*at\s*[\])}]",
+        rf"{NO_LETTER_BEFORE}(?:at|ಅಟ್)\s+{PROVIDERS}{NO_LETTER_AFTER}",
+    )
+]
+
+# A telephone number
+
+DIGITS = {
+    0: ("zero", "oh", "ಸೊನ್ನೆ", "ಶೂನ್ಯ", "ಜೀರೋ", "ಝೀರೋ", "sonne"), 1: ("one", "ಒಂದು", "ಒನ್", "ondu"), 2: ("two", "ಎರಡು", "ಟು", "ಟೂ", "eradu"), 3: ("three", "ಮೂರು", "ತ್ರೀ", "mooru", "muru"),
+    4: ("four", "ನಾಲ್ಕು", "ಫೋರ್", "naalku", "nalku"), 5: ("five", "ಐದು", "ಫೈವ್", "aidu"), 6: ("six", "ಆರು", "ಸಿಕ್ಸ್", "aaru", "aru"), 7: ("seven", "ಏಳು", "ಸೆವೆನ್", "ಸೆವನ್", "elu", "yelu"),
+    8: ("eight", "ಎಂಟು", "ಏಟ್", "ಎಯ್ಟ್", "ಎಯಿಟ್", "entu"), 9: ("nine", "ಒಂಬತ್ತು", "ಒಂಭತ್ತು", "ನೈನ್", "ombattu", "ombhattu"),
+}  # fmt: skip
+WORTH = {unicodedata.normalize("NFKC", word): str(digit) for digit, words in DIGITS.items() for word in words}
+TIMES = {"double": 2, "ಡಬಲ್": 2, "triple": 3, "ಟ್ರಿಪಲ್": 3}
+A_DIGIT_WORD = re.compile(rf"{NO_LETTER_BEFORE}(?:({_one_of(*TIMES)})[\s-]+)?({_one_of(*sorted(WORTH, key=len, reverse=True))}|[0-9]){NO_LETTER_AFTER}")
+BETWEEN = rf"(?:[^{LETTERS}]|_)"
+A_RUN = re.compile(rf"[0-9](?:{BETWEEN}{{0,3}}[0-9])*")  # in plain digits: `_plain` has made them so
+A_DATE = re.compile(r"(?<!\d)(?:(?:0?[1-9]|[12]\d|3[01])([-/.])(?:0?[1-9]|1[0-2])\1(?:1[5-9]|20)\d\d|(?:1[5-9]|20)\d\d-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01]))(?!\d)")
+SPACED_DATE = re.compile(r"(?:0?[1-9]|[12]\d|3[01]) (?:0?[1-9]|1[0-2]) (?:1[5-9]|20)\d\d")
+YEARS = re.compile(r"(?:1[5-9]|20)\d\d(?:\D+(?:1[5-9]|20)\d\d)+")
+A_SUM = re.compile(r"\d{1,3}(?:,\d{2,3})*,\d{3}")
+OF_A_TELEPHONE, OF_A_LONG_ONE = 7, 10  # digits: the fewest of a number inside a town; a number that can be called from everywhere
+IN_SO_MANY = 3  # parts: seven figures that stand each alone are being counted, and are no number of a town
+
+
+def says_where(text):
+    """Whether an address, a mail or a telephone number stands there."""
+    plain = _plain(text)
+    joined = LETTER_BY_LETTER.sub(lambda found: found[0].replace(" ", ""), plain)
+    if any(pattern.search(words) for words in (plain, joined) for pattern in ADDRESSES + MAILS):
+        return True
+    return any(_is_a_telephone(run[0]) for run in A_RUN.finditer(A_DIGIT_WORD.sub(_in_digits, plain.casefold())))
+
+
+def _plain(text):
+    """The same words in plain letters and plain digits, whichever script or shape they were typed in, without what nobody sees."""
+    kept = (letter for letter in unicodedata.normalize("NFKC", text).replace("\u3002", ".") if letter not in UNSEEN and unicodedata.category(letter) not in ("Cf", "Me"))
+    return "".join(str(digit) if (digit := unicodedata.digit(letter, None)) is not None else letter for letter in kept)
+
+
+def _in_digits(found):
+    times, digit = found.groups()
+    return WORTH.get(digit, digit) * TIMES.get(times, 1)
+
+
+def _is_a_telephone(run):
+    """`run`: digits, with a few signs between them."""
+    left = A_DATE.sub(" ", run).strip()
+    digits, parts = re.sub(r"\D", "", left), re.findall(r"\d+", left)
+    if len(digits) < OF_A_TELEPHONE or SPACED_DATE.fullmatch(left) or YEARS.fullmatch(left):
+        return False
+    if A_SUM.fullmatch(left) and len(digits) < OF_A_LONG_ONE:
+        return False
+    return len(digits) > OF_A_TELEPHONE or len(parts) <= IN_SO_MANY

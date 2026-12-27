@@ -24,6 +24,12 @@ export const PRESSES = {
     if (starting.notice === "name_first") attend("her-name");
     return sent;
   },
+  anybody_finds: ({ starting }) => starting.change({ anybody: !starting.anybody }),
+  start_the_club({ starting }) {
+    const started = starting.start();
+    if (starting.notice === "name_first") attend("her-name");
+    return started;
+  },
   copy: ({ starting }) => starting.copyIt(),
   to_our_club: ({ starting }) => starting.toOurClub(),
 };
@@ -39,6 +45,7 @@ const FIELDS = {
   "her-name": [({ her }) => her.name, (starting, name) => starting.change({ her: { ...starting.her, name } })],
   "friend-name": [({ typed }) => typed, (starting, typed) => starting.change({ typed })],
   "our-name": [({ ourName }) => ourName ?? "", (starting, ourName) => starting.change({ ourName })],
+  "what-for": [({ about }) => about, (starting, about) => starting.change({ about: about.replace(/\s*\n\s*/g, " ") })],
 };
 const TYPING = ["friend-name", "our-name"]; // here the keyboard's own key does what the main press beside the field shows
 
@@ -48,8 +55,16 @@ export function fillFields(app, starting) {
     const field = app.querySelector(`#${id}`);
     if (field && field.value !== read(starting)) field.value = read(starting);
   }
+  asHighAsItsWords(app.querySelector("#what-for"));
   const hours = app.querySelector(".the-hour");
   if (hours) hours.value = starting.chosen.half_hour;
+}
+
+/** For a browser that does not do it by itself (`field-sizing`). */
+function asHighAsItsWords(field) {
+  if (!field || CSS.supports("field-sizing", "content")) return;
+  field.style.height = "auto";
+  field.style.height = `${field.scrollHeight}px`;
 }
 
 /** Once, for the page. */

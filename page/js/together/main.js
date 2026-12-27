@@ -76,6 +76,8 @@ function draw() {
   say.starting = (key, values) => words(`starting.${key}`, values);
   say.letters = (key, values) => words(`letters.${key}`, values);
   say.leaving = (key, values) => words(`leaving.${key}`, values);
+  say.clubs = (key, values) => words(`clubs.${key}`, values);
+  say.open_club = (key, values) => words(`open_club.${key}`, values);
   if (club.you && !used && club.kept.get("secret")) used = isUsed();
   if (club.state && !club.you && club.kept.get("been")) isNobody(club.kept), (used = false);
   if (club.noClub) forgetClub(link);

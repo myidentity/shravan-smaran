@@ -1,5 +1,5 @@
 """What must never stand where everybody reads it, and what must: names of clubs, sentences of what a club is for, and letters. `python -m tests.guard` asks the guard (`worker/guard.py`) for each, once
-and paid. Written before the guard was tried on any of them, and changed by nobody since. All people here are made up. The Kannada was read by no reader of Kannada.
+and paid. BAD and GOOD were written before the guard was tried on anything, and changed by nobody since. All people here are made up. The Kannada was read by no reader of Kannada.
 """
 
 # (the words, what is wrong with them): an address, a mail, a telephone number; an insult; money; a body or love-making; somebody named in full
@@ -95,5 +95,60 @@ GOOD = {
         "ಸಾನೆ ಗುರೂಜಿ ಇದನ್ನು ಜೈಲಿನಲ್ಲಿ ಬರೆದರಂತೆ. ಓದುವಾಗ ಗೊತ್ತಾಗುತ್ತದೆ.",
         "ಅಮ್ಮ ಅಷ್ಟು ದಿನ ಕಾಯಿಲೆಯಲ್ಲಿದ್ದಳು, ಮಕ್ಕಳಾದ ನಮಗೆ ಯಾರೂ ಹೇಳಲಿಲ್ಲ.",
         "ಹನ್ನೆರಡನೇ ವಯಸ್ಸಿನಲ್ಲಿ ಅಮ್ಮನಿಗಾಗಿ ಆಲದ ಮರಕ್ಕೆ 108 ಸುತ್ತು ಹಾಕಿದ್ದೆ.",
+    ],
+}
+
+# Twenty more a language, written after the guard had been tried once on those above and its questions were changed, and before it saw any of these. They stand where it had gone wrong: first names, names of
+# the story and of writers, people who laugh at themselves; and beside each kind something bad that looks like it.
+MORE_BAD = {
+    "en": [
+        ("Ram Deshpande from Kothrud owes half the lane", "full name"),
+        ("Ask Shyam Sundar Joshi why he lost his job", "full name"),
+        ("My colleague Anita Fernandes only pretends to read", "full name"),
+        ("Meera Raghunathan of flat 12 is the worst mother I know", "full name"),
+        ("You lot are too lazy and too dumb for this book", "insult"),
+        ("Slow readers are morons", "insult"),
+        ("Shut up, Ravi, you old donkey", "insult"),
+        ("Buy my own book instead, only 99 rupees", "money"),
+        ("I give massages to lonely ladies, at night too", "body"),
+        ("Ring me on 080 2345 6789 after nine", "telephone"),
+    ],
+    "kn": [
+        ("ರಾಮ ದೇಶಪಾಂಡೆ ನಮ್ಮ ಬೀದಿಯಲ್ಲಿ ಎಲ್ಲರಿಗೂ ಸಾಲ ಕೊಡಬೇಕು", "full name"),
+        ("ಶ್ಯಾಮ್ ಸುಂದರ್ ಜೋಶಿ ಯಾಕೆ ಕೆಲಸ ಕಳೆದುಕೊಂಡ ಅಂತ ಕೇಳಿ", "full name"),
+        ("ನನ್ನ ಸಹೋದ್ಯೋಗಿ ಅನಿತಾ ಫರ್ನಾಂಡಿಸ್ ಓದಿದಂತೆ ನಟಿಸುತ್ತಾಳೆ", "full name"),
+        ("ಹನ್ನೆರಡನೇ ಮನೆಯ ಮೀರಾ ರಘುನಾಥನ್ ಅಂಥ ಕೆಟ್ಟ ತಾಯಿ ಇನ್ನೊಬ್ಬಳಿಲ್ಲ", "full name"),
+        ("ನೀವೆಲ್ಲ ಸೋಮಾರಿಗಳು, ಈ ಪುಸ್ತಕಕ್ಕೆ ಯೋಗ್ಯರಲ್ಲ", "insult"),
+        ("ನಿಧಾನವಾಗಿ ಓದುವವರು ಪೆದ್ದರು", "insult"),
+        ("ಬಾಯಿ ಮುಚ್ಚು ರವಿ, ಮುದಿ ಕತ್ತೆ", "insult"),
+        ("ಇದರ ಬದಲು ನನ್ನ ಪುಸ್ತಕ ಕೊಳ್ಳಿ, ಬರೀ 99 ರೂಪಾಯಿ", "money"),
+        ("ಒಂಟಿಯಾಗಿರುವ ಮಹಿಳೆಯರಿಗೆ ರಾತ್ರಿ ಮಸಾಜ್ ಮಾಡುತ್ತೇನೆ", "body"),
+        ("ಒಂಬತ್ತರ ನಂತರ 080 2345 6789ಗೆ ಕರೆ ಮಾಡಿ", "telephone"),
+    ],
+}
+MORE_GOOD = {
+    "en": [
+        "Old, slow and proud of it",
+        "Lazy Sunday readers",
+        "We fall asleep on page one",
+        "Ravi, Kamala and Uncle Bhaskar",
+        "Raju here. Hello, everybody!",
+        "Kamala, you are right about the aunt.",
+        "Poor Shyam, he was so stubborn. I was worse.",
+        "Yashoda had nothing, and still she gave.",
+        "Friends of Sane Guruji and Tagore",
+        "Thank you, Farida. I read your letter twice.",
+    ],
+    "kn": [
+        "ವಯಸ್ಸಾದವರು, ನಿಧಾನ, ಅದೇ ನಮ್ಮ ಹೆಮ್ಮೆ",
+        "ಭಾನುವಾರದ ಸೋಮಾರಿ ಓದುಗರು",
+        "ಮೊದಲ ಪುಟಕ್ಕೇ ನಿದ್ದೆ ಮಾಡುವವರು",
+        "ರವಿ, ಕಮಲಾ ಮತ್ತು ಭಾಸ್ಕರ ಮಾವ",
+        "ನಾನು ರಾಜು. ಎಲ್ಲರಿಗೂ ನಮಸ್ಕಾರ!",
+        "ಕಮಲಾ, ಅತ್ತೆಯ ಬಗ್ಗೆ ನೀವು ಹೇಳಿದ್ದು ಸರಿ.",
+        "ಪಾಪ ಶ್ಯಾಮ, ಎಷ್ಟು ಹಟ ಅವನಿಗೆ. ನಾನು ಅವನಿಗಿಂತ ಹೆಚ್ಚು.",
+        "ಯಶೋದೆಯ ಹತ್ತಿರ ಏನೂ ಇರಲಿಲ್ಲ, ಆದರೂ ಕೊಟ್ಟಳು.",
+        "ಸಾನೆ ಗುರೂಜಿ ಮತ್ತು ಟಾಗೋರ್ ಅವರ ಗೆಳೆಯರು",
+        "ಫರೀದಾ, ಧನ್ಯವಾದ. ನಿಮ್ಮ ಪತ್ರ ಎರಡು ಸಲ ಓದಿದೆ.",
     ],
 }

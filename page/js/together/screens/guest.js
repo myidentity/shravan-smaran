@@ -6,10 +6,12 @@ import { book, button, crown, field, foot, frame, lean, notice, together } from 
 import { html } from "../../html.js";
 import { nightName } from "../../night.js";
 import { free } from "../../starting/drawings.js";
+import { mayBeFound } from "../doors.js";
 import { figure } from "../figures.js";
 import { meets, when } from "../hour.js";
 import { nameOf } from "../people.js";
 import { wrong } from "../reader.js";
+import { doorIsShut, openDoor, writesHere } from "./open_door.js";
 import { wholeMinutes } from "./parts.js";
 import { row } from "./way_in.js";
 
@@ -21,7 +23,9 @@ const FEW = 7; // names that stand with "Somebody else" in two rows; with more, 
 export function guest(club, say, app) {
   const { door } = club;
   if (door.other) return inAnotherClub(club, say, app);
+  if (door.isShut) return doorIsShut(club, say);
   if (door.asksWhoReadHere) return wasItYou(club, say, app);
+  if (mayBeFound(club)) return (club.typing ? writesHere : openDoor)(club, say, app);
   if (door.isElse || (door.writes && club.typing)) return writing(club, say);
   return door.writes ? noNames(club, say, app) : names(club, say, app);
 }
@@ -32,18 +36,18 @@ const top = (club, say, app, sentence, under = null) => crown({ row: row(club, s
 const invited = (club, say, app) => top(club, say, app, together(say.starting("would_like", { name: nameOf(club.state.club.inviter, say) }), 2));
 
 /** A sentence that needs saying, where every screen says it. */
-const said = (club, say) => {
+export const said = (club, say) => {
   const { sentence } = club.door;
   return sentence ? html`<p class="notice" role="status" data-key="notice">${say.starting(sentence)}</p>` : notice({ notice: wrong(club), server: club.connection }, say);
 };
 
-const thisIsMe = (club, say) => button({ press: "be", word: say.starting("this_is_me"), kind: "main", off: !club.door.canComeIn });
+export const thisIsMe = (club, say) => button({ press: "be", word: say.starting("this_is_me"), kind: "main", off: !club.door.canComeIn });
 
 const inviter = (club) => lean(figure(club.state.club.inviter.colour, "waves"), "left:30px;--wide:min(140px, 17dvh);--tilt:-3deg");
 const theBook = (say, app) => book(say, app, "--wide:min(114px, 14dvh);right:42px");
 
 const about = (say) => html`<p class="about" data-key="about">${say("about")}</p>`;
-const meta = (club, say) => {
+export const meta = (club, say) => {
   const { night } = club, hour = meets(club);
   return html`<p class="meta" data-key="meta"><span data-key="minutes">${night && say.starting("read_in", { night: nightName(say), minutes: wholeMinutes(night, say) })}</span>${
     hour && html`<b data-key="hour">${when(say, hour)}</b>`}</p>`;
@@ -79,10 +83,10 @@ function names(club, say, app) {
 
 // ---- a name of one's own, and a figure
 
-const itsFigure = (club, say) => html`<button type="button" class="its-figure" data-press="another_figure" aria-label="${say.starting("label.another_figure")}">${figure(club.door.figure)}<i class="another">${
+export const itsFigure = (club, say) => html`<button type="button" class="its-figure" data-press="another_figure" aria-label="${say.starting("label.another_figure")}">${figure(club.door.figure)}<i class="another">${
   draw("sign", "turn")}</i></button>`;
 
-const nameField = (say, kind) => html`<input id="name" class="${kind}" type="text" maxlength="40" autocomplete="given-name" enterkeyhint="go" aria-label="${say.starting("your_first_name")}" placeholder="${
+export const nameField = (say, kind) => html`<input id="name" class="${kind}" type="text" maxlength="40" autocomplete="given-name" enterkeyhint="go" aria-label="${say.starting("your_first_name")}" placeholder="${
   say.starting("your_first_name")}">`;
 
 /** With the keyboard open, or soon: one figure, one field, one press. What stands here stands in the same order as in `noNames`: else the field is another one after the
