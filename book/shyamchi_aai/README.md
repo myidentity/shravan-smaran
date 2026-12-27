@@ -32,8 +32,8 @@ reader of the language has checked it, and there are mistakes in it. The voices 
 
 The other files of Night Two are called as those of Night One, `night-02.` in place of `night-01.`, and its part is `part-1`.
 
-Night One has two parts. Part one is lines 1 to 251; part two begins at line 252, "I am going to tell a memory about
-that", and is a story by itself.
+Night One has two parts. Part one is lines 1 to 251; part two begins at line 252, "I am going to tell you a memory of
+my mother and the Savitri vow.", and is a story by itself.
 
 **Of Night Two only a part is here:** sentences 112 to 220 of its page, from Ram's question about the wedding to the
 page's end. It is one part, number 1, lines 355 to 463. The 111 sentences before it, the page's title among them, are in
@@ -70,7 +70,8 @@ The last eight cost, and send nothing until you add `--yes`. One ledger in `data
 before the sum passes its `--limit`. The sound stays in `data/`, outside git.
 
 A line that says something else than the Marathi goes back to the model: `--doubt 300` has it read once more, `--anew 300`
-has it made from the start. No line is written by hand, but for [six of Night Two](#six-lines-of-night-two-that-were-put-right-by-hand).
+has it made from the start. No line is written by hand, but for [some of Night One](#lines-of-night-one-that-were-put-right-by-hand) and
+[six of Night Two](#six-lines-of-night-two-that-were-put-right-by-hand).
 
 **What was chosen by hand.** One spelling: the model wrote the port of Night Two as Harne, and it was changed to Harnai, as
 it is called in English. The meanings of some old or rare words, which the model is told for the English
@@ -125,6 +126,20 @@ In each of the eleven the words heard are the right line's, heard or spelled a l
 of Night One cut one line late on purpose, 16 of 20 starts failed, so the check does see a wrong start. For Night Two nothing
 was cut again: what was heard at each start was held against the line before it, and 49 of 54 failed in English, 50 of 54
 in Kannada. The check says nothing about whether a translation is right, and no person has listened from beginning to end.
+
+## Lines of Night One that were put right by hand
+
+An AI that was given the app to use as a stranger would, stopped at these lines of part two. **They were put right by the AI that wrote this code, not by Sarvam's model, and no reader of Kannada has read
+them.** `night-01.en.second-read.tsv` and `night-01.kn.second-read.tsv` hold each as it was and as it is, and a test finds one more. Whoever makes this text anew (`book.text --anew`) loses them.
+
+**Lines 252 and 253 say something else than the Marathi.** There they point back at the line before them, which the app reads to nobody:
+
+| Line | The Marathi | As it was | As it is |
+|---|---|---|---|
+| 252 | मी त्यासंबंधीचीच एक आठवण सांगणार आहे. ("I am going to tell a memory about just that.") | I am going to tell a memory about that. | I am going to tell you a memory of my mother and the Savitri vow. |
+| | | ಆ ಸಂಬಂಧದ ಒಂದು ನೆನಪನ್ನು ನಾನು ಹೇಳಲಿದ್ದೇನೆ. | ನನ್ನ ತಾಯಿ ಮತ್ತು ಸಾವಿತ್ರಿ ವ್ರತದ ಬಗ್ಗೆ ಒಂದು ನೆನಪನ್ನು ನಾನು ನಿಮಗೆ ಹೇಳುತ್ತೇನೆ. |
+| 253 | आतापर्यंतची ही प्रस्तावनाच होती. ("All this so far was only the introduction.") | This was merely the introduction so far. | It happened like this. |
+| | | ಇಲ್ಲಿಯವರೆಗೆ ಇದೊಂದು ಪೀಠಿಕೆಯಷ್ಟೇ ಆಗಿತ್ತು. | ಅದು ನಡೆದದ್ದು ಹೀಗೆ. |
 
 ## Six lines of Night Two that were put right by hand
 

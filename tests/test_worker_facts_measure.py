@@ -223,7 +223,7 @@ def test_what_was_found_is_written_down_and_told(ran, tmp_path):
     assert "en, yes or no, does not hold: 0 of 20" in told and "kn, choice, does not hold: 0 of 20" in told and "0 of 10" in told
     assert "en: by the rule it gets the choice" in told and "It does not hold" in told
     spent = sum({row["request"]: row["rupees"] for row in map(json.loads, (tmp_path / "ledger.jsonl").read_text().splitlines())}.values())
-    assert spent > 0 and kept["rupees"] == pytest.approx(spent) and f"Rs {spent:.2f}" in told
+    assert spent > 0 and kept["rupees"] == pytest.approx(spent) and f"Rs {kept['rupees']:.2f}" in told
 
 
 def test_a_language_in_which_both_ways_correct_a_harmless_remark_is_told_to_be_silent(ran):
