@@ -1,5 +1,5 @@
 """From the first book into the one that was read from a scan, and back, through the real page, the real server and the real Svaram, with a made-up Sarvam: she is inside the first book, goes along the shelf,
-opens the third, presses "Begin", asks what its part has told and what comes later, comes to its end, turns its cards, and finds the first book where she left it. By ear in English and by eye in Kannada,
+opens the third, reads where it comes from, presses "Begin", opens the printed page and puts it away, asks what its part has told and what comes later, comes to its end, turns its cards, and finds the first book where she left it. By ear in English and by eye in Kannada,
 every step pressed and the page never loaded again."""
 
 import re
@@ -71,6 +71,19 @@ def reads_down_to(page, last):
         page.wait_for_timeout(1100)
 
 
+def opens_the_old_page(app, page, book):
+    """And puts it away: it is a picture of the milestone, and her place is what it was."""
+    before = app.in_the_third()
+    tap(page, "piece")
+    page.wait_for_selector(".piece img")
+    folder, name = page.locator(".piece").get_attribute("data-of").removesuffix(".webp").split("/")[-2:]
+    assert (folder, name in book.nights[0].pictures().by_ear.values()) == ("night-01", True) and page.evaluate("document.querySelector('.piece img').getBoundingClientRect().width") == 780
+    page.wait_for_timeout(1300)
+    tap(page, "put_away")
+    page.wait_for_selector(".piece", state="detached")
+    assert app.in_the_third() == before
+
+
 def asks_once_more(page, words):
     """On the leaf of the answer: there she types the next one."""
     tap(page, "type")
@@ -109,6 +122,11 @@ def test_from_the_first_book_into_the_third_to_its_end_and_back(opens, code, way
     first_screen = everything(page)
     assert ROW.says[code] in first_screen and called()[code] in first_screen and app.in_the_third() is None
     app.is_hers(page)
+    tap(page, "comes_from")
+    page.wait_for_selector(".whence")
+    assert all(one in everything(page) for one in ROW.comes_from[code]["says"])
+    tap(page, "put_away")
+    page.wait_for_selector("[data-press=begin]")
     tap(page, "begin", way)
     wait_for(page, lambda: app.in_the_third() and app.in_the_third()[1] >= THIRDS_FIRST)
     assert app.her["book"] == NUMBER and app.in_the_first() == here
@@ -117,7 +135,10 @@ def test_from_the_first_book_into_the_third_to_its_end_and_back(opens, code, way
         wait_for(page, lambda: app.in_the_third()[0] >= THIRDS_FIRST + 8, seconds=15)
         tap(page, "pause")
         wait_for(page, lambda: app.her["place"] == "paused")
+        opens_the_old_page(app, page, third)
     else:
+        page.wait_for_timeout(1300)  # what stands there has counted
+        opens_the_old_page(app, page, third)
         reads_down_to(page, THIRDS_FIRST + 8)
         wait_for(page, lambda: app.in_the_third()[1] >= THIRDS_FIRST + 8)
     _, keys = pictures_on(page)

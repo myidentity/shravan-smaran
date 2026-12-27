@@ -1,9 +1,10 @@
 // The part of a night that is read: its lines, and the moment at which each begins in the sound.
 
 export class Night {
-  /** `name`, `writer`, `says`, `called`: of a book that is not the first; of that one the page has them in its own words. */
-  constructor({ first, last, seconds, sound, lines, starts, pictures, name, writer, says, called }) {
-    Object.assign(this, { first, last, seconds, sound, lines, starts, name, writer, says, called });
+  /** `name`, `writer`, `says`, `called`: of a book that is not the first; of that one the page has them in its own words. `comes_from`: of one that says where it comes from. */
+  constructor({ first, last, seconds, sound, lines, starts, pictures, name, writer, says, called, comes_from }) {
+    Object.assign(this, { first, last, seconds, sound, lines, starts, name, writer, says, called, comes_from });
+    this.printed = Boolean(pictures?.printed); // its pictures are pieces of the printed page, and each can be opened
     this.plates = pictures?.plates ?? {}; // {line: address}: by eye each picture stands once, after this line
     this.moments = Object.entries(pictures?.by_ear ?? {}).map(([line, address]) => [Number(line), address]).sort(([a], [b]) => a - b);
   }

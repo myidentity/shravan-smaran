@@ -11,7 +11,7 @@ it is forgotten. Shravan Smaran answers each of these, with three books so far, 
   and tomorrow you go on from where you stopped.
   The storyteller, the mother and the boy Shyam each have a voice of their own ([whose is which](book/shyamchi_aai/README.md#who-speaks-and-in-which-voice)); in "The Hungry Stones" so has the stranger who tells it, and in "Koti Chennaya" each of the ten who speak.
 - **It shows you each moment.** Under the sentence that is being read stands a watercolour of it, so that your eyes have somewhere to rest. The
-  watercolours are our own, drawn for these books by code. In "Koti Chennaya" it is the page itself: the paragraph as it was printed in 1924.
+  watercolours are our own, drawn for these books by code. In "Koti Chennaya" it is the page itself: the paragraph as it was printed in 1924, and a press on it opens that piece of the page large.
 - **It answers** when you are lost, in your own language, and never tells you what comes next.
 - **It brings your people.** Those you know hear it with you, a grandmother in Kannada and her grandson in English, like a call; nobody has homework.
 - **It stays with you.** A few small cards bring it back in the days after, and what you kept from a part of it you can send to somebody you know, as a picture.
@@ -235,7 +235,8 @@ From there it goes on by commands ([the book's README](book/koti_chennaya/README
 2. `book.cut` joins the blocks to one text and cuts it into lines, by a table that an AI wrote with the scan beside it. The table says what no code can know: which blocks are the story, and where a word goes on over the end of a printed line or page, for this printing breaks its words there without a hyphen.
 3. The same table says what was put right, on the first five pages nine words of some 770, seven of them slips of the reading and two of the printer, and on the next four 17 places, 15 and two. Each was found by holding the reading against the same pages as people had typed them on Kannada Wikisource, or by looking at the scan; where those two differed, 36 times of
    55 it was the reading that had what stands on the page.
-4. `book.scan_pictures` cuts the pictures out of the scan: under each sentence stands the paragraph from which it was read.
+4. `book.scan_pictures` cuts the pictures out of the scan: under each sentence stands the paragraph from which it was read. A press opens that same picture alone, as wide as it was made; the few printed lines that stand in no picture are not to be seen there either.
+   And the book's first screen says in one line which printing it is, and behind it where the scan lies, who read it and in how many places it was put right. These words stand in the book's row of the shelf (`comes_from`), and a test holds the number against the tables.
 5. After that it is a book like the others: names, English, voices, cards.
 
 **How sure Sarvam says it is does not find the mistakes:** the two blocks with the plainest slips ("ಸಮಾಪದ" for "ಸಮೀಪದ") have 0.94. What a scan still needs somebody for, who reads it beside the page (here it was the AI that builds this app): to prove that the book is free, to say where a part begins and ends, to look at the page where a word seems wrong, to write who is
