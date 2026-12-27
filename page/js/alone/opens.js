@@ -1,4 +1,4 @@
-// Whoever comes with the name of a book in the address (`/#book-koti_chennaya`) finds that book open, on its own first screen, as if she had pressed it on the shelf. Nothing of it begins.
+// Whoever comes with the name of a book in the address (`/#book-` and its `id` on the shelf) finds that book open, on its own first screen, as if she had pressed it on the shelf. Nothing of it begins.
 // Where the book is not here, or not on the shelf, the first screen stands as it always does.
 
 import { PRESSES } from "./presses.js";

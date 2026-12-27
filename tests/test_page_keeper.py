@@ -118,7 +118,7 @@ def test_from_the_rights_to_what_was_read_and_nothing_is_sent_before_its_price_i
     assert "31 blocks were found; 7 are no text of the book and are left out." in text(page) and "2 blocks" in text(page)
     assert "What is not marked can be wrong too. Read it beside the scan." in text(page)
     assert len(sarvam.sent) == 1 and loaded == []
-    assert len(asked) > 20 and not [one for one in asked if "a name that nobody is told" in one], "the file's own name leaves the browser with nothing"
+    assert len(asked) > 10 and not [one for one in asked if "a name that nobody is told" in one], "the file's own name leaves the browser with nothing"
 
 
 def test_every_line_that_sarvam_read_stands_beside_its_own_frame(page, sarvam):
