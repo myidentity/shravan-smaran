@@ -216,6 +216,8 @@ know. Whoever started an open one can take it off the shelf, put it back, and le
 
 **In a club that anybody may find, a guard reads its name, its sentence and each letter before others see them; in a club by invitation nobody does.** First code looks for a web address, a mail and a telephone number. Then `sarvam-prism` answers four questions: is it an insult, does it ask
 for money, does it speak of a body or of love-making, does it name somebody in full? What does not pass is not shown and not sent, and the words stay with whoever wrote them; when Sarvam does not answer, nothing passes either.
+It was tried on sixty sentences a language, half of them bad (`python -m tests.guard`): none of the sixty bad ones passed, and of the sixty good ones two were stopped, one of them "Slow readers", which it took for an insult. Its questions had been changed once, after the first forty a
+language, where five good ones were stopped; the last twenty a language were written after that. An answer takes less than a tenth of a second. The Kannada was written by the AI that builds this app, and read by no reader of Kannada.
 The guard does not read the first names under which people come in, nor hear what is said in a talk.
 
 Whoever started a club, of any kind, can take somebody out of it. Their letters stay, as when somebody leaves. **What is not there:** whoever was taken out still has the address, and can come again while the club lets anybody in. Nobody but its starter looks after a club.
