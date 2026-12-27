@@ -115,14 +115,14 @@ def road_home():
 
 
 def seen_from_behind(x, y, s):
-    """The cart from behind, the horse before it, and he under his hat: small, on his way."""
+    """The cart from behind, he to the right on its seat under his hat, the horse before it: small, on their way."""
     dark = mix(COAT, HAIR, .5)
-    horse = [("skin", closed("-11,-50 -12,-66 -5,-74 5,-74 12,-66 11,-50 6,-42 -6,-42"), BAY), ("skin", limb("-6,-46 -7,-26 -7,-14", 7, 4), BAY), ("skin", limb("6,-46 7,-28 7,-18", 7, 4), BAY)]
-    horse = [("skin", limb("-20,-62 -31,-84 -34,-104", 24, 16), BAY), ("skin", closed("-45,-101 -43,-115 -34,-121 -26,-115 -24,-101 -29,-92 -40,-92"), BAY), ("skin",
-        "M-42 -115L-44 -127L-36 -119ZM-32 -119L-25 -127L-25 -113Z", BAY), ("hair", closed("-37,-122 -30,-122 -25,-104 -16,-80 -20,-76 -31,-96 -36,-110"), MANE)] + horse
-    wheels = [("thing", f"M{at_x - 3} -62L{at_x + 3} -62L{at_x + 3} 0L{at_x - 3} 0Z", "#7a3a34") for at_x in (-28, 28)]
-    axle = [("fold", "M-28 -30L28 -30", "#4a3040", 3.4)]
-    box = [("thing", "M-22 -58L22 -58L19 -30L-19 -30Z", BODY), ("fold", "M-19 -52L19 -52M-17 -36L17 -36", "#e0a860", 1.3), ("thing", "M-24 -62L24 -62L24 -57L-24 -57Z", "#4a3040")]
-    man = [("skin", limb("0,-100 0,-110", 8, 8), YOUNG), ("cloth", closed("-14,-60 -16,-82 -14,-98 -6,-104 0,-105 6,-104 14,-98 16,-82 14,-60"), COAT),
-        ("shade", closed("4,-60 6,-84 5,-103 14,-98 16,-82 14,-60"), HAIR, .28), ("fold", open_line("0,-103 0,-82 0,-61"), dark, .9), at(0, -118, .96, head("back", "man", skin=YOUNG)), at(0, -126, .92, sun_hat())]
-    return draw(horse + axle + wheels + man + box, x, y, s, seed=2)
+    legs = [("skin", limb("-9,-46 -10,-26 -9,-12", 6.4, 4), BAY), ("skin", limb("5,-46 6,-28 5,-15", 6.4, 4), BAY)]
+    horse = legs + [("skin", limb("-6,-74 -8,-92 -9,-108", 17, 13), BAY), ("skin", closed("-16,-106 -15,-117 -9,-121 -3,-117 -2,-106 -9,-101"), BAY), ("skin", "M-15 -116L-17 -127L-10 -120ZM-8 -120L-1 -127L-3 -115Z", BAY),
+        ("hair", closed("-11,-121 -7,-121 -5,-104 -3,-78 -7,-74 -11,-80 -12,-104"), MANE), ("skin", closed("-19,-54 -20,-70 -12,-80 0,-80 8,-70 7,-54 -6,-46"), BAY), ("hair", closed("-8,-72 -4,-72 -3,-52 -6,-44 -9,-52"), MANE)]
+    wheels = [("thing", closed(f"{at_x - 3.6},-31 {at_x - 2.6},-54 {at_x},-62 {at_x + 2.6},-54 {at_x + 3.6},-31 {at_x + 2.6},-8 {at_x},0 {at_x - 2.6},-8"), "#7a3a34") for at_x in (-29, 29)]
+    axle = [("fold", "M-32 -31L32 -31", "#4a3040", 3.4)]
+    box = [("thing", "M-22 -56L22 -56L19 -30L-19 -30Z", BODY), ("fold", "M-19 -50L19 -50M-17 -36L17 -36", "#e0a860", 1.3), ("thing", "M-25 -61L25 -61L25 -56L-25 -56Z", "#4a3040")]
+    man = [("skin", limb("0,-100 0,-110", 8, 8), YOUNG), ("cloth", closed("-11,-59 -13,-80 -11,-96 -5,-102 0,-103 5,-102 11,-96 13,-80 11,-59"), COAT),
+        ("shade", closed("3,-59 5,-82 4,-101 11,-96 13,-80 11,-59"), HAIR, .28), ("fold", open_line("0,-101 0,-80 0,-60"), dark, .9), at(0, -114, .84, head("back", "man", skin=YOUNG)), at(0, -121, .82, sun_hat())]
+    return draw(horse + axle + wheels + [at(10, 0, 1, man)] + box, x, y, s, seed=2)
