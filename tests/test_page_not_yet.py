@@ -153,7 +153,7 @@ def test_where_no_further_one_is_here_it_says_of_the_rest_what_the_end_says_and_
     tap(page, "shelf")
     page.wait_for_selector(".books li")
     tap(page, "book")
-    page.wait_for_timeout(300)
+    page.wait_for_selector(".books li", state="detached")
     assert not page.locator(".told, .quoted").count(), "the question is over, and the end stands there"
 
 
