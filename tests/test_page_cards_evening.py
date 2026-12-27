@@ -215,7 +215,7 @@ def test_by_eye_without_cards_the_end_is_as_it_was(alone, the_end_of_the_text):
     page = the_end_of_the_text()
     page.wait_for_timeout(STILL)
     assert page.locator(".end").inner_text().split("\n")[0] == "You reached Milestone One." and has(page, "ask")
-    assert page.locator(".wall h1").count() == 0 and page.locator(".wall .progress").count() == 1
+    assert page.locator(".wall h1").count() == 0 and page.locator(".wall .progress").count() == 0
 
 
 def test_back_at_the_beginning_nothing_says_that_the_night_is_over(the_end_of_the_text):

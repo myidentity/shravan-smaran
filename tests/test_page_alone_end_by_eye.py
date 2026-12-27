@@ -105,7 +105,7 @@ def test_back_up_from_the_end_the_panel_goes_once_and_stands_still_at_every_step
     page.wait_for_timeout(STILL)
     assert at(page)["way"]
     steps = []
-    for _ in range(6):
+    for _ in range(7):
         page.evaluate("document.querySelector('.page').scrollBy(0, -30)")
         found = {one["way"] for one in looks(page, 3)}
         assert len(found) == 1, f"it comes and goes, after {steps}"

@@ -4,7 +4,7 @@ import { html } from "../../html.js";
 import { toTheLetters } from "../../letters/read/her_book.js";
 import { ofTheRest, onward, seeTheCards } from "../onward.js";
 import { plateAt } from "../plates.js";
-import { along, back, button, foot, isDark, minutesLeft, nightOf, notice, pair, partName, seeking, shareKept, ways } from "./frame.js";
+import { back, button, foot, isDark, nightOf, notice, pair, partName, seeking, shareKept, ways } from "./frame.js";
 import { toHerClub } from "./first.js";
 import { told, under } from "./question.js";
 import { paper } from "./sheet.js";
@@ -55,11 +55,12 @@ function asks(reader, say) {
   return foot(besideReadFar(reader, say, ask(say, leads ? "plain" : "main"), leads ? "main" : "plain"));
 }
 
+/** No bar and no minutes under the text: those of the sound say nothing of how somebody reads. That the connection is looked for stands above what else is wrong, and neither hides the other. */
 export const text = (reader, say) => paper({
   kind: reader.isAtTheLastLine ? "paged at-the-last-line" : "paged", // what it is for: eyes.js
   row: html`${back(say, "leave")}${ways(reader, say)}`,
   field: page(reader, say),
-  wall: reader.isAtTheEnd && leadsOn(reader, say) ? over(reader, say) : html`<div class="progress" data-key="progress">${along(reader)}${isDark(reader) ? seeking(say) : html`<span data-key="left">${minutesLeft(reader, say)}</span>`}</div>
+  wall: reader.isAtTheEnd && leadsOn(reader, say) ? over(reader, say) : html`${isDark(reader) && seeking(say)}
     ${notice(reader, say, { dark: false })}
     ${asks(reader, say)}`,
 });

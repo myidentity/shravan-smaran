@@ -44,7 +44,7 @@ club's link is the last part of its address. They have one look and share all th
   in that second; never in a flick, nor in the second in which one runs out. That she stays at her line, for which a text that glides is not stopped; and when the last line has been before her: the panel that
   then comes, when she rests, neither covers it nor goes again; `fits.js`: a long sentence on a low phone, also under "Where were we?".
 - `js/alone/talk.js`: a question aloud; `question.js`: the steps of a question, aloud or in writing; `said.js`: an answer that is said on a press.
-- `js/alone/controls.js`: the phone's own controls; `parts.js`: the drawings; `plates.js`: the pictures in the text, for who reads by eye.
+- `js/alone/controls.js`: the phone's own controls; `parts.js`: the drawings; `plates.js`: the pictures in the text, for who reads by eye. Under that text stands no bar and no minutes left: both are the sound's.
 
 **The shelf of books** (at `/`: the second place at the foot)
 

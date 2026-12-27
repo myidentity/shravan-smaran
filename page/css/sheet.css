@@ -139,7 +139,7 @@
 .plate::after { content: ""; position: absolute; inset: 0; background: var(--picture-tint); mix-blend-mode: multiply; }
 .plate.not-to-be-had { display: none; } /* her line is put back where it stood (eyes.js) */
 .sheet.paged .wall { box-shadow: 0 -1px 0 var(--panel-edge); }
-.sheet.paged .wall .progress { font-size: 15px; }
+.sheet.paged .wall > .seeking { font-size: 15px; }
 .sheet .end .here { font-size: 18px; }
 /* under the text the answer has the panel */
 .sheet.paged .told .rests { margin: 10px 3px 6px 0; }
