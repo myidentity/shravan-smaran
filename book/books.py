@@ -1,7 +1,7 @@
 """The books of the app, in ONE table: where the files of each lie, in which language it was written, which lines it has, and its nights and their parts.
 
 A book's key is the name of its folder here in `book/`. **A line says its book by its number** (`book_of`): the first book keeps 1 to 9999, the second
-begins at 10001. Inside a book the numbers go on from one night to the next, so a line says its night too. Whoever names no book means the first.
+begins at 10001, the third at 20001. Inside a book the numbers go on from one night to the next, so a line says its night too. Whoever names no book means the first.
 """
 
 from dataclasses import dataclass, field
@@ -62,6 +62,15 @@ class Printed:
 
 
 @dataclass(frozen=True)
+class Scanned:
+    """Where a book stands that Sarvam read from the scan of its printing (`book/scanned.py`)."""
+
+    scan: str  # the first twelve letters of the file's SHA-256, which is what its folder in data/scans is called
+    pages: range  # the pages of it that the book is made of
+    typed: Printed  # the same pages as people typed them on Wikisource, to hold the reading against
+
+
+@dataclass(frozen=True)
 class Book:
     key: str
     original: str  # the language it was written in
@@ -71,6 +80,7 @@ class Book:
     at_once: int = 14  # how many of its lines a model is given in one request: fewer where they are long
     apart: str = ""  # its folder inside data/sound, data/text and the others; the first book's nights lie there themselves
     printed: Printed | None = None
+    scanned: Scanned | None = None
     folder: Path = field(default=None)
 
     def __post_init__(self):
@@ -79,7 +89,7 @@ class Book:
 
     @property
     def number(self):
-        """1 for the first, 2 for the second: what the store and the messages call it."""
+        """1 for the first, 2 for the second, 3 for the third: what the store and the messages call it."""
         return number_at(self.line)
 
     def called(self, night):
@@ -97,6 +107,8 @@ ONE, TWO = Taken(first=1, last=354, line=1), Taken(first=112, last=220, line=355
 # From the journey home to the evening on the lowest step, where he turns round. The page's title before it, which is the book's name, and all that follows
 # are in no file of lines.
 STONES = Taken(first=2, last=44, line=10001, cut_into=52)
+# From the chief who treads on a thorn to the day on which the two heroes of the book are given their names: pages 1 to 5 of the printing.
+KOTI = Taken(first=1, last=83, line=20001, cut_into=88)
 
 BOOKS = {
     book.key: book
@@ -126,6 +138,26 @@ BOOKS = {
                 page="পাতা:গল্প-দশক - রবীন্দ্রনাথ ঠাকুর.pdf/{}",
                 pages=range(173, 197),
                 digits="০১২৩৪৫৬৭৮৯",
+            ),
+        ),
+        Book(
+            "koti_chennaya",
+            original="kn",
+            line=20001,
+            nights={1: OneNight(1, parts={1: KOTI.lines}, read=1, taken=KOTI)},
+            into=("en",),
+            at_once=8,
+            apart="koti_chennaya",
+            scanned=Scanned(
+                scan="50d8abf351c0",
+                pages=range(1, 6),
+                typed=Printed(
+                    api="https://kn.wikisource.org/w/api.php",
+                    title="ಕೋಟಿ ಚೆನ್ನಯ",
+                    page="ಪುಟ:ಕೋಟಿ ಚೆನ್ನಯ-ಪಂಜೆ ಮಂಗೇಶರಾವ್.pdf/{}",
+                    pages=range(10, 15),
+                    digits="೦೧೨೩೪೫೬೭೮೯",
+                ),
             ),
         ),
     )
