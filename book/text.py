@@ -20,6 +20,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -31,7 +32,7 @@ from book.checks import fault_in
 from book.languages import LANGUAGES
 from book.ledger import DATA, Ledger, add_limit_argument
 from book.names import names_for, names_in
-from book.night import add_part_arguments, lines_in, numbers_of, part_in, second_read_file, text_file, write_json, write_lines
+from book.night import add_part_arguments, lines_in, lines_of_the_book, numbers_of, part_in, second_read_file, text_file, write_json, write_lines
 from book.prices import rupees, sarvam_105b_cost
 from book.rows import MOST_GOES_AGAIN, as_rows, ask_until_good, batches, judge, rows_in
 from book.sarvam import NO_RETRIES_BY_THE_KIT, PATIENT, Plain, ask, client_from_environment, run_plainly, tell
@@ -256,11 +257,20 @@ def _with_numbers(batch):
 
 
 DANDA, ENDS_WITH_A_DANDA = "।", ("bn", "hi")
+I_ALONE = re.compile(r"(?<![\w.'’-])i(?![\w-]|\.\w)")
 
 
 def with_its_own_stop(line, language, original):
     """Bengali ends a sentence with a danda, and a model that has just read it sometimes writes one in a language that has a full stop."""
     return line.replace(DANDA, ".") if original == "bn" and language not in ENDS_WITH_A_DANDA else line
+
+
+def with_its_capitals(number, line, written):
+    """A letter alone, and never a word: Bengali has no capitals, and a model that has just read it sometimes begins an English sentence small, or writes "i". `written`: the lines as they
+    were written, by which one knows whether this one begins a sentence or goes on with the one before it."""
+    line = I_ALONE.sub("I", line)
+    before = written.get(number - 1)
+    return line[0].upper() + line[1:] if before is None or before.endswith(DANDA) else line
 
 
 def write_part(language, part, batch_list, folder=None, night=1, book=FIRST):
@@ -272,9 +282,15 @@ def write_part(language, part, batch_list, folder=None, night=1, book=FIRST):
     if path.exists():
         rows = (row.split("\t") for row in path.read_text(encoding="utf-8").splitlines()[1:])
         changes = {int(number): (was, now) for number, was, now in rows if int(number) not in numbers}
+    written = lines_of_the_book(book.original, book=book) if book.original == "bn" and language == "en" else None
+
+    def as_it_is_written(number, line):
+        line = with_its_own_stop(line, language, book.original)
+        return with_its_capitals(number, line, written) if written else line
+
     for batch in batch_list:
-        lines |= {number: with_its_own_stop(line, language, book.original) for number, line in batch["lines"].items()}
-        changes |= {number: tuple(with_its_own_stop(line, language, book.original) for line in pair) for number, pair in batch["changed"].items()}
+        lines |= {number: as_it_is_written(number, line) for number, line in batch["lines"].items()}
+        changes |= {number: tuple(as_it_is_written(number, line) for line in pair) for number, pair in batch["changed"].items()}
     write_lines(text_file(language, folder, night), lines)
     rows = "".join(f"{number}\t{was}\t{now}\n" for number, (was, now) in sorted(changes.items()))
     path.write_text("line\tas it was\tas it is\n" + rows, encoding="utf-8")
