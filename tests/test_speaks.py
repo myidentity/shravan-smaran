@@ -124,6 +124,13 @@ def test_a_cut_line_says_who_said_it_in_the_storytellers_voice(night):
             assert (words[0] in marks) == (who != TELLER), words
 
 
+@pytest.mark.parametrize("night", PARTS)
+def test_a_cut_line_is_said_by_the_same_people_in_both_languages(night):
+    for number, row in table(night).items():
+        if not isinstance(row, str):
+            assert len({frozenset(who for who, _ in pieces) for pieces in row.values()}) == 1 and all(len(pieces) > 1 for pieces in row.values()), number
+
+
 # That of the second book, in whose first part two people say "I"
 
 

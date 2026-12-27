@@ -481,7 +481,7 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
   where the book stood, it left 13 of the 40 about lines already read unanswered, and answered 4 of the 40 about later: two of those said only that
   the book has not told it, one kept to the lines read, and one told of a yes that the boy had not yet given.
 - The translations and the Kannada words on the buttons are made by a machine. **No reader of these languages has checked them, and there
-  are mistakes in them.** Six Kannada lines of Milestone Two were put right by hand, by the AI that wrote this code and not by Sarvam's model
+  are mistakes in them.** Seven English and eight Kannada lines of Milestone One, its first two among them, and six Kannada lines of Milestone Two were put right by hand, by the AI that wrote this code and not by Sarvam's model
   ([which](book/shyamchi_aai/README.md)). Nobody has listened to the recordings from beginning to end.
 - **Who speaks each line was decided by an AI that read the Marathi, and no reader of Marathi or Kannada has checked it.** All voices are made by AI, and nobody had heard them side by side before they were put in. In the six other
   languages in which the second half of Night One is recorded, and in the first half of Night One everywhere, one voice reads everything. In "Koti Chennaya" who speaks was decided from the Kannada, by the same AI. In "The Hungry Stones" the traveller and the stranger have a voice each ([how that was measured](book/hungry_stones/README.md#who-speaks-and-in-which-voice)).
