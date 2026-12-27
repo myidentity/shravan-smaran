@@ -36,7 +36,7 @@ club's link is the last part of its address. They have one look and share all th
 
 - `css/alone.css`: what longer texts, a real field and a phone's keyboard need.
 - `js/alone/main.js`: the beginning; `model.js`: where she is and what brings the server there; `numbers.js`: her place and her furthest line, by the
-  server's own rule; `presses.js`: what each button does; `view.js` and `screens/`: one function for each screen; `go_on.js`: who comes from the club's page goes on at once.
+  server's own rule; `presses.js`: what each button does; `view.js` and `screens/`: one function for each screen; `go_on.js`: who comes from the club's page goes on at once; `opens.js`: an address that names a book (`/#book-koti_chennaya`) opens it on its first screen, as the keeper's page leads to it.
 - `js/alone/books.js`: which book is open, and her place in every other one. Of the first book the page has the words, the cover and the moons itself, and an open first one is `null` everywhere; of another one
   its night says them (`name`, `writer`, `says`, `called`), and until that has come the shelf does. `say.of` is the `id` of the open book for whoever draws a screen (`main.js`). A night's number never stands
   alone as a key, for Milestone One is number 1 in every book: the book stands beside it.

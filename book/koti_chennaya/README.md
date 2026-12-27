@@ -97,8 +97,8 @@ Everywhere else only a mark differs: the typed pages leave out marks of speech o
 .venv/bin/python -m worker.smaran.night --book koti_chennaya    # the three cards, once; then --sounds
 ```
 
-What costs sends nothing until you add `--yes`. The reading itself is not made by a command of this repository yet: it was made once, on 27 December 2026, in one job for twenty pages (Sarvam's Document AI, `sarvam-vision`, "Parse"), and cost Rs 10. The scan and
-the reading of all twenty pages lie in `data/scans/50d8abf351c0/`, outside git.
+What costs sends nothing until you add `--yes`. The reading itself is made on [the keeper's page](../../README.md#the-keepers-page). The one that these lines were cut from was made on 27 December 2026, before that page was there, in one job for twenty pages (Sarvam's Document AI, `sarvam-vision`, "Parse"), and cost Rs 10. The scan and
+the reading of all twenty pages lie in `data/scans/50d8abf351c0/`, outside git; a later reading lies beside the first and changes nothing here.
 
 ## The English
 

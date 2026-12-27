@@ -2,7 +2,7 @@
 
 A book stands there only if two things are proved in its own row: that it is free (its writer died in 1965 or earlier, sixty years after which a book is free in India, or it is ancient), and
 where its text lies in the language it was written in. Where that is a scan and no page of free texts, the row also says what its host says of its rights. A row that lacks a
-part of its proof is refused, and with it the file.
+part of its proof is refused, and with it the file. The same rule stands before a scan that the app's keeper brings (`server/keeper_desk.py`).
 """
 
 import json

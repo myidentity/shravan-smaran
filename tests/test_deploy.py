@@ -109,7 +109,7 @@ def test_a_place_or_a_key_that_is_put_there_would_be_found(planted, what):
 def test_the_environment_names_what_the_programs_need_and_holds_no_value():
     rows = dict(line.split("=", 1) for line in text_of("env.example").splitlines() if line and not line.startswith("#"))
     needed = re.findall(r"^(\w+)=", (ROOT / ".env.example").read_text(encoding="utf-8"), re.M)
-    assert len(needed) == 5
+    assert len(needed) == 6 and "KEEPERS_WORD" in needed
     assert rows == dict.fromkeys(needed, "")
 
 

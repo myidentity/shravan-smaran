@@ -141,6 +141,27 @@ set -a; . /home/app/shravan-smaran.env; set +a
 .venv/bin/python run.py stop --db data/entry.db
 ```
 
+## The keeper's page
+
+On it you lay the scan of an old printed book before the app, have Sarvam's Document AI read it, and see the scan beside what was read ([what it is for](../README.md#a-book-from-a-scan)). It is there only when a word for it stands in the keys' file.
+
+| In `/home/app/shravan-smaran.env` | What it is |
+|---|---|
+| `KEEPERS_WORD` | A word of at least 20 letters, digits, `-` or `_`; with a shorter one the server says so and does not start. Whoever has it can bring scans and spend up to `--rupees-for-scans` a day, so it belongs to nobody but you. Left empty there is no such page, and every address under `/keeper` answers what an address answers that does not exist |
+
+```bash
+python3 -c "import secrets; print(secrets.token_urlsafe(24))"
+```
+
+makes one. Put it into the file, start the server anew, and open `https://example.org/keeper/` with the word behind it, once in each browser: it leads on to `/keeper`, and the word does not stand in the address bar any more. After the server was started anew the
+word has to be opened once more. It stands in no log of the app; that the proxy keeps no address of a request that failed (below) guards it as it guards a club's link.
+
+- **What is kept:** each scan in a folder of its own, `data/scans/<twelve letters>/`, for the app's user only: the file, what you said of its rights, what Sarvam read, and each page drawn (about 0.3 MB). The twelve letters are the beginning of the file's SHA-256. The machine has to have room for it: a file may have 100 MiB.
+- **To delete a scan:** `rm -r data/scans/<twelve letters>`, as the user `app`, and not while Sarvam is reading it. Whoever brings the same file later pays for its reading again. A book that was made of it stays: it does not need its scan.
+- **The proxy** needs nothing more for it: the Caddyfile here sets no limit to what is sent, and hands it on as it comes.
+- **To shut it:** empty `KEEPERS_WORD` and start the server anew. The scans stay where they are.
+- A page is drawn in a thread beside the server, one at a time: on a laptop each took 0.1 to 0.2 seconds, and some 45 MB of memory while it did.
+
 ## The options
 
 The two programs take the same numbers, and must be given the same, for each counts by its own. Without an option its number is the one in brackets. `python -m server --help`
@@ -186,7 +207,7 @@ says the same.
 
 ## What stays on the machine
 
-`data/entry.db` holds who is in a club, how far each has come, what was asked and said, and the letters of clubs that write; `data/ledger.jsonl` what each request cost. Both can be opened by the app's user
+`data/entry.db` holds who is in a club, how far each has come, what was asked and said, and the letters of clubs that write; `data/ledger.jsonl` what each request cost; `data/scans/` the scans that you brought. All of it can be opened by the app's user
 only, and by whoever is root. The programs log numbers and times, never a name, a link or a word of anybody's. Caddy keeps no log of the site, but it does write
 the whole address of a request that failed into the journal, a club's link and the visitor's own address with it, unless it is told not to: that is what the braces at the top of
 the Caddyfile are for.

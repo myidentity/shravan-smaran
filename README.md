@@ -88,6 +88,7 @@ words herself finds them in the text, like plates in a book.
   Then a third book, and it comes from a scan: the first part of "Koti Chennaya" by Panje Mangesh Rao, an old story of the Tulu country, printed in 1924 and read from the scan of that printing by Sarvam's Document AI. It is the first book here in the language it was written in: the Kannada is
   the book's own, put right in nine places with the scan beside it, and the English is made by AI. 88 lines, nine minutes and a half in Kannada and nine and a third in English, eight voices, three cards, and under each sentence the paragraph of the printed page from which it was read
   ([how a scan becomes lines](#a-book-from-a-scan)). With it stands a shelf of 21 books.
+  And a page for whoever keeps the app: a scan is brought there, Sarvam reads it in seconds, and each page stands beside what was read from it, line for line, with a thin frame round each piece of text that lights up together with its words ([the keeper's page](#the-keepers-page)).
 
 ## Run it
 
@@ -197,10 +198,27 @@ These are the numbers of the third run: what the first two showed was mended, so
 ## A book from a scan
 
 "Koti Chennaya" comes from the pictures of its pages. A scan of the printing of 1924 lies in the Internet Archive; twenty of its 77 pages were given to **Sarvam's Document AI** (`sarvam-vision`) in one job, for Rs 10, and eight seconds later their text was there, block by block, each with its place on
-the page, what it is taken for (a paragraph, a head, a page number) and how sure Sarvam is. From there it goes on by commands ([the book's README](book/koti_chennaya/README.md) has all of it):
+the page, what it is taken for (a paragraph, a head, a page number) and how sure Sarvam is.
+
+### The keeper's page
+
+Whoever keeps the app can bring such a scan on a page of their own, `/keeper`. It is there only when a word of theirs stands in the server's environment ([how it gets one](deploy/README.md#the-keepers-page)); to everybody else every address under it answers as if it did not exist, for a book under copyright must not come onto a public address by
+somebody's hand, and reading costs money. In this order:
+
+1. **Its rights, before the file.** The book's name and writer, the year of his death, the pages that say so, where the scan lies and what its host says of its rights. The rule that guards the shelf decides (`book/shelf.py`): without all of it no file is taken. The code looks whether all is said, and opens none of these pages.
+2. **Its scan:** one PDF, at most 20 pages and 100 MiB. A longer book is brought in parts.
+3. **The price,** Rs 0.50 a page. Nothing is sent before it is pressed, and one press is one job, also when the server is stopped in between. A file that was read before is known by its bytes, and its reading opens at once, for nothing.
+4. **What was read,** beside each page of the scan. What Sarvam took for a head, a foot or a page's number stands there pale, as left out. A piece of which Sarvam was less than 0.80 sure is marked with its number. The page says too that what is not marked can be wrong.
+
+It knows the scan of "Koti Chennaya", shows the lines that were cut from it, and leads to the book. Of any other scan it says that it is not on the shelf yet, and what is still missing: **no press makes a book of a scan.** Somebody has to read it beside the page, to say where a part begins and ends and at
+which line's end a word goes on, to write what the app must know of it (its names, who speaks, what may not be told too early), to run the commands, and to start the app anew.
+
+### From the reading to the book
+
+From there it goes on by commands ([the book's README](book/koti_chennaya/README.md) has all of it):
 
 1. `book.fetch` brings the pages that the book is made of, as Sarvam gave them.
-2. `book.cut` joins the blocks to one text and cuts it into lines, by a table that was written by hand beside the scan. The table says what no code can know: which blocks are the story, and where a word goes on over the end of a printed line, for this printing breaks its words there without a hyphen.
+2. `book.cut` joins the blocks to one text and cuts it into lines, by a table that an AI wrote with the scan beside it. The table says what no code can know: which blocks are the story, and where a word goes on over the end of a printed line, for this printing breaks its words there without a hyphen.
 3. The same table says what was put right: nine words of some 770, seven of them slips of the reading and two of the printer. Each was found by holding the reading against the same pages as people had typed them on Kannada Wikisource, or by looking at the scan; where those two differed, twenty times of
    twenty-eight it was the reading that had what stands on the page.
 4. `book.scan_pictures` cuts the pictures out of the scan: under each sentence stands the paragraph from which it was read.
@@ -265,7 +283,7 @@ Without it Milestone One's cards are there, and cannot be heard. A card of your 
 ### What a day may use up
 
 Anybody who finds the address can ask, so there is a most for everything. A day begins at five in the morning in India (for a card it begins at midnight, also in India, wherever you are). When something is used up, the book still
-reads, by ear and by eye. Each number is an option of `run.py start`:
+reads, by ear and by eye. Each number is an option of `run.py start`. What the keeper has read on [their page](#the-keepers-page) is counted apart, 20 rupees a day at most (`--rupees-for-scans`), and takes nothing from the readers:
 
 | What | One person who reads alone | One address | Everybody |
 |---|---|---|---|
@@ -311,7 +329,7 @@ They send nothing to Sarvam or LiveKit and cost nothing. Some drive a real brows
 | `book/say.py`, `book/record.py` | `bulbul:v4-flash` | says a sentence in Svaram's voice, and every line of the book: the storyteller's in that voice, and what somebody in the story says in theirs |
 | `book/translate.py`, `book/text.py` | `sarvam-105b` | puts a sentence, and the book, into another language, and reads its own work again |
 | `book/find_names.py` | `sarvam-105b` | finds the book's names and spells each in the scripts that the book is put into |
-| `book/scanned.py` cuts what came of it | Document AI, `sarvam-vision` | read the scan of "Koti Chennaya". The call itself was made once, and is not in this repository yet |
+| `book/read_scan.py`, for the keeper's page | Document AI, `sarvam-vision` ("Parse") | reads the scan of an old book, up to twenty pages at once: the text, its place on the page, what each piece is taken for, how sure it is. `book/scanned.py` cuts lines from what came |
 | `book/ear.py`, `book/heard.py` | `saaras:v4` | hears whether a line starts at its second, for every other line; and whether each line of another voice than the storyteller's says all its words |
 | `book/apart.py` | `bulbul:v4-flash`, `saaras:v4` | lets the voices of a part say the same three lines, to measure whether they can be told apart |
 | `worker/ear.py` | `saaras:v4`, live | hears a question, only while that person's microphone is open |
@@ -343,7 +361,7 @@ also to who comes into the club later;** through the app's server it goes to Sar
 wrote it and in each of those languages; taken back, its words are deleted there in every language, and only that you wrote one that day is kept. If you leave the club, your place, your questions and your cards stay with you, and what you wrote stays with the club, under your name, and nobody can take it back.
 A question of yours comes back to your own page, as a card, and to nobody else's. **What is said in a talk is heard by everybody in it.** While your microphone is open there,
 it goes to Sarvam too, and what you said is kept in the same file, in English, with your number beside it, so that Svaram knows what the talk is about. What
-is said before the book begins, or between two talks, goes only to the others: Svaram is not there. An open evening, with what you said in it, is deleted after its day. **What you ask the shelf is kept nowhere:** it goes through the app's server to Sarvam and back, and stands in no table and no log. No sound is kept. Who runs the app can open the file, no other user of that machine can. How each message
+is said before the book begins, or between two talks, goes only to the others: Svaram is not there. An open evening, with what you said in it, is deleted after its day. **What you ask the shelf is kept nowhere:** it goes through the app's server to Sarvam and back, and stands in no table and no log. No sound is kept. **A scan that the keeper brings goes to Sarvam,** when its price is pressed, without its file's name and without what was said of the book; the file, the reading and what was said of its rights lie on the machine until they are deleted there. Who runs the app can open the file, no other user of that machine can. How each message
 travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page loads its letters from Google Fonts, so Google sees that a browser opened it.
 
 ## What does not work yet
@@ -380,7 +398,7 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
   were put right by the AI that wrote this code ([which](book/hungry_stones/README.md)). No reader of Bengali or of Kannada has read any of it, and nobody has listened to it from beginning to end. What its twelve pictures add is made up.
 - **Of "Koti Chennaya" only the first part can be read,** in its own Kannada and in English: 88 lines, the first five pages of the printing. It is in no other language, and what was said above of clubs, letters and talks holds for it too. A slip of the reading that the typed pages share, or that makes another good
   word, can still stand in the Kannada. Near its end a minister shouts an insult at a woman in labour that names her community; the app reads it as the book has it.
-- **No scan can be brought through the app,** and nothing in this repository sends one to be read: the reading of this one was made once, beside it.
+- **A scan that is brought becomes no book by itself,** and where a part begins and ends cannot be chosen on the keeper's page: the lines are cut by a table in a file, and the page shows them. It reads print, not handwriting; it was tried with one book, and in Kannada alone. Whether what was said of a book's rights is true, no code looks.
 - Of the 42 nights of "Shyam's Mother" a part of two can be read, in English and Kannada: the second half of Night One, about six minutes, and the second half of Night Two, about nine. The half of Night Two before it is not told. The app calls each of these two parts a milestone. **Only they and the part of "The Hungry Stones" have watercolours,** ten and twelve of them, and twelve. Their faces are
   much alike: the mother and the aunt of Milestone Two share one, and are told apart by the colour of the sari. What the pictures add to the book's lines ([all of it](book/wash/README.md)) is made up,
   and nobody who knows a Konkan house or harbour of 1900 has looked at them. There is no picture on a card, on the first screen or in a talk.

@@ -21,12 +21,14 @@ under the sentence: a watercolour, or in a book that was read from a scan the pr
   given of a person, `discussion/told.py` the one that builds it of a talk. `written.py`, `smaran/own.py` and `letters.py` run in the server's process.
 - `page/`: what the browser gets: plain HTML, CSS and modules, no build step. All words in `page/words/`, one file a language. Two looks: the bench
   (`css/bench.css`) and, wherever the book itself is read, its own sheet (`css/sheet.css`). Every colour is named in `bench.css`.
+- `keeper/`: the page of whoever keeps the app, on which a scan is brought and read (`book/read_scan.py`, `book/scans.py`). **It never moves under `page/`, which is handed out to everybody:** `server/keeper.py` is the one gate before all of it, and
+  whoever has not opened its word must not learn from any address that it is there (`tests/test_keeper_gate.py`). It is in English alone, for one person.
 - `deploy/`: how it runs on a machine; every option of the two programs is explained there, and a test looks that none is missing.
 - `tests/`: the tests. `made_night.py` is a book of two nights, of ten lines and of eight, with made-up pictures (`made_pictures.py`), `made_second.py` a second book of six lines beside it, `made_third.py` the third book's own texts with a made-up sound, `real_night.py` the book's own lines
   and pictures with a made-up sound, `stand_in.py` and `worker_stand_ins.py` stand in for Sarvam,
-  `made_call.py` for LiveKit, `phone.py` is a pretend phone.
+  `made_call.py` for LiveKit, `phone.py` is a pretend phone, `made_scan.py` makes small PDFs, `keeper_browser.py` is a laptop with the keeper's page.
 
-`server/`, `worker/`, `page/` and each book's folder have a README that says what each file is for.
+`server/`, `worker/`, `page/`, `keeper/` and each book's folder have a README that says what each file is for.
 
 ## Run and test
 

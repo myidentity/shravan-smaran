@@ -115,7 +115,8 @@ export function followPages(app) {
   const first = app.querySelector(".spread");
   if (watched.first === first) return mark();
   watched.eye?.disconnect();
-  watched = { first, here: null, eye: null };
+  watched = { first, here: first?.id, eye: null };
+  mark();
   if (!first) return;
   watched.eye = new IntersectionObserver((seen) => seen.filter((one) => one.isIntersecting).forEach(({ target }) => ((watched.here = target.id), mark())), { rootMargin: "-45% 0px -50%" });
   app.querySelectorAll(".spread, .cut").forEach((one) => watched.eye.observe(one));

@@ -1,7 +1,7 @@
 """A book that was read from the scan of its printing: the blocks that Sarvam found on its pages joined to one text, and that text cut into lines. Free.
 
 `python -m book.fetch --book koti_chennaya` brings the reading, `python -m book.cut --book koti_chennaya` cuts it. What no code can know stands in a table that
-was written by hand, with the scan beside it: `night-01.scan.json` in the book's folder. The rule:
+is written with the scan beside it: `night-01.scan.json` in the book's folder. The rule:
 
 1. Only the blocks that the table names are in the text, in the order in which they are read. One that Sarvam tagged as the head or the foot of a page or as its
    number is refused even if it is named, and so is a table that passes over any other block without saying why it is left out.

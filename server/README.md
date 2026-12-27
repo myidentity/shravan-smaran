@@ -9,7 +9,7 @@ change. What it says to the page and to the worker, and what it never says, is a
 ```
 
 The first needs `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, the worker's `AGENT_NAME` and `SARVAM_API_KEY` in the environment, for it answers
-what is asked in writing; `--limit` is in rupees, over everything the ledger holds. It listens on this machine only. The second prints two addresses: the club's
+what is asked in writing; with `KEEPERS_WORD` there too it has a page for whoever keeps the app; `--limit` is in rupees, over everything the ledger holds. It listens on this machine only. The second prints two addresses: the club's
 link, for everybody, and the inviter's own.
 
 | File | What it does |
@@ -56,6 +56,8 @@ link, for everybody, and the inviter's own.
 | `leaving.py` | leaving a club, in the store and on every page: what stays hers, what stays theirs, and who starts things after her |
 | `figures.py` | which figure somebody has on every page: one for each of a club, for good |
 | `names.py`, `hour.py` | a name as it may be shown; the hour at which a club meets, as it is chosen and as it is told |
+| `keeper.py` | the gate of the keeper's page ([keeper/](../keeper/README.md)): ONE function answers everything under `/keeper`, for every method, and whoever has not opened the word gets from it what an address gets that does not exist |
+| `keeper_desk.py`, `keeper_tells.py` | what the keeper can do there, the rights before the file and the price before the press; and what the page is told of a scan, of a job at Sarvam, and of the book that was made of this very file. The road to Sarvam is `book/read_scan.py`, what is kept `book/scans.py` |
 | `settings.py` | what is read from the environment, and the names that the worker must know too |
 
-Its log holds the numbers of clubs and people, never a name, a link, a secret or a token.
+Its log holds the numbers of clubs and people, and of a scan the twelve letters that are made of its bytes; never a name, a link, a secret, a token, the keeper's word or a letter of a book that was brought.
