@@ -52,6 +52,17 @@ The files here hold made-up places: `example.org`, the user `app`, `/home/app`. 
    **It can be opened only when all of this lies there for English and Kannada.** If one file is missing the shelf says that this book is not here yet, and everything else goes on as before; whoever had it open finds the first book open, and their place in the
    second is kept.
 
+   Its second part the same, into `data/sound/hungry_stones/night-02/`, a part and twelve files of cards again, of the cards 10005, 10008 and 10009:
+
+   ```bash
+   .venv/bin/python -m book.record --book hungry_stones --night 2 --lang en --part 1 --yes
+   .venv/bin/python -m worker.smaran.night --book hungry_stones --night 2 --sounds --limit 50 --yes
+   ```
+
+   If one file of it is missing the book is here with its first part alone. To go back to code that knows the first part alone, the store need not go back: it is the same version. But whoever stands in the second part has a line
+   there of which that code has no text, and every question of theirs would break off. Stop both units, lay a copy of the store away, and take back what is of lines 10053 on: in `places` line and furthest line to 10052, and the cards from number 10004 to 20000,
+   the questions and the asks of those lines, with their cards. What was read, asked and kept of the second part is lost then, and nothing else; the newer code finds everybody at the end of the first part again, with "Begin" before them.
+
    The third book the same, into `data/sound/koti_chennaya/night-01/<language>/part-1.m4a`, and the voices of its three cards beside it, twelve files, of the cards 20002, 20003 and 20005:
 
    ```bash
@@ -66,11 +77,12 @@ The files here hold made-up places: `example.org`, the user `app`, `/home/app`. 
    .venv/bin/python -m worker.smaran.night --book koti_chennaya --night 2 --sounds --limit 50 --yes
    ```
 
-   If one file of it is missing the book has one milestone, and everything else goes on as before.
+   If one file of it is missing the book has one milestone, and everything else goes on as before. The way back is that of the second part of the second book, with these numbers: in `places` line and furthest line to 20088; away go the cards from number
+   20006 on, and the questions and the asks of lines 20089 on, with their cards.
 
    What was said of the second holds for the third. Neither of the two needs the other. The scan it was read from is not needed to run the app: its pictures and its lines come with the code.
 
-   The pictures need nothing: the ten files of Night One and the twelve of Night Two (`book/shyamchi_aai/pictures/`, 2.5 MB together), the twelve of the second book (`book/hungry_stones/pictures/`), the 36 of the third (`book/koti_chennaya/pictures/`, 2.2 MB) and the page's paper come
+   The pictures need nothing: the ten files of Night One and the twelve of Night Two (`book/shyamchi_aai/pictures/`, 2.5 MB together), the 23 of the second book (`book/hungry_stones/pictures/`, 2.6 MB), the 36 of the third (`book/koti_chennaya/pictures/`, 2.2 MB) and the page's paper come
    with the code. So do the books of the shelf and their vectors (`book/shelf.json`, `book/shelf_vectors.json`): asking the shelf wants the key, and nothing else.
 
    The voice of Night One's three cards is made in the same way, once for all languages that have their sound: six files a language beside the part's,

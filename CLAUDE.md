@@ -24,7 +24,7 @@ under the sentence: a watercolour, or in a book that was read from a scan the pr
 - `keeper/`: the page of whoever keeps the app, on which a scan is brought and read (`book/read_scan.py`, `book/scans.py`). **It never moves under `page/`, which is handed out to everybody:** `server/keeper.py` is the one gate before all of it, and
   whoever has not opened its word must not learn from any address that it is there (`tests/test_keeper_gate.py`). It is in English alone, for one person.
 - `deploy/`: how it runs on a machine; every option of the two programs is explained there, and a test looks that none is missing.
-- `tests/`: the tests. `made_night.py` is a book of two nights, of ten lines and of eight, with made-up pictures (`made_pictures.py`), `made_second.py` a second book of six lines beside it, `made_third.py` the third book's own texts with a made-up sound, `real_night.py` the book's own lines
+- `tests/`: the tests. `made_night.py` is a book of two nights, of ten lines and of eight, with made-up pictures (`made_pictures.py`), `made_second.py` a second book of six lines beside it, `made_stones.py` the second book's own two parts and `made_third.py` the third book's own texts, each with a made-up sound, `real_night.py` the book's own lines
   and pictures with a made-up sound, `stand_in.py` and `worker_stand_ins.py` stand in for Sarvam,
   `made_call.py` for LiveKit, `phone.py` is a pretend phone, `made_scan.py` makes small PDFs, `keeper_browser.py` is a laptop with the keeper's page.
 

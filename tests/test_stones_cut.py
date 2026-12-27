@@ -38,11 +38,11 @@ def test_it_is_sentences_2_to_44_of_the_story_and_each_stands_whole_in_its_lines
 
 
 def test_neither_the_title_nor_what_comes_after_the_part_is_in_a_file_of_the_book():
-    """They stay in the pages as those were fetched: no model is given them."""
+    """They stay in the pages as those were fetched: no model is given them. What the second part has of them is in its own files alone."""
     others = [SENTENCES[0].rstrip("।"), *(sentence for sentence in SENTENCES[44:] if len(sentence) > 14)]
     assert len(others) > 145
-    beside = [file for file in BOOK.folder.rglob("*") if file.is_file() and file.parent.name != "source" and file.suffix in (".tsv", ".txt", ".json", ".md")]
-    assert beside
+    beside = [file for file in BOOK.folder.rglob("*") if file.is_file() and file.parent.name != "source" and file.suffix in (".tsv", ".txt", ".json", ".md") and not file.name.startswith("night-02.")]
+    assert len(beside) > 15
     for file in beside:
         text = file.read_text(encoding="utf-8")
         assert [sentence for sentence in others[1:] if sentence in text] == [], file.name

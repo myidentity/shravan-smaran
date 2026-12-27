@@ -108,6 +108,8 @@ ONE, TWO = Taken(first=1, last=354, line=1), Taken(first=112, last=220, line=355
 # From the journey home to the evening on the lowest step, where he turns round. The page's title before it, which is the book's name, and all that follows
 # are in no file of lines.
 STONES = Taken(first=2, last=44, line=10001, cut_into=52)
+# From the footsteps on the stair to the next evening in the great hall, where he laughs aloud in the dark. An AI chose where it ends.
+STONES_TWO = Taken(first=45, last=79, line=10053, cut_into=48)
 # From the chief who treads on a thorn to the day on which the two heroes of the book are given their names: pages 1 to 5 of the printing.
 KOTI = Taken(first=1, last=83, line=20001, cut_into=88)
 # And on to the day on which both fields are sown: pages 6 to 9, whose sentences are counted anew. The last page goes on after it, and that is in no file of lines.
@@ -131,7 +133,10 @@ BOOKS = {
             "hungry_stones",
             original="bn",
             line=10001,
-            nights={1: OneNight(1, parts={1: STONES.lines}, read=1, taken=STONES)},
+            nights={
+                1: OneNight(1, parts={1: STONES.lines}, read=1, taken=STONES),
+                2: OneNight(2, parts={1: STONES_TWO.lines}, read=1, taken=STONES_TWO),
+            },
             into=("en", "kn"),
             at_once=7,
             apart="hungry_stones",
