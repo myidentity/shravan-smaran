@@ -84,7 +84,7 @@ def test_the_command_paints_a_picture_of_the_book_it_is_given(browser, monkeypat
     assert apart(opened((tmp_path / "12.webp").read_bytes()), opened(bytes_of("12"))) <= AS_GOOD_AS_THE_SAME
 
 
-@pytest.mark.parametrize("asked", [["--night", "2"], ["13"]])
+@pytest.mark.parametrize("asked", [["13"]])
 def test_the_command_refuses_plainly_what_the_book_has_not(monkeypatch, capsys, tmp_path, asked):
     monkeypatch.setattr(sys, "argv", ["book.wash", *asked, "--book", "hungry_stones", "--into", str(tmp_path)])
     assert main()

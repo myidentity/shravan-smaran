@@ -1,7 +1,7 @@
-# The Hungry Stones: its first part
+# The Hungry Stones: its first two parts
 
-*Kshudhita Pashan* ("The Hungry Stones") is a story by Rabindranath Tagore, written in Bengali in 1895. Its first part is here as numbered lines in Bengali,
-English and Kannada, with the second at which each line starts in the sound. The app calls the part "The white palace".
+*Kshudhita Pashan* ("The Hungry Stones") is a story by Rabindranath Tagore, written in Bengali in 1895. Its first two parts are here as numbered lines in Bengali,
+English and Kannada, with the second at which each line starts in the sound. The app calls the first "The white palace" and the second "The great hall".
 
 **The Bengali is the story's own text. The English and the Kannada are translations made by AI and read again by AI. No reader of Bengali or of Kannada has
 checked them, and there are mistakes in them. The voice is made by AI too.**
@@ -9,10 +9,11 @@ checked them, and there are mistakes in them. The voice is made by AI too.**
 | File | What it is |
 |---|---|
 | `source/` | the pages as Bengali Wikisource gave them, never edited: the 24 pages of the printing, by their numbers, and `title.wikitext`, which puts them together; `pages.json` names each page's revision and date |
-| `night-01.bn.tsv` | the Bengali of the part, numbered 10001 to 10052. **Frozen**: everything else points at these numbers |
-| `names.bn.tsv` | the nine names in the part, looked over against the text |
+| `night-01.bn.tsv` | the Bengali of the first part, numbered 10001 to 10052. **Frozen**: everything else points at these numbers |
+| `night-02.bn.tsv` | the Bengali of the second part, numbered 10053 to 10100. Frozen too |
+| `names.bn.tsv` | the nine names in the first part, looked over against the text; the second has two of them and no new one |
 | `names.json` | each name spelled in Bengali, English and Kannada |
-| `about.txt` | what Svaram knows of the book itself, its writer and this app, and all that it knows of them (`book/about.py`); nothing of what happens in the story after its first part |
+| `about.txt` | what Svaram knows of the book itself, its writer and this app, and all that it knows of them (`book/about.py`); nothing of what happens in the story after its first part, whichever parts are here |
 | `night-01.en.tsv`, `night-01.kn.tsv` | the lines in English and in Kannada, with the same numbers |
 | `night-01.<language>.second-read.tsv` | the lines that were put right: as they were, as they are, and by whom where it was not Sarvam's model |
 | `night-01.<language>.part-1.times.json` | the second at which each line starts in the part's sound file |
@@ -22,19 +23,22 @@ checked them, and there are mistakes in them. The voice is made by AI too.**
 | `night-01.people.txt` | who lives in the story, by the names of `names.json`, one on a line |
 | `night-01.called.json` | what the app calls the part |
 | `night-01.part-1.pictures.json`, `pictures/` | at which line each picture comes, and the twelve pictures |
-| `night-01.part-1.cards.json` | the three cards of the part, their numbers from 10001 on |
+| `night-01.part-1.cards.json` | the three cards of the part, their numbers from 10001 on; those of the second part go on after them |
 | `night-01.made.json` | which part has text and which has sound, in which language |
 
+The other files of the second part are called as those of the first, `night-02.` in place of `night-01.`; it has eleven pictures, and nobody lives in it under a name, so its `people.txt` is empty.
 The files are called as those of the first book, so a part of a book is a "night" here too. **A line says its book by its number:** the first book keeps 1 to
 9999, this one begins at 10001 (`book/books.py`).
 
 ## Which part of the story is here
 
-Sentences 2 to 44 of the story, 43 of its 195: from the journey home to the evening on the lowest step, where he turns round. Its first sentence is its title,
-which is the book's name. The title and the sentences after the part are in `source/`, as Wikisource gave them, and in no file of lines: no model is given them.
+The first part is sentences 2 to 44 of the story, 43 of its 195: from the journey home to the evening on the lowest step, where he turns round. The second is sentences 45 to 79, the 35 that follow: he hears
+many feet come down the stair and women bathe in a river in which nobody is, a wind ends it, and on the next evening he comes home early to the great hall, where he laughs aloud in the dark.
+**An AI chose where the second part ends:** about as long as the first, at the end of a whole evening. The story's first sentence is its title,
+which is the book's name. The title and the sentences after the second part are in `source/`, as Wikisource gave them, and in no file of lines: no model is given them.
 
 Two people say "I", one after the other, and neither has a name: up to line 10019 one of the two kinsmen in the train, from 10020 on the stranger who tells them
-his story.
+his story. All of the second part is his.
 
 ## How the pages became lines
 
@@ -43,11 +47,12 @@ again and cuts it; the whole rule stands at its top. In short: a sentence runs o
 one word again, unless the story writes that word with a hyphen on another page too. A sentence ends at its danda (।).
 
 **Tagore's sentences are long, so one of more than 160 letters is cut in two:** at the semicolon, dash or comma nearest its middle, and where it has none, before
-"এবং" (and) or "তখন" (then). In one sentence the printing has lost a stop, and it is cut there; the stop is not put in. So 43 sentences are 52 lines. Two have no
-place to cut them at and stay longer: 10023 with 182 letters and 10028 with 238.
+"এবং" (and) or "তখন" (then). In one sentence the printing has lost a stop, and it is cut there; the stop is not put in. So 43 sentences are 52 lines, and the 35 of the second part 48. Five have no
+place to cut them at and stay longer: 10023 with 182 letters, 10028 with 238, 10058 with 199, 10071 with 205 and 10083 with 189.
 
 Nothing is put right in the Bengali. The printing also has no stop after "সে গান নাই" in line 10029, and no "না" (not) at the end of line 10032, where the old
-clerk forbids him to spend the night: the translations say "never", as the sense wants it.
+clerk forbids him to spend the night: the translations say "never", as the sense wants it. In line 10068 it has run the river's name together with a word before it, and in 10071 it has one letter of it wrong:
+the lines stand as they are printed, and the translations say Shusta.
 
 ## How it is made
 
@@ -62,19 +67,19 @@ clerk forbids him to spend the night: the translations say "never", as the sense
 .venv/bin/python -m book.ear --book hungry_stones --lang kn --part 1     # hears every other line at the second it should start
 ```
 
-The last six cost, and send nothing until you add `--yes`. `sarvam-105b` finds and spells the names and makes and reads the texts, `bulbul:v4-flash` speaks them,
-`saaras:v4` listens. The sound is in `data/sound/hungry_stones/night-01/`, outside git.
+With `--night 2` each does the same for the second part. The last six cost, and send nothing until you add `--yes`. `sarvam-105b` finds and spells the names and makes and reads the texts, `bulbul:v4-flash` speaks them,
+`saaras:v4` listens. The sound is in `data/sound/hungry_stones/night-01/` and `night-02/`, outside git.
 
 ## Who speaks, and in which voice
 
 Two people say "I" here, and each has a voice of his own, the same in both languages: the lines up to 10019 are read by the storyteller of every book (`aparna_en_companion`), and from 10020 on the stranger tells his story himself, 33 lines
 (`rustom_en_suspense`, a man's voice that Sarvam made for suspense). Nobody else is quoted word for word. Four men's voices were tried on three lines each. Code measured how high the two are (`book/pitch.py`); three semitones were asked for: 8.6 lie between them
 in English and 8.5 in Kannada on those three lines, 9.2 and 7.4 on all lines of the part. The machine's ear then heard each of the 33 new lines from beginning to end: 33 say their words in English and 32 in Kannada; in 10047 it wrote as two words what the line
-has as one. **No person had heard the two voices side by side before they were put in.**
+has as one. **No person had heard the two voices side by side before they were put in.** In the second part every line is the stranger's, in the same voice, and the machine's ear heard each from beginning to end: 48 of 48 say their words in English, 48 of 48 in Kannada.
 
 ## What the machine's ear found
 
-The part lasts 7 minutes 3 seconds in English and 8 minutes 3 in Kannada. What follows is of the first recording, in one voice; the storyteller's lines are still the same, and code has found every line of the new files at its second.
+The first part lasts 7 minutes 3 seconds in English and 8 minutes 3 in Kannada, the second 7 minutes 31 and 7 minutes 49. What follows is of the first recording, in one voice; the storyteller's lines are still the same, and code has found every line of the new files at its second.
 Every odd-numbered line was listened to for four seconds from the second where it
 should start. A start matches when 0.7 or more of the words heard are words said there: **26 of 26 matched in English, 26 of 26 in Kannada.** The even lines among
 those put right by hand and the last line were heard too, and matched. With the English cut one line late on purpose, 0 of 20 did, so the check does see a wrong
@@ -95,23 +100,48 @@ or of Kannada has read them.**
 | 10013 | Kannada | a word that is none | rapt with devotion |
 | 10045 | Kannada | the sand lay "crosswise", in the light of midday | on the other bank, in the late light |
 
-A test finds an eighth. Whoever makes this text anew (`book.text --anew`) loses them.
+In the second part it was eleven lines, three in English and eight in Kannada, each after one more paid pass, by the same AI and under the same reserve:
+
+| Line | Language | What had been wrong | What it says now |
+|---|---|---|---|
+| 10060 | English | what was invisible then "is" so now | as they were invisible to me, so I too, it seemed, was invisible to them |
+| 10086 | English | the hall "fills its vast emptiness" | it is filled with it, and resounds |
+| 10092 | English | a sentence without a beginning | it was as if the scent entered my nostrils |
+| 10065 | Kannada | a wrong form of "all their talk" | the right one |
+| 10069 | Kannada | a form of "rose" that is none | the right one |
+| 10083 | Kannada | the sound of his wheels startled him | it startles the lonely road |
+| 10086 | Kannada | the Bengali word for the sound, in Kannada letters | the hall resounds |
+| 10089 | Kannada | there was "no address" for who had fled where | nobody could tell |
+| 10092 | Kannada | two Bengali words in Kannada letters | the scented paste for the hair that was left from days long gone, and "as if" |
+| 10095 | Kannada | the crystal drops sounded like a "cradle" | they tinkle |
+| 10099 | Kannada | a Bengali word at its head that is none in Kannada | without it |
+
+A test finds one more in either part. Whoever makes a text anew (`book.text --anew`) loses them. **Bengali has no capitals, and in two English lines of the second part, 10094 and 10098, the model had written a small letter where
+a sentence begins, or "i" for "I": there code set the letter and changed no word** (`with_its_capitals` in `book/text.py`).
 
 Five spellings of names were chosen by hand too: Barich and Swachchhatoya in English, Kolkata, Mahmud and the Nizam in Kannada. And so were the meanings of
-some old or rare words, which the model is told for the English (`book/prompts_stones.py`), and two words that Kannada writes the same in every line, for the
-palace and for the duty on cotton (`FIXED_WORDS` in `book/names.py`).
+some old or rare words, which the model is told for the English (`book/prompts_stones.py`), and nine words that Kannada writes the same in every line, two for the first part, the
+palace and the duty on cotton, and seven for the second: the hall, the hat, the cart, the crickets, the veranda, the crane, and the river where the printing has its name wrong (`FIXED_WORDS` in `book/names.py`).
 
 There will be other mistakes that nobody has seen. The AI doubts these lines and left them as they are: in Kannada 10009 (the stranger is spoken of without
 respect here), 10024 and 10046 (the word for the steps to the river also means hills), 10029 (the feet strike the stone, where their tread is meant) and 10041
 (the stomach is left out); in English 10002 (it does not say who took him for that), 10010 ("no claim to science", for "no knowledge of it") and 10048 ("the nearer
-hill", for "the hills near by").
+hill", for "the hills near by"). In the second part, in English: 10055 (it halts), 10061 and 10062 (stiff), 10064, 10078 ("behind a horse" says what a carriage is), 10083 (the road is "tree-shadow-dense"), 10088 (the hall is a room here), 10089 ("paths", for passages) and
+10095 (it explains the nahabat, which the Bengali only names); in Kannada: 10056, 10061, 10067 (he looks behind the curtain, where he only would like to), 10068 (the close air is damp, and its last words hang loose), 10074 (the goddess is a ruinous woman),
+10078, 10080 (it does not say that something pulls) and 10098.
 
-## The three cards
+## The three cards of the first part
 
 `python -m worker.smaran.night --book hungry_stones` makes them, as those of the first book: a model writes six in English from the lines, each is proved against them, put into Kannada and read back. Only 14 of the 52
 lines are short enough to stand on a card in every language, so the writer is told which. Four makings gave one card, a thin one; the fourth broke off when Sarvam refused more requests. Three cards of the fourth had been proved and fell by nothing but
 their title; they went on from its record with a title asked for anew (`--titles RECORD`), through every check again: these are the three, on lines 10033, 10034 and 10052. No word of them was changed by hand. The AI that
 wrote this code read them against the Bengali, and no person has. The second had a title at first that said the half which is not the point, "They work until evening time"; it was asked for another one, and has it since the next morning.
+
+## The three cards of the second part
+
+They were made in the same way with `--night 2`, their numbers going on after those of the first: 10005, 10008 and 10009, on lines 10060, 10077 and 10080. Sixteen of the 48 lines are short enough to stand on a card. Three makings gave
+six cards that stood by every check, of 48; two other cards were asked for other titles, and none held. Three of the six were dropped in the reading, because they say one feeling twice or stop short of what the line tells. No word was changed by hand. The machine that puts the Kannada
+back into English doubted the title of 10009 and the question and the title of 10008; the AI that wrote this code read them, found the same said, a little stiffly, and kept them. No person has read them.
 
 ## The sheet of facts
 

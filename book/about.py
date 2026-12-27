@@ -9,7 +9,7 @@ says of the other books comes from the shelf too (`book/other_books.py`).
 import copy
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 
 from book import other_books
@@ -37,6 +37,7 @@ class OfABook:
     names: dict  # {language: its name, its writer's, and those of whoever else stands on its sheet}, none of which stands in its lines
     has_nights: bool  # whether it counts its parts as nights itself. Where it does not, "the second night" is one in the story
     parts: int  # so far the numbers of its milestones go in a question
+    both: dict = field(default_factory=dict)  # {language: (a name of it that somebody in the story bears too, the words beside which in one sentence it is the book)}
 
 
 BOOKS = {
@@ -50,14 +51,22 @@ BOOKS = {
         has_nights=False,
         parts=20,
     ),
-    # "Koti" and "Chennaya" each stand in its last lines, and so may "Koti and Chennaya" in an answer about them: only the two names together, as the book is called, are the book.
+    # "Koti" and "Chennaya" are the two brothers it tells of, and the two names together are as the book is called: that is the book only beside a word that nobody says of the two.
     "koti_chennaya": OfABook(
         {
-            "en": "Koti[- ]Chennayy?a|Panje|Mangesha?|Kavishishya|Navodaya|Bantwal|Mangalore|Balasahitya|[Gg]arodis?|[Gg]aradis?|Document AI",
-            "kn": "ಕೋಟಿ[ -]ಚೆನ್ನಯ(?:್ಯ)?(?!ರ)|ಪಂಜೆ|ಮಂಗೇಶ|ಕವಿಶಿಷ್ಯ|ನವೋದಯ|ಬಂಟ್?ವಾಳ|ಮಂಗಳೂರ|ಬಾಲಸಾಹಿತ್ಯ|ಗರಡಿ",
+            "en": "Panje|Mangesha?|Kavishishya|Navodaya|Bantwal|Mangalore|Balasahitya|[Gg]arodis?|[Gg]aradis?|Document AI",
+            "kn": "ಪಂಜೆ|ಮಂಗೇಶ|ಕವಿಶಿಷ್ಯ|ನವೋದಯ|ಬಂಟ್?ವಾಳ|ಮಂಗಳೂರ|ಬಾಲಸಾಹಿತ್ಯ|ಗರಡಿ",
         },
         has_nights=False,
         parts=20,
+        both={
+            "en": (
+                r"\bKoti[- ]Chennayy?a\b",
+                r"\b(?<!in the )(?<!in this )(?:book|story|tale|legend|epic|song)s?\b|\b(?:films?|movies?|wrote|writ(?:er|ten)|author|printed|published|translat\w+|languages?|sings?|sung|shrines?)\b"
+                r"|\bwhat(?:['’]s| is) (?=Koti[- ]Chennayy?a\b(?!['’]))|\babout (?=Koti[- ]Chennayy?a\b(?!['’]))",
+            ),
+            "kn": ("ಕೋಟಿ[ -]ಚೆನ್ನಯ(?:್ಯ)?(?!ರ)", "ಪುಸ್ತಕ(?!ದಲ್ಲಿ)|ಕ[ಥತ]ೆ(?!ಯಲ್ಲಿ)|ಬರೆದ|ಲೇಖಕ|ಸಿನಿಮಾ|ಚಿತ್ರ|ಪ್ರಕಟ|(?<!ಸ)ಮುದ್ರ|ಅನುವಾದ|ಭಾಷೆ|ಹಾಡ|ಕಾವ್ಯ|ಗುಡಿ|ಬಗ್ಗೆ|[ಅಎ]ಂದರೆ"),
+        },
     ),
 }
 # Words by which a text shows that it speaks of this very book as a book, or of its writer. None of them stands in the lines of the book.
@@ -83,7 +92,18 @@ STONE = "ಮೈಲ[ಿು]ಗಲ್ಲು?"  # "milestone" in Kannada, in either
 def _speaks_of(key):
     """{language: by which words a text speaks of the book of this key}."""
     names = BOOKS[key].names
-    return {"en": re.compile(rf"\b(?:{names['en']})\b|{OF_THIS_BOOK}"), "kn": re.compile(f"{names['kn']}|{OF_THIS_BOOK_IN_KANNADA}")}
+    return {
+        "en": re.compile(rf"\b(?:{names['en']})\b|{OF_THIS_BOOK}{_the_book_of_the_two(key, 'en')}"),
+        "kn": re.compile(f"{names['kn']}|{OF_THIS_BOOK_IN_KANNADA}{_the_book_of_the_two(key, 'kn')}"),
+    }
+
+
+def _the_book_of_the_two(key, language):
+    """More of such a pattern: the name that is somebody's too, with one of the words that make it the book before it or after it in the same sentence."""
+    if language not in BOOKS[key].both:
+        return ""
+    name, words = BOOKS[key].both[language]
+    return f"|(?i:{name}[^.?!]*?(?:{words})|(?:{words})[^.?!]*?{name})"
 
 
 @lru_cache

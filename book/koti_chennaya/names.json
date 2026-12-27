@@ -278,5 +278,35 @@
   "stands_as": [
    "ಚೆನ್ನಯ"
   ]
+ },
+ {
+  "kind": "community",
+  "spelled": {
+   "kn": "ಒಕ್ಕಲಿಗ",
+   "en": "Okkaliga"
+  },
+  "stands_as": [
+   "ಒಕ್ಕಲಿಗ"
+  ]
+ },
+ {
+  "kind": "place",
+  "spelled": {
+   "kn": "ಅನಿಲಜೆ",
+   "en": "Anilaje"
+  },
+  "stands_as": [
+   "ಅನಿಲಜೆ"
+  ]
+ },
+ {
+  "kind": "place",
+  "spelled": {
+   "kn": "ಏರಜೆ",
+   "en": "Eraje"
+  },
+  "stands_as": [
+   "ಏರಜೆ"
+  ]
  }
 ]

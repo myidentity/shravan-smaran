@@ -4,6 +4,7 @@
     python -m book.text --lang en --part 2 --yes --limit 20    (sends, and costs)
     python -m book.text --lang en --part 2 --doubt 300 --yes   (has the model read a doubted line once more)
     python -m book.text --lang en --part 2 --anew 300 --yes    (has it make a line anew that the second read leaves as it was)
+    python -m book.text --lang en --part 2 --at-a-time 3 --yes (three lines in a request, where the model thinks past its limit over a whole batch)
 
 `--night 2` is for Night Two; Night One if left out. `--book hungry_stones` is for the second book; the first if left out.
 
@@ -20,6 +21,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -31,7 +33,7 @@ from book.checks import fault_in
 from book.languages import LANGUAGES
 from book.ledger import DATA, Ledger, add_limit_argument
 from book.names import names_for, names_in
-from book.night import add_part_arguments, lines_in, numbers_of, part_in, second_read_file, text_file, write_json, write_lines
+from book.night import add_part_arguments, lines_in, lines_of_the_book, numbers_of, part_in, second_read_file, text_file, write_json, write_lines
 from book.prices import rupees, sarvam_105b_cost
 from book.rows import MOST_GOES_AGAIN, as_rows, ask_until_good, batches, judge, rows_in
 from book.sarvam import NO_RETRIES_BY_THE_KIT, PATIENT, Plain, ask, client_from_environment, run_plainly, tell
@@ -50,12 +52,12 @@ USUAL_TOKENS_IN, USUAL_TOKENS_OUT = 4000, 14000
 
 
 class Maker:
-    """Makes the batches of one night. `english` is empty while the English itself is being made."""
+    """Makes the batches of one night. `english` is empty while the English itself is being made. `at_a_time`: how many lines of a batch stand in one request; all of them if left out."""
 
-    def __init__(self, client, ledger, marathi, english, names, work, sleep=time.sleep, night=1, book=FIRST):
+    def __init__(self, client, ledger, marathi, english, names, work, sleep=time.sleep, night=1, book=FIRST, at_a_time=None):
         self.client, self.ledger, self.sleep, self.night, self.book = client, ledger, sleep, night, book
         self.marathi, self.english, self.names = marathi, english, names
-        self.work = Path(work)
+        self.work, self.at_a_time = Path(work), at_a_time
 
     def batch(self, language, numbers):
         """One batch, first text and second read; from `data/` when it is there and made from the same lines."""
@@ -93,8 +95,14 @@ class Maker:
         return [self.batch(language, numbers) for numbers in todo]
 
     def _from_the_start(self, language, lines):
-        first = self._first_text(language, lines)
-        return (first, *self._second_read(language, lines, first))
+        """Their first text, and what the second read makes of it. The first text is kept until that is there: what was paid for is not lost with the answer after it."""
+        path, made_from = self._file(language, lines).with_suffix(".first.json"), self._made_from(language, lines)
+        there = _with_numbers(json.loads(path.read_text(encoding="utf-8"))) if path.exists() else {}
+        first = there["lines"] if there.get("made_from") == made_from else self._first_text(language, lines)
+        write_json(path, {"lines": first, "made_from": made_from})
+        read = self._second_read(language, lines, first)
+        path.unlink()
+        return (first, *read)
 
     def _with(self, language, numbers, batch, made_new):
         """The batch with those of the new lines that are its own."""
@@ -121,8 +129,7 @@ class Maker:
 
     def _make(self, language, numbers):
         for slipped in range(1 + MOST_GOES_AGAIN):
-            first = self._first_text(language, numbers)
-            changes, doubted = self._second_read(language, numbers, first)
+            first, changes, doubted = self._from_the_start(language, numbers)
             if len(changes) * 2 <= len(numbers):
                 changed = {number: [first[number], line] for number, line in changes.items()}
                 return {"lines": first | changes, "changed": changed, "doubted": doubted, "slipped": slipped}
@@ -153,12 +160,12 @@ class Maker:
                 THINKING_LONGEST if language == "en" else NOT_THINKING,
             )
 
-        return ask_until_good(ask_for, numbers, self._fault_of(language))
+        return ask_until_good(by_halves(ask_for, self.at_a_time), numbers, self._fault_of(language))
 
     def _second_read(self, language, numbers, text, doubted=False):
         """The lines the second read puts right, and those it could not put right in a form the checks let through."""
         changes, refused = {}, {}
-        pieces = [(list(numbers), {}, 0)]  # the lines, what was wrong with the last answer for them, goes so far
+        pieces = [(some, {}, 0) for some in batches(numbers, self.at_a_time or len(numbers))]  # the lines, what was wrong with the last answer for them, goes so far
         while pieces:
             todo, faults, goes = pieces.pop(0)
             if goes > MOST_GOES_AGAIN:
@@ -220,6 +227,24 @@ class Maker:
         return chat(self.client, self.ledger, "text", task, request, thinking, self.sleep)
 
 
+def by_halves(ask_for, at_a_time=None):
+    """The same question; but where the model thought too long to answer it, it is asked for half as many lines at a time. `at_a_time`: so many are asked for from the start."""
+
+    def ask(todo, faults):
+        if at_a_time and len(todo) > at_a_time:
+            return in_pieces(batches(todo, at_a_time), faults)
+        answer = ask_for(todo, faults)
+        if answer is not None or len(todo) == 1:
+            return answer
+        half = len(todo) // 2
+        return in_pieces((todo[:half], todo[half:]), faults)
+
+    def in_pieces(pieces, faults):
+        return "\n".join(ask(some, {number: faults[number] for number in some if number in faults}) or "" for some in pieces)
+
+    return ask
+
+
 def chat(client, ledger, command, task, request, thinking, sleep=time.sleep):
     """One request to the model: its answer's text, or None when it was cut off at the token limit."""
     messages = [{"role": "system", "content": task}, {"role": "user", "content": request}]
@@ -256,11 +281,20 @@ def _with_numbers(batch):
 
 
 DANDA, ENDS_WITH_A_DANDA = "।", ("bn", "hi")
+I_ALONE = re.compile(r"(?<![\w.'’-])i(?![\w-]|\.\w)")
 
 
 def with_its_own_stop(line, language, original):
     """Bengali ends a sentence with a danda, and a model that has just read it sometimes writes one in a language that has a full stop."""
     return line.replace(DANDA, ".") if original == "bn" and language not in ENDS_WITH_A_DANDA else line
+
+
+def with_its_capitals(number, line, written):
+    """A letter alone, and never a word: Bengali has no capitals, and a model that has just read it sometimes begins an English sentence small, or writes "i". `written`: the lines as they
+    were written, by which one knows whether this one begins a sentence or goes on with the one before it."""
+    line = I_ALONE.sub("I", line)
+    before = written.get(number - 1)
+    return line[0].upper() + line[1:] if before is None or before.endswith(DANDA) else line
 
 
 def write_part(language, part, batch_list, folder=None, night=1, book=FIRST):
@@ -272,9 +306,15 @@ def write_part(language, part, batch_list, folder=None, night=1, book=FIRST):
     if path.exists():
         rows = (row.split("\t") for row in path.read_text(encoding="utf-8").splitlines()[1:])
         changes = {int(number): (was, now) for number, was, now in rows if int(number) not in numbers}
+    written = lines_of_the_book(book.original, book=book) if book.original == "bn" and language == "en" else None
+
+    def as_it_is_written(number, line):
+        line = with_its_own_stop(line, language, book.original)
+        return with_its_capitals(number, line, written) if written else line
+
     for batch in batch_list:
-        lines |= {number: with_its_own_stop(line, language, book.original) for number, line in batch["lines"].items()}
-        changes |= {number: tuple(with_its_own_stop(line, language, book.original) for line in pair) for number, pair in batch["changed"].items()}
+        lines |= {number: as_it_is_written(number, line) for number, line in batch["lines"].items()}
+        changes |= {number: tuple(as_it_is_written(number, line) for line in pair) for number, pair in batch["changed"].items()}
     write_lines(text_file(language, folder, night), lines)
     rows = "".join(f"{number}\t{was}\t{now}\n" for number, (was, now) in sorted(changes.items()))
     path.write_text("line\tas it was\tas it is\n" + rows, encoding="utf-8")
@@ -286,6 +326,7 @@ def _arguments(argv):
     add_part_arguments(parser)
     parser.add_argument("--doubt", type=int, nargs="+", default=[], help="have these lines read once more")
     parser.add_argument("--anew", type=int, nargs="+", default=[], help="have these lines made anew, each with its second read")
+    parser.add_argument("--at-a-time", type=int, metavar="LINES", help="so many lines in one request, where the model thinks too long over a whole batch")
     add_limit_argument(parser)
     return parser.parse_args(argv)
 
@@ -319,7 +360,7 @@ def _text(args, env, make_client, data):
         return
     ledger.check(usual)
     written = lines_in(book.original, night=night, book=book)
-    maker = Maker(make_client(env), ledger, written, english, names, book.kept_in(data, "text", night), night=night, book=book)
+    maker = Maker(make_client(env), ledger, written, english, names, book.kept_in(data, "text", night), night=night, book=book, at_a_time=args.at_a_time)
     before = ledger.spent()
 
     def make(numbers):

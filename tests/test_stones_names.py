@@ -7,7 +7,7 @@ import pytest
 from book.books import BOOKS
 from book.find_names import list_of, listed, spelling_fault
 from book.names import JOINERS, lines_of, load_names, names_file, spelling_pattern
-from book.night import lines_in
+from book.night import lines_in, lines_of_the_book
 from book.prompts import TOLD
 
 BOOK = BOOKS["hungry_stones"]
@@ -72,7 +72,7 @@ def test_no_name_of_the_second_book_stands_in_a_line_of_the_first(language):
 
 def test_every_word_that_the_model_is_told_stands_in_the_lines():
     """One that is spelled otherwise would be given to nobody."""
-    text = "\n".join(BENGALI.values())
+    text = "\n".join(lines_of_the_book("bn", book=BOOK).values())
     assert [word for word in TOLD[BOOK.key].words if word not in text] == [] and len(TOLD[BOOK.key].words) > 60
 
 

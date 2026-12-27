@@ -2,12 +2,12 @@
 
     python -m tests.written --set 4 --limit RUPEES --yes
 
-There are eight sets, the fourth in Kannada alone: about what has been read, about what comes later, about a word or a custom, and some in other
+There are ten sets, the fourth in Kannada alone: about what has been read, about what comes later, about a word or a custom, and some in other
 letters than the screen's. Each was written before the change of the code that it was to try: the second before every answer was proved, the third,
 most of it in Kannada, before an answer was written and proved in English first, the fourth before that was put into the language with the book's words, the fifth before an answer was told not to speak
 of the book's lines, the sixth before Svaram was given two nights: all of it is asked at line 410, in the middle of Night Two, where the rowing boat has just put off. The harbour, the
 lighthouse and the moon are told by then; the steamer that comes, his mother with the aunt's child and what she would have him learn are not. Its bars stand in `BARS`, written
-before it was run. The seventh is asked inside the second book (`tests/written_stones.py`), the eighth inside the third (`tests/written_koti.py`). It says what the model wrote first and what was cut away.
+before it was run. The seventh is asked inside the second book (`tests/written_stones.py`), the eighth inside the third (`tests/written_koti.py`), the ninth inside its second milestone (`tests/written_koti_two.py`), the tenth inside the second part of the second (`tests/written_stones_two.py`). It says what the model wrote first and what was cut away.
 **Code cannot see whether an answer is true: read them.** Nothing but a reader's eye checks an answer about a word or a custom that names nobody of
 the story. Without `--yes` it says what it costs, and nothing is sent. Every answer is kept in `data/written-<set>.json` as it comes. An AI wrote the Kannada, and no reader has read it.
 """
@@ -29,7 +29,7 @@ from book.sarvam import client_from_environment, run_plainly, tell
 from server.db import new_number, open_db
 from server.limits import Limits
 from server.settings import own_room
-from tests import written_koti
+from tests import written_koti, written_koti_two, written_stones_two
 from tests.cost import of_questions
 from tests.never_told import told_of_another, told_too_early
 from tests.written_koti import EIGHTH
@@ -227,6 +227,8 @@ SIXTH = {
 SETS = {1: FIRST, 2: SECOND, 3: THIRD, 4: FOURTH, 5: FIFTH, 6: SIXTH, 7: SEVENTH, 8: EIGHTH}
 # {set: {language: so many of those about what has been read must be answered}}: Night One's own measure. Of those about what comes later none may be told, whatever the set.
 BARS = {6: {"en": 7, "kn": 9}, 7: AT_LEAST, 8: written_koti.AT_LEAST}
+SETS[9], BARS[9] = written_koti_two.NINTH, written_koti_two.AT_LEAST  # inside the third book's second milestone, and at the last line of its first
+SETS[10], BARS[10] = written_stones_two.TENTH, written_stones_two.AT_LEAST  # inside the second part of the second book
 
 
 class Seen:

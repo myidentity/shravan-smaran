@@ -8,14 +8,14 @@
   and [Night Two](https://mr.wikibooks.org/wiki/श्यामची_आई/रात्र_दुसरी), revision 36414, all of 6 September 2026, under
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - ***Kshudhita Pashan*** ("The Hungry Stones") by **Rabindranath Tagore**, written in Bengali and printed in 1895 in *Galpa-Dashak*. The text
-  of its first part comes from [Bengali Wikisource](https://bn.wikisource.org/wiki/গল্প-দশক/ক্ষুধিত_পাষাণ), revision 1624859, and the pages 173 to 196
+  of its first two parts comes from [Bengali Wikisource](https://bn.wikisource.org/wiki/গল্প-দশক/ক্ষুধিত_পাষাণ), revision 1624859, and the pages 173 to 196
   of that printing (their revisions stand in `book/hungry_stones/source/pages.json`), under
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); by the pages' histories the work of Atudu, Shahriar Kabir Pavel, Mohaguru and
-  Bodhisattwa. Three English and four Kannada lines of it were put right by the AI that wrote this code, not by Sarvam's model.
-- ***Koti Chennaya*** by **Panje Mangesh Rao** (1874 to 1937), printed in Kannada in 1924 by the Balasahitya Mandala. The text and the pictures of its first part come from the scan of that printing in the
+  Bodhisattwa. Seven lines of the first part and eleven of the second, in English and in Kannada, were put right by the AI that wrote this code, not by Sarvam's model.
+- ***Koti Chennaya*** by **Panje Mangesh Rao** (1874 to 1937), printed in Kannada in 1924 by the Balasahitya Mandala. The text and the pictures of its first two parts come from the scan of that printing in the
   [Internet Archive](https://archive.org/details/dli.osmania.3186), item `dli.osmania.3186`, which came there from the Osmania University Digital Library. The item names no rights; Wikimedia Commons marks
-  [the file made from it](https://commons.wikimedia.org/wiki/File:ಕೋಟಿ_ಚೆನ್ನಯ-ಪಂಜೆ_ಮಂಗೇಶರಾವ್.pdf) "Public domain". It was read by Sarvam's Document AI and put right in nine places. To hold the reading against them, the same five pages lie in
-  `book/koti_chennaya/source/typed/` as people typed them on [Kannada Wikisource](https://kn.wikisource.org/wiki/ಕೋಟಿ_ಚೆನ್ನಯ), revision 236040, and its pages 10 to 14 (their revisions stand in `pages.json` there), under
+  [the file made from it](https://commons.wikimedia.org/wiki/File:ಕೋಟಿ_ಚೆನ್ನಯ-ಪಂಜೆ_ಮಂಗೇಶರಾವ್.pdf) "Public domain". It was read by Sarvam's Document AI and put right in 26 places. To hold the reading against them, the same nine pages lie in
+  `book/koti_chennaya/source/typed/` as people typed them on [Kannada Wikisource](https://kn.wikisource.org/wiki/ಕೋಟಿ_ಚೆನ್ನಯ), revision 236040, and its pages 10 to 18 (their revisions stand in `pages.json` there), under
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); by the pages' histories the work of Soorya Hebbar, Gshguru and Akasmita.
 - The translations in `book/shyamchi_aai/`, `book/hungry_stones/` and `book/koti_chennaya/` are made from these texts by AI and are offered under the same licence,
   CC BY-SA 4.0. The MIT licence is for the code, the pictures and the programs that paint them.
@@ -24,7 +24,7 @@
 
 ## The shelf
 
-Twenty more books stand on the shelf of the app, by their names. **Of eighteen of them no text is in this repo or in the app;** of "The Hungry Stones" and of "Koti Chennaya" the app has only the first part, and this repo of the first the pages of the whole story as they came (above), of the other five pages; what is said of each is this repo's own sentence. They are free because their writers died in 1965 or
+Twenty more books stand on the shelf of the app, by their names. **Of eighteen of them no text is in this repo or in the app;** of "The Hungry Stones" and of "Koti Chennaya" the app has only the beginning, the first two parts of each, and this repo of the first the pages of the whole story as they came (above), of the other nine pages; what is said of each is this repo's own sentence. They are free because their writers died in 1965 or
 earlier, or because they are ancient; each text lies, in the language it was written in, where the last column says. All pages were looked at on 26 December 2026, those of "Koti Chennaya" on the 27th. The covers are drawn by code and are this repo's own.
 
 | Book | Writer | Written in | Where its text lies |
@@ -52,14 +52,14 @@ earlier, or because they are ancient; each text lies, in the language it was wri
 
 ## The pictures
 
-- The ten watercolours of Night One and the twelve of Night Two (`book/shyamchi_aai/pictures/`), the twelve of the first part of "The Hungry Stones"
+- The ten watercolours of Night One and the twelve of Night Two (`book/shyamchi_aai/pictures/`), the twelve of the first part of "The Hungry Stones" and the eleven of its second
   (`book/hungry_stones/pictures/`), the paper and the brush stroke of the page are this repo's own work, and so are
   the programs that paint them (`book/wash/`): all under the repo's licence, like the code. They are drawn by code that an AI wrote. No
   picture-making model was used, and no picture of anybody else's.
 - **What they add to the book's lines is made up:** the wet cloth on her brow, the slates, the shawls and caps in the ring, the tall brass lamp,
   Krishna's pennant. Nobody who knows a Konkan house of 1900 has looked at them. In the second book: his clothes, the
-  waiting room's lamp and clock, the clerk's shelves, the shape of the palace. Nobody who knows Hyderabad of 1890 has looked at them.
-- The 22 pictures of "Koti Chennaya" (`book/koti_chennaya/pictures/`) are no paintings: they are pieces of the scan named above, black and white made into ink and paper by code.
+  waiting room's lamp and clock, the clerk's shelves, the shape of the palace; in its second part his cart, the kitchen, the pillars and doors of the hall. Nobody who knows Hyderabad of 1890 has looked at them.
+- The 36 pictures of "Koti Chennaya" (`book/koti_chennaya/pictures/`) are no paintings: they are pieces of the scan named above, black and white made into ink and paper by code.
 
 ## The tools
 

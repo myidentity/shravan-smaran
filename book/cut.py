@@ -96,10 +96,10 @@ def _rows_of_its_page(night, taken):
     return rows_of(source.read_text(encoding="utf-8"), taken)
 
 
-def _fetched(files, book):
+def _fetched(files, book, night=1):
     """What stands in them, or a plain refusal where one is not here."""
     if missing := [file for file in files if not file.exists()]:
-        raise Plain(f"There is no {missing[0].name} yet: run book.fetch --book {book.key} first.")
+        raise Plain(f"There is no {missing[0].name} yet: run book.fetch --book {book.key}{f' --night {night}' if night > 1 else ''} first.")
     return [file.read_text(encoding="utf-8") for file in files]
 
 
@@ -108,7 +108,7 @@ def _rows_of_its_pages(book, taken):
 
 
 def _rows_of_its_scan(book, night, taken):
-    pages = [json.loads(page) for page in _fetched([page_file(book.folder, number) for number in book.scanned.pages], book)]
+    pages = [json.loads(page) for page in _fetched([page_file(book.folder, number) for number in book.scanned.pages[night]], book, night)]
     return numbered(lines_of_a_scan(pages, read_table(book, night), taken), taken.line)
 
 

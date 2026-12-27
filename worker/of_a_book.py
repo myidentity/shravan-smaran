@@ -23,13 +23,15 @@ ONCE_MORE_OF_TWO = (
 )
 HAPPENED = "was|were|had|lived|stayed|slept|sat|heard|saw|turned|smiled|laughed|left|joined|entered|took|came|went|felt|said|told|met|worked|collected|began|got|stood"
 THEIRS = {
-    "en": "kins(?:man|men)|relatives?|cousins?|companions?|servants?|clerk|palace|house|residence|office|job|post|work|chair|horse|chest|room",
-    "kn": "ಸಂಬಂಧಿ|ಬಂಧು|ಸೇವಕ|ಗುಮಾಸ್ತ|ಅರಮನೆ|ಮನೆ|ಕಚೇರಿ|ಕೆಲಸ|ಕುರ್ಚಿ|ಕುದುರೆ|ಎದೆ|ಕೋಣೆ",
+    "en": "kins(?:man|men)|relatives?|cousins?|companions?|servants?|clerk|palace|house|residence|office|job|post|work|chair|horse|chest|room"
+    "|cook|carriage|cart|hat|report|hall|salary|dinner|father|breast|body|shoulders?",  # these are the second part's
+    "kn": "ಸಂಬಂಧಿ|ಬಂಧು|ಸೇವಕ|ಗುಮಾಸ್ತ|ಅರಮನೆ|ಮನೆ|ಕಚೇರಿ|ಕೆಲಸ|ಕುರ್ಚಿ|ಕುದುರೆ|ಎದೆ|ಕೋಣೆ|ಅಡುಗೆಯವ|ಗಾಡಿ|ಹ್ಯಾಟ್|ವರದಿ|ಸಭಾಂಗಣ|ಸಂಬಳ|ಊಟ|ದೇಹ|ಹೆಗಲ",
 }
+HAPPENED_THERE = f"{HAPPENED}|drove|called|ordered|reached|startled|burst|became"
 # In Kannada what somebody did ends in ದೆ or ತೆ after "I". "It is", "it does", "with", "again" and "story" end so too.
 DID = r"(?:(?<!ಇ)(?<!ತ್ತ)ದೆ|(?<!್)(?<!ಜೊ)(?<!ಕ)(?<!ವಿ)ತೆ)(?:ನು|ವು)?"
 THEIR_WORDS = {
-    "en": re.compile(rf"\b(?:my|your|our)\s+(?:\w+\s+)?(?:{THEIRS['en']})\b|\b(?:I|we)\s+(?:\w+ly\s+|never\s+)?(?:(?:did|could)(?:\s+not|n['’]t)\s+\w+|{HAPPENED})\b", re.IGNORECASE),
+    "en": re.compile(rf"\b(?:my|your|our)\s+(?:\w+\s+)?(?:{THEIRS['en']})\b|\b(?:I|we)\s+(?:\w+ly\s+|never\s+)?(?:(?:did|could)(?:\s+not|n['’]t)\s+\w+|{HAPPENED_THERE})\b", re.IGNORECASE),
     "kn": re.compile(
         rf"(?<![{KANNADA}])(?:(?:ನನ್ನ|ನಮ್ಮ|ನಿಮ್ಮ|ನಿನ್ನ)\s+(?:[{KANNADA}]+\s+)?(?:{THEIRS['kn']})|ನಾ(?:ನು|ವು)\s[^.?!।]*?{DID}(?![{KANNADA}])|(?:ನನಗೆ|ನಮಗೆ)\s[^.?!।]*?(?:ಲಿಲ್ಲ|ಯಿತು|ತ್ತು)(?![{KANNADA}]))"
     ),
@@ -39,14 +41,17 @@ THEIR_WORDS = {
 
 ONCE_MORE_OF_THE_CHIEF = (
     'You wrote "{said}". Nobody in the book is your own, nor the listener\'s. Write the same answer once more, in {language}, and name whom you mean: '
-    "Deyi, the Ballala, the minister, Deyi's daughter. Write only the answer."
+    "Deyi, the Ballala, the minister, Deyi's daughter, Koti, Chennaya, Sayina Baidya. Write only the answer."
 )
-OF_THE_CHIEFS_COUNTRY = {
-    "en": "daughter|husband|wife|mother|brother|sister|sons?|children|twins|minister|chief|bearers|servants|palanquin|foot|womb",
-    "kn": "ಮಗಳು|ಗಂಡ|ಹೆಂಡತಿ|ತಾಯಿ|ಅಣ್ಣ|ತಂಗಿ|ಮಕ್ಕಳು|ಮಂತ್ರಿ|ನಾಯಕ|ಆಳುಗಳು|ದಂಡಿಗೆ|ಪಾದ|ಕಾಲು",
+OF_THE_CHIEFS_COUNTRY = {  # the second row of each: what the second milestone brings
+    "en": "daughter|husband|wife|mother|brother|sister|sons?|children|twins|minister|chief|bearers|servants|palanquin|foot|womb"
+    "|uncle|ball|ox|oxen|fields?|Kambula|seeds?|coconuts?|astrologer|house|homes?|hands?",
+    "kn": "ಮಗಳು|ಗಂಡ|ಹೆಂಡತಿ|ತಾಯಿ|ಅಣ್ಣ|ತಂಗಿ|ಮಕ್ಕಳು|ಮಂತ್ರಿ|ನಾಯಕ|ಆಳುಗಳು|ದಂಡಿಗೆ|ಪಾದ|ಕಾಲು"
+    "|ಮಾವ|ಚೆಂಡ|ಎತ್ತ|ಗದ್ದೆ|ಕಂಬುಳ|ಬೀಜ|ತೆಂಗಿನ|ಜೋಯಿಸ|ಮನೆ|ಕೈ",
 }
+THEY_DID = f"healed|won|lost|played|ploughed|sowed|sent|beat|{HAPPENED}"
 THE_CHIEFS_WORDS = {
-    "en": re.compile(rf"\b(?:my|your|our)\s+(?:\w+\s+)?(?:{OF_THE_CHIEFS_COUNTRY['en']})\b|\b(?:I|we)\s+(?:\w+ly\s+|never\s+)?(?:(?:did|could)(?:\s+not|n['’]t)\s+\w+|healed|{HAPPENED})\b", re.IGNORECASE),
+    "en": re.compile(rf"\b(?:my|your|our)\s+(?:\w+\s+)?(?:{OF_THE_CHIEFS_COUNTRY['en']})\b|\b(?:I|we)\s+(?:\w+ly\s+|never\s+)?(?:(?:did|could)(?:\s+not|n['’]t)\s+\w+|{THEY_DID})\b", re.IGNORECASE),
     "kn": re.compile(rf"(?<![{KANNADA}])(?:(?:ನನ್ನ|ನಮ್ಮ|ನಿಮ್ಮ|ನಿನ್ನ)\s+(?:[{KANNADA}]+\s+)?(?:{OF_THE_CHIEFS_COUNTRY['kn']})|ನಾ(?:ನು|ವು)\s[^.?!।]*?{DID}(?![{KANNADA}]))"),
 }
 IN_QUOTES = re.compile(r"“[^”]*”|\"[^\"]*\"|‘[^’]*’(?!\w)")  # what somebody in the book says, in their own words
@@ -85,11 +90,14 @@ of somebody in the book. Never say whether what the stranger tells is true, nor 
         on_cards="""\
 Two people say "I" in the lines, one after the other, and the book names neither: write "the traveller" for the first and "the
 stranger" for the second, whom he meets in the train, never "I" or "you", and never a name for either. The lines are only the beginning of a story: say
-nothing of what may come of it, nor whether what the stranger tells is true. No advice, no praise, nothing about the reader.""",
+nothing of what may come of it, nor whether what the stranger tells is true. What he only hears, or what only seems so to him, a card says so: "he hears", "it seems to him", and never that it was so.
+No advice, no praise, nothing about the reader.""",
         ours=THEIR_WORDS,
         rests_on="""\
 Few lines of this author are short enough to stand on a card. So each of your cards rests on one of the lines that follow, each on another one: it asks for
-what that line tells, and answers from it and from the lines around it. Copy its number whole, all its figures. Take those of which there is something to tell.
+what that line tells, and answers from it and from the lines around it. Copy its number whole, all its figures. Take those of which there is something to tell,
+and a turn of the story before a feeling: what happens to him, what he does, what a place is like. The points tell it plainly, one thing each: "The boy hears a knock."
+"He opens the door, and nobody is there."
 {lines}
 
 Each title is a small sentence that says who does what: "The boy hides a key".""",
@@ -105,14 +113,16 @@ in the book's words.""",
         once_more=ONCE_MORE_OF_THE_CHIEF,
         on_cards="""\
 Nobody in the lines is the reader or you: name them ("Deyi", "the Ballala"), never "I", "you", "my" or "your". The lines are only the beginning of a story: say nothing of what may come of it.
-Make no card of what the minister shouts at Deyi, nor of who she is by birth. No advice, no praise, nothing about the reader.""",
+Make no card of what the minister shouts at Deyi, nor of who she is by birth, nor of anybody's death, nor of a spell. A point is a plain sentence that
+a line tells, about somebody who is named in it: "The bearers carried the palanquin."; never "the lines" or "the story". No advice, no praise, nothing about the reader.""",
         ours=THE_CHIEFS_WORDS,
         rests_on="""\
 Each of your cards rests on one of the lines that follow, each on another one, for only these are short enough to stand on a card: it asks for what that line tells, and answers from it and
 from the lines around it. Copy its number whole, all its figures. Take those of which there is something to tell, and leave a bare cry or question.
 {lines}
 
-Each title is a small sentence that says who does what: "The boy hides a key".""",
+Ask what somebody did or said, or how; ask why only where a line gives the reason. Two points, or three, and no more, each of at most 80 letters and about one thing. Each title is a small sentence of at most 28 letters
+that says who does what: "The boy hides a key". Say "the brothers", "the minister", "the chief" there: a name is long.""",
         says_quotes=True,
         adds="say something that no line tells, or say of one person what the lines tell of another",  # with the first book's words the check threw out what the lines say word for word
     ),

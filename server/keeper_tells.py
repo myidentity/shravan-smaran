@@ -130,13 +130,13 @@ def _minutes(night, language):
 def _cut_of(book, number=1):
     """The lines as they are frozen, each with the block in which it begins, and the table that cut them."""
     table = read_table(book, number)
-    pages = [json.loads(page_file(book.folder, one).read_text(encoding="utf-8")) for one in book.scanned.pages]
+    pages = [json.loads(page_file(book.folder, one).read_text(encoding="utf-8")) for one in book.scanned.pages[number]]
     lines = read_rows(frozen_file(number, book).read_text(encoding="utf-8"))
     called = json.loads((book.folder / f"{book.nights[number].name}.called.json").read_text(encoding="utf-8"))
     begins = where_lines_begin(pages, table, lines)
     return {
         "called": called["en"],
-        "pages": len(book.scanned.pages),
+        "pages": len(book.scanned.pages[number]),
         "lines": [{"number": line, "text": text, "block": begins[line]} for line, text in lines.items()],
         "left_out": table["left_out"],
         "joined": [{"block": row["block"], "word": row["word"]} for row in table["goes_on"]],

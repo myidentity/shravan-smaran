@@ -1,0 +1,49 @@
+{
+ "scan": "50d8abf351c0",
+ "blocks": [
+  "p6-b2", "p6-b3", "p6-b4",
+  "p7-b2", "p7-b3", "p7-b4", "p7-b5", "p7-b6",
+  "p8-b2", "p8-b3",
+  "p9-b2", "p9-b3", "p9-b4", "p9-b5"
+ ],
+ "left_out": {},
+ "goes_on": [
+  {"block": "p6-b2", "line": 4, "word": "ತಿಳಿಯಲಿಲ್ಲ."},
+  {"block": "p6-b2", "line": 6, "word": "ಸೋದರಮಾವನಾದ"},
+  {"block": "p7-b2", "line": 2, "word": "ಹಿಂದೆರಳಿದನು."},
+  {"block": "p7-b3", "line": 2, "word": "ತಂದೇವು-ಮರೆಯಬೇಡಿ!”"},
+  {"block": "p7-b4", "line": 1, "word": "ಮನೆಯವರಿಗೂ"},
+  {"block": "p7-b5", "line": 1, "word": "ಮನಸ್ಸಿನಲ್ಲಿದ್ದ"},
+  {"block": "p7-b6", "line": 2, "word": "ಕೇಳಿಕೊಳ್ಳುವುದಕ್ಕಾಗಿ"},
+  {"block": "p8-b2", "line": 13, "word": "ಮಂಗಳವಾರವಷ್ಟೆ"},
+  {"block": "p8-b3", "line": 1, "word": "ಕಂಬುಳಕ್ಕೂ"},
+  {"block": "p9-b3", "line": 1, "word": "ಮುಗಿದದ್ದನ್ನು"},
+  {"block": "p9-b4", "line": 2, "word": "ಹೊಡೆಯುವುದು"},
+  {"block": "p9-b5", "line": 2, "word": "ಎಳನೀರು"},
+  {"block": "p9-b5", "line": 3, "word": "ಕಳುಹಿಸಿದ್ದಾಯಿತು."}
+ ],
+ "runs_on": [["p7-b6", "p8-b2"]],
+ "not_pictured": [
+  {"block": "p6-b2", "from": 1, "to": 4, "why": "the children's mother dies, and some say of a spell: it is read as the book has it, and no picture is made of it"},
+  {"block": "p9-b6", "from": 1, "to": 4, "why": "it comes after the last line that is here"}
+ ],
+ "put_right": [
+  {"block": "p6-b3", "read": "ಚೆಂಡಾಟವನ್ನೂ", "stands": "ಚೆಂಡಾಟವನ್ನೊ", "whose": "Sarvam's", "why": "the printing has the short O"},
+  {"block": "p6-b3", "read": "ಬಿಲ್ಲಾಟವನ್ನೂ", "stands": "ಬಿಲ್ಲಾಟವನ್ನೊ", "whose": "Sarvam's", "why": "the printing has the short O"},
+  {"block": "p6-b3", "read": "ಆಡುತ್ತಿದ್ದರು", "stands": "ಆಡುತಿದ್ದರು", "whose": "Sarvam's", "why": "the printing has the older spelling, with one T"},
+  {"block": "p6-b3", "read": "ಆಟವಾಡುತ್ತಿದ್ದರು", "stands": "ಆಟವಾಡುತಿದ್ದರು", "whose": "Sarvam's", "why": "the printing has the older spelling, with one T"},
+  {"block": "p6-b4", "read": "ಬುದ್ದಿವಂತನು", "stands": "ಬುದ್ಧಿವಂತನು", "whose": "Sarvam's", "why": "the printing has the stroke under the letter that makes it DHI"},
+  {"block": "p7-b3", "read": "ತಂದೇವು-", "stands": "ತಂದೇವು—", "whose": "Sarvam's", "why": "the printing has a dash, no hyphen"},
+  {"block": "p7-b4", "read": "ಗದ್ದೆಯು ಬುದ್ದಿವಂತನಿಗೆ", "stands": "ಗದ್ದೆಯು ಬುದ್ಧಿವಂತನಿಗೆ", "whose": "Sarvam's", "why": "the printing has the stroke under the letter that makes it DHI"},
+  {"block": "p7-b4", "read": "ಬಿಲ್ಲವರು ಬುದ್ದಿವಂತನಿಗೆ", "stands": "ಬಿಲ್ಲವರು ಬುದ್ಧಿವಂತನಿಗೆ", "whose": "Sarvam's", "why": "the printing has the stroke under the letter that makes it DHI"},
+  {"block": "p7-b6", "read": "ಬೈನ", "stands": "ಬೈಲಿನ", "whose": "Sarvam's", "why": "the printing has the whole word: of the field"},
+  {"block": "p7-b6", "read": "ಸವಿಾಪಿಸಿತು", "stands": "ಸಮೀಪಿಸಿತು", "whose": "Sarvam's", "why": "the printing writes MI with its length in an old form, which was read as VI and a loose stroke"},
+  {"block": "p7-b6", "read": "ಬುದ್ದಿವಂತನು", "stands": "ಬುದ್ಧಿವಂತನು", "whose": "the printer's", "why": "the last line of the page has lost the stroke under the letter; it is Buddhivanta, as everywhere else"},
+  {"block": "p8-b2", "read": "ಹೋಗುತ್ತಿದ್ದನು", "stands": "ಹೋಗುತಿದ್ದನು", "whose": "Sarvam's", "why": "the printing has the older spelling, with one T"},
+  {"block": "p8-b2", "read": "ಬಂದು-", "stands": "ಬಂದು—", "whose": "Sarvam's", "why": "the printing has a dash, no hyphen"},
+  {"block": "p8-b2", "read": "'ಅವನು", "stands": "ಅವನು", "whose": "the printer's", "why": "a stray piece of type stands before the word: it has not the curl of a quotation mark of this printing, and nothing closes it"},
+  {"block": "p9-b2", "read": "ಎತ್ತಾಯಿತು", "stands": "ಉತ್ತಾಯಿತು", "whose": "Sarvam's", "why": "the printing has U: was ploughed"},
+  {"block": "p9-b2", "read": "ಬುದ್ದಿವಂತನಿಗೆ", "stands": "ಬುದ್ಧಿವಂತನಿಗೆ", "whose": "Sarvam's", "why": "the printing has the stroke under the letter that makes it DHI"},
+  {"block": "p9-b3", "read": "ನಾಲೈತ್ತುಗಳನ್ನು", "stands": "ನಾಲ್ಕೆತ್ತುಗಳನ್ನು", "whose": "Sarvam's", "why": "the printing has a K under the letter: the four oxen"}
+ ]
+}

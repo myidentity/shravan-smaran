@@ -1,0 +1,96 @@
+{
+ "cards": [
+  {
+   "number": 20006,
+   "line": 20100,
+   "question": {
+    "en": "Why did the playing field game turn into a quarrel?",
+    "kn": "ಆಟವಾಡುವ ಜಾಗದಲ್ಲಿ ಆಟವು ಜಗಳವಾಗಿ ಏಕೆ ಬದಲಾಯಿತು?"
+   },
+   "title": {
+    "en": "Game turns into a quarrel",
+    "kn": "ಆಟ ಜಗಳವಾಗಿ ಬದಲಾಯಿತು"
+   },
+   "points": [
+    {
+     "en": "The Billava children won, but the Okkaliga children lost the game.",
+     "kn": "ಬಿಲ್ಲವ ಮಕ್ಕಳ ಗೆಲ್ಲುವರು, ಆದರೆ ಒಕ್ಕಲಿಗ ಮಕ್ಕಳು ಆಟದಲ್ಲಿ ಸೋತರು."
+    }
+   ],
+   "drawing": "book",
+   "dropped": true
+  },
+  {
+   "number": 20008,
+   "line": 20115,
+   "question": {
+    "en": "How did the Ballala try to stop the constant quarrels?",
+    "kn": "ಬಲ್ಲಾಳ ನಿರಂತರ ಜಗಳವನ್ನು ನಿಲ್ಲಿಸಲು ಹೇಗೆ ಪ್ರಯತ್ನಿಸಿದನು?"
+   },
+   "title": {
+    "en": "The Ballala divides the land",
+    "kn": "ಬಲ್ಲಾಳನು ಭೂಮಿಯನ್ನು ಹಂಚುತ್ತಾನೆ"
+   },
+   "points": [
+    {
+     "en": "Perumalu Ballala decided to part the two households.",
+     "kn": "ಪೆರುಮಾಳು ಬಲ್ಲಾಳನು ಎರಡು ಮನೆತನಗಳನ್ನು ಬೇರೆ ಮಾಡಲು ನಿರ್ಧರಿಸಿದನು."
+    },
+    {
+     "en": "Koti and Chennaya left the Anilaje field.",
+     "kn": "ಕೋಟಿ ಮತ್ತು ಚೆನ್ನಯ ಅವರು ಅನಿಲಜೆಯ ಹೊಲವನ್ನು ಬಿಟ್ಟು ಹೋದರು."
+    }
+   ],
+   "drawing": "path",
+   "dropped": false
+  },
+  {
+   "number": 20009,
+   "line": 20129,
+   "question": {
+    "en": "What rule did Chennaya make for the ploughing day?",
+    "kn": "ಉಳುಮೆಯ ದಿನ ಚೆನ್ನಯ ಯಾವ ನಿಯಮ ಮಾಡಿದ?"
+   },
+   "title": {
+    "en": "He ploughs when they plough",
+    "kn": "ಅವರು ಉಳುವಾಗ ಅವನು ಉಳುತ್ತಾನೆ"
+   },
+   "points": [
+    {
+     "en": "Chennaya resolves to plough on the very day Buddhivanta ploughs.",
+     "kn": "ಬುದ್ಧಿವಂತನು ಉಳುಮೆ ಮಾಡುವ ದಿನವೇ ಚೆನ್ನಯನು ಕೂಡ ಉಳುಮೆ ಮಾಡಲು ನಿರ್ಧರಿಸುತ್ತಾನೆ."
+    },
+    {
+     "en": "Chennaya resolves to sow on the very day Buddhivanta sows.",
+     "kn": "ಬುದ್ಧಿವಂತನು ಬಿತ್ತನೆ ಮಾಡುವ ಅದೇ ದಿನ ಚೆನ್ನಯನು ಕೂಡ ಬಿತ್ತನೆ ಮಾಡಲು ನಿರ್ಧರಿಸುತ್ತಾನೆ."
+    }
+   ],
+   "drawing": "hands",
+   "dropped": false
+  },
+  {
+   "number": 20010,
+   "line": 20148,
+   "question": {
+    "en": "How did the minister respond to the brothers' words?",
+    "kn": "ಸಹೋದರರ ಮಾತುಗಳಿಗೆ ಮಂತ್ರಿ ಹೇಗೆ ಉತ್ತರ ಕೊಟ್ಟರು?"
+   },
+   "title": {
+    "en": "The minister stays silent",
+    "kn": "ಮಂತ್ರಿ ಸುಮ್ಮನಿರುತ್ತಾನೆ"
+   },
+   "points": [
+    {
+     "en": "Buddhivanta gives no answer from his mouth when the brothers speak.",
+     "kn": "ಸಹೋದರರು ಮಾತನಾಡುವಾಗ ಬುದ್ಧಿವಂತನು ಬಾಯಿಂದ ಯಾವ ಉತ್ತರವನ್ನೂ ನೀಡುವುದಿಲ್ಲ."
+    },
+    {
+     "en": "Only a grunt comes out from the minister after their speech.",
+     "kn": "ಅವರ ಭಾಷಣದ ನಂತರ ಮಂತ್ರಿಯ ಬಾಯಿಂದ ಕೇವಲ ಒಂದು ಗೊಣಗಾಟ ಮಾತ್ರ ಬರುತ್ತದೆ."
+    }
+   ],
+   "drawing": "lamp",
+   "dropped": false
+  }
+ ]
+}

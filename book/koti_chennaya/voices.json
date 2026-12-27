@@ -6,5 +6,8 @@
  "minister": {"voice": "chetan_kn_conversation", "why": "The one man's voice that Sarvam made for Kannada, for the minister, who shouts four short lines."},
  "first_visitor": {"voice": "sarang_en_narration", "why": "A man's voice made to tell, for the visitor who speaks of Deyi's medicine."},
  "second_visitor": {"voice": "girish_en_documentary", "why": "Another man's voice, for the visitor who doubts that she can come."},
- "third_visitor": {"voice": "mahesh_hi_documentary", "why": "A third man's voice, for the visitor who says one line."}
+ "third_visitor": {"voice": "mahesh_hi_documentary", "why": "A third man's voice, for the visitor who says one line."},
+ "koti": {"voice": "kabir_hi_conversational", "why": "A young man's voice, more than four semitones below the storyteller's in both languages, for the elder brother; where the two speak at once it is his."},
+ "chennaya": {"voice": "vijay_ta_narration", "why": "Another young man's voice, made for Tamil, a little higher than his brother's and more than three semitones below the storyteller's in both languages."},
+ "minister_children": {"voice": "chhavi_hi_kids", "why": "A child's voice, for the minister's children, who say one thing after the game."}
 }

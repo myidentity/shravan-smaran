@@ -6,7 +6,7 @@ import re
 import pytest
 
 from book.books import BOOKS
-from book.marks import fault_in, marks_of, put_marks
+from book.marks import GOES_ON, fault_in, marks_of, put_marks, with_marks
 from book.night import lines_in, second_read_file, text_file
 from book.sarvam import Plain
 
@@ -70,6 +70,36 @@ def test_marks_are_set_by_the_line_as_it_was_written():
     assert put_marks('"That is true!"', "“ಅದು ಹೌದು!") == "“That is true!" and put_marks('"With child," he said.', "ಬಸುರಿ” ಎಂದನು.") == "With child,” he said."
     assert put_marks('He said, "Go." "No."', "“ಹೋಗು” ಎಂದನು. “ಇಲ್ಲ”") == "He said, “Go.” “No.”" and put_marks("Ballala's", "ಬಲ್ಲಾಳನ") == "Ballala's"
     assert put_marks("Saying 'Live on', he named Koti's brother.", "'ಬಾಳು' ಎಂದನು") == "Saying ‘Live on’, he named Koti's brother."
+
+
+def test_a_speech_that_the_book_sets_between_single_marks_has_single_ones():
+    """Line 20102 of the second milestone: what the losers say and what Chennaya answers. The model set double ones, of which the Kannada line has none."""
+    two = "'ಬಾಡಿಗೆ ಕೊಡಬೇಕು' ಎಂದು ಮಕ್ಕಳು 'ಕಟ್ಟು ಮಾಡಿಲ್ಲ' ಎಂದು ಚೆನ್ನಯನು ಕಚ್ಚಾಡಿ, ಹೋದರು."
+    assert put_marks('"Pay rent," said the minister\'s children, "It was not agreed," said Chennaya.', two) == "‘Pay rent,’ said the minister's children, ‘It was not agreed,’ said Chennaya."
+    assert put_marks("“Pay rent,” said they, “It was not agreed,” said he.", two) == "‘Pay rent,’ said they, ‘It was not agreed,’ said he."
+    with pytest.raises(Plain, match="one too many"):
+        put_marks('"Pay rent," said they, "It was not agreed, said he.', two)
+
+
+def test_a_speech_that_goes_on_in_the_next_line_is_not_closed_before_the_stop_either():
+    """Line 20131: the model closed it, and set the stop of the sentence behind the mark."""
+    assert put_marks("He went about, “Men are wanted, oxen are wanted”.", "ಹೋಗಿ “ಆಳುಬೇಕು, ಎತ್ತುಬೇಕು.") == "He went about, “Men are wanted, oxen are wanted."
+    assert put_marks("He said “go”.", "“ಹೋಗು” ಎಂದನು.") == "He said “go”.", "where it is closed in the book it is closed here"
+
+
+def test_a_line_that_begins_a_sentence_begins_large():
+    written = {1: "“ಅಯ್ಯಾ!", 2: "ಕಟ್ಟಿಡಿ!", 3: "ನಾನು ಹೋದೆ,", 4: "ಮನೆಗೆ.”", 5: "ಎಂದನು."}
+    said = with_marks({1: "“sir!", 2: "put it away!", 3: "i went,", 4: "Home.”", 5: "he said."}, written, goes_on=(5,))
+    assert said == {1: "“sir!", 2: "Put it away!", 3: "I went,", 4: "home.”", 5: "he said."}
+
+
+def test_a_speech_that_begins_after_a_comma_keeps_its_large_letter():
+    """Line 20114, with which the chief begins to speak."""
+    assert with_marks({1: "He decided,", 2: '"You two, stay apart.'}, {1: "ನಿಶ್ಚಯಿಸಿ,", 2: "“ನೀವು ಇಬ್ಬರು."}) == {1: "He decided,", 2: "“You two, stay apart."}
+
+
+def test_what_was_set_before_stays_as_it_is():
+    assert with_marks(ENGLISH, KANNADA, GOES_ON["koti_chennaya"]) == ENGLISH
 
 
 def test_a_line_whose_speech_cannot_be_found_is_named_and_not_guessed():

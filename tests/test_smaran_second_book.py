@@ -1,12 +1,14 @@
 """The cards of another book: made with `--book` from its own lines and by its own words, in its own folder and under its own numbers; and nothing of the first book's cards changes by one byte."""
 
 import json
+from argparse import Namespace
 
 import pytest
 
-from book.books import BOOKS
+from book.books import BOOKS, chosen
 from book.cards import Card, cards_file, load_cards, sound_file, write_cards
 from book.reading import Night
+from book.sarvam import Plain
 from tests.both_nights import with_the_second
 from tests.made_cards import CARDS
 from tests.made_night import LINES, TWO
@@ -205,9 +207,10 @@ def test_with_a_record_too_it_says_what_it_costs_and_sends_nothing_without_yes(r
     assert code == 1 and "no-such.json" in said and run.models.requests == 0
 
 
-def test_a_night_that_the_book_does_not_have_is_refused_in_one_sentence(run):
-    code, said = run(*THE_SECOND, "--night", "2", *YES)
-    assert (code, said.splitlines()[-1]) == (1, "The book hungry_stones has no night 2: it has 1.") and run.models.requests == 0
+def test_a_night_that_the_book_does_not_have_is_refused_in_one_sentence():
+    """Every command asks here first which book and which night it is about."""
+    with pytest.raises(Plain, match=r"^The book hungry_stones has no night 3: it has 1 and 2\.$"):
+        chosen(Namespace(book="hungry_stones", night=3))
 
 
 def test_the_command_takes_the_real_second_book_by_its_name_where_it_is_not_here_yet(tmp_path, capsys):

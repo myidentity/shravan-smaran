@@ -16,7 +16,7 @@ ENGLISH = {n: f"This is line {n}." for n in range(1, 31)}
 NAMES = [Name({"mr": "बयो", "en": "Bayo", "kn": "ಬಯೊ"}, stands_as=("बयो",))]
 
 
-def book(tmp_path, answers, english=None, names=NAMES, limit=5, marathi=MARATHI):
+def book(tmp_path, answers, english=None, names=NAMES, limit=5, marathi=MARATHI, **more):
     client = StandIn(answers)
     made = text.Maker(
         client=client,
@@ -26,6 +26,7 @@ def book(tmp_path, answers, english=None, names=NAMES, limit=5, marathi=MARATHI)
         names=names,
         work=tmp_path / "work",
         sleep=lambda seconds: None,
+        **more,
     )
     return made, client
 
@@ -166,11 +167,47 @@ def test_a_refused_line_alone_is_asked_again(tmp_path):
     assert "2\tओळ 2" in said(client.calls[1]) and "3\tओळ 3" not in said(client.calls[1])
 
 
-def test_an_answer_cut_off_at_the_token_limit_is_not_used(tmp_path):
+def test_an_answer_cut_off_at_the_token_limit_is_not_used_and_is_asked_for_in_halves(tmp_path):
+    """Eleven lines whose first text was cut off were cut off again four times of four when they were asked for as before."""
     right = {n: ENGLISH[n] for n in FOUR}
-    maker, client = book(tmp_path, [written(rows(right), finish="length"), written(rows(right)), written("OK")])
+    one, other = ({n: ENGLISH[n] for n in half} for half in (FOUR[:2], FOUR[2:]))
+    maker, client = book(tmp_path, [written(rows(right), finish="length"), written(rows(one)), written(rows(other)), written("OK")])
     assert maker.batch("en", FOUR)["lines"] == right
-    assert len(client.calls) == 3
+    assert len(client.calls) == 4 and "3\tओळ 3" not in said(client.calls[1]) and "2\tओळ 2" not in said(client.calls[2])
+    assert "`1<tab>`" in said(client.calls[1]) and "`2<tab>`" in said(client.calls[1]) and "`4<tab>`" not in said(client.calls[1])
+
+
+def test_a_half_that_is_cut_off_too_is_halved_and_one_line_alone_is_asked_for_again(tmp_path):
+    answers = [written("", finish="length"), written("", finish="length"), written(rows({1: ENGLISH[1]})), written("", finish="length"), written(rows({3: ENGLISH[3], 4: ENGLISH[4]})), written(rows({2: ENGLISH[2]})), written("OK")]
+    maker, client = book(tmp_path, answers)
+    assert maker.batch("en", FOUR)["lines"] == {n: ENGLISH[n] for n in FOUR} and len(client.calls) == 7
+    assert "2\tओळ 2" in said(client.calls[5]) and "3\tओळ 3" not in said(client.calls[5])
+
+
+def test_so_many_lines_at_a_time_are_asked_for_from_the_start(tmp_path):
+    """Three lines of a hard page took the model 14,000 tokens of thinking: eleven of them were never answered."""
+    right = {n: ENGLISH[n] for n in FOUR}
+    three, one = {n: right[n] for n in FOUR[:3]}, {4: right[4]}
+    maker, client = book(tmp_path, [written(rows(three)), written(rows(one)), written("2\tIt is line two."), written("OK")], at_a_time=3)
+    assert maker.batch("en", FOUR)["lines"] == {**right, 2: "It is line two."} and len(client.calls) == 4
+    first, last, read, read_last = map(said, client.calls)
+    assert "3\tओळ 3" in first and "4\tओळ 4" not in first and "4\tओळ 4" in last and "3\tओळ 3" not in last
+    assert "3\tThis is line 3." in read and "4\tThis is line 4." not in read and "4\tThis is line 4." in read_last
+    assert text.Maker(None, None, {}, {}, [], tmp_path).at_a_time is None and text._arguments(["--lang", "en", "--part", "1", "--at-a-time", "3"]).at_a_time == 3
+
+
+def test_a_first_text_whose_second_read_fails_is_kept_and_not_paid_for_again(tmp_path):
+    """Eleven lines were there after seven requests, and were lost when the money ended at their second read."""
+    right = {n: ENGLISH[n] for n in FOUR}
+    maker, _ = book(tmp_path, [written(rows(right)), *[written("", finish="length")] * 20])
+    with pytest.raises(Plain, match="no usable answer"):
+        maker.batch("en", FOUR)
+    again, client = book(tmp_path, [written("2\tIt is line two."), written("OK")])
+    assert again.batch("en", FOUR)["lines"] == {**right, 2: "It is line two."} and len(client.calls) == 1, "the second read alone"
+    assert [path.name for path in (tmp_path / "work" / "en").iterdir()] == ["001-004.json"], "and then it is needed no more"
+    other, client = book(tmp_path, [written(rows(right)), written("OK")], marathi={**MARATHI, 2: "दुसरी ओळ."})
+    (tmp_path / "work" / "en" / "001-004.first.json").write_text(json.dumps({"lines": {"1": "x"}, "made_from": "other lines"}), encoding="utf-8")
+    assert other.batch("en", FOUR)["lines"] == right and len(client.calls) == 2, "one that was made from other lines is not taken"
 
 
 def test_a_batch_that_is_made_is_not_paid_for_again(tmp_path):
@@ -229,7 +266,7 @@ def test_the_command_makes_the_night_it_is_told_and_writes_no_other(tmp_path, mo
     given, wrote = [], []
 
     class Seen:
-        def __init__(self, client, ledger, marathi, english, names, work, night, book):
+        def __init__(self, client, ledger, marathi, english, names, work, night, book, at_a_time):
             given.append((min(marathi), work.name, night))
 
         def batch(self, language, numbers):

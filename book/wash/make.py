@@ -14,13 +14,17 @@ from book.wash.aboard import crying, give_him_to_me, nursing, two_mothers
 from book.wash.barich import alone_at_the_foot_of_the_hills, nobody_on_the_stair, servants_leave
 from book.wash.coast import carried, carts, many_moons, palms, red_lamp, steamer_far_out
 from book.wash.evenings import ring_by_night, she_tells_it
+from book.wash.evening_river import edge_of_the_wood, he_sits_again, the_river_and_nobody, the_wind_comes
+from book.wash.great_hall import all_its_doors, alone_among_the_pillars, he_laughs, the_great_hall
 from book.wash.halls import bath_long_ago, bath_today, rooms_in_the_dark
 from book.wash.indoors import at_her_feet, hand_on_his_head, hands, ill, stove, weeping
+from book.wash.kitchen import for_a_good_dinner
 from book.wash.outdoors import ashram, horses, laughed_at, tree
 from book.wash.paper import HIGH, TILE, WIDE, bare_paper
 from book.wash.shusta import on_the_lowest_step, river_through_the_wood, the_train
 from book.wash.stroke import HIGH as LONG, WIDE as BROAD, stroke
 from book.wash.talks import in_the_compartment, the_warning, waiting_room
+from book.wash.tamtam import road_home, to_his_work
 
 NIGHT_ONE = {
     "01": ("the ring at the ashram, Shyam speaking", ashram),
@@ -62,8 +66,21 @@ THE_WHITE_PALACE = {
     "11": ("he sits in a long chair on the lowest step", on_the_lowest_step),
     "12": ("the whole stair, and nobody", nobody_on_the_stair),
 }
+THE_GREAT_HALL = {
+    "01": ("he sits again on the lowest step, in the dusk", he_sits_again),
+    "02": ("the river in the evening, and nobody", the_river_and_nobody),
+    "03": ("the edge of the wood, where the crickets are", edge_of_the_wood),
+    "04": ("the wind on the water and in the trees", the_wind_comes),
+    "05": ("the pot, the ghee and the spices for a good dinner", for_a_good_dinner),
+    "06": ("in the morning he drives himself to his work", to_his_work),
+    "07": ("home in the dusk, on the road under the trees", road_home),
+    "08": ("the great hall, its three rows of pillars", the_great_hall),
+    "09": ("all its doors, and nobody", all_its_doors),
+    "10": ("he stands small between the pillars, in the dark", alone_among_the_pillars),
+    "11": ("he laughs aloud in the dark hall", he_laughs),
+}
 PICTURES = {1: NIGHT_ONE, 2: NIGHT_TWO}  # the first book's, by night
-OF_EVERY_BOOK = {FIRST.key: PICTURES, "hungry_stones": {1: THE_WHITE_PALACE}}
+OF_EVERY_BOOK = {FIRST.key: PICTURES, "hungry_stones": {1: THE_WHITE_PALACE, 2: THE_GREAT_HALL}}
 PAPER, STROKE = "paper", "stroke"  # what the page itself needs: the sheet, and the stroke beside a sentence
 PAGE = FIRST.folder.parent.parent / "page" / "css"
 SHARP, STROKE_SHARP = 2, 3  # pixels of the file for each px of the drawing

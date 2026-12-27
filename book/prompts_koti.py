@@ -1,6 +1,6 @@
 """What the translating model is told of "Koti Chennaya" and of its Kannada; `book/prompts.py` puts it into the requests, as it does for the first book.
 
-It says who is who as far as the first part goes and what a word means there, and nothing of what happens after it.
+It says who is who as far as each part goes and what a word means there, and nothing of what happens after the last one that is here.
 """
 
 THE_STORY = (
@@ -12,7 +12,13 @@ OF_THE_NIGHT = {
     1: " Who is who: the Ballala is the chief of Padumale, Perumalu by name; 'Ballala' is what such a chief is called. Bommaya and Ammanna tried to heal him "
     "first. Deyi is the healer, a woman, a widow since a short while and soon to bear a child; people call her Baiditi, which is what a woman of the healers' "
     "families is called, as a man of them is called Baidya. Sayina is her elder brother. Mallaya is the chief's minister; his title is Buddhivanta. Kinnidaru is "
-    "Deyi's daughter. In the last rows Deyi's twin boys are born and named: Koti, and Chennaya."
+    "Deyi's daughter. In the last rows Deyi's twin boys are born and named: Koti, and Chennaya.",
+    2: " By now the woman has healed him, and her twin boys are born and have their names. Who is who: Deyi, whom people call Baiditi, is their mother. Koti is the elder of the "
+    "twins, Chennaya the younger; 'Koti and Chennaya' are always the two of them. The Ballala is the chief of Padumale, Perumalu by name. Mallaya is his minister; his "
+    "title is Buddhivanta, and he is called by it alone in most rows: always write it as a name, Buddhivanta. Ammanna Baidya is a healer. Sayina Baidya is a distant uncle of "
+    "the twins on their mother's side, and Sayina Baiditi the woman of his house. The twins are of the Billavas, whose healers are called Baidyas; the minister is of the "
+    "Okkaligas, who farm the land: these are the names of communities and stay as they are. The Kambula is a great wet rice field, and also the day of the year on which "
+    "it is ploughed with many oxen, levelled and sown, a feast for the village; a man's Kambula is his own field and his own day. Anilaje and Eraje are places with fields.",
 }
 
 KANNADA_TO_MIND = (
@@ -134,4 +140,99 @@ WORDS_FOR_ENGLISH = {
     "ನಾಮಕರಣ": "the giving of the names",
     "ಬದಿಕಲ್ಲು": "the stone that stands beside the god: 'Live as the stone beside the god Koteshvara of the south lives'",
     "ಉತ್ತರ ಚೆನ್ನಿಗ": "'Live as the stone beside the god Chenniga of the north lives'",
+    # the second part
+    "ಕಾಲವಾದಳೊ": "whether she passed away in the course of nature, or died of a spell ..., is not known to this day: the storyteller does not say which",
+    "ಮಾಡಿಸಿದರೆಂಬುದಾಗಿ": "which these two, people say, had together had put on her: hearsay, and no fact",
+    "ಮಾಟದಿಂದ": "of a spell, black magic",
+    "ಬಿಟ್ಟು ಹಾಕಲಿಲ್ಲ": "did not abandon",
+    "ಸೋದರಮಾವ": "an uncle on their mother's side",
+    "ಸೆರಗಿನಲ್ಲಿ ಹಾಕಿ": "laid them in the fold of his cloth, that is, gave them into his care",
+    "ಸಾಕಣೆಗಾಗಿ": "for the bringing up of the children: he had a pot full of milk given, for the milk a cow, and if the cow went dry a buffalo",
+    "ಮಂದರಿ": "a sleeping mat",
+    "ಮಂದರಿ ಕೊಡಿಸಿ": "for the children to sleep on a mat, if the mat tore a blanket, if the blanket tore another mat: he had all this given, and sent the man home",
+    "ಹಚ್ಚಡ": "a thick cotton blanket",
+    "ಬೈಲು": "a field, open level land; ಆಟದ ಬೈಲು is the playing field",
+    "ಬೈಲನ್ನು": "left the field at Anilaje: ಬೈಲು is a field, and is translated",
+    "ಬೈಲಿನ": "of the field; 'the Kambula feast at the Anilaje field'",
+    "ಬಿಲ್ಲಾಟ": "games with a bow; 'played now at ball, now with the bow'",
+    "ಬಲ್ಲಿದರು": "the rich and mighty",
+    "ಮಾತಿಗೆಮಾತು": "one word leads to another",
+    "ಬರುತ್ತದಷ್ಟೆ": "'In a game one word leads to another, as everybody knows.'",
+    "ಜಗಳಾಟ": "a quarrel: a play on words, the game (ಆಟ) turned into a quarrel (ಜಗಳಾಟ)",
+    "ನೆಪವನ್ನು": "found a pretext for a quarrel",
+    "ಕಳದ ಬಾಡಿಗೆ": "rent for the playing ground: 'You must pay rent for the ground,' said the one side; 'Before the game nobody agreed that there would be rent for the ground,' said Chennaya",
+    "ಕಚ್ಚಾಡಿ": "they wrangled and wrangled",
+    "ಚೆಂಡು ಮಾತ್ರ": "the ball, though, fell into the hands of Baiditi's children",
+    "ಬರಿಯ ಕೈಯಿಂದ": "with empty hands",
+    "ಮೋರೆಯನ್ನು": "the faces",
+    "ಕಸಕೊಂಡು": "snatched it away",
+    "ಕೈಯೆತ್ತಲಿಲ್ಲ": "did not raise a hand against him",
+    "ಅಯ್ಯಾ": "'Sir!', said with respect to a man of rank",
+    "ಕಟ್ಟಿಡಿ": "'Put the ball away well!', keep it safe",
+    "ಹಿಂದೆರಳಿದನು": "turned back, went home",
+    "ತಂದೇವು": "WE shall: 'the ball that you tore from our small hands we shall pull back with big hands and bring home—do not forget it!', the boys say of themselves",
+    "ಅಲ್ಲಿಂದ ಇತ್ತ": "from then on",
+    "ಮನಸ್ಸು ಸರಿಯಿಲ್ಲದೆ": "there was bad blood between the two houses",
+    "ದೂರು": "a complaint",
+    "ದೂರು ಹೋಗುತಿತ್ತು": "every now and then a complaint went to the chief's house",
+    "ಅಂಗಳಕ್ಕೆ": "a quarrel because a chick of this house had hopped into their yard, a quarrel because a calf of that house had come near their field",
+    "ವ್ಯಾಜ್ಯಗಳನ್ನು": "disputes: rather than settle such disputes again and again, it was better to part the two, the Ballala decided",
+    "ತೊಂಡುತೊಳಸು": "squabbles and disorder: 'we shall never, never be free of your squabbles'",
+    "ಸಾರ್ವದಾ": "for ever and ever",
+    "ಮೇಲಿನ ಕಂಬುಳವು": "the upper Kambula field: 'the lower Kambula field goes to Buddhivanta, the upper one to the Billavas'",
+    "ಗಡಿ ಬಿಡಿಸಿಕೊಟ್ಟು": "marked out the boundary for them",
+    "ಗೋರುವ": "to plough a Kambula field and level its mud with oxen: 'ploughs'",
+    "ಗೋರಬೇಕು": "'we must plough'",
+    "ಗದ್ದೆಗೋರಿ": "after their field had been ploughed and levelled",
+    "ಗೋರಿ ಮುಗಿದ": "had been ploughed and finished before his own field",
+    "ಗೋರ ತೊಡಗಿದನು": "began to plough his field",
+    "ಕಾಣಿಕ ಕೊಡಬೇಕು": "shall give him a gift, as a mark of respect",
+    "ಕಟ್ಟುಮಾಡಿದನು": "made it a rule",
+    "ಉಳುಕೊಂಡಿದ್ದರು": "stayed there",
+    "ಕಿಚ್ಚು ಮಾತ್ರ": "the fire: 'the fire in his heart did not go out'",
+    "ಬೇಯುತ್ತಲಿದ್ದ": "the hatred that had been simmering within came to the boil one day and ran over",
+    "ಮುಹೂರ್ತ": "the lucky day and hour, which an astrologer names",
+    "ಜೋಯಿಸ": "the astrologer",
+    "ಕಾಯನ್ನು ಕೊಟ್ಟರು": "they gave a coconut as an offering to the astrologer's god",
+    "ಹೂಂಕುಟ್ಟಿ": "grunted a yes and went on",
+    "ಅವನ ತಲೆಯು": "as soon as Koti's head was out of his sight",
+    "ಹರಕೆಯ": "the coconut that was promised to the god",
+    "ದಾರಿಕಲ್ಲಿಗೆ": "broke it on a stone by the road",
+    "ಕೊಬರಿ": "the white flesh of the coconut",
+    "ಕೂಡಿಬರುತ್ತದಂತೆ": "'for your Kambula next Tuesday is the lucky day, he says'",
+    "ಕೂಡಿಬಂತೇ": "'So tomorrow has turned out to be the lucky day for your Kambula too?'",
+    "ಸುಳ್ಳೇ ಹೇಳಿದನು": "told them a lie",
+    "ಬಾರದೆ ಹೋಗಲಿಲ್ಲ": "he could not help doubting Buddhivanta's words",
+    "ನಾಡದು": "this coming Tuesday",
+    "ಅಂತರಂಗದಲ್ಲಿ": "in his own heart",
+    "ಬತ್ತದ ಬೀಜ": "the rice seed that lay in the loft",
+    "ನನೆಹಾಕಿ": "put it in water to soak",
+    "ಆಳುಬೇಕು": "'men are wanted for the Kambula tomorrow, oxen are wanted'",
+    "ಎತ್ತು": "oxen, always more than one here",
+    "ಅಟ್ಟಬೇಕು": "should drive them to a field",
+    "ಸಾರಿದನು": "so he told everybody",
+    "ಬಿಸಿಯಾಗಿ": "grew a little hot, that is, angry",
+    "ಬೆಳ್ಳಿಮೂಡಿ": "when the morning star has risen and the light spreads",
+    "ನೀರಿಗೆ": "to fetch water",
+    "ಕಣ್ಣು ಕೆರಳಿಸಿ": "with angry eyes",
+    "ಕೋಟಿ ಚೆನ್ನಯರ ಗದ್ದೆಯು": "Koti and Chennaya's field: they are two",
+    "ಎರಡು ಸಾಲು": "had already been ploughed in two rows",
+    "ಇಳಿಯಲಿಲ್ಲ": "no oxen had gone down into Buddhivanta's field",
+    "ಕಿಡಿಕಿಡಿ": "he was beside himself with rage, he spat sparks",
+    "ಕಟ್ಟೆಯಿಂದ": "from the raised bank on which he stood",
+    "ಓಡಿಸುತ್ತ": "beating and beating the oxen that were yoked to the plough, he drove them on, and so began to plough his field",
+    "ಹೆರವರ": "other people's",
+    "ಏಟು ಎತ್ತಿನ": "the blow falls on the ox's back, but the pain is in our hearts",
+    "ಸೇಡು": "a grudge",
+    "ತೀರಿಸ ಬೇಕೇ": "'if you bear us a grudge, should you not take it out on us, instead of showing it on the poor oxen?'",
+    "ಹಿಂಜರಿಯದೆ": "without flinching",
+    "ಉಂಕಾರ": "only a grunt came out",
+    "ಗೌಜಿ": "the noise and bustle",
+    "ಊಟ ಮಾಡದವರಿಗೆ": "those who would not eat there were given tender coconuts to drink",
+    "ಎಳನೀರು": "tender coconuts, whose water one drinks",
+    "ಮರ್ಯಾದೆಯಿಂದ": "with due honour",
+    "ಸಂಭ್ರಮವು": "the festive sowing of the seed",
+    "ಬಿತ್ತವನ್ನು": "the seed: Buddhivanta's was carried in a palanquin, that of the Billavas in a basket",
+    "ಕುಕ್ಕೆಯಲ್ಲಿಯೂ": "in a basket",
+    "ಪೂಕರೆ": "a pole of plantain, decked with flowers, that is set up in the middle of the sown field: 'the decked plantain pole'",
 }

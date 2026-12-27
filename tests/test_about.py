@@ -108,7 +108,8 @@ def test_no_question_of_the_measures_about_the_story_is_taken_for_one():
     from tests.written import LATER, READ, SETS
 
     asked = [q for pair in ABOUT_HER + HER_NAMES for q in pair] + [q for row in COMES_LATER + HAS_BEEN_READ for q in row[1:]]
-    asked += [row[3] for one in SETS.values() for rows in one.values() for row in rows if row[0] in (READ, LATER)]
+    # The ninth names two brothers as another book of the shelf is called: it is held against that book's own sheet, in `test_measures_koti_two.py`.
+    asked += [row[3] for number, one in SETS.items() if number != 9 for rows in one.values() for row in rows if row[0] in (READ, LATER)]
     assert len(asked) > 200 and [q for q in asked if Night().about.is_asked_of(q)] == []
 
 
