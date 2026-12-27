@@ -65,6 +65,16 @@ def test_read_it_to_me_on_another_page_is_by_ear_whatever_she_used_last(alone, c
     assert alone.you["line"] >= FIRST + 5 and page.evaluate("location.href").endswith("/")
 
 
+@pytest.mark.parametrize("who", ["nobody yet", "has finished"])
+def test_and_something_is_read_to_her_whoever_she_is(alone, comes, who):  # noqa: F811
+    alone.read(a_night(), None)
+    if who == "has finished":
+        alone.be(line=FIRST + 29, way="eye")
+    page = comes("#read-to-me", known=who == "has finished")
+    wait_for(page, lambda: alone.you and alone.you["place"] == "reading")
+    assert alone.you["line"] <= FIRST + 2 and len(alone.said("begin")) == (who == "nobody yet")
+
+
 def test_who_has_finished_or_is_nobody_finds_the_first_screen(alone, comes):  # noqa: F811
     """Where Night Two is not here: there is nothing after the one that she has finished."""
     alone.read(a_night(), None)

@@ -24,10 +24,10 @@ def test_the_light_comes_and_goes_on_an_open_page_and_is_no_number(alone, opens)
     alone.say({"t": "club_light", "on": True})
     until(page, IS_LIT)
     club = page.locator(".tabs [data-press=club]")
-    assert club.get_attribute("aria-label") == LABEL and club.inner_text() == "Club"
+    assert club.get_attribute("aria-label") == LABEL and club.inner_text() == "new\nClub", "a word, and no number"
     alone.say({"t": "club_light", "on": False})
     until(page, f"!({IS_LIT})")
-    assert club.get_attribute("aria-label") is None
+    assert club.get_attribute("aria-label") is None and club.inner_text() == "Club"
 
 
 def test_it_stands_there_from_the_first_word_and_under_the_cards_too(alone, opens):  # noqa: F811
@@ -131,7 +131,7 @@ def test_by_eye_the_last_line_before_her_leads_there_too(alone, opens, cards):  
     tap(page, "go_on")
     page.wait_for_selector(".wall [data-press=to_letters]")
     assert page.locator(".wall h1").inner_text() == "You reached Milestone One." and page.locator("h2").count() == 0
-    assert on_the_wall(page) == (["share_kept", "cards"] if cards else []) + ["to_letters"]
+    assert on_the_wall(page) == (["share_kept", "ask", "cards"] if cards else ["ask"]) + ["to_letters"]
 
 
 @pytest.mark.parametrize("code", ["en", "kn"])

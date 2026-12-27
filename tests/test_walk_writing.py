@@ -24,6 +24,7 @@ def test_the_third_way_the_invitation_and_a_letter_to_who_has_come(tmp_path, mad
         host, guest = (Phone(browser, code, [HOST, GUEST, WAITS, WORDS["en"].split("\n")[0], WORDS["kn"].split("\n")[0]]) for code in (hers, theirs))
         try:
             invitation = _she_starts_it(app, host)
+            guest.typed.append(host.word("sunday_readers"))  # the club's own name, as it was started: it stands under the book's presses
             takes_a_name(guest, invitation, GUEST, HOST)
             waits_for_the_page(guest)
             finishes_the_night(guest, "write")

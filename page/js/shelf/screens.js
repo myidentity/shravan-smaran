@@ -31,7 +31,7 @@ function stageIn({ id }, { shelf, books }) {
 /** The same for whoever has the screen read out. */
 const STAGES = { inside: (say) => say.shelf("label.inside"), finished: (say) => say.shelf("label.finished") };
 const isOneOfMany = ({ told }) => told.books.filter(({ nights }) => nights).length > 1;
-/** `stage`: that she has begun it stands there in words too, beside the moon on its cover. */
+/** `stage`: that she has begun it stands there in words too, beside the moon on its cover; among those that were found the press beside it says as much. */
 const under = (book, say, stage = null) => html`<span class="written">${written(book, say)}</span><span class="${book.nights ? "how-much" : "waits-for"}">${here(book, say)}</span>${stage === "inside" && html`<span class="has-begun">${STAGES.inside(say)}</span>`}`;
 const lamp = (book, reader) => book.nights && (stageIn(book, reader) === "finished" ? html`<i class="lamp-on read">${draw("sign", "done")}</i>`
   : html`<i class="lamp-on">${draw("sign", "play")}</i>${stageIn(book, reader) === "inside" && html`<i class="how-far">${moonOf(1, "inside")}</i>`}`);
@@ -79,7 +79,7 @@ function straight(book, reader, say) {
 
 /** Up to three, each with what speaks for it. */
 function found(reader, say) {
-  const one = ({ book, why }) => press(book, reader, say, html`<span class="stands-there">${coverOf(book, reader)}${lamp(book, reader)}</span><span class="why word-on"><span class="reason">${why}</span>${under(book, say, stageIn(book, reader))}</span>`,
+  const one = ({ book, why }) => press(book, reader, say, html`<span class="stands-there">${coverOf(book, reader)}${lamp(book, reader)}</span><span class="why word-on"><span class="reason">${why}</span>${under(book, say)}</span>`,
     { why, beside: straight(book, reader, say) });
   return whole(reader, say, html`${out(say, { press: "whole_shelf", word: say.shelf("whole") })}${itsField(reader, say)}`, html`<ul class="three-found" aria-label="${say.shelf("label.books")}" data-key="found">${reader.shelf.found.map(one)}</ul>`);
 }

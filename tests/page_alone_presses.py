@@ -48,4 +48,4 @@ PAPER = {
     "talking_does_not_work": "back go_on type",
     "no_more_questions": "back go_on",
 }
-WITH_CARDS = f"{BOOK} restart share_kept cards"  # the last line stands before her eyes, and the night's cards have come: two presses, in the place of "Ask the book"
+WITH_CARDS = f"{BOOK} restart share_kept ask cards"  # the last line stands before her eyes, and the night's cards have come

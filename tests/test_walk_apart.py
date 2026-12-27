@@ -112,10 +112,11 @@ def they_come_into_the_club(apart):
 def each_reads_at_home(apart):
     """Asha by eye, Meera by ear and a little further. Nobody of them becomes a second person."""
     asha, meera = apart.both
-    for phone, way in ((asha, "read_myself"), (meera, "read_to_me")):
+    for phone, way in ((asha, "read"), (meera, "listen")):
         phone.page.get_by_role("button", name=phone.words["letters"]["step"]["read"].format(night=phone.words["alone"]["nights"][0])).click()
-        phone.page.wait_for_url("**/")
-        phone.tap(way)
+        phone.is_in_the_book()
+        if way == "read":
+            phone.tap(way)
     meera.wait_until(lambda: meera.state()["you"]["line"] >= FIRST + 6, 15, "the book is read to her")
     asha.wait_until(lambda: asha.state()["you"]["furthest"] >= FIRST + 1, why="what stands before her eyes counts")
     meera.tap("stop")
@@ -155,7 +156,7 @@ def one_alone_is_the_first(apart, phone):
 def the_talk_opens_by_itself(apart, phone):
     phone.tap("to_the_talk")
     for one in apart.both:
-        one.sees_word("lost")
+        one.sees_word("who_svaram")
         assert one.open_microphones() == 0, "whoever comes in is muted"
         assert one.button("start_book").count() == 0 and one.button("and_then").count() == 0
     least = apart.stored("SELECT min(furthest) FROM people")[0][0]
@@ -182,12 +183,9 @@ def she_goes_on_reading(apart, phone):
     phone.tap("label.back")
     apart.asha.sees_word("over.one_left")
     apart.asha.wait_until(lambda: apart.in_the_call == [], why="and she who stays is in no call")
-    phone.tap("and_then")
-    phone.page.wait_for_url("**/")
-    phone.wait_until(lambda: phone.place() == "reading", why="without another press")
-    held = phone.button("tap_to_listen")
-    if held.count():
-        phone.tap("tap_to_listen")
+    phone.page.wait_for_timeout(850)
+    phone.page.locator("[data-press=read_on]").click()
+    phone.is_in_the_book()
     phone.wait_until(lambda: phone.book()["playing"] and phone.state()["you"]["line"] >= line, why="from where she was")
 
 
@@ -196,7 +194,7 @@ def the_next_visit(apart):
     to_the_club(meera)
     meera.tap("to_the_talk")
     for phone in apart.both:
-        phone.sees_word("lost")
+        phone.sees_word("who_svaram")
     assert apart.stored("SELECT count(*) FROM discussions") == [(2,)]
 
 

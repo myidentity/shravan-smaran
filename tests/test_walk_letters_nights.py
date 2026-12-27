@@ -97,7 +97,7 @@ def of_the_night(phone, number):
 
 def reads_night_one(phone, word):
     phone.press("read_on")
-    phone.press("begin", "ear")
+    phone.is_in_the_book()
     goes_to_the_letters(phone, word, LAST)
 
 
@@ -123,10 +123,7 @@ def begins_night_two(phone, kind):
     assert press.inner_text() == phone.words["club_page"]["begin_night"].format(night=night(phone, 2))
     phone.clean()
     phone.press("read_on")
-    phone.page.wait_for_url("**/")
-    phone.wait_until(lambda: phone.place() == "reading", why="without another press")
-    if phone.button("tap_to_listen").count():
-        phone.tap("tap_to_listen")
+    phone.is_in_the_book()
     phone.wait_until(lambda: phone.state()["you"]["line"] > LAST, 15, why="on the way to Milestone Two")
 
 

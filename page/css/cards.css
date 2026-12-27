@@ -13,8 +13,9 @@
 .tabs button:focus-visible { outline-offset: -3px; }
 :root[lang="kn"] .tabs .word-on { top: 1px; }
 /* some have come: a lamp with a word, never a number */
-.tabs .says-so { position: absolute; left: 25px; top: -3px; height: 20px; padding: 0 7px; border-radius: 10px; font-size: 12.5px; font-style: normal; font-weight: 700; line-height: 16px; white-space: nowrap; color: var(--on-open); background: var(--lamp); border: 2px solid var(--lamp-ring); }
-:root[lang="kn"] .tabs .says-so { font-size: 11.5px; line-height: 18px; }
+.tabs .bulb.due { position: static; margin-right: 26px; } /* the sign makes room for the word beside it */
+.tabs .says-so { position: absolute; right: 2px; top: 1px; height: 19px; padding: 0 5px; border-radius: 10px; font-size: 12px; font-style: normal; font-weight: 700; line-height: 15px; white-space: nowrap; color: var(--on-open); background: var(--lamp); border: 2px solid var(--lamp-ring); }
+:root[lang="kn"] .tabs .says-so { font-size: 11px; line-height: 17px; }
 
 /* ---- a card hangs in the banyan on two threads, the others behind it; its picture has a light that is on when it is turned ---- */
 .cards .field { display: flex; padding: 62px var(--side) 34px; }

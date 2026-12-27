@@ -88,8 +88,8 @@ def test_loaded_again_at_every_step(banyan):
     anew(phone)
     phone.sees(phone.word("now_you").split(". ")[0] + ".", timeout=6000)
     phone.tap("tap_to_listen")
-    phone.tap("and_then")
-    phone.sees(of_night(phone.word("the_end")[0], phone.words))
+    phone.tap("end")
+    phone.sees(of_night(phone.word("heard_the_end")[0], phone.words))
     anew(phone)
     phone.sees_word("nobody")
     phone.is_clean()
@@ -104,8 +104,8 @@ def test_the_server_starts_anew_in_the_middle_of_the_talk(banyan):
     phone.sees(SAID[2], timeout=20_000)
     phone.sees(phone.word("now_you").split(". ")[0] + ".", timeout=9000)
     phone.is_clean()
-    phone.tap("and_then")
-    phone.sees(of_night(phone.word("the_end")[0], phone.words))
+    phone.tap("end")
+    phone.sees(of_night(phone.word("heard_the_end")[0], phone.words))
 
 
 def test_two_visit_at_once_and_neither_hears_or_sees_the_other(banyan):
@@ -146,4 +146,4 @@ def test_when_nothing_is_said_or_pressed_for_long_it_is_over_but_not_while_the_t
     phone = banyan.phone()
     phone.tap("join")
     phone.sees(phone.word("now_you").split(". ")[0] + ".", timeout=30_000)
-    phone.sees(of_night(phone.word("the_end")[0], phone.words), timeout=17_000)
+    phone.sees(of_night(phone.word("heard_the_end")[0], phone.words), timeout=17_000)

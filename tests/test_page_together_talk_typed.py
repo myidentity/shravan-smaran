@@ -178,6 +178,21 @@ def test_when_svaram_takes_it_and_never_answers_her_words_come_back(club, opens)
     assert in_the_field(page) == WHY
 
 
+def test_a_worker_of_before_does_not_know_typed_questions_and_her_words_are_not_lost(club, opens):  # noqa: F811
+    """It takes the message for "Ask Svaram", waits ten seconds for a microphone, and says that it heard nothing. It never says that it has taken it."""
+    page = no_microphone(into_the_talk(club, opens, clock=True))
+    page.locator(FIELD).fill(WHY)
+    page.clock.run_for(900)
+    page.locator('button[data-press="send_svaram"]').click()
+    svaram(page, "asked", person=ME)
+    page.clock.run_for(10_000)
+    svaram(page, "asked", person=None)
+    svaram(page, "nothing")
+    page.clock.run_for(2_500)
+    page.wait_for_selector("text=That did not work. Press again.")
+    assert in_the_field(page) == WHY
+
+
 def test_a_question_that_failed_stands_in_the_field_again(page):
     sends(page)
     is_taken(page)

@@ -78,6 +78,7 @@
 .its-way { margin-top: 12px; }
 .one-club .nobody-in-it { margin-top: 10px; font-size: 17px; font-weight: 600; line-height: 1.32; }
 .anybody-reads { margin-top: 10px; font-size: 16px; line-height: 1.32; text-wrap: pretty; }
+@media (max-height: 740px) { .one-club .anybody-reads { font-size: 14.5px; line-height: 1.3; } }
 @media (max-height: 600px) { /* a low phone: why she cannot come along has the place of what she would meet */
   .one-club :is(.its-way span, .meta) { display: none; } /* the board she comes from has said it */
   .one-club .anybody-reads, :root[lang="kn"] .one-club .anybody-reads { font-size: 14px; line-height: 1.3; }

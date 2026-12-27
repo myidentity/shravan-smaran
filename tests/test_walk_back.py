@@ -45,7 +45,7 @@ def comes_from_a_club_that_writes(app, page):
     page.goto(f"{app.running.address}/c/{link}")
     with page.expect_navigation():
         tap(page, "read_on")
-    page.wait_for_selector("[data-press=begin]")
+    page.wait_for_selector("[data-press=read]")
 
 
 def reads_to_the_end(page):
@@ -100,22 +100,23 @@ def her_row(app):
 def test_she_finishes_says_when_it_suits_her_sends_what_she_kept_and_comes_back_the_next_day(alone, club):
     page, words = alone.open(), words_in(alone.code)
     back = words["back"]
+    its_name = [CLUB] if club else []  # it leads to the letters from every one of her screens
     if club:
         comes_from_a_club_that_writes(alone, page)
     loaded = []
     page.on("domcontentloaded", lambda page: loaded.append(page.url))
-    tap(page, "begin", "eye")
+    tap(page, "read") if club else tap(page, "begin", "eye")
     reads_to_the_end(page)
     page.wait_for_selector(".wall [data-press=share_kept]")
     assert page.locator(".wall [data-press=to_letters]").count() == club
-    alone.is_hers(page)
+    alone.is_hers(page, *its_name)
 
     # The arrow leads to how far she has come.
     tap(page, "leave")
     page.wait_for_selector(".phone.home")
     assert page.locator(".home h1").inner_text() == of_night(back["finished"], words) and chosen(page) == [] and greets(page) is None
     assert one_can(page, "restart") and not one_can(page, "go_on") and page.locator(".main").all_inner_texts() == [back["begin"]]
-    alone.is_hers(page)
+    alone.is_hers(page, *its_name)
     tap(page, "suits", "sleep")
     first = held(page)
     tap(page, "suits", "dinner")
@@ -129,7 +130,7 @@ def test_she_finishes_says_when_it_suits_her_sends_what_she_kept_and_comes_back_
     page.wait_for_selector("[data-key=greets]", timeout=15_000)
     page.wait_for_selector(".tabs [data-press=cards] .due")
     assert greets(page) == f"{back['greets']['dinner']} {back['cards_here']}" and chosen(page) == ["dinner"]
-    alone.is_hers(page)
+    alone.is_hers(page, *its_name)
 
     # Once more, and she stops half way.
     tap(page, "restart")
@@ -143,7 +144,7 @@ def test_she_finishes_says_when_it_suits_her_sends_what_she_kept_and_comes_back_
     assert her_row(alone)["furthest"] == LAST and one_can(page, "go_on") and not one_can(page, "restart")
     shown = page.locator(".nights li:first-child").inner_text()
     assert words["alone"]["where_were_we"] not in everything(page) and words["alone"]["minutes_left"].split("}")[-1].strip() not in shown
-    alone.is_hers(page)
+    alone.is_hers(page, *its_name)
     tap(page, "go_on")
     page.wait_for_selector(".page")
     page.wait_for_timeout(300)

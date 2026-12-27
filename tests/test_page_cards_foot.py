@@ -30,7 +30,7 @@ def shown(name, alone, opens):
 def test_there_it_stands_and_shows_where_she_is(name, alone, opens):
     page = shown(name, alone, opens)
     places = page.locator(".tabs button")
-    assert [one.inner_text() for one in places.all()] == ["Book", "Shelf", "Cards", "Club"] and page.locator(".tabs").get_attribute("aria-label") == "The places of the app"
+    assert places.locator(".word-on").all_inner_texts() == ["Book", "Shelf", "Cards", "Club"] and page.locator(".tabs").get_attribute("aria-label") == "The places of the app"
     assert page.locator(".tabs [aria-current=page]").get_attribute("data-press") == WITH_IT[name]
     assert page.locator(".tabs").evaluate("one => one.getBoundingClientRect().bottom") == page.viewport_size["height"]
 

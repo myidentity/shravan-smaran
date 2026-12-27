@@ -10,6 +10,7 @@ import pytest
 
 from server.live import Times
 from tests.made_call import running
+from tests.made_night import FIRST
 from tests.made_written import MadeWritten
 from tests.server_letters import Put
 from tests.starting_walk import Phone
@@ -121,7 +122,7 @@ def finishes_the_night(phone, word):
 
 def hears_it_to_its_end(phone):
     """The night's own cards come first, by themselves."""
-    phone.press("begin", "ear")
+    phone.is_in_the_book()
     phone.page.locator("[data-press=back_to_it]").wait_for(timeout=25_000)
     phone.press("back_to_it")
     phone.page.locator("[data-press=to_letters]").wait_for()
@@ -143,13 +144,16 @@ def it_is_closed_for(phone, words):
 
 def leads_to_her_own_book_and_the_light_comes_there(meera, asha):
     meera.press("read_on")
+    meera.is_in_the_book()
+    meera.wait_until(lambda: meera.state()["you"]["furthest"] >= FIRST, why="the first line is heard")
+    meera.press("leave")
     meera.page.locator(".tabs").wait_for()
-    meera.wait_until(lambda: meera.state() and meera.state()["t"] == "reader")
     assert meera.state()["club_light"] is False, "she has just had the club's page"
     asha.press("write")
     writes(asha, AGAIN[asha.language])
     meera.page.locator(".tabs [data-press=club] .due").wait_for()
     meera.clean()
+    meera.press("go_on")
     hears_it_to_its_end(meera)
     assert meera.page.locator("[data-press=to_letters]").inner_text() == meera.words["letters"]["see_theirs"]
     meera.press("to_letters")

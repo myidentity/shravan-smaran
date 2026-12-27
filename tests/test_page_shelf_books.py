@@ -206,7 +206,7 @@ def test_a_clubs_page_and_the_cards_that_are_opened_there_have_three_places(brow
             if here == "cards":
                 tap(page, "cards")
                 page.wait_for_selector(".tabs [data-press=cards][aria-current]")
-            assert [one.inner_text() for one in page.locator(".tabs button").all()] == ["Book", "Cards", "Club"], here
+            assert page.locator(".tabs .word-on").all_inner_texts() == ["Book", "Cards", "Club"], here
             assert not has(page, "shelf")
     finally:
         for context in opened:

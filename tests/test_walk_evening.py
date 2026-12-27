@@ -111,7 +111,7 @@ def the_count(visit):
     phone.page.locator(".counted").wait_for()
     assert phone.page.locator(".bench li").count() == 4, "all four are in sight"
     phone.is_clean()
-    phone.tap("not_yet")
+    phone.tap("not_now")
     phone.sees_word("nobody")
     phone.tap("join")
     phone.page.locator(".counted").wait_for()
@@ -187,8 +187,9 @@ def svaram_is_asked(visit):
 
 def the_night_is_over(visit):
     phone = visit.phone
-    phone.tap("and_then")
-    phone.sees(of_night(phone.word("the_end")[0], phone.words))
+    phone.tap("end")
+    phone.sees(of_night(phone.word("heard_the_end")[0], phone.words))
+    assert of_night(phone.word("the_end")[0], phone.words) not in phone.page.locator("#app").inner_text(), "she has heard its end, and no more"
     phone.is_clean()
     phone.wait_until(lambda: not visit.app.call.rooms, 5, "no call is open any more")
     assert not phone.page.locator(".of-wood, .puppet").count(), "the three have gone"
@@ -199,14 +200,11 @@ def a_card_at_her_own_book(visit):
     phone = visit.phone
     phone.tap("see")
     phone.page.wait_for_url("**/")
-    phone.sees(phone.words["alone"]["promise"][0])
+    phone.page.locator(".keep h1").wait_for()  # her cards, at once: no way round over the first screen
     phone.wait_until(lambda: phone.state()["t"] == "reader", why="her own book")
     reader = phone.state()
     assert reader["cards"] == {"has": True, "today": True}
     assert (reader["you"]["language"], reader["you"]["line"], reader["you"]["furthest"]) == (phone.language, FIRST, FIRST - 1), "and it has not moved"
-    phone.page.locator('button[data-press="cards"]').wait_for()  # the foot of her first screen: no way round through the book
-    phone.page.wait_for_timeout(850)
-    phone.page.locator('button[data-press="cards"]').click()
     phone.wait_until(lambda: any(json.loads(text)["t"] == "cards" for text in phone.told), why="her cards")
     assert len(next(json.loads(text) for text in phone.told if json.loads(text)["t"] == "cards")["cards"]) == 3
 

@@ -125,10 +125,10 @@ class Alone:
         assert len(rows) <= 1, "she is one person, however often she comes"
         return rows[0] if rows else None
 
-    def is_hers(self, page):
-        """Nothing on the screen, or read out from it, speaks of others or of how it works, and it is all in her language."""
+    def is_hers(self, page, *names):
+        """Nothing on the screen, or read out from it, speaks of others or of how it works, and it is all in her language. `names`: what her club is called."""
         words = but_for_the_third_place(everything(page), self.code)
-        for one in ("English", "ಕನ್ನಡ", TYPED, SAID):  # the languages' own names, and what she has said herself
+        for one in ("English", "ಕನ್ನಡ", TYPED, SAID, *names):  # the languages' own names, and what she has said herself
             words = words.replace(one, "")
         found = [word for word in NEVER[self.code] if word in words.casefold().split()]
         assert not found, f"{found} in {words!r}"

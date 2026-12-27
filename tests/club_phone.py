@@ -46,6 +46,14 @@ class ClubPhone(Phone):
         self.says_this_is_me()
         self.wait_until(lambda: self.place() == "door" and self.state()["you"], why="somebody of the club")
 
+    def is_in_the_book(self):
+        """A press on the club's page has opened it at once. Where this browser holds the sound back one tap lets it be heard."""
+        self.page.wait_for_url("**/")
+        self.page.locator("main.sheet").wait_for()
+        self.wait_until(lambda: self.state() and self.state()["t"] == "reader" and self.place() in ("reading", "text"), why="without another press")
+        if self.button("tap_to_listen").count():
+            self.tap("tap_to_listen")
+
     def sees_word(self, key, timeout=5000, **values):
         self.sees(self.word(key, **values), timeout)
 

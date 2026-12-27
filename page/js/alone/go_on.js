@@ -21,7 +21,16 @@ export function goesOnAtOnce(reader) {
 }
 
 const seesHerCards = (reader) => PRESSES.cards(reader);
-const DOES = { [GO_ON]: (reader) => goesOn(reader), [READ_TO_HER]: (reader) => goesOn(reader, "ear"), [SEE_CARDS]: seesHerCards };
+const DOES = { [GO_ON]: (reader) => goesOn(reader), [READ_TO_HER]: readsToHer, [SEE_CARDS]: seesHerCards };
+
+/** "Read it to me", pressed on another page: something is heard in any case, also by whoever is nobody yet, and by who has finished all of it. */
+function readsToHer(reader) {
+  if (!reader.you) return void PRESSES.begin(reader, "ear");
+  const newest = reader.rows.at(-1);
+  if (reader.stageOf(newest) !== "finished" || reader.isInside) return goesOn(reader, "ear");
+  reader.way = "ear";
+  PRESSES.restart(reader, newest.number);
+}
 
 /** In the newest night that she may open, for that is the one the club's page speaks of, whichever she heard last: from where she is in it, or from its beginning. When she has finished that too, in the one
  * that she is hearing once more. Somebody whom the server does not know finds the first screen. */

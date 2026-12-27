@@ -233,12 +233,13 @@ def all_go(club):
 def each_reads_at_her_own_book(club):
     """Asha by eye; the others by ear, Nikhil a little further than Meera. Each comes back by the third place at the foot."""
     asha, meera, nikhil = club.all
-    for phone, way, line in ((asha, "read_myself", FIRST + 1), (nikhil, "read_to_me", FIRST + 5), (meera, "read_to_me", FIRST + 3)):
+    for phone, way, line in ((asha, "read", FIRST + 1), (nikhil, "listen", FIRST + 5), (meera, "listen", FIRST + 3)):
         phone.page.get_by_role("button", name=phone.words["letters"]["step"]["read"].format(night=phone.words["alone"]["nights"][0])).click()
-        phone.page.wait_for_url("**/")
-        phone.tap(way)
+        phone.is_in_the_book()
+        if way == "read":
+            phone.tap(way)
         phone.wait_until(lambda phone=phone, line=line: phone.state()["you"] and phone.state()["you"]["furthest"] >= line, 15, "she reads")
-        if way == "read_to_me":
+        if way == "listen":
             phone.tap("stop")
     assert len(club.stored("SELECT id FROM people")) == 3, "nobody became a second person"
     for phone in club.all:
@@ -258,10 +259,10 @@ def the_talk_opens_when_the_second_comes(club):
     club.clean()
     asha.tap("to_the_talk")
     for phone in (meera, asha):
-        phone.sees_word("lost")
+        phone.sees_word("who_svaram")
         assert phone.open_microphones() == 0
     nikhil.tap("to_the_talk")
-    nikhil.sees_word("lost")
+    nikhil.sees_word("who_svaram")
     far = club.furthest()
     assert club.stored("SELECT line FROM discussions WHERE ended_at IS NULL") == [(min(far.values()),)], "as far as whoever is least far"
     asha.wait_until(lambda: len(club.in_the_call) == 4, why="the three are in the call, and Svaram")
@@ -278,7 +279,7 @@ def the_talk_opens_once_more(club):
     assert len(club.stored("SELECT number FROM discussions")) == 1
     club.nikhil.tap("to_the_talk")
     for phone in (club.asha, club.nikhil):
-        phone.sees_word("lost")
+        phone.sees_word("who_svaram")
     assert len(club.stored("SELECT number FROM discussions")) == 2
 
 

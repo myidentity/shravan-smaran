@@ -33,12 +33,13 @@ def comes_from_a_club_that_writes(app, page):
     page.goto(f"{app.running.address}/c/{link}")
     with page.expect_navigation():
         tap(page, "read_on")
-    page.wait_for_selector("[data-press=begin]")
+    tap(page, "read")  # it has been opened by ear
     return link
 
 
-def reads_to_the_end(page):
-    tap(page, "begin", "eye")
+def reads_to_the_end(page, is_open=False):
+    if not is_open:
+        tap(page, "begin", "eye")
     page.wait_for_selector(".page")
     page.wait_for_timeout(1300)
     while seen(page)[-1] < LAST:
@@ -60,7 +61,7 @@ def test_from_the_nights_end_to_somebody_she_knows_and_back(alone, club):
     link = comes_from_a_club_that_writes(alone, page) if club else "/c/"
     loaded = []
     page.on("domcontentloaded", lambda page: loaded.append(page.url))
-    reads_to_the_end(page)
+    reads_to_the_end(page, is_open=club)
     at_the_end = seen(page)
     lines, given = alone.night.lines(alone.code), alone.night.cards()
     titles = [card.title[alone.code] for card in given]
