@@ -51,7 +51,7 @@ export function first(reader, say, app) {
   const promise = html`${draw("leaves")}<div class="promise-box"><h1 class="promise">${ask}<br>${together(answer, STAY[reader.language])}</h1><p>${say("promise_more")}</p></div>`;
   const [she, its] = say.of && reader.language === "kn" ? ON_A_LOW_PHONE : [SHE, ITS_COVER];
   return frame({
-    kind: "rosy",
+    kind: say.of ? "rosy of-another" : "rosy",
     crown: crown({ voice: "open", row: top(reader, say, app), more: promise }),
     field: field(draw("view")),
     wall: html`${lean(draw("reader", "chin", "closed", "phones"), `left:30px;--wide:${she};--tilt:9deg`)}

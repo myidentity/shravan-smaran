@@ -16,6 +16,10 @@ from tests.phone import words_in
 pytestmark = pytest.mark.browser
 CODES = pytest.mark.parametrize("code", ["en", "kn"])
 LAST = START + MANY - 1
+STANDS = """() => {
+  const [edge, reader, cover] = [".crown .edge", ".wall .lean", ".wall .stands"].map((one) => document.querySelector(one).getBoundingClientRect());
+  return { edge: edge.bottom, reader: [reader.top, reader.width], cover: [cover.top, cover.width] };
+}"""  # where each begins, and how wide it is
 
 
 @pytest.fixture(autouse=True)
@@ -52,6 +56,23 @@ def test_its_first_screen_is_the_books_own(alone, opens, code):  # noqa: F811
     meta = page.locator(".meta").inner_text()
     assert words["alone"]["nights"][0] in meta and words["alone"]["minutes"].format(n={"en": 8, "kn": 9}[code]) in meta and page.locator(".about").inner_text() == ROW.says[code]
     assert page.locator("[data-press=begin]").count() == 2 and page.locator(".with-others").count() == 0, "a club reads the first book"
+
+
+@CODES
+def test_whoever_reads_and_the_cover_stand_there_on_every_height_that_a_phone_leaves_a_page(alone, opens, code):  # noqa: F811
+    """What another book is takes two rows, and from 741 dots on the headline is larger: there both were drawn too large for what was left, and so not at all."""
+    page = opens(locale=f"{code}-IN")
+    to_the_shelf(page)
+    tap(page, "open_book", SECOND_BOOK)
+    page.wait_for_selector("[data-press=begin]")
+    wait_for(page, lambda: page.locator(".meta").inner_text().count("\n") >= 2)
+    for wide in (390, 412):
+        for high in (664, 700, 740, 741, 760, 780, 800, 820, 844, 900):
+            page.set_viewport_size({"width": wide, "height": high})
+            page.wait_for_timeout(120)
+            found = page.evaluate(STANDS)
+            assert found["edge"] - 8 <= found["reader"][0] and found["edge"] - 8 <= found["cover"][0], (wide, high, found)
+            assert found["reader"][1] >= 55 and found["cover"][1] >= 45, (wide, high, found)
 
 
 def test_its_name_and_its_cover_stand_there_before_its_lines_have_come(alone, opens):  # noqa: F811

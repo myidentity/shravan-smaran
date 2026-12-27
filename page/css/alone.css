@@ -52,6 +52,7 @@ button { user-select: none; -webkit-user-select: none; -webkit-tap-highlight-col
 .quoted { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 :is(.wall, .asks) :is(h1, .answer, .quoted, .leaf p) { overflow-wrap: anywhere; }
 .crowded :is(.lean, .stands, .heard, .voice) { display: none; } /* fits.js */
+.of-another :is(.lean, .stands) { scale: var(--smaller, 1); transform-origin: 50% 100%; } /* fits.js: smaller before they go */
 
 /* ---- the place to type in ---- */
 textarea.ask { display: block; resize: none; overflow-y: auto; }

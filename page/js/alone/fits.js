@@ -3,6 +3,8 @@
 
 const LEANS = ".wall :is(.lean, .person)"; // whoever leans on the wall, one or many
 const DRAWN = `${LEANS}, .wall :is(.stands, .heard)`; // and the book that stands there
+const SMALLER = ".of-another"; // the first screen of another book than the first: what that one is takes a row more
+const SMALLEST = 0.5; // of their size: smaller than this they are not drawn at all
 const LEVELS = 5; // 0: everything; 1: without the one after; 2: alone; 3 and 4: in smaller letters
 const known = new Map(); // what stands there: the level at which it fits
 let level = 0;
@@ -26,12 +28,19 @@ export function fit(draw) {
 }
 
 /** When the wall is so high that whoever leans on it has no room below the tree, or below the board on the sheet of a club, or the roots hang into it, neither is drawn:
- * `crowded` on the page's own place says so. */
+ * `crowded` on the page's own place says so. Of another book than the first both are drawn smaller before they go. */
 export function clear(app) {
   app.classList.remove("crowded");
-  const edge = app.querySelector(".crown .edge")?.getBoundingClientRect().bottom;
-  const tops = [...app.querySelectorAll(DRAWN)].map((each) => each.getBoundingClientRect()).filter(({ height }) => height > 0);
-  const wall = app.querySelector(".wall")?.getBoundingClientRect().top, board = app.querySelector(".one-club .plank")?.getBoundingClientRect().bottom;
+  app.style.removeProperty("--smaller");
+  const drawn = () => [...app.querySelectorAll(DRAWN)].map((each) => each.getBoundingClientRect()).filter(({ height }) => height > 0);
+  const edge = app.querySelector(".crown .edge")?.getBoundingClientRect().bottom, wall = app.querySelector(".wall")?.getBoundingClientRect().top;
+  let tops = drawn();
+  if (tops.length && app.querySelector(SMALLER)) {
+    const has = wall - edge + 6, needs = Math.max(...tops.map(({ top }) => wall - top));
+    if (has < needs && has >= SMALLEST * needs) app.style.setProperty("--smaller", (has / needs).toFixed(3));
+    tops = drawn();
+  }
+  const board = app.querySelector(".one-club .plank")?.getBoundingClientRect().bottom;
   app.classList.toggle("crowded", tops.some(({ top }) => top < edge - 8 || top < board) || wall < rootsEnd());
 }
 
