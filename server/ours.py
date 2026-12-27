@@ -1,0 +1,21 @@
+"""The clubs of the app's own on the shelf of clubs, so that whoever comes first finds one: `python -m server.club --ours` makes them, once. In each everybody writes; none meets, for a club that
+meets needs an hour, and nobody of the app could keep it. Nobody is in one of them: no starter, no made-up reader, no letter. And what can be asked of the shelf with a press: each brings one of them.
+"""
+
+from typing import NamedTuple
+
+
+class Own(NamedTuple):
+    name: str
+    about: str
+    languages: tuple  # in which it is meant to be read, until somebody reads there
+    asked: dict | None = None  # {language: the example that brings it}
+
+
+# The Kannada was read by no reader of Kannada.
+OURS = (
+    Own("Slow readers", "No hurry. A few lines to each other when a milestone is reached.", ("en",), {"en": "Somebody to write to, without a fixed hour", "kn": "ಪತ್ರ ಬರೆಯಲು ಜೊತೆ ಬೇಕು, ಗೊತ್ತಾದ ಸಮಯ ಬೇಡ"}),
+    Own("ಕನ್ನಡ ಓದುಗರು", "ಕನ್ನಡದಲ್ಲಿ ಓದುತ್ತೇವೆ, ಕನ್ನಡದಲ್ಲೇ ಬರೆಯುತ್ತೇವೆ.", ("kn",), {"en": "I read in Kannada", "kn": "ನಾನು ಕನ್ನಡದಲ್ಲಿ ಓದುತ್ತೇನೆ"}),
+    Own("Mothers and children", "For whoever thinks of their own mother while reading.", ("en",)),
+    Own("Each in their own language", "Write in yours, all read it in theirs. ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲೇ ಬರೆಯಿರಿ.", ("en", "kn"), {"en": "We do not read in the same language", "kn": "ನಾವು ಓದುವುದು ಒಂದೇ ಭಾಷೆಯಲ್ಲಿ ಅಲ್ಲ"}),
+)

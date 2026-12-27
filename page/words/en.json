@@ -580,5 +580,29 @@
    "inside": "You have begun it",
    "finished": "You have read what is here"
   }
+ },
+ "clubs": {
+  "suits": "What kind of club would suit you?",
+  "ask": "Look for a club",
+  "all": "All the clubs",
+  "back": "Back to the clubs",
+  "looks": "Looking along the clubs",
+  "nothing": ["No club here is quite that.", "Start one of your own."],
+  "enough": ["That is all the asking for today.", "The clubs are here."],
+  "and": "{one} and {other}",
+  "by_us": "Started by Shravan Smaran",
+  "in_it": {
+   "together": "You hear it together, and come in where they are.",
+   "apart": "Read first. The talk goes only as far as the one who has read least.",
+   "letters": "Their letters open once you have reached that milestone."
+  },
+  "anybody_reads": "Anybody may find this club and read what is written in it.",
+  "come_along": "Come along",
+  "gone": "That club is not here any more.",
+  "label": {
+   "clubs": "The clubs",
+   "one": "{name}. {way}. {languages}. {milestone}",
+   "free": "A place that is still free"
+  }
  }
 }

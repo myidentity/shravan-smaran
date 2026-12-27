@@ -2,6 +2,7 @@
 
 import logging
 
+from server.doors import can_become, may_be_found
 from server.hour import hour_on
 from server.messages import is_count
 from server.moves import READING_PLACES, Refused
@@ -30,7 +31,7 @@ class ClubPage:
         chosen a language at the door is nobody of the club yet."""
         held = self._store.held(club.id)
         others = [one for one in people if one.id != you.id and (one.named or one.been or one.inviter)]
-        told = {"people": [self._other(one, you, one.id in held, one.id in here) for one in others], **self._reader(you)}
+        told = {"doors": self._doors(club, you), "people": [self._other(one, you, one.id in held, one.id in here) for one in others], **self._reader(you)}
         if way_of(club) != LETTERS:
             return told
         languages = {one.id: one.language for one in others}
@@ -39,6 +40,10 @@ class ClubPage:
             "people": [{**one, "language": languages[one["id"]]} for one in told["people"]],
             "nights": self._live.letters.nights(club, you),
         }
+
+    def _doors(self, club, you):
+        """What she who started a club that anybody may find can make of its door; None for everybody else, and in a club by invitation."""
+        return can_become(club, you) if you.inviter and may_be_found(club) else None
 
     def _reader(self, you):
         """In which night she stands, how far in it, and which one she may begin."""
@@ -83,6 +88,8 @@ class ClubPage:
     def let_in_again(self, page, person):
         """Frees a name: the browser that has it has it no more, and what was asked under it is deleted, all in one change. Only then her pages are let go."""
         club = self._must_have_started_it(page)
+        if may_be_found(self._store.club(club)):
+            raise Refused("no name waits at the door of a club that anybody may find")
         her = self._store.person(person) if is_count(person) else None
         if her is None or her.club != club or her.inviter or not her.name or her.id not in self._store.held(club):
             raise Refused("nobody of this club who has a name that a browser holds")
@@ -94,6 +101,17 @@ class ClubPage:
         self._have_talked.pop(her.id, None)
         self._live.is_nobodys(her)
         self._live.letters.tell_open(club)
+
+    def set_door(self, page, door):
+        """Whether anybody finds it, and whether anybody new comes in."""
+        number = self._must_have_started_it(page)
+        with self._store.change():
+            club = self._store.club(number)
+            if may_be_found(club) and door == club.door:
+                return  # the press before, whose answer was lost
+            if door not in can_become(club, self._store.person(page.person)):
+                raise Refused("not what can be made of it")
+            self._store.set_door(number, door)
 
     def _must_have_started_it(self, page):
         """Gives the number of the club."""

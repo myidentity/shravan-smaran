@@ -4,11 +4,12 @@ change, made whole or not at all; all that decides it is looked at inside of it,
 
 from book.day import day_of
 from server.alone import NotNow
+from server.doors import SHUT
 from server.figures import figure_for
 from server.hour import hour_on
 from server.messages import is_word
 from server.moves import MOST_PEOPLE, Refused
-from server.names import clean_name
+from server.names import clean_about, clean_name
 from server.ways import LETTERS, STARTED_ON_THE_PAGE, way_of
 
 CLUBS_A_PERSON = 3  # in a day
@@ -35,6 +36,8 @@ class DoorMoves:
             self._must_start_one(her, mark)
             now, first = self.moves.clock(), self.moves.night.first
             club, link = self.store.start_club(name, way, self._hour(way, wanted.get("hour")), now)
+            if wanted.get("open"):
+                self.store.open_to_anybody(club, clean_about(wanted.get("about")))
             secret, figure = None, figure_for([], own_figure)
             if her is None:
                 her = self.store.add_at_door(club, own_name, figure, first, inviter=True)
@@ -53,7 +56,7 @@ class DoorMoves:
     def _read(self, wanted):
         her, friends = wanted.get("her"), wanted.get("friends")
         self._must_be_ready(wanted.get("code"))
-        if wanted.get("kind") not in STARTED_ON_THE_PAGE or not isinstance(friends, list) or len(friends) >= MOST_PEOPLE:
+        if wanted.get("kind") not in STARTED_ON_THE_PAGE or not isinstance(friends, list) or len(friends) >= MOST_PEOPLE or (friends and wanted.get("open")):
             raise Refused("no club that can be started")
         name, (own_name, own_figure) = _name(wanted.get("name")), _somebody(her)
         if not name or not own_name:
@@ -113,6 +116,8 @@ class DoorMoves:
                 return own.id, None
             if self.club_of(own):
                 raise NotNow("in_club")
+            if self.store.club(club).door == SHUT:
+                raise NotNow("shut")
             person = self._takes_a_name(club, said["who"], own) if said.get("who") is not None else self._somebody_else(club, said, own)
             self._is_there(person, said["code"], page)
             return person, None if own else self.store.add_browser(person)

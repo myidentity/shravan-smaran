@@ -15,6 +15,7 @@ from server.addresses import Addresses
 from server.allowance import Allowance
 from server.alone import AloneMoves, NotNow
 from server.club_page import ClubPage
+from server.club_shelf import ClubShelf
 from server.discussion_live import Talks
 from server.evenings import Evenings
 from server.her_call import HerCalls
@@ -92,7 +93,7 @@ class Live(WhosePage, Watching):
         self.letters = Letters(self, LettersKept(store, moves.night, clock, limits.letters_a_person), letter_road)
         evenings = Evenings(store, moves.night, clock, times.count, cards, allowance, written.a_visit_is_left)
         self.open_evening = OpenEvening(self, evenings, addresses, self._later, self._ask_livekit)
-        self.starting, self.club_page = Starting(self, addresses), ClubPage(self)
+        self.starting, self.club_page, self.club_shelf = Starting(self, addresses), ClubPage(self), ClubShelf(self, addresses)
         self.stirs = {}  # club: a word that changes when somebody in its room stirs
         self.stopped = False
 

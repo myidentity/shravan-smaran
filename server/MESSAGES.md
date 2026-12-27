@@ -34,7 +34,7 @@ worker's program reads that table (`worker/handover.py`). Nobody gets a card of 
 | `/` | the page of somebody who reads alone: see "Somebody who reads alone" |
 | `/said/<word>` | the sound of one written answer. `word` is long and random, and stands in the `written` or `answer` it belongs to. Made at the first request, kept in memory for an hour at most; after that made again. 404 for a word that stands under no answer, 503 when no voice comes |
 | `/c/<link>` | the page of a club. Who reads alone has a club of one in the store, and its link opens nothing: 404, like a link that was never made, with the same page, which says in the reader's language that no club has this address. The inviter's own address is the same with `#<secret>`; a browser never sends what stands after `#` |
-| `/club` | the page of whoever has no club: the open evening, and starting a club. See "The open evening" |
+| `/club` | the page of whoever has no club: the open evening, the shelf of clubs, and starting a club. See "The open evening" and "The shelf of clubs" |
 | `/evening/<language>.json` | from which line an evening reads, and what the three say in it |
 | `/evening-sound/<language>/<number>.m4a` | one turn of theirs, said aloud: made once, lying beside the part's sound; 404 where nobody has made it. In byte ranges |
 | `/page/<file>` | the page's files |
@@ -255,7 +255,7 @@ link the own room at `/` is named, and what is asked and talked there is counted
 
 The page of `/club` also starts a club. Nothing is written before the last press.
 
-`visit` has three things more: `"clubs": true`, for this server starts clubs; `"club": null`, or `{"name": "..."}` of the club in which she is already, and then she can start none here; `"india": {"weekday": 4, "half_hours": 42}`: today in
+`visit` has four things more: `shelf`, see "The shelf of clubs"; `"clubs": true`, for this server starts clubs; `"club": null`, or `{"name": "..."}` of the club in which she is already, and then she can start none here; `"india": {"weekday": 4, "half_hours": 42}`: today in
 India, 0 for Monday, and how many half hours of it are over, for the days and hours that can be chosen.
 
 | `t` | With it | From | What the server does |
@@ -376,7 +376,7 @@ writer's, at most those of `Night.ready()`); another is asked for when somebody 
 ### Leaving a club
 
 `leave_club`, at the door of a club of any way: in one change her row goes back to a book of her own (`people.club` becomes her `home`, made if she has none; `home` null; `inviter` and `named` 0; place,
-furthest line, questions and cards stay hers). Her letters stay the club's, with her name and figure, and are nobody's `You` any more (`letters.person` null). A name she had been given waits at the door
+furthest line, questions and cards stay hers). A club that is on the shelf goes off it when the one who started it leaves. Her letters stay the club's, with her name and figure, and are nobody's `You` any more (`letters.person` null). A name she had been given waits at the door
 again, as a new row. If she had started the club, whoever of those in it came first is its inviter now; if nobody with a browser is left, the club is over (`clubs.empty_at`) and its link opens nothing.
 Her page is told `{"t": "left"}` and goes to `/`; the pages of the others are told their `state` anew. A `hello` at a club's address with the secret of somebody who is not in
 that club any more is answered `left` too: the phone forgets the club, and the secret, which is that of her own book, stays. The same happens to the letters of somebody whose name is freed (`let_in_again`).
@@ -386,6 +386,73 @@ that club any more is answered `left` too: the phone forgets the club, and the s
 At its start the server makes one word of all files under `page/` (`server/made.py`) and writes it into each page it hands out (`<html lang="en" data-made="...">`). **The first thing every
 connection is told, before any hello is answered, is `{"t": "made", "word": "..."}`.** A page that was made with another word loads itself anew, once for one word, and not while the book sounds, a
 call is open or words stand in a field.
+
+## The shelf of clubs
+
+At `/club`, for whoever knows nobody to read with: clubs that anybody may find, one to be asked for in free words, and a club of one's own that others can find. **A club is open from its start, or never.** One that was
+started by invitation never comes onto the shelf, by nobody and for ever: people gave their names and wrote letters in it among people they know.
+
+`clubs.door` (`server/doors.py`, the one place that says what each word means):
+
+| `door` | On the shelf | Whoever has the address | Who started it can make it |
+|---|---|---|---|
+| `invited` | never | comes in as "Starting a club, and coming in" says | nothing else |
+| `open` | yes | comes in at a door without names | `off`, `shut` |
+| `off` | no | comes in at a door without names | `open`, but only the one who made the club; `shut` |
+| `shut` | no | nobody new comes in | `off` |
+| `ours` | yes: one of the app's own, made by a command, with nobody who started it | comes in at a door without names | nothing: there is nobody |
+
+A full club stands on the shelf no more, and stands there again when a place is free. When the one who started it leaves, `open` becomes `off`, and `shut` stays. A club that everybody has left is over, but not one of the app's own.
+
+### What is told of a club there
+
+`visit` has it as `shelf`, and the message `clubs` holds the same, told to this one page whenever what it was told last is not so any more and one of its presses shows that:
+
+```json
+{"clubs": [{"id": "pXk3v0aTq1M", "name": "Slow readers", "kind": "letters", "languages": ["en"], "night": 1, "about": "No hurry. A few lines...", "ours": true}],
+ "examples": {"en": ["Somebody to write to, without a fixed hour"], "kn": ["..."]}, "asks": true}
+```
+
+- **Nothing else of it, in no message to `/club`:** no name of anybody who reads there, no number of them, no letter, not the address. `id` is a random word that the server holds in memory; after its next start every club has another.
+- `languages`: those its readers read in; of a club in which nobody is yet, those it was made for. `night`: the first that not everybody in it has finished, by their furthest lines; the first where nobody is. `about`: its starter's sentence, 80 letters at most, or null.
+- `examples`: what can be asked, to press; each stands there only while the club of the app's own that it brings does. `asks`: whether the shelf can be asked now.
+- Those that readers started come first, the newest of them first; then the app's own. Whoever is in a club already is told an empty shelf: a person is in one club.
+
+| `t` | With it | What the server does |
+|---|---|---|
+| `come_along` | `n`, `club`: its `id` | answers `ok` with `link`, the club's address, and only this does. `sorry` with `why`: `"gone"` (it does not stand there any more, or is full; `clubs` comes before it), `"in_club"`, `"day"` (ten a day from one address, counted in memory) |
+| `ask_clubs` | `n`, `q`, `code`, `text` | as `ask_shelf` in "Asking the shelf", over the clubs: `ok`, and later `clubs_found`. The rupees and the tops are the same ones: one sum for asking, of books or of clubs |
+| `hear_shelf` | `n`, `code` | as there; the words of the recording go into the field |
+
+```json
+{"t": "clubs_found", "q": 81722, "how": "found", "clubs": [{"id": "pXk3v0aTq1M", "why": "..."}]}
+```
+
+- `how` as in `shelf_found`. **A club in it always stands on the shelf at that moment**, and the page draws it by its `id` from what it was told; `clubs` comes before it where the page was told less. `why`: 90 letters at most, in her language, and no more than the row says; or the row's own sentence, or null where it has none.
+- What a club is found by is its row alone. Its vector is made when it comes onto the shelf, and for all that stand there when the server starts; it is held in memory, and goes when the club goes.
+
+### Starting one that anybody may find
+
+`start_club` with `"open": true` and `about` (a sentence, or null), from the same screen. It has no `friends`: nobody waits by name in such a club. **Its name and its sentence pass the guard before anything is written** (`worker/guard.py`): code looks for an address, a mail and a
+telephone number, then a model is asked whether it insults, asks for money, speaks of a body or of love-making, or names somebody in full. `sorry` with `why`: `"words"` (it cannot stand there), `"wait"` (the guard has not answered; pressed again
+in a minute it may have), `"day"` (five looks a day from one address are over). What has passed once is not looked at again, and neither the name nor the sentence of a club can be changed after its start.
+
+`set_door` | `n`, `door` | from `door`, by whoever started a club with a `door` of the table | sets it. The one it has already: `ok`.
+
+- `state.club.door` is the word, and `state.club.about` the sentence, to everybody who has the address. **Whoever is nobody yet in a club that is not `invited` is told no name:** `club.inviter` is null, and `door.names` empty. `door.shut`: nobody new comes in; `be` is then `sorry` with `why` `"shut"`.
+- `state.club.inviter` is null to everybody in a club of the app's own.
+- `state.page.doors`: what whoever started it can make of it now, in the order in which it is offered, like `["off", "shut"]`; null for everybody else, and in a club that is `invited`.
+- `language` and `come_in` from somebody unknown, and `let_in_again`, are refused in every club that is not `invited`: they would make a guest, or a name that waits.
+
+### Letters there
+
+In a club that is not `invited`, a letter is looked at by the same guard before it is written into the store, so before anybody else can be told of it: `send_letter` is answered after that. `sorry` with `why` `"words"` or `"wait"`, and her words stay in the field. Such a look is
+paid from the sums of asking the shelf. **In a club by invitation no letter goes to the guard.**
+
+### Taking somebody out
+
+`take_out` | `n`, `person` | `door`, from whoever started a club of any way | what "Leaving a club" does, by that press, wherever the person is: at the door, in the room or with the book. Their letters stay, with their name and figure. No name of theirs waits at the door again. Their page is told `left`.
+Never oneself, and in a club of the app's own nobody can. They still have the address: while the club lets anybody in, they can come again.
 
 ## The shelf
 

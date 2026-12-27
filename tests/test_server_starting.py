@@ -227,7 +227,7 @@ async def test_everybody_is_here_only_when_the_names_that_wait_have_come_too(tmp
 async def test_a_club_of_the_command_works_as_before_for_its_inviter_and_has_no_names_at_its_door(tmp_path, made_night):
     async with running(tmp_path, made_night) as server:
         guest = await at_the_door(server)
-        assert guest.state["door"] == {"names": [], "free": list(range(1, 12)), "full": False}
+        assert guest.state["door"] == {"names": [], "free": list(range(1, 12)), "full": False, "shut": False}
         his = await server.inviter()
         assert his.state["you"]["inviter"] and his.state["you"]["place"] == "room"
         assert (await guest.press("be", code="en", name="", colour=9))["t"] == "ok"

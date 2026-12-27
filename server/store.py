@@ -10,7 +10,7 @@ from contextlib import contextmanager
 from book.evening import PLAYED
 from server.counted import Counted
 from server.db import new_number, open_db
-from server.ways import in_the_store
+from server.ways import LETTERS, in_the_store
 
 
 def _hash(secret):
@@ -196,6 +196,30 @@ class Store(Counted):
         ).lastrowid
         return club, link
 
+    def open_to_anybody(self, club, about):
+        self.db.execute("UPDATE clubs SET door = 'open', about = ? WHERE id = ?", (about, club))
+
+    def set_door(self, club, door):
+        self.db.execute("UPDATE clubs SET door = ? WHERE id = ?", (door, club))
+
+    def off_the_shelf(self, club):
+        """Whoever put it there has left. One that is shut stays so, and so does one of the app's own."""
+        self.db.execute("UPDATE clubs SET door = 'off' WHERE id = ? AND door = 'open'", (club,))
+
+    def clubs_with_a_shelf_door(self):
+        """Those that anybody may find, full ones too, in the order in which they were made."""
+        return self.all("SELECT * FROM clubs WHERE door IN ('open', 'ours') AND empty_at IS NULL ORDER BY made_at, id")
+
+    def make_ours(self, own, now):
+        """The clubs of the app's own that are not there yet, with nobody in them. Gives their names."""
+        with self.change():
+            there = {club.name for club in self.all("SELECT name FROM clubs WHERE door = 'ours'")}
+            missing = [one for one in own if one.name not in there]
+            for one in missing:
+                club, _ = self.start_club(one.name, LETTERS, None, now)
+                self.db.execute("UPDATE clubs SET door = 'ours', about = ?, language = ? WHERE id = ?", (one.about, ",".join(one.languages), club))
+        return [one.name for one in missing]
+
     def set_made_by(self, club, person):
         self.db.execute("UPDATE clubs SET made_by = ? WHERE id = ?", (person, club))
 
@@ -356,7 +380,7 @@ class Store(Counted):
         what stands up to their furthest line; `line` is that of the book they have open, where it is another than the first. `typed`: the page's own number for a press that asks in writing."""
         self.db.execute(
             "INSERT INTO asks (number, person, stop, line, language, pressed_at, way, typed)"
-            " SELECT ?, people.id, stop, coalesce(?, CASE WHEN alone OR own_road THEN furthest ELSE line END), language, ?, coalesce(way, 'ear'), ?"
+            " SELECT ?, people.id, stop, coalesce(?, CASE WHEN alone OR own_road THEN furthest ELSE line END), people.language, ?, coalesce(way, 'ear'), ?"
             " FROM people JOIN clubs ON clubs.id = people.club WHERE people.id = ?",
             (new_number(), line, now, typed, person),
         )

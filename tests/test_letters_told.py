@@ -143,7 +143,7 @@ async def test_a_club_of_another_way_has_no_letters(tmp_path, made_night):
         club.finishes(her)
         for t, what in (("letters", {"night": 1}), ("send_letter", {"night": 1, "typed": 4, "words": "Me"})):
             assert (await her.press(t, **what)) == {"t": "sorry", "n": her.n}
-        assert set(her.state["page"]) == {"people", "mine", "night", "begins"} and "language" not in her.state["page"]["people"][0]
+        assert set(her.state["page"]) == {"people", "mine", "night", "begins", "doors"} and "language" not in her.state["page"]["people"][0]
 
 
 async def test_who_goes_to_another_club_with_them_open_is_told_no_more(tmp_path, made_night):

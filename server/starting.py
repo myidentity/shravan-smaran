@@ -2,7 +2,9 @@
 
 import logging
 
+from server.alone import NotNow
 from server.door_moves import DoorMoves
+from server.doors import SHUT
 from server.figures import free
 from server.hour import in_india
 from server.moves import Refused
@@ -29,6 +31,8 @@ class Starting:
         if page.word is None or page.person is not None:
             raise Refused("no hello yet, or in an evening")
         mark = self._addresses.mark(page.address)
+        if message.get("open"):
+            raise NotNow("wait")  # nobody has looked at its name yet
         link, page.her, secret = self._moves.start_club(page.her, message, page.word, mark)
         self._live.comes_by(CLUB, page.her)  # one of her own book is hers no more, and its call ends
         log.info("person %s has started a club", page.her)
@@ -50,4 +54,4 @@ class Starting:
 
     def door(self, club, people):
         """`state.door`, for whoever is nobody here yet."""
-        return {"names": self._moves.names(club.id), "free": free(people), "full": self._live.moves.is_full(club.id)}
+        return {"names": self._moves.names(club.id), "free": free(people), "full": self._live.moves.is_full(club.id), "shut": club.door == SHUT}

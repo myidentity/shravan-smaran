@@ -54,6 +54,7 @@ DOOR_MOVES = {
     "be": ("code", "who", "name", "colour", "own"),
     "set_hour": ("days", "half_hour"),
     "let_in_again": ("person",),
+    "set_door": ("door",),
 }
 # The letters of a club that writes (server/letters.py).
 LETTER_MOVES = {
@@ -62,11 +63,12 @@ LETTER_MOVES = {
     "send_letter": ("night", "typed", "words"),
     "take_back": ("letter",),
 }
-# What only the page of `/club` sends: the open evening, and starting a club.
+# What only the page of `/club` sends: the open evening, the shelf of clubs, and starting a club.
 EVENING_MOVES = {
     "join_now": ("code",),
     "enough": (),
-    "start_club": ("code", "kind", "name", "her", "friends", "hour"),
+    "start_club": ("code", "kind", "name", "her", "friends", "hour", "open", "about"),
+    "come_along": ("club",),
 }
 # Asking the shelf at `/`, by anybody (server/shelf.py).
 SHELF_MOVES = ("ask_shelf", "hear_shelf")

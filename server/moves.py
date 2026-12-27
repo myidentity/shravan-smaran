@@ -5,6 +5,7 @@ person is raises `Refused` and changes nothing.
 """
 
 from server.discussions import Discussions
+from server.doors import may_be_found
 from server.figures import figure_for
 from server.names import clean_name
 from server.nights import in_the_middle, night_of_the_room, place_in
@@ -35,7 +36,7 @@ class Moves:
     def new_person(self, club, code, page):
         """Somebody unknown has chosen a language: a new person, and the secret their browser keeps."""
         self._must_be_ready(code)
-        if way_of(club) == LETTERS:
+        if way_of(club) == LETTERS or may_be_found(club):
             raise Refused("whoever says no name there is a guest at the door")
         with self.store.change():
             self._must_have_a_place(club.id)

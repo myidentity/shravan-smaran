@@ -76,6 +76,7 @@ class Leaving:
         door is the last to be asked. With nobody left the club is over: names that wait are nobody. Says whether there is somebody. When they came
         is known by their first browser: the store keeps these in the order in which they were made."""
         self._store.write("UPDATE clubs SET inviter_key_hash = ? WHERE id = ?", secrets.token_hex(32), club)  # of no secret: her own address is nobody's
+        self._store.off_the_shelf(club)
         first = self._store.one(
             "SELECT people.id FROM people JOIN browsers ON browsers.person = people.id WHERE club = ?"
             " GROUP BY people.id ORDER BY max(been, named) DESC, min(browsers.rowid) LIMIT 1", club,
