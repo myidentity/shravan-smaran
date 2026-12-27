@@ -369,5 +369,6 @@ def test_somebody_who_comes_while_the_room_is_open_is_seen_without_loading_anew(
     page = phone()
     assert page.locator("button[data-press=talk]").count() == 0, "there is nobody to talk with"
     club.tell_state(people=[{**somebody(3, "<b>Nikhil</b>", 2), "language": "kn"}])
+    wait_for(page, lambda: len(labels(page)) > 1)
     assert labels(page)[1] == "<b>Nikhil</b>, microphone off, Kannada"
     assert page.locator("button[data-press=talk]").count() == 1
