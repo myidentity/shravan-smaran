@@ -7,13 +7,13 @@ import { PRESSES as OF_STARTING } from "../starting/presses.js";
 import { PRESSES as OF_THE_TALK } from "../together/talk/presses.js";
 
 const toItsBook = () => location.assign(`/${FROM_CLUB}`); // the evening is one with the first book
-const { talk, stop_talking, mic_again, pause, listen, leave } = OF_A_CLUB;
-const { svaram_done, hear_them } = OF_THE_TALK;
+const { talk, stop_talking, pause, listen, leave } = OF_A_CLUB;
+const { svaram_done, hear_them, type_svaram, send_svaram, back_to_talk, mic_again } = OF_THE_TALK;
 
 export const PRESSES = {
   ...OF_STARTING,
   ...OF_THE_CLUBS,
-  talk, stop_talking, mic_again, pause, listen, leave, svaram_done, hear_them,
+  talk, stop_talking, mic_again, pause, listen, leave, svaram_done, hear_them, type_svaram, send_svaram, back_to_talk,
 
   // The first screen, and the end
   back: () => location.assign("/"),

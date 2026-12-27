@@ -64,6 +64,7 @@
 .told-you { position: relative; z-index: 2; padding: 12px 6px 6px; font: var(--head-weight) 22px/1.24 var(--head); text-wrap: balance; }
 :root[lang="kn"] .told-you { font-size: 19px; line-height: 1.46; }
 .told-you > span { display: block; }
+.on-shelf .no-mic { position: relative; z-index: 2; margin: 0; padding: 10px 6px 4px; color: inherit; }
 .on-shelf [data-head]:focus { outline: none; } /* she is brought there; it is no press */
 .told-you + .choice { margin: 6px 6px 0; }
 .looks { display: flex; align-items: center; gap: 12px; }

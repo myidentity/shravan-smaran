@@ -2,16 +2,18 @@
 // here pretends to listen: while she speaks the three rest, and one sentence says who hears her.
 
 import { draw } from "../../alone/parts.js";
-import { back, crown, frame, seeking } from "../../alone/screens/frame.js";
+import { crown, frame, seeking } from "../../alone/screens/frame.js";
 import { html } from "../../html.js";
 import { field, hanging } from "../../together/talk/board.js";
+import { toType, typing } from "../../together/talk/field.js";
 import { leaning, seats } from "../../together/talk/people.js";
-import { presses } from "../../together/talk/screens.js";
+import { presses, wayOut } from "../../together/talk/screens.js";
 import { doll, halves, playedBy, THREE, to, where } from "./parts.js";
 
 export function talk(evening, say) {
   const { discussion, turns, mic, call } = evening;
-  const hung = hanging(evening, say, (words) => to(evening, say, words));
+  const isTyping = discussion.writing.isOpen;
+  const hung = isTyping ? toType(evening, say) : hanging(evening, say, (words) => to(evening, say, words));
   const said = hung ? null : turns.last;
   const speaks = !hung && turns.now?.began ? turns.now.who : null;
   const isOpen = mic.state === "open";
@@ -20,15 +22,15 @@ export function talk(evening, say) {
   const [now, how] = halves(say.evening("now_you"));
   const [mine] = seats(evening, say);
   return frame({
-    kind: `rosy talk seats evening-talk ${hung ? `gives-${hung.level}` : ""}`,
+    kind: `rosy talk seats evening-talk ${isTyping ? "types" : ""} ${hung ? `gives-${hung.level}` : ""}`,
     crown: crown({
-      voice: hung || said ? null : "open", still: !call.svaram.speaking, row: html`${back(say, "leave")}${where(say)}`,
+      voice: hung || said ? null : "open", still: !call.svaram.speaking, row: html`${wayOut(evening, say)}${where(say)}`,
       more: nowYou && html`<div class="promise-box" data-key="head"><h1 role="status">${now}</h1><p>${how}</p></div>`,
     }),
     field: field(hung, said && onPaper(said)),
     wall: html`<ul class="bench" aria-label="${say("label.who_is_here")}" data-key="bench">${leaning(mine, say, { looksUp: hung !== null })}${
       THREE.map((number) => doll(say, number, { speaks: number === speaks, rests, up: hung !== null }))}</ul>${playedBy(say)}
-      ${tells(evening, say, isOpen && !discussion.asks)}${presses(evening, say)}`,
+      ${tells(evening, say, isOpen && !discussion.asks)}${(isTyping ? typing : presses)(evening, say)}`,
   });
 }
 

@@ -12,7 +12,7 @@ from tests.page_browser import settle, until
 from tests.page_evening_browser import Phones, into_the_talk, says, tap
 from tests.page_evening_server import FROM, IDS, EveningServer
 from tests.page_server import a_sound
-from tests.page_talk_screens import LONGEST, THIS_WAY
+from tests.page_talk_screens import LONGEST, QUESTION, THIS_WAY
 from tests.page_together_screens import LONGEST_CLUB
 
 ME = 1
@@ -263,7 +263,20 @@ def the_phone_says_no(server, opens, code):
     page = now_you(server, opens, code)
     page.evaluate("phone.answer = 'no'")
     tap(page, "talk")
-    page.wait_for_selector("[data-press=mic_again]")
+    page.wait_for_selector(".evening-talk textarea")
+    return page
+
+
+def she_types(server, opens, code):
+    page = the_phone_says_no(server, opens, code)
+    page.locator("textarea").fill(QUESTION[code])
+    return page
+
+
+def she_would_rather_type(server, opens, code):
+    page = she_asks(server, opens, code)
+    tap(page, "type_svaram")
+    page.wait_for_selector(".evening-talk textarea")
     return page
 
 

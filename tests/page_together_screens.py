@@ -356,7 +356,7 @@ def asking_phone_asks(club, code):
 
 def asking_no_microphone(club, code):
     book_four(club, code)
-    return lambda page: (page.evaluate("phone.answer = 'no'"), _tap(page, "ask"), page.wait_for_selector("text=" + words_in(code)["alone"]["mic_is_off"]))
+    return lambda page: (page.evaluate("phone.answer = 'no'"), _tap(page, "ask"), page.wait_for_selector("text=" + words_in(code)["alone"]["no_mic"]["refused"][0]))
 
 
 def thinking(club, code):

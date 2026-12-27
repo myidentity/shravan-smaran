@@ -2,6 +2,7 @@
 // that means for this page's microphone. Whether one is open, and how far it goes, stands in the server's `state`.
 
 import { hear, NOTHING, QUIET } from "./told.js";
+import { Writing } from "./writing.js";
 
 const ANSWERS_WITHIN = 12000; // milliseconds after "Ask Svaram": Svaram knows of it by then, or it did not work
 const LAST_WORDS = 5000; // after "Done": Svaram has written the last words down by then, and the microphone need not wait any longer
@@ -15,6 +16,7 @@ export class Discussion {
     this.said = NOTHING; // what Svaram has told: see told.js
     this.room = null; // the call in which it was told
     this.mine = null; // this reader's own question to Svaram: see `ask`
+    this.writing = new Writing(club); // and the same in letters
   }
 
   /** The open one as the server tells it, or null. */
@@ -42,12 +44,21 @@ export class Discussion {
   /** This reader's own question while it is open. It ends with the microphone it was asked through, however that closes. */
   get asks() {
     const { mic } = this.club;
-    return this.mine && this.mine.turn === mic.turn && ["asking", "open"].includes(mic.state) ? this.mine : null;
+    return this.asksBy(mic.turn) && ["asking", "open"].includes(mic.state) ? this.mine : null;
+  }
+
+  /** Whether it was for a question to Svaram that she opened the microphone this time. */
+  asksBy = (turn) => this.mine?.turn === turn;
+
+  /** Svaram takes a question today, so she can type it. */
+  get canType() {
+    return this.number !== null && !this.now.cannot && !this.club.state.enough;
   }
 
   /** After every `state` of the server's, before sound, microphone and call are brought to where she is. */
   follow() {
     const number = this.club.you?.place === "room" && this.open ? this.open.number : null;
+    if (number !== this.number || this.club.state.enough) this.writing.over();
     if (number === this.number) return;
     Object.assign(this, { number, said: NOTHING, room: null, mine: null });
     // Whoever comes in is muted, and a microphone from before the talk is closed: Svaram hears only what is opened for it to hear.
@@ -62,6 +73,7 @@ export class Discussion {
     if (message.t === "nothing" && !this.asks) return;
     this.said = hear(this.now, message);
     this.room = club.call.room;
+    this.writing.told(message);
     if (message.t === "heard") club.rest.stir(); // words count like a press
     if (message.t === "asked" && message.person === club.you.id && this.asks) this.mine.known = true;
     if (message.t === "thinking") this.thinksNotForEver();
@@ -96,6 +108,12 @@ export class Discussion {
   }
 
   // Her own question
+
+  /** What Svaram has not been told yet, for it was not there, is not told any more. */
+  takesBack(t) {
+    const { call } = this.club;
+    call.unsaid = call.unsaid.filter((message) => message.t !== t);
+  }
 
   /** "Ask Svaram", in the tap: the microphone first, before anything is awaited. `opened`: it was closed before, and will be again. */
   async ask() {

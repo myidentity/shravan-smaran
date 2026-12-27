@@ -143,7 +143,7 @@ def no_microphone(server, code):
         page.evaluate("window.phone.answer = 'no'")
         _tap(page, "go_on")
         _tap(page, "ask")
-        page.wait_for_selector(".of-no")
+        page.wait_for_selector(".asks textarea")
 
     return go
 

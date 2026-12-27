@@ -1,7 +1,7 @@
 // The screens of the shelf of books: all of it, with the place where one says what one is in the mood for; what comes of that; and the small sheet of a book that is not here.
 
 import { draw } from "../alone/parts.js";
-import { button, crown, field, foot, frame, isDark, seeking } from "../alone/screens/frame.js";
+import { button, crown, field, foot, frame, isDark, noMic, seeking } from "../alone/screens/frame.js";
 import { moonOf } from "../back/drawings.js";
 import { places } from "../cards/foot.js";
 import { html } from "../html.js";
@@ -90,7 +90,8 @@ const says = (words, does) => (reader, say) =>
 const nothing = says((say) => say.shelf("nothing"), (say) => ({ press: "ask_anew", word: say("ask_more") }));
 const late = says((say) => say.shelf("too_long"), (say, { words }) => (words.trim() ? { press: "ask_shelf", sign: "again", word: say("again") } : aloud(say)));
 const enough = says((say) => say.shelf("enough"), (say) => ({ press: "whole_shelf", word: say.shelf("whole") }));
-const refused = says((say) => say("mic_is_off"), (say) => ({ press: "type_shelf", sign: "pen", word: say("type_instead") }));
+/** The field is there, so why it is not heard is said small. */
+const refused = (reader, say) => whole(reader, say, html`${out(say, { press: "type_shelf", sign: "pen", word: say("type_instead") })}${itsField(reader, say)}${noMic(reader.shelf.mic.why, say)}`, boards(reader, say));
 const unheard = says((say) => say("not_heard_you"), aloud);
 
 const PHASES = { whole: all, hears, looks, found, nothing, late, enough, refused, unheard };

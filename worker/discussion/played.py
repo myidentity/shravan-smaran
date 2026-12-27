@@ -18,6 +18,7 @@ log = logging.getLogger(__name__)
 WAITS_FOR_THE_PAGE = 3.0  # seconds after the length of a turn: by then it is over, whatever the page says
 A_DECISION_TAKES = 12.0  # at most; then the next one is not kept waiting any longer
 QUIET_BEFORE = 2.0  # seconds in which nobody has spoken, before one of them begins
+TYPES_FOR = 30.0  # seconds after her page has said that she types; it says so again while letters come
 LOOK_AGAIN = 0.1
 
 
@@ -44,6 +45,7 @@ class Played:
         self._was_stopped = False
         self._sounded = []
         self._none_is_left = False
+        self._types_until = 0.0
 
     def begin(self, lead):
         self._lead = lead
@@ -72,15 +74,24 @@ class Played:
         self._lead.microphone_went(member)
 
     def page_says(self, person, data):
-        t, number = _read(data)
+        message = _read(data)
+        t, number = message.get("t"), message.get("number")
         if t == "turn_began":
             self._began(number)
         elif t == "turn_over":
             self._is_over(number)
+        elif t == "types":
+            self._types(message.get("on") is True)
         else:
             self._lead.page_says(person, data)
             if self._lead.somebody_asks:
                 self._stop()
+
+    def _types(self, is_typing):
+        """She writes a question: nobody begins meanwhile, and whoever speaks is silent."""
+        self._types_until = now() + TYPES_FOR if is_typing else 0.0
+        if is_typing:
+            self._stop()
 
     # What it is asked
 
@@ -121,8 +132,8 @@ class Played:
         return True
 
     async def _until_free(self):
-        """She is there, and nobody speaks or asks, she neither nor Svaram, and nobody has for a moment."""
-        while not (self._there.is_set() and self._lead.is_free(QUIET_BEFORE)):
+        """She is there, and nobody speaks, types or asks, she neither nor Svaram, and nobody has for a moment."""
+        while not (self._there.is_set() and self._lead.is_free(QUIET_BEFORE) and now() >= self._types_until):
             if self._lead.is_out_of_money:
                 return
             await asyncio.sleep(LOOK_AGAIN)
@@ -166,9 +177,9 @@ class Played:
 
 
 def _read(data):
-    """(what a message of the page's is, the number in it), or (None, None)."""
+    """A message of the page's; empty where it is none."""
     try:
         message = json.loads(data)
     except ValueError:
-        return None, None
-    return (message.get("t"), message.get("number")) if isinstance(message, dict) else (None, None)
+        return {}
+    return message if isinstance(message, dict) else {}

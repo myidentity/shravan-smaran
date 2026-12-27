@@ -35,9 +35,11 @@ function notNow(club, say) {
   return cannotAsk({ ...asReader(club), notice: "did_not_work" }, say, words, "ask");
 }
 
+/** Where nobody is there who reads what one types: a question for this reader alone, and the room without a talk. In a talk the field stands there instead (`../talk/field.js`). */
 export function noMicrophone(club, say) {
+  const [no, more] = say(`no_mic.${club.mic.why}`);
   if (club.mic.purpose === "ask") {
-    const words = html`<span class="of-no" data-key="no">${draw("sign", "micoff")}</span><h1 class="headline" data-key="head">${say("mic_is_off")}</h1>`;
+    const words = html`<span class="of-no" data-key="no">${draw("sign", "micoff")}</span><h1 class="headline" data-key="head">${no}</h1>${more && html`<p class="no-mic" data-key="no-mic">${more}</p>`}`;
     return cannotAsk(asReader(club), say, words, "mic_again");
   }
   const picture = html`${figure(club.you.colour)}<span class="badge">${draw("sign", "micoff")}</span>`;
@@ -45,7 +47,7 @@ export function noMicrophone(club, say) {
     kind: "rosy",
     crown: crown({ voice: "wide", still: true, row: top(club, say, "listen_only") }),
     field: field(draw("view", "low", "bare")),
-    wall: html`${lean(picture, "--part:.5;--wide:min(228px, 27dvh)", "at")}<h1 data-key="head">${say("mic_is_off")}</h1>${notice(asReader(club), say)}
+    wall: html`${lean(picture, "--part:.5;--wide:min(228px, 27dvh)", "at")}<h1 data-key="head">${no}</h1>${more && html`<p class="no-mic" data-key="no-mic">${more}</p>`}${notice(asReader(club), say)}
       ${foot(button({ press: "listen_only", word: say("not_now") }), button({ press: "mic_again", sign: "again", word: say("again"), kind: "main" }))}`,
   });
 }

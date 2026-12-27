@@ -13,6 +13,7 @@ import { pictures } from "../pictures.js";
 import { keepsShelf } from "../shelf/page.js";
 import { fitAdded } from "../starting/added.js";
 import { fillFields, hearFields } from "../starting/presses.js";
+import { keepsTheField } from "../together/talk/field.js";
 import { hasWords, loadWords, speaker } from "../words.js";
 import { Evening } from "./model.js";
 import { PRESSES } from "./presses.js";
@@ -68,6 +69,7 @@ function draw() {
   fillFields(app, evening.starting);
   fitAdded(app, say);
   shelfStands();
+  fillTheField();
   layForTheKey();
 }
 
@@ -87,6 +89,7 @@ function run(button) {
 /** The arrow of the first screen leads to her book, on another page: the key by itself goes back to where she has come from. */
 const layForTheKey = hearBackKey(app, run, ({ dataset }) => dataset.press === "back");
 const shelfStands = keepsShelf(app, evening.clubs, run);
+const fillTheField = keepsTheField(app, evening, run);
 
 app.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-press]");

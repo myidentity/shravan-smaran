@@ -81,6 +81,10 @@ class Scene:
     def presses(self, person, button):
         self.lead.page_says(person, json.dumps({"t": button}).encode())
 
+    def types(self, person, text, q=71, **more):
+        """They send a whole question in letters."""
+        self.lead.page_says(person, json.dumps({"t": "ask", "q": q, "text": text, **more}).encode())
+
     async def says(self, person, text, seconds=1.0):
         """They speak for so long; the ear writes it down as they fall quiet."""
         hearer = self.ears[person][-1].hearer

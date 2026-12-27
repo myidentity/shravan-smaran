@@ -20,6 +20,7 @@ import { hasWords, loadWords, speaker } from "../words.js";
 import { Door } from "./door.js";
 import { meets } from "./hour.js";
 import { PRESSES } from "./presses.js";
+import { keepsTheField } from "./talk/field.js";
 import { screen } from "./view.js";
 
 const BLOCKS = ["together", "club_page"]; // of the words
@@ -101,6 +102,7 @@ function draw() {
   if (app.querySelector("button")) first = false;
   if (focused?.matches?.("button") && !focused.isConnected) (app.querySelector("button.main") ?? app.querySelector("[data-head]"))?.focus({ preventScroll: true });
   fillName();
+  fillTheField();
   keepsForHerBook(club);
   opensLetters();
   const hour = document.getElementById("hour"); // the phone's own list keeps what was chosen in it, whatever has been pressed beside it since
@@ -129,6 +131,7 @@ function run(button) {
 }
 
 const layForTheKey = hearBackKey(app, run);
+const fillTheField = keepsTheField(app, club, run);
 
 app.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-press]");

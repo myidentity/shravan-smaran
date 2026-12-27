@@ -52,6 +52,23 @@
 .talk.gives-4 .hangs { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .talk.gives-4 .hung { flex: 0 1 auto; min-height: 0; overflow-y: auto; margin: 0; padding: 0 var(--side) 6px; }
 
+/* ---- she types to Svaram, on the board from which the answer will hang. While the keyboard is open, and on a phone that has no room for both, the people give it theirs ---- */
+.board textarea.ask { width: 100%; height: auto; min-height: 44px; max-height: 5.6em; margin-top: 6px; padding: 4px 0 8px; font: 500 23px/1.3 var(--text); background: none; border: 0; border-bottom: 2px solid var(--line); border-radius: 0; caret-color: var(--ink); }
+.board textarea.ask:focus { outline: 0; }
+:root[lang="kn"] .board textarea.ask { font-size: 20px; line-height: 1.44; }
+.board .no-mic + .no-mic { margin-top: 6px; }
+@media (max-height: 640px) { .talk.types { --cords: 48px; } .talk.types .between { margin-top: -30px; } }
+.types .pair .quiet { flex: 0 1 auto; }
+.types .pair .main { min-height: 56px; }
+:root[style*="--seen"] .types { --cords: 44px; }
+:root[style*="--seen"] .types .between { margin-top: -34px; }
+:is(:root[style*="--seen"] .types, .types.gives-3, .types.gives-4) .wall > :is(.bench, .faces, .played-by) { display: none; }
+:root[style*="--seen"] .types :is(.risers, .field > .view) { display: none; }
+:root[style*="--seen"] .types .wall { padding-top: 2px; padding-bottom: 12px; }
+:root[style*="--seen"] .types .board .no-mic { font-size: 15px; line-height: 1.3; margin-top: 6px; }
+:root[style*="--seen"] .types:is(.gives-3, .gives-4) .no-mic, :root[style*="--seen"] .types.gives-2 .no-mic + .no-mic { display: none; } /* they are there again when the keyboard goes */
+:root[style*="--seen"] .types:is(.gives-3, .gives-4) textarea.ask { max-height: 2.9em; }
+
 /* ---- the rows of many ---- */
 .talk.few { --seat: calc(134px + (100dvh - 664px) * 0.2); }
 .talk.few .bench { margin: 0; }

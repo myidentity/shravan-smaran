@@ -7,7 +7,7 @@ import { html } from "../../html.js";
 import { small } from "../../shelf/covers.js";
 import { draw } from "../parts.js";
 import { LETTERS } from "../question.js";
-import { andThen, back, button, field, foot, lock, notice } from "./frame.js";
+import { andThen, back, button, field, foot, lock, noMic, notice } from "./frame.js";
 import { moment, paper, voiceOf } from "./sheet.js";
 import { besideReadFar } from "./text.js";
 
@@ -47,17 +47,19 @@ export function listens(reader, say) {
   });
 }
 
-/** She types, on the paper itself. The question stays there until the server has taken it. */
+/** She types, on the paper itself. The question stays there until the server has taken it. Where the phone has given no microphone that is said small under her words, and in the place of the microphone it can be
+ * asked for once more. */
 export function typing(reader, say) {
   const { question, over } = reader;
   const sends = question.phase === "sending";
   const more = sends && Date.now() - question.since > SLOW ? "searching" : question.note;
   const send = button({ press: "send", sign: "send", word: say("send"), kind: "main", off: sends });
-  const aloud = !over && !sends && html`<button type="button" class="mic" data-press="speak" aria-label="${say("label.speak")}">${draw("sign", "mic")}</button>`;
+  const aloud = !over && !sends && (question.noMic ? button({ press: "speak", sign: "again", word: say("again"), kind: "quiet once-more" })
+    : html`<button type="button" class="mic" data-press="speak" aria-label="${say("label.speak")}">${draw("sign", "mic")}</button>`);
   return sheet(reader, say, {
     voice: "stands",
     inside: html`<div class="typing" data-key="typing"><textarea class="ask" rows="1" maxlength="${LETTERS}" enterkeyhint="send" aria-label="${say("your_question")}" placeholder="${
-      say("your_question")}" ${sends && html`readonly`}></textarea></div>`,
+      say("your_question")}" ${sends && html`readonly`}></textarea>${question.noMic && noMic(question.noMic, say)}</div>`,
     wall: html`${notice(reader, say, { more: more ?? (over === "talk" ? "over_talk" : null) })}
       ${foot(aloud, besideReadFar(reader, say, send, "quiet"))}`,
   });
@@ -107,12 +109,6 @@ export function answered(reader, say) {
   const presses = question.how === "aloud" ? [button({ press: "speak", sign: "mic", word: say("ask_more") }), andThen(say)] : under(say);
   return sheet(reader, say, { inside: told(reader, say), wall: html`${notice(reader, say)}${foot(...presses)}` });
 }
-
-export const noMicrophone = (reader, say) => sheet(reader, say, {
-  voice: "stands",
-  inside: html`<span class="of-no" data-key="of-no">${draw("sign", "micoff")}</span><h1 class="headline" data-key="head">${say("mic_is_off")}</h1>`,
-  wall: html`${notice(reader, say)}${foot(andThen(say, "plain"), type(say, "main", "type_question"))}`,
-});
 
 /** It cannot be asked, or not aloud: a headline, and what she can do. */
 export function over(reader, say) {

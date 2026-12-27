@@ -27,7 +27,7 @@ STAND_IN = """
           return publication;
         },
         async unpublishTrack(track) { call.unpublished.push(track.media.readyState); },
-        async publishData(bytes, options) { call.told.push({ ...JSON.parse(new TextDecoder().decode(bytes)), topic: options.topic }); },
+        async publishData(bytes, options) { call.told.push({ ...JSON.parse(new TextDecoder().decode(bytes)), topic: options.topic, to: options.destinationIdentities }); },
       };
     }
     on(name, take) { (this.listeners[name] ??= []).push(take); return this; }

@@ -78,7 +78,9 @@ export class InStep {
     this.call.voices.hush(this.you?.place !== "room" && !this.asking);
   }
 
+  /** Where the phone gives no microphone in a talk, she can type at once. */
   micChanged() {
+    if (this.mic.state === "refused" && this.discussion.canType) return this.discussion.writing.open({ why: this.mic.why, isOf: this.discussion.asksBy(this.mic.turn) ? "ask" : "talk" });
     if (this.mic.state === "off") this.micGone();
     this.speak();
     this.draw();

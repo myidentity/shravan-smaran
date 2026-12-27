@@ -28,7 +28,7 @@ def test_it_opens_the_microphone_in_the_tap_and_tells_the_server_and_svaram(page
     until(page, "call.published.length && call.told.length")
     assert [one["tap"] for one in page.evaluate("phone.asked")] == [True]
     assert tracks(page) == [f"talk-{NUMBER}"]
-    assert page.evaluate("call.told") == [{"t": "ask", "topic": "svaram"}]
+    assert page.evaluate("call.told") == [{"t": "ask", "topic": "svaram", "to": ["svaram"]}]
     wait_for(page, lambda: club.said("call_svaram"))
 
 
@@ -40,9 +40,9 @@ def test_svaram_is_said_to_listen_only_when_it_does(page):
     assert page.locator(".bench li").first.locator(".hears").get_attribute("aria-label") == "Svaram is listening to you"
 
 
-def test_done_stands_there_alone_until_she_presses_it(page):
+def test_only_done_and_type_instead_stand_there_until_she_presses_one(page):
     asks(page)
-    assert page.evaluate("[...document.querySelectorAll('.foot button')].map((one) => one.dataset.press)") == ["svaram_done"]
+    assert page.evaluate("[...document.querySelectorAll('.foot button')].map((one) => one.dataset.press)") == ["type_svaram", "svaram_done"]
     tap(page, "svaram_done")
     page.wait_for_selector("text=Svaram is thinking")
     assert told(page) == ["ask", "done"]
@@ -132,10 +132,11 @@ def test_it_never_thinks_for_more_than_twelve_seconds(club, opens):  # noqa: F81
     assert page.locator(".board").count() == 0
 
 
-def test_when_the_phone_says_no_svaram_is_not_asked(page):
+def test_when_the_phone_says_no_svaram_is_asked_nothing_before_she_has_typed_it(page):
     page.evaluate("phone.answer = 'no'")
     tap(page, "ask_svaram")
-    page.wait_for_selector("text=The microphone is off")
+    page.wait_for_selector(".talk textarea")
+    page.wait_for_timeout(300)
     assert told(page) == [] and not has(page, "svaram_done") and not is_open(page)
 
 

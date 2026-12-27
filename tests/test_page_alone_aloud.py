@@ -5,6 +5,7 @@ import pytest
 from tests.page_alone_browser import alone, browser, has, heard_of, opens, tap  # noqa: F401
 from tests.page_browser import until, wait_for
 from tests.page_server import FIRST
+from tests.phone import words_in
 
 pytestmark = pytest.mark.browser
 
@@ -153,17 +154,45 @@ def test_nothing_heard_lets_her_say_it_again(by_eye, alone):
     assert open_mics(by_eye) == 1
 
 
-def test_a_phone_that_says_no_leads_to_typing(alone, opens):
+@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize(("answer", "why"), [("no", "refused"), ("none", "none"), ("busy", "failed")])
+def test_where_the_phone_says_no_the_field_stands_there_at_once(alone, opens, code, answer, why):
+    alone.be(code, line=FIRST + 3)
+    page = opens()
+    page.evaluate("answer => (phone.answer = answer)", answer)
+    tap(page, "go_on")
+    tap(page, "ask")
+    page.wait_for_selector(".asks textarea")
+    until(page, "document.activeElement.nodeName === 'TEXTAREA'")
+    wait_for(page, lambda: alone.you["place"] == "paused")
+    assert page.locator("h1").count() == 0, "no headline over it"
+    assert page.locator(".no-mic").inner_text() == " ".join(words_in(code)["alone"]["no_mic"][why])
+    assert page.locator(".mic").count() == 0, "no press for a microphone that is not there"
+
+
+def test_what_she_had_typed_before_she_tried_to_speak_stands_in_the_field_again(alone, opens):
+    alone.be(line=FIRST + 3, way="eye")
+    page = opens()
+    page.evaluate("phone.answer = 'no'")
+    tap(page, "go_on")
+    tap(page, "ask")
+    page.locator("textarea").fill("Why does she")
+    tap(page, "speak")
+    page.wait_for_selector(".no-mic")
+    assert page.locator("textarea").input_value() == "Why does she"
+
+
+def test_again_beside_the_field_asks_the_phone_once_more(alone, opens):
     alone.be(line=FIRST + 3)
     page = opens()
     page.evaluate("phone.answer = 'no'")
     tap(page, "go_on")
     tap(page, "ask")
-    page.wait_for_selector("text=The microphone is off")
-    wait_for(page, lambda: alone.you["place"] == "paused")
-    tap(page, "type")
-    page.wait_for_selector("textarea")
-    until(page, "document.activeElement.nodeName === 'TEXTAREA'")
+    page.wait_for_selector(".no-mic")
+    page.evaluate("phone.answer = 'yes'")
+    tap(page, "speak")
+    page.wait_for_selector("text=I’m listening")
+    assert open_mics(page) == 1 and [one["tap"] for one in page.evaluate("phone.asked")] == [True, True]
 
 
 def test_a_phone_that_asks_first_says_what_to_press(alone, opens):

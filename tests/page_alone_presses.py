@@ -43,7 +43,7 @@ PAPER = {
     "the_books_line_alone": "back restart type go_on",
     "asked_ahead": "back restart hear_it read_far type go_on",
     # it cannot be asked
-    "no_microphone": "back go_on type",
+    "no_microphone": "back speak send",
     "talking_is_over": "back go_on type",
     "talking_does_not_work": "back go_on type",
     "no_more_questions": "back go_on",

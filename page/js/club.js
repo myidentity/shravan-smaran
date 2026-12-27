@@ -274,6 +274,9 @@ export class Club extends InStep {
     this.call.speech.close();
   }
 
+  /** She types to Svaram, or no more. At the open evening the three have to know it (`open_evening/model.js`). */
+  isTyping() {}
+
   // The book moves on
 
   moved() {

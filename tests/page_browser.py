@@ -13,7 +13,7 @@ PHONE, LOW, SMALL = (390, 844), (390, 664), (320, 640)
 FONTS = re.compile(r"https://fonts\.(googleapis|gstatic)\.com/")
 _fonts = {}
 
-# Watches the microphone. `window.phone` answers for the person: "yes", "no", or "wait" until `phone.decide()`.
+# Watches the microphone. `window.phone` answers for the person: "yes", "no", or "wait" until `phone.decide()`; "none": it has no microphone, "busy": it does not open.
 WATCH = """
 (() => {
   const phone = (window.phone = { answer: "yes", asked: [], tracks: [], decide: null });
@@ -25,6 +25,8 @@ WATCH = """
     phone.asked.push({ tap, wanted });
     if (phone.answer === "wait") await new Promise((resolve) => (phone.decide = resolve));
     if (phone.answer === "no") throw new DOMException("no", "NotAllowedError");
+    if (phone.answer === "none") throw new DOMException("none", "NotFoundError");
+    if (phone.answer === "busy") throw new DOMException("another app has it", "NotReadableError");
     const stream = await real(wanted);
     phone.tracks.push(...stream.getTracks());
     return stream;

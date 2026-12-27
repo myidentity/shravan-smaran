@@ -1,6 +1,5 @@
 // The question of whoever reads alone, whichever way it is asked. One stands on the page at a time; every step gives a new
-// object. `how`: "aloud" (the steps are those of `../asking.js`), "typed", "mic": there is no microphone, or "no": it cannot be asked
-// today, and `words` say why.
+// object. `how`: "aloud" (the steps are those of `../asking.js`), "typed", or "no": it cannot be asked today, and `words` say why.
 
 import { done, hear, newQuestion, onceMore } from "../asking.js";
 
@@ -14,9 +13,6 @@ let turns = 0;
 /** `turn` tells one press from the next, before the server has given it a number. */
 export const aloud = () => ({ how: "aloud", turn: ++turns, kind: null, book: null, sound: null, ...newQuestion() });
 
-/** The phone said no to the microphone. */
-export const noMicrophone = () => ({ how: "mic" });
-
 /** What is known after a message of Svaram's. By eye the answer brings the book's line and a sound with it. */
 export function heard(question, message, now) {
   const next = hear(question, message, now);
@@ -25,8 +21,8 @@ export function heard(question, message, now) {
   return { ...next, kind, book, sound };
 }
 
-/** The field, with what may stand in it already. */
-export const field = (text = "", note = null) => ({ how: "typed", phase: "field", text: text.slice(0, LETTERS), note, q: null, since: 0 });
+/** The field, with what may stand in it already. `noMic`: why the phone gave no microphone (`../mic.js`), where that has led here. */
+export const field = (text = "", note = null, noMic = null) => ({ how: "typed", phase: "field", text: text.slice(0, LETTERS), note, noMic, q: null, since: 0 });
 
 export const no = (words) => ({ how: "no", words });
 

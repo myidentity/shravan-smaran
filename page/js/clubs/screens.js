@@ -2,7 +2,7 @@
 // and that it is not there any more.
 
 import { draw } from "../alone/parts.js";
-import { back, book, button, crown, field, foot, frame, lean, notice, together } from "../alone/screens/frame.js";
+import { back, book, button, crown, field, foot, frame, lean, noMic, notice, together } from "../alone/screens/frame.js";
 import { html } from "../html.js";
 import { nightName } from "../night.js";
 import { puppet } from "../open_evening/puppets.js";
@@ -87,7 +87,8 @@ const says = (words, does, leads = false) => (evening, say) =>
 const nothing = says((say) => say.clubs("nothing"), (say) => ({ press: "ask_anew", word: say("ask_more") }), true);
 const late = says((say) => say.shelf("too_long"), (say, { words }) => (words.trim() ? { press: "ask_shelf", sign: "again", word: say("again") } : aloud(say)));
 const enough = says((say) => say.clubs("enough"), (say) => ({ press: "whole_shelf", word: say.clubs("all") }));
-const refused = says((say) => say("mic_is_off"), (say) => ({ press: "type_shelf", sign: "pen", word: say("type_instead") }));
+/** As at the shelf of books. */
+const refused = (evening, say) => whole(evening, say, html`${out(say, { press: "type_shelf", sign: "pen", word: say("type_instead") })}${itsField(evening, say)}${noMic(evening.clubs.mic.why, say)}`, allOfThem(evening, say));
 const unheard = says((say) => say("not_heard_you"), aloud);
 
 const PHASES = { whole: all, hears, looks, found, nothing, late, enough, refused, unheard };

@@ -77,7 +77,7 @@ def presses_of(name, code):
 
 SAYS = {  # besides what stands on every screen of its kind
     "asking_does_not_work": ["did_not_work"],
-    "asking_no_microphone": ["mic_is_off"],
+    "asking_no_microphone": ["no_mic.refused"],
     "thinking": ["thinking"],
     "answered": ["answers"],
     "not_yet": ["answers"],
@@ -87,7 +87,8 @@ SAYS = {  # besides what stands on every screen of its kind
 def words_on(name, code):
     """The sentences that must be there, seen or read out, besides the presses and the name of the club."""
     if name.startswith("asking") or name in OF_A_QUESTION:
-        return [_say(key, code) for key in ["just_you", *SAYS.get(name, [])]]
+        said = [_say(key, code) for key in ["just_you", *SAYS.get(name, [])]]
+        return [one for some in said for one in (some if isinstance(some, list) else [some])]
     if name.startswith("the_end"):
         return [*(of_night(sentence, words_in(code)) for sentence in _say("the_end", code)), *([_say("enough", code)] if "enough" in name else [])]
     kept = _say("stopped", code) if name.startswith("stopped") else []

@@ -73,6 +73,9 @@ export const seeking = (say) => html`<span class="seeking" role="status" data-ke
 /** A sentence of one part or of two, as one. */
 export const whole = (say, key) => [say(key)].flat().join(" ");
 
+/** Small beside the field in which she can type: that the phone gave no microphone, and how that is changed where the page knows it. `why`: as `../../mic.js` has it. */
+export const noMic = (why, say) => html`<p class="no-mic" role="status" data-key="no-mic">${whole(say, `no_mic.${why}`)}</p>`;
+
 /** What is wrong now, in one sentence, on every screen at the same place: above the presses. */
 export function notice(reader, say, { dark = true, more = null } = {}) {
   const key = reader.notice ?? more ?? (reader.trouble ? "did_not_work" : dark && isDark(reader) ? "searching" : null);

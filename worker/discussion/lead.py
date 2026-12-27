@@ -7,15 +7,17 @@ at a time, or the same mistake would be put right twice; and a fact waits until 
 import asyncio
 import json
 import logging
-from dataclasses import dataclass, field, replace
+from dataclasses import replace
 
 from book.prices import hearing_cost
 from server.db import new_number
 from worker.alarm import Alarm, now
 from worker.asking import OutOfMoney
-from worker.discussion.told import told_here
+from worker.discussion.heard import Heard
 from worker.discussion.member import Member
 from worker.discussion.telling import Telling
+from worker.discussion.told import told_here
+from worker.discussion.typed import Typed
 from worker.discussion.words import FIXED_WORDS, HELD, not_that_far
 from worker.discussion.words import fact as put_right_with
 from worker.ear import HELD as HEARING_HELD
@@ -31,23 +33,7 @@ MICROPHONE_COMES_WITHIN = 10.0  # seconds after "Ask Svaram", which opens it
 LOOK_AGAIN = 0.1
 
 
-@dataclass
-class Heard:
-    """One remark or question, from its last word to what Svaram makes of it."""
-
-    person: int
-    language: str
-    text: str  # as it was heard
-    asks: bool
-    at: float
-    english: asyncio.Future
-    row: asyncio.Future = field(default_factory=lambda: asyncio.get_running_loop().create_future())  # its number, or None
-    played: bool = False  # a turn of one whom the app plays (played.py)
-    goes_on: bool = False  # it stands in the store, and waits for its check
-    decided: asyncio.Event = field(default_factory=asyncio.Event)  # of a remark: Svaram has put it right, or will not
-
-
-class Lead(Telling):
+class Lead(Telling, Typed):
     """`tell(message, people)` hands a message to the pages of these people, or to everybody's; `open_ear` is `Member`'s. `silent_in`: the
     languages in which nobody is put right who has not asked. `was_played(moment)`: what one whom the app plays said then."""
 
@@ -60,6 +46,7 @@ class Lead(Telling):
         self._left_at = 0.0  # when somebody whose microphone is closed by now was last speaking
         self._asking = []  # who has pressed "Ask Svaram" and not finished, the newest last
         self._comes_soon = {}  # {person: the alarm that waits for the microphone of who asks}
+        self._typed = set()  # whose typed question has no answer yet
         self._told = {"hears": {"people": []}, "asked": {"person": None}}  # what everybody was told last
         self._last_words, self._last_line = None, 0  # and how far they may tell of the story
         self._unanswered = 0  # questions that are complete
@@ -118,7 +105,9 @@ class Lead(Telling):
         button = message.get("t") if isinstance(message, dict) else None
         if self._out_of_money or self._record.friend(person) is None:
             return
-        if button == "ask":
+        if button == "ask" and "text" in message:
+            self._asks_in_writing(person, message.get("q"), message["text"])
+        elif button == "ask":
             self._ask(person)
         elif button == "done" and person in self._members:
             self._members[person].done()
@@ -162,11 +151,13 @@ class Lead(Telling):
             self.asks_no_more(member)
             self._tell("nothing", [member.person])
             return
-        names = self._record.names()
-        english = self._facts.into_english(self._here(), text, member.language, names.values())
-        at = now() if member.speaks else member.quiet_since
+        self._takes(member.person, member.language, text, asks, now() if member.speaks else member.quiet_since)
+
+    def _takes(self, person, language, text, asks, at, written_in=None, **more):
+        """What somebody has said or typed is whole: into English, and in line to be written down. `written_in`: the language of its letters, where they were typed."""
+        english = self._facts.into_english(self._here(), text, written_in or language, self._record.names().values())
         self._unanswered += asks
-        self._to_write.put_nowait(Heard(member.person, member.language, text, asks, at, asyncio.create_task(english)))
+        self._to_write.put_nowait(Heard(person, language, text, asks, at, asyncio.create_task(english), **more))
 
     def asks_no_more(self, member):
         self._asked_no_more(member.person)
@@ -267,6 +258,7 @@ class Lead(Telling):
             raise
         finally:
             self._unanswered -= 1
+            self._has_its_answer(heard)
 
     async def _put_right(self, heard):
         heard.goes_on = False
@@ -340,6 +332,7 @@ class Lead(Telling):
             self._record.write(None, kind, words.english, line=words.line, about=to.row.result())
             self._last_words, self._last_line = (words, new_number(), to.person), 0 if words.kind in FIXED_WORDS else up_to
             self._tell_words(*self._last_words, sorted(self._in_call))
+            self._has_its_answer(to)
             self._count_anew()
             if speech:
                 self._speaking = asyncio.create_task(self._voice.play(speech))

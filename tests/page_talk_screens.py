@@ -208,11 +208,42 @@ def phone_asks(server, opens, code):
     return page
 
 
+QUESTION = {"en": "Why was the boy ashamed to go round the banyan tree?", "kn": "ಆಲದ ಮರವನ್ನು ಸುತ್ತಲು ಹುಡುಗನಿಗೆ ಏಕೆ ನಾಚಿಕೆಯಾಯಿತು?"}
+
+
+def _no_microphone(server, opens, code, press, words="", why=None, **club):
+    page = into_the_talk(server, opens, code, **({"many": 4, "away": 1} | club))
+    page.evaluate("why => (phone.answer = why)", why or "no")
+    tap(page, press)
+    page.wait_for_selector(".talk textarea.ask")
+    page.locator("textarea").fill(words)
+    return page
+
+
 def no_microphone(server, opens, code):
-    page = into_the_talk(server, opens, code, many=4, away=1)
-    page.evaluate("phone.answer = 'no'")
-    tap(page, "ask_svaram")
-    page.get_by_text(words_in(code)["alone"]["mic_is_off"]).wait_for()
+    return _no_microphone(server, opens, code, "ask_svaram")
+
+
+def no_microphone_to_talk_with(server, opens, code):
+    return _no_microphone(server, opens, code, "talk", QUESTION[code])
+
+
+def no_microphone_in_this_phone(server, opens, code):
+    return _no_microphone(server, opens, code, "ask_svaram", why="none", many=2, away=0)
+
+
+def no_microphone_among_twelve(server, opens, code):
+    return _no_microphone(server, opens, code, "talk", QUESTION[code], many=12, away=5)
+
+
+def she_types_much(server, opens, code):
+    return _no_microphone(server, opens, code, "talk", _long(code, 300))
+
+
+def she_would_rather_type(server, opens, code):
+    page = asking(server, opens, code)
+    tap(page, "type_svaram")
+    page.wait_for_selector(".talk textarea.ask")
     return page
 
 

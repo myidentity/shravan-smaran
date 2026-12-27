@@ -46,7 +46,7 @@ class Room {
         track.send?.({ unpublish: true });
         track.send = null;
       },
-      publishData: async (bytes) => this.send({ data: new TextDecoder().decode(bytes) }),
+      publishData: async (bytes, { destinationIdentities = [] } = {}) => this.send({ data: new TextDecoder().decode(bytes), to: destinationIdentities }),
     };
   }
   on(name, take) { (this.listeners[name] ??= []).push(take); return this; }

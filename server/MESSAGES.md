@@ -12,7 +12,7 @@ Five roads:
 | data messages in a private LiveKit room | page and worker | what was heard, what Svaram answers | anything about the other people of the club |
 | **a question in writing:** `typed` and `written` on that same web socket | the page of somebody who reads alone, and `worker/written.py`, which runs in the server's process | what she typed, what Svaram answers | anything to another page, or about anybody else |
 | **what somebody asks the shelf:** `ask_shelf` and `shelf_found` on that same web socket, and one recording to `/shelf/heard/<word>` | the page of anybody at `/`, and `worker/shelf.py`, which runs in the server's process | what she is in the mood for, and up to three books | anything into the store; anything to another page; who she is |
-| data messages in the club's LiveKit room, while a discussion is open | page and worker | whom Svaram hears, what Svaram says to all | what a person said, in any words; anything from a private room |
+| data messages in the club's LiveKit room, while a discussion is open | page and worker | whom Svaram hears, what Svaram says to all; and a question that somebody types there, from their page to Svaram's own place in the call | to another page: what a person said or typed, in any words. Anything from a private room |
 
 A question that is asked aloud goes: her microphone, LiveKit, the worker, Sarvam's ear, the worker, the store and her own page. The server and
 the other pages never hold it, with one exception that is hers: from the day after, what she asked comes back to her as a card ("The cards"). Then
@@ -25,7 +25,8 @@ the server. `worker/written.py` writes both into `questions`, as the worker does
 table.** Who could read it on its way: whoever runs the server, and Sarvam.
 
 What is said in a discussion goes: a microphone, LiveKit, the worker, Sarvam's ear, the worker, and in English into the table `said`. Only the
-worker's program reads that table (`worker/handover.py`). Nobody gets a card of it.
+worker's program reads that table (`worker/handover.py`). Nobody gets a card of it. **What is typed there** goes from her page to Svaram's own place in the call and from there the same way, without
+an ear: no other page is handed it, and it does not pass through the server.
 
 ## Addresses
 
@@ -547,6 +548,7 @@ The worker leads them (`worker/discussion/played.py`), with these messages besid
 | worker to page | `turn` | `number` or null | this one begins now: the page plays its sound and shows its words. Null: none is left, and it is hers to talk |
 | page to worker | `turn_began` | `number` | its first sound was heard (or its words stand there, without sound) |
 | page to worker | `turn_over` | `number` | it is over |
+| page to worker | `types` | `on` | true: she types a question, again every 20 seconds at most while letters come; false: the field is closed. A turn that is being said stops and is said anew, and none begins until then, or for 30 seconds after the last |
 
 - A turn is over when the page says so, or its length and 3 seconds after it was told, whichever comes first. Then it is written into `clubs.turn`, and is never said again, not after a
   new loading nor by a new worker. "Ask Svaram" stops one: it is not over, and is said anew after the answer. So is one in whose middle she dropped out of the call.
@@ -784,6 +786,7 @@ Every message of the worker's carries `discussion`, the number of the talk it be
 | `thinking` | everybody | | the question is complete, or a fact is about to be put right |
 | `says` | each in their own language | `q`, `kind`, `text`, `sentences`, `line`?, `quote`?, `person`? | Svaram begins to say it. `kind`: `answer`, `fact`, `not_told`, `not_known`, `private`, `held`, `no_check`. `sentences`: the same as `text`, one by one. With `fact` the text is always the same few words, that the book has it this way, and beside them stand the number of the book's line and the line itself, in the reader's language, and `person`, whose words that puts right: Svaram says no sentence of its own there |
 | `spoken` | everybody | `q` | Svaram has finished, or was stopped |
+| `taken` | who typed | `q` | her typed question is Svaram's from now on: the page lets go of the field. Not before |
 | `nothing` | who asked | | the question ended and not a word was heard |
 | `quiet` | one person | | 60 quiet seconds: her ear is closed, and her page closes the microphone |
 | `cannot` | everybody | | the money's limit is reached: nothing is heard, answered or put right any more; people talk on |
@@ -792,8 +795,13 @@ Every message of the worker's carries `discussion`, the number of the talk it be
 | Page to worker | With it | When |
 |---|---|---|
 | `ask` | | "Ask Svaram": what she says from now on is a question |
+| `ask` | `q`, `text` | the same in writing, and all of it at once: 300 letters at most. `q` is a random number of the page's. **It is addressed to Svaram's own place alone,** never to the room |
 | `done` | | "Done": the question ends now |
 
+- **A typed question** needs no microphone, and none has to have been open. What language it is put into English from, its letters say; the answer is in the language of her page. From there it goes as a spoken one does: `asked`, `thinking`, `says`,
+  the same check, the same purse of this talk, one answer to all. The others see who asks and what Svaram says, and not what was typed. One at a time from each person: until the first is answered a second one is not taken, and neither is
+  one that is empty or longer, or any after `cannot`. Then no `taken` comes, and after 12 seconds the page says that it did not work, with her words still in the field.
+- While somebody types, their page sends the server `stir`, every 20 seconds at most: letters are a sign of life like words.
 - What a person says without `ask` is a remark; with pauses under 1.5 seconds it is one. A question ends with `done` or after 1.5 quiet seconds.
 - Anybody's word stops Svaram's voice. The words stay on the pages until the next `says`.
 - Whoever comes into the call is sent the last `hears` and `asked` once more, and the last `says` if it told nothing that lies after her own furthest line.

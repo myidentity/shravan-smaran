@@ -47,7 +47,7 @@ def test_when_the_phone_says_no_to_a_question_listening_is_enough(walk):  # noqa
     _, guest = reading(walk)
     guest.ask_js("() => Object.assign(window.__phone, {refuse: true})")
     guest.tap("ask_for_me")
-    guest.sees_word("mic_is_off")
+    guest.sees(guest.word("no_mic.refused")[0])
     guest.is_clean(*TYPED)
     line = guest.state()["you"]["line"]
     guest.tap("and_then")

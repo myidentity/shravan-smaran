@@ -125,6 +125,7 @@
 .asks .typing { display: block; }
 .asks textarea.ask { flex: none; width: 100%; height: auto; min-height: 44px; max-height: 5.4em; padding: 2px 0 8px; font: 500 26px/1.3 var(--text); color: var(--ink); background: none; border: 0; border-bottom: 2px solid var(--paper-pencil); border-radius: 0; caret-color: var(--ink); }
 .asks textarea.ask:focus { outline: 0; border-bottom-color: var(--ink); }
+.sheet .foot .once-more { flex: 0 1 auto; }
 .sheet .foot .mic { flex: 0 0 50px; width: 50px; min-height: 50px; padding: 0; border-width: 2px; }
 
 /* ---- she reads herself: the text, and in it the pictures like plates in a book, each after the line that tells it ---- */

@@ -4,7 +4,7 @@
 import { Call } from "../call.js";
 import { Microphone } from "../mic.js";
 import { Rest } from "../rest.js";
-import { NO, aloud, field, heard, no, noMicrophone } from "./question.js";
+import { NO, aloud, field, heard, no } from "./question.js";
 
 export class Talk {
   constructor(reader) {
@@ -27,7 +27,8 @@ export class Talk {
   /** In the tap itself: the book falls silent, then the microphone is asked for. */
   async start() {
     const { reader } = this;
-    const { line, place: before } = reader;
+    const { line, place: before, question: was } = reader;
+    this.typed = was?.how === "typed" && was.phase === "field" ? was.text : ""; // they stand in the field again if the phone gives no microphone
     this.hush();
     this.shut();
     reader.book.stop();
@@ -176,7 +177,7 @@ export class Talk {
   }
 
   micChanged() {
-    if (this.mic.state === "refused") return void this.leave(noMicrophone());
+    if (this.mic.state === "refused") return void this.leave(field(this.typed, null, this.mic.why)); // she can type at once
     if (this.mic.state === "off" && this.reader.place === "asking") this.silence(); // unplugged, or the phone took it
     this.follow();
     this.reader.draw();

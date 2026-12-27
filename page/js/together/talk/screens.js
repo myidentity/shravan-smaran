@@ -8,6 +8,7 @@ import { CROWDED, dots, inTheBook, inWords, isAhead, nameOf } from "../people.js
 import { asReader } from "../reader.js";
 import { bench } from "./bench.js";
 import { field, hanging } from "./board.js";
+import { toType, typing } from "./field.js";
 import { seats } from "./people.js";
 
 /** Somebody wants to talk: the inside of the book's panel in the place of its presses, for half a minute, while the book reads on above it.
@@ -48,15 +49,19 @@ function toWhom(club, whose, say) {
 /** `more`: a word for the whole screen, `quietly`: what stands above the presses when nothing has to be said there, `below`: the presses. A club that reads apart has its own
  * (../screens/apart.js). */
 export function talk(club, say, app, { more = "", quietly = () => null, below = presses } = {}) {
-  const hung = hanging(club, say, ({ whose }) => whose && toWhom(club, whose, say));
+  const { isOpen } = club.discussion.writing;
+  const hung = isOpen ? toType(club, say) : hanging(club, say, ({ whose }) => whose && toWhom(club, whose, say));
   const { kind, steps, wall } = bench(seats(club, say), club, say, hung !== null);
   return frame({
-    kind: `rosy talk seats ${more} ${kind} ${hung ? `gives-${hung.level}` : ""}`,
-    crown: crown({ voice: hung ? null : "open", still: !club.call.svaram.speaking, row: html`${back(say, "leave")}<p class="where">${club.state.club.name}</p>` }),
+    kind: `rosy talk seats ${isOpen ? "types" : more} ${kind} ${hung ? `gives-${hung.level}` : ""}`,
+    crown: crown({ voice: hung ? null : "open", still: !club.call.svaram.speaking, row: html`${wayOut(club, say)}<p class="where">${club.state.club.name}</p>` }),
     field: field(hung, steps),
-    wall: html`${wall}${tells(club, say, quietly)}${below(club, say)}`,
+    wall: html`${wall}${tells(club, say, isOpen ? () => null : quietly)}${isOpen ? typing(club, say) : below(club, say)}`,
   });
 }
+
+/** Out of the talk, or from the field back to it. */
+export const wayOut = ({ discussion: { writing } }, say) => back(say, writing.isOpen ? "back_to_talk" : "leave");
 
 /** One sentence at most, above the presses: what is wrong now, what the phone waits for, what became of this reader's question. */
 function tells(club, say, quietly) {
@@ -68,18 +73,20 @@ function tells(club, say, quietly) {
     cannot && !state.enough && html`<p class="knows hears-whom" role="status" data-key="cannot">${draw("svaram")}<span>${say("svaram_not_today")}</span></p>`}`;
 }
 
-/** While this reader asks Svaram, only the end of it can be pressed; null when they do not ask. */
+/** While this reader asks Svaram, only the end of it can be pressed, or that they would rather type; null when they do not ask. */
 export function doneAsking(club, say) {
   const { asks } = club.discussion;
-  return asks && !asks.done ? button({ press: "svaram_done", sign: "done", word: say("done"), kind: "main", off: club.mic.state !== "open" }) : null;
+  if (!asks || asks.done) return null;
+  const done = button({ press: "svaram_done", sign: "done", word: say("done"), kind: "main", off: club.mic.state !== "open" });
+  return pair(button({ press: "type_svaram", sign: "pen", word: say("type_instead"), kind: "quiet" }), done);
 }
 
 export const microphone = ({ mic, state }, say, kind = "plain mute") => !state.enough && (mic.state === "open"
   ? button({ press: "stop_talking", sign: "micoff", word: say("mute"), kind })
   : button({ press: "talk", sign: "mic", word: say("talk"), kind, off: mic.state === "asking" }));
 
-export const askSvaram = ({ discussion: { asks, now }, state }, say, kind = "plain") => !now.cannot && !state.enough && html`<button type="button" class="${kind}" data-press="ask_svaram" ${
-  asks && html`aria-disabled="true"`}>${draw("svaram")}<span class="word-on">${say("ask_svaram")}</span></button>`;
+export const askSvaram = ({ discussion: { asks, now, writing }, state }, say, kind = "plain") => !now.cannot && !state.enough && html`<button type="button" class="${kind}" data-press="ask_svaram" ${
+  (asks || writing.sent) && html`aria-disabled="true"`}>${draw("svaram")}<span class="word-on">${say("ask_svaram")}</span></button>`;
 
 export const hearThem = (say) => button({ press: "hear_them", sign: "play", word: say("tap_to_listen"), kind: "main" });
 

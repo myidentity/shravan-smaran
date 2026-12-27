@@ -153,7 +153,7 @@ export class Call {
     }
   }
 
-  /** A message to Svaram; it waits until Svaram is in the room. */
+  /** A message to Svaram, and to nobody else in the room; it waits until Svaram is there. */
   tell(message) {
     this.unsaid = [...this.unsaid, message];
     this.say();
@@ -164,9 +164,11 @@ export class Call {
     if (!this.inside || !there) return;
     const messages = this.unsaid;
     this.unsaid = [];
+    // without an address LiveKit hands it to everybody in the room, and what somebody types is for no other phone
+    const destinationIdentities = [...this.room.remoteParticipants.values()].filter(({ kind }) => kind === this.agent).map(({ identity }) => identity);
     for (const message of messages) {
       const bytes = new TextEncoder().encode(JSON.stringify(message));
-      this.room.localParticipant.publishData(bytes, { reliable: true, topic: TOPIC }).catch(() => {});
+      this.room.localParticipant.publishData(bytes, { reliable: true, topic: TOPIC, destinationIdentities }).catch(() => {});
     }
   }
 }

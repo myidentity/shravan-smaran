@@ -164,6 +164,12 @@ export class Evening extends Club {
     return this.discussion.ask();
   }
 
+  /** The three are silent while she types; what one of them was saying is said anew after her answer. */
+  isTyping(on) {
+    if (on) this.turns.reset();
+    if (this.call.svaram.here) this.call.tell({ t: "types", on });
+  }
+
   /** "And then?" in the talk: the evening is over. */
   end() {
     this.silence();

@@ -240,7 +240,7 @@ def test_a_phone_that_says_no_leads_to_the_field(clubs, shelf):  # noqa: F811
     shelf.evaluate("phone.answer = 'no'")
     shelf.locator(".mic").click()
     shelf.wait_for_selector("[data-press=type_shelf]")
-    assert told(shelf) == word("en", "mic_is_off", "alone")
+    assert shelf.locator(".no-mic").inner_text() == " ".join(word("en", "no_mic.refused", "alone")) and shelf.locator(".told-you").count() == 0
     tap(shelf, "type_shelf")
     assert shelf.evaluate("document.activeElement.matches('textarea')") and clubs.recordings == []
 

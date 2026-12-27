@@ -56,6 +56,9 @@ button { user-select: none; -webkit-user-select: none; -webkit-tap-highlight-col
 
 /* ---- the place to type in ---- */
 textarea.ask { display: block; resize: none; overflow-y: auto; }
+/* small beside a field: that the phone gave no microphone */
+.no-mic { margin-top: 10px; font-size: 16px; line-height: 1.34; font-weight: 500; color: var(--ink-soft); text-wrap: pretty; }
+:root[lang="kn"] .no-mic { font-size: 15px; line-height: 1.5; }
 
 /* ---- the text ---- */
 .page { overflow-anchor: none; } /* her line is held by the page itself (eyes.js) */

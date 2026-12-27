@@ -11,11 +11,11 @@ const SCROLLS = 4; // the last level: what is still too long is scrolled
 
 /** What Svaram is doing, in a few words, or null: nobody asks it, and it does not think. */
 function doing(club, say) {
-  const { asks, now } = club.discussion;
+  const { asks, now, writing } = club.discussion;
   const me = club.you.id;
   if (asks && !asks.done) return now.hears.includes(me) ? say("you_ask_svaram") : say("one_moment")[0];
   if (now.asked && now.asked !== me) return say("asks_svaram", { name: nameOf(club.whoIs(`p-${now.asked}`), say) });
-  return asks || now.thinking ? say("svaram_thinks") : null;
+  return asks || now.thinking || writing.sent?.isTaken ? say("svaram_thinks") : null;
 }
 
 const by = (words, to) => html`<p class="by" data-key="by">${draw("svaram")}<span>${words}</span>${to}</p>`;

@@ -142,10 +142,11 @@ class MadeCall:
             if svaram:
                 asyncio.create_task(svaram.hears(key, message["said"]))
             await self._hand_out(room, {"heard": message["said"], "from": who}, but=who)
-        elif "data" in message:  # it goes to everybody in the room, as LiveKit has it
-            if svaram:
+        elif "data" in message:  # to whom it is addressed; without an address it goes to everybody in the room, as LiveKit has it
+            to = message.get("to") or list(self.rooms.get(room, {}))
+            if svaram and SVARAM in to:
                 svaram.page_says(who, message["data"].encode())
-            await self._hand_out(room, {"data": message["data"], "from": who}, but=who)
+            await self._hand_out(room, {"data": message["data"], "from": who}, but=who, to=to)
 
     def _track_went(self, key):
         if self.tracks.pop(key, None) and key[0] in self.svarams:
@@ -161,9 +162,9 @@ class MadeCall:
             ]
             await self._send(room, who, {"people": people})
 
-    async def _hand_out(self, room, message, but=None):
+    async def _hand_out(self, room, message, but=None, to=None):
         for who in list(self.rooms.get(room, {})):
-            if who != but:
+            if who != but and (to is None or who in to):
                 await self._send(room, who, message)
 
     async def _send(self, room, who, message):

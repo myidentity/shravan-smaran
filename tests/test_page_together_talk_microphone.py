@@ -131,11 +131,11 @@ def test_a_phone_that_says_no_is_told_and_can_be_asked_again(club, opens):  # no
     page = into_the_talk(club, opens)
     page.evaluate("phone.answer = 'no'")
     tap(page, "talk")
-    page.wait_for_selector("text=The microphone is off")
+    page.wait_for_selector("text=The microphone is off.")
     page.evaluate("phone.answer = 'yes'")
-    tap(page, "mic_again" if has(page, "mic_again") else "talk")
+    tap(page, "mic_again")
     page.wait_for_selector('button[data-press="stop_talking"]')
-    assert is_open(page) and page.get_by_text("The microphone is off").count() == 0
+    assert is_open(page) and page.get_by_text("The microphone is off.").count() == 0
 
 
 def test_a_page_opened_anew_in_the_middle_asks_for_one_tap_before_it_can_sound(club, opens):  # noqa: F811

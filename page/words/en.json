@@ -66,7 +66,18 @@
   "not_heard_you": "I did not hear that. Say it again.",
   "did_not_work": "That did not work. Press again.",
   "searching": "Looking for the connection",
-  "mic_is_off": "The microphone is off",
+  "no_mic": {
+   "refused": [
+    "The microphone is off.",
+    "Allow it for this page in your browser, and you can speak."
+   ],
+   "none": [
+    "This phone has no microphone for this page."
+   ],
+   "failed": [
+    "The microphone did not open."
+   ]
+  },
   "type_question": "Type your question",
   "press_allow": "Press “Allow”",
   "the_end": [
@@ -170,6 +181,7 @@
   "mute": "Mute",
   "svaram": "Svaram",
   "ask_svaram": "Ask Svaram",
+  "only_svaram_reads": "The others hear you only with the microphone. Svaram reads what you type.",
   "asks_svaram": "{name} asks Svaram",
   "you_ask_svaram": "Svaram is listening to you",
   "svaram_thinks": "Svaram is thinking",

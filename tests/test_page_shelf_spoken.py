@@ -6,6 +6,7 @@ from tests.back_key import COUNTS, back_key, is_left_by_the_next
 from tests.page_alone_browser import alone, browser, has, opens, tap  # noqa: F401
 from tests.page_browser import wait_for
 from tests.page_shelf_screens import to_the_shelf
+from tests.phone import words_in
 
 pytestmark = pytest.mark.browser
 OPEN = "phone.tracks.filter((track) => track.readyState === 'live').length"
@@ -107,9 +108,10 @@ def test_where_the_phone_says_no_it_says_so_and_she_may_type(alone, shelf):  # n
     shelf.evaluate("phone.answer = 'no'")
     shelf.locator(".mood .mic").click()
     shelf.wait_for_selector("[data-press=type_shelf]")
-    assert shelf.locator(".told-you").inner_text() == "The microphone is off" and shelf.locator("button.round").count() == 1
+    assert shelf.locator(".no-mic").inner_text() == " ".join(words_in("en")["alone"]["no_mic"]["refused"]) and shelf.locator("button.round").count() == 1
+    assert shelf.locator(".told-you").count() == 0 and shelf.locator("textarea").count() == 1, "small, beside the field that is there"
     tap(shelf, "type_shelf")
-    assert shelf.evaluate("document.activeElement.matches('textarea')") and shelf.locator(".told-you").count() == 0
+    assert shelf.evaluate("document.activeElement.matches('textarea')") and shelf.locator(".no-mic").count() == 0
     assert alone.recordings == [] == alone.said("ask_shelf")
 
 
