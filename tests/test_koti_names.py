@@ -1,5 +1,7 @@
 """The names of the third book, which was written in Kannada: how an English spelling of a Kannada name is judged, and what the model is told of the names."""
 
+import hashlib
+import json
 import re
 
 import pytest
@@ -8,13 +10,14 @@ from book import text
 from book.books import BOOKS
 from book.cut import frozen_file
 from book.find_names import list_of, listed, spell_task, spelling_fault
-from book.names import lines_of
-from book.night import lines_in
+from book.names import lines_of, load_names, names_file
+from book.night import lines_in, lines_of_the_book
 from book.prompts import TOLD
 from tests.stand_in import never_called
 
 BOOK = BOOKS["koti_chennaya"]
-KANNADA = lines_in("kn", book=BOOK)
+KANNADA, BOTH = lines_in("kn", book=BOOK), lines_of_the_book("kn", book=BOOK)
+THE_FIRST_28 = "6de055ea10a9df64a1769c0759f2c235f06453cf1b9fc3ab6126eda37b304c5e"  # as they were spelled while the book had one milestone
 RIGHT = {
     "ಕೋಟಿ": "Koti", "ಚೆನ್ನಯ": "Chennaya", "ದೇಯಿ": "Deyi", "ಬಲ್ಲಾಳ": "Ballala", "ಮಲ್ಲಯ": "Mallaya", "ಪೆರುಮಾಳು": "Perumalu", "ಪಡುಮಲೆ": "Padumale",
     "ಉಪ್ಪಿನಂಗಡಿ": "Uppinangadi", "ಕಿನ್ನಿದಾರು": "Kinnidaru", "ಎಣ್ಮೂರು": "Enmuru", "ಕಾಂತಣ್ಣ": "Kantanna", "ಕೋಟೇಶ್ವರ": "Koteshvara", "ಬೈದ್ಯ": "Baidya",
@@ -53,15 +56,25 @@ def test_what_the_model_is_told_of_the_names_that_are_words_too():
 
 def test_every_word_that_the_model_is_told_stands_in_the_lines_and_nothing_of_later():
     """One that is spelled otherwise would be given to nobody. And the model hears nothing of what the rest of the book tells."""
-    lines, told = "\n".join(KANNADA.values()), TOLD[BOOK.key]
+    lines, told = "\n".join(BOTH.values()), TOLD[BOOK.key]
     assert [word for word in told.words if word not in lines] == [] and len(told.words) > 60
     everything = " ".join([told.story, *told.of_the_night.values(), told.to_mind, *told.words.values(), told.not_plain])
-    assert not re.search(r"Shyam|Marathi|Tagore|Bengali|\bball\b|\bkill|\bdies?\b|\bmurder|\bpoison|\bsorcer|\bEnmur|\bbattle|\bwarrior|\bhero", everything, re.IGNORECASE)
+    assert not re.search(r"Shyam|Marathi|Tagore|Bengali|\bkill|\bmurder|\bpoison|\bEnmur|\bbattle|\bwarrior|\bhero|\bhunted|\bprison|\bflee|\brevenge", everything, re.IGNORECASE)
 
 
-def test_the_list_holds_28_names_and_each_stands_in_the_lines():
-    names = listed(list_of(BOOK), KANNADA, "kn")
-    assert len(names) == 28 and [name.spelled["kn"] for name in names][-4:] == ["ಕೋಟೇಶ್ವರ", "ಕೋಟಿ", "ಚೆನ್ನಿಗ", "ಚೆನ್ನಯ"]
+def test_the_words_of_the_second_part_stand_in_no_line_of_the_first():
+    """So nothing that is told of them was ever told of a line of the first, nor of what happens after it: its own row says no more than it did."""
+    first, told = "\n".join(KANNADA.values()), TOLD[BOOK.key]
+    of_the_first = " ".join([told.story, told.of_the_night[1], told.to_mind, *(meaning for word, meaning in told.words.items() if word in first)])
+    assert sum(word in first for word in told.words) == 102 and len(told.words) == 187 and not re.search(r"\bball\b|\bdie[sd]?\b|\bspell on\b|\boxen\b|\buncle\b", of_the_first)
+
+
+def test_the_list_holds_31_names_and_each_stands_in_the_lines_the_first_28_as_they_were():
+    names = listed(list_of(BOOK), BOTH, "kn")
+    assert len(names) == 31 and [name.spelled["kn"] for name in names][24:] == ["ಕೋಟೇಶ್ವರ", "ಕೋಟಿ", "ಚೆನ್ನಿಗ", "ಚೆನ್ನಯ", "ಒಕ್ಕಲಿಗ", "ಅನಿಲಜೆ", "ಏರಜೆ"]
+    assert [name.spelled["en"] for name in load_names(names_file(BOOK))][28:] == ["Okkaliga", "Anilaje", "Eraje"]
+    before = json.dumps(json.loads(names_file(BOOK).read_text(encoding="utf-8"))[:28], ensure_ascii=False)
+    assert hashlib.sha256(before.encode("utf-8")).hexdigest() == THE_FIRST_28
     assert {number for name in names if name.spelled["kn"] == "ಕೋಟಿ" for number in lines_of(name, KANNADA, names)} == {20087}
 
 
