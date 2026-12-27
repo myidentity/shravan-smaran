@@ -23,6 +23,7 @@ from worker.writer import can_be_spoken
 log = logging.getLogger(__name__)
 
 THE_CLUBS = AtTheShelf("the clubs", None)  # who pays for their vectors: the shelf's own sum, and nobody's
+IN_ONE_REQUEST = 20  # clubs: so many texts at once Sarvam has taken for the books, and where it stops nobody has tried
 LONGEST_NAME, LONGEST_ABOUT = 40, 80  # letters, as `server/names.py` keeps them
 AT_ITS_LONGEST = "\N{GRINNING FACE}"  # four bytes
 
@@ -198,11 +199,11 @@ class ClubsAsked(Asking):
             turn.end()
 
     async def _make(self, way, rows):
-        """One request for all that are missing among these rows."""
-        missing = self._missing(rows)
-        words = [words_of(row) for row in missing]
-        vectors = await as_numbers(way, self._spending.shelf_purse(THE_CLUBS), words)
-        self.held.update({row["id"]: made for row, *made in zip(missing, words, vectors, strict=True)})
+        """One request for all that are missing among these rows, unless they are very many. Another asking may have made them meanwhile: then none."""
+        while some := self._missing(rows)[:IN_ONE_REQUEST]:
+            words = [words_of(row) for row in some]
+            vectors = await as_numbers(way, self._spending.shelf_purse(THE_CLUBS), words)
+            self.held.update({row["id"]: made for row, *made in zip(some, words, vectors, strict=True)})
         self._keep_only(self.stands())
 
     # An asking

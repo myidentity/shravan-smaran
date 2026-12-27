@@ -274,6 +274,24 @@ def test_five_who_ask_at_once_while_nothing_is_made_yet_hold_nobody_up(run):
     assert [told["how"] for told in desk.told] == ["found"] * 7 and len(desk.vectors_asked) == 1 and desk.wire.too_many == desk.sarvam.too_many == 0
 
 
+def test_more_than_twenty_go_in_two_requests(run):
+    async def walk(desk):
+        desk.rows = [{**row(f"Club {k}"), "id": f"word-{k}"} for k in range(21)]
+        desk.asking.look()
+
+    desk = run(walk)
+    assert [len(asked) for asked in desk.wire.asked] == [20, 1] and len(desk.asking.held) == 21
+
+
+def test_where_another_asking_has_made_them_meanwhile_nothing_is_sent_for_them(run):
+    async def walk(desk):
+        desk.asking.look()
+        await asyncio.sleep(1)
+        await desk.asking._make(desk.asking._way, desk.rows)
+
+    assert len(run(walk).wire.asked) == 1
+
+
 def test_the_vectors_are_paid_from_the_shelfs_sum_and_from_nobodys_own(run):
     async def walk(desk):
         desk.asking.look()

@@ -99,6 +99,15 @@ class ClubShelf:
 
     # Asking
 
+    def _who_looks(self, page):
+        """Her own row, or None for who is nobody yet. Whoever is in an evening does not look along the shelf, nor who is in a club."""
+        if page.word is None or page.person is not None:
+            raise Refused("no hello yet, or in an evening")
+        her = page.her and self._store.person(page.her)
+        if her and not self._store.club(her.club).alone:
+            raise NotNow("in_club")
+        return her
+
     def asked(self, page, message):
         """What is answered to `ask_clubs`, or to `hear_shelf` at `/club`. She pays as at `/`: it is one sum for asking, of books or of clubs."""
         her = self._who_looks(page)
@@ -117,15 +126,6 @@ class ClubShelf:
         page.tell("clubs_found", q=number, how=NONE if told["how"] == FOUND and not clubs else told["how"], clubs=clubs)
 
     # "Come along"
-
-    def _who_looks(self, page):
-        """Her own row, or None for who is nobody yet. Whoever is in an evening does not look along the shelf, nor who is in a club."""
-        if page.word is None or page.person is not None:
-            raise Refused("no hello yet, or in an evening")
-        her = page.her and self._store.person(page.her)
-        if her and not self._store.club(her.club).alone:
-            raise NotNow("in_club")
-        return her
 
     def come_along(self, page, word):
         """The address of the club that is called so."""
