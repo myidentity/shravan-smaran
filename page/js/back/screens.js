@@ -37,7 +37,7 @@ function aNight(row, reader, say) {
   const name = nightName(say, row.number), part = partName({ open: row, language: reader.language }, say);
   const label = say.back("label.again", { night: name, part, press: word });
   const isNewest = row === reader.rows.at(-1);
-  return html`<li data-key="${row.number}" class="${isNewest && "newest"}"><button type="button" class="its-moon" data-press="${press}" ${value && html`data-value="${value}"`} aria-label="${label}">${moonOf(row.number, stage)}${
+  return html`<li data-key="${row.number}" class="${isNewest && "newest"}"><button type="button" class="its-moon" data-press="${press}" ${value && html`data-value="${value}"`} aria-label="${label}">${moonOf(row.number, stage, say.of)}${
     stage === "finished" && html`<i class="was-read">${sign("done")}</i>`}${does}</button><b>${moonName(say, row.number)}</b><span class="part">${part}</span>${time && html`<span class="time">${time}</span>`}</li>`;
 }
 

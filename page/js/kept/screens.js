@@ -26,9 +26,9 @@ const says = ({ notice }, say) => html`<p class="notice" role="status" data-key=
 // ---- the picture
 
 /** The file itself. Until it is there its place is kept by what it will be painted on: the tree, she and the boy, and no card yet. */
-const theFile = ({ picture, picked, hasFailed }, say) => html`<figure class="picture" data-key="picture">${
+const theFile = ({ picture, picked, hasFailed, book }, say) => html`<figure class="picture" data-key="picture">${
   picture ? html`<img src="${picture.url}" width="1080" height="1620" alt="${say.kept("label.picture", { titles: picked.map(({ title }) => title).join(", ") })}">`
-    : html`<div class="being-made">${drawn(backdrop())}${drawn(canopy())}${drawn(holding())}${!hasFailed && html`<p role="status">${say.kept("making")}</p>`}</div>`}</figure>`;
+    : html`<div class="being-made">${drawn(backdrop({ boy: !book }))}${drawn(canopy())}${drawn(holding(book))}${!hasFailed && html`<p role="status">${say.kept("making")}</p>`}</div>`}</figure>`;
 
 /** Which presses stand there goes by what this phone can do (`sheet.js`). What is not there yet cannot be sent or kept, and an older one never is. */
 function presses(share, say) {
@@ -81,6 +81,6 @@ function changing(share, say) {
     kind: typing ? "sunny changing typed" : "sunny changing",
     crown: crown({ row: html`${arrow("change_done", say)}${!typing && html`<h1 data-key="which">${say.kept("which")}</h1>`}` }),
     field: field(""),
-    wall: html`${!typing && lean(drawn(holding()), "")}${!typing && toChoose(share, say)}${herName(share, say)}${says(share, say)}${foot(button({ press: "change_done", word: say("done"), kind: "main" }))}`,
+    wall: html`${!typing && lean(drawn(holding(share.book)), "")}${!typing && toChoose(share, say)}${herName(share, say)}${says(share, say)}${foot(button({ press: "change_done", word: say("done"), kind: "main" }))}`,
   });
 }

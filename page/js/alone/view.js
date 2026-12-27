@@ -18,10 +18,11 @@ export const screen = (reader, say, app) => pick(reader)(reader, say, app);
 
 function pick(reader) {
   const { place, question, way } = reader;
-  if (reader.isAwaited || (place === "door" && reader.you && !reader.night)) return awaited;
+  if (reader.isAwaited) return awaited;
   if (reader.share.isOpen) return ofWhatSheKept;
   if (reader.shelf.isOpen) return ofTheShelf;
   if (reader.cards.isOpen) return itsCards;
+  if (place === "door" && reader.books.isOpening) return awaited;
   if (place === "door") return reader.isUnderWay ? again : reader.finishedLast ? home : first;
   if (place === "ended" && reader.cards.isAwaited) return listening; // the last line has just been said: what comes now?
   if (question?.how === "mic") return noMicrophone;

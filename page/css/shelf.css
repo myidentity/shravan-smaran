@@ -45,6 +45,10 @@
 .lamp-on::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 5px; height: 60px; margin-left: -2.5px; background: var(--root); }
 .lamp-on .sign { width: 20px; height: 20px; margin-left: 1px; }
 .its-book .how-much { font-size: 15.500px; font-weight: 700; }
+/* how far she is in one that she has begun: the moon of the first screen, small, at the foot of its cover; and in the lamp the tick, once she has come to the end of what is here */
+.how-far { position: absolute; right: -9px; top: calc(var(--high) - 37px); z-index: 2; width: 28px; height: 28px; padding: 2px; border-radius: 50%; background: var(--on-open); }
+.how-far .moon { width: 100%; height: 100%; margin: 0; }
+.lamp-on.read .sign { margin-left: 0; stroke-width: 3; }
 
 /* ---- the microphone is open: she is heard where she would have typed ---- */
 .is-heard { padding: 5px 7px 5px 10px; gap: 14px; background: var(--open); color: var(--on-open); }
@@ -77,6 +81,17 @@
 .its-book .why { flex: 1; min-width: 0; margin: 0; align-self: center; padding: 2px 0 8px; }
 .its-book .reason { margin-bottom: 6px; font-size: 18px; line-height: 1.26; text-wrap: pretty; }
 :root[lang="kn"] .its-book .reason { font-size: 16.500px; line-height: 1.42; }
+.stands-there .how-far { top: auto; bottom: 1px; right: -11px; }
+/* straight into it: the press lies at the end of its row, beside the two lines under the reason, which keep clear of it */
+.three-found:has(.begins) { --straight: 112px; --wide: clamp(84px, calc(84px + (100dvh - 664px) * 0.07), 96px); padding-bottom: 12px; }
+.three-found:has(.begins) .its-book { gap: 26px; }
+.three-found li:has(.begins) .why { align-self: flex-end; padding: 2px 0 6px; }
+.three-found li:has(.begins) :is(.written, .how-much) { max-width: calc(100% - var(--straight)); }
+.three-found li:has(.begins) .reason { margin-bottom: 1px; }
+.three-found li:has(.begins) .written { padding-top: 6px; }
+.three-found li:has(.begins) .how-much { padding-bottom: 4px; }
+.three-found:has(.begins) .lamp-on { right: -20px; top: -17px; width: 33px; height: 33px; }
+.begins { position: absolute; right: 0; bottom: 11px; z-index: 1; min-width: 88px; min-height: 48px; padding: 0 16px; font-size: 17px; font-weight: 650; color: var(--on-press); background: var(--press); }
 
 /* ---- the small sheet of one book that is not here ---- */
 .one-book { --field: var(--dusk); --sun: var(--sun-drawn); }
@@ -102,6 +117,8 @@
   .books li:nth-child(2n + 1)::before, .books li:nth-child(2n + 1)::after { content: ""; width: calc(200% + var(--gap) + 24px); }
   .examples button { white-space: normal; text-align: left; }
   .one-book .stands { --wide: 116px; }
+  .three-found:has(.begins) { --straight: 0px; } /* the press has a row of its own, under the words */
+  .three-found li:has(.begins) .why { padding-bottom: 58px; }
   .is-heard { gap: 8px; }
   .is-heard .says { font-size: 18px; }
   .is-heard .done-now { padding: 0 16px; }

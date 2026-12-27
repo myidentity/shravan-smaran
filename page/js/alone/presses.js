@@ -25,20 +25,24 @@ export const PRESSES = {
   not_you: () => (changeOver(), location.reload()), // as whoever opens this phone's own book
 
   // Two books
-  /** A book on the shelf that can be read: its own first screen. */
+  /** A book on the shelf that can be read: its own first screen, also from the end of one, where the shelf can be opened too. */
   open_book(reader, id) {
+    if (reader.place !== "door") PRESSES.leave(reader); // another one is opened from there alone
     const isAnother = turnTo(reader, id);
     if (isAnother && reader.you) reader.tell("open_book", { book: id });
     reader.follow();
   },
 
-  /** Straight into it, by ear or by eye as she read last. Whoever has never read here chooses that on its first screen. */
-  read_book(reader, id) {
-    if (!reader.you) return PRESSES.open_book(reader, id);
-    const isAnother = turnTo(reader, id);
+  /** Straight into it, by ear or by eye as she read last. Whoever has never read here chooses that on its first screen. Where she stands at the end of a night, and the next one waits, that is
+   * where it goes on; of a book of which this page knows only that she is inside it, the server says that first. */
+  async read_book(reader, id) {
+    if (!reader.you?.way) return PRESSES.open_book(reader, id);
+    const isAnother = turnTo(reader, id), other = reader.after;
     close(reader);
-    into(reader, reader.way ?? "ear");
-    reader.tell("go_on", { way: reader.way, ...(isAnother ? { book: id } : {}) });
+    if (other) reader.turnTo(other);
+    into(reader, reader.way);
+    await reader.tell("go_on", { way: reader.way, ...(isAnother ? { book: id } : {}), ...of(other) });
+    reader.bring();
   },
 
   // The first screen

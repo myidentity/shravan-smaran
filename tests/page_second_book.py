@@ -127,10 +127,11 @@ class HasBooks:
 class SecondNight:
     """For `server/nights.py`, as `page_server.OneNight`."""
 
-    number, called = 1, SECOND_CALLED
+    number = 1
 
     def __init__(self, parts):
         self.parts, self.first, self.last = parts, parts["en"]["first"], parts["en"]["last"]
+        self.called = {code: part["called"] for code, part in parts.items()}
 
     def minutes(self, language, line=None):
         part = self.parts[language]

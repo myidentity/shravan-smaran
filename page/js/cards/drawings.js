@@ -7,6 +7,7 @@
 
 import { coverart, dots, svg } from "../alone/parts.js";
 import { html } from "../html.js";
+import { another, art } from "../shelf/covers.js";
 
 const GROUND = '<path d="M-1600 230C-700 214-240 190 171 190S1040 214 1940 230V420H-1600z" fill="var(--ground)"/>';
 const glow = (y, r = 98) => `<circle class="glow" cx="171" cy="${y}" r="${r}"/>`;
@@ -42,16 +43,16 @@ const DRAWN = {
     <g stroke="#45184F" stroke-width="5" stroke-linecap="round">${(lit ? [[88, 124], [112, 134]] : [[116, 128], [142, 142], [168, 126], [196, 144], [222, 128]]).map(([x, y]) => `<path d="M${x} ${y}l-5 15"/>`).join('')}</g>
     <path d="M171 212c0-20 0-${lit ? '34 0-46' : '20 0-28'}" fill="none" stroke="#45184F" stroke-width="6" stroke-linecap="round"/><path d="M171 200c-6-18-24-20-34-16 4 14 18 22 34 16zM171 194c6-18 24-20 34-16-4 14-18 22-34 16z" fill="#45184F"/>
     ${lit ? `<g transform="translate(171 156)"><g fill="#CC2B56">${dots([[0, -14], [13, -4], [8, 11], [-8, 11], [-13, -4]], 10)}</g><circle r="8" fill="#FFC94D"/></g>` : ''}`,
-  book: (lit) => `${lit ? glow(120, 100) : ''}${GROUND}${lit
+  book: (lit, book) => `${lit ? glow(120, 100) : ''}${GROUND}${lit
     ? `<path d="M171 92C140 76 104 74 66 80v118c38-6 74-4 105 12 31-16 67-18 105-12V80c-38-6-74-4-105 12z" fill="var(--cover)"/><path d="M171 90C144 74 112 72 76 76v110c36-4 68-2 95 14 27-16 59-18 95-14V76c-36-4-68-2-95 14z" fill="#FFF8EC"/>
        <path d="M171 90v110" stroke="#DCC59C" stroke-width="3"/><g stroke="#A98BB2" stroke-width="4" stroke-linecap="round">${[100, 118, 136, 154].map((y) => `<path d="M94 ${y}c18 0 36 2 58 9M190 ${y + 9}c22-7 40-9 58-9"/>`).join('')}</g><path d="M224 72h16v52l-8-8-8 8z" fill="#FFC94D"/>`
-    : `<g transform="translate(118 62) rotate(-4 50 70)"><rect x="2" y="2" width="112" height="142" rx="4" fill="#DCC59C"/><svg width="106" height="142" viewBox="0 0 84 112"><rect width="84" height="112" rx="4" fill="var(--cover)"/>${coverart()}<rect width="6" height="112" fill="#2B1033" opacity=".2"/></svg></g>`}`,
+    : `<g transform="translate(118 62) rotate(-4 50 70)"><rect x="2" y="2" width="112" height="142" rx="4" fill="#DCC59C"/><svg width="106" height="142" viewBox="0 0 84 112"><rect width="84" height="112" rx="4" fill="var(--cover)"/>${another(book) ? art(book) : coverart()}<rect width="6" height="112" fill="#2B1033" opacity=".2"/></svg></g>`}`,
 };
 
 export const WORDS = Object.keys(DRAWN);
 
-/** The picture on one side of a card. `lit`: the side of the answer. */
-export function scene(word, lit = false) {
+/** The picture on one side of a card. `lit`: the side of the answer; `book`: whose card it is, for its cover. */
+export function scene(word, lit = false, book = null) {
   const known = WORDS.includes(word) ? word : "book";
-  return html`<div class="scene of-${known}" data-key="scene">${html([svg("41 0 260 240", DRAWN[known](lit), "drawing", 'preserveAspectRatio="xMidYMax meet"')])}</div>`;
+  return html`<div class="scene of-${known}" data-key="scene">${html([svg("41 0 260 240", DRAWN[known](lit, book), "drawing", 'preserveAspectRatio="xMidYMax meet"')])}</div>`;
 }

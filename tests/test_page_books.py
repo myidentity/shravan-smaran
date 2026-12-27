@@ -118,8 +118,25 @@ def test_a_press_that_was_lost_with_the_line_is_made_good(alone, opens):  # noqa
     alone.drop(stay_away=True)
     presses(page, "open_book", SECOND_BOOK)
     alone.open = True
-    wait_for(page, lambda: alone.you["book"] == SECOND_BOOK, 9000)
+    wait_for(page, lambda: alone.you["book"] == SECOND_BOOK, 9)
     assert alone.elsewhere[FIRST_BOOK]["line"] == 258 and alone.you["place"] == "door"
+
+
+@pytest.mark.parametrize("place", ["door", "reading"])
+def test_a_page_that_has_a_book_open_which_is_not_here_any_more_opens_the_first_one(alone, opens, place):  # noqa: F811
+    """The server was started again without it: it says so when the line comes back, and has the first one open for her."""
+    alone.be(line=10004, furthest=10006, book=SECOND_BOOK).been(FIRST_BOOK, 258)
+    page = opens()
+    page.wait_for_selector("[data-press=go_on]")
+    if place == "reading":
+        tap(page, "go_on")
+        wait_for(page, lambda: alone.you["place"] == "reading")
+    alone.read_second(None, None)
+    alone.be(line=258)
+    alone.drop()
+    wait_for(page, lambda: "ಶ್ಯಾಮ" in is_open(page) or "Shyam" in is_open(page), 9)
+    page.wait_for_selector("text=Where were we?")
+    assert not any(word in is_open(page) for word in ("Hungry", "Tagore", PLAIN["en"])) and alone.you["line"] == 258 and alone.you["place"] == "door"
 
 
 def test_the_words_of_the_open_book_are_its_own_in_both_languages(alone, opens):  # noqa: F811

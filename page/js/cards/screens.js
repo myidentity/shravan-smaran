@@ -6,6 +6,7 @@ import { draw } from "../alone/parts.js";
 import { html } from "../html.js";
 import { canSendCard } from "../kept/sheet.js";
 import { nightName } from "../night.js";
+import { another, small } from "../shelf/covers.js";
 import { scene } from "./drawings.js";
 import { places } from "./foot.js";
 import { away, done, noneYet, notToday } from "./resting.js";
@@ -74,7 +75,7 @@ function hung(cards, side, inside) {
   const lit = side === "back";
   const own = card.from === "own";
   const fits = size(card, side, document.documentElement.lang);
-  const words = html`${scene(own ? "bird" : card.drawing, lit)}<div class="text" data-key="text">${inside}</div>`;
+  const words = html`${scene(own ? "bird" : card.drawing, lit, card.book)}<div class="text" data-key="text">${inside}</div>`;
   return html`<section class="field" data-key="field" data-fits="${fits.key}"><article class="keep ${behind(cards)} ${lit && "turned"} ${quiet && "quiet-now"} ${
     fits.size}" data-key="${card.number} ${side}">${own ? html`<div class="runs" tabindex="0" data-key="runs">${words}</div>` : words}</article></section>`;
 }
@@ -82,11 +83,22 @@ function hung(cards, side, inside) {
 const question = (cards, say) => hung(cards, "front", html`${
   cards.card.from === "own" && html`<p class="yours" data-key="when">${when(cards.card.asked, say)}</p>`}<h1 data-key="question">${cards.card.question}</h1>`);
 
+/** Whose night it was: that of the open book is said as everywhere, that of another one with its book's name, and without that name nothing, or it would be taken for the open one's. An open
+ * evening has the first book. */
+function reached(cards, say) {
+  const { told, card } = cards, night = nightName(say, card.night);
+  if (told.evening && !another(card.book)) return say.cards("from_the_evening");
+  if (another(card.book) === cards.book()) return say.cards("finished_night", { night });
+  const book = cards.nameOf(card.book);
+  return book && say.cards("finished_of", { night, book });
+}
+
 /** A card at the end of the night. */
 function tonight(cards, say) {
   const { coming, isFirst } = cards;
+  const whose = isFirst && reached(cards, say);
   const about = isFirst
-    ? html`<b>${say.cards(cards.told.evening ? "from_the_evening" : "finished_night", { night: nightName(say, cards.card.night) })}</b> ${say.cards("so_that_it_stays")[coming.length - 1]}`
+    ? html`${whose && html`<b>${whose}</b>&#32;`}${say.cards("so_that_it_stays")[coming.length - 1]}`
     : html`<b>${say.cards(cards.isLast ? "the_last" : "the_next")}</b>`;
   return frame({
     kind: kind(cards),
@@ -115,14 +127,14 @@ function laterDay(cards, say) {
 }
 
 /** The book's own sentence, on a leaf with its cover. `alone`: it is the whole answer. */
-const quoted = (quote, say, alone = false) => quote && html`<blockquote class="book ${alone ? "alone" : "rests"}" aria-label="${say("from_the_book")}" data-key="quote">${
-  draw("cover")}<div class="leaf"><p>${quote}</p></div></blockquote>`;
+const quoted = ({ quote, book }, say, alone = false) => quote && html`<blockquote class="book ${alone ? "alone" : "rests"}" aria-label="${say("from_the_book")}" data-key="quote">${
+  small(book)}<div class="leaf"><p>${quote}</p></div></blockquote>`;
 
-const ofTheNight = ({ title, points, quote }, say) => html`<h1 tabindex="-1" data-head data-key="title">${title}</h1><ul class="three" data-key="points">${
-  points.map((point) => html`<li>${point}</li>`)}</ul>${quoted(quote, say)}`;
+const ofTheNight = ({ title, points, quote, book }, say) => html`<h1 tabindex="-1" data-head data-key="title">${title}</h1><ul class="three" data-key="points">${
+  points.map((point) => html`<li>${point}</li>`)}</ul>${quoted({ quote, book }, say)}`;
 
-const ofHers = ({ question: asked, answer, quote }, say) => html`<p class="asked-this" tabindex="-1" data-head data-key="asked">${asked}</p>${
-  answer && html`<p class="answer" data-key="answer">${answer}</p>`}${quoted(quote, say, !answer)}`;
+const ofHers = ({ question: asked, answer, quote, book }, say) => html`<p class="asked-this" tabindex="-1" data-head data-key="asked">${asked}</p>${
+  answer && html`<p class="answer" data-key="answer">${answer}</p>`}${quoted({ quote, book }, say, !answer)}`;
 
 /** The other side. The two halves of one main press are the same size and colour: neither is the better answer. */
 function back(cards, say) {

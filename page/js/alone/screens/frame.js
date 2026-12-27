@@ -2,6 +2,7 @@
 
 import { html } from "../../html.js";
 import { nightName } from "../../night.js";
+import { standing } from "../../shelf/covers.js";
 import { draw } from "../parts.js";
 
 /** `field` is what stands between the tree and the wall; `kind` its colour; `tabs` the two places under the wall (`../../cards/foot.js`). */
@@ -33,6 +34,8 @@ export const pair = (...buttons) => html`<div class="pair" data-key="pair">${but
 export const back = (say, press) => button({ press, sign: "back", label: say("label.back"), kind: "round" });
 /** To the picture of what she kept: where the night has a card, whether one waits today or not. */
 export const shareKept = ({ cards }, say, kind = "plain") => cards.any.has && button({ press: "share_kept", sign: "give", word: say.back("share"), kind });
+/** At the end of another book than the first one: a club has that one, so nothing here leads to people. */
+export const toTheShelf = (say, kind = "main") => say.of && button({ press: "shelf", sign: "shelf", word: say.shelf("whole"), kind });
 export const andThen = (say, kind = "main") => button({ press: "go_on", sign: "play", word: say("and_then"), kind, last: true });
 
 /** In a club only this reader sees it: a lock, and the words for whoever has the screen read out. Whoever reads alone has nobody to hide it from. */
@@ -47,8 +50,9 @@ export function ways(reader, say) {
 }
 
 export const lean = (how, style, kind = "") => html`<div class="lean ${kind}" style="${style}" data-key="lean">${how}</div>`;
+/** The open book, standing. `say.of`: the `id` of another one than the first. */
 export const book = (say, app, style) => html`<div class="stands" style="${style}" role="img" aria-label="${say("label.cover")}" data-key="stands">${
-  draw("standing", ...say("book").split(" "), say("writer"))}</div>`;
+  say.of ? standing(say.of, { title: say("book"), writer: say("writer"), language: document.documentElement.lang }) : draw("standing", ...say("book").split(" "), say("writer"))}</div>`;
 
 const at = ({ night, line }) => (night ? Math.round((100 * night.start(line ?? night.first)) / night.seconds) : 0);
 export const share = (reader) => at(reader) / 100;
@@ -75,8 +79,8 @@ export function notice(reader, say, { dark = true, more = null } = {}) {
   return html`<p class="notice" role="status" data-key="notice">${key && whole(say, key)}</p>`;
 }
 
-/** What the part is called that she has open: of Night One the page knows it, of a later one the server tells it, in the language in which it told. */
-export const partName = ({ open, language }, say) => ((open?.number ?? 1) === 1 ? say("part") : open.language === language ? open.called : "");
+/** What the part is called that she has open: of the first book's Night One the page knows it, of any other the server tells it, in the language in which it told. */
+export const partName = ({ open, language }, say) => (open?.called && open.language === language ? open.called : (open?.number ?? 1) === 1 ? say("part") : "");
 /** And the night. */
 export const nightOf = ({ open }, say) => nightName(say, open?.number);
 

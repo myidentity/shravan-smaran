@@ -2,9 +2,10 @@
 
 import { draw } from "../alone/parts.js";
 import { button, crown, field, foot, frame, isDark, seeking } from "../alone/screens/frame.js";
+import { moonOf } from "../back/drawings.js";
 import { places } from "../cards/foot.js";
 import { html } from "../html.js";
-import { cover } from "./covers.js";
+import { standing } from "./covers.js";
 import { LETTERS } from "./model.js";
 import { canRecord } from "./recording.js";
 
@@ -18,27 +19,32 @@ export function screen(reader, say) {
 
 // ---- the books on their boards
 
-const stood = new Map(); // each cover is drawn once: nothing on it changes
-function standing({ id, name, writer }, { language }) {
-  const key = `${id} ${language}`;
-  if (!stood.has(key)) stood.set(key, cover(id, { title: name, writer, language }));
-  return stood.get(key);
-}
-
+const coverOf = ({ id, name, writer }, { language }) => standing(id, { title: name, writer, language });
 const written = ({ language }, say) => say.shelf("written_in", { language });
 /** How it is with a book, by what the server says and by nothing else. */
 const here = ({ nights }, say) => (nights === 1 ? say.shelf("night") : nights ? say.shelf("nights", { n: nights }) : say.back("not_here_yet"));
+/** How far she is in a book, by the signs of the first screen: a moon that waxes on its cover, and the tick in its lamp once she has come to the end of what is here. Null where there is nothing to
+ * tell apart: she has not begun it, or it is the only one that can be read. */
+function stageIn({ id }, { shelf, books }) {
+  const stage = isOneOfMany(shelf) ? books.stageOf(id) : null;
+  return stage === "not_begun" ? null : stage;
+}
+/** The same for whoever has the screen read out. */
+const STAGES = { inside: (say) => say.shelf("label.inside"), finished: (say) => say.shelf("label.finished") };
+const isOneOfMany = ({ told }) => told.books.filter(({ nights }) => nights).length > 1;
 const under = (book, say) => html`<span class="written">${written(book, say)}</span><span class="${book.nights ? "how-much" : "waits-for"}">${here(book, say)}</span>`;
-const lamp = ({ nights }) => nights && html`<i class="lamp-on">${draw("sign", "play")}</i>`;
+const lamp = (book, reader) => book.nights && (stageIn(book, reader) === "finished" ? html`<i class="lamp-on read">${draw("sign", "done")}</i>`
+  : html`<i class="lamp-on">${draw("sign", "play")}</i>${stageIn(book, reader) === "inside" && html`<i class="how-far">${moonOf(1, "inside")}</i>`}`);
 
 /** A book and all that is said of it, as one press. One that can be read leads to its own first screen, any other to its small sheet. */
-function press(book, say, inside, why = null) {
-  const said = [book.name, book.writer, why, written(book, say), here(book, say)].filter(Boolean).map((one) => one.replace(/[.\s]+$/, "")).join(". ");
-  return html`<li data-key="${book.id}"><button type="button" class="its-book" data-press="${book.nights ? "open_book" : "one_book"}" data-value="${book.id}" aria-label="${said}">${inside}</button></li>`;
+function press(book, reader, say, inside, { why = null, beside = null } = {}) {
+  const stage = stageIn(book, reader);
+  const said = [book.name, book.writer, why, written(book, say), here(book, say), STAGES[stage]?.(say)].filter(Boolean).map((one) => one.replace(/[.\s]+$/, "")).join(". ");
+  return html`<li data-key="${book.id}"><button type="button" class="its-book" data-press="${book.nights ? "open_book" : "one_book"}" data-value="${book.id}" aria-label="${said}">${inside}</button>${beside}</li>`;
 }
 
 const boards = (reader, say) => html`<ul class="books" aria-label="${say.shelf("label.books")}" data-key="books">${reader.shelf.told.books.map((book) =>
-  press(book, say, html`${standing(book, reader)}${lamp(book)}<span class="word-on">${under(book, say)}</span>`))}</ul>`;
+  press(book, reader, say, html`${coverOf(book, reader)}${lamp(book, reader)}<span class="word-on">${under(book, say)}</span>`))}</ul>`;
 
 // ---- the place where one asks
 
@@ -81,9 +87,18 @@ function hears(reader, say) {
 const looks = (reader, say) => whole(reader, say, html`${out(say, { press: "whole_shelf", sign: "stop", word: say("stop") })}${asks(reader, say)}<p class="told-you looks" role="status" tabindex="-1" data-head data-key="told">${
   draw("voiceOf", "thinks")}<span>${say.shelf("looks")}</span></p>`, boards(reader, say));
 
+/** Straight into a book that was found: "Begin", or "And then?" where she is inside it. Not where she has come to its end, and not where one alone can be read, which has its presses at "Book". */
+function straight(book, reader, say) {
+  const stage = stageIn(book, reader);
+  if (!book.nights || !isOneOfMany(reader.shelf) || stage === "finished") return null;
+  const word = stage === "inside" ? say("and_then") : say.back("begin");
+  return button({ press: "read_book", value: book.id, word, label: `${book.name}. ${word}`, kind: "begins" });
+}
+
 /** Up to three, each with what speaks for it. */
 function found(reader, say) {
-  const one = ({ book, why }) => press(book, say, html`<span class="stands-there">${standing(book, reader)}${lamp(book)}</span><span class="why word-on"><span class="reason">${why}</span>${under(book, say)}</span>`, why);
+  const one = ({ book, why }) => press(book, reader, say, html`<span class="stands-there">${coverOf(book, reader)}${lamp(book, reader)}</span><span class="why word-on"><span class="reason">${why}</span>${under(book, say)}</span>`,
+    { why, beside: straight(book, reader, say) });
   return whole(reader, say, html`${out(say, { press: "whole_shelf", word: say.shelf("whole") })}${asks(reader, say)}`, html`<ul class="three-found" aria-label="${say.shelf("label.books")}" data-key="found">${reader.shelf.found.map(one)}</ul>`);
 }
 
@@ -106,7 +121,7 @@ const sheet = (book, reader, say) => frame({
   kind: "one-book",
   crown: crown({ row: arrow(say, "back_to_shelf") }),
   field: field(draw("view", "low", "bare")),
-  wall: html`<div class="stands" data-key="stands">${standing(book, reader)}</div><h1 data-key="name">${book.name}</h1><p class="about" data-key="about">${book.says}</p>
+  wall: html`<div class="stands" data-key="stands">${coverOf(book, reader)}</div><h1 data-key="name">${book.name}</h1><p class="about" data-key="about">${book.says}</p>
     <p class="of-whom" data-key="writer"><b>${book.writer}</b> <span>${book.years}</span></p><p class="of-whom" data-key="written"><span>${written(book, say)}</span> <span>${here(book, say)}</span></p>${
     foot(button({ press: "back_to_shelf", word: say.shelf("back"), kind: "main" }))}`,
 });

@@ -100,7 +100,8 @@
    "turn_mic_off": "Turn the microphone off",
    "speak": "Ask aloud",
    "so_far": "How far you are",
-   "cover": "Shyam’s Mother, by Sane Guruji"
+   "cover": "Shyam’s Mother, by Sane Guruji",
+   "cover_of": "{book}, by {writer}"
   }
  },
  "together": {
@@ -249,6 +250,7 @@
   "read_both": "Read both to me",
   "read_them": "Read them to me",
   "finished_night": "You reached {night}.",
+  "finished_of": "You reached {night} of “{book}”.",
   "from_the_evening": "From the evening at the banyan tree.",
   "so_that_it_stays": [
    "One small card, so that it stays with you.",
@@ -574,7 +576,9 @@
   "too_long": "That took too long. Ask again.",
   "did_not_come": "The shelf did not come.",
   "label": {
-   "books": "The books"
+   "books": "The books",
+   "inside": "You have begun it",
+   "finished": "You have read what is here"
   }
  }
 }

@@ -147,3 +147,14 @@ export const INDIA = {
   bhadrambhadra: { ground: "#A94F22", drawn: engine() },
   kabuliwala: { ground: "#F6B98F", ink: NIGHT, drawn: pedlar() },
 };
+
+// ---- what the moon of a part shows once she has come to its end (`../back/drawings.js`), on a square of 120 whose moon is a circle of 56 round its middle; the colours are names of bench.css
+/** The palace at the foot of its hill, high over its stair and the river. */
+const step = (i) => { const y = 66 + 40 * (i / 8) ** 1.35, w = 11 + (y - 62) * 0.587; return `<rect x="${(60 - w).toFixed(1)}" y="${y.toFixed(1)}" width="${(2 * w).toFixed(1)}" height="${(1.3 + i * 0.22).toFixed(1)}"/>`; };
+const WHITE_PALACE = `<path d="M0 40c10-10 22-12 33-7 7-12 16-20 27-20s20 8 27 20c11-5 23-3 33 7v80H0z" fill="var(--fig)" opacity=".55"/><path d="M0 72c14-9 30-8 46-6h28c16-2 32-3 46 6v48H0z" fill="var(--bark)"/>
+  <g fill="var(--glow)"><path d="M49 62h22l27 46H22z"/><rect x="30" y="48" width="60" height="14"/><rect x="49" y="41" width="22" height="21"/><rect x="27" y="43" width="6" height="19"/><rect x="87" y="43" width="6" height="19"/><rect x="24" y="61" width="72" height="3" rx="1"/>
+  <path d="M51 41c-4-7 3-12 9-17 6 5 13 10 9 17zM27 43c-2-4 1-6 3-9 2 3 5 5 3 9zM87 43c-2-4 1-6 3-9 2 3 5 5 3 9z"/></g>
+  <g fill="var(--tree)"><path d="M55 62V52c0-3 3-4 5-6 2 2 5 3 5 6v10z"/>${[37, 44, 76, 83].map((x) => `<path d="M${x - 2} 61v-6c0-2 1-2 2-3.500 1 1.500 2 1.500 2 3.500v6z"/>`).join("")}${[0, 1, 2, 3, 4, 5, 6, 7].map(step).join("")}</g>
+  <path d="M0 106c12-4 20 3 32 0s20-3 32 0 20 3 32 0 16-2 24 0v14H0z" fill="var(--ground)"/>`;
+/** By the book, and by the number of the part. */
+export const MOONS = { hungry_stones: { 1: WHITE_PALACE } };

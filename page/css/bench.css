@@ -317,6 +317,9 @@ button:focus-visible { outline: 3px solid var(--fig); outline-offset: 3px; }
 .own-words { font: 400 var(--book-size) / 1.4 var(--booktype); text-wrap: pretty; }
 .own-words + .own-words { margin-top: 0.4em; }
 :root[lang="kn"] .own-words { line-height: 1.55; }
+.own-words.smaller { font-size: calc(var(--book-size) * 0.9); } /* fits.js */
+.own-words.small { font-size: calc(var(--book-size) * 0.8); }
+.own-words.smallest { font-size: calc(var(--book-size) * 0.72); }
 
 /* ---- one is heard: rings round the one who speaks ---- */
 .heard { position: absolute; left: 50%; bottom: 100%; width: var(--wide, 214px); margin: 0 0 -14px; transform: translateX(-50%); z-index: 2; pointer-events: none; }

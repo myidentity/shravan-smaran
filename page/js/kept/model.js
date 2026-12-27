@@ -15,9 +15,9 @@ export const cutName = (name) => [...name].slice(0, LETTERS).join("");
 
 export class Share {
   /** `line`: the page's line to the server; `ask(t, more)`: a press, answered with {answer, why}; `kept`: what this phone holds at "/", where `chosen` and `signed` are hers;
-   * `finished()`: the numbers of the nights that she has finished. */
-  constructor({ line, ask, kept, draw, finished }) {
-    Object.assign(this, { line, ask, kept, draw, finished });
+   * `finished()`: the numbers of the nights that she has finished of the book that is open, and `book()`: the `id` of that book, null for the first one. */
+  constructor({ line, ask, kept, draw, finished, book = () => null }) {
+    Object.assign(this, { line, ask, kept, draw, finished, openBook: book });
     this.say = null;
     this.close();
   }
@@ -31,10 +31,10 @@ export class Share {
 
   // Coming and going
 
-  /** Of the night with this number. */
+  /** Of the night with this number, of the open book. */
   open(night) {
     this.close();
-    Object.assign(this, { night, opened: true, way: wayOfThisPhone() });
+    Object.assign(this, { night, book: this.openBook(), opened: true, way: wayOfThisPhone() });
     this.fetch();
     this.draw();
   }
@@ -56,7 +56,7 @@ export class Share {
   async fetch() {
     clearTimeout(this.next);
     const turn = (this.asked = {});
-    const { answer } = await this.ask("night_cards", { night: this.night });
+    const { answer } = await this.ask("night_cards", { night: this.night, ...(this.book ? { book: this.book } : {}) });
     if (this.asked !== turn) return;
     if (answer?.cards?.length) {
       Object.assign(this, { told: answer, isAway: false });
@@ -85,7 +85,12 @@ export class Share {
     return this.finished().filter((number) => number !== this.night);
   }
 
-  /** What she chose, a list for each night by its number. A phone that holds one list alone has it from the time when there was only Night One. */
+  /** Under what her choice for this night is kept: its number for the first book, whose nights had these keys before there was another one; its book and its number for any other. */
+  get place() {
+    return this.book ? `${this.book}/${this.night}` : this.night;
+  }
+
+  /** What she chose, a list for each night by its `place`. A phone that holds one list alone has it from the time when there was only Night One. */
   get hers() {
     const held = this.kept.get("chosen");
     if (Array.isArray(held)) return { 1: held };
@@ -94,7 +99,7 @@ export class Share {
 
   /** The numbers of the cards on it, in the night's order: those she chose of this one, as far as the night has them, else its first three. */
   get chosen() {
-    const all = this.cards.map(({ number }) => number), hers = this.hers[this.night] ?? [];
+    const all = this.cards.map(({ number }) => number), hers = this.hers[this.place] ?? [];
     const there = all.filter((number) => hers.includes(number));
     return (there.length ? there : all).slice(0, MOST);
   }
@@ -109,9 +114,9 @@ export class Share {
 
   /** All that is painted (`picture.js`). A question of hers, a letter, a club: nothing here knows of any. */
   get what() {
-    const { say, app, language, name } = this;
+    const { say, app, language, name, book } = this;
     const words = { head: say.kept("title"), under: say.kept("from", { book: say("book"), night: nightName(say, this.night) }), app: app.split(" ") };
-    return { cards: this.picked.map(({ title, quote }) => ({ title, quote })), name, language, words };
+    return { cards: this.picked.map(({ title, quote }) => ({ title, quote })), name, language, words, book };
   }
 
   /** The words that go with it. The address is that of the app alone: what else stands in the page's may be a key. */
@@ -124,7 +129,7 @@ export class Share {
     const { chosen } = this, isOn = chosen.includes(number);
     if (isOn && chosen.length === 1) return void (this.notice = "one_stays");
     if (!isOn && chosen.length === MOST) return void (this.notice = "three_fit");
-    this.kept.set("chosen", { ...this.hers, [this.night]: isOn ? chosen.filter((one) => one !== number) : [...chosen, number] });
+    this.kept.set("chosen", { ...this.hers, [this.place]: isOn ? chosen.filter((one) => one !== number) : [...chosen, number] });
   }
 
   /** Emptied it stays empty: that is another thing than a name never touched. */

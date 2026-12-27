@@ -67,6 +67,12 @@ export class Shelf {
     return this.told.books.find((book) => book.id === id) ?? null;
   }
 
+  /** What a book is called, in the language of the page. Null until the shelf has come, which is fetched for it where she has not opened it yet. */
+  nameOf(id) {
+    if (!this.missed) this.fetch();
+    return this.told?.books.find((book) => book.id === id)?.name ?? null;
+  }
+
   // Looking at it
 
   /** The small sheet of a book, or null: back to where she was. Whoever has gone to look at a book is not heard meanwhile. */

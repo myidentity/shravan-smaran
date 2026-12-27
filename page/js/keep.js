@@ -7,8 +7,9 @@ const LAST = "last-club"; // the link of the club that was used last on this pho
 const BESIDE = "beside"; // whoever else has a book of their own on this phone, but not at "/": a list, each as HERS
 
 /** What is held at "/" of the one whose book it is: the secret that says who she is, and what she has chosen here, which no server is told: `hour`, when in her day the book suits
- * her and since which day ({which, day}: `back/hour.js`); `chosen`, for each night by its number those of the cards on the picture of what she kept; `signed`, the name on it ("" when she has
- * emptied it, nothing when she has never touched it: `kept/model.js`). They go together: none of it stays for the next reader of the phone. */
+ * her and since which day ({which, day}: `back/hour.js`); `chosen`, for each night those of the cards on the picture of what she kept, under its number, or for another book than the first
+ * under that book's `id` and the number ("<id>/1"); `signed`, the name on it ("" when she has emptied it, nothing when she has never touched it: `kept/model.js`). They go together: none
+ * of it stays for the next reader of the phone. */
 export const HERS = ["secret", "hour", "chosen", "signed"];
 
 /** The server knows nobody by her secret any more: nothing that is hers stays at "/". */

@@ -5,7 +5,7 @@ import { goOn, PRESSES as OF_A_CLUB } from "../presses.js";
 import { PRESSES as OF_STARTING } from "../starting/presses.js";
 import { PRESSES as OF_THE_TALK } from "../together/talk/presses.js";
 
-const toHerBook = () => location.assign("/");
+const toItsBook = () => location.assign(`/${FROM_CLUB}`); // the evening is one with the first book
 const { talk, stop_talking, mic_again, pause, listen, leave } = OF_A_CLUB;
 const { svaram_done, hear_them } = OF_THE_TALK;
 
@@ -14,9 +14,9 @@ export const PRESSES = {
   talk, stop_talking, mic_again, pause, listen, leave, svaram_done, hear_them,
 
   // The first screen, and the end
-  back: toHerBook,
-  read_to_me: () => location.assign(`/${FROM_CLUB}`), // the evening is one with the first book
-  cards: toHerBook, // they are hers there: this page's own row has none
+  back: () => location.assign("/"),
+  read_to_me: toItsBook,
+  cards: toItsBook, // they are hers there: this page's own row has none
 
   /** The one tap that lets the book, the three and Svaram sound later. */
   join_now(evening) {
