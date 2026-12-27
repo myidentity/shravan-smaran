@@ -36,6 +36,10 @@ class Evenings:
         """The row of the visit."""
         return next(person for person in self.store.people(club) if not person.played)
 
+    def has_finished(self, her):
+        """Whether she has come to the end of Night One herself, at her own book or in a club. `her`: the number of her own row, which no evening moves."""
+        return self.store.person(her).furthest >= self.night.nights[0].last
+
     def can_begin(self, her, mark):
         """Whether an evening may be begun now. `her`: her own row, or None for nobody yet."""
         today = self.today()

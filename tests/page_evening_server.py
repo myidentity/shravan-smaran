@@ -16,6 +16,7 @@ class EveningServer(TalkServer):
     def __init__(self, folder, night=None):
         self.visit = {"you": None, "open": False, "over": False, "clubs": True, "club": None, "india": {"weekday": 4, "half_hours": 41}}
         self.turn, self.why = 0, None
+        self.finished = False  # she has come to the end of Night One herself
         self.sounds = {number: a_sound(0.6) for number in range(1, len(THE_EVENING.turns) + 1)}  # a test takes one away, or makes it endless
         self.seconds = 0.6  # which each is said to last
         self.file_fails = False
@@ -100,7 +101,7 @@ class EveningServer(TalkServer):
             for played, name in enumerate(NAMES, 1)
         ]
         self.people = three
-        return super().state() | {"people": three, "evening": {"turn": self.turn, "why": self.why}, "may_discuss": False}
+        return super().state() | {"people": three, "evening": {"turn": self.turn, "why": self.why, "finished": self.finished}, "may_discuss": False}
 
     def _on_hello(self, message):
         assert message.get("evening") is True and "link" not in message

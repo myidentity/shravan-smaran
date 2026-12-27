@@ -6,10 +6,10 @@ import { button, field, foot, frame, minutesLeft, notice, pair, seeking } from "
 import { places } from "../../cards/foot.js";
 import { html } from "../../html.js";
 import { moonName, nightName } from "../../night.js";
-import { mayBeFound, mayInvite } from "../../together/doors.js";
+import { mayBeFound } from "../../together/doors.js";
 import { nameOf } from "../../together/people.js";
 import { asReader } from "../../together/reader.js";
-import { beginNight, everybody, known, nameAndWayOut, nightHere, ofWords, readOn, standing } from "../../together/screens/club_page.js";
+import { beginNight, everybody, invitation, known, nameAndWayOut, nightHere, ofWords, readOn, standing } from "../../together/screens/club_page.js";
 import { wholeMinutes } from "../../together/screens/parts.js";
 import { closedLetter, letterToCome, openLetter } from "../drawings.js";
 import { after, hasFinished } from "../nights.js";
@@ -25,7 +25,7 @@ export function writingClub(club, say) {
   const about = concerns(club);
   const { head: [first, under], shown, opens = false } = whatStandsThere(club, about, say);
   const { main, plain = null, isShort = false } = whatToDo(club, about, shown[0].night, say);
-  const send = mayInvite(club) && button({ press: "invite", sign: "give", word: say.starting("send") });
+  const { send, quiet } = invitation(club, say);
   const beside = plain && send ? ofWords(send, plain) : plain || send;
   const isPlain = shown.length === 1 && shown[0].night === standing(club).night; // else each night has its name beside its letters, and no sun behind that
   return frame({
@@ -34,9 +34,15 @@ export function writingClub(club, say) {
     field: field(html`${isPlain && !shown[0].row && draw("view", "low", "bare")}${inTheTree(club, shown, isPlain, say)}`),
     wall: html`${everybody(club, say, people, mine, { kind: people.length <= FEW ? "one-row" : "", below: theWay(club, about, say) })}${
       club.connection.isDark ? html`<p class="meta" data-key="meta">${seeking(say)}</p>` : opens && html`<p class="opens" data-key="opens">${say.letters("it_opens")}</p>`}${
-      notice(asReader(club), say, { dark: false })}${send && !plain && isShort ? foot(pair(send, main)) : foot(beside, main)}`,
+      notice(asReader(club), say, { dark: false })}${send && !plain && isShort ? foot(pair(send, main)) : foot(beside, main)}${atTheFoot(club, quiet, say)}`,
     tabs: places(club.cards, say, "club"),
   });
+}
+
+/** Under the presses: in a club by invitation, that nobody else reads what is written there; and beside it, small, the invitation, once somebody has come. */
+function atTheFoot(club, quiet, say) {
+  if (mayBeFound(club)) return quiet;
+  return html`<div class="who-reads" data-key="who-reads"><p>${say.letters("who_reads")}</p>${quiet}</div>`;
 }
 
 /** Whether whoever came into a club that anybody may find has nobody else in it: then nothing is said of the others that takes them for being there. Whoever started it knows that. */

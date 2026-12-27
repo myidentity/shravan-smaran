@@ -122,7 +122,7 @@ def test_how_far_each_is_stands_as_dots_and_is_read_out(club, phone):  # noqa: F
 def test_only_who_started_it_can_send_the_invitation_and_free_a_name(club, phone):  # noqa: F811
     at_the_page(club, "en", mine="begun", started=True)
     page = opened(phone)
-    assert presses(page) == ["who", "who", "who", "invite", "read_on"]
+    assert presses(page) == ["who", "who", "who", "read_on", "invite"]
     tap(page, "who", 3)
     page.wait_for_selector("text=Nikhil cannot get in?")
     tap(page, "our_page")

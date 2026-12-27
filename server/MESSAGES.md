@@ -525,8 +525,8 @@ its place stays `door`; in `state` it stands where the visitor stands.
 `{"t": "visit", "languages": ["en", "kn"], "you": {"language": "en"}, "open": false, "over": false}`: `you` is null for nobody yet; `open`: hers of today is open, and "Join now" leads
 back; `over`: no evening can be begun today, for her or for anybody.
 
-`state` is the one of a club, with one thing more: `"evening": {"turn": 2, "why": null}`. `turn`: how many of the turns are over. `why`, at the night's end: `"top"` if a top was
-reached on the way, else null. Of each of `people` it says `played`: 0, or which of the three; the page has their names in its own words. `may_discuss` is false, and `discussion.by` is hers.
+`state` is the one of a club, with one thing more: `"evening": {"turn": 2, "why": null, "finished": false}`. `turn`: how many of the turns are over. `why`, at the night's end: `"top"` if a top was
+reached on the way, else null. `finished`: whether her own row, the one of `/`, has come to the end of Night One: only then may the evening's end say that she reached it. Else she has heard its end, and her own place has not moved. Of each of `people` it says `played`: 0, or which of the three; the page has their names in its own words. `may_discuss` is false, and `discussion.by` is hers.
 
 - **It is over** by `enough`, by `leave` from the talk, when she has had no page open for 30 seconds in the talk, 90 seconds after the last word or press (a turn counts as
   a word), at a top, and 60 minutes after it began. In ONE change the talk ends, her place becomes `ended`, `over_at` is written, and **her own row gets the night's three
@@ -847,7 +847,7 @@ Whoever has not finished is told no word of a card.
 - `book`: which book a card is of, also one of what she asked: its back has that book's cover. The five a day are over all books.
 - `night`: which night of it a card of the night belongs to; `given`: she was given it today. At a night's end the page shows only those of that night that are `new` and `given`, whatever else is due; else the older one would stand in their way.
   The words of another day's card are not sent. A card's place on the screen is its place here.
-- `finished`: she has the night's cards: she has finished the night, or an open evening gave them to her. `evening`: it was an evening, and she has come to the last line of no night, in no book; then no page says that she finished the night. When `finished` is false there is nothing else to say. `next`: in how many days the next one comes; null while some are left today, or when none will come.
+- `finished`: she has the night's cards: she has finished the night, or an open evening gave them to her. `evening`: an open evening gave her the cards of the first book's Night One, and she has not come to its last line herself, whatever she has finished in another book; then no page says that she finished that night. When `finished` is false there is nothing else to say. `next`: in how many days the next one comes; null while some are left today, or when none will come.
 - `new`: it has never been pressed. `back_in`: how many days it stays away if she remembers it now: 3, 7, 16 or 35.
 - `quote`: the book's own line under it, in her language, copied by its number. On a card of her own it may be null, and `answer` may be empty: then the book's sentence alone is the
   answer, as in `written`.

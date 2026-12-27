@@ -60,7 +60,7 @@ class OpenEvening:
             for one in three
         ] if you and you["place"] != "door" else []  # fmt: skip
         why = "top" if you and you["place"] == "ended" and self._moves.ended_at_a_top(club.id) else None
-        return {"people": there, "evening": {"turn": club.turn, "why": why}}
+        return {"people": there, "evening": {"turn": club.turn, "why": why, "finished": self._evenings.has_finished(club.made_by)}}
 
     # Messages
 

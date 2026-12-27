@@ -53,7 +53,7 @@ def _holds(evening, opens, name, code, size, look):  # noqa: F811
     for_people = set(re.findall(r"[\w\u0c80-\u0cff]+", said.casefold()))
     assert not for_people & {*NEVER[code], *NOT_HERE[code], *NEVER_IN_A_CLUB[code].split()}
     if name not in ("the_count", "not_yet_known"):
-        assert not re.search(r"\d", re.sub(r"\b1\b", "", said) if code == "kn" else said), "no number stands on it"
+        assert not re.search(r"\d", re.sub(r"(?<!\d)1(?!\d)", "", said) if code == "kn" else said), "no number stands on it"
 
 
 _third = len(SCREENS) // 3

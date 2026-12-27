@@ -8,7 +8,7 @@ from tests.page_browser import settle, until, wait_for
 from tests.page_cards_browser import behind, buttons, counts, head, question, wall
 from tests.page_cards_server import NIGHT, OWN
 from tests.page_server import FIRST, a_night
-from tests.phone import words_in
+from tests.phone import of_night, words_in
 
 pytestmark = pytest.mark.browser
 ASKS = [card["question"]["en"] for card in NIGHT]
@@ -43,16 +43,18 @@ def test_after_the_last_line_the_first_card_stands_there_at_once(alone, near_the
     assert page.evaluate("document.activeElement.dataset.press") == "show"
 
 
-@pytest.mark.parametrize(("code", "says"), [("en", "From the evening at the banyan tree. Three small cards, so that it stays with you. Show it"), ("kn", None)])
-def test_cards_from_an_open_evening_do_not_say_that_she_finished_the_night(alone, opens, code, says):
-    alone.be(code, line=FIRST).hold(*NIGHT, new=True)
+@pytest.mark.parametrize("many", [1, 2, 3])
+@pytest.mark.parametrize(("code", "says"), [("en", "Three small cards from Milestone One. Some of it you may not have heard yet. Show it"), ("kn", None)])
+def test_cards_from_an_open_evening_do_not_say_that_she_finished_the_night(alone, opens, code, says, many):
+    alone.be(code, line=FIRST).hold(*NIGHT[:many], new=True)
     alone.from_evening = True
     page = opens(locale=f"{code}-IN")
     tap(page, "cards")
     page.wait_for_selector(".keep")
     words = words_in(code)["cards"]
-    assert words["finished_night"] not in wall(page) and wall(page).startswith(f"{words['from_the_evening']} {words['so_that_it_stays'][2]}")
-    assert says is None or wall(page) == says
+    assert of_night(words["finished_night"], words_in(code)) not in wall(page) and words["so_that_it_stays"][many - 1] not in wall(page)
+    assert wall(page).startswith(f"{of_night(words['of_the_evening'][many - 1], words_in(code))} {words['not_heard_yet']}")
+    assert says is None or many < 3 or wall(page) == says
 
 
 def test_one_line_before_the_end_there_is_no_card_by_ear(alone, near_the_end):
@@ -190,7 +192,7 @@ def the_end_of_the_text(alone, opens):
 def test_by_eye_the_end_stays_under_the_text_and_leads_to_the_cards_and_back(alone, the_end_of_the_text):
     page = the_end_of_the_text(*NIGHT)
     page.wait_for_selector('.wall button[data-press="cards"]')
-    assert wall(page) == "You reached Milestone One. Share what you kept See the cards"
+    assert wall(page) == "You reached Milestone One. Share what you kept Ask the book See the cards"
     assert "The book is still here." in page.locator(".end").inner_text() and "is over" not in page.locator(".end").inner_text()
     stood = page.evaluate("document.querySelector('.page').scrollTop")
     tap(page, "cards")

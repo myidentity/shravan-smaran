@@ -161,6 +161,17 @@
 :root[style*="--seen"] .writing-one :is(.letter > .person, .from) { display: none; }
 :root[style*="--seen"] .writing-one .field { padding: 40px var(--side) 14px; }
 :root[style*="--seen"] .writing-one .wall { padding-top: 12px; padding-bottom: 14px; }
+/* ================ under the presses of the club's page: who reads it, and the invitation as a quiet line ================ */
+.who-reads { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 8px 0 -6px; }
+.who-reads p { flex: 0 1 auto; font-size: 14.5px; line-height: 1.3; color: var(--ink-soft); text-wrap: balance; }
+:root[lang="kn"] .who-reads p { font-size: 13.5px; line-height: 1.42; }
+@media (max-height: 740px) { .writes .wall:has(.who-reads .with-others) .opens { display: none; } } /* no room for all of it: the lock on the letter says that it is closed */
+@media (max-height: 650px) { /* the lock says that it is closed, and the main press what the way is */
+  .writes:has(.who-reads) :is(.opens, .way-of-it small) { display: none; }
+  .who-reads { margin: 4px 0 -8px; }
+  .who-reads p, :root[lang="kn"] .who-reads p { font-size: 13px; }
+}
+.who-reads .with-others { flex: none; width: auto; margin: -4px 0; font-size: 15px; }
 .read-by { min-height: 1.3em; } /* before it is known who will read it */
 @media (max-width: 345px) { /* the smallest phone: two long names and when they read it leave her words two rows */
   :root[style*="--seen"] .writing-one .field { padding-top: 28px; padding-bottom: 12px; }

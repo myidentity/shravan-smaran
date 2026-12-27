@@ -23,7 +23,9 @@ FITS = """(free) => {
   if (wall.bottom > high + 1) faults.push("the wall hangs out");
   const main = all(".main, .at-main"), tabs = document.querySelector(".tabs");
   const stands = (tabs ? box(tabs).top : high) - main.at(-1)?.getBoundingClientRect().bottom, room = tabs ? (high > 740 ? 14 : 12) : high > 740 ? 20 : 16;
-  if (!free && (main.length !== 1 || Math.abs(stands - room) > 1)) faults.push(`${main.length} main presses, ${stands}`);
+  const line = document.querySelector(".wall > :is(.with-others, .who-reads)"), under = line && line.getBoundingClientRect(), quiet = under && under.height > 0; // what may stand under the main press
+  if (quiet && (under.top < main.at(-1).getBoundingClientRect().bottom + 3 || under.bottom > (document.querySelector(".tabs")?.getBoundingClientRect().top ?? high) + 1)) faults.push("no room for the line under the main press");
+  if (!free && (main.length !== 1 || (!quiet && Math.abs(stands - room) > 1))) faults.push(`${main.length} main presses, ${stands}`);
   const roots = Math.max(edge - 8, ...all(".crown .voice .lamp").map((lamp) => box(lamp).bottom));
   if (roots > wall.top + 1) faults.push("the roots hang over the wall");
   const heads = all(".wall .person, .riser .person, .second-row .person").map((one) => box(one).top);

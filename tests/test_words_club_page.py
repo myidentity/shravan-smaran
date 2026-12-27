@@ -21,7 +21,7 @@ def test_both_languages_have_the_same_words_and_only_their_own_letters():
     english, kannada = words_of("en")["club_page"], words_of("kn")["club_page"]
     assert shape(english) == shape(kannada)
     assert not [one for one in said(english) if KANNADA.search(one)]
-    assert not [one for one in said(kannada) if set(LATIN.findall(one)) - {"name", "night"}]
+    assert not [one for one in said(kannada) if set(LATIN.findall(one)) - {"name", "night", "when"}]
 
 
 @pytest.mark.parametrize("code", ["en", "kn"])

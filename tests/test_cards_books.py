@@ -135,6 +135,16 @@ def test_where_the_second_book_is_gone_its_cards_are_not_shown_and_the_first_one
     assert files_numbers(made) == [*NIGHT, *OF_TWO] and [row.card for row in made.rows()] == [*OF_THE_SECOND, *NIGHT, *OF_TWO]
 
 
+def test_an_evening_after_another_book_is_finished_is_still_an_evening(made):
+    """She has come to the end of the second book, and of the first she has heard no more than the evening read: no page may say that she reached its milestone."""
+    made.reads_second(10006)
+    assert made.shown()["evening"] is False
+    made.cards.evening_is_over(made.her)
+    assert files_numbers(made) == [*OF_THE_SECOND, *NIGHT] and made.shown()["evening"] is True
+    made.finish()
+    assert made.shown()["evening"] is False, "now she has come to it herself"
+
+
 def test_who_has_finished_the_second_book_alone_has_what_she_asked_from_the_day_after(made):
     made.ask("Who was there?", answer="Nobody.", line=10006, at=10006)
     made.reads_second(10006)

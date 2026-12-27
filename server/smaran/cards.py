@@ -117,9 +117,13 @@ class Cards:
             return {"finished": False, "next": None, "aloud": True, "day": today(self.clock()), "cards": []}
         aloud = self.written.over(self._whose(person)) is None
         cards = [self._told(held, person, aloud) for held in self._today(person)]
-        evening = not self._finished(self.store.person(person))  # an open evening gave them: she has not come to a last line herself
-        told = {"finished": True, "evening": evening, "next": None if cards else self._next(person), "aloud": aloud}
+        told = {"finished": True, "evening": self._gave_an_evening(person), "next": None if cards else self._next(person), "aloud": aloud}
         return {**told, "day": today(self.clock()), "cards": cards}
+
+    def _gave_an_evening(self, person):
+        """An open evening gave them the cards of Night One, and they have not come to its last line themselves, whatever they have finished in another book."""
+        first = self.night.nights[0]
+        return first not in self._finished(self.store.person(person)) and any(row.card and self._night_of(row.card) is first for row in self._rows(person))
 
     def _next(self, person):
         day = today(self.clock())

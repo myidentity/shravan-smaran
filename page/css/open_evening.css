@@ -46,7 +46,10 @@ h1 + .about { margin-top: 5px; }
 /* the count: the strings pass behind the sun, and the sun keeps clear of the bars, which stand side by side */
 .counting:has(.of-wood) { --seat: 114px; }
 @media (max-height: 740px) { .counting:has(.of-wood) { --seat: 108px; } }
-.counting:has(.of-wood) .counted { z-index: 2; top: calc(32px + max(0px, 100dvh - 664px) * 0.2); width: calc(112px + max(0px, 100dvh - 664px) * 0.4); font-size: calc(80px + max(0px, 100dvh - 664px) * 0.28); }
+.counting:has(.of-wood) .counted { z-index: 2; top: calc(62px + max(0px, 100dvh - 664px) * 0.2); width: calc(88px + max(0px, 100dvh - 664px) * 0.34); font-size: calc(62px + max(0px, 100dvh - 664px) * 0.24); }
+.counting:has(.of-wood) .crown h1 { font-size: 28px; }
+:root[lang="kn"] .counting:has(.of-wood) .crown h1 { font-size: 24px; }
+.begins-in { position: absolute; z-index: 3; left: 0; right: 0; top: calc(35px + max(0px, 100dvh - 664px) * 0.18); text-align: center; font-size: 18px; font-weight: 650; line-height: 1.3; }
 
 /* whose words Svaram answers: a small round window at the board */
 .board .by .face { width: 38px; margin: -4px 0 -4px auto; }
@@ -55,6 +58,13 @@ h1 + .about { margin-top: 5px; }
 /* "Now you.": nothing hangs in the tree, so it is said where a screen says its first thing */
 .evening-talk .promise-box p { font-size: 19px; }
 
+@media (max-height: 650px) { /* where the rest is has no room there; the evening's end says it again */
+  .counting:has(.of-wood) { --seat: 78px; }
+  .counting:has(.of-wood) .promise-box p { display: none; }
+  .counting:has(.of-wood) .crown h1, :root[lang="kn"] .counting:has(.of-wood) .crown h1 { font-size: 22px; }
+  .counting:has(.of-wood) .counted { width: 72px; font-size: 50px; }
+  .counting:has(.of-wood) .big { min-height: 60px; }
+}
 @media (max-height: 740px) {
   .puppet { width: min(84px, 100%); }
   .says-it { font-size: 21px; padding: 12px 18px 14px; }

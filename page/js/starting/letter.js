@@ -18,7 +18,7 @@ export function letter({ say, ...about }, copied, { copy = "copy", away = "to_ou
     }),
     field: field(html`${draw("view", "low", "bare")}<p class="to-copy" role="group" aria-label="${say.starting("label.letter")}" data-key="letter">${sentence(invitation)}<span><i>${host}</i><i>${path}</i></span></p>`),
     wall: html`<p class="notice" role="status" data-key="notice">${copied !== null && say.starting(copied ? "copied" : "not_copied")}</p>${foot(
-      copied ? again : button({ press: away, word: say("not_now") }),
+      copied ? again : button({ press: away, word: copied === null ? say("not_now") : say.starting("i_copied_it") }), // it did not do it, so the sentence asks her to
       copied ? button({ press: away, sign: "club", word: say.starting("to_our_club"), kind: "main" }) : button({ press: copy, sign: "copy", word: say.starting("copy"), kind: "main" }),
     )}`,
   });

@@ -15,14 +15,14 @@ import { doll, halves, playedBy, THREE, where, windows } from "./parts.js";
 export function count(evening, say) {
   const { state } = evening;
   const left = state.count && Math.min(5, Math.max(1, Math.ceil(evening.left(state.count.left_ms) / 1000)));
-  const [near, whole] = halves(say.evening("near_the_end"));
+  const [near, whole] = say.evening("near_the_end", { night: nightName(say) });
   return frame({
     kind: "rosy gather seats counting",
     crown: crown({ row: html`${back(say, "wait")}${where(say)}`, more: html`<div class="promise-box" data-key="head"><h1 role="status">${together(near, 2)}</h1><p>${whole}</p></div>` }),
-    field: field(html`${draw("view", "bare")}<p class="counted" role="timer" aria-live="assertive" data-key="counted"><span data-key="${left}">${left}</span></p>`),
+    field: field(html`${draw("view", "bare")}<p class="begins-in" data-key="begins">${say.evening("begins_in")}</p><p class="counted" role="timer" aria-live="assertive" data-key="counted"><span data-key="${left}">${left}</span></p>`),
     wall: html`<ul class="bench" aria-label="${say("label.who_is_here")}" data-key="bench"><li data-key="you" style="${tilt(0)}" aria-label="${say("you")}">${figure(0, "phones")}<b><span class="its-name">${say("you")}</span></b></li>${
       THREE.map((number) => doll(say, number))}</ul>${playedBy(say)}
-      ${notice(asReader(evening), say)}${foot(button({ press: "wait", sign: "stop", word: say("not_yet"), kind: "main big" }))}`,
+      ${notice(asReader(evening), say)}${foot(button({ press: "wait", sign: "stop", word: say("not_now"), kind: "main big" }))}`,
   });
 }
 
@@ -47,10 +47,11 @@ function sheet(evening, say, { voice, words, press }) {
   });
 }
 
-/** The three have gone. */
+/** The three have gone. Whoever has not come to the end of this milestone herself has heard its end, and no more is said of her. */
 export function ended(evening, say) {
   const reader = asReader(evening);
-  const [over, stays] = evening.state.evening.why === "top" ? halves(say.evening("that_was")) : say("the_end", { night: nightName(say) });
+  const { why, finished } = evening.state.evening, night = nightName(say);
+  const [over, stays] = why === "top" ? halves(say.evening("that_was")) : finished ? say("the_end", { night }) : say.evening("heard_the_end", { night });
   return paper({
     row: html`${back(say, "leave")}${voiceOf("stands")}${where(say)}`,
     field: html`${field(html`<h1 class="headline" data-key="over">${over}</h1><p class="answer" data-key="here">${stays}</p>`, "asks")}${moment(reader)}`,

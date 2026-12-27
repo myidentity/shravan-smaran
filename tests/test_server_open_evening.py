@@ -36,7 +36,7 @@ async def test_join_now_makes_a_person_and_the_count_begins_with_all_four_in_sig
         state = page.state
         assert page.secret and state["count"]["left_ms"] > 0 and page.place == "room" and state["you"]["language"] == "kn"
         assert [(one["name"], one["played"], one["place"]) for one in state["people"]] == [(name, k, "room") for k, name in enumerate(THREE, 1)]
-        assert state["evening"] == {"turn": 0, "why": None} and state["may_discuss"] is False
+        assert state["evening"] == {"turn": 0, "why": None, "finished": False} and state["may_discuss"] is False
         await page.until_place("reading")
         assert page.state["you"]["line"] == FROM and {one["place"] for one in page.state["people"]} == {"reading"}
 
@@ -106,6 +106,34 @@ async def test_and_then_ends_it_in_one_change_and_her_own_row_has_the_cards(tmp_
         assert (await alone.press("cards"))["t"] == "ok" and [len(one["cards"]) for one in alone.told if one["t"] == "cards"] == [3]
         assert [one["evening"] for one in alone.told if one["t"] == "cards"] == [True], "she has not finished the night: the evening gave them"
         assert (await page.press("enough"))["t"] == "sorry" and server.stored("SELECT count(*) FROM my_cards") == [(3,)]
+
+
+async def test_an_evening_writes_three_cards_and_moves_nothing_else_of_hers(tmp_path, made_night):
+    """Her row, her places and her cards in the store, field by field."""
+    async with running(tmp_path, made_night) as server:
+        page = await (await visitor(server)).talks()
+        ((her,),) = server.stored("SELECT made_by FROM clubs WHERE kind = 'evening'")
+        row = "SELECT line, furthest, in_book, stop, book, place, way, name, been, inviter, named, home FROM people WHERE id = ?"
+        before = server.stored(row, her)
+        assert before == [(FIRST, FIRST - 1, 0, 0, 1, "door", "ear", "", 0, 1, 0, None)]
+        await page.press("enough")
+        assert page.state["evening"] == {"turn": 0, "why": None, "finished": False}
+        assert server.stored(row, her) == before and server.stored("SELECT * FROM places") == []
+        cards = server.stored("SELECT person, card, question, rung, pressed, due - given FROM my_cards ORDER BY id")
+        assert cards == [(her, number, None, 0, None, 0) for number in (1, 3, 4)]
+
+
+@pytest.mark.parametrize(("line", "finished"), [(LAST, True), (LAST - 1, False)])
+async def test_whether_she_has_come_to_the_end_herself_is_said_and_goes_by_her_own_row(tmp_path, made_night, line, finished):
+    async with running(tmp_path, made_night) as server:
+        page = await (await visitor(server)).join()
+        ((her,),) = server.stored("SELECT made_by FROM clubs WHERE kind = 'evening'")
+        with sqlite3.connect(server.db_path) as db:
+            db.execute("UPDATE people SET furthest = ? WHERE id = ?", (line, her))
+        await page.until_place("reading")
+        await page.read_to_the_end()
+        await page.press("enough")
+        assert page.state["evening"]["finished"] is finished
 
 
 async def test_before_the_talk_nobody_has_a_card(tmp_path, made_night):
