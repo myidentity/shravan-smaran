@@ -81,7 +81,8 @@ club's link is the last part of its address. They have one look and share all th
 - `css/club_page.css`, `js/together/screens/club_page.js`: the club's page, where somebody of the club stands before the book and after it. Behind its presses, for who started the club:
   `screens/aside.js` (somebody who cannot get in, the next day and hour, the invitation to be copied); `page_presses.js`: what these buttons do; `hour.js`: the hour in people's words.
   `screens/apart.js`: the room and the talk of a club that reads apart.
-- `js/leaving/`: the one question before somebody leaves a club, and its press.
+- `js/leaving/`: the one question before somebody leaves a club, and its press; `take_out.js`: the same for whoever started the club, of somebody else, and whether nobody new shall come in.
+- `css/open_club.css`, `js/together/doors.js`: a club that anybody may find; `screens/open_door.js`: its door, at which nobody is named, and the same door once nobody new comes in; `screens/its_door.js`: what whoever started it can make of that door.
 - `js/together/talk/`: `model.js` and `told.js`: what Svaram has told the pages; `screens.js`, `board.js`, `bench.js`, `people.js`: how it looks; `presses.js`: its buttons.
 
 **The open evening** (`/club`)
@@ -91,6 +92,9 @@ club's link is the last part of its address. They have one look and share all th
   alone where no sound comes; `presses.js`: what each button does; `view.js` and `screens/`: one function for each screen; `puppets.js`: the drawings; `starts.js`: whether a club can be
   started here.
 
+- `css/clubs.css`, `js/clubs/`: the shelf of clubs under the evening, for whoever is in none: `model.js`: what stands there, the sheet of one, "Come along", and what she has asked, by the asking of the shelf of books
+  (`js/shelf/model.js`, its field in `js/shelf/field.js`); `screens.js`: one function for each screen; `presses.js`; `written.js`: what somebody wrote who started a club stands in the letters it was written in.
+
 Whoever opens `/club` by its address and is in a club already finds one quiet line there that leads to it (`herClub` in `js/keep.js`: only where this phone can open it).
 
 **Starting a club** (also `/club`)
@@ -99,6 +103,7 @@ Whoever opens `/club` by its address and is in a club already finds one quiet li
 - `js/starting/model.js`: what has been chosen so far, in memory only, and the one press that makes the club; `days.js`: the days and half hours in India's time, `chooser.js`: how they
   stand there to be chosen, here and on the club's page; `screens.js`: one function for each screen;
   `added.js`: who has been added so far, by name, over the field in which the next one is typed; `presses.js`: what each press and each field does; `drawings.js`: the place that is still free, and the three ways to read.
+- `js/starting/anybody.js`: the choice "Anybody may find this club", and what the club is for, in the place of the friends' names; what the guard says of it.
 - `js/starting/invitation.js`: the sentence and the address that are sent, by the phone's own way or copied; `letter.js`: the letter that stands there where the phone has none.
   Both also for the club's page.
 

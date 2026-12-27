@@ -55,7 +55,8 @@ link, for everybody, and the inviter's own. The third makes the clubs of the app
 | `book_sound.py` | the sound of a part, under an address that changes with its bytes, so that no phone plays a sound by the times of another |
 | `app.py` | the addresses. It also hands out the book's pictures, which lie beside the texts of each book (`book/shyamchi_aai/pictures/`, `book/hungry_stones/pictures/`, `book/koti_chennaya/pictures/`) and not under `page/` |
 | `starting.py`, `door_moves.py` | starting a club on the page, and coming into one at its door: who is told what; and each in the store, whole or not at all |
-| `leaving.py` | leaving a club, in the store and on every page: what stays hers, what stays theirs, and who starts things after her |
+| `guarded.py` | a look of the guard (`worker/guard.py`) as the server asks for it: who pays, and what the page is told |
+| `leaving.py` | leaving a club, or being taken out of it by whoever started it, in the store and on every page: what stays hers, what stays theirs, and who starts things after her |
 | `figures.py` | which figure somebody has on every page: one for each of a club, for good |
 | `names.py`, `hour.py` | a name as it may be shown; the hour at which a club meets, as it is chosen and as it is told |
 | `settings.py` | what is read from the environment, and the names that the worker must know too |

@@ -88,6 +88,8 @@ words herself finds them in the text, like plates in a book.
   Then a third book, and it comes from a scan: the first part of "Koti Chennaya" by Panje Mangesh Rao, an old story of the Tulu country, printed in 1924 and read from the scan of that printing by Sarvam's Document AI. It is the first book here in the language it was written in: the Kannada is
   the book's own, put right in nine places with the scan beside it, and the English is made by AI. 88 lines, nine minutes and a half in Kannada and nine and a third in English, eight voices, three cards, and under each sentence the paragraph of the printed page from which it was read
   ([how a scan becomes lines](#a-book-from-a-scan)). With it stands a shelf of 21 books.
+  Then a shelf of clubs that anybody may join: whoever knows nobody to read with looks along it, asks it in their own words for a club that suits them, and comes along, or starts one that others can find. A guard reads what strangers would read before they do ([the shelf of clubs](#the-shelf-of-clubs)).
+  A script walked it on three pretend phones, from starting such a club over the shelf into it and off the shelf again, with a made-up Sarvam; the asking and the guard were measured with the real one.
 
 ## Run it
 
@@ -229,8 +231,11 @@ after its last word, with the book's own sentence on the screen, nothing was sai
 ### The shelf of clubs
 
 Whoever knows nobody to read with finds at "Club", under the evening at the banyan tree, **clubs that anybody may join.** Of each the shelf says its name, how it reads, the languages its readers read in, at which milestone it is, and in a sentence what it is for:
-never who reads there, nor how many. Ask it in your own words for one that suits you, aloud or in writing: that works as [the shelf of books](#the-shelf) does, and is kept nowhere. "Come along" brings you to the club's door, where you give a first name and choose a figure.
+never who reads there, nor how many. Ask it in your own words for one that suits you, aloud or in writing: that works as [the shelf of books](#the-shelf) does, and is kept nowhere. Where none suits it says so, and leads to starting one of your own. "Come along" brings you to the club's door, where you give a first name and choose a figure.
 Until you are in, no name of anybody there is told to you.
+
+Ten requests a language were asked over the app's own four clubs and six made-up ones (`python -m tests.shelf --clubs`). Of the six a language that a club suits, English brought it for five and Kannada for six; the four others brought clubs that can suit, or none where none does. Three of the requests stand under the field as examples, each with a
+club of the app's own: that club comes first because code puts it there, for in two of six the model had put another one first. Half of the answers were there within half a second.
 
 **A club is open from its start, or never.** Whoever starts one can choose "Anybody may find this club" on the screen on which it is started, and nowhere else: a club that was started by invitation never comes onto the shelf, for people gave their names and wrote letters in it among people they
 know. Whoever started an open one can take it off the shelf, put it back, and let nobody new come in. When they leave the club, it goes off the shelf. A full one, twelve people, does not stand there.
@@ -238,7 +243,7 @@ know. Whoever started an open one can take it off the shelf, put it back, and le
 **In a club that anybody may find, a guard reads its name, its sentence and each letter before others see them; in a club by invitation nobody does.** First code looks for a web address, a mail and a telephone number. Then `sarvam-prism` answers four questions: is it an insult, does it ask
 for money, does it speak of a body or of love-making, does it name somebody in full? What does not pass is not shown and not sent, and the words stay with whoever wrote them; when Sarvam does not answer, nothing passes either.
 It was tried on sixty sentences a language, half of them bad (`python -m tests.guard`): none of the sixty bad ones passed, and of the sixty good ones two were stopped, one of them "Slow readers", which it took for an insult. Its questions had been changed once, after the first forty a
-language, where five good ones were stopped; the last twenty a language were written after that. An answer takes less than a tenth of a second. The Kannada was written by the AI that builds this app, and read by no reader of Kannada.
+language, where five good ones were stopped; the last twenty a language were written after that. Half of its answers came within 70 milliseconds, the slowest took 0.7 seconds. The Kannada was written by the AI that builds this app, and read by no reader of Kannada.
 The guard does not read the first names under which people come in, nor hear what is said in a talk.
 
 Whoever started a club, of any kind, can take somebody out of it. Their letters stay, as when somebody leaves. **What is not there:** whoever was taken out still has the address, and can come again while the club lets anybody in. Nobody but its starter looks after a club.
@@ -327,7 +332,7 @@ They send nothing to Sarvam or LiveKit and cost nothing. Some drive a real brows
 `python -m tests.open_evening --help` does one visit to the open evening in the same way, for about a rupee and a half.
 `python -m tests.alone_day --help` does two days of one person alone in the same way, the second with the server's clock a day ahead, for about three rupees.
 `python -m tests.alone_two_books --help` takes one person from one book into the other and back, for about a rupee.
-`python -m tests.shelf --help` asks the shelf forty-two times, for about sixty paise, and `python -m tests.about --help` asks Svaram about the book, and with `--only shelf` about the shelf.
+`python -m tests.shelf --help` asks the shelf forty-two times, for about sixty paise, or with `--clubs` the shelf of clubs twenty times, for about thirty; `python -m tests.guard --help` shows the guard sixty good and sixty bad sentences for as much; and `python -m tests.about --help` asks Svaram about the book, and with `--only shelf` about the shelf.
 `python -m tests.two_letters --help` lets two people of a club that writes send each other a letter, in English and Kannada, for a few paise; it prints no word of a letter and deletes its store.
 
 ## Which file uses which Sarvam product
@@ -352,6 +357,7 @@ They send nothing to Sarvam or LiveKit and cost nothing. Some drive a real brows
 | `book/vectors.py` | `embeddinggemma-2` | each book of the shelf as numbers, once |
 | `worker/shelf_ear.py` | `saaras:v4` | writes down what is said to the shelf |
 | `worker/suits.py`, for `worker/shelf.py` | `embeddinggemma-2`, `sarvam-105b-conversations`, `sarvam-prism` | which books of the shelf lie near what somebody is in the mood for; which of them suit, and why; whether that is so. `sarvam-105b-conversations` puts what was asked into English for it |
+| `worker/clubs_asked.py`, by the same `worker/suits.py` | the same three | which of the clubs that anybody may join suit what somebody asks for. The numbers of a club are made while it stands on the shelf, and held in memory alone |
 | `worker/guard.py` | `sarvam-prism` | in a club that anybody may find: whether its name, its sentence or a letter may stand where everybody reads it |
 | `worker/letters.py`, `worker/letter.py` | `sarvam-105b-conversations` | puts a letter of somebody in a club into another reader's language; no model checks it |
 | `worker/open_evening/` | `sarvam-105b-conversations`, `sarvam-prism`, `sarvam-105b`, `bulbul:v4-flash` | what the three say at the open evening, once: into Kannada, back again, through the check of a talk, and said aloud |
@@ -394,8 +400,9 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
   address of her own: on another phone she cannot be the one who started it again. Starting a club, its invitation, its door and its letters were tried with browsers driven by a script and a made-up
   sheet for sharing, not with a real phone or a messenger's own browser. The club's page takes the day from the phone's clock: a phone whose clock is wrong offers wrong days, and the
   server refuses only an hour that is over.
-- **A club that anybody may find is looked after by whoever started it, and by nobody else.** The guard is a machine: it can let an unkind letter by, and stop a kind one ([what it did with forty sentences a language](#the-shelf-of-clubs)). Nobody is told when it stops something. There is no way to
-  tell anybody that a letter should not be there. The app's own clubs have no starter, so nobody can be taken out of them. Two strangers have never met in one: it was tried by scripts alone.
+- **A club that anybody may find is looked after by whoever started it, and by nobody else.** The guard is a machine: it can let an unkind letter by, and stop a kind one ([what it did with sixty sentences a language](#the-shelf-of-clubs)). Nobody is told when it stops something. There is no way to
+  tell anybody that a letter should not be there. The app's own clubs have no starter, so nobody can be taken out of them. Two strangers have never met in one: it was tried by scripts alone. The first name under which somebody comes in passes no guard, so it can be an insult or a telephone number, and everybody in that club sees it until its starter takes them out.
+- When no club suits, "Start a club of your own" begins at its beginning: what was asked for is not carried into it. And whoever goes back from a club's door finds the shelf of clubs at its top, not where they had left it.
 - **A letter can come with another meaning,** about one in twelve in our one measure ([above](#letters)); that is why the writer's own words stand under it. Nobody can answer one letter by itself or write to one
   person, a letter cannot be heard, and nothing tells you outside the app that somebody has written: a small light at "Club" does, when you open it. Svaram does not read letters and says nothing to them, also where
   the story is told wrong in one.
