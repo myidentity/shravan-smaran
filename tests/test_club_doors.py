@@ -113,7 +113,7 @@ async def test_only_the_doors_that_are_offered_can_be_set(shelf, wanted):
     assert (await page.press("set_door", door=wanted))["t"] == "sorry" and page.state["club"]["door"] == "open"
 
 
-@pytest.mark.parametrize("door", ["off", "shut"])
+@pytest.mark.parametrize("door", ["off", "shut", "open"])
 async def test_nobody_else_sets_it_and_nobody_else_is_offered_it(shelf, door):
     club = shelf.opens("Late readers")
     _, secret = shelf.joins(club, "Zubeida")
