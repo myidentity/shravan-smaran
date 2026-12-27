@@ -24,7 +24,7 @@ by eye, with your people. **Remember it:** you asked it your own questions, you 
 These three are the heart of the app. **All three work: the first for somebody who reads alone and in a club, the second and the third with the faults that are
 [named below](#what-does-not-work-yet).**
 
-1. **Stop and ask.** Stop the book and ask it, aloud or in writing, one question after another, in private. Where your phone gives no microphone, the field to type in stands there at once. It answers from the story as far as you
+1. **Stop and ask.** Stop the book and ask it, aloud or in writing, one question after another, in private. The press opens the microphone, and to type is a press beside it; where your phone gives no microphone, the field stands there at once. It answers from the story as far as you
    have come, and under an answer in writing stands the sentence of the book it rests on.
 2. **A club with no homework.** People you know, by an invitation you send yourself. Nobody prepares anything. People bring a memory or an opinion. When someone has a
    fact of the story wrong, Svaram is to put it right for everyone, with the book's own line, and otherwise stay quiet
