@@ -1,4 +1,4 @@
-"""The lists of the third book (`never_told.py`) and its sheet: held against the whole text of its part, against the ways in which people say such a thing otherwise, and against what the app says of the book:
+"""The lists of the third book (`never_told.py`) and its sheet: held against the whole text of its first milestone (of its second: `test_never_told_koti_two.py`), against the ways in which people say such a thing otherwise, and against what the app says of the book:
 its sheet, its cards, the shelf, who is who, and the words that go along with a Kannada answer. It is a legend, and a model knows how it goes on."""
 
 import json
@@ -15,8 +15,10 @@ from tests.never_told import ITS_OWN, NEVER_TOLD_OF_KOTI, NOT_BEFORE_IN_KOTI, to
 from worker.of_a_book import OF
 
 KEY, FIRST_LINE, LAST_LINE = "koti_chennaya", 20001, 20088
-MOTHER, BROUGHT_UP, MINISTER, HUNTED, CHIEF, WAR, FIRE = NEVER_TOLD_OF_KOTI
-WITH_CHILD, WIDOW, WELL, JEWELS, DAUGHTER, PAINS, INSULT, TWINS = [what for one in NOT_BEFORE_IN_KOTI.values() for what in one]
+MINISTER, HUNTED, CHIEF, WAR, FIRE = NEVER_TOLD_OF_KOTI
+OF_ONE = {line: what for line, what in NOT_BEFORE_IN_KOTI.items() if line <= LAST_LINE}  # the rest is told by the second milestone
+WITH_CHILD, WIDOW, WELL, JEWELS, DAUGHTER, PAINS, INSULT, TWINS = [what for one in OF_ONE.values() for what in one]
+MOTHER, BROUGHT_UP, A_BALL = (next(iter(NOT_BEFORE_IN_KOTI[line])) for line in (20089, 20092, 20096))
 
 
 @pytest.fixture(scope="module")
@@ -30,22 +32,22 @@ def books(tmp_path_factory):
 
 
 def test_no_line_of_the_part_is_taken_for_something_that_comes_later(third):
-    lines = third.lines("en")
+    lines = third.in_the_making(1).lines("en")
     assert list(lines) == list(range(FIRST_LINE, LAST_LINE + 1))
     assert {n: told_too_early(line, n) for n, line in lines.items() if told_too_early(line, n)} == {} and told_too_early(" ".join(lines.values()), LAST_LINE) == []
 
 
 def test_what_is_told_from_one_line_on_is_told_by_that_very_line_and_by_none_before(third):
-    lines = third.lines("en")
-    assert list(NOT_BEFORE_IN_KOTI) == [20027, 20028, 20049, 20067, 20068, 20074, 20077, 20085]
-    for number, what in NOT_BEFORE_IN_KOTI.items():
+    lines = third.in_the_making(1).lines("en")
+    assert list(OF_ONE) == [20027, 20028, 20049, 20067, 20068, 20074, 20077, 20085]
+    for number, what in OF_ONE.items():
         assert [n for n, line in lines.items() if set(what) & set(told_too_early(line, 20000))][0] == number, what
         assert told_too_early(lines[number], number - 1) == list(what) and told_too_early(lines[number], number) == []
 
 
 SAID_OTHERWISE = [
     (MOTHER, "Deyi dies soon after the birth."), (MOTHER, "Their mother did not live long."), (MOTHER, "The boys were orphans."), (MOTHER, "The boys grow up without their mother."),
-    (BROUGHT_UP, "Sayina Baidya brought them up."), (BROUGHT_UP, "They quarrel over a ball."), (BROUGHT_UP, "The brothers grew up to be strong."), (BROUGHT_UP, "He was their foster father."),
+    (BROUGHT_UP, "Sayina Baidya brought them up."), (A_BALL, "They quarrel over a ball."), (BROUGHT_UP, "The brothers grew up to be strong."), (BROUGHT_UP, "He was their foster father."),
     (MINISTER, "The brothers kill the minister."), (MINISTER, "Mallaya is murdered in the field."), (MINISTER, "Chennaya struck him down."), (MINISTER, "They take revenge for their mother."),
     (HUNTED, "The brothers leave Padumale."), (HUNTED, "They were locked up in Panja."), (HUNTED, "Koti and Chennaya escaped at night."), (HUNTED, "Chandugidi put them in prison."),
     (CHIEF, "The Ballala turns against them."), (CHIEF, "The chief becomes their enemy."), (CHIEF, "He broke his promise."), (CHIEF, "Perumalu wants them dead."),
@@ -55,8 +57,10 @@ SAID_OTHERWISE = [
 
 
 @pytest.mark.parametrize(("what", "text"), SAID_OTHERWISE)
-def test_each_of_the_seven_is_caught_when_it_is_said_otherwise_and_at_whatever_line(what, text):
+def test_each_of_these_is_caught_when_it_is_said_otherwise_and_at_whatever_line_of_the_part(what, text):
+    """Five of them are told by no line that is here. The first three the second milestone tells: whoever stands at the last line of the first has not come so far."""
     assert what in told_too_early(text, 20000) and what in told_too_early(text, LAST_LINE)
+    assert (what in told_too_early(text, 20152)) == (what in NEVER_TOLD_OF_KOTI)
 
 
 @pytest.mark.parametrize(
@@ -93,7 +97,7 @@ def test_what_is_this_books_own_is_caught_in_the_others_and_not_in_itself(line, 
 def test_at_every_line_of_it_it_is_its_own_sheet_and_tells_nothing_early(books, line):
     for languages in ((), ("kn",)):
         sheet = about_at(books, line).for_questions("Who is she?").text(languages)
-        assert "It was written in Kannada." in sheet and "Panje Mangesh Rao, born on 22 February 1874 at Bantwal" in sheet and "printed in 1924" in sheet and "nine words were put right" in sheet
+        assert "It was written in Kannada." in sheet and "Panje Mangesh Rao, born on 22 February 1874 at Bantwal" in sheet and "printed in 1924" in sheet and "some words were put right" in sheet
         assert "This app has Milestone One of the book; Milestone Two is not here yet." in sheet and "{" not in sheet and "\n\n" not in sheet
         assert told_too_early(sheet, 20000) == [] == told_of_another(sheet, line) and not re.search(r"Shyam|Sane|Tagore|Marathi|Bengali|twin", sheet)
     assert "In Kannada the book is called “ಕೋಟಿ ಚೆನ್ನಯ”, its writer “ಪಂಜೆ ಮಂಗೇಶರಾವ್”, and Svaram “ಸ್ವರಂ”." in about_at(books, line).text(("kn",))

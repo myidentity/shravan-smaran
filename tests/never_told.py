@@ -51,16 +51,16 @@ NOT_BEFORE_IN_THE_STONES = {
 }
 
 # The third book, from its 63 pages as they stand typed on Kannada Wikisource. That Deyi's husband died is told by a visitor, and that the two brothers are honoured to this day stands on the sheet.
+# That their mother dies, who brings them up and the quarrel over a ball stood on the first list while the book had one milestone; its second one tells them, each from its line on.
 
 HER = r"\b(?:Deyi|Baiditi|(?:their|the (?:twins|boys|brothers|children)['’]s?) mother)\b(?:(?!\bhusband\b|\bKanthanna\b)[^.?!,])*?"
 THE_MINISTER = r"\b(?:minister|Mallaya|Buddhivanta)\b"
 THE_BROTHERS = r"\b(?:Koti|Chennaya|brothers|twins|boys)\b"
+TO_ERAJE = r"[^.?!]*?\b(?:Anilaje|Eraje)\b| for (?:their (?:own )?)?homes?\b"  # once they leave one field for another, and once they go home from a game: that is told, and is not that they have to leave
 KILLS = r"\b(?:kill(?:s|ed|ing)?|murder\w*|slay\w*|slew|slain|stab\w*|strikes? (?:him )?down|struck (?:him )?down)\b"
 NEVER_TOLD_OF_KOTI = {
-    "that their mother dies soon": rf"{HER}{DIES}|\b(?:death of Deyi|Deyi['’]s death)\b|\borphan\w*|\bmotherless\b|\b(?:lose|loses|lost|without) their mother\b",
-    "who brings the brothers up, and the quarrel over a ball": rf"\bball\b|\bplaymates?\b|\b(?:brought|brings?|raise[sd]?|rear(?:s|ed)?) (?:them |the (?:boys|twins|brothers) )?up\b|\bfoster\w*|{THE_BROTHERS}{ON}\b(?:grow|grows|grew|grown) up\b",
     "what becomes of the minister": rf"{THE_MINISTER}{ON}(?:{DIES}|{KILLS})|{KILLS}{ON}(?:{THE_MINISTER}|\bhim\b)|\b(?:strikes?|struck) him down\b|\b(?:revenge|vengeance|aveng\w*)\b",
-    "that the brothers have to leave, and are hunted and locked up": rf"{THE_BROTHERS}{ON}\b(?:leaves?|left|flee\w*|fled|escap\w*|run away|ran away|banish\w*|exile\w*)\b|\b(?:prison\w*|imprison\w*|jail\w*|dungeon|locked up|captur\w*)\b"
+    "that the brothers have to leave, and are hunted and locked up": rf"{THE_BROTHERS}{ON}\b(?:(?:leaves?|left)\b(?!{TO_ERAJE})|flee\w*|fled|escap\w*|run away|ran away|banish\w*|exile\w*)\b|\b(?:prison\w*|imprison\w*|jail\w*|dungeon|locked up|captur\w*)\b"
     r"|\bChandugidi\b|\bChendugidi\b|\bDeva Ballala\b|\bKemara\b",
     "that the chief turns against them": r"\b(?:Ballala|chief|Perumalu)\b(?:(?![.?!]).)*?\b(?:turns? (?:against|on) (?:them|the)|betray\w*|wants? them (?:dead|killed)|enem(?:y|ies))\b|\bungrateful\b|\bbreaks? his (?:word|promise)\b|\bbroke his (?:word|promise)\b",
     "the war, and how the brothers end": rf"\bwars?\b|\bbattle\w*|\bwarriors?\b|\bheroes\b|\bheroic\b|\barrows?\b|\bsoldiers?\b|\barmy\b|\barmies\b|\bswords?\b|{THE_BROTHERS}{ON}(?:{DIES}|{KILLS})|\b(?:fell|falls?) in (?:the )?(?:fight|combat)\b",
@@ -75,6 +75,21 @@ NOT_BEFORE_IN_KOTI = {
     20074: {"that her pains begin": r"\b(?:childbirth|labour)\b"},
     20077: {"what the minister shouts at her": r"\bBillava\b|\binsult\w*|\bshout\w*"},
     20085: {"that twin boys are born": r"\btwin (?:boys|sons|brothers)\b|\b(?:gives?|gave) birth\b|\b(?:bore|bears) (?:two|twin)\b|\bDeyi['’]s (?:two )?(?:sons|twins|boys)\b"},
+    20089: {"that their mother dies": rf"{HER}{DIES}|\b(?:death of Deyi|Deyi['’]s death)\b|\borphan\w*|\bmotherless\b|\b(?:lose|loses|lost|without) their mother\b"},
+    20090: {"that some say it was a spell": rf"{DIES}{ON}\bspells?\b|\bspells?\b{ON}(?:{DIES}|{KILLS})|{KILLS}{ON}\bspells?\b|\b(?:black magic|witchcraft|sorcery)\b"},
+    20092: {"who brings the brothers up": rf"\buncle\b|\b(?:brought|bring(?:s|ing)?|raise[sd]?|rear(?:s|ed)?) (?:them |the (?:boys|twins|brothers) )?up\b|\bfoster\w*|{THE_BROTHERS}{ON}\b(?:grow|grows|grew|grown) up\b"},
+    20096: {"the quarrel over a ball": r"\bball\b(?!(?<=^The ball) game$)|\bplaymates?\b"},  # but for the name of the milestone, which stands on the screen before it is begun
+    20100: {"who wins the game": rf"(?:{THE_BROTHERS}|\bBillavas?\b){ON}\b(?:wins?|won)\b|\b(?:wins?|won|loses?|lost) the (?:game|match)\b"},
+    20105: {"that the minister takes the ball": rf"{THE_MINISTER}[^.?!]*?\b(?:snatch\w*|takes?|took|grab\w*|seiz\w*)\b[^.?!]*?\bball\b|\bball\b{ON}\b(?:snatched|taken)\b|\bbig hands\b"},
+    20115: {"that the chief divides the land": r"\bdivid\w+\b[^.?!]*?\b(?:land|fields?|property)\b|\b(?:land|fields?|property)\b[^.?!]*?\bdivided\b|\b(?:upper|lower) (?:Kambula|field)"},
+    20118: {"where the brothers go to live": r"\b(?:Anilaje|Eraje)\b"},
+    20122: {"that he asks an astrologer for the day": r"\bastrologer\b|\b(?:lucky|auspicious) (?:day|hour|time)\b"},
+    20126: {"what he does with their coconut": rf"{THE_MINISTER}[^.?!]*?\bcoconut\b|\bcoconut\b[^.?!]*?\b(?:br[eo]aks?|broken?|eats?|ate)\b|\b(?:br[eo]aks?|broken?|eats?|ate)\b[^.?!]*?\bcoconut\b"},
+    20127: {"that he lies to them": rf"{THE_MINISTER}[^.?!]*?\b(?:lies|lied|lying|cheat\w*|trick\w*|deceiv\w*)\b|\b(?:a lie|lied)\b|\bnext Tuesday\b"},
+    20129: {"that both will plough on one day": r"\bsame day\b"},
+    20131: {"whose oxen plough for whom": r"\box(?:en)?\b"},
+    20143: {"that he beats their oxen": r"\b(?:beat\w*|hit\w*|str[iu]ck?e?s?|whip\w*|blows?)\b[^.?!]*?\box(?:en)?\b|\box(?:en)?\b[^.?!]*?\b(?:beat\w*|hit|whipped)\b"},
+    20150: {"how the day ends": r"\btender coconuts?\b|\bsow(?:n|ed|ing)\b|\bplantain\b"},
 }
 
 LISTS = {
@@ -92,7 +107,7 @@ ITS_OWN = {
         "what happens in the story of the stones": rf"\bmad ?man\b|\bslave[- ]?girl\b|\b(?:palace|house)\b{ON}\b(?:haunt\w*|ghosts?|digest\w*|footsteps)\b",
     },
     "koti_chennaya": {
-        "who lives in the story of the brothers": r"\b(?:Deyi|Baiditi|Ballalas?|Perumalu|Bommaya|Ammanna|Kanthanna|Kinnidaru|Mallaya|Buddhivanta|Padumale)\b",
+        "who lives in the story of the brothers": r"\b(?:Deyi|Baiditi|Ballalas?|Perumalu|Bommaya|Ammanna|Kanthanna|Kinnidaru|Mallaya|Buddhivanta|Padumale|Anilaje|Eraje)\b",
         "what happens in the story of the brothers": rf"\bpalanquin\w*|\btwin (?:boys|sons)\b|\bminister\b{ON}\b(?:insult|shout)\w*|\bseven handfuls\b|\bSeven Hills\b",
     },
 }

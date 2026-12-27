@@ -6,7 +6,7 @@ A speech of the third book is spread over several lines, and a model that puts t
 
 1. Every mark of speech is a curly one.
 2. A speech opens and closes in the lines in which it does so in the book's own language. A mark that the model set where the book has none goes; one that it left
-   out cannot be guessed, and the line is named.
+   out cannot be guessed, and the line is named. A speech that the book sets between single marks has single ones.
 3. A line that goes on after a comma or a semicolon begins with a small letter, and so does one of `GOES_ON`.
 4. One spelling is the same in every line: `SPELLED`.
 
@@ -42,6 +42,8 @@ def fault_in(line, written):
 def put_marks(line, written):
     """The line with the marks of speech where the written one has them."""
     wanted, places = marks_of(written), [mark.start() for mark in DOUBLE.finditer(line)]
+    if not wanted and places and len(places) == len(AN_OPENING_ONE.findall(written)) + len(A_CLOSING_ONE.findall(written)):
+        wanted = "‘’" * (len(places) // 2)
     if len(places) > len(wanted) and places[0] == 0 and not wanted.startswith("“"):
         line, places = line[1:], [place - 1 for place in places[1:]]
     if len(places) > len(wanted) and places[-1] == len(line) - 1 and not wanted.endswith("”"):

@@ -23,7 +23,10 @@
   {"block": "p9-b5", "line": 3, "word": "ಕಳುಹಿಸಿದ್ದಾಯಿತು."}
  ],
  "runs_on": [["p7-b6", "p8-b2"]],
- "not_pictured": [],
+ "not_pictured": [
+  {"block": "p6-b2", "from": 1, "to": 4, "why": "the children's mother dies, and some say of a spell: it is read as the book has it, and no picture is made of it"},
+  {"block": "p9-b6", "from": 1, "to": 4, "why": "it comes after the last line that is here"}
+ ],
  "put_right": [
   {"block": "p6-b3", "read": "ಚೆಂಡಾಟವನ್ನೂ", "stands": "ಚೆಂಡಾಟವನ್ನೊ", "whose": "Sarvam's", "why": "the printing has the short O"},
   {"block": "p6-b3", "read": "ಬಿಲ್ಲಾಟವನ್ನೂ", "stands": "ಬಿಲ್ಲಾಟವನ್ನೊ", "whose": "Sarvam's", "why": "the printing has the short O"},

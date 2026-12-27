@@ -72,6 +72,15 @@ def test_marks_are_set_by_the_line_as_it_was_written():
     assert put_marks("Saying 'Live on', he named Koti's brother.", "'ಬಾಳು' ಎಂದನು") == "Saying ‘Live on’, he named Koti's brother."
 
 
+def test_a_speech_that_the_book_sets_between_single_marks_has_single_ones():
+    """Line 20102 of the second milestone: what the losers say and what Chennaya answers. The model set double ones, of which the Kannada line has none."""
+    two = "'ಬಾಡಿಗೆ ಕೊಡಬೇಕು' ಎಂದು ಮಕ್ಕಳು 'ಕಟ್ಟು ಮಾಡಿಲ್ಲ' ಎಂದು ಚೆನ್ನಯನು ಕಚ್ಚಾಡಿ, ಹೋದರು."
+    assert put_marks('"Pay rent," said the minister\'s children, "It was not agreed," said Chennaya.', two) == "‘Pay rent,’ said the minister's children, ‘It was not agreed,’ said Chennaya."
+    assert put_marks("“Pay rent,” said they, “It was not agreed,” said he.", two) == "‘Pay rent,’ said they, ‘It was not agreed,’ said he."
+    with pytest.raises(Plain, match="one too many"):
+        put_marks('"Pay rent," said they, "It was not agreed, said he.', two)
+
+
 def test_a_line_whose_speech_cannot_be_found_is_named_and_not_guessed():
     with pytest.raises(Plain, match="no mark"):
         put_marks("Baiditi asked.", "“ಅವಳಿಗೆ?” ಎಂದಳು.")

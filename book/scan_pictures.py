@@ -4,7 +4,7 @@
 
 Where another book has a watercolour there stands the printed page: at the foot of the picture, where the sheet always shows it, the paragraph from which the
 sentence was read, in full ink, and around it whatever else stands on the page, paler. Where a paragraph stands says the box that Sarvam gave for it. By eye the
-story's first page alone stands in the text. Printed lines that the book's table names as `not_pictured` stand in no picture, not even palely. The scan is asked
+first picture of a milestone alone stands in the text. Printed lines that the book's table names as `not_pictured` stand in no picture, not even palely. The scan is asked
 for in `data/scans/`; the pictures and their table lie beside the book's texts, as everywhere.
 """
 
@@ -67,13 +67,13 @@ def picture_of(page, box, begins=None):
     return Image.composite(Image.new("RGB", SIZE, PAPER), ink, written)
 
 
-def rows_of(begins_in, table):
-    """[(line, name of the picture, block, whether it shows how the page opens)]: the story's first page at its first line, then each paragraph at the first line
-    that begins in it. The first paragraph has its own picture from its second half on."""
+def rows_of(begins_in, table, opens=True):
+    """[(line, name of the picture, block, whether it shows how the page opens)]: each paragraph at the first line that begins in it. `opens`: whether the story begins with these lines.
+    Then its first page comes at the first of them, and the first paragraph has its own picture from its second half on."""
     lines = list(begins_in)
     first, *others = table["blocks"]
     of_the_first = [line for line in lines if begins_in[line] == first]
-    rows = [(of_the_first[0], first, True), (of_the_first[len(of_the_first) // 2], first, False)]
+    rows = [(of_the_first[0], first, True), (of_the_first[len(of_the_first) // 2], first, False)] if opens else [(of_the_first[0], first, False)]
     rows += [(next(line for line in lines if begins_in[line] == name), name, False) for name in others]
     return [(line, f"{place:02d}", name, opens) for place, (line, name, opens) in enumerate(rows, start=1)]
 
@@ -89,7 +89,7 @@ def _make(args, data):
     table, blocks = read_table(book, night), blocks_in(pages)
     page_of = {block["block_id"]: page["page_num"] for page in pages for block in page["blocks"]}
     title = min(block["coordinates"]["y1"] for name, block in blocks.items() if page_of[name] == page_of[table["blocks"][0]])
-    rows = rows_of(where_lines_begin(pages, table, read_rows(frozen_file(night, book).read_text(encoding="utf-8"))), table)
+    rows = rows_of(where_lines_begin(pages, table, read_rows(frozen_file(night, book).read_text(encoding="utf-8"))), table, opens=night == 1)
     there = book.folder / "pictures" / name_of(night)
     there.mkdir(parents=True, exist_ok=True)
     ready = {page["page_num"]: without(drawn(scan, page["page_num"]), blocks_in([page]), table.get("not_pictured", ())) for page in pages}

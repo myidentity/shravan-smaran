@@ -143,6 +143,55 @@ Black and white of the scan became ink and paper; nothing else was changed, and 
 
 Made as those of the other books, on lines 20018, 20023 and 20066. Two more stood and were dropped, for asking only what a Ballala is. No word was changed by hand. The AI that wrote this code read them against the lines, and no person has.
 
+## Milestone Two: pages 6 to 9
+
+"The ball game", 64 lines, 20089 to 20152: the children's mother dies, they grow up in their uncle's house, they win a game and lose the ball, the land is divided, and both houses plough on one morning. The name is the
+printer's own running head on page 7, "ಚೆಂಡಾಟದ ಜಗಳ", without its quarrel. **An AI chose where it ends:** with the sowing, the last sentence of its paragraph on page 9 and the end of that day; the next paragraph begins
+the next quarrel. What was said above of the whole holds here too: no reader of Kannada has checked the Kannada or the English, and nobody has heard the recording.
+
+It was cut in the same way (`night-02.scan.json`, and the same names of files with `night-02`). Of the 91 ends of printed lines inside these paragraphs 12 stand in the middle of a word, and **page 7 itself ends in the middle
+of one,** "ಕೇಳಿಕೊಳ್ಳುವು / ದಕ್ಕಾಗಿ". The 57 sentences are 64 lines; none is longer than 151 letters.
+
+| Line | As it was read | As it stands | Whose slip | Why |
+|---|---|---|---|---|
+| 20096 | ಚೆಂಡಾಟವನ್ನೂ | ಚೆಂಡಾಟವನ್ನೊ | Sarvam's | the printing has the short O |
+| 20096 | ಬಿಲ್ಲಾಟವನ್ನೂ | ಬಿಲ್ಲಾಟವನ್ನೊ | Sarvam's | the printing has the short O |
+| 20096 | ಆಡುತ್ತಿದ್ದರು | ಆಡುತಿದ್ದರು | Sarvam's | the printing has the older spelling, with one T |
+| 20097 | ಆಟವಾಡುತ್ತಿದ್ದರು | ಆಟವಾಡುತಿದ್ದರು | Sarvam's | the printing has the older spelling, with one T |
+| 20104 | ಬುದ್ದಿವಂತನು | ಬುದ್ಧಿವಂತನು | Sarvam's | the printing has the stroke under the letter that makes it DHI |
+| 20109 | ತಂದೇವು- | ತಂದೇವು— | Sarvam's | the printing has a dash, no hyphen |
+| 20116 | ಗದ್ದೆಯು ಬುದ್ದಿವಂತನಿಗೆ | ಗದ್ದೆಯು ಬುದ್ಧಿವಂತನಿಗೆ | Sarvam's | the printing has the stroke under the letter that makes it DHI |
+| 20117 | ಬಿಲ್ಲವರು ಬುದ್ದಿವಂತನಿಗೆ | ಬಿಲ್ಲವರು ಬುದ್ಧಿವಂತನಿಗೆ | Sarvam's | the printing has the stroke under the letter that makes it DHI |
+| 20121 | ಬೈನ | ಬೈಲಿನ | Sarvam's | the printing has the whole word: of the field |
+| 20121 | ಸವಿಾಪಿಸಿತು | ಸಮೀಪಿಸಿತು | Sarvam's | the printing writes MI with its length in an old form, which was read as VI and a loose stroke |
+| 20122 | ಬುದ್ದಿವಂತನು | ಬುದ್ಧಿವಂತನು | the printer's | the last line of the page has lost the stroke under the letter; it is Buddhivanta, as everywhere else |
+| 20122 | ಹೋಗುತ್ತಿದ್ದನು | ಹೋಗುತಿದ್ದನು | Sarvam's | the printing has the older spelling, with one T |
+| 20124 | ಬಂದು- | ಬಂದು— | Sarvam's | the printing has a dash, no hyphen |
+| 20130 | 'ಅವನು | ಅವನು | the printer's | a stray piece of type stands before the word: it has not the curl of a quotation mark of this printing, and nothing closes it |
+| 20140 | ಎತ್ತಾಯಿತು | ಉತ್ತಾಯಿತು | Sarvam's | the printing has U: was ploughed |
+| 20141 | ಬುದ್ದಿವಂತನಿಗೆ | ಬುದ್ಧಿವಂತನಿಗೆ | Sarvam's | the printing has the stroke under the letter that makes it DHI |
+| 20142 | ನಾಲೈತ್ತುಗಳನ್ನು | ನಾಲ್ಕೆತ್ತುಗಳನ್ನು | Sarvam's | the printing has a K under the letter: the four oxen |
+
+Nothing else was changed. Two words are doubted and stand as the page has them: "ಸಾರ್ವದಾ" in line 20114, where one expects "ಸರ್ವದಾ", and "ಕಾಣಿಕ" in line 20117, which is "ಕಾಣಿಕೆ" on page 8. In line 20092 "ಸೋದರ / ಮಾವ"
+stands on two printed lines, and could be two words as well as one. In 27 places a word differs from the typed pages, and each was looked at on the scan. In eleven of them the typed page is right: they are in the table
+above. **In the other sixteen the reading is right:**
+
+| Line | As it was read, and as it stands | As it is typed |
+|---|---|---|
+| 20094 | ಸಾಯಿನ, ಸಾಯಿನ | ಸಾಯನ |
+| 20103 | ಬುದ್ಧಿವಂತನ | ಬುದ್ದಿವಂತನ |
+| 20105 | ಬುದ್ಧಿವಂತನು | ಬುದ್ದಿವಂತನು |
+| 20109 | ಸೆಳೆದು | ಬೆಳೆದು |
+| 20114 | ಸಾರ್ವದಾ | ಸರ್ವದಾ |
+| 20120 | ಕುದಿಬಂದು | ಕುದಿಬ೦ದು |
+| 20126 | ಹೂಂಕುಟ್ಟಿ, ಕುಡಿದು, ಕೊಬರಿ | ಹೂ೦ಕುಟ್ಟಿ, ಕುಡಿದ, ಕೊಬ್ಬರಿ |
+| 20131 | ನನೆಹಾಕಿ | ನೆನೆಹಾಕಿ |
+| 20132 | ಬುದ್ಧಿವಂತನ | ಬುದ್ದಿವಂತನ |
+| 20140 | ಗದ್ದೆಯು | ಗದ್ದೆಯ |
+| 20146 | ನಮ್ಮ | ನನ್ನ |
+| 20150 | ಕೊಟ್ಟದ್ದಾಯಿತು | ಕೊಟ್ಟಿದ್ದಾಯಿತು |
+| 20152 | ಬುದ್ಧಿವಂತನ | ಬುದ್ದಿವಂತನ |
+
 ## The sheet of facts
 
 Each sentence of `about.txt` rests on a page that was opened on 27 December 2026: the writer on English Wikipedia, "Panje Mangesh Rao" (revision 1392114129); the year, the publisher and the 77 pages on the Internet Archive's item and on Wikimedia Commons (revision 1078983632); the epic, the shrines and the honour in which

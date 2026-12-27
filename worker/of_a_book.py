@@ -39,14 +39,17 @@ THEIR_WORDS = {
 
 ONCE_MORE_OF_THE_CHIEF = (
     'You wrote "{said}". Nobody in the book is your own, nor the listener\'s. Write the same answer once more, in {language}, and name whom you mean: '
-    "Deyi, the Ballala, the minister, Deyi's daughter. Write only the answer."
+    "Deyi, the Ballala, the minister, Deyi's daughter, Koti, Chennaya, Sayina Baidya. Write only the answer."
 )
-OF_THE_CHIEFS_COUNTRY = {
-    "en": "daughter|husband|wife|mother|brother|sister|sons?|children|twins|minister|chief|bearers|servants|palanquin|foot|womb",
-    "kn": "ಮಗಳು|ಗಂಡ|ಹೆಂಡತಿ|ತಾಯಿ|ಅಣ್ಣ|ತಂಗಿ|ಮಕ್ಕಳು|ಮಂತ್ರಿ|ನಾಯಕ|ಆಳುಗಳು|ದಂಡಿಗೆ|ಪಾದ|ಕಾಲು",
+OF_THE_CHIEFS_COUNTRY = {  # the second row of each: what the second milestone brings
+    "en": "daughter|husband|wife|mother|brother|sister|sons?|children|twins|minister|chief|bearers|servants|palanquin|foot|womb"
+    "|uncle|ball|ox|oxen|fields?|Kambula|seeds?|coconuts?|astrologer|house|homes?|hands?",
+    "kn": "ಮಗಳು|ಗಂಡ|ಹೆಂಡತಿ|ತಾಯಿ|ಅಣ್ಣ|ತಂಗಿ|ಮಕ್ಕಳು|ಮಂತ್ರಿ|ನಾಯಕ|ಆಳುಗಳು|ದಂಡಿಗೆ|ಪಾದ|ಕಾಲು"
+    "|ಮಾವ|ಚೆಂಡ|ಎತ್ತ|ಗದ್ದೆ|ಕಂಬುಳ|ಬೀಜ|ತೆಂಗಿನ|ಜೋಯಿಸ|ಮನೆ|ಕೈ",
 }
+THEY_DID = f"healed|won|lost|played|ploughed|sowed|sent|beat|{HAPPENED}"
 THE_CHIEFS_WORDS = {
-    "en": re.compile(rf"\b(?:my|your|our)\s+(?:\w+\s+)?(?:{OF_THE_CHIEFS_COUNTRY['en']})\b|\b(?:I|we)\s+(?:\w+ly\s+|never\s+)?(?:(?:did|could)(?:\s+not|n['’]t)\s+\w+|healed|{HAPPENED})\b", re.IGNORECASE),
+    "en": re.compile(rf"\b(?:my|your|our)\s+(?:\w+\s+)?(?:{OF_THE_CHIEFS_COUNTRY['en']})\b|\b(?:I|we)\s+(?:\w+ly\s+|never\s+)?(?:(?:did|could)(?:\s+not|n['’]t)\s+\w+|{THEY_DID})\b", re.IGNORECASE),
     "kn": re.compile(rf"(?<![{KANNADA}])(?:(?:ನನ್ನ|ನಮ್ಮ|ನಿಮ್ಮ|ನಿನ್ನ)\s+(?:[{KANNADA}]+\s+)?(?:{OF_THE_CHIEFS_COUNTRY['kn']})|ನಾ(?:ನು|ವು)\s[^.?!।]*?{DID}(?![{KANNADA}]))"),
 }
 IN_QUOTES = re.compile(r"“[^”]*”|\"[^\"]*\"|‘[^’]*’(?!\w)")  # what somebody in the book says, in their own words
@@ -105,7 +108,7 @@ in the book's words.""",
         once_more=ONCE_MORE_OF_THE_CHIEF,
         on_cards="""\
 Nobody in the lines is the reader or you: name them ("Deyi", "the Ballala"), never "I", "you", "my" or "your". The lines are only the beginning of a story: say nothing of what may come of it.
-Make no card of what the minister shouts at Deyi, nor of who she is by birth. No advice, no praise, nothing about the reader.""",
+Make no card of what the minister shouts at Deyi, nor of who she is by birth, nor of anybody's death, nor of a spell. No advice, no praise, nothing about the reader.""",
         ours=THE_CHIEFS_WORDS,
         rests_on="""\
 Each of your cards rests on one of the lines that follow, each on another one, for only these are short enough to stand on a card: it asks for what that line tells, and answers from it and

@@ -107,3 +107,16 @@ def test_the_command_cuts_it_again_and_changes_nothing(capsys):
     before = frozen_file(2, BOOK).read_bytes()
     assert cut.main(["--book", "koti_chennaya", "--night", "2"]) == 0
     assert "64 lines, 20089 to 20152" in capsys.readouterr().err and frozen_file(2, BOOK).read_bytes() == before
+
+
+def test_the_readme_names_every_place_that_was_put_right_and_every_word_in_which_the_typed_pages_differ():
+    whole = (BOOK.folder / "README.md").read_text(encoding="utf-8").split("## Milestone Two: pages 6 to 9")[1]
+    assert all(f"| {row['read']} | {row['stands']} | {row['whose']} |" in whole for row in TABLE["put_right"])
+    rows = [row.strip("| ").split(" | ") for row in whole.split("**In the other sixteen the reading is right:**")[1].split("\n\n")[1].splitlines()[2:]]
+    typed = " ".join((BOOK.folder / "source" / "typed" / f"{number}.wikitext").read_text(encoding="utf-8") for number in range(15, 19))
+    assert sum(len(read.split(", ")) for _, read, _ in rows) == 16
+    for line, read, other in rows:
+        assert all(word in LINES[int(line)] for word in read.split(", ")) and all(word in typed for word in other.split(", ")), line
+    right = [row.strip("| ").split(" | ") for row in whole.split("| Line | As it was read | As it stands |")[1].split("\n\n")[0].splitlines()[2:]]
+    assert len(right) == 17 and all(stands in LINES[int(line)] for line, _, stands, *_ in right)
+    assert "An AI chose where it ends" in whole and "no reader of Kannada" in whole
