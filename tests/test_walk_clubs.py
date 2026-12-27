@@ -93,8 +93,9 @@ def test_from_the_shelf_by_an_example_to_a_club_back_to_her_place_and_along_to_i
 
     tap(page, "example")
     page.locator(".three-of-them").wait_for()
-    assert [why for _, why in shown(page)] == [WHYS[shelf.code][KANNADA], WHYS[shelf.code][OWN]] and names(page) == [kannada, own]
-    found = page.locator(".its-club").nth(1).get_attribute("data-value")
+    slow = shelf.phone.words["clubs"]["ours"]["slow"]  # what was asked is its example: it stands first although the model has left it out
+    assert [why for _, why in shown(page)] == [slow["about"], WHYS[shelf.code][KANNADA], WHYS[shelf.code][OWN]] and names(page) == [slow["name"], kannada, own]
+    found = page.locator(".its-club").nth(2).get_attribute("data-value")
     place = opens_the_sheet(page, found)
     assert page.locator(".plank .club-name").inner_text() == own
     back_key(page)

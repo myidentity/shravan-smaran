@@ -35,7 +35,7 @@ async def with_clubs_to_ask(tmp_path, night, sarvam=None, wire=None, in_line=20,
         await written.shelf.close()
 
 
-async def ask(page, q=1, text="Somebody to write to, without a fixed hour", code="en", **more):
+async def ask(page, q=1, text="Somebody to write to, I am slow", code="en", **more):
     """What is answered at once."""
     return await page.press("ask_clubs", q=q, text=text, code=code, **more)
 

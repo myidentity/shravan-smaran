@@ -255,7 +255,7 @@ never who reads there, nor how many. Ask it in your own words for one that suits
 Until you are in, no name of anybody there is told to you.
 
 Ten requests a language were asked over the app's own four clubs and six made-up ones (`python -m tests.shelf --clubs`). Of the six a language that a club suits, English brought it for five and Kannada for six; the four others brought clubs that can suit, or none where none does. Three of the requests stand under the field as examples, each with a
-club of the app's own: that club comes first because code puts it there, for in two of six the model had put another one first. Half of the answers were there within half a second.
+club of the app's own: that club comes first because code puts it there, for in two of six the model had put another one first, and with the app's own four alone on the shelf it left one out. Half of the answers were there within half a second.
 
 **A club is open from its start, or never.** Whoever starts one can choose "Anybody may find this club" on the screen on which it is started, and nowhere else: a club that was started by invitation never comes onto the shelf, for people gave their names and wrote letters in it among people they
 know. Whoever started an open one can take it off the shelf, put it back, and let nobody new come in. When they leave the club, it goes off the shelf. A full one, twelve people, does not stand there.

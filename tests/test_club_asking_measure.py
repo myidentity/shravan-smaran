@@ -52,7 +52,8 @@ async def test_all_twenty_are_asked_as_the_app_asks_and_all_that_came_is_kept(tm
     kit.way.of = _all_near(kit.way.of)
     await measure_clubs(kit, ("en", "kn"), _side_by_side, Watched, kept.extend)
     assert len(kept) == 20 and [len(texts) for texts in wire.asked] == [10] + [1] * 20, "the vectors of all ten in one request"
-    english = [row for row in kept if row["language"] == "en"]
+    assert all(row["clubs"][0] == row["first"] for row in kept if row["first"]) and sum(bool(row["first"]) for row in kept) == 6, "an example brings its own club, as in the app"
+    english = [row for row in kept if row["language"] == "en" and row["first"] in (None, "Slow readers")]
     assert all(row["clubs"] == ["Slow readers", "Sunday readers"] and row["sentences"] == ["They write without hurry.", "We hear it every Sunday evening, and then we talk."] for row in english)
     assert all(row["thrown_out"] == {"Sunday readers": "Four readers hear it."} and row["rupees"] > 0 for row in english)
     said = capsys.readouterr().err

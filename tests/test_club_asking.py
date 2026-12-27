@@ -23,7 +23,8 @@ from worker.suits import LONGEST_WHY, Kit, find, most_of_an_asking
 from worker.turns import Turns
 
 MEERA, NIKHIL = Asker("entry-x-own-1", "mark-1"), Asker("entry-x-own-2", "mark-2")
-WISH, SECRET = "Somebody to write to, without a fixed hour", "zibbledorf"
+WISH, SECRET = "Somebody to write to, I am slow", "zibbledorf"  # none of the examples: those bring their clubs by code
+EXAMPLES = [(asked, language, own.name) for own in OURS if own.asked for language, asked in own.asked.items()]
 NOW = 1_798_000_000.0
 
 
@@ -144,13 +145,27 @@ def test_a_club_that_is_not_of_that_kind_does_not_come(run):
 # An example of the app's own
 
 
-@pytest.mark.parametrize(("asked", "language", "club"), [(asked, language, own.name) for own in OURS if own.asked for language, asked in own.asked.items()])
+@pytest.mark.parametrize(("asked", "language", "club"), EXAMPLES)
 def test_what_an_example_asks_brings_its_club_first_whatever_the_model_puts_first(run, asked, language, club):
     async def walk(desk):
         desk.take(f" {asked} ", language=language)
 
     others = [name for name in (SLOW, KANNADA, OWN) if name != club]
     assert run(walk, sarvam=AtTheClubs(*others, club)).names == [club, *others]
+
+
+@pytest.mark.parametrize("brings", [None, "others"])
+@pytest.mark.parametrize(("asked", "language", "club"), EXAMPLES)
+def test_an_example_brings_its_club_also_when_the_model_has_left_it_out(run, asked, language, club, brings):
+    """It was written for that club. With the app's own four alone on the shelf the real model left "Slow readers" out for whoever asks in Kannada."""
+
+    async def walk(desk):
+        desk.take(asked, language=language)
+
+    others = [name for name in (SLOW, KANNADA, OWN, BUS) if name != club] if brings else []
+    desk = run(walk, sarvam=AtTheClubs(*(others or ["no such club"])))
+    assert desk.told[-1]["how"] == "found" and desk.names == [club, *others][:3]
+    assert desk.told[-1]["clubs"][0]["why"] == next(own.about for own in OURS if own.name == club), "its own sentence, which the page says in its own language"
 
 
 def test_any_other_request_keeps_the_order_that_the_model_gave(run):
@@ -162,16 +177,16 @@ def test_any_other_request_keeps_the_order_that_the_model_gave(run):
 
 def test_a_club_of_somebody_elses_with_that_name_is_not_put_first(run):
     async def walk(desk):
-        desk.rows = [{**one, "ours": False} for one in desk.rows]
-        desk.take()
+        desk.rows = [{**one, "ours": None} for one in desk.rows]
+        desk.take(EXAMPLES[0][0])
 
     assert run(walk, sarvam=AtTheClubs(OWN, SLOW)).names == [OWN, SLOW]
 
 
-def test_an_example_whose_club_does_not_suit_or_stands_there_no_more_brings_what_was_found(run):
+def test_an_example_whose_club_stands_there_no_more_brings_what_was_found(run):
     async def walk(desk):
         desk.rows = [one for one in desk.rows if one["name"] != SLOW]
-        desk.take()
+        desk.take(EXAMPLES[0][0])
 
     assert run(walk, sarvam=AtTheClubs(OWN, KANNADA)).names == [OWN, KANNADA]
 

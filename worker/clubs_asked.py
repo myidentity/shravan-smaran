@@ -18,7 +18,7 @@ from book.vectors import A_BOOK
 from server.ours import OURS
 from worker.shelf import TOO_LONG, Asking
 from worker.spending import AtTheShelf
-from worker.suits import ABOUT_WORDS, LONGEST_WHY, as_numbers, find, most_of_an_asking
+from worker.suits import ABOUT_WORDS, LONGEST_WHY, MOST_BROUGHT, Brought, as_numbers, find, most_of_an_asking
 from worker.writer import can_be_spoken
 
 log = logging.getLogger(__name__)
@@ -140,10 +140,15 @@ class Clubs:
 
 
 def example_first(found, shelf, text):
-    """What was found, and at its head the club of the app's own whose example these words are, if it is among them: the example was written for it, and a model may put another one first."""
+    """What was found; where these words are an example of the app's own, its club at the head, also when the model has left it out: the example was written for it. Without a sentence of the model's
+    it has its own."""
     asked = " ".join(text.split())
     names = {own.name for own in OURS if own.asked and asked in own.asked.values()}
-    return sorted(found, key=lambda one: not (shelf[one.id]["ours"] and shelf[one.id]["name"] in names))
+    its = next((one for one, row in shelf.items() if row["ours"] and row["name"] in names), None)
+    if its is None:
+        return found
+    first = next((one for one in found if one.id == its), Brought(its, shelf[its]["about"], None))
+    return [first, *(one for one in found if one.id != its)][:MOST_BROUGHT]
 
 
 def _in_words(club, language):
