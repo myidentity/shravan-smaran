@@ -1,4 +1,5 @@
-"""The shelf of clubs, as a page of `/club` is told it, and "Come along": `MESSAGES.md`, "The shelf of clubs". A row says how a club reads and what it is for, and nothing of who reads there."""
+"""The shelf of clubs, as a page of `/club` is told it, asking it, and "Come along": `MESSAGES.md`, "The shelf of clubs". A row says how a club reads and what it is for, and nothing of who reads
+there. What is asked goes by the road of the shelf of books (`shelf.py`) to `worker/clubs_asked.py`, and is kept nowhere."""
 
 import secrets
 from collections import Counter
@@ -8,7 +9,11 @@ from server.alone import NotNow
 from server.doors import OURS
 from server.moves import Refused
 from server.ours import OURS as THE_APPS_OWN
+from server.readers import _must_be_typed as must_be_typed
+from server.settings import own_room
 from server.ways import way_of
+from worker.shelf import FOUND, NONE
+from worker.spending import AtTheShelf
 
 ALONG_AN_ADDRESS = 10  # in a day
 A_WORD = 8  # bytes
@@ -21,6 +26,10 @@ class ClubShelf:
         self._live, self._store, self._moves, self._clock, self._addresses = live, live.store, live.moves, live.clock, addresses
         self._words = {}  # {the number of a club: the random word by which its row is called}, until the server stops
         self._along, self._day = Counter(), None  # {the mark of an address: how often it was given an address of a club today}
+        self._asking = getattr(live.alone.written, "clubs", None)  # a `worker.clubs_asked.ClubsAsked`; a stand-in for the answers in writing may have none
+        self._road = live.alone.shelf.beside(self._asking, self._found)
+        if self._asking:
+            self._asking.stands = lambda: [self.row(club) for club in self.standing()]
 
     # What stands there
 
@@ -66,12 +75,18 @@ class ClubShelf:
 
     def can_be_asked(self):
         """Whether the shelf can be asked for a club now."""
-        return False
+        return self._asking is not None and self._asking.is_open()
+
+    def look(self):
+        """When the server starts, about once a minute, and when somebody comes: what a club is found by is made for those that are new there, and forgotten of those that have gone."""
+        if self._asking:
+            self._asking.look()
 
     # Telling
 
     def visited(self, page, her):
         """What a new page is told; it is held against what stands there at its next press."""
+        self.look()
         page.clubs_told = self.shown(her)
         return page.clubs_told
 
@@ -82,15 +97,39 @@ class ClubShelf:
             page.clubs_told = now
             page.tell("clubs", **now)
 
+    # Asking
+
+    def asked(self, page, message):
+        """What is answered to `ask_clubs`, or to `hear_shelf` at `/club`. She pays as at `/`: it is one sum for asking, of books or of clubs."""
+        her = self._who_looks(page)
+        if message["t"] == "ask_clubs":
+            must_be_typed(message.get("text"))
+        room = her and own_room(self._store.home_of(her.id).link, her.id)
+        return self._road.take(page, message, AtTheShelf(room, self._addresses.mark(page.address)))
+
+    def _found(self, page, number, told):
+        """`clubs_found`, to the page that asked. Only clubs that stand there at this moment, whatever stood there when she asked; and a page knows each of them before."""
+        if page.clubs_told is None or page.person is not None:
+            return  # she is in the evening by now
+        self.tell(page)
+        there = {row["id"] for row in page.clubs_told["clubs"]}
+        clubs = [club for club in told["clubs"] if club["id"] in there]
+        page.tell("clubs_found", q=number, how=NONE if told["how"] == FOUND and not clubs else told["how"], clubs=clubs)
+
     # "Come along"
 
-    def come_along(self, page, word):
-        """The address of the club that is called so."""
+    def _who_looks(self, page):
+        """Her own row, or None for who is nobody yet. Whoever is in an evening does not look along the shelf, nor who is in a club."""
         if page.word is None or page.person is not None:
             raise Refused("no hello yet, or in an evening")
         her = page.her and self._store.person(page.her)
         if her and not self._store.club(her.club).alone:
             raise NotNow("in_club")
+        return her
+
+    def come_along(self, page, word):
+        """The address of the club that is called so."""
+        self._who_looks(page)
         club = next((club for club in self.standing() if isinstance(word, str) and self._words.get(club.id) == word), None)
         if club is None:
             self.tell(page)
