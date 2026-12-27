@@ -30,8 +30,8 @@ export class Shelf {
   close() {
     this.end();
     // `phase`: "whole", "hears", "looks", or what came of it: "found", "nothing", "late", "enough", "refused" (her microphone), "unheard". `words`: what stands in the
-    // field. `one`: the book of the small sheet. `found`: [{book, why}]. `tops`: how far she has moved the shelf, and what was found (`page.js`)
-    Object.assign(this, { isOpen: false, missed: false, phase: "whole", words: "", one: null, found: [], tops: { whole: 0, found: 0 }, wantsField: false });
+    // field. `one`: the book of the small sheet. `found`: [{book, why}]; `near`: the book that is named over them, or null. `tops`: how far she has moved the shelf, and what was found (`page.js`)
+    Object.assign(this, { isOpen: false, missed: false, phase: "whole", words: "", one: null, found: [], near: null, tops: { whole: 0, found: 0 }, wantsField: false });
   }
 
   /** Once for each language, when she first opens it, and again where it did not come. */
@@ -109,9 +109,9 @@ export class Shelf {
   }
 
   /** What has come of it. She sees it from its top. */
-  comes(phase, found = []) {
+  comes(phase, found = [], near = null) {
     this.end();
-    Object.assign(this, { phase, found, tops: phase === "found" ? { ...this.tops, found: 0 } : { ...this.tops, whole: 0 } });
+    Object.assign(this, { phase, found, near, tops: phase === "found" ? { ...this.tops, found: 0 } : { ...this.tops, whole: 0 } });
     if (phase === "enough") this.isUsedUp = true;
     this.draw();
   }
@@ -138,14 +138,14 @@ export class Shelf {
     this.comes(why === "all" ? "enough" : "late");
   }
 
-  /** `shelf_found`. Of the books it brings only those are shown that stand on this shelf. */
-  take({ q, how, books }) {
+  /** `shelf_found`. Of the books it brings only those are shown that stand on this shelf; and `near`, the nearest that can be read where none of them can be, only if it is one that can. */
+  take({ q, how, books, near }) {
     if (q !== this.q) return;
     const found = books.map(({ id, why }) => ({ book: this.bookOf(id), why })).filter(({ book }) => book);
     if (how === "over") this.comes("enough");
     else if (how === "failed") this.comes("late");
     else if (how === "none" || found.length === 0) this.comes("nothing");
-    else this.comes("found", found);
+    else this.comes("found", found, near && this.bookOf(near)?.nights ? this.bookOf(near) : null);
   }
 
   /** Looks at the clock, and whether there is a line: an answer to what an older one has taken comes to nobody. */

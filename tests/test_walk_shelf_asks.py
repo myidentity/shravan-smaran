@@ -25,6 +25,7 @@ WHY = {
     "en": {"gitanjali": "Quiet songs full of rain, for a still evening.", "hungry_stones": "A ghost story in an old white palace."},
     "kn": {"gitanjali": "ಶಾಂತ ಸಂಜೆಗೆ ಮಳೆ ತುಂಬಿದ ಹಾಡುಗಳು.", "hungry_stones": "ಹಳೆಯ ಬಿಳಿ ಅರಮನೆ, ಒಂದು ದೆವ್ವದ ಕಥೆ."},
 }
+NEAREST = {"en": ("shyamchi_aai", "A boy and his mother, in a village in India."), "kn": ("shyamchi_aai", "ಭಾರತದ ಒಂದು ಹಳ್ಳಿ, ಒಬ್ಬ ಹುಡುಗ, ಅವನ ತಾಯಿ.")}  # the one book that this server has: it stands before what cannot be read
 TOO_MUCH = {"en": "An old white palace that wakes at night.", "kn": "ರಾತ್ರಿ ಎಚ್ಚರಗೊಳ್ಳುವ ಹಳೆಯ ಬಿಳಿ ಅರಮನೆ."}
 SPOKEN = {"en": "Quiet poems for a rainy evening", "kn": "ಮಳೆಯ ಸಂಜೆಗೆ ಶಾಂತವಾದ ಕವಿತೆಗಳು"}
 WEBM = b"\x1a\x45\xdf\xa3"
@@ -100,13 +101,15 @@ def test_what_she_presses_and_types_goes_all_the_way_and_brings_books_of_the_she
     page, words = to_the_shelf(alone), words_in(alone.code)["shelf"]
     alone.chooses("hungry_stones")
     tap(page, "example", "1")
-    assert shown(page) == [("hungry_stones", WHY[alone.code]["hungry_stones"])]
-    assert SHELF.examples[0]["says"][alone.code] in alone.typed.everything_asked
+    assert shown(page) == [NEAREST[alone.code], ("hungry_stones", WHY[alone.code]["hungry_stones"])] and page.locator(".told-you").count() == 0, "its own book, which the model left out, and it is not called the nearest"
+    [its_words] = [one["says"][alone.code] for one in SHELF.examples if one["id"] == "shyamchi_aai"]
+    assert its_words in alone.typed.everything_asked and page.locator("textarea").input_value() == its_words
 
     alone.chooses("gitanjali", "harry_potter", "hungry_stones")
     types(page, TYPED)
-    page.wait_for_function("document.querySelectorAll('.three-found .its-book').length === 2")
-    assert shown(page) == [(one, WHY[alone.code][one]) for one in ("gitanjali", "hungry_stones")], "a book that is not there is not drawn"
+    page.wait_for_function("document.querySelectorAll('.three-found .its-book').length === 3")
+    assert page.locator(".told-you").inner_text().split() == " ".join(words["nearest"]).split()
+    assert shown(page) == [NEAREST[alone.code]] + [(one, WHY[alone.code][one]) for one in ("gitanjali", "hungry_stones")], "a book that is not there is not drawn"
     assert SECRET in alone.typed.everything_asked and page.locator("textarea").input_value() == TYPED
 
     alone.chooses()
@@ -124,7 +127,7 @@ def test_a_sentence_that_says_more_of_the_ghost_story_than_may_be_said_gives_way
     page, too_much = to_the_shelf(alone), TOO_MUCH[alone.code]
     alone.chooses("hungry_stones", "gitanjali", whys={"hungry_stones": too_much, "gitanjali": too_much})
     types(page, TYPED)
-    assert shown(page) == [("hungry_stones", ROWS["hungry_stones"].says[alone.code]), ("gitanjali", too_much)], "of every other book it stands"
+    assert shown(page) == [NEAREST[alone.code], ("hungry_stones", ROWS["hungry_stones"].says[alone.code]), ("gitanjali", too_much)], "of every other book it stands"
 
 
 def test_what_she_says_aloud_comes_into_the_field_and_brings_its_books(open_app):
@@ -136,7 +139,7 @@ def test_what_she_says_aloud_comes_into_the_field_and_brings_its_books(open_app)
     page.wait_for_selector(".is-heard [data-press=done_speaking]:not([aria-disabled])")
     page.wait_for_timeout(900)
     tap(page, "done_speaking")
-    assert shown(page) == [("gitanjali", WHY[alone.code]["gitanjali"])] and page.locator("textarea").input_value() == SPOKEN[alone.code]
+    assert shown(page) == [NEAREST[alone.code], ("gitanjali", WHY[alone.code]["gitanjali"])] and page.locator("textarea").input_value() == SPOKEN[alone.code]
     [heard] = alone.typed.heard
     name, sound, kind = heard["file"]
     assert (name, kind, sound[:4]) == ("said.webm", "audio/webm", WEBM) and len(sound) > 1000 and heard["language_code"] == f"{alone.code}-IN"
@@ -155,9 +158,9 @@ def test_a_newer_asking_takes_the_place_of_the_one_under_way(open_app):
     alone.typed.writings.clear()
     alone.chooses("gitanjali")
     types(page, "the newer one")
-    assert [one for one, _ in shown(page)] == ["gitanjali"]
+    assert [one for one, _ in shown(page)] == ["shyamchi_aai", "gitanjali"]
     page.wait_for_timeout(2300)
-    assert [one for one, _ in shown(page)] == ["gitanjali"], "what the older one brings comes to nobody"
+    assert [one for one, _ in shown(page)] == ["shyamchi_aai", "gitanjali"], "what the older one brings comes to nobody"
 
 
 def test_what_goes_wrong_at_sarvam_is_told_and_asked_again_it_goes_through(open_app):
@@ -170,7 +173,7 @@ def test_what_goes_wrong_at_sarvam_is_told_and_asked_again_it_goes_through(open_
     alone.chooses("gitanjali")
     page.wait_for_timeout(850)
     page.locator(".choice [data-press=ask_shelf]").click()
-    assert [one for one, _ in shown(page)] == ["gitanjali"] and not any(SECRET in line for line in alone.log.lines)
+    assert [one for one, _ in shown(page)] == ["shyamchi_aai", "gitanjali"] and not any(SECRET in line for line in alone.log.lines)
 
 
 def test_past_the_top_of_her_day_the_shelf_says_so_and_stands_there(open_app):

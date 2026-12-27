@@ -604,6 +604,7 @@
   "looks": "Looking along the shelf",
   "whole": "The whole shelf",
   "back": "Back to the shelf",
+  "nearest": ["What you ask for is not here yet.", "The nearest that you can read now:"],
   "nothing": [
    "Nothing here is quite that.",
    "This is the whole shelf."

@@ -31,7 +31,7 @@ class Scene:
     # `Kit.client` is the stand-in itself: it has `chat` and `decisions`, as the real one has
 
     async def asks(self, text=RAIN_EN, language="en", **more):
-        return await find(self.kit, SHELF, HERE, text, language, **more)
+        return (await find(self.kit, SHELF, HERE, text, language, **more))[0]
 
     @property
     def given(self):

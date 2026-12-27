@@ -12,6 +12,7 @@ from sarvamai import AsyncSarvamAI
 
 from book.ledger import LEDGER
 from book.sarvam import KEY_NAME, client_from_environment
+from book.shelf import can_be_read
 from book.vectors import Vectors
 from server.db import open_db
 from worker.asking import OutOfMoney, Purse, limit_of
@@ -56,7 +57,7 @@ class WrittenAnswers:
         self._turns = Turns(limits.requests_at_once)
         # The road of letters into other languages. It stands here because it shares this line of requests, and there is one of it: it counts its own seconds.
         self.letters = LetterRoad(client, self._turns, self._spending, night)
-        self.shelf = way and Asking(client, way, self._turns, self._spending, limits.typed_in_turn)  # it too shares the line, and nothing else of this
+        self.shelf = way and Asking(client, way, self._turns, self._spending, limits.typed_in_turn, here=can_be_read(night))  # it too shares the line, and nothing else of this
         self.clubs = way and ClubsAsked(client, way, self._turns, self._spending, limits.typed_in_turn)
         self.guard = Guard(client, self._turns, self._spending)  # so does this
         self._under_way = {}  # {the number of its press: _Question}

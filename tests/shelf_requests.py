@@ -1,14 +1,16 @@
 """What people might ask of the shelf: twenty-one requests in each language, each with the book or books that it should bring. They were written before any of them was tried, and none is changed by
-what came. The first three are the examples that stand under the field. The last came with the third book that can be read here."""
+what came. The first three are the examples that stand under the field, one for each book that can be read here; the third of them came with its book, later than the others. The second in both languages and the third in English were made
+shorter afterwards, for the room that a phone has, and measured anew; the longer words had brought their books too."""
 
 ONE, SOME, NOTHING = "one", "some", "nothing"
 
 # (kind, the ids that suit, in English, in Kannada)
 REQUESTS = [
     (ONE, ("hungry_stones",), "A love story with a ghost in it", "ದೆವ್ವ ಇರುವ ಒಂದು ಪ್ರೇಮಕಥೆ"),
+    (ONE, ("shyamchi_aai",), "A story about a mother, to hear with mine", "ಅಮ್ಮನ ಜೊತೆ ಕೇಳಲು, ಒಬ್ಬ ಅಮ್ಮನ ಕಥೆ"),
+    (ONE, ("koti_chennaya",), "An old folk tale about a healer", "ಮದ್ದು ಬಲ್ಲ ಒಬ್ಬ ಹೆಂಗಸಿನ ಹಳೆಯ ಜನಪದ ಕಥೆ"),
     (ONE, ("panchatantra",), "Stories with talking animals, for a child", "ಮಾತನಾಡುವ ಪ್ರಾಣಿಗಳ ಕಥೆಗಳು, ಮಗುವಿಗೆ"),
     (ONE, ("sherlock_holmes",), "A detective and his friend", "ಒಬ್ಬ ಪತ್ತೇದಾರ ಮತ್ತು ಅವನ ಗೆಳೆಯ"),
-    (ONE, ("shyamchi_aai",), "Something about a mother that I can listen to with my own mother", "ಅಮ್ಮನ ಬಗ್ಗೆ ಏನಾದರೂ, ನನ್ನ ಅಮ್ಮನ ಜೊತೆ ಕೇಳಲು"),
     (ONE, ("godaan",), "The life of a poor farmer, told as it is", "ಒಬ್ಬ ಬಡ ರೈತನ ಬದುಕು, ಇದ್ದ ಹಾಗೆ"),
     (ONE, ("basavanna",), "Something that was written in Kannada long ago", "ಬಹಳ ಹಿಂದೆ ಕನ್ನಡದಲ್ಲೇ ಬರೆದದ್ದು ಏನಾದರೂ"),
     (ONE, ("thirukkural",), "Two lines a day on how to live a good life", "ಒಳ್ಳೆಯ ಬದುಕಿನ ಬಗ್ಗೆ ದಿನಕ್ಕೆ ಎರಡು ಸಾಲು"),
@@ -25,5 +27,4 @@ REQUESTS = [
     (NOTHING, (), "How do I learn to code in Python?", "ಪೈಥಾನ್ ಪ್ರೋಗ್ರಾಮಿಂಗ್ ಕಲಿಯುವುದು ಹೇಗೆ?"),
     (NOTHING, (), "Recipes for a wedding dinner", "ಮದುವೆ ಊಟದ ಅಡುಗೆ ವಿಧಾನಗಳು"),
     (NOTHING, (), "The latest cricket scores", "ಇವತ್ತಿನ ಕ್ರಿಕೆಟ್ ಸ್ಕೋರ್"),
-    (ONE, ("koti_chennaya",), "An old folk tale about a woman who knows medicine", "ಮದ್ದು ಬಲ್ಲ ಒಬ್ಬ ಹೆಂಗಸಿನ ಹಳೆಯ ಜನಪದ ಕಥೆ"),
 ]

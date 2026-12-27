@@ -236,9 +236,9 @@ class ClubsAsked(Asking):
             await each(self._make(kit.way, rows))
         rows = [row for row in self.stands() if row["id"] in self.held]
         if not rows:
-            return []
+            return [], None
         shelf = {f"club_{k}": {**row, "id": f"club_{k}"} for k, row in enumerate(rows, 1)}  # an id that says no more than a place, and that a model can write down without a fault
         word = dict(zip(shelf, (row["id"] for row in rows)))
         vectors = {one: self.held[word[one]][1] for one in shelf}
-        found = await find(kit, shelf, vectors, text, language, each=each, of=Clubs)
-        return [one._replace(id=word[one.id]) for one in example_first(found, shelf, text)]
+        found, _ = await find(kit, shelf, vectors, text, language, each=each, of=Clubs)
+        return [one._replace(id=word[one.id]) for one in example_first(found, shelf, text)], None  # none is named as the nearest: how near one lies does not tell whether it is near what was meant
