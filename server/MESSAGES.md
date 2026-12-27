@@ -669,7 +669,8 @@ In `answer`, for a question by eye, stand two things more, `book` and `sound`, a
   `over`, with an empty text, when the money has come to its end on the way.
 - **Every answer in writing is written and proved in English,** against the lines from the first that the app reads up to `asks.line`, also one that was asked aloud by eye. If the proof fails, its first sentence is said alone when that passes the same proof;
   else the book's line alone (`line`); else `not_told`. **Before `not_told` is said, for whatever reason, the same lines are asked once more for one that answers the question itself;** one that is sure enough comes
-  alone (`line`): "Why is his mother ill?" is answered by "My mother was ill with malaria.", though no line tells why. Only an answer about a word, a custom or a place that names nobody of the story needs no line, and gets no proof.
+  alone (`line`): "Why is his mother ill?" is answered by "My mother was ill with malaria.", though no line tells why. Only an answer about a word, a custom or a place that says nothing of the book and names nobody of the story needs no line, and gets no proof. Where it does, and that is not proved, its
+  first sentence stands alone if it needs no proof or passes it; else it is asked for once more, in general and without the book.
   **An answer about the book itself, its writer, this app or Svaram** is proved by the sheet about that book (`about.txt` in its folder) and not by the lines: `book` is null under it. What the sheet does not
   have is `not_known`; or `held`, where the question may ask for what comes later.
   What is proved is then put into the reader's language: with the book's names, and only if a second look says that both say the same; else the book's line alone (`line`), or

@@ -147,6 +147,10 @@ WITHOUT_IT = (
     'You wrote "{said}". The book has not come to that name yet. Write the same answer once more, in {language}, without it and '
     "without anything that you know of it. Write only the answer."
 )
+IN_GENERAL = (
+    "The reader asks what this is in general. Write it once more in {language}, in one or two plain sentences, from general knowledge alone, with nothing of the book, of its story or of anybody in it. "
+    "Write only the answer."
+)
 
 
 @dataclass(frozen=True)
@@ -172,6 +176,10 @@ class Told:
     def without(self, answer, name):
         """The same where a name stands in it that the book has not come to."""
         return self._again(answer, WITHOUT_IT.format(said=name, language=self.language))
+
+    def in_general(self, answer):
+        """The same where a word or a custom was asked for, and what came leans on the book with something that nothing proves."""
+        return self._again(answer, IN_GENERAL.format(language=self.language))
 
     def _again(self, answer, fault):
         return [*self.to_write, {"role": "assistant", "content": answer}, {"role": "user", "content": fault}]
