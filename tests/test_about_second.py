@@ -17,6 +17,7 @@ from tests.stand_in import written
 from tests.test_words_alone import words_of
 from tests.worker_stand_ins import ANNA, Sarvam, club_in, looks, notebook_of, play, press, proof, purse_in, same
 from worker.judge import Judge
+from worker.of_a_book import from_english
 
 FIRST, KEY, LAST_LINE = "shyamchi_aai", "hungry_stones", 10052
 THE_SHELF = "Which books do you have?"
@@ -186,6 +187,13 @@ def test_the_name_of_the_film_is_not_put_into_a_kannada_word(its):
     given = words_of("kn")["svaram"]["from_english"]["of_other_books"]["2"]["of_the_book"]
     [row] = [row for row in given if row[0] == "Lekin"]
     assert row[1] == "ಲೇಕಿನ್" and re.search(row[2], "ಅದರ ಹೆಸರು ಲೇಕಿನ್.") and re.search(row[2], "ಲೇಕಿನ್‌ ಎಂಬ ಸಿನಿಮಾ") and not re.search(row[2], "ಅದರ ಹೆಸರು ಆದರೆ.")
+
+
+def test_a_milestone_of_this_book_has_its_kannada_word_too(its):
+    """Else a model writes the English word in Kannada letters, as it did in the first book."""
+    given = from_english(words_of("kn")["svaram"], BOOKS[KEY])["of_the_book"]
+    [row] = [row for row in given if row[0] == "milestone"]
+    assert row[1] == "ಮೈಲಿಗಲ್ಲು" and all(re.search(row[2], one) for one in ("ಮೈಲಿಗಲ್ಲಿನಲ್ಲಿ", "ಮೈಲುಗಲ್ಲು", words_of("kn")["alone"]["nights"][1]))
 
 
 def test_into_kannada_go_the_names_of_this_book_and_of_every_other(its):
