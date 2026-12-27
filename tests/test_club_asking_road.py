@@ -100,6 +100,27 @@ async def test_a_club_that_has_come_meanwhile_is_told_before_it_is_found(tmp_pat
         assert page.told[-2]["t"] == "clubs" and page.told[-2]["clubs"][0]["id"] == told["clubs"][0]["id"]
 
 
+async def test_who_has_gone_into_the_evening_meanwhile_is_told_of_no_club(tmp_path, made_night):
+    async with with_clubs_to_ask(tmp_path, made_night, wire=Wire({"query: ": beside(*FIVE)}, later=0.1)) as shelf:
+        page = await shelf.visit()
+        await ask(page)
+        assert (await page.press("join_now", code="en"))["t"] == "ok"
+        await asyncio.sleep(1.0)
+        await page.press("here")
+        assert not [message for message in page.told if message["t"] in ("clubs", "clubs_found")] and shelf.sarvam.asked_to_write != []
+
+
+async def test_what_a_club_was_found_by_is_forgotten_when_it_goes_also_where_nobody_comes(tmp_path, made_night):
+    async with with_clubs_to_ask(tmp_path, made_night) as shelf:
+        club = shelf.opens("Late readers")
+        await shelf.visit()
+        await asyncio.sleep(0.2)
+        assert len(shelf.asking.held) == 5
+        _goes(shelf, club, "off")
+        shelf.live.open_evening.looked_at(set())  # as the server does about once a minute
+        assert len(shelf.asking.held) == 4
+
+
 # Of whom nothing is told
 
 
@@ -186,6 +207,7 @@ async def test_a_newer_one_of_the_same_page_takes_the_place_of_the_older(tmp_pat
         await asyncio.sleep(0.4)
         await page.press("here")
         assert [message["q"] for message in page.told if message["t"] == "clubs_found"] == [3]
+        assert len(shelf.sarvam.asked_to_write) == 1, "the older ones went no further"
         await another.press("here")
         assert not [message for message in another.told if message["t"] == "clubs_found"]
 
