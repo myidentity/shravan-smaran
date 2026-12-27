@@ -10,7 +10,7 @@ import pytest
 from tests.hand import REMEMBERED, Hand
 from tests.made_night import FIRST, LINES
 from tests.made_stones import KEY, NUMBER, ONES_FIRST, ONES_LAST, TWOS_FIRST, TWOS_LAST, called, two_books_with_both_parts
-from tests.page_alone_browser import everything, tap
+from tests.page_alone_browser import STILL, everything, scroll_to, tap
 from tests.page_browser import browser, wait_for  # noqa: F401
 from tests.page_second_browser import pictures
 from tests.phone import words_in
@@ -84,7 +84,10 @@ def test_from_the_first_part_into_the_second_to_its_end_and_to_the_shelf(opens, 
     if way == "ear":
         wait_for(page, lambda: app.her["place"] == "ended", seconds=30)
     else:
-        reads_down_to(page, ONES_LAST)
+        page.wait_for_selector(".page [data-line]")
+        page.wait_for_timeout(STILL)
+        scroll_to(page, ONES_LAST)  # she knows this part: she goes to its end and says that she has read so far
+        tap(page, "read_far")
         wait_for(page, lambda: app.in_the_second()[1] == ONES_LAST)
         tap(page, "cards")
     assert app.in_the_second()[1] == ONES_LAST and heard_of_two(app, page, code, two) == []
