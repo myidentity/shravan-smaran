@@ -57,6 +57,19 @@ def brought(page, pdf=PDF):
     page.wait_for_selector('[data-press="read"]')
 
 
+@pytest.mark.parametrize("size", [(1280, 800), PHONE])
+def test_a_long_sentence_about_the_rights_is_seen_whole_and_comes_in_on_one_line(browser, server, size):  # noqa: F811
+    page = on_a_laptop(browser, server, size)
+    long = "The Internet Archive names none for the item; Wikimedia Commons marks the file made from it “Public domain”, for a writer who died in 1937."
+    page.locator('[name="rights"]').fill(long)
+    cut = page.locator('[name="rights"]').evaluate("one => [one.scrollWidth - one.clientWidth, one.scrollHeight - one.clientHeight, document.documentElement.scrollWidth - innerWidth]")
+    assert max(cut) <= 1, cut
+    says_its_rights(page, rights=long.replace("; ", ";\n"))
+    page.wait_for_selector(".lay-here")
+    assert [row["source"]["rights"] for row in server.keeper._desk._rows.values()] == [long]
+    page.context.close()
+
+
 def read(page):
     brought(page)
     press(page, "read")

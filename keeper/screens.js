@@ -31,7 +31,7 @@ const rights = (desk) => html`<h1>Whose book is it, and why is it free?</h1>
   <form autocomplete="on"><p class="slip"><span>“${field("name", "its name", "wide")}” was written by ${field("writer", "its writer", "wide")}, who died in ${field("died", "year", "year")}.</span>
   <span>The page that says so: ${field("died_at", "https://", "address")}</span>
   <span>Its scan lies at ${field("lies_at", "https://", "address")}</span>
-  <span>Of its rights the scan’s host says: “${field("rights", "in the host’s own words", "wide")}”</span>
+  <span>Of its rights the scan’s host says: “<textarea name="rights" aria-label="in the host’s own words" placeholder="in the host’s own words" rows="1" spellcheck="false"></textarea>”</span>
   <span>That stands at ${field("rights_at", "https://", "address")}</span>
   <span>It is printed in <select name="language" aria-label="its language">${Object.entries(LANGUAGES).map(([code, name]) => html`<option value="${code}">${name}</option>`)}</select>.</span></p>
   ${fault(desk)}

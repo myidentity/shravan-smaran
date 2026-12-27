@@ -28,12 +28,13 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 28px 90px; }
 /* ---- 1. the rights, as sentences with gaps ---- */
 .rights, .file { padding-top: clamp(26px, 6vh, 60px); }
 .slip { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 26px; font: 400 25px/1.5 var(--booktype); }
-.slip input, .slip select { font: inherit; color: inherit; background: none; border: 0; border-bottom: 2px solid var(--paper-pencil); border-radius: 0; padding: 0 4px; outline: 0; field-sizing: content; max-width: 100%; }
+.slip :is(input, select, textarea) { font: inherit; color: inherit; background: none; border: 0; border-bottom: 2px solid var(--paper-pencil); border-radius: 0; padding: 0 4px; outline: 0; field-sizing: content; max-width: 100%; }
 .slip input { min-width: 9.5em; }
+.slip textarea { min-width: min(18em, 100%); max-width: calc(100% - 1.2em); resize: none; vertical-align: bottom; overflow: hidden; } /* a sentence of any length is seen whole, with its quotation marks */
 .slip .year { min-width: 3.4em; }
 .slip .address { min-width: 21em; font: 500 18px/2 var(--text); }
-.slip :is(input, select):focus { border-color: var(--ink); background: color-mix(in srgb, var(--open) 26%, transparent); }
-.slip input::placeholder { color: color-mix(in srgb, var(--ink-soft) 78%, transparent); font-style: normal; }
+.slip :is(input, select, textarea):focus { border-color: var(--ink); background: color-mix(in srgb, var(--open) 26%, transparent); }
+.slip :is(input, textarea)::placeholder { color: color-mix(in srgb, var(--ink-soft) 78%, transparent); font-style: normal; }
 .slip option { background: var(--paper); color: var(--ink); font-family: var(--text); }
 .press { display: flex; align-items: center; gap: 28px; margin-top: 30px; }
 .press p { max-width: 40em; }
