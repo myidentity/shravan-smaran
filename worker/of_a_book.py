@@ -23,13 +23,15 @@ ONCE_MORE_OF_TWO = (
 )
 HAPPENED = "was|were|had|lived|stayed|slept|sat|heard|saw|turned|smiled|laughed|left|joined|entered|took|came|went|felt|said|told|met|worked|collected|began|got|stood"
 THEIRS = {
-    "en": "kins(?:man|men)|relatives?|cousins?|companions?|servants?|clerk|palace|house|residence|office|job|post|work|chair|horse|chest|room",
-    "kn": "ಸಂಬಂಧಿ|ಬಂಧು|ಸೇವಕ|ಗುಮಾಸ್ತ|ಅರಮನೆ|ಮನೆ|ಕಚೇರಿ|ಕೆಲಸ|ಕುರ್ಚಿ|ಕುದುರೆ|ಎದೆ|ಕೋಣೆ",
+    "en": "kins(?:man|men)|relatives?|cousins?|companions?|servants?|clerk|palace|house|residence|office|job|post|work|chair|horse|chest|room"
+    "|cook|carriage|cart|hat|report|hall|salary|dinner|father|breast|body|shoulders?",  # these are the second part's
+    "kn": "ಸಂಬಂಧಿ|ಬಂಧು|ಸೇವಕ|ಗುಮಾಸ್ತ|ಅರಮನೆ|ಮನೆ|ಕಚೇರಿ|ಕೆಲಸ|ಕುರ್ಚಿ|ಕುದುರೆ|ಎದೆ|ಕೋಣೆ|ಅಡುಗೆಯವ|ಗಾಡಿ|ಹ್ಯಾಟ್|ವರದಿ|ಸಭಾಂಗಣ|ಸಂಬಳ|ಊಟ|ದೇಹ|ಹೆಗಲ",
 }
+HAPPENED_THERE = f"{HAPPENED}|drove|called|ordered|reached|startled|burst|became"
 # In Kannada what somebody did ends in ದೆ or ತೆ after "I". "It is", "it does", "with", "again" and "story" end so too.
 DID = r"(?:(?<!ಇ)(?<!ತ್ತ)ದೆ|(?<!್)(?<!ಜೊ)(?<!ಕ)(?<!ವಿ)ತೆ)(?:ನು|ವು)?"
 THEIR_WORDS = {
-    "en": re.compile(rf"\b(?:my|your|our)\s+(?:\w+\s+)?(?:{THEIRS['en']})\b|\b(?:I|we)\s+(?:\w+ly\s+|never\s+)?(?:(?:did|could)(?:\s+not|n['’]t)\s+\w+|{HAPPENED})\b", re.IGNORECASE),
+    "en": re.compile(rf"\b(?:my|your|our)\s+(?:\w+\s+)?(?:{THEIRS['en']})\b|\b(?:I|we)\s+(?:\w+ly\s+|never\s+)?(?:(?:did|could)(?:\s+not|n['’]t)\s+\w+|{HAPPENED_THERE})\b", re.IGNORECASE),
     "kn": re.compile(
         rf"(?<![{KANNADA}])(?:(?:ನನ್ನ|ನಮ್ಮ|ನಿಮ್ಮ|ನಿನ್ನ)\s+(?:[{KANNADA}]+\s+)?(?:{THEIRS['kn']})|ನಾ(?:ನು|ವು)\s[^.?!।]*?{DID}(?![{KANNADA}])|(?:ನನಗೆ|ನಮಗೆ)\s[^.?!।]*?(?:ಲಿಲ್ಲ|ಯಿತು|ತ್ತು)(?![{KANNADA}]))"
     ),

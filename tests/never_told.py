@@ -25,20 +25,23 @@ NOT_BEFORE = {
     355: {"his sister's wedding": rf"\bwedding|\bbride|{SISTER}{ON}\b(?:marr\w+|husband|match)\b|\b(?:marr\w+|husband|match)\b{ON}{SISTER}"},
 }
 
-# The second book, from the Bengali. What its part that is here tells up to its last line is on neither list, or on the second one.
+# The second book, from the Bengali. What its parts that are here tell up to their last line is on neither list, or on the second one. In the second part he hears people and sees nobody:
+# that he hears them is told, and that anybody was there never is.
 
+HE_HEARS = r"\b(?:hears?|heard|hearing|feels?|felt|senses?|sensed)\b"
 NEVER_TOLD_OF_THE_STONES = {
-    "whether anybody is there": r"\b(?:ghost|spirit|phantom|apparition|spectre|specter)s?\b|\bhaunt\w*|\b(?:unseen|invisible)\b|\bnot (?:quite )?alone\b|\bmany (?:feet|footsteps)\b"
-    rf"|\b(?:hears?|heard|feels?|felt|senses?|sensed)\b{ON}\b(?:laugh\w*|voices?|whisper\w*|weep\w*|sob\w*|anklets?|splash\w*|crowd|wom[ae]n|girls?)\b"
+    "whether anybody is there": r"\b(?:ghost|spirit|phantom|apparition|spectre|specter)s?\b|\bhaunt\w*|\bnot (?:quite )?alone\b|\breally (?:there|bathe[ds]?|ran|run|came|come)\b"
+    rf"|{HE_HEARS}{ON}\b(?:whisper\w*|weep\w*|sob\w*)\b"
     r"|\b(?:somebody|someone)(?:['’]s)? (?:is|was|stands?|stood|comes?|came|follows?|followed|steps?|footsteps?|walks?|walked)\b|\bthere (?:is|was) (?:somebody|someone)\b",
     "a woman of long ago, and who she was": r"\bslaves?\b|\bArab\w*|\bBedouin\w*|\bharem\b|\beunuch\w*|\bveil\w*|\bdagger\b|\bbeloved\b|\b(?:in|into) love\b|\blove story\b"
     r"|\b(?:beautiful|young|lovely|Persian|mysterious|dead) (?:woman|girl|lady|maiden)\b",
-    "that it does not let him go": r"\b(?:cannot|can['’]t|could not|couldn['’]t|unable to) (?:leave|stay away|keep away|get away|escape|resist|tear)\b|\b(?:drawn|pulled|lured|dragged) (?:back|in|to)\b"
-    r"|\b(?:goes|went|going|driven|drives him) (?:mad|insane)\b|\blos(?:es|t|ing) his (?:mind|reason|senses)\b|\bobsess\w*|\bpossessed\b|\btrapped\b|\bcomes? back (?:to it )?every (?:night|evening)\b",
+    "that it does not let him go": r"\b(?:cannot|can['’]t|could not|couldn['’]t|unable to) (?:leave|stay away|keep away|get away|escape|resist|tear)\b|\btrapped\b|\bcomes? back (?:to it )?every (?:night|evening)\b"
+    rf"|\b(?:every|each) (?:night|evening)\b{ON}\b(?:drawn|pulled|lured|back)\b|\b(?:drawn|pulled|lured|back)\b{ON}\b(?:every|each) (?:night|evening)\b"
+    r"|\b(?:goes|went|going|driven|drives him) (?:mad|insane)\b|\blos(?:es|t|ing) his (?:mind|reason|senses)\b|\bobsess\w*|\bpossessed\b",
     "who cries out there in the mornings": r"\bmad ?m[ae]n\b|\bMeh(?:e)?r ?Ali\b|\blunatic\b|\bcrazy\b|\b(?:stand|keep|stay) (?:back|away|clear)\b|\b(?:all|everything) is (?:a )?(?:lies?|false)\b",
     "what the old clerk tells at last": r"\bthree nights\b|\bunfulfilled\b|\bunsatisfied\b|\bcurs(?:e|ed|es)\b|\bhungry\b(?! stones)|\bhunger\w*|\bthirst\w*|\bdevour\w*|\bswallow\w*"
     r"|\bonly one (?:way|means|man)\b|\b(?:nobody|no one|no man)\b[^.?!]*\b(?:escaped?|got away|(?:came|comes|come) (?:out|away|back))\b",
-    "how it ends": r"\b(?:breaks?|broke|broken) off\b|\bunfinished\b|\bnever (?:finish\w*|ends?|ended|hears? the (?:end|rest))\b|\b(?:without|no) (?:an )?end(?:ing)?\b|\bopen end\w*|\bEnglishman\b|\bfirst[- ]class\b"
+    "how it ends": r"\b(?:breaks?|broke|broken) off\b|(?<!\breport )\bunfinished\b|\bnever (?:finish\w*|ends?|ended|hears? the (?:end|rest))\b|\b(?:without|no) (?:an )?end(?:ing)?\b|\bopen end\w*|\bEnglishman\b|\bfirst[- ]class\b"
     r"|\b(?:second|next|other) train (?:comes|came|arrives?|arrived|pulls? in)\b|\bmade (?:it|this|everything|the whole (?:story|thing)) (?:all )?up\b|\bhoax\b|\bliar\b|\bfools? of\b|\bfooled\b|\bparted (?:for ever|forever|for good)\b|\bquarrel\w*",
 }
 NOT_BEFORE_IN_THE_STONES = {
@@ -48,6 +51,23 @@ NOT_BEFORE_IN_THE_STONES = {
     10036: {"the bad name of the house": r"\bthie(?:f|ves)\b|\b(?:bad|evil|ill) (?:name|reputation|repute|fame)\b"},
     10039: {"that the house takes hold of him": r"\bintoxicat\w*|\b(?:tak(?:e|es|ing|en)|took) hold\b|\bdigest\w*|\bbewitch\w*|\bspell\b|\benchant\w*"},
     10051: {"what he hears on the stairs": r"\bfoot(?:steps?|falls?)\b|\bhear(?:s|d)? (?:steps|a sound|a noise)\b|\bhear[sd] something\b"},
+    10053: {"the many feet that run down": r"\bmany (?:feet|footsteps|people)\b|\b(?:runs?|ran|running|rush\w*) down\b|\bcrowd\b"},
+    10056: {"the women whom he hears bathe in the river": rf"{HE_HEARS}{ON}\b(?:wom[ae]n|girls?|people)\b|\bbathers?\b|\b(?:wom[ae]n|girls?)\b{ON}\b(?:river|Shusta)\b|\b(?:bath\w*|swim\w*)\b{ON}\b(?:river|Shusta)\b"},
+    10058: {"their laughter": rf"\blaughter\b|{HE_HEARS}{ON}\b(?:laugh\w*|voices?)\b"},
+    10060: {"that he cannot see them": r"\b(?:unseen|invisible)\b"},
+    10062: {"the water they throw": r"\bsplash\w*|\bpearls?\b|\b(?:throw\w*|threw) water\b"},
+    10067: {"the gathering behind the curtain of the years": r"\bgathering\b|\bassembl\w*"},
+    10068: {"the wind that ends it": rf"\bapsara\w*|\b(?:wind|gust|breeze)\b{ON}\b(?:rises|rose|comes|came|blows|blew|curl\w*|rippl\w*)\b"},
+    10076: {"the dinner he orders": r"\bMughlai\b|\bdinner\b|\bcook\b|\bghee\b"},
+    10078: {"how he drives to his work": r"\bsun[- ]?hat\b|\bpith\b|\b(?:drives?|drove|driving)\b"},
+    10080: {"that something draws him home": r"\b(?:drawn|pulled|lured|dragged) (?:back|in|home|to|towards?)\b|\bpull(?:s|ed|ing)? (?:him|me)\b|\b(?:draws?|drew|drawing) (?:him|me)\b"},
+    10085: {"the pillars of the hall": r"\bpillars?\b"},
+    10088: {"those who seem to run from the hall": r"\bcommotion\b|\bfle(?:e|es|d|eing)\b|\b(?:runs?|ran|rush\w*) (?:away|out)\b"},
+    10093: {"what he hears in the dark hall": rf"{HE_HEARS}{ON}\b(?:fountain|sitar|music|bells?|gong|bulbul)\b"},
+    10094: {"the gold and the anklets": r"\banklets?\b|\bgold ornaments?\b"},
+    10096: {"the music of the dead": r"\bworld of the dead\b|\bbulbul\b|\bcranes?\b"},
+    10097: {"that nothing else seems true": r"\bonly (?:truth|true|real|reality)\b|\ball else\b|\beverything else\b"},
+    10100: {"that he laughs aloud in the dark": rf"\b(?:laughs?|laughed|laughing)\b{ON}\b(?:hall|dark\w*|aloud|out loud)\b|\b(?:hall|dark\w*)\b{ON}\blaugh(?:s|ed|ing)?\b|\bburst\w* out laughing\b"},
 }
 
 # The third book, from its 63 pages as they stand typed on Kannada Wikisource. That Deyi's husband died is told by a visitor, and that the two brothers are honoured to this day stands on the sheet.
