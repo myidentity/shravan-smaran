@@ -142,6 +142,8 @@ and you meet to talk; or "Apart, and we write": no need to meet, see [Letters](#
 address to the phone's own sheet for sharing; where there is none, the sentence stands there to be copied. Whoever opens the address taps their name and comes in. A club holds twelve people,
 one person can start three a day and one address ten.
 
+Whoever wants others to find the club chooses "Anybody may find this club" there, and gives no names: see [the shelf of clubs](#the-shelf-of-clubs).
+
 A command makes a club too. It prints two addresses: the club's link, for everybody, and the inviter's own. `--hour` is for this evening only and can be left out.
 
 ```bash
@@ -203,6 +205,28 @@ An evening is yours alone: no two visitors ever meet, and it is deleted after th
 One whole visit was tried with the real LiveKit and Sarvam, in English, on a browser driven by a script, not yet with a real phone: Svaram began to put the wrong fact right 1.2 seconds
 after its last word, with the book's own sentence on the screen, nothing was said to the other three turns, a question asked aloud was answered 1.1 seconds after its end, and the visit took under two minutes and cost Rs 0.55.
 
+### The shelf of clubs
+
+Whoever knows nobody to read with finds at "Club", under the evening at the banyan tree, **clubs that anybody may join.** Of each the shelf says its name, how it reads, the languages its readers read in, at which milestone it is, and in a sentence what it is for:
+never who reads there, nor how many. Ask it in your own words for one that suits you, aloud or in writing: that works as [the shelf of books](#the-shelf) does, and is kept nowhere. "Come along" brings you to the club's door, where you give a first name and choose a figure.
+Until you are in, no name of anybody there is told to you.
+
+**A club is open from its start, or never.** Whoever starts one can choose "Anybody may find this club" on the screen on which it is started, and nowhere else: a club that was started by invitation never comes onto the shelf, for people gave their names and wrote letters in it among people they
+know. Whoever started an open one can take it off the shelf, put it back, and let nobody new come in. When they leave the club, it goes off the shelf. A full one, twelve people, does not stand there.
+
+**In a club that anybody may find, a guard reads its name, its sentence and each letter before others see them; in a club by invitation nobody does.** First code looks for a web address, a mail and a telephone number. Then `sarvam-prism` answers four questions: is it an insult, does it ask
+for money, does it speak of a body or of love-making, does it name somebody in full? What does not pass is not shown and not sent, and the words stay with whoever wrote them; when Sarvam does not answer, nothing passes either.
+The guard does not read the first names under which people come in, nor hear what is said in a talk.
+
+Whoever started a club, of any kind, can take somebody out of it. Their letters stay, as when somebody leaves. **What is not there:** whoever was taken out still has the address, and can come again while the club lets anybody in. Nobody but its starter looks after a club.
+
+Four of the clubs are the app's own, so that the first who comes finds one: "Slow readers", "ಕನ್ನಡ ಓದುಗರು" (Kannada readers), "Mothers and children" and "Each in their own language". In all four people write to each other. The app puts nobody into them and writes nothing there: whoever comes first is alone
+until somebody else comes. Nobody started them, so nobody can take anybody out of them. This makes them, once; a second time it makes none:
+
+```bash
+.venv/bin/python -m server.club --ours
+```
+
 ### Letters
 
 A club that never finds one hour together reads apart and writes: after a milestone each can write a few lines to the others, and each reads them in the language they read the book in.
@@ -253,7 +277,7 @@ reads, by ear and by eye. Each number is an option of `run.py start`:
 | Rupees at Sarvam | 8 `--rupees-a-person` | 20 `--rupees-an-address` | 40 `--rupees-a-day`, the last 10 for asking in writing `--rupees-for-typing`; a club 15 `--rupees-a-club`; one visit 3 `--rupees-a-visit`, all of them 15 `--rupees-for-visits` |
 | Questions in writing under way | 1 `--typed-a-person` | 3 `--typed-an-address` | 5 requests at Sarvam `--requests-at-once`, 20 people in line `--typed-in-turn` |
 | New people | | 10 a minute `--people-a-minute`, 200 a day `--people-a-day` | |
-| Rupees at Sarvam for asking the shelf | 1 `--rupees-for-shelf-a-person`, by the address where nobody has begun a book yet | 3 `--rupees-for-shelf-an-address` | 5 `--rupees-for-shelf`, inside the 40 |
+| Rupees at Sarvam for asking either shelf, and for what the guard reads | 1 `--rupees-for-shelf-a-person`, by the address where nobody has begun a book yet | 3 `--rupees-for-shelf-an-address` | 5 `--rupees-for-shelf`, inside the 40 |
 | Letters | 20 sent a day `--letters-a-person`; Re 1 for other languages `--rupees-for-letters-a-person` | | a club Rs 3 for other languages `--rupees-for-letters-a-club`; used up, a letter is still sent, and read in its writer's own words |
 
 The address somebody comes from is never stored or logged. What is kept is a mark made from it with a random key, and the key is thrown away when the day turns.
@@ -304,6 +328,7 @@ They send nothing to Sarvam or LiveKit and cost nothing. Some drive a real brows
 | `book/vectors.py` | `embeddinggemma-2` | each book of the shelf as numbers, once |
 | `worker/shelf_ear.py` | `saaras:v4` | writes down what is said to the shelf |
 | `worker/suits.py`, for `worker/shelf.py` | `embeddinggemma-2`, `sarvam-105b-conversations`, `sarvam-prism` | which books of the shelf lie near what somebody is in the mood for; which of them suit, and why; whether that is so. `sarvam-105b-conversations` puts what was asked into English for it |
+| `worker/guard.py` | `sarvam-prism` | in a club that anybody may find: whether its name, its sentence or a letter may stand where everybody reads it |
 | `worker/letters.py`, `worker/letter.py` | `sarvam-105b-conversations` | puts a letter of somebody in a club into another reader's language; no model checks it |
 | `worker/open_evening/` | `sarvam-105b-conversations`, `sarvam-prism`, `sarvam-105b`, `bulbul:v4-flash` | what the three say at the open evening, once: into Kannada, back again, through the check of a talk, and said aloud |
 
@@ -315,13 +340,13 @@ They go through Sarvam's own `sarvamai` kit and, for the live ear and voice, Liv
 What you ask aloud goes from your browser through LiveKit to Svaram's worker, from there to Sarvam and back. What you ask in writing goes through the app's
 server to Sarvam and back; the server hands it on and writes it into no log. Both end in the `questions` table of the app's own file, which only Svaram's code
 reads. In a club the others see your name, the language you read in and how far you have come, also when you read on at your own book; of a question only that your book is paused, and of your cards nothing. Whoever opens a club's
-address and is nobody there yet sees who invites them, the first names that were given, and which of them are taken. She who started a club can let somebody come in again under their name, from a new phone: their place and the cards of the book stay, and what they
+address and is nobody there yet sees who invites them, the first names that were given, and which of them are taken. In a club that anybody may find they are told no name at all until they are in it; its name, what it is for, how it reads, in which languages and at which milestone stand on the shelf for everybody. She who started a club can let somebody come in again under their name, from a new phone: their place and the cards of the book stay, and what they
 had asked is deleted then, so that nobody who takes the name reads it. **A letter you write in a club goes to everybody of that club who has reached the milestone,
-also to who comes into the club later;** through the app's server it goes to Sarvam and back for each other language that is read there, with the names in it and nothing else of the club. It is kept in the app's own file as you
+also to who comes into the club later;** through the app's server it goes to Sarvam and back for each other language that is read there, with the names in it and nothing else of the club. In a club that anybody may find it goes to Sarvam once more before that, to the guard, by itself and without your name. It is kept in the app's own file as you
 wrote it and in each of those languages; taken back, its words are deleted there in every language, and only that you wrote one that day is kept. If you leave the club, your place, your questions and your cards stay with you, and what you wrote stays with the club, under your name, and nobody can take it back.
 A question of yours comes back to your own page, as a card, and to nobody else's. **What is said in a talk is heard by everybody in it.** While your microphone is open there,
 it goes to Sarvam too, and what you said is kept in the same file, in English, with your number beside it, so that Svaram knows what the talk is about. What
-is said before the book begins, or between two talks, goes only to the others: Svaram is not there. An open evening, with what you said in it, is deleted after its day. **What you ask the shelf is kept nowhere:** it goes through the app's server to Sarvam and back, and stands in no table and no log. No sound is kept. Who runs the app can open the file, no other user of that machine can. How each message
+is said before the book begins, or between two talks, goes only to the others: Svaram is not there. An open evening, with what you said in it, is deleted after its day. **What you ask either shelf is kept nowhere:** it goes through the app's server to Sarvam and back, and stands in no table and no log. No sound is kept. Who runs the app can open the file, no other user of that machine can. How each message
 travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page loads its letters from Google Fonts, so Google sees that a browser opened it.
 
 ## What does not work yet
@@ -345,6 +370,8 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
   address of her own: on another phone she cannot be the one who started it again. Starting a club, its invitation, its door and its letters were tried with browsers driven by a script and a made-up
   sheet for sharing, not with a real phone or a messenger's own browser. The club's page takes the day from the phone's clock: a phone whose clock is wrong offers wrong days, and the
   server refuses only an hour that is over.
+- **A club that anybody may find is looked after by whoever started it, and by nobody else.** The guard is a machine: it can let an unkind letter by, and stop a kind one ([what it did with forty sentences a language](#the-shelf-of-clubs)). Nobody is told when it stops something. There is no way to
+  tell anybody that a letter should not be there. The app's own clubs have no starter, so nobody can be taken out of them. Two strangers have never met in one: it was tried by scripts alone.
 - **A letter can come with another meaning,** about one in twelve in our one measure ([above](#letters)); that is why the writer's own words stand under it. Nobody can answer one letter by itself or write to one
   person, a letter cannot be heard, and nothing tells you outside the app that somebody has written: a small light at "Club" does, when you open it. Svaram does not read letters and says nothing to them, also where
   the story is told wrong in one.
