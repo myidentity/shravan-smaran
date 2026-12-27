@@ -15,6 +15,7 @@ from book.sarvam import KEY_NAME, client_from_environment
 from book.vectors import Vectors
 from server.db import open_db
 from worker.asking import OutOfMoney, Purse, limit_of
+from worker.guard import Guard
 from worker.in_writing import answer_in_writing, as_told, without_an_answer
 from worker.judge import Judge
 from worker.letters import LetterRoad
@@ -55,6 +56,7 @@ class WrittenAnswers:
         # The road of letters into other languages. It stands here because it shares this line of requests, and there is one of it: it counts its own seconds.
         self.letters = LetterRoad(client, self._turns, self._spending, night)
         self.shelf = way and Asking(client, way, self._turns, self._spending, limits.typed_in_turn)  # it too shares the line, and nothing else of this
+        self.guard = Guard(client, self._turns, self._spending)  # so does this
         self._under_way = {}  # {the number of its press: _Question}
         self._judges, self._tasks = set(), set()
         self._nobody_types = asyncio.Event()  # no question in writing is under way
@@ -173,7 +175,7 @@ class WrittenAnswers:
         shelf = [self.shelf.close()] if self.shelf else []
         voice = [self._synthesis.close()] if isinstance(self._synthesis, SarvamVoice) else []
         judges = [judge.close() for judge in self._judges]
-        await asyncio.gather(*tasks, *judges, self._again.close(), self._sounds.close(), *shelf, *voice, return_exceptions=True)
+        await asyncio.gather(*tasks, *judges, self._again.close(), self._sounds.close(), self.guard.close(), *shelf, *voice, return_exceptions=True)
         self._db.close()
 
 
