@@ -22,6 +22,8 @@
 .what-for.is-wrong, .plank.is-wrong { box-shadow: 0 0 0 3px var(--fig); }
 .what-for + .my-name { margin-top: 10px; }
 .what-for + .notice { margin: 9px 4px 0; }
+.starts:has(.changes) .names { --seat: calc(84px + (100dvh - 664px) * 0.1); }
+.starts:has(.wall > .notice:not(:empty)) .names { --seat: calc(70px + (100dvh - 664px) * 0.1); }
 .for-all .names { --seat: calc(84px + (100dvh - 664px) * 0.1); }
 /* where more is said, or the club's name takes two rows, the places kept free are smaller; and where it meets too, they go: no board hangs over them */
 .for-all:has(.what-for + .notice) .names, .for-all:has(.long-name) .names { --seat: 74px; }
@@ -63,21 +65,22 @@ button.place.its-door { display: block; min-height: 48px; padding: 2px 0 6px 6px
   .starts .promise-box { padding: 8px 6px 4px; }
   .starts .plank { --hang: 4px; padding: 9px 20px 11px; }
   .starts .names { --seat: 78px; }
+  .starts:has(.changes) .names, .starts:has(.long-name) .names { --seat: 62px; }
   .for-all .for-anybody { display: none; }
   .open-door .who-are-you { margin-top: 6px; }
   /* the row under the club's name takes its room from the letters in the tree */
   .writes:has(.its-door) .hang-letters:not(.of-many) li { flex-basis: 106px; font-size: 16px; }
   .writes:has(.its-door) .opens { display: none; } /* the lock says it, and the names under the letters stay in view */
-  .for-all:has(.changes):has(.what-for + .notice, .long-name) .promise-box { display: none; } /* the club's name is what stays */
-}
-@media (max-height: 740px) {
+  .starts:has(.changes):has(.notice:not(:empty), .long-name) .promise-box { display: none; } /* the club's name is what stays */
   .phone.led.crowd-of-it:has(.its-door) .promise-box .promise { font-size: 22px; } /* the day and what for, on one row */
   .led.crowd-of-it:has(.its-door) .promise br { display: none; }
 }
 @media (max-height: 660px) {
-  .for-all:has(.what-for + .notice, .long-name, .changes) .promise-box { display: none; }
-  .for-all:has(.changes):has(.what-for + .notice) .plank { --hang: 0px; padding: 5px 20px 7px; }
-  .for-all:has(.changes):has(.what-for + .notice) .plank small { display: none; }
+  .starts .names { --seat: 62px; }
+  .starts:has(.changes) .promise-box, .for-all:has(.what-for + .notice, .long-name) .promise-box { display: none; }
+  .starts:has(.changes):has(.notice:not(:empty)) .plank { --hang: 0px; padding: 5px 20px 7px; }
+  .starts:has(.changes):has(.notice:not(:empty)) .plank small { display: none; }
+  .starts:has(.changes):has(.notice:not(:empty)) .names { --seat: 54px; }
   /* the row under the club's name takes its room from the sentence under the day, and the figures still stand below the tree */
   .led:has(.its-door) { --seat: 66px; }
   .led:has(.its-door):not(.writes) .promise-box p { display: none; }

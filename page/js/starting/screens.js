@@ -16,6 +16,7 @@ import { MOST } from "./model.js";
 
 const LONG = 20; // letters of the club's name: more than this is set smaller on its board
 const LEAN_ON_THE_WALL = 3; // so many friends have room for their whole figure
+const TWO_ROWS = 7; // so many of them stand in two rows, and leave the choice its own. Whoever has given more names sends an invitation
 const STEP = { how: 1, people: 2, name: 2, our_name: 2, when: 2 };
 const SCREENS = { how, people, name: aName, our_name: ourName, when: theHour, letter: ({ invitation, copied }) => letter(invitation, copied) };
 
@@ -113,7 +114,7 @@ function people(starting, say, _, { line, typing }) {
     field: field(html`${low}${!many && ourName}`),
     wall: html`${anybody ? html`${anybodys()}${whatFor(starting, own, say)}` : many ? crew(starting, say) : onTheWall(starting, say)}${herRow(starting, say)}${many
       ? html`<div class="pair" data-key="pair">${changes("our_name", starting.clubName, null, say.starting("our_name"))}${meets && changes("when", hour, null, first)}</div>`
-      : meets && changes("when", hour, first)}${choice(starting, own)}${said(starting, say, line)}${send}`,
+      : meets && changes("when", hour, first)}${(anybody || starting.friends.length <= TWO_ROWS) && choice(starting, own)}${said(starting, say, line)}${send}`,
   });
 }
 

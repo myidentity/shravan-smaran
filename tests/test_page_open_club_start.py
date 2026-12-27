@@ -6,7 +6,7 @@ import pytest
 from tests.page_starting_browser import STARTED, browser, club, live, press, starts, until, words  # noqa: F401
 from tests.page_starting_screens import _keyboard
 from tests.phone import words_in
-from tests.test_page_starting import plank, ready, wanted
+from tests.test_page_starting import add, plank, ready, wanted
 
 pytestmark = pytest.mark.browser
 CODES = pytest.mark.parametrize("code", ["en", "kn"])
@@ -44,6 +44,16 @@ def test_it_is_off_until_she_turns_it_on_and_then_nobody_waits_by_name(club, sta
     press(page, "anybody_finds")
     assert not is_on(page) and page.locator(".chip .its-name").all_inner_texts() == ["Meera", "Nikhil"] and main_press(page) == say["starting"]["send"]
     assert page.input_value("#her-name") == "Asha" and [message["t"] for message in club.heard] == ["hello"], "nothing has been sent"
+
+
+def test_beside_seven_names_it_stands_beside_eight_there_is_no_room_and_with_one_taken_away_it_is_there_again(club, starts):
+    page = starts()
+    ready(page, *(f"Friend {k}" for k in range(7)))
+    assert page.locator("[data-press=anybody_finds]").count() == 1
+    add(page, "Friend 7")
+    assert page.locator(".chip .its-name").count() == 8 and page.locator("[data-press=anybody_finds]").count() == 0
+    page.locator("[data-press=take_away]").first.click()
+    assert page.locator("[data-press=anybody_finds]").count() == 1
 
 
 @pytest.mark.parametrize("way", ["together", "letters"])
