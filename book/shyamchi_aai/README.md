@@ -111,7 +111,7 @@ beforehand. The machine's ear then heard each of the 84 new lines in each langua
 
 Every odd-numbered line, of Night One and of the part of Night Two, was listened to for four seconds from the second where it should start, by Sarvam's
 `saaras:v4`. A start matches when 0.7 or more of the words heard are words said there. In part two of Night One and in Night Two, in English and Kannada, that was the recording in one voice. Since the others have theirs the storyteller's lines are the
-same recordings at new seconds, and code has found every line of the four at its second to within a thousandth.
+same recordings at new seconds, but for five that were [put right by hand](#lines-of-night-one-that-were-put-right-by-hand) later, and code has found every line of the four at its second to within a thousandth.
 
 | | Night One, part one | Night One, part two | Night Two | Lines that did not match |
 |---|---|---|---|---|
@@ -129,8 +129,9 @@ in Kannada. The check says nothing about whether a translation is right, and no 
 
 ## Lines of Night One that were put right by hand
 
-An AI that was given the app to use as a stranger would, stopped at these lines of part two. **They were put right by the AI that wrote this code, not by Sarvam's model, and no reader of Kannada has read
-them.** `night-01.en.second-read.tsv` and `night-01.kn.second-read.tsv` hold each as it was and as it is, and a test finds one more. Whoever makes this text anew (`book.text --anew`) loses them.
+An AI that was given the app to use as a stranger would, stopped at these lines of part two: it lost who speaks, or what is meant. **Seven English lines and eight Kannada ones were put right by the AI that wrote this code,
+not by Sarvam's model, and recorded anew. No reader of Kannada has read them, and no person has listened to them.** `night-01.en.second-read.tsv` and `night-01.kn.second-read.tsv` hold each as it was and as it is, and a test finds one more.
+Whoever makes this text anew (`book.text --anew`) loses them.
 
 **Lines 252 and 253 say something else than the Marathi.** There they point back at the line before them, which the app reads to nobody:
 
@@ -140,6 +141,25 @@ them.** `night-01.en.second-read.tsv` and `night-01.kn.second-read.tsv` hold eac
 | | | ಆ ಸಂಬಂಧದ ಒಂದು ನೆನಪನ್ನು ನಾನು ಹೇಳಲಿದ್ದೇನೆ. | ನನ್ನ ತಾಯಿ ಮತ್ತು ಸಾವಿತ್ರಿ ವ್ರತದ ಬಗ್ಗೆ ಒಂದು ನೆನಪನ್ನು ನಾನು ನಿಮಗೆ ಹೇಳುತ್ತೇನೆ. |
 | 253 | आतापर्यंतची ही प्रस्तावनाच होती. ("All this so far was only the introduction.") | This was merely the introduction so far. | It happened like this. |
 | | | ಇಲ್ಲಿಯವರೆಗೆ ಇದೊಂದು ಪೀಠಿಕೆಯಷ್ಟೇ ಆಗಿತ್ತು. | ಅದು ನಡೆದದ್ದು ಹೀಗೆ. |
+
+The others were held against the Marathi:
+
+| Line | What had been wrong | As it was | As it is |
+|---|---|---|---|
+| 261 | the boy calls his mother by the word for "a mother" | ನಾನು ತಾಯಿಯ ಬಳಿಗೆ ಹೋಗಿ, 'ಏನು ತಾಯಿ?' ಎಂದು ಕೇಳಿದೆ. | ನಾನು ತಾಯಿಯ ಬಳಿಗೆ ಹೋಗಿ, 'ಏನಮ್ಮಾ?' ಎಂದು ಕೇಳಿದೆ. |
+| 263 | whose feet | Shall I press the feet? | Shall I press your feet? |
+| 265 | the feet are wretched, not she or he, and she asks how much one can press them | Wretched, how many days must I press it daily still? | These wretched feet, how long can you go on pressing them, day after day? |
+| | the same: "Poor thing, how many days" | ಪಾಪ, ಪ್ರತಿದಿನ ಎಷ್ಟು ದಿನ ಒತ್ತಬೇಕು? | ಈ ಹಾಳಾದ ಕಾಲುಗಳನ್ನು ದಿನಾ ಎಷ್ಟು ಅಂತ ಒತ್ತುವುದು? |
+| 266 | a mother does not say "sir" to her small son | ನೀನು ಕೂಡ ಸುಸ್ತಾಗಿರಬೇಕು, ಅಯ್ಯಾ. | ನಿನಗೂ ಸುಸ್ತಾಗಿರಬೇಕು, ಕಂದಾ. |
+| 270 | the same, and what she says sounded like a question | ಅಮ್ಮ ಮತ್ತೆ ಹೇಳಿದರು, "ಶ್ಯಾಮ್, ನೀನು ದಿನವಿಡೀ ಕೆಲಸ ಮಾಡಿ ಸುಸ್ತಾಗುತ್ತೀಯಾ, ಅಯ್ಯಾ. | ಅಮ್ಮ ಮತ್ತೆ ಹೇಳಿದರು, "ಶ್ಯಾಮ್, ನೀನು ದಿನವಿಡೀ ಕೆಲಸ ಮಾಡಿ ಸುಸ್ತಾಗುತ್ತೀಯ, ಕಂದಾ. |
+| 273 | he asks whether he ever said no | "Mother, haven't I ever said no?" | "Mother, have I ever said no?" |
+| 274 | the storyteller's words stood in quotation marks | "I said." | I said. |
+| 275 | she is moved, and her answer goes on after "No" | Mother said with emotion, "No." | Mother was deeply moved. She said, 'No. |
+| 276 | words that make no sentence. The new one says "no" with the word that he asks with in 273 | ನೀನು ಎಂದಿಗೂ ಇಲ್ಲೆ ಅಂತ ಹೇಳ್ತಾ ಇಲ್ಲೆ, ನೋಡು, ನಾಳೆಯಿಂದ ವಟಸಾವಿತ್ರಿ ವ್ರತ ಶುರುವಾಗ್ತದೆ. | ನೀನು ಎಂದೂ ಬೇಡ ಅನ್ನುವುದಿಲ್ಲ. ನೋಡು, ನಾಳೆಯಿಂದ ವಟಸಾವಿತ್ರಿ ವ್ರತ ಶುರುವಾಗುತ್ತದೆ. |
+| 340 | God was arrested. The Marathi says that Pundalik bound him and brought him; "by his devotion" was added, for that is how the legend means it | ದೇವರನ್ನು ಬಂಧಿಸಿ ತರುವಂತಾದನು. | ಅವನು ತನ್ನ ಭಕ್ತಿಯಿಂದ ದೇವರನ್ನೇ ಕಟ್ಟಿ ಕರೆತಂದನು. |
+
+The machine's ear heard the beginning of all fifteen where they should be, and each line of the mother's and the boy's among them, and Kannada line 252, from beginning to end. The other lines are the recordings that they were, at new seconds. Measured with the new ones, no two of the three voices stand nearer to each other than 3.9 semitones in either language. None of the three cards that are given
+rests on a line of these tables.
 
 ## Six lines of Night Two that were put right by hand
 
