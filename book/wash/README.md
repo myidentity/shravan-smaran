@@ -88,6 +88,8 @@ Two come back by ear: `07` at line 10037, where the palace is said to be deserte
 
 Two come back by ear: `02` at line 10072, where all of it is gone like a scent on the wind, and `06` at line 10099, where he counts up what he is by day. **Nobody is on them but him:** in this part he hears people
 and sees nobody, and no picture knows better than he: no foot, no shadow, no ring on the water, no fountain that runs, no lamp in the palace. `tests/test_wash_stones_two.py` counts the heads.
+**Nor may anything look like somebody.** The far doors of the hall had a small round window over each at first: on a phone, in the dark, that was a row of people in hoods behind him. Now they are broad, with panes, and nothing stands over a door or above a pillar but an open lotus; two windows
+over the wings of the doors at dusk were first heads, then eyes, and are gone. Whoever changes these looks at them small and with half-closed eyes.
 
 ## The programs
 
@@ -157,7 +159,7 @@ In its second part:
 
 - the kitchen: the clay hearth, the pot of copper, which spices they are, the lamp on the shelf
 - his cart with its red box and the brown horse; the hills and the fields on the way to his work; which trees stand along the road, and that one sees the palace from it
-- how the pillars, the arches and the flowers on them look, and that the arches are scalloped as those of the bath; the seven doors of the hall by day and the three at dusk, their wooden wings, the rail outside
+- how the pillars, the arches and the lotus over each pillar look, and that the arches are scalloped as those of the bath; the seven doors of the hall by day and the three at dusk, their wooden wings, the rail outside
 - that he keeps his hat on as he listens, and has it in his hand when he laughs
 
 The rooms, the clothes and the faces are guesses too, and many of the faces are alike.

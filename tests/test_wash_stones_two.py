@@ -11,7 +11,7 @@ from PIL import Image, ImageChops
 
 from book.night import BOOKS, lines_in
 from book.pictures import load_pictures, pictures_file
-from book.wash import people
+from book.wash import great_hall, people
 from book.wash.__main__ import main
 from book.wash.make import OF_EVERY_BOOK, a_browser, as_webp, file_of, made, painted, where
 from book.wash.travellers import YOUNG
@@ -163,6 +163,16 @@ def test_nobody_is_on_them_but_the_stranger_and_he_where_a_line_puts_him(heads, 
     drawing = PICTURES[name][1]()
     assert heads == ([YOUNG] if name in WITH_HIM else [])
     assert (YOUNG in drawing) == (name in WITH_HIM)
+
+
+@pytest.mark.parametrize("name", ["08", "09", "10", "11"])
+def test_no_door_of_the_hall_has_the_outline_of_somebody(monkeypatch, name):
+    """A narrow door with a small round window over it is a body with a head, small and in the dark. So no opening stands above another, and each is at least half as broad as high."""
+    seen, real = [], great_hall.opening
+    monkeypatch.setattr(great_hall, "opening", lambda x, foot, w, high, bow: seen.append((x, foot, w, high + bow)) or real(x, foot, w, high, bow))
+    PICTURES[name][1]()
+    assert len(seen) >= 3 and len({foot for _, foot, _, _ in seen}) == 1, "all of them stand on the floor"
+    assert len({x for x, *_ in seen}) == len(seen) and all(w >= .5 * high for _, _, w, high in seen)
 
 
 @pytest.mark.parametrize("name", ["07", "08", "09", "10", "11"])

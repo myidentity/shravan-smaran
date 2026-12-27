@@ -58,16 +58,14 @@ def row(size, look, colour, brush, pillars, spacing=300, shift=0):
 
 
 def carving(places, spring, size, look):
-    """Over each pillar a flower and a stem of leaves, cut into the stone between two arches."""
+    """Over each pillar an open lotus, cut into the stone between two arches; without a stem and leaves, which in the dark would be a head and two arms."""
     out = ""
     for x in places:
-        y, s = spring - 62 * size, size
+        y, s = spring - 46 * size, size * 1.25
         petals = "".join(f"M{n(x)} {n(y)}q{n(math.cos(a - .5) * 7 * s)} {n(math.sin(a - .5) * 7 * s)} {n(math.cos(a) * 11 * s)} {n(math.sin(a) * 11 * s)}"
             f"q{n(-math.cos(a + .5) * 4 * s)} {n(-math.sin(a + .5) * 4 * s)} {n(-math.cos(a) * 11 * s)} {n(-math.sin(a) * 11 * s)}"
             for a in (k * math.tau / 8 for k in range(8)))
-        stem = f"M{n(x)} {n(y + 13 * s)}L{n(x)} {n(y + 52 * s)}" + "".join(f"M{n(x)} {n(y + d * s)}q{n(side * 7 * s)} {n(-8 * s)} {n(side * 10 * s)} {n(-1 * s)}"
-            for d in (28, 42) for side in (-1, 1))
-        out += line(petals + stem, look["carve"], .7 + s)
+        out += line(petals, look["carve"], .5 + .8 * s)
     return f'<g filter="url(#dry)" opacity=".62">{out}</g>'
 
 
@@ -87,14 +85,16 @@ def opening(x, foot, w, high, bow):
 
 
 def last_wall(look, foot, doors=7, wide=58, size=.27):
-    """The far side of the hall: a row of open doors, a small window over each. What is outside shows in them, and nobody."""
+    """The far side of the hall: a row of broad doors with panes in them. What is outside shows through, and nobody. **No door has a light of its own over it, and none is narrow under a round head:** small and in the dark
+    such a door is somebody in a hood, and there is nobody."""
     d = corners([(-40, foot), (-40, -160), (430, -160), (430, foot)])
     out = f'<g filter="url(#dry)">{path(d, look["far"], opacity=".6")}</g>' + wash(path(d, look["far"]), "wall2")
     for k in range(doors):
         x = EYE[0] + (k - (doors - 1) / 2) * wide
-        door, edge = opening(x, foot, wide * .5, 150 * size, 62 * size)
-        window, rim = opening(x, foot - 232 * size, wide * .25, 2 * size, 34 * size)
-        out += keep_white(door + window) + wash(path(door + window, look["out"]), "skin2", .95) + ink(edge, rim, w=.6, op=.5)
+        w, high = wide * .68, 178 * size
+        door, edge = opening(x, foot, w, high, 24 * size)
+        bars = f"M{n(x)} {n(foot)}L{n(x)} {n(foot - high - 14 * size)}" + "".join(f"M{n(x - w / 2)} {n(foot - high * t)}L{n(x + w / 2)} {n(foot - high * t)}" for t in (.3, .65, 1))
+        out += keep_white(door) + wash(path(door, look["out"]), "skin2", .95) + ink(edge, w=.6, op=.5) + f'<g filter="url(#dry)" opacity=".8">{line(bars, look["far"], 9 * size)}</g>'
     return out
 
 
@@ -130,26 +130,23 @@ def leaf(x, foot, w, high, side, look):
 
 
 def far_side(look, foot):
-    """Three great doors with their wings open, and a window between each two."""
+    """Three great doors with their wings open. The windows are in the walls beside us: two small ones over these wings were heads over shoulders, and two broad ones a pair of eyes."""
     wall = corners([(58, foot), (58, 10), (332, 10), (332, foot)])
     out = f'<g filter="url(#dry)">{path(wall, look["near"], opacity=".5")}</g>' + wash(path(wall, look["near"]), "wall1")
     band = corners([(58, 170), (332, 170), (332, 174), (58, 174)]) + corners([(58, 180), (332, 180), (332, 182), (58, 182)])
     out += f'<g filter="url(#dry)" opacity=".6">{path(band, look["carve"])}</g>'
-    for x, y, w, high, bow in ((195, foot, 58, 74, 30), (103, foot, 42, 60, 22), (287, foot, 42, 60, 22), (149, 244, 18, 22, 10), (241, 244, 18, 22, 10)):
-        shape, edge = opening(x, y, w, high, bow)
-        out += keep_white(shape) + wash(path(shape, "url(#evening)"), "skin2") + outside(x, y, w, foot)
-        out += ink(edge, w=.9, op=.6) + (ink(f"M{x} {y}L{x} {y - high - bow}M{x - w / 2} {y - high * .5}L{x + w / 2} {y - high * .5}", w=1, op=.6) if w < 20 else "")
-        if w > 20:
-            out += "".join(leaf(x + side * w / 2, foot, w * .42, high, side, look) for side in (-1, 1))
+    for x, w, high, bow in ((195, 58, 74, 30), (103, 42, 60, 22), (287, 42, 60, 22)):
+        shape, edge = opening(x, foot, w, high, bow)
+        out += keep_white(shape) + wash(path(shape, "url(#evening)"), "skin2") + outside(x, w, foot)
+        out += ink(edge, w=.9, op=.6)
+        out += "".join(leaf(x + side * w / 2, foot, w * .42, high, side, look) for side in (-1, 1))
     return out
 
 
-def outside(x, y, w, foot):
-    """What is seen of the evening through an opening down to `y`: the hills, and before a door the rail of the veranda."""
+def outside(x, w, foot):
+    """What is seen of the evening through a door: the hills, and before it the rail of the veranda."""
     a, b = x - w / 2 + .6, x + w / 2 - .6
-    hills = f"M{n(a)} {foot - 34}Q{n(x)} {n(foot - 44 + 6 * math.sin(x))} {n(b)} {foot - 32}L{n(b)} {n(y)}L{n(a)} {n(y)}Z"
-    if y < foot - 34:
-        return ""
+    hills = f"M{n(a)} {foot - 34}Q{n(x)} {n(foot - 44 + 6 * math.sin(x))} {n(b)} {foot - 32}L{n(b)} {foot}L{n(a)} {foot}Z"
     rail = f"M{n(a)} {foot - 17}L{n(b)} {foot - 17}" + "".join(f"M{n(a + k * 5)} {foot - 17}L{n(a + k * 5)} {foot - 1}" for k in range(1, int(w / 5)))
     return wash(path(hills, "#5a5490"), "skin3", .9) + f'<g filter="url(#dry)" opacity=".85">{line(rail, "#cdc6de", 1.5)}</g>'
 
