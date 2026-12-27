@@ -11,6 +11,7 @@ from worker.told import NO_LINE
 log = logging.getLogger(__name__)
 
 WITHIN = 1.5  # seconds for all its requests together
+ANSWERS_FROM = 0.9  # in every language, measured on 75 questions: the surest line for one that no line answers had 0.85, and most of the right ones have more than this
 SHOWN_FROM = {"en": 0.7}  # {language: likelihood}, measured: a line that is less likely is wrong too often there to be shown
 
 
@@ -21,12 +22,12 @@ class RestsOn:
 
 
 async def rests_on(told, answer, ask, begin):
-    """The RestsOn of this answer, or None. `begin(state, questions)` starts one request and gives its task, which comes to its
+    """The RestsOn of this answer, or None; without an answer, that of the line which answers the question itself. `begin(state, questions)` starts one request and gives its task, which comes to its
     end also when nobody waits for it any more."""
     found = []
     try:
         async with asyncio.timeout(WITHIN):
-            for state, questions in told.rests_on(answer):
+            for state, questions in told.rests_on(answer) if answer is not None else told.answered_by():
                 looks = await asyncio.shield(begin(state, questions))
                 found.append(likeliest(looks["line"].probabilities))
     except Exception as problem:  # also when it takes too long, or no money is left for it
@@ -35,7 +36,7 @@ async def rests_on(told, answer, ask, begin):
     best = max(filter(None, found), key=lambda one: one.likelihood, default=None)
     if best is None or best.line > ask.line or best.line not in told.lines:  # there was no later one to choose, and none that is read to nobody; this looks once more
         return None
-    return best if best.likelihood >= SHOWN_FROM.get(ask.language, 0.0) else None
+    return best if best.likelihood >= (ANSWERS_FROM if answer is None else SHOWN_FROM.get(ask.language, 0.0)) else None
 
 
 def likeliest(probabilities):

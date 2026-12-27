@@ -8,7 +8,7 @@ import pytest
 
 from tests.stand_in import refused, written
 from tests.worker_stand_ins import (
-    ANNA, BINA, Sarvam, club_in, looks, notebook_of, now, play, press, proof, purse_in, spend_everything, stands_on,
+    ANNA, BINA, NO_LINE_ANSWERS_IT, Sarvam, club_in, looks, notebook_of, now, play, press, proof, purse_in, spend_everything, stands_on,
 )
 from worker.asking import OutOfMoney
 from worker.judge import Judge
@@ -275,30 +275,37 @@ def test_if_no_line_tells_it_either_the_book_has_not_told_it_yet(ask_judge, line
     assert ask_judge(sarvam, way="eye")[:2] == ("not_told", EN["not_told"])
 
 
-# "Why is his mother ill?", asked at the line that says what she is ill with, was taken for something that no line tells. In writing every answer is proved anyhow, so the proof decides, and not that first look.
+# Before "The book hasn't told us that yet." is shown, the lines are asked once more: "Why is his mother ill?" got that sentence at the very line that names the illness.
 
-DOUBTED = looks(told=0.14)
+UNTOLD = looks(told=0.14)
+
+
+def asked_for_a_line(sarvam):
+    return [check["questions"]["line"]["instructions"] for check in sarvam.asked_to_check if "line" in check["questions"]]
 
 
 @pytest.mark.parametrize(
-    ("proofs", "given"),
-    [([proof()], ("answer", TWO)), ([NOT_PROVED, proof()], ("answer", PLAIN_ANSWER)), ([NOT_PROVED, NOT_PROVED, stands_on({5: 0.99})], ("not_told", EN["not_told"]))],
+    ("checks", "text"),
+    [([UNTOLD], TWO), ([looks()], EN["not_told"]), ([looks(), NOT_PROVED, NOT_PROVED, NO_LINE_ANSWERS_IT], TWO)],
+    ids=["no line seemed to tell it", "the writer did not find it", "its answer was not proved"],
 )
-def test_in_writing_what_no_line_seems_to_tell_is_answered_if_the_answer_is_proved_and_no_line_stands_for_it(ask_judge, proofs, given):
-    sarvam = Sarvam(checks=[DOUBTED, *proofs], writings=[written(TWO)])
-    assert ask_judge(sarvam, way="eye")[:2] == given
-    assert not any("line" in check["questions"] for check in sarvam.asked_to_check), "a line that a model picks for an answer that was not proved is no answer to a question that was doubted"
+def test_in_writing_a_line_that_answers_the_question_itself_stands_in_the_place_of_not_told(ask_judge, checks, text):
+    sarvam = Sarvam(checks=[*checks, stands_on({5: 0.9})], writings=[written(text)])
+    assert ask_judge(sarvam, way="eye")[:2] == ("line", "") and ask_judge.found[-1].line == 5
+    assert asked_for_a_line(sarvam)[-1] == 'A reader asked: "Where is it?" Which one line answers this most plainly?'
 
 
-def test_what_the_writer_itself_does_not_find_is_not_told_and_not_proved(ask_judge):
-    sarvam = Sarvam(checks=[DOUBTED], writings=[written(EN["not_told"])])
-    assert ask_judge(sarvam, way="eye")[:2] == ("not_told", EN["not_told"]) and len(sarvam.asked_to_check) == 1
+@pytest.mark.parametrize("person", [ANNA, BINA])
+@pytest.mark.parametrize("line", [stands_on({5: 0.89}), NO_LINE_ANSWERS_IT, stands_on({1: 0.99}, none=0.0), stands_on({8: 0.99}, none=0.0), refused(500)])
+def test_only_a_sure_one_that_she_can_have_heard(ask_judge, person, line):
+    sarvam = Sarvam(checks=[UNTOLD, line])
+    assert ask_judge(sarvam, person=person, way="eye")[0] == "not_told" and len(asked_for_a_line(sarvam)) == 1
 
 
-def test_aloud_and_for_what_comes_later_the_first_look_decides_as_before(ask_judge):
-    aloud, later = Sarvam(checks=[DOUBTED]), Sarvam(checks=[looks(told=0.14, later=0.4)])
-    assert ask_judge(aloud)[0] == "not_told" and ask_judge(later, way="eye")[0] == "held"
-    assert len(aloud.asked_to_check) == len(later.asked_to_check) == 1
+def test_for_what_comes_later_for_the_friends_and_aloud_no_line_is_looked_for(ask_judge):
+    for check, way, kind in ((looks(told=0.14, later=0.4), "eye", "held"), (looks(about="friends"), "eye", "not_heard"), (UNTOLD, "ear", "not_told")):
+        sarvam = Sarvam(checks=[check])
+        assert ask_judge(sarvam, way=way)[0] == kind and len(sarvam.asked_to_check) == 1
 
 
 def test_in_writing_too_an_answer_about_the_world_needs_a_proof_only_if_it_names_somebody(ask_judge):

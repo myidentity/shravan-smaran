@@ -27,7 +27,6 @@ NOT_KNOWN = "not_known"  # of the book itself, its writer or this app: the sheet
 LINE = "line"  # in writing only: the book's own line is the whole answer
 ENGLISH = "en"  # in which every answer in writing is written and proved: there the proof was measured to hold
 TO_PROVE = "to prove"
-DOUBTED = "doubted"  # in writing: no line seems to tell it, but an answer to it is given if it is proved
 THE_WORLD = "the world"  # needs no line, unless the answer names somebody of the story
 THE_BOOK = "the book"  # the book itself: proved by the sheet about it (`book/about.py`), never by a line
 
@@ -94,6 +93,8 @@ class Judge:
         answer = await self._decided(told, ask, checking, writing)
         if answer.kind == ANSWER and ask.in_writing:
             answer = await self._for_the_reader(told, ask, answer)
+        if answer.kind == NOT_TOLD and ask.in_writing and (line := await self._line(told, ask)):
+            answer = Answer(LINE, rests_on=line)
         return answer if answer.kind in (ANSWER, LINE) else Answer(answer.kind, self._sentences(ask.language)[answer.kind])
 
     async def line_under(self, ask, question, answer):
@@ -143,8 +144,8 @@ class Judge:
             log.warning("an answer was not put into %s: %s", language, type(problem).__name__)
             return None
 
-    async def _line(self, told, ask, answer):
-        """Only one that the book has in her language: nobody is shown a line in another."""
+    async def _line(self, told, ask, answer=None):
+        """The line under this answer; without one, the line that answers the question itself. Only one that the book has in her language: nobody is shown a line in another."""
         found = await rests_on(told, answer, ask, lambda state, asked: self._begin(self._check(state, asked), CHECK_SILENT))
         return found if found and self._night.line(ask.language, found.line) else None
 
@@ -157,9 +158,7 @@ class Judge:
             if kind != NOT_HEARD and (looks["itself"].noul >= ITSELF or about.is_asked_of(told.question)):
                 kind = THE_BOOK  # also where it may ask for what comes later: the sheet does not have that
             unknown = _unknown_of(about, told.question, later, language)
-            if kind == NOT_TOLD and ask.in_writing:
-                kind = DOUBTED
-            if kind not in (ANSWER, TO_PROVE, DOUBTED, THE_WORLD, THE_BOOK):
+            if kind not in (ANSWER, TO_PROVE, THE_WORLD, THE_BOOK):
                 return Answer(kind)
             text = await self._that_may_be_said(told, ask, await asyncio.shield(writing))
             if text is None:
@@ -175,7 +174,7 @@ class Judge:
                 return await self._by_the_sheet(told, text, about) or unknown
             if self._needs_no_proof(kind, ask, text, language) or await self._proved(told, text):
                 return Answer(ANSWER, text)
-            return await self._less(told, ask, text, or_its_line=kind != DOUBTED) if ask.in_writing else Answer(NOT_TOLD)
+            return await self._less(told, ask, text) if ask.in_writing else Answer(NOT_TOLD)
         except OutOfMoney:
             raise
         except Exception as problem:  # whatever went wrong: an answer that was not checked is not said
@@ -210,12 +209,12 @@ class Judge:
                 return Answer(ANSWER, one, by_the_sheet=True)
         return None
 
-    async def _less(self, told, ask, text, or_its_line):
-        """What may be said of an answer in writing that says more than the lines: its first sentence, or the line alone, or nothing. `or_its_line`: not where no line seemed to tell it."""
+    async def _less(self, told, ask, text):
+        """What may be said of an answer in writing that says more than the lines: its first sentence, or the line alone, or nothing."""
         first = first_sentence(text)
         if first != text and await self._proved(told, first):
             return Answer(ANSWER, first)
-        line = await self._line(told, ask, first) if or_its_line else None
+        line = await self._line(told, ask, first)
         return Answer(LINE, rests_on=line) if line else Answer(NOT_TOLD)
 
     async def _proved(self, told, text):

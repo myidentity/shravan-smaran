@@ -130,6 +130,8 @@ PROOF_BY_THE_SHEET = {
 
 RESTS_ON = 'A reader asked: "{question}" and is told: "{answer}" Which one line tells this most plainly?'
 NO_LINE, NO_LINE_TELLS = "none", "no single line tells it, or it needs none: what a word means, a custom, a place."
+ANSWERED_BY = 'A reader asked: "{question}" Which one line answers this most plainly?'  # without an answer: before a reader is told that the book has not told it yet
+NO_LINE_ANSWERS = "no line answers it: the lines tell only something near it, or nothing of it."
 LINES_AT_ONCE = 250  # a choice holds 255 at most
 
 
@@ -191,12 +193,18 @@ class Told:
     def rests_on(self, answer):
         """[(state, questions)]: which line of the book stands under this answer, one request for each stretch of the lines that may be
         told. There is no other line in them, so none that comes later can be chosen."""
-        asked = RESTS_ON.format(question=self.question, answer=answer)
+        return self._which_line(RESTS_ON.format(question=self.question, answer=answer), NO_LINE_TELLS)
+
+    def answered_by(self):
+        """The same of the question alone: which line answers it."""
+        return self._which_line(ANSWERED_BY.format(question=self.question), NO_LINE_ANSWERS)
+
+    def _which_line(self, asked, none):
         numbers = list(self.lines)
         for start in range(0, len(numbers), LINES_AT_ONCE):
             stretch = {f"{number:03}": self.lines[number] for number in numbers[start : start + LINES_AT_ONCE]}
             state = STATE.format(who=self.who, lines=as_told(self.book, dict(zip(numbers[start:], stretch.values())), lambda number, words: f"{number:03}\t{words}"))
-            choice = {"type": "choice", "instructions": asked, "criteria": stretch | {NO_LINE: NO_LINE_TELLS}}
+            choice = {"type": "choice", "instructions": asked, "criteria": stretch | {NO_LINE: none}}
             yield state, {"line": choice}
 
 
