@@ -137,9 +137,11 @@ def test_at_the_milestones_end_he_is_told_that_it_is_not_here_and_led_where_the_
         page.wait_for_selector(".phone.the-end")
     else:
         page.wait_for_selector("article.page")
+        counts = lambda: app.her["furthest"] >= seen(page)[-1]  # a screen that is left before it has counted, also the first one, leaves the next one ahead of him
+        wait_for(page, counts)
         while seen(page)[-1] < last:
             scroll_to(page, seen(page)[-1])
-            page.wait_for_timeout(1250)
+            wait_for(page, counts)
         wait_for(page, lambda: app.her["furthest"] == last)
         page.wait_for_timeout(1300)
     types(page, WELL[code])

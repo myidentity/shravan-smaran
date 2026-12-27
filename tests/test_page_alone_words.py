@@ -1,6 +1,7 @@
 """Every word that the page of somebody who reads alone asks for is there, in both languages; and an older browser has every colour."""
 
 import re
+from functools import reduce
 
 from tests.page_server import PAGE
 from tests.phone import words_in
@@ -15,7 +16,7 @@ def test_every_word_the_page_asks_for_is_there_in_both_languages():
     assert len(asked) > 40
     for language in ("en", "kn"):
         words = words_in(language)["alone"]
-        missing = {key for key in asked if (words["label"].get(key[6:]) if key.startswith("label.") else words.get(key)) is None}
+        missing = {key for key in asked if reduce(lambda part, name: part.get(name) if isinstance(part, dict) else None, key.split("."), words) is None}
         assert missing == set(), language
 
 
