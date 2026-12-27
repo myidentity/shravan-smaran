@@ -224,3 +224,9 @@ def test_the_app_has_only_what_the_server_tells(clubs, opens):  # noqa: F811
     clubs.stands([A_SUNDAY])
     page = opens("en")
     assert names(page) == ["Sunday readers"] and page.locator(".examples button").count() == 0
+
+
+def test_a_club_in_which_nobody_has_a_language_yet_says_none(clubs, opens):  # noqa: F811
+    clubs.stands([row("w-1", "Early readers", languages=())])
+    page = opens("en")
+    assert page.locator(".of-it > span").all_inner_texts() == ["Milestone One"] and page.locator(".its-club").get_attribute("aria-label") == "Early readers. Apart, and we write. Milestone One"

@@ -24,9 +24,10 @@ export function screen(evening, say, app) {
 // ---- a club on its board
 
 const wayOf = ({ kind }, say) => say.starting("ways")[kind][0];
+/** Null where nobody there has chosen one. */
 function readIn({ languages }, say) {
   const [one, other] = languages.map((code) => say("languages")[code]);
-  return other ? say.clubs("and", { one, other }) : one;
+  return other ? say.clubs("and", { one, other }) : one ?? null;
 }
 const byUs = (club, say) => club.ours && html`<span class="by-us">${say.clubs("by_us")}</span>`;
 function own(text, kind) {
@@ -39,8 +40,8 @@ function board(club, say, why = null) {
   const isTheirs = why === null || why === club.about;
   const label = [club.name, why ?? club.about, wayOf(club, say), readIn(club, say), nightName(say, club.night), club.ours && say.clubs("by_us")].filter(Boolean).map((one) => one.replace(/[.\s]+$/, "")).join(". ");
   return html`<li data-key="${club.id}"><button type="button" class="its-club" data-press="one_club" data-value="${club.id}" aria-label="${label}">${way(club.kind)}<span class="word-on">${
-    own(club.name, "club-name")}${isTheirs ? club.about && own(club.about, "its-words") : html`<span class="reason">${why}</span>`}<span class="in-its-way">${wayOf(club, say)}</span><span class="of-it"><span>${
-    readIn(club, say)}</span> <span>${nightName(say, club.night)}</span></span>${byUs(club, say)}</span>${draw("sign", "next")}</button></li>`;
+    own(club.name, "club-name")}${isTheirs ? club.about && own(club.about, "its-words") : html`<span class="reason">${why}</span>`}<span class="in-its-way">${wayOf(club, say)}</span><span class="of-it">${
+    readIn(club, say) && html`<span>${readIn(club, say)}</span> `}<span>${nightName(say, club.night)}</span></span>${byUs(club, say)}</span>${draw("sign", "next")}</button></li>`;
 }
 
 /** The first row. Wherever one of the three is to be seen it says that the app plays them. */
