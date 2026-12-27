@@ -273,6 +273,21 @@ def test_somebody_else_who_asks_sees_as_ever_that_they_ask_and_not_what(club, op
     assert page.locator(FIELD).count() == 0
 
 
+def test_the_arrow_while_her_words_are_on_their_way_leads_back_and_no_field_opens_by_itself_later(club, opens):  # noqa: F811
+    page = no_microphone(into_the_talk(club, opens, clock=True))
+    page.locator(FIELD).fill(WHY)
+    page.clock.run_for(900)
+    page.locator('button[data-press="send_svaram"]').click()
+    page.clock.run_for(900)
+    page.locator('button[data-press="back_to_talk"]').click()
+    page.wait_for_selector('button[data-press="ask_svaram"]')
+    page.clock.run_for(40_000)
+    assert page.locator(FIELD).count() == 0 and page.get_by_text("That did not work").count() == 0
+    page.locator('button[data-press="ask_svaram"]').click()
+    page.wait_for_selector(FIELD)
+    assert in_the_field(page) == WHY and page.locator(FIELD).get_attribute("readonly") is None
+
+
 UNSETTLED = """() => { let times = 0; Object.defineProperty(HTMLTextAreaElement.prototype, "scrollHeight", { configurable: true, get: () => (times++ % 2 ? 41 : 57) }); }"""
 
 
