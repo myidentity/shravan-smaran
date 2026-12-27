@@ -207,8 +207,8 @@ Then `sarvam-prism` looks at each: is this book of the kind that was asked for, 
 be shown, because the page draws a book by its key in that file and never by words that a model wrote. If nothing suits, the shelf says so. Where only books suit that are not here yet, they come all the same, and before them stands the nearest that can be read, under a sentence that says what it is: code takes it from the order of nearness, and no model is asked for it.
 Under the field stand up to three examples, one for each book that can be read here; code puts that book first. What is asked in another language than English is put into English first: asked in Kannada as it was, the ghost story lay thirteenth of the twenty that stood there then.
 
-How well, by `python -m tests.shelf`: twenty requests in each language, written before any was tried. Ten of ten that one book suits brought it, in English and in Kannada; six of six that several suit brought two or more of them; four of four that nothing here suits brought nothing. An asking took half a second in the middle and cost one to two paise.
-These are the numbers of the third run: what the first two showed was mended, so the same forty requests have helped to make it, and others may do less well. An AI wrote the Kannada ones, and no reader of Kannada has read them or the sentences that came.
+How well, by `python -m tests.shelf`: twenty-one requests in each language, written before any was tried. Of eleven that one book suits all brought it in English and ten in Kannada; of six that several suit six and five brought two or more of them; four of four that nothing here suits brought nothing. Asked in Kannada for something to laugh about
+it brought the saddest book of the shelf, with the sentence that it brings tears. An asking took half a second or less in the middle and cost one to two paise. These are the numbers of the last run: what earlier ones showed was mended, so the same requests have helped to make it, and others may do less well. An AI wrote the Kannada ones, and no reader of Kannada has read them or the sentences that came.
 
 ## A book from a scan
 
