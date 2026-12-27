@@ -202,7 +202,6 @@ def test_her_words_and_those_of_a_starter_are_no_part_of_what_the_model_is_told_
 @pytest.mark.parametrize("language", ["en", "kn"])
 def test_what_the_model_is_told_speaks_of_clubs_of_no_night_and_of_nobody_who_reads_there(language):
     task = Clubs.choose
-    assert "The Kannada word for such a club is ಬಳಗ, and no other." in task
     assert "book to read" not in task and "at most {letters}" in task and "how many" in task and not re.search(r"\bnights?\b", " ".join((task, Clubs.holds, Clubs.of_that_kind, Clubs.into_english)), re.IGNORECASE)
 
 
@@ -218,6 +217,17 @@ async def test_one_asking_costs_eighteen_paise_at_most_and_no_more_than_was_set_
         first.setdefault(line["request"], line["rupees"])  # what each can cost at the most
     asking = ClubsAsked(sarvam, wire.way(), Turns(5), Spending(purse_in(tmp_path), Limits(), lambda: NOW), 20)
     assert len(first) == 4 and sum(first.values()) <= asking._needs <= 0.18
+
+
+@pytest.mark.parametrize(("language", "said"), [("en", False), ("kn", True)])
+def test_the_apps_kannada_word_for_a_club_is_said_to_who_writes_kannada_alone(run, language, said):
+    """Told of it for English too, the model wrote "This ಬಳಗ lets each write": no sentence of it could stand."""
+
+    async def walk(desk):
+        desk.take(language=language)
+
+    task = run(walk).sarvam.asked_to_write[-1]["messages"][0]["content"]
+    assert ("that word is ಬಳಗ" in task) is said and (re.search(r"[ಀ-೿]", task) is not None) is said
 
 
 # The vectors

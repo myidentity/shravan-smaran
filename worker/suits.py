@@ -71,6 +71,7 @@ class Books:
     called = "books"  # in what a model is given, and in what it gives back
     into_english, choose, holds, of_that_kind = INTO_ENGLISH, CHOOSE, HOLDS, OF_THAT_KIND
     beside = {}  # what holds for every row, and stands beside them where they are checked
+    its_word = {}  # {language: what is said, in that language alone, of the word for such a row}
     signs = 200  # bytes that a question about one takes beside its words: its name twice, and signs
 
     @staticmethod
@@ -160,7 +161,7 @@ async def as_numbers(way, purse, words):
 def asked_to_choose(rows, text, english, language, of=Books):
     """The messages. Her words stand in the JSON of the second one, as a value of it: a quotation mark in them ends nothing."""
     into = LANGUAGES[language]
-    task = of.choose.format(language=into.name, script=into.script_name, letters=LETTERS_ASKED_FOR, words=ABOUT_WORDS[language])
+    task = of.choose.format(language=into.name, script=into.script_name, letters=LETTERS_ASKED_FOR, words=ABOUT_WORDS[language], its_word=of.its_word.get(language, ""))
     wish = {"they_say": text} | ({"in_english": english} if english else {})
     given = json.dumps({**wish, of.called: [of.row(one, language) for one in rows.values()]}, ensure_ascii=False)
     return [{"role": "system", "content": task}, {"role": "user", "content": given}]
