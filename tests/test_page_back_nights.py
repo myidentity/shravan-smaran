@@ -159,7 +159,7 @@ def test_without_a_line_each_night_still_does_what_it_says(alone, opens, way):  
     page.wait_for_timeout(1300)
     tap(page, "leave")
     page.wait_for_selector(".phone.home")
-    assert [row["does"] for row in moons(page)] == ["And then?", "Once more", None] and alone.said("restart") == []
+    assert [row["does"] for row in moons(page)] == ["Read on" if way == "eye" else "And then?", "Once more", None] and alone.said("restart") == []
     assert page.locator(".phone h1").inner_text() == "You reached Milestone Two."
 
 

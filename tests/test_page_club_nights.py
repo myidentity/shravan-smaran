@@ -70,7 +70,7 @@ def test_who_has_not_begun_night_two_fetches_nothing_of_it(club, phone, make, ki
 
 
 @pytest.mark.parametrize("started", [False, True])
-@pytest.mark.parametrize(("make", "says"), [(one_read, "On to Milestone Two"), (in_two, "And then?"), (two_read, None)])
+@pytest.mark.parametrize(("make", "says"), [(one_read, "On to Milestone Two"), (in_two, "Read on"), (two_read, None)])
 def test_beside_the_talk_stands_what_she_can_read_next(club, phone, make, says, started):  # noqa: F811
     make(club, "en", started=started)
     page = opened(phone)
@@ -93,7 +93,7 @@ def test_while_night_two_is_not_here_who_has_finished_has_nothing_to_go_on_with(
 
 
 def test_from_the_room_she_can_begin_it_too_and_go_on_in_it(club, phone):  # noqa: F811
-    for make, says in ((one_read, "On to Milestone Two"), (in_two, "And then?")):
+    for make, says in ((one_read, "On to Milestone Two"), (in_two, "Read on")):
         make(club, "en")
         page = opened(phone)
         tap(page, "come_in")

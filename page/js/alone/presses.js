@@ -21,6 +21,7 @@ export const PRESSES = {
   book: (reader) => (reader.shelf.close(), OF_THE_CARDS.book(reader)),
 
   club: () => location.assign(clubAddress()),
+  to_her_club: () => location.assign(clubAddress()),
   to_letters: (_, night) => goToTheLetters(night),
   not_you: () => (changeOver(), location.reload()), // as whoever opens this phone's own book
 
@@ -152,6 +153,7 @@ export const PRESSES = {
     if (reader.place === "asking") return void reader.talk.stop();
     if (reader.way === "eye" && reader.question?.phase === "answer") return goOn(reader, "eye");
     close(reader);
+    if (reader.place === "ended") return standsAtTheEnd(reader);
     reader.draw();
   },
 };
@@ -184,7 +186,7 @@ function into(reader, way) {
     return reader.read(reader.line);
   }
   reader.book.stop();
-  if (before === "ear") reader.listened = reader.line;
+  if (before === "ear" && reader.reached >= reader.line) reader.listened = reader.line; // who has heard nothing of it yet listened up to nowhere
   if (before !== "eye" || from === "door") Object.assign(reader, { opening: reader.line, last: null }); // else it opens where it stood
 }
 
@@ -192,11 +194,18 @@ function into(reader, way) {
 const another = ({ rows, open }, number) => (number === undefined ? null : rows.find((row) => row.number === Number(number) && row.number !== open.number) ?? null);
 const of = (row) => (row ? { night: row.number } : {});
 
+/** The end itself, without a line once more. The server had her at a question. */
+function standsAtTheEnd(reader) {
+  reader.place = "ended";
+  reader.draw();
+  reader.bring();
+}
+
 /** "And then?", and changing over. `other`: the row of another night, which she opens with this press. */
 function goOn(reader, way, other = null) {
-  const { place, line } = reader;
+  const { place, line, isAfterTheLastLine } = reader;
   close(reader);
-  if (place === "ended" && way === "ear" && !other) return reader.draw(); // there is nothing after it
+  if (isAfterTheLastLine && way === "ear" && !other) return standsAtTheEnd(reader); // there is nothing after it
   if (other) reader.turnTo(other);
   into(reader, way);
   reader.tell("go_on", { way, ...(place === "reading" ? { line } : {}), ...of(other) });

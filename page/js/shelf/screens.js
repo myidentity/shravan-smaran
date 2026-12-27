@@ -31,7 +31,8 @@ function stageIn({ id }, { shelf, books }) {
 /** The same for whoever has the screen read out. */
 const STAGES = { inside: (say) => say.shelf("label.inside"), finished: (say) => say.shelf("label.finished") };
 const isOneOfMany = ({ told }) => told.books.filter(({ nights }) => nights).length > 1;
-const under = (book, say) => html`<span class="written">${written(book, say)}</span><span class="${book.nights ? "how-much" : "waits-for"}">${here(book, say)}</span>`;
+/** `stage`: that she has begun it stands there in words too, beside the moon on its cover. */
+const under = (book, say, stage = null) => html`<span class="written">${written(book, say)}</span><span class="${book.nights ? "how-much" : "waits-for"}">${here(book, say)}</span>${stage === "inside" && html`<span class="has-begun">${STAGES.inside(say)}</span>`}`;
 const lamp = (book, reader) => book.nights && (stageIn(book, reader) === "finished" ? html`<i class="lamp-on read">${draw("sign", "done")}</i>`
   : html`<i class="lamp-on">${draw("sign", "play")}</i>${stageIn(book, reader) === "inside" && html`<i class="how-far">${moonOf(1, "inside")}</i>`}`);
 
@@ -43,7 +44,7 @@ function press(book, reader, say, inside, { why = null, beside = null } = {}) {
 }
 
 const boards = (reader, say) => html`<ul class="books" aria-label="${say.shelf("label.books")}" data-key="books">${reader.shelf.told.books.map((book) =>
-  press(book, reader, say, html`${coverOf(book, reader)}${lamp(book, reader)}<span class="word-on">${under(book, say)}</span>`))}</ul>`;
+  press(book, reader, say, html`${coverOf(book, reader)}${lamp(book, reader)}<span class="word-on">${under(book, say, stageIn(book, reader))}</span>`))}</ul>`;
 
 // ---- the place where one asks
 
@@ -68,17 +69,17 @@ const hears = (reader, say) => whole(reader, say, html`<div class="row" data-key
 
 const looks = (reader, say) => whole(reader, say, html`${out(say, { press: "whole_shelf", sign: "stop", word: say("stop") })}${itsField(reader, say)}${looksAlong(say.shelf("looks"))}`, boards(reader, say));
 
-/** Straight into a book that was found: "Begin", or "And then?" where she is inside it. Not where she has come to its end, and not where one alone can be read, which has its presses at "Book". */
+/** Straight into a book that was found: "Begin", or "And then?", for whoever reads by eye "Read on", where she is inside it. Not where she has come to its end, and not where one alone can be read, which has its presses at "Book". */
 function straight(book, reader, say) {
   const stage = stageIn(book, reader);
   if (!book.nights || !isOneOfMany(reader.shelf) || stage === "finished") return null;
-  const word = stage === "inside" ? say("and_then") : say.back("begin");
+  const word = stage !== "inside" ? say.back("begin") : reader.way === "eye" ? say.letters("read_on") : say("and_then");
   return button({ press: "read_book", value: book.id, word, label: `${book.name}. ${word}`, kind: "begins" });
 }
 
 /** Up to three, each with what speaks for it. */
 function found(reader, say) {
-  const one = ({ book, why }) => press(book, reader, say, html`<span class="stands-there">${coverOf(book, reader)}${lamp(book, reader)}</span><span class="why word-on"><span class="reason">${why}</span>${under(book, say)}</span>`,
+  const one = ({ book, why }) => press(book, reader, say, html`<span class="stands-there">${coverOf(book, reader)}${lamp(book, reader)}</span><span class="why word-on"><span class="reason">${why}</span>${under(book, say, stageIn(book, reader))}</span>`,
     { why, beside: straight(book, reader, say) });
   return whole(reader, say, html`${out(say, { press: "whole_shelf", word: say.shelf("whole") })}${itsField(reader, say)}`, html`<ul class="three-found" aria-label="${say.shelf("label.books")}" data-key="found">${reader.shelf.found.map(one)}</ul>`);
 }

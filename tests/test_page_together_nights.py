@@ -251,7 +251,7 @@ def test_while_its_lines_are_late_nothing_of_night_one_is_heard_and_the_screen_s
     press(page, "start")
     page.wait_for_selector(".sheet .seeking")
     assert "The banyan tree" not in words(page) and PLAIN["en"] not in words(page)
-    assert page.evaluate("book().paused || new URL(book().src).pathname !== '/sound/en.m4a'") and page.locator(".stands-still").count() == 1
+    assert page.evaluate("book().paused || new URL(book().src).pathname !== '/sound/en.m4a'") and page.locator(".voice-of").count() == 0
     for route in held:
         route.continue_()
     page.wait_for_selector(f"p.now >> text={PLAIN_IN_TWO['en']}")

@@ -9,7 +9,7 @@ import { html } from "../../html.js";
 import { nobodyNew, sure } from "../../leaving/take_out.js";
 import { writingClub } from "../../letters/read/club_page.js";
 import { nightName } from "../../night.js";
-import { mayInvite } from "../doors.js";
+import { mayInvite, somebodyCame } from "../doors.js";
 import { figure } from "../figures.js";
 import { clock, meets, when } from "../hour.js";
 import { dots, highest, nameOf, tilt } from "../people.js";
@@ -140,11 +140,20 @@ const partHere = (club, say) => (standing(club).night === 1 ? say("part") : nigh
 // ---- one thing to do
 
 function presses(club, say) {
-  const { state } = club;
-  const send = mayInvite(club) && button({ press: "invite", sign: "give", word: say.starting("send") });
-  if (state.club.kind !== "apart") return foot(send, button({ press: "come_in", word: say("come_in"), kind: "main" }));
+  const { state } = club, { send, quiet } = invitation(club, say);
+  if (state.club.kind !== "apart") return html`${foot(send, button({ press: "come_in", word: say("come_in"), kind: "main" }))}${quiet}`;
   const onward = toHerBook(standing(club), say, "plain");
-  return foot(send && onward ? besideHerBook(standing(club), send, onward) : send || onward, button({ press: "come_in", sign: "club", word: say("to_the_talk"), kind: "main" }));
+  const talk = button({ press: "come_in", sign: "club", word: say("to_the_talk"), kind: "main" });
+  if (quiet && onward) return html`${foot(besideHerBook(standing(club), onward, talk))}${quiet}`; // one row, or a low phone has no room for the figures
+  return html`${foot(send && onward ? besideHerBook(standing(club), send, onward) : send || onward, talk)}${quiet}`;
+}
+
+/** To send it is what she who started the club does first: `send`, a press in the row. Once somebody has come, the row is for what is hers to do now, and it stays as a line under it: `quiet`. */
+export function invitation(club, say) {
+  if (!mayInvite(club)) return {};
+  const word = say.starting("send");
+  if (!somebodyCame(known(club))) return { send: button({ press: "invite", sign: "give", word }) };
+  return { quiet: html`<button type="button" class="with-others" data-press="invite" data-key="invite"><u>${word}</u></button>` };
 }
 
 /** To their own book from a club that reads apart, here and in its room. Who has not begun a night is told which one: to read the first, to begin the next. Nothing once there is none.
@@ -161,5 +170,5 @@ export const beginNight = (number, say) => say("begin_night", { night: nightName
 export const ofWords = (one, other) => html`<div class="pair of-words" data-key="pair">${one}${other}</div>`;
 export const besideHerBook = (page, other, onward) => (["not_begun", "finished"].includes(page?.mine) ? ofWords : pair)(other, onward);
 
-/** "And then?" is for who stands in the middle of it. */
-export const readOn = (say, kind = "main", word = say("and_then")) => button({ press: "read_on", sign: "play", word, kind, last: true });
+/** "Read on" is for who stands in the middle of it. Whether it is read to them there or they read it, this page is not told: so nothing says that it plays. */
+export const readOn = (say, kind = "main", word = say.letters("read_on")) => button({ press: "read_on", sign: "book", word, kind });

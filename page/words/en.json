@@ -38,6 +38,7 @@
   "listen": "Listen",
   "read": "Read",
   "and_then": "And then?",
+  "back_to_text": "Back to the text",
   "again": "Again",
   "stop": "Stop",
   "ask": "Ask the book",
@@ -157,8 +158,9 @@
    "Eleven of you are here.", "Twelve of you are here."],
   "others_read": "The others are with the book.",
   "nothing_to_prepare": "Nobody had to read anything before.",
-  "speaks_up": "Svaram knows the book, and speaks up only when a fact slips.",
-  "speaks_when_asked": "Svaram knows the book. Ask, and it answers.",
+  "speaks_up": "Svaram is the book’s helper. It speaks up only when a fact slips.",
+  "speaks_when_asked": "Svaram is the book’s helper. Ask, and it answers.",
+  "who_svaram": "Svaram is the book’s helper. It answers from the story up to where the reading is, never from what comes later.",
   "not_everybody": "Not everybody is at {night} yet.",
   "start_book": "Start the book",
   "starts": "{name} starts the book",
@@ -249,6 +251,7 @@
   "what_stays": "{name}’s place in the book stays. What {name} asked alone is deleted.",
   "let_in_again": "Let {name} come in again",
   "talk_begins": "The talk begins when somebody comes.",
+  "talk_begins_before": "{when} you meet. The talk begins when somebody comes.",
   "nobody_now": "Nobody else is here now.",
   "lost": "Lost the thread? Svaram knows the story.",
   "label": {
@@ -263,12 +266,17 @@
   "read_them": "Read them to me",
   "finished_night": "You reached {night}.",
   "finished_of": "You reached {night} of “{book}”.",
-  "from_the_evening": "From the evening at the banyan tree.",
   "so_that_it_stays": [
    "One small card, so that it stays with you.",
    "Two small cards, so that it stays with you.",
    "Three small cards, so that it stays with you."
   ],
+  "of_the_evening": [
+   "One small card from {night}.",
+   "Two small cards from {night}.",
+   "Three small cards from {night}."
+  ],
+  "not_heard_yet": "Some of it you may not have heard yet.",
   "show_it": "Show it",
   "forgot": "I forgot",
   "remembered": "I remembered",
@@ -310,6 +318,7 @@
   "next_in": "The next one comes in {n} days.",
   "tomorrow_then": ["Tomorrow, then.", "Your cards stay here in the tree."],
   "none_yet": "When you reach {night}, three small cards will hang here.",
+  "what_one_is": "On each a question from the book, and behind it the answer.",
   "see": "See the cards",
   "back_to_book": "Back to the book",
   "send": "Send it",
@@ -320,6 +329,7 @@
   "tab_book": "Book",
   "tab_cards": "Cards",
   "tab_club": "Club",
+  "today": "today",
   "label": {
    "tabs": "The places of the app",
    "cards_are_here": "Cards are here"
@@ -341,11 +351,20 @@
   ],
   "join": "Join now",
   "start_own": "Start a club of your own",
-  "near_the_end": "You come in near the end. The whole way there is yours to hear alone.",
+  "near_the_end": [
+   "The last minute of {night} is read to you all. Then you talk.",
+   "All that comes before it waits for you at “Book”."
+  ],
+  "begins_in": "It begins in",
   "now_you": "Now you. Talk, or ask Svaram.",
+  "end": "End the evening",
   "cannot_hear": "They are played, and cannot hear you. Svaram can.",
   "over_today": "The evening is over for today. The book is here, and reads to you alone.",
   "that_was": "That was the evening. The book is still here, for you alone.",
+  "heard_the_end": [
+   "You heard the end of {night}.",
+   "All that comes before it waits for you at “Book”."
+  ],
   "label": {
    "puppet": "{name}, played by the app",
    "speaking": "{name} is speaking, played by the app",
@@ -358,7 +377,10 @@
   "ways": {
    "together": ["Together", "The book reads to all of us."],
    "apart": ["Apart, then we talk", "Each when it suits."],
-   "letters": ["Apart, and we write", "No need to meet."]
+   "letters": [
+    "Apart, and we write",
+    "No need to meet."
+   ]
   },
   "next": "Next",
   "who_comes": "Who comes along?",
@@ -386,6 +408,7 @@
   "copy_again": "Copy it again",
   "copied": "Copied. Now send it to them.",
   "not_copied": "This phone did not copy it. Hold the letter, and copy it yourself.",
+  "i_copied_it": "I have copied it",
   "to_our_club": "To our club",
   "name_first": "Your own first name first.",
   "why": {
@@ -424,6 +447,7 @@
    "Apart, and we write",
    "No need to meet."
   ],
+  "new": "new",
   "wrote": {
    "one": "{a} has written.",
    "two": "{a} and {b} have written.",
@@ -450,6 +474,7 @@
    "more": "{a}, {b} and {n} others"
   },
   "it_opens": "It opens when you finish, so that nobody spoils it for you.",
+  "who_reads": "Only who is in this club reads what is written in it.",
   "finish_first": "Reach the milestone, then write to each other.",
   "nobody": [
    "Nobody has written yet.",
@@ -617,8 +642,10 @@
    "letters": "Their letters open once you have reached that milestone."
   },
   "anybody_reads": "Anybody may find this club and read what is written in it.",
+  "can_leave": "You can leave it whenever you like. What you wrote stays there, with your name.",
   "empty": ["Nobody is in it right now.", "You can make a start."],
   "come_along": "Come along",
+  "a_place": "A place for you",
   "gone": "That club is not here any more.",
   "label": {
    "clubs": "The clubs"

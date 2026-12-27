@@ -21,13 +21,13 @@ def twice(page, name):
 
 
 @pytest.mark.parametrize("code", ["en", "kn"])
-@pytest.mark.parametrize(("screen", "name", "says"), [("stopped", "go_on", "heard"), ("listening", "pause", "stands"), ("typed_while_listening", "go_on", "heard")])
+@pytest.mark.parametrize(("screen", "name", "says"), [("stopped", "go_on", "heard"), ("listening", "pause", None), ("typed_while_listening", "go_on", "heard")])
 def test_going_on_and_stopping_open_no_microphone(alone, opens, code, screen, name, says):
     page = bring(screen, alone, code, opens)
     asked = page.evaluate("phone.asked.length"), len(alone.said("ask"))
     twice(page, name)
     assert (page.evaluate("phone.asked.length"), len(alone.said("ask"))) == asked
-    assert signs(page) == [says], "and the first press has done what it says"
+    assert signs(page) == ([says] if says else []), "and the first press has done what it says"
 
 
 @pytest.mark.parametrize("code", ["en", "kn"])

@@ -42,7 +42,9 @@ RULER = """() => {
   }
   for (const one of all(".home .waits, .home .of-the-rest, .home .notice, .home .times, .home h2")) if (box(one).top < wall.top || box(one).bottom > tabs.top - 4) faults.push(`out of the wall: ${says(one)}`);
   const main = all(".main");
-  if (main.length > 1 || (main[0] && Math.abs(tabs.top - box(main[0]).bottom - (high > 740 ? 14 : 12)) > 1)) faults.push(`${main.length} main presses, ${tabs.top - box(main[0]).bottom}`);
+  const [quiet] = all(".wall > .with-others"), under = quiet && box(quiet); // one line that may stand under the main press
+  if (main.length > 1 || (main[0] && !quiet && Math.abs(tabs.top - box(main[0]).bottom - (high > 740 ? 14 : 12)) > 1)) faults.push(`${main.length} main presses, ${tabs.top - box(main[0]).bottom}`);
+  if (quiet && (under.top < box(main[0]).bottom + 3 || under.bottom > tabs.top + 1 || quiet.scrollWidth > quiet.clientWidth + 1)) faults.push("no room for the line under the main press");
   return faults;
 }"""
 

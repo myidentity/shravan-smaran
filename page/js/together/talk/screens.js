@@ -46,9 +46,12 @@ function toWhom(club, whose, say) {
   return html`<i class="face" role="img" aria-label="${label}" data-key="to">${figure(colour)}</i>`;
 }
 
+/** Who Svaram is, small under "Ask Svaram", until this reader has asked it once: nothing else on the way here says it. */
+export const whoIsSvaram = ({ state, discussion, kept }, say) => !state.svaram_spent && !discussion.asks && !kept.get("asked") && html`<p class="who-svaram" data-key="who-svaram">${say("who_svaram")}</p>`;
+
 /** `more`: a word for the whole screen, `quietly`: what stands above the presses when nothing has to be said there, `below`: the presses. A club that reads apart has its own
  * (../screens/apart.js). */
-export function talk(club, say, app, { more = "", quietly = () => null, below = presses } = {}) {
+export function talk(club, say, app, { more = "", quietly = whoIsSvaram, below = presses } = {}) {
   const { isOpen } = club.discussion.writing;
   const hung = isOpen ? toType(club, say) : hanging(club, say, ({ whose }) => whose && toWhom(club, whose, say));
   const { kind, steps, wall } = bench(seats(club, say), club, say, hung !== null);
@@ -90,10 +93,11 @@ export const askSvaram = ({ discussion: { asks, now, writing }, state }, say, ki
 
 export const hearThem = (say) => button({ press: "hear_them", sign: "play", word: say("tap_to_listen"), kind: "main" });
 
-export function presses(club, say) {
+/** `onward`: the press that leads out of the talk; null where there is none. */
+export function presses(club, say, onward = club.you.in_book && andThen(say)) {
   const done = doneAsking(club, say);
   if (done) return foot(done);
   const speak = microphone(club, say), ask = askSvaram(club, say);
-  const on = club.call.voices.woken ? club.you.in_book && andThen(say) : hearThem(say);
+  const on = club.call.voices.woken ? onward : hearThem(say);
   return foot(ask ? pair(speak, ask) : speak, on);
 }

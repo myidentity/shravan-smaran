@@ -9,6 +9,7 @@ from tests.page_cards_server import NIGHT
 from tests.page_second_book import FIRST_BOOK, SECOND_BOOK
 from tests.page_second_screens import MANY, START, made_up
 from tests.page_shelf_screens import MOOD, books, says, to_the_shelf
+from tests.phone import words_in
 
 pytestmark = pytest.mark.browser
 CODES = pytest.mark.parametrize("code", ["en", "kn"])
@@ -36,6 +37,8 @@ def test_how_far_she_is_in_each_stands_by_it(alone, opens, code, stage):  # noqa
     page = opens(locale=f"{code}-IN")
     to_the_shelf(page)
     assert marks(page, SECOND_BOOK) == MARK[stage] and marks(page, FIRST_BOOK) == MARK["inside"]
+    begun = words_in(code)["shelf"]["label"]["inside"]
+    assert [its(page, one).get_by_text(begun, exact=True).count() for one in (SECOND_BOOK, FIRST_BOOK)] == [int(stage == "inside"), 1], "the moon has its word beside it"
     how_much = {"en": "1 milestone", "kn": "1 ಮೈಲಿಗಲ್ಲು"}[code]
     assert its(page, SECOND_BOOK).locator(".how-much").inner_text() == how_much
     assert its(page, SECOND_BOOK).get_attribute("aria-label").endswith(f"{how_much}{SAYS[code][stage]}")

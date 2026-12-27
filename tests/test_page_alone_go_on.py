@@ -49,13 +49,25 @@ def test_where_the_phone_holds_the_sound_back_one_tap_lets_it_be_heard(alone, co
     until(page, "!book().paused && book().currentTime >= 5")
 
 
-def test_who_has_not_begun_or_has_finished_or_is_nobody_finds_the_first_screen(alone, comes):  # noqa: F811
+@pytest.mark.parametrize(("way", "place"), [("ear", "reading"), ("eye", "text"), (None, "reading")])
+def test_who_has_not_begun_is_in_the_book_at_once_from_its_first_line(alone, comes, way, place):  # noqa: F811
+    """"Read to Milestone One" on the club's page: in the way she used last, and by ear where she has used none here."""
+    alone.be(line=FIRST, furthest=FIRST - 1, way=way)
+    page = comes()
+    wait_for(page, lambda: alone.you["place"] == place)
+    assert [message["way"] for message in alone.said("go_on")] == [way or "ear"] and alone.you["line"] <= FIRST + 2
+
+
+def test_read_it_to_me_on_another_page_is_by_ear_whatever_she_used_last(alone, comes):  # noqa: F811
+    alone.be(line=FIRST + 5, way="eye")
+    page = comes("#read-to-me")
+    wait_for(page, lambda: alone.you["place"] == "reading")
+    assert alone.you["line"] >= FIRST + 5 and page.evaluate("location.href").endswith("/")
+
+
+def test_who_has_finished_or_is_nobody_finds_the_first_screen(alone, comes):  # noqa: F811
     """Where Night Two is not here: there is nothing after the one that she has finished."""
     alone.read(a_night(), None)
-    alone.be(line=FIRST, furthest=FIRST - 1)
-    page = comes()
-    page.wait_for_timeout(500)
-    assert has(page, "begin") and alone.said("go_on") == []
     alone.be(line=FIRST + 29)
     page = comes()
     page.wait_for_timeout(500)

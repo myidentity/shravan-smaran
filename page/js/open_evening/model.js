@@ -170,7 +170,7 @@ export class Evening extends Club {
     if (this.call.svaram.here) this.call.tell({ t: "types", on });
   }
 
-  /** "And then?" in the talk: the evening is over. */
+  /** "End the evening", in the talk. */
   end() {
     this.silence();
     return this.send("enough", {}, { wish: "ended" });

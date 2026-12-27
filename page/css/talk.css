@@ -90,6 +90,10 @@
 .in-front .faces { margin-top: 8px; }
 
 /* ---- one sentence above the presses ---- */
+/* who Svaram is, for whoever has never asked it: longer than one row, and nothing that has to be read before the presses */
+.who-svaram { margin-top: 12px; font-size: 15.5px; line-height: 1.32; text-align: left; color: var(--ink-soft); text-wrap: pretty; }
+:root[lang="kn"] .who-svaram { font-size: 15px; line-height: 1.46; }
+@media (max-height: 620px) { .talk:has(.who-svaram) .promise-box p { display: none; } }
 .hears-whom { margin-top: 10px; }
 .hears-whom .svaram { width: 34px; height: 35px; }
 

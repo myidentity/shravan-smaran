@@ -1,7 +1,7 @@
 """The ruler for the screens of the book, which stand on paper: every press there, in its order, large enough and whole; no word on a picture, on another
 word or behind the panel; a sign that says how the voice is; Back and the main press at one place. The other screens keep `FITS`."""
 
-HOW = {"heard": ".voice-of.heard-now", "stands": ".voice-of.stands-still", "thinks": ".voice-of.thinks-now", "open": ".open-now"}
+HOW = {"heard": ".voice-of.heard-now", "thinks": ".voice-of.thinks-now", "open": ".open-now"}
 SILENT = {  # the text has no voice; every other screen says how it is
     "reading_myself", "listened_up_to_here", "reading_without_a_connection", "reading_ahead", "the_end_of_the_text",
 }  # fmt: skip
@@ -35,7 +35,9 @@ ON_PAPER = """() => {
   const [back] = presses, first = box(back);
   if (!["leave", "back"].includes(name(back)) || !near(first.left, 8) || !near(first.top + first.height / 2, low ? 27 : 31)) faults.push(`Back is not at its place: ${first.left}, ${first.top + first.height / 2}`);
   const main = all(".main, .at-main").filter((press) => !press.closest(".page")), room = low ? 12 : 16;
-  if (main.length !== 1 || !near(high - box(main[0]).bottom, room)) faults.push(`${main.length} main presses, ${main[0] && high - box(main[0]).bottom} above the foot`);
+  const line = document.querySelector(".wall > .with-others"), quiet = line && box(line).height > 0 ? box(line) : null; // her club's name may stand under the main press
+  if (quiet && (quiet.height < 47.9 || quiet.top < box(main[0]).bottom + 3 || quiet.bottom > high + 0.5 || line.scrollWidth > line.clientWidth + 1)) faults.push("no room for the line under the main press");
+  if (main.length !== 1 || (!quiet && !near(high - box(main[0]).bottom, room))) faults.push(`${main.length} main presses, ${main[0] && high - box(main[0]).bottom} above the foot`);
   if (!near(wall.bottom, high)) faults.push(`the panel ends at ${wall.bottom}`);
 
   const picture = document.querySelector(".moment .pic"), until = picture ? Math.min(box(picture).top < box(document.querySelector(".moment")).top ? box(document.querySelector(".moment")).top : box(picture).top, wall.top) : wall.top;
@@ -64,6 +66,6 @@ def signs(page):
 
 
 def sign_of(name):
-    """What it has to say: one thing, or nothing over the text."""
-    said = next((how for how, names in SAYS.items() if name in names.split()), "stands")
-    return [] if name in SILENT else [said]
+    """What it has to say: one thing, and nothing where the book stands still or over the text."""
+    said = next((how for how, names in SAYS.items() if name in names.split()), None)
+    return [] if said is None or name in SILENT else [said]

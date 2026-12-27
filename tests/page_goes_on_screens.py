@@ -11,7 +11,7 @@ from tests.page_alone_book import called_as_in_the_book
 from tests.page_alone_photographs import photograph
 from tests.page_alone_screens import _tap, a_book
 from tests.page_alone_texts import a_second
-from tests.page_back_screens import LATER, chose, on_this_phone
+from tests.page_back_screens import LATER, chose, hers, on_this_phone
 from tests.page_browser import settle
 from tests.page_cards_server import NIGHT, NIGHT_TWO, OF_THE_SECOND
 from tests.page_second_book import CALLED_LATER, FIRST_BOOK, SECOND_BOOK, a_night_of_the_second
@@ -42,20 +42,21 @@ def the_end(page, way):
     page.wait_for_selector(".phone.the-end" if way == "ear" else ".at-the-last-line .wall h1")
 
 
-def _an_end(book, way, club=None, **how):
+def _an_end(book, way, club=None, her_club=None, **how):
+    """`her_club`: of which kind the club is whose name stands there."""
     def screen(server, code):
         stands(server, book, code, way, finished=False, **how)
         server.club_light = club is not None
-        return {"club": club}, lambda page: the_end(page, way)
+        return {"club": hers(her_club, code) if her_club else club}, lambda page: the_end(page, way)
 
     return screen
 
 
-def _first(book, over=False, **how):
+def _first(book, over=False, her_club=None, **how):
     def screen(server, code):
         server.goes_on = not over
         stands(server, book, code, **how)
-        return {"hour": chose("sleep", 1)}, lambda page: None
+        return {"hour": chose("sleep", 1), "club": her_club and hers(her_club, code)}, lambda page: None
 
     return screen
 
@@ -68,6 +69,8 @@ ENDS = {
     "_of_two_of_the_first": (FIRST_BOOK, {"two": True}),
     "_and_her_club_writes": (FIRST_BOOK, {"two": True, "club": "letters"}),
     "_with_cards_and_her_club": (FIRST_BOOK, {"two": True, "club": "letters", "cards": {}}),
+    "_and_the_name_of_her_club": (FIRST_BOOK, {"two": True, "her_club": "apart"}),
+    "_with_everything_that_can_stand_there": (FIRST_BOOK, {"two": True, "her_club": "letters", "cards": {}}),
 }
 HOMES = {
     "home_after_two_of_the_first": _first(FIRST_BOOK, two=True),
@@ -75,6 +78,7 @@ HOMES = {
     "home_after_one_of_the_second": _first(SECOND_BOOK),
     "home_after_two_of_the_second": _first(SECOND_BOOK, two=True),
     "home_with_two_of_the_second_waiting": _first(SECOND_BOOK, two=True, at=0),
+    "home_and_the_name_of_her_club": _first(FIRST_BOOK, two=True, cards={}, her_club="apart"),
     "home_without_a_card": _first(SECOND_BOOK, cards=None),
     "home_of_a_book_that_is_over": _first(SECOND_BOOK, over=True, two=True),
 }

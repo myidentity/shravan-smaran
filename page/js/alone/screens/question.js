@@ -7,7 +7,7 @@ import { html } from "../../html.js";
 import { small } from "../../shelf/covers.js";
 import { draw } from "../parts.js";
 import { LETTERS } from "../question.js";
-import { andThen, back, button, field, foot, lock, noMic, notice } from "./frame.js";
+import { back, button, field, foot, lock, noMic, notice, outOfIt } from "./frame.js";
 import { moment, paper, voiceOf } from "./sheet.js";
 import { besideReadFar } from "./text.js";
 
@@ -73,7 +73,7 @@ export function thinks(reader, say) {
   return sheet(reader, say, {
     inside: html`${spoken(question.question)}${by(voiceOf("thinks"), say("thinking"))}`,
     wall: html`${notice(reader, say, { more })}
-      ${foot(mayAskAgain(question, now) && button({ press: "retry", sign: "again", word: say("again") }), andThen(say, "plain at-main"))}`,
+      ${foot(mayAskAgain(question, now) && button({ press: "retry", sign: "again", word: say("again") }), outOfIt(reader, say, "plain at-main"))}`,
   });
 }
 
@@ -101,12 +101,12 @@ export function runsOn(app) {
 }
 
 /** What can be done under an answer in writing. */
-export const under = (say) => [type(say, "plain", "ask_more"), andThen(say)];
+export const under = (reader, say) => [type(say, "plain", "ask_more"), outOfIt(reader, say)];
 
 /** By ear: an answer that Svaram says aloud, or one in writing. "We haven't come to that yet" is one of them (`held`). */
 export function answered(reader, say) {
   const { question } = reader;
-  const presses = question.how === "aloud" ? [button({ press: "speak", sign: "mic", word: say("ask_more") }), andThen(say)] : under(say);
+  const presses = question.how === "aloud" ? [button({ press: "speak", sign: "mic", word: say("ask_more") }), outOfIt(reader, say)] : under(reader, say);
   return sheet(reader, say, { inside: told(reader, say), wall: html`${notice(reader, say)}${foot(...presses)}` });
 }
 
@@ -118,6 +118,6 @@ export function over(reader, say) {
   return sheet(reader, say, {
     voice: "stands",
     inside: html`<div role="status" data-key="head"><h1 class="headline">${head}</h1><p class="answer">${more}</p></div>`,
-    wall: html`${notice(reader, say)}${mayType ? foot(andThen(say, "plain"), type(say, "main", "type_question")) : foot(andThen(say))}`,
+    wall: html`${notice(reader, say)}${mayType ? foot(outOfIt(reader, say, "plain"), type(say, "main", "type_question")) : foot(outOfIt(reader, say))}`,
   });
 }

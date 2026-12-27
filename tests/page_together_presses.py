@@ -101,7 +101,7 @@ def words_on(name, code):
 
 
 def sign_of(name):
-    """What the brush beside Back says: the book is heard, or it stands. None where a question is on its way, which has signs of its own."""
+    """What the brush beside Back says: that the book is heard, and "" where it stands still. None where a question is on its way, which has signs of its own."""
     if name in OF_A_QUESTION:
         return None
-    return "heard-now" if name.startswith("book_") and name != "book_held_back" else "stands-still"
+    return "heard-now" if name.startswith("book_") and name != "book_held_back" else ""

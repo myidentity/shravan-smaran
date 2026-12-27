@@ -75,6 +75,7 @@ export class Discussion {
     this.room = club.call.room;
     this.writing.told(message);
     if (message.t === "heard") club.rest.stir(); // words count like a press
+    if (message.t === "asked" && message.person === club.you.id) club.kept.set("asked", true);
     if (message.t === "asked" && message.person === club.you.id && this.asks) this.mine.known = true;
     if (message.t === "thinking") this.thinksNotForEver();
     if (this.ends(message)) this.finish();

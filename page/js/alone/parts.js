@@ -122,14 +122,13 @@ const view = (...is) => {
     ${is.includes('boy') ? `<g fill="#A5673D">${[164, 172, 180].map((y, i) => `<rect x="${i === 1 ? 292 : 295}" y="${y}" width="${i === 1 ? 21 : 18}" height="7" rx="3.500"/>`).join('')}</g>` : ''}`, 'view');
 };
 
-// the voice on the paper: five dabs of the brush on a square of 24. It is heard: they rise and fall. It stands: they have sunk to a row of dots.
+// the voice on the paper: five dabs of the brush on a square of 24. It is heard: they rise and fall.
 // It thinks: the dots are lifted in turn (sheet.css, .voice-of)
 const VOICE = {
   heard: ['M3.4 9.8 3.7 14.4', 'M7.7 7.2 7.9 16.6', 'M12.2 4.2 11.9 19.6', 'M16.3 7.8 16.5 16.2', 'M20.6 10 20.4 14'],
-  stands: ['M3.6 12h.01', 'M7.8 12h.01', 'M12 12h.01', 'M16.2 12h.01', 'M20.4 12h.01'],
   thinks: ['M3.6 12h.01', 'M7.8 11.9l.02.2', 'M12 11.6l.02.8', 'M16.2 11.9l.02.2', 'M20.4 12h.01'],
 };
-const MOVES = { heard: 'heard-now', stands: 'stands-still', thinks: 'thinks-now' };
+const MOVES = { heard: 'heard-now', thinks: 'thinks-now' };
 const voiceOf = (how) => svg('0 0 24 24', VOICE[how].map((d) => `<path d="${d}"/>`).join(''), `voice-of ${MOVES[how]}`, 'data-key="voice-of"');
 
 export { coverart, dots, hand, hang, reader, svg };

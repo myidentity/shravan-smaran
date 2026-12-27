@@ -8,9 +8,9 @@ const BESIDE = "beside"; // whoever else has a book of their own on this phone, 
 
 /** What is held at "/" of the one whose book it is: the secret that says who she is, and what she has chosen here, which no server is told: `hour`, when in her day the book suits
  * her and since which day ({which, day}: `back/hour.js`); `chosen`, for each night those of the cards on the picture of what she kept, under its number, or for another book than the first
- * under that book's `id` and the number ("<id>/1"); `signed`, the name on it ("" when she has emptied it, nothing when she has never touched it: `kept/model.js`). They go together: none
- * of it stays for the next reader of the phone. */
-export const HERS = ["secret", "hour", "chosen", "signed"];
+ * under that book's `id` and the number ("<id>/1"); `signed`, the name on it ("" when she has emptied it, nothing when she has never touched it: `kept/model.js`); `asked`, that she has asked Svaram in
+ * an open evening once, and need not be told any more who that is. They go together: none of it stays for the next reader of the phone. */
+export const HERS = ["secret", "hour", "chosen", "signed", "asked"];
 
 /** The server knows nobody by her secret any more: nothing that is hers stays at "/". */
 export const forgetHer = (own) => HERS.forEach((name) => own.set(name, undefined));
@@ -92,7 +92,9 @@ export function isNobody(kept) {
 // What a press in a club puts after "/" when it leads to her own book. No secret, and in no log: a browser keeps what stands after # to itself. A club has the first book, so that one is
 // open then, whichever she had open last (`alone/go_on.js`).
 export const FROM_CLUB = "#from-club";
-export const GO_ON = "#go-on"; // and it goes on at once, in the way she used last
+export const GO_ON = "#go-on"; // and it goes on at once, in the way she used last, or by ear where she has used none
+export const READ_TO_HER = "#read-to-me"; // the same, and by ear whatever she used last
+export const SEE_CARDS = "#cards"; // or her cards are what she wants to see
 
 /** Where "Club" leads: to this phone's club, or to where there is an open evening and a club can be started. */
 export function clubAddress() {
@@ -104,6 +106,12 @@ export function clubAddress() {
 export function herClub() {
   const link = clubHere();
   return link !== null && keepFor(link).get("secret") === keepFor(ALONE).get("secret") ? link : null;
+}
+
+/** What that club is called, as this phone knows it from the club's own page: {name, ours}, where `ours` is the word of one of the app's own. Null where there is none, or no name of it is kept. */
+export function nameOfHerClub() {
+  const link = herClub(), kept = link === null ? null : keepFor(link);
+  return kept?.get("name") ? { name: kept.get("name"), ours: kept.get("ours") ?? null } : null;
 }
 
 /** The same for whoever has the book at "/", where the server says that they are in no club any more. */

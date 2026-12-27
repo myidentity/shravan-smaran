@@ -50,10 +50,10 @@ def test_by_ear(alone, opens, cards, script, presses, main):  # noqa: F811
 
 
 @pytest.mark.parametrize(("cards", "new", "script", "presses", "main"), [
-    (NIGHT, True, None, ["share_kept", "cards"], "See the cards"),
-    (NIGHT, False, None, ["share_kept"], None),
-    (NIGHT, True, of_a_club(), ["share_kept", "cards", "to_letters"], "Write to them"),
-    (NIGHT, False, of_a_club(wrote=True), ["share_kept", "to_letters"], "See what they wrote"),
+    (NIGHT, True, None, ["share_kept", "ask", "cards"], "See the cards"),
+    (NIGHT, False, None, ["share_kept", "ask"], None),
+    (NIGHT, True, of_a_club(), ["share_kept", "ask", "cards", "to_letters"], "Write to them"),
+    (NIGHT, False, of_a_club(wrote=True), ["share_kept", "ask", "to_letters"], "See what they wrote"),
     ((), False, None, ["ask"], "Ask the book"),
 ])  # fmt: skip
 def test_by_eye(alone, opens, cards, new, script, presses, main):  # noqa: F811

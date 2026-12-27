@@ -28,11 +28,11 @@ def heard(alone, opens):
 def test_from_the_book_to_an_answer_each_step_has_its_own(heard, alone):
     assert signs(heard) == ["heard"]
     tap(heard, "pause")
-    assert signs(heard) == ["stands"]
+    assert signs(heard) == []
     heard.evaluate("phone.answer = 'wait'")
     tap(heard, "ask")
     heard.wait_for_selector("text=Press “Allow”")
-    assert signs(heard) == ["stands"], "nobody hears her yet, and nothing says so"
+    assert signs(heard) == [], "nobody hears her yet, and nothing says so"
     heard.evaluate("phone.decide()")
     heard.wait_for_selector("text=I’m listening")
     assert signs(heard) == ["open"]
@@ -44,27 +44,27 @@ def test_from_the_book_to_an_answer_each_step_has_its_own(heard, alone):
     heard.wait_for_selector("text=The book answers")
     assert signs(heard) == ["heard"], "as long as it is said"
     svaram(heard, alone, t="spoken", q=7)
-    until(heard, "document.querySelector('.stands-still')")
-    assert signs(heard) == ["stands"]
+    until(heard, "!document.querySelector('.voice-of')")
+    assert signs(heard) == []
 
 
 def test_a_written_answer_is_heard_while_it_is_said_to_her(heard, alone):
     alone.sound_bytes = a_sound(1.5)
     tap(heard, "ask")
     tap(heard, "type")
-    assert signs(heard) == ["stands"]
+    assert signs(heard) == []
     heard.locator("textarea").fill("Who?")
     tap(heard, "send")
     heard.wait_for_selector("text=She has malaria.")
-    assert signs(heard) == ["stands"]
+    assert signs(heard) == []
     tap(heard, "hear_it")
     until(heard, "document.querySelector('.heard-now')")
-    until(heard, "document.querySelector('.stands-still')")
+    until(heard, "!document.querySelector('.voice-of')")
     tap(heard, "hear_it")
     until(heard, "document.querySelector('.heard-now')")
     tap(heard, "type")
     tap(heard, "back")
-    assert signs(heard) == ["stands"], "and silent when she goes away from it"
+    assert signs(heard) == [], "and silent when she goes away from it"
 
 
 def test_what_she_types_keeps_its_height_when_the_page_is_drawn_again(heard, alone):

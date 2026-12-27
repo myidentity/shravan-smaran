@@ -5,6 +5,7 @@ import { toTheLetters } from "../../letters/read/her_book.js";
 import { ofTheRest, onward, seeTheCards } from "../onward.js";
 import { plateAt } from "../plates.js";
 import { along, back, button, foot, isDark, minutesLeft, nightOf, notice, pair, partName, seeking, shareKept, ways } from "./frame.js";
+import { toHerClub } from "./first.js";
 import { told, under } from "./question.js";
 import { paper } from "./sheet.js";
 
@@ -40,15 +41,18 @@ const leadsOn = (reader, say) => reader.cards.any.today || onward(reader, say).m
 function over(reader, say) {
   const { follows, cards } = reader, { main, beside } = onward(reader, say), rest = ofTheRest(follows, say);
   const see = !rest && cards.any.today && seeTheCards(say, main ? "plain" : "main"); // where nothing more is here the cards have their place in `onward`
-  const [one, two, three] = [shareKept(reader, say), main && see, ...beside].filter(Boolean), last = main ?? see;
+  const [one, two, ...more] = [shareKept(reader, say), ask(say), main && see, ...beside].filter(Boolean), last = main ?? see;
   return html`<h1 data-key="over">${itsEnd(reader, say)[0]}</h1>${rest && html`<p class="of-the-rest" data-key="rest">${rest}</p>`}${
-    foot(two ? pair(one, two) : one, three && last ? pair(three, last) : last)}`;
+    foot(two ? pair(one, two) : one, last || more.length ? pair(...more, last) : null)}${toHerClub(reader, say)}`;
 }
+
+/** At the last line it is what she may want most: "who was on the stairs?" */
+const ask = (say, kind = "plain") => button({ press: "ask", sign: "mic", word: say("ask"), kind });
 
 /** "Ask the book" is the main press. Only where her club writes and she has jumped to the last line it is "I have read this far": the letters stand behind it. */
 function asks(reader, say) {
   const leads = reader.ahead && reader.isAtTheLastLine && toTheLetters(reader.cards, say);
-  return foot(besideReadFar(reader, say, button({ press: "ask", sign: "mic", word: say("ask"), kind: leads ? "plain" : "main" }), leads ? "main" : "plain"));
+  return foot(besideReadFar(reader, say, ask(say, leads ? "plain" : "main"), leads ? "main" : "plain"));
 }
 
 export const text = (reader, say) => paper({
@@ -65,5 +69,5 @@ export const asked = (reader, say) => paper({
   kind: "paged",
   row: back(say, "back"),
   field: page(reader, say),
-  wall: html`${told(reader, say)}${notice(reader, say)}${foot(readFar(reader, say, "quiet"), ...under(say))}`,
+  wall: html`${told(reader, say)}${notice(reader, say)}${foot(readFar(reader, say, "quiet"), ...under(reader, say))}`,
 });

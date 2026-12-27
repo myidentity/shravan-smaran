@@ -5,8 +5,9 @@ import { draw, svg } from "../../alone/parts.js";
 import { button, crown, field, foot, frame, pair } from "../../alone/screens/frame.js";
 import { html } from "../../html.js";
 import { figure } from "../figures.js";
+import { meets, when } from "../hour.js";
 import { nameOf, tilt } from "../people.js";
-import { askSvaram, doneAsking, hearThem, microphone, talk } from "../talk/screens.js";
+import { askSvaram, doneAsking, hearThem, microphone, talk, whoIsSvaram } from "../talk/screens.js";
 import { besideHerBook, toHerBook } from "./club_page.js";
 import { enough, top, wrongNow } from "./parts.js";
 
@@ -21,7 +22,9 @@ const onward = (club, say, kind) => toHerBook(club.page, say, kind);
 function headline(club, say) {
   const { over } = club.state;
   if (over) return [say(`over.${over}`)];
-  return club.seen.size > 0 ? [say("nobody_now")] : [say("some_here")[0], say("talk_begins")];
+  if (club.seen.size > 0) return [say("nobody_now")];
+  const hour = meets(club);
+  return [say("some_here")[0], hour && !hour.meeting ? say("talk_begins_before", { when: when(say, hour) }) : say("talk_begins")];
 }
 
 export function alone(club, say) {
@@ -48,8 +51,8 @@ export function presses(club, say) {
 
 // ---- the talk
 
-/** Not while this reader asks: then Svaram listens. */
-const lost = (club, say) => !club.state.svaram_spent && !club.discussion.asks && html`<p class="lost" data-key="lost">${say("lost")}</p>`;
+/** Not while this reader asks: then Svaram listens. For whoever has never asked it, who that is comes first. */
+const lost = (club, say) => whoIsSvaram(club, say) || !club.state.svaram_spent && !club.discussion.asks && html`<p class="lost" data-key="lost">${say("lost")}</p>`;
 
 function ofTheTalk(club, say) {
   const done = doneAsking(club, say);

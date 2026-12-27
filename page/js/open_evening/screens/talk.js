@@ -2,12 +2,12 @@
 // here pretends to listen: while she speaks the three rest, and one sentence says who hears her.
 
 import { draw } from "../../alone/parts.js";
-import { crown, frame, seeking } from "../../alone/screens/frame.js";
+import { button, crown, frame, seeking } from "../../alone/screens/frame.js";
 import { html } from "../../html.js";
 import { field, hanging } from "../../together/talk/board.js";
 import { toType, typing } from "../../together/talk/field.js";
 import { leaning, seats } from "../../together/talk/people.js";
-import { presses, wayOut } from "../../together/talk/screens.js";
+import { presses, wayOut, whoIsSvaram } from "../../together/talk/screens.js";
 import { doll, halves, playedBy, THREE, to, where } from "./parts.js";
 
 export function talk(evening, say) {
@@ -30,7 +30,7 @@ export function talk(evening, say) {
     field: field(hung, said && onPaper(said)),
     wall: html`<ul class="bench" aria-label="${say("label.who_is_here")}" data-key="bench">${leaning(mine, say, { looksUp: hung !== null })}${
       THREE.map((number) => doll(say, number, { speaks: number === speaks, rests, up: hung !== null }))}</ul>${playedBy(say)}
-      ${tells(evening, say, isOpen && !discussion.asks)}${(isTyping ? typing : presses)(evening, say)}`,
+      ${tells(evening, say, isOpen && !discussion.asks)}${isTyping ? typing(evening, say) : presses(evening, say, button({ press: "end_evening", word: say.evening("end"), kind: "main" }))}`,
   });
 }
 
@@ -42,7 +42,7 @@ function tells(evening, say, isHeard) {
   const { mic, trouble, wasLong, connection, discussion } = evening;
   if (!trouble && (connection.isDark || discussion.isCut)) return html`<p class="notice" data-key="notice">${seeking(say)}</p>`;
   const key = trouble ? "did_not_work" : mic.phoneAsks ? "press_allow" : wasLong ? "was_long" : discussion.now.note;
-  if (key || !isHeard) return html`<p class="notice" role="status" data-key="notice">${key && say(key)}</p>`;
+  if (key || !isHeard) return html`<p class="notice" role="status" data-key="notice">${key && say(key)}</p>${!key && !discussion.writing.isOpen && whoIsSvaram(evening, say)}`;
   const [three, svaram] = halves(say.evening("cannot_hear"));
   return html`<p class="knows hears-whom" role="status" data-key="notice">${draw("svaram")}<span>${three} <b>${svaram}</b></span></p>`;
 }

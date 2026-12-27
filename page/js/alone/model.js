@@ -27,6 +27,7 @@ export class Reader {
     this.you = null; // what the server last said of her
     this.books = new Books(this); // which one is open. `rows`, `line`, `furthest` and `anew` below are of that one
     this.fromClub = false; // a press in her club has led here
+    this.club = null; // what her club is called, as this phone knows it (`../keep.js`): the server says nothing of one here
     this.rows = []; // what the server last said of the nights that she may open, each with the language in which it said it (`reader.nights`)
     this.goesOn = null; // whether the open book has more than its nights that are here, once the server has said it
     this.over = null; // what is used up today
@@ -147,6 +148,11 @@ export class Reader {
   /** And it has counted: who only looks ahead has not finished the night, here as on the server. */
   get isAtTheEnd() {
     return this.isAtTheLastLine && this.furthest >= this.night.last;
+  }
+
+  /** After the last line, by ear: also while she asks from there. Nothing comes after it but the end itself. */
+  get isAfterTheLastLine() {
+    return this.place === "ended" || (this.place === "asking" && this.way === "ear" && this.talk.from === "ended");
   }
 
   /** She has come to some line of the book. */

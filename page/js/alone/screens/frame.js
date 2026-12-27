@@ -36,7 +36,17 @@ export const back = (say, press) => button({ press, sign: "back", label: say("la
 export const shareKept = ({ cards }, say, kind = "plain") => cards.any.has && button({ press: "share_kept", sign: "give", word: say.back("share"), kind });
 /** Where nothing more of the open book is here. */
 export const toTheShelf = (say, kind = "main") => button({ press: "shelf", sign: "shelf", word: say.shelf("whole"), kind });
+/** On with the book that is read to her. A sign that plays stands only on a press after which something is heard. */
 export const andThen = (say, kind = "main") => button({ press: "go_on", sign: "play", word: say("and_then"), kind, last: true });
+/** On with it for whoever reads by eye: the text opens. Also where it is not known in which way she reads, as on a club's page. */
+export const readOn = (say, { press = "go_on", value = null, word = say.letters("read_on"), label = null, kind = "main" } = {}) => button({ press, value, sign: "book", word, label, kind });
+/** The one or the other, by how she reads. */
+export const goesOn = (reader, say, kind = "main") => (reader.way === "eye" ? readOn(say, { kind }) : andThen(say, kind));
+/** Out of a question: the book plays on; by eye it leads back to her text, and from a question that was asked after the last line back to the end. */
+export function outOfIt(reader, say, kind = "main") {
+  if (reader.way === "eye") return readOn(say, { word: say("back_to_text"), kind });
+  return reader.isAfterTheLastLine ? button({ press: "go_on", sign: "back", word: say("label.back"), kind }) : andThen(say, kind);
+}
 
 /** In a club only this reader sees it: a lock, and the words for whoever has the screen read out. Whoever reads alone has nobody to hide it from. */
 export const lock = (reader, say) => reader.inClub && html`<span class="lock" role="img" aria-label="${say("just_you")}">${draw("sign", "lock")}</span>`;

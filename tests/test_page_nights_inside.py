@@ -219,7 +219,7 @@ def test_while_the_lines_of_two_have_not_come_the_screen_says_so_and_then_it_beg
     page.get_by_text(LOOKS).wait_for(timeout=4000)
     assert has(page, "leave") and CALLED["en"] in everything(page) and PLAIN["en"] not in everything(page)
     assert page.locator(".phone.sheet").count() == 1 and page.locator(".pic, .plate").count() == 0
-    assert signs(page) == (["stands"] if way == "ear" else []), "nobody is heard"
+    assert signs(page) == [], "nobody is heard"
     page.context.unroute("**/night/2/en.json")
     for route in waits:
         route.continue_()

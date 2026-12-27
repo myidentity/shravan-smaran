@@ -82,7 +82,7 @@ def test_of_a_book_that_is_over_it_says_that_and_not_that_it_goes_on(alone, open
 
 
 @BOTH
-@pytest.mark.parametrize(("way", "presses"), [("ear", ["read", "restart", "share_kept", "ask", "shelf", "cards"]), ("eye", ["share_kept", "shelf", "cards"])])
+@pytest.mark.parametrize(("way", "presses"), [("ear", ["read", "restart", "share_kept", "ask", "shelf", "cards"]), ("eye", ["share_kept", "ask", "shelf", "cards"])])
 def test_on_a_day_with_cards_she_is_led_to_them_to_what_she_kept_and_to_the_shelf(alone, opens, book, way, presses):  # noqa: F811
     stands(alone, book, way=way, finished=False, cards={})
     page = opens()
@@ -94,9 +94,9 @@ def test_on_a_day_with_cards_she_is_led_to_them_to_what_she_kept_and_to_the_shel
     ("ear", LATER, ["read", "restart", "share_kept", "ask", "shelf", "to_letters"]),
     ("ear", {}, ["read", "restart", "share_kept", "ask", "cards", "shelf", "to_letters"]),
     ("ear", None, ["read", "restart", "ask", "shelf", "to_letters"]),
-    ("eye", LATER, ["share_kept", "shelf", "to_letters"]),
-    ("eye", {}, ["share_kept", "cards", "shelf", "to_letters"]),
-    ("eye", None, ["shelf", "to_letters"]),
+    ("eye", LATER, ["share_kept", "ask", "shelf", "to_letters"]),
+    ("eye", {}, ["share_kept", "ask", "cards", "shelf", "to_letters"]),
+    ("eye", None, ["ask", "shelf", "to_letters"]),
 ])  # fmt: skip
 def test_where_her_club_writes_its_letters_come_first_and_the_shelf_stands_beside_them(alone, opens, way, cards, presses):  # noqa: F811
     """In the first book alone: a club has that one."""

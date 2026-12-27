@@ -6,7 +6,7 @@ import { NAMES } from "../../languages.js";
 import { places } from "../../cards/foot.js";
 import { draw } from "../parts.js";
 import { levelOf } from "../fits.js";
-import { andThen, book, button, crown, field, foot, frame, isDark, lean, minutesLeft, nightOf, notice, pair, partName, seeking, together } from "./frame.js";
+import { book, button, crown, field, foot, frame, goesOn, isDark, lean, minutesLeft, nightOf, notice, pair, partName, seeking, together } from "./frame.js";
 
 const STAY = { en: 3, kn: 2 }; // words at the end of the promise that a row does not break
 const SHE = "min(164px, 20dvh)", ITS_COVER = "min(122px, 16.5dvh)";
@@ -39,6 +39,9 @@ export const awaited = (reader, say, app) => frame({
   tabs: reader.books.hasTurned && places(reader.cards, say, "book"),
 });
 
+/** Her club by its name, and the way back to it, wherever she is in the book by herself and nothing is being read. Not over another book than the first: a club has that one. */
+export const toHerClub = ({ club }, say) => !say.of && club && html`<button type="button" class="with-others" data-press="to_her_club" data-key="her-club"><u>${say.starting("to_club", { club: club.name })}</u></button>`;
+
 /** For whoever is in no club: that one can read with others, over the place it leads to. Not over another book than the first, which is the one that is read with others. */
 function withOthers(say) {
   if (say.of || clubHere() !== null) return null;
@@ -62,7 +65,7 @@ export function first(reader, say, app) {
       ${foot(
         button({ press: "begin", value: "eye", sign: "book", word: say("read_myself") }),
         button({ press: "begin", value: "ear", sign: "play", word: say("read_to_me"), kind: "main" }),
-      )}${withOthers(say)}`,
+      )}${withOthers(say)}${toHerClub(reader, say)}`,
     tabs: places(reader.cards, say, "book"),
   });
 }
@@ -85,8 +88,8 @@ export function again(reader, say, app) {
       ${notice(reader, say, { dark: false })}
       ${foot(
         pair(button({ press: other[0], word: say(other[1]) }), button({ press: "restart", word: say("from_beginning"), kind: "quiet" })),
-        andThen(say),
-      )}`,
+        goesOn(reader, say),
+      )}${toHerClub(reader, say)}`,
     tabs: places(reader.cards, say, "book"),
   });
 }

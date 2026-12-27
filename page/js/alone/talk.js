@@ -29,6 +29,7 @@ export class Talk {
     const { reader } = this;
     const { line, place: before, question: was } = reader;
     this.typed = was?.how === "typed" && was.phase === "field" ? was.text : ""; // they stand in the field again if the phone gives no microphone
+    this.from = before;
     this.hush();
     this.shut();
     reader.book.stop();
@@ -60,7 +61,7 @@ export class Talk {
 
   /** From the question to where it was asked from, without a word to the server. */
   back() {
-    this.reader.place = this.reader.way === "eye" ? "text" : "paused";
+    this.reader.place = this.reader.way === "eye" ? "text" : this.from === "ended" ? "ended" : "paused";
   }
 
   async pass(room) {
@@ -76,7 +77,7 @@ export class Talk {
     if (question && question.ask === null && reader.waiting === 0 && reader.you?.ask) this.number(reader.you.ask);
     if (!asks && mic.state !== "off") this.shut();
     if (mic.state === "open") call.speech.open(mic.track, "own", this.question?.ask ? `ask-${this.question.ask}` : null);
-    call.want(question && ((asks && reader.you?.place === "asking") || (reader.place === "paused" && call.inside)) ? "own" : null);
+    call.want(question && ((asks && reader.you?.place === "asking") || (["paused", "ended"].includes(reader.place) && call.inside)) ? "own" : null);
     call.voices.hush(!question);
   }
 

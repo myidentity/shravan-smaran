@@ -142,7 +142,7 @@ def test_on_the_way_out_of_the_room_the_page_is_whole_at_once(club, phone):
 def test_only_who_started_it_can_send_the_invitation_set_the_day_and_free_a_name(club, phone):
     who_started_it(club, "en")
     page = phone(wait="main.our-club")
-    assert presses(page) == ["who", "who", "when", "invite", "come_in"], "not for herself, nor for a name that waits"
+    assert presses(page) == ["who", "who", "when", "come_in", "invite"], "not for herself, nor for a name that waits"
     stands(club, "en")
     assert presses(phone(wait="main.our-club")) == ["come_in"]
 
@@ -255,12 +255,12 @@ def test_who_is_nobody_any_more_is_asked_who_they_are_and_keeps_no_secret(club, 
 
 
 @pytest.mark.parametrize("started", [False, True])
-@pytest.mark.parametrize(("mine", "says"), [("not_begun", "Read to Milestone One"), ("begun", "And then?"), ("finished", None)])
+@pytest.mark.parametrize(("mine", "says"), [("not_begun", "Read to Milestone One"), ("begun", "Read on"), ("finished", None)])
 def test_the_press_to_her_own_book_says_what_it_does_for_who_has_not_begun(club, phone, mine, says, started):
-    """"And then?" is for whoever stands in the middle of something."""
+    """"Read on" is for whoever stands in the middle of something."""
     stands(club, "en", kind="apart", mine=mine, started=started)
     page = phone(wait="main.our-club")
-    assert presses(page)[-(2 if says else 1):] == (["read_on"] if says else []) + ["come_in"]
+    assert [one for one in presses(page) if one not in ("who", "when", "invite")] == (["read_on"] if says else []) + ["come_in"]
     assert page.locator("[data-press=read_on]").all_inner_texts() == ([says] if says else [])
 
 
@@ -270,5 +270,5 @@ def test_who_started_it_and_has_not_begun_sees_everybody_on_a_low_phone_too(club
     page = bring("apart_not_begun_who_started_it", club, code, phone, SCREENS, size=LOW)
     page.wait_for_timeout(200)
     assert page.locator(".bench .person").evaluate_all("all => all.map((one) => one.getBoundingClientRect().height > 60)") == [True] * 4
-    send, on = (page.locator(f"[data-press={name}]").bounding_box() for name in ("invite", "read_on"))
-    assert send["y"] == on["y"]
+    on, talk = (page.locator(f"[data-press={name}]").bounding_box() for name in ("read_on", "come_in"))
+    assert abs(on["y"] + on["height"] / 2 - talk["y"] - talk["height"] / 2) < 1

@@ -5,6 +5,7 @@ import { pictures } from "../../pictures.js";
 import { levelOf } from "../fits.js";
 import { ofTheRest, onward } from "../onward.js";
 import { andThen, back, button, field, foot, nightOf, notice, pair, place, shareKept, ways } from "./frame.js";
+import { toHerClub } from "./first.js";
 import { moment, paper, told, voiceOf } from "./sheet.js";
 
 const ask = (say, more = {}) => button({ press: "ask", sign: "mic", word: say("ask"), lit: true, ...more });
@@ -58,6 +59,6 @@ export function ended(reader, say) {
       pair(button({ press: "read", word: say("read_myself") }), button({ press: "restart", word: say("from_beginning"), kind: "quiet" })),
       share && main && pair(share, question),
       before.length > 1 ? [pair(...before), last] : before.length ? pair(...before, last) : share && !main ? pair(share, last) : last,
-    )}`,
+    )}${toHerClub(reader, say)}`,
   });
 }

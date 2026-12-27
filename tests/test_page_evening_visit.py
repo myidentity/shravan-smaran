@@ -103,7 +103,7 @@ def test_a_double_tap_on_join_now_does_not_press_not_yet(evening, opens):  # noq
     assert len(evening.said("join_now")) == 1 and evening.said("leave") == []
 
 
-HER_BOOK = "/#from-club"  # the sign opens the first book, which is the evening's; the page there takes it out of its address (`test_page_books.py`)
+READS_TO_HER, HER_CARDS = "/#read-to-me", "/#cards"  # both signs open the first book, which is the evening's; the page there takes them out of its address (`test_page_alone_go_on.py`, `test_page_see_the_cards.py`)
 
 
 # The tops, and what fails
@@ -119,7 +119,7 @@ def test_a_top_that_is_found_at_the_press_says_one_sentence_and_offers_the_book(
     assert page.locator(".notice:not(:empty)").count() == 0, "never an error in its place"
     assert page.locator("button.main").count() == 1
     tap(page, "read_to_me")
-    page.wait_for_url(f"{evening.address}{HER_BOOK}")
+    page.wait_for_url(f"{evening.address}{READS_TO_HER}")
 
 
 def test_when_the_press_does_not_arrive_it_can_be_pressed_again(evening, opens):  # noqa: F811
@@ -149,17 +149,17 @@ def test_a_top_on_the_way_is_no_error_and_no_sentence_of_a_club(evening, opens, 
 # The talk's end
 
 
-def test_and_then_ends_the_evening_and_the_cards_are_at_her_own_book(evening, opens):  # noqa: F811
+def test_the_press_that_ends_the_evening_ends_it_and_the_cards_are_at_her_own_book(evening, opens):  # noqa: F811
     page = into_the_talk(evening, opens, turn=4)
     tap(page, "talk")
     page.wait_for_selector("[data-press=stop_talking]")
-    tap(page, "go_on")
+    tap(page, "end_evening")
     page.wait_for_selector("[data-press=cards]")
     assert len(evening.said("enough")) == 1 and evening.said("go_on") == []
     assert not page.evaluate("phone.tracks.some((track) => track.readyState === 'live')") and page.locator(".of-wood").count() == 0
     until(page, "!window.call.room")
     tap(page, "cards")
-    page.wait_for_url(f"{evening.address}{HER_BOOK}")
+    page.wait_for_url(f"{evening.address}{HER_CARDS}")
 
 
 def test_back_from_the_talk_is_the_first_screen(evening, opens):  # noqa: F811

@@ -11,7 +11,7 @@ def test_every_word_the_page_asks_for_is_there_in_both_languages():
     for file in (PAGE / "js" / "alone").rglob("*.js"):
         text = file.read_text(encoding="utf-8")
         asked |= set(re.findall(r'(?:say|means|whole)\((?:say, )?"([\w.]+)"', text))
-        asked |= set(re.findall(r'"((?:over|one|come|did|no|read|type|ask|not|searching)_[\w]+)"', text)) - {"read_far", "not_you", "not_begun"}  # two presses, and how far she is in a night
+        asked |= set(re.findall(r'"((?:over|one|come|did|no|read|type|ask|not|searching)_[\w]+)"', text)) - {"read_far", "not_you", "not_begun", "read_on"}  # two presses, how far she is in a night, and a word of the letters
     assert len(asked) > 40
     for language in ("en", "kn"):
         words = words_in(language)["alone"]

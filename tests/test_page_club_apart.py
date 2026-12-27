@@ -52,7 +52,7 @@ def test_when_somebody_comes_the_call_and_the_talk_are_there(club, phone):
     club.tell_state(people=[friend(0)], discussion=OPEN)
     page.wait_for_selector(".talk")
     until(page, "window.call?.room")
-    assert presses(page) == ["talk", "ask_svaram"] and "Lost the thread? Svaram knows the story." in words(page)
+    assert presses(page) == ["talk", "ask_svaram"] and "Svaram is the book’s helper." in words(page)
     assert page.evaluate("phone.asked") == [], "whoever comes in is muted"
 
 
@@ -83,13 +83,13 @@ def test_after_a_talk_a_press_begins_the_next(club, phone):
     assert len(club.said("discuss")) == 1
 
 
-READS = {"en": ("Read to Milestone One", "And then?"), "kn": ("ಮೈಲಿಗಲ್ಲು 1ರವರೆಗೆ ಓದಿ", "ಆಮೇಲೆ?")}
+READS = {"en": ("Read to Milestone One", "Read on"), "kn": ("ಮೈಲಿಗಲ್ಲು 1ರವರೆಗೆ ಓದಿ", "ಮುಂದೆ ಓದಿ")}
 
 
 @pytest.mark.parametrize("make", [apart_alone_not_begun, apart_before_anybody_has_begun, apart_after_a_talk_not_begun])
 @pytest.mark.parametrize("code", ["en", "kn"])
 def test_who_has_not_begun_is_asked_to_read_the_night_and_not_what_comes_then(club, phone, make, code):
-    """The same words as on the club's page: "And then?" is for who stands in the middle of it."""
+    """The same words as on the club's page: "Read on" is for who stands in the middle of it."""
     go = make(club, code)
     page = phone(wait="main.our-club", locale=f"{code}-IN")
     go(page)

@@ -11,8 +11,8 @@ import { draw } from "../parts.js";
 export const paper = ({ kind = "", row, field, wall }) =>
   html`<main class="phone sheet ${kind}"><header class="crown" data-key="crown"><div class="row">${row}</div></header>${field}<section class="wall" data-key="wall">${wall}</section></main>`;
 
-/** What the tree's lamps said, on paper: "heard" (somebody is heard, or an answer is being said), "stands" (the book stands still), "thinks". */
-export const voiceOf = (how) => draw("voiceOf", how);
+/** What the tree's lamps said, on paper: "heard" (somebody is heard, or an answer is being said), "thinks"; and nothing where the book "stands" still: dabs that do not move told nobody anything. */
+export const voiceOf = (how) => (how === "stands" ? null : draw("voiceOf", how));
 
 /** The picture of the moment that `reader.line` belongs to: her own line, never how far she has come, another's place or a sentence under an answer. */
 export function moment({ night, line }) {

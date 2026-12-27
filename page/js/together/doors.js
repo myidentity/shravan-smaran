@@ -6,6 +6,9 @@ export const mayBeFound = (club) => club.state.club.door !== "invited";
 /** Whether an invitation is sent from this page: by whoever started the club, and not while it would let nobody in. */
 export const mayInvite = (club) => club.you.inviter && club.state.club.door !== "shut";
 
+/** Whether somebody else is in the club: then the invitation has done what it was for, and stands there as one quiet line. */
+export const somebodyCame = ({ people }) => people.some((one) => one.in);
+
 const KANNADA = /[\u0c80-\u0cff]/;
 /** In which letters somebody has written this: what a starter wrote stays as written, whatever the page's own language is. */
 export const writtenIn = (words) => (KANNADA.test(words) ? "kn" : "en");

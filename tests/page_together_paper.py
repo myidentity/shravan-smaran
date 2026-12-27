@@ -37,8 +37,8 @@ PAPER = """({ presses, sign, smallest }) => {
   // the voice's sign, beside Back
   const signs = all(".crown .voice-of");
   if (sign && !signs.some((one) => one.classList.contains(sign))) faults.push(`no sign that it is ${sign}`);
-  if (!sign && !all(".voice-of, .open-now").length) faults.push("no sign of what the voice does");
-  if (sign && signs.length !== 1) faults.push(`${signs.length} signs`);
+  if (sign === null && !all(".voice-of, .open-now").length) faults.push("no sign of what the voice does");
+  if (sign !== null && signs.length !== (sign ? 1 : 0)) faults.push(`${signs.length} signs`);
 
   // the words: each in its own part of the sheet, none over another, none on the picture
   const texts = all(".crown p, .field p, .field h1, .field .leaf, .wall p:not(.its-name), .wall h1, .wall .its-name, .wall .meta > *, .wall .word-on").filter((one) => !one.closest(".told") && !one.matches(".notice:empty"));

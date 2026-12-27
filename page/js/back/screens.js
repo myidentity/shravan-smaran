@@ -2,8 +2,8 @@
 
 import { ofTheRest, seeTheCards } from "../alone/onward.js";
 import { draw } from "../alone/parts.js";
-import { button, crown, field, foot, frame, notice, pair, partName, shareKept, toTheShelf } from "../alone/screens/frame.js";
-import { top } from "../alone/screens/first.js";
+import { button, crown, field, foot, frame, notice, pair, partName, readOn, shareKept, toTheShelf } from "../alone/screens/frame.js";
+import { toHerClub, top } from "../alone/screens/first.js";
 import { places } from "../cards/foot.js";
 import { html } from "../html.js";
 import { moonName, nightName } from "../night.js";
@@ -19,16 +19,20 @@ function head({ hour, cards, finishedLast, rests }, say) {
 const sign = (name) => draw("sign", name);
 const minutes = (n, say, one, many) => (n === 1 ? say(one) : say(many, { n }));
 
-/** What the moon of a night does: "And then?" goes on where she stopped, and has the light of the place one is in; "Once more" begins anew; "Begin" stands on the main press, and
+/** How it goes on for her: it is read to her, or she reads on. */
+const on = ({ way }, say) => (way === "eye" ? { sign: "book", word: say.letters("read_on") } : { sign: "play", word: say("and_then") });
+
+/** What the moon of a night does: "And then?" or "Read on" goes on where she stopped, and has the light of the place one is in; "Once more" begins anew; "Begin" stands on the main press, and
  * the moon does the same. `value`: the night's number, where it is not the one she has open. Minutes stand only where something of the night is still to be heard for the first time. */
 function pressOf(row, reader, say) {
   const stage = reader.stageOf(row), isOpen = row === reader.open;
   const said = (word) => html`<span class="word-on">${word}</span>`;
-  const goesOn = html`<span class="does goes-on">${said(say("and_then"))}${sign("play")}</span>`;
+  const { word: onward, sign: its } = on(reader, say);
+  const goesOn = html`<span class="does goes-on">${its === "book" && sign(its)}${said(onward)}${its === "play" && sign(its)}</span>`;
   const how = { value: isOpen ? null : row.number, stage };
   if (stage === "not_begun") return { ...how, press: "go_on", word: say.back("begin"), does: null, time: minutes(row.minutes, say, "minute", "minutes") };
-  if (stage === "inside") return { ...how, press: "go_on", word: say("and_then"), does: goesOn, time: minutes(row.left ?? row.minutes, say, "minute_left", "minutes_left") };
-  if (isOpen && reader.isInside) return { ...how, press: "go_on", word: say("and_then"), does: goesOn };
+  if (stage === "inside") return { ...how, press: "go_on", word: onward, does: goesOn, time: minutes(row.left ?? row.minutes, say, "minute_left", "minutes_left") };
+  if (isOpen && reader.isInside) return { ...how, press: "go_on", word: onward, does: goesOn };
   return { ...how, press: "restart", word: say.back("once_more"), does: html`<span class="does">${sign("again")}${said(say.back("once_more"))}</span>` };
 }
 
@@ -60,14 +64,15 @@ function elsewhere(reader, say) {
   return today ? [pair(share, toTheShelf(say, "plain")), seeTheCards(say, "main")] : [toTheShelf(say, "plain"), share];
 }
 
-/** The main press belongs to a night that she has not heard to its end: "Begin", or "And then?" where she is half-way in it while she hears an earlier one again. Else it is what she kept. */
+/** The main press belongs to a night that she has not heard to its end: "Begin", or "And then?" or "Read on" where she is half-way in it while she hears an earlier one again. Else it is what she kept. */
 function presses(reader, say) {
   if (reader.rests) return elsewhere(reader, say);
   const next = reader.rows.find((row) => reader.stageOf(row) !== "finished");
   if (!next) return shareKept(reader, say, "main");
-  const isWaiting = reader.stageOf(next) === "not_begun", word = isWaiting ? say.back("begin") : say("and_then");
-  const label = isWaiting ? null : `${nightName(say, next.number)}. ${word}`; // two moons say "And then?" there
-  const onward = button({ press: "go_on", value: next === reader.open ? null : next.number, sign: "play", word, label, kind: "main", last: true });
+  const isWaiting = reader.stageOf(next) === "not_begun", { sign: its, word: goesOn } = on(reader, say), word = isWaiting ? say.back("begin") : goesOn;
+  const label = isWaiting ? null : `${nightName(say, next.number)}. ${word}`; // two moons say the same there
+  const how = { value: next === reader.open ? null : next.number, word, label };
+  const onward = its === "book" ? readOn(say, how) : button({ ...how, press: "go_on", sign: its, kind: "main", last: true });
   const share = shareKept(reader, say);
   return share ? pair(share, onward) : onward;
 }
@@ -86,7 +91,7 @@ export function home(reader, say, app) {
     kind: "home",
     crown: crown({ row: top(reader, say, app), more: head(reader, say) }),
     field: field(nights(reader, say)),
-    wall: html`${rest ? html`<p class="of-the-rest" data-key="rest">${rest}</p>` : asks}${notice(reader, say)}${what && foot(what)}`,
+    wall: html`${rest ? html`<p class="of-the-rest" data-key="rest">${rest}</p>` : asks}${notice(reader, say)}${what && foot(what)}${toHerClub(reader, say)}`,
     tabs: places(reader.cards, say, "book"),
   });
 }
