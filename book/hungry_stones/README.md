@@ -19,6 +19,7 @@ checked them, and there are mistakes in them. The voice is made by AI too.**
 | `night-01.who.txt` | who says "I" in the lines, for the models |
 | `night-01.people.txt` | who lives in the story, by the names of `names.json`, one on a line |
 | `night-01.called.json` | what the app calls the part |
+| `night-01.part-1.pictures.json`, `pictures/` | at which line each picture comes, and the twelve pictures |
 | `night-01.part-1.cards.json` | the three cards of the part, their numbers from 10001 on |
 | `night-01.made.json` | which part has text and which has sound, in which language |
 
@@ -100,7 +101,7 @@ hill", for "the hills near by").
 `python -m worker.smaran.night --book hungry_stones` makes them, as those of the first book: a model writes six in English from the lines, each is proved against them, put into Kannada and read back. Only 14 of the 52
 lines are short enough to stand on a card in every language, so the writer is told which. Four makings gave one card, a thin one; the fourth broke off when Sarvam refused more requests. Three cards of the fourth had been proved and fell by nothing but
 their title; they went on from its record with a title asked for anew (`--titles RECORD`), through every check again: these are the three, on lines 10033, 10034 and 10052. No word of them was changed by hand. The AI that
-wrote this code read them against the Bengali, and no person has. The title of the second, "They work until evening time", says the half that is not the point: the better one was too long for a card in Kannada.
+wrote this code read them against the Bengali, and no person has. The second had a title at first that said the half which is not the point, "They work until evening time"; it was asked for another one, and has it since the next morning.
 
 ## The sheet of facts
 

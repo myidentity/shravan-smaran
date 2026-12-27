@@ -56,11 +56,12 @@ More than one book can be read here. The first is the one that the app began wit
 - **A line says its book by its number:** the first book has 1 to 9999, the second begins at 10001. A card of a book does the same. So whatever is asked with a line is answered by that book alone (`book/reading.py`), and no line of
   one can be given for a line of the other. 10000 is where somebody stands who has not begun the second.
 - **In a message, and in an address, a book is called by its `id`,** the one it has on the shelf. In the store it is a number (`Book.number`).
-- **A night has its number inside its book:** Night One is number 1 in each. Wherever a number of a night stands below, it is one of the book that is named beside it, or else of the one she has open.
+- **A night has its number inside its book:** Night One is number 1 in each. Wherever a number of a night stands below, it is one of the book that is named beside it, or else of the one she has open; in a club's messages, and in `night_cards` without a `book`, of the first.
 - **Another book is here** when everything of its first part is, in every language that can be chosen: what "Night Two is here" asks for below, and its sheet and its names. If one file is missing it is not here: no message speaks of
   it, no address answers for it, and whoever had it open finds the first one open; her place in it is kept.
 - **Her place in each is kept for itself.** `people.line`, `furthest` and `in_book` are always those of the first book, also while another is open; every other book has its row in `places`, with the same three, from her first "Begin" there
-  on. `people.book` says which one she has open at `/`. One function writes a place, and it goes by the line (`server/places.py`, `write`); one reads her with her place in the book she has open (`her`). Her `place`, `way`, `stop`, page and
+  on. `people.book` says which one she has open at `/`. At `/` one function writes a place, and it goes by the line (`server/places.py`, `write`); one reads her with her place in the book she has open (`her`). A club
+  writes that of the first book alone (`server/store.py`). Her `place`, `way`, `stop`, page and
   language are one for all books, for she is in one at a time.
 - **Opening another book ends the pause:** a question about one is never given to a model together with one about the other.
 - **Clubs, the open evening, talks and letters are of the first book alone.** They read `people`, never `people.book` and never `places`: whoever has another book open at home is, for her club, where she stands in the first. A press on a
@@ -75,7 +76,7 @@ stands, and "not after her line" is one comparison everywhere.
 
 - **Night Two is here** when everything of it lies on the server: its lines, times and sound, its cards with every side said aloud, its pictures with their table, and what it is called, in every language that can be
   chosen (`book/one_night.py`, `missing`). If anything is missing it is not here: no message speaks of it, no address answers for it, and everything is as with one night.
-- **`people.furthest` says how far somebody is in each night,** and nothing else does: a night is *not begun* below its first line, *inside* from its first line on, *finished* at its last. `people.line` is their place in the
+- **Their furthest line in its book says how far somebody is in each night** (`people.furthest`, in another book `places.furthest`), and nothing else does: a night is *not begun* below its first line, *inside* from its first line on, *finished* at its last. `people.line` is their place in the
   night they opened last; `in_book` only says whether that one is begun and not at its end, and is cleared whenever somebody goes between `/` and their club.
 - **The next night opens when the one before it is finished,** the same day. No press, no line sent by hand and no question leads into it before that.
 - **No message tells anything of a night to who has not finished the one before it:** not its name, no line, no picture's address, nobody's name in it, no card. The addresses `/night/2/...`, `/sound/2/...` and those of its
@@ -262,7 +263,7 @@ India, 0 for Monday, and how many half hours of it are over, for the days and ho
 | `start_club` | `n`, `code`, `kind`: `"together"` or `"apart"`, `name`, `her`: `{name, colour}`, `friends`: `[{name, colour}]`, `hour`: `{days, half_hour}` or null | `visit` | makes the club, in one change: she is its inviter, by her own row if she has one; each of `friends` (none to eleven) is a row that waits at the door under its name and figure. Answers with `who`, if she was nobody yet, then `started` with `link`, then `ok`. `sorry` with `why`: `"clubs"` (three a person or ten an address today), `"in_club"`, `"hour"` (it is over meanwhile), `"name"` (her own first name, or the club's, has nothing to see in it) |
 | `be` | `n`, `code`, `who`?, `name`?, `colour`?, `own`? | the club's address, from a browser that is nobody there yet | "This is me" at the door. `who`: the number of a name that waits: this browser has it from now on. Without it: somebody else, with `name` and `colour`. `own`: the secret of `/`, only if she has said that it was she who read here: then her own row comes, takes that name and figure, and the row that waited goes. Answers with `who`, unless `own` was given, then `state`. `sorry` with `why`: `"taken"`, `"full"`, `"in_club"` |
 | `set_hour` | `n`, `days`, `half_hour`, or neither for no day | `door`, from who started the club | keeps it, tells everybody |
-| `let_in_again` | `n`, `person` | `door`, from who started the club | frees a name: the row loses its browser and waits at the door again. Place and the night's cards stay; **what that person asked, and the cards of it, are deleted in the same change**, so that nobody who takes the name reads them |
+| `let_in_again` | `n`, `person` | `door`, from who started the club | frees a name: the row loses its browser and waits at the door again. Place and the night's cards stay; **what that person asked, and the cards of it, are deleted in the same change**, so that nobody who takes the name reads them. So is their place in every other book, and the first one is open |
 
 - `colour` is a figure, 0 to 11, one for each in a club; it stays for good and does not go by the order of coming. One that is taken meanwhile becomes the next free one. The same first name may stand twice.
 - A name that she gave holds one of the twelve places for good, before anybody has come under it and however long they stay away; so does she who started the club. `language` and
@@ -365,7 +366,7 @@ writer's, at most those of `Night.ready()`); another is asked for when somebody 
 - The road is `worker/letters.py`, in the server's process, in the line of requests of the questions in writing, letters one a second at most. It is given the letter, the names of the story that stand
   in it and the first names of the club that stand in it (`worker/letter.py`), and nothing else of the club: no line of the book, no other letter, no question.
 - A request is given up 20 seconds after it was sent. A result is looked at by code (empty or cut off; equal to what was sent; no letter of the reader's script though hers had letters; letters of a
-  script that is neither the language's nor in what she wrote; a name of the story gone or one too many, in either spelling; more than twice as long as hers and 40 letters more): one of these, once more,
+  script that is neither the language's nor in what she wrote; a name of the story gone or one too many, in either spelling; more than twice as long as hers and 40 letters more; a line of what the model was told to do): one of these, once more,
   then the try has failed. No model checks it.
 - **Tries:** three a day in India for a letter and a language; none within 10 minutes of the last asking; a failed one is tried again only when somebody who reads that language opens the letters.
   "Too many" (429), no connection and no money are no try, but set the time of the last asking too.
@@ -393,7 +394,7 @@ The books that the app means to read, on one shelf at `/`: `book/shelf.json`. It
 **A book can be read** when everything of its first part is here, in both languages: what "Night Two is here" asks for above. One function says so (`book/shelf.py`, `can_be_read`), and the address, the asking and Svaram's sheet all go by it.
 Every other book is not here yet, and nobody can say when.
 
-`/shelf/<language>.json`, asked for when somebody opens the shelf for the first time in a visit:
+`/shelf/<language>.json`, asked for once in a visit, when somebody opens the shelf, or when a card of a book that is not open needs that one's name:
 
 ```json
 {"books": [{"id": "shyamchi_aai", "name": "Shyam\u2019s Mother", "writer": "Sane Guruji", "years": "1899 to 1950", "language": "Marathi", "says": "...", "nights": 2},
@@ -420,7 +421,7 @@ By anybody at `/`, also by who is nobody yet, from wherever she is; she is made 
 
 - `how`: `found`, with one book to three, the best first; `none`: nothing on the shelf suits; `over`: the rupees came to their end on the way; `failed`: no answer came. `books` is empty but for `found`.
 - **A book in it is always one of the shelf's:** the page draws it by its `id`, never by words that a model wrote. `why`: 90 letters at most, in her language; it says no more than the book's own row does, or it is the row's own sentence.
-- The recording: what the phone gives, twelve seconds and 1 MB at most, posted to `/shelf/heard/<word>` as the body itself, no form, with the phone's own `Content-Type` (`audio/webm`, `audio/mp4`, `audio/ogg`). Answers `{"text": "..."}`, empty where nothing was heard; 404 for a word that is not known, or was used; 413 for a longer one; 415 for what is no sound; 503 when no words came, or a newer asking took its place. The words go into her field, and are asked like typed ones.
+- The recording: what the phone gives, twelve seconds and 1 MB at most, posted to `/shelf/heard/<word>` as the body itself, no form, with the phone's own `Content-Type` (`audio/webm`, `audio/mp4`, `audio/ogg`, `audio/aac`, `audio/wav`). Answers `{"text": "..."}`, empty where nothing was heard; 404 for a word that is not known, or was used; 413 for a longer one; 415 for what is no sound; 503 when no words came, or a newer asking took its place. The words go into her field, and are asked like typed ones.
 - **Kept nowhere:** not in the store, in no log and no error, and in the ledger only what it cost, as `shelf`. The words of the last minute are held in memory, by their address's mark.
 - What it may cost in a day: `--rupees-for-shelf-a-person`, `--rupees-for-shelf-an-address`, `--rupees-for-shelf` (`server/limits.py`). Who is nobody yet has what one person has, by her address. It counts in everybody's sum of the day, and in nobody's own sum for asking Svaram.
 
@@ -528,7 +529,7 @@ As in "Page to server": `n`, `ok`, `sorry`, `here`, `stir`, `replaced`. `sorry` 
 
 | `t` | With it | From | What the server does |
 |---|---|---|---|
-| `hello` | `n`, `alone`: true, `page`, `fresh`, `secret`?, `from_club`? | first message of every connection | no `link`. Finds the person of `secret` who reads alone; a `fresh` one is taken to the `door`. `from_club`: a press on a club's page or in its room has led here: then the first book is the one she has open |
+| `hello` | `n`, `alone`: true, `page`, `fresh`, `secret`?, `from_club`? | first message of every connection | no `link`. Finds whose own book it is by `secret`, also somebody's of a club; a `fresh` one is taken to the `door`. `from_club`: a press on a club's page or in its room has led here: then the first book is the one she has open |
 | `begin` | `n`, `code`, `way`, `book`? | nobody yet | makes the person, tells `who`; to `reading` or `text`, at the first line of that book's Night One, or of the first book's. Whoever begins with another book has not begun the first |
 | `open_book` | `n`, `book` | `door` | sets which book she has open, and begins nothing: no line moves, in none of them. Ends the pause where it is another than before. `sorry` for a book that is not here |
 | `language` | `n`, `code` | `door` | keeps it; the two numbers stay |
@@ -555,7 +556,7 @@ this moment; `"people"`: too many new people from there in this minute; `"people
  "you": {"language": "kn", "way": "ear", "place": "paused", "book": "shyamchi_aai", "line": 260, "furthest": 262, "finished": false, "ask": null},
  "books": [{"id": "shyamchi_aai", "stage": "inside"}, {"id": "hungry_stones", "stage": "not_begun"}],
  "nights": [{"number": 1, "stage": "inside", "first": 252, "line": 260, "minutes": 7, "left": 6, "called": null}],
- "over": null, "cards": {"has": false, "today": false}}
+ "over": null, "cards": {"has": false, "today": false}, "club_light": false}
 ```
 
 - In the place of `state`, whole, after `hello` and after every change that shows. `you` is null until she is a person; `ask` as in `state`.
@@ -567,7 +568,7 @@ this moment; `"people"`: too many new people from there in this minute; `"people
   also inside a second reading.
 - `nights`: the nights that she may open, the first one first: a later one stands there only for who has finished the one before it, and not at all where it is not here. Empty until she is a person. `stage`: `not_begun`, `inside` or
   `finished`, by `furthest`. `first`: its first line. `line`: where "And then?" goes on in it: her place in the night she has open, in another one `furthest` inside it, else its first line. `minutes`: how long it is in her language.
-  `left`: how much of it is left from `line` on, null unless `stage` is `inside`. `called`: what the part is called, in her language; null for the first book's Night One, which the page has in its own words. **This, and the address of a night of another book, are the only places where a page learns such a name.**
+  `left`: how much of it is left from `line` on, null unless `stage` is `inside`. `called`: what the part is called, in her language; null for the first book's Night One, which the page has in its own words. A page learns such a name here, from `state.night`, from `night_cards` and from the address of a night of another book.
 - "Where were we?" is the page's own work: the book's lines `line - 1` and `line` out of the night's own address, and nothing for whoever has `furthest` before its first line.
 
 ### Her call
@@ -593,7 +594,7 @@ In `answer`, for a question by eye, stand two things more, `book` and `sound`, a
   `over`, with an empty text, when the money has come to its end on the way.
 - **Every answer in writing is written and proved in English,** against the lines, also one that was asked aloud by eye. If the proof fails, its first sentence is said alone when that passes the same proof;
   else the book's line alone (`line`); else `not_told`. Only an answer about a word, a custom or a place that names nobody of the story needs no line, and gets no proof.
-  **An answer about the book itself, its writer, this app or Svaram** is proved by the sheet about the book (`book/shyamchi_aai/about.txt`) and not by the lines: `book` is null under it. What the sheet does not
+  **An answer about the book itself, its writer, this app or Svaram** is proved by the sheet about that book (`about.txt` in its folder) and not by the lines: `book` is null under it. What the sheet does not
   have is `not_known`; or `held`, where the question may ask for what comes later.
   What is proved is then put into the reader's language: with the book's names, and only if a second look says that both say the same; else the book's line alone (`line`), or
   `no_check`. With `--only-the-book-in kn` an answer in Kannada is the book's line alone, and nothing that a model wrote.
@@ -737,7 +738,7 @@ Every message of the worker's carries `discussion`, the number of the talk it be
 | `seen`: `at`, `mark` | server | server; the worker the mark, for the ledger |
 | `clubs`: `turn` | worker | server |
 | `my_cards` | server | server |
-| `people.book`, `places` | server (`server/places.py`) | server |
+| `people.book`, `places` | server (`server/places.py`; `store.py` when a name is freed) | server |
 | `questions`: `again`, `again_text`, `again_line`, `card_word` | `worker/smaran/own.py`, in the server's process | the same |
 | `card_sets`, `cards`, `card_texts`, `held_cards`, `card_sounds` | nobody | nobody: they are kept for the cards of a talk, which do not exist yet |
 
@@ -766,7 +767,7 @@ Whoever has not finished is told no word of a card.
 - `book`: which book a card is of, also one of what she asked: its back has that book's cover. The five a day are over all books.
 - `night`: which night of it a card of the night belongs to; `given`: she was given it today. At a night's end the page shows only those of that night that are `new` and `given`, whatever else is due; else the older one would stand in their way.
   The words of another day's card are not sent. A card's place on the screen is its place here.
-- `finished`: she has the night's cards: she has finished the night, or an open evening gave them to her. `evening`: it was an evening, and her own book has not come to its last line; then no page says that she finished the night. When `finished` is false there is nothing else to say. `next`: in how many days the next one comes; null while some are left today, or when none will come.
+- `finished`: she has the night's cards: she has finished the night, or an open evening gave them to her. `evening`: it was an evening, and she has come to the last line of no night, in no book; then no page says that she finished the night. When `finished` is false there is nothing else to say. `next`: in how many days the next one comes; null while some are left today, or when none will come.
 - `new`: it has never been pressed. `back_in`: how many days it stays away if she remembers it now: 3, 7, 16 or 35.
 - `quote`: the book's own line under it, in her language, copied by its number. On a card of her own it may be null, and `answer` may be empty: then the book's sentence alone is the
   answer, as in `written`.
@@ -777,10 +778,10 @@ Whoever has not finished is told no word of a card.
 - A press on a card that does not come today is `sorry`: one that is sent twice counts once. So is one whose `day`, the day of the `cards` in which it was shown, is not today: at midnight a
   card that stood there is no longer that day's.
 - **When she gets them:** the server looks at `hello`, when she reaches the last line, when a page asks for its cards, and about once a minute for every open page,
-  so that a day which turns shows on a page that stays open. `people.furthest` says who has finished. A second hearing gives
+  so that a day which turns shows on a page that stays open. Her furthest line in that book says who has finished. A second hearing gives
   nothing new.
-- **What she asked** becomes a card when it was answered (`answer`, or `line`): never `not_told`, `not_known`, `not_heard`, `held` or `no_check`, never what was asked in a discussion. The same words
-  asked twice, but for spaces, marks and capitals, are one card, with the newer answer. It first comes on the day after she asked and after she finished, whichever is later.
+- **What she asked** becomes a card when it was answered (`answer`, or `line`): never `not_told`, `not_known`, `not_heard`, `held` or `no_check`, never what was asked in a discussion, nor what asks for the shelf of books. The same words
+  asked twice of one book in one language, but for spaces, marks and capitals, are one card, with the newer answer. It first comes on the day after she asked and after she finished, whichever is later.
 - **An answer that was given aloud was not proved.** After the night is finished her question is asked once more, in the way of a question in writing: written and proved in English, then
   put into her language. The card shows that answer. It is asked once for good (`questions.again`): refused or failed means no card. At most five a day a person, behind every question in
   writing that waits, and paid like one.

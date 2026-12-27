@@ -19,7 +19,7 @@
 
 ## The shelf
 
-Nineteen more books stand on the shelf of the app, by their names. **Of eighteen of them no text is in this repo or in the app,** and of "The Hungry Stones" only its first part (above); what is said of each is this repo's own sentence. They are free because their writers died in 1965 or
+Nineteen more books stand on the shelf of the app, by their names. **Of eighteen of them no text is in this repo or in the app;** of "The Hungry Stones" the app has only its first part, and this repo the pages of the whole story as they came (above); what is said of each is this repo's own sentence. They are free because their writers died in 1965 or
 earlier, or because they are ancient; each text lies, in the language it was written in, where the last column says. All pages were looked at on 26 December 2026. The covers are drawn by code and are this repo's own.
 
 | Book | Writer | Written in | Where its text lies |
@@ -75,6 +75,5 @@ earlier, or because they are ancient; each text lies, in the language it was wri
 ## The letters
 
 From [Google Fonts](https://fonts.google.com), each under the SIL Open Font License. For the buttons the **Anek** family by
-Ek Type: Anek Latin and Anek Kannada, and on a club's first screen, which names eight languages, also Anek Devanagari, Bangla,
-Gujarati, Tamil and Telugu. For the book's lines **Tiro Kannada** and **Tiro Devanagari Marathi** by Tiro Typeworks. For the large
-words of whoever reads alone **Young Serif** by Bastien Sozeau, and **Noto Serif Kannada** by Google.
+Ek Type: Anek Latin and Anek Kannada. For the book's lines **Tiro Kannada** by Tiro Typeworks. For the large
+words **Young Serif** by Bastien Sozeau, and **Noto Serif Kannada** by Google.

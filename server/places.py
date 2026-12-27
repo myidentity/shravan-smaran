@@ -1,4 +1,4 @@
-"""Somebody's place in each book: `MESSAGES.md`, "The books". Nothing else reads or writes the table `places` or the column `people.book`.
+"""Somebody's place in each book: `MESSAGES.md`, "The books". Nothing else reads or writes the table `places` or the column `people.book`, but for `store.free_name`, which clears both.
 
 `people` holds her place in the first book, also while another is open, and a club goes by it. Every other book has a row of its own in `places`. **A place is written by its line** (`write`): the line
 says its book, so what is read in one can never be written over her place in another. What serves `/` takes her from `her`, everything of a club from `Store.person`.

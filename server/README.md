@@ -14,9 +14,10 @@ link, for everybody, and the inviter's own.
 
 | File | What it does |
 |---|---|
+| `__main__.py`, `club.py` | the two commands above |
 | `schema.sql`, `db.py` | the tables, and opening the file; the worker opens the same one |
 | `bring_over.py` | a store of an earlier version becomes one of this version, step by step and in one change, with a whole copy beside it |
-| `store.py` | everything the server reads and writes |
+| `store.py` | most of what the server reads and writes; places, letters, discussions and cards have files of their own below |
 | `counted.py` | the part of `store.py` that counts for a day: the marks of addresses, and the minutes of the calls |
 | `moves.py` | what a person can do from where: each move is one change of the store, whole or not at all |
 | `discussions.py` | a discussion as the store holds it: who is in it, who was invited, how it ends |
@@ -36,15 +37,15 @@ link, for everybody, and the inviter's own.
 | `evenings.py`, `evening_moves.py` | the open evening in the store: when one can be begun, how it is made and deleted; what becomes of it until it is over |
 | `open_evening.py` | the page of the open evening: whose it is, from "Join now" to the night's end, and the clock that ends a talk in which nothing is said |
 | `alone.py` | what somebody who reads alone can do, and her two numbers |
-| `places.py` | somebody's place in each book, and which book they have open at `/`: the ONLY file that reads or writes the table `places` and `people.book`. A place is written by its line, and the line says the book |
+| `places.py` | somebody's place in each book, and which book they have open at `/`: the file that reads and writes the table `places` and `people.book`; `store.py` clears both when a name is freed. A place is written by its line, and the line says the book |
 | `nights.py` | how far somebody is in each night, and which they may open; and the night of a club, which goes by who is in its room |
 | `readers.py` | the pages of those who read alone; it hands what they type to `worker/written.py`, and the answer back |
-| `evenings.py`, `open_evening.py` | the open evening: when one can be begun, how it is made, over and deleted; and how it goes, from "Join now" to the night's end |
 | `her_call.py` | the call of somebody who reads alone: open only while she asks aloud |
 | `said.py` | the sound of an answer in writing, at its address |
 | `shelf.py` | asking the shelf, by anybody at `/`: between a page and `worker/shelf.py`; and the address of a recording, which is held in memory alone |
 | `calls.py` | LiveKit: passes, sending the worker, closing a room |
 | `rest.py` | closing a call that nobody uses |
+| `close.py` | before the start: whether LiveKit can be reached; after the stop: closing every call that is still open |
 | `minutes.py`, `rooms.py` | counting the minutes of calls, and nobody in a room where nobody may be; which rooms are looked for |
 | `limits.py`, `allowance.py` | every number that may be used up, with its option; what is left of minutes, calls and new people |
 | `addresses.py` | where a page comes from, as a mark that nobody can turn back into an address |

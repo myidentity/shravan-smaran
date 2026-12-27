@@ -11,7 +11,7 @@ it is forgotten. Shravan Smaran answers each of these, with two books so far, an
   and tomorrow you go on from where you stopped.
   The storyteller, the mother and the boy Shyam each have a voice of their own ([whose is which](book/shyamchi_aai/README.md#who-speaks-and-in-which-voice)).
 - **It shows you each moment.** Under the sentence that is being read stands a watercolour of it, so that your eyes have somewhere to rest. The
-  pictures are our own, drawn for this book by code.
+  pictures are our own, drawn for these books by code.
 - **It answers** when you are lost, in your own language, and never tells you what comes next.
 - **It brings your people.** Those you know hear it with you, a grandmother in Kannada and her grandson in English, like a call; nobody has homework.
 - **It stays with you.** A few small cards bring it back in the days after, and what you kept from a part of it you can send to somebody you know, as a picture.
@@ -38,7 +38,7 @@ These three are the heart of the app. **All three work: the first for somebody w
 three; they are not real people,** and every screen that shows one of them says so. [What they are](#the-open-evening).
 
 Wherever the book is read, the story leads: one sheet of pale paper, the sentence that is being read as the largest thing on it, and under it the
-picture of its moment. Ten watercolours stand for what can be read of Milestone One and twelve for what can be read of Milestone Two, and change at sixteen and at seventeen places; whoever reads the
+picture of its moment. In "Shyam's Mother" ten watercolours stand for what can be read of Milestone One and twelve for what can be read of Milestone Two, and change at sixteen and at seventeen places; in "The Hungry Stones" twelve, at fourteen; whoever reads the
 words herself finds them in the text, like plates in a book.
 
 ## Built so far
@@ -78,7 +78,7 @@ words herself finds them in the text, like plates in a book.
   second they went on into Milestone Two, and a question asked aloud there was answered from its lines, 2.8 and 2.7 seconds after its end.
   Then clubs in both: a club that reads together goes on to Milestone Two when everybody in its room has reached Milestone One; one that never meets writes after each, and what was written after Milestone Two is told
   to nobody who has not reached Milestone One. Both were walked by a script from the first line of the one to the end of the other, with a made-up LiveKit and a made-up Sarvam, not live.
-  Then a shelf of 20 books: beside "Shyam's Mother" stand nineteen more that are free and that the app means to read, each with its cover, a sentence and the language it was written in. None of them can be read here yet, and the screen says so.
+  Then a shelf of 20 books: beside "Shyam's Mother" stand nineteen more that are free and that the app means to read, each with its cover, a sentence and the language it was written in. None of the nineteen could be read here on that day, and the screen said so.
   And whoever does not know what to read says or types what they are in the mood for, and is shown up to three of them, each with a reason ([the shelf](#the-shelf)).
   Then a voice for each who speaks in the two milestones, in English and Kannada: the mother, the boy Shyam and six more. Which line is whose was decided by reading the Marathi with an AI's help. That the
   storyteller, the mother and the boy can be told apart, and that each new line says its words, was measured by code and heard by a machine, not by a person.
@@ -107,7 +107,7 @@ The languages are `mr` Marathi, `en` English, `kn` Kannada, `hi` Hindi, `ta` Tam
 
 You need [FFmpeg](https://ffmpeg.org), and a [LiveKit](https://livekit.io) project (the free plan is enough) for whatever is asked or said aloud.
 Fill in `.env` after [.env.example](.env.example). The sound is not in git: the second command makes it, for English, from the text
-that is here. It costs about Rs 9; without `--yes` it only says so. For Kannada the same with `--lang kn`. The third makes the voices of its three cards, for about Rs 3: without them the shelf says of this book too that it is not here yet. The fourth to the sixth make Milestone Two (`--night 2`: in code and files a part is a night), for about Rs 29: it is in the app only when all of its sound is
+that is here. It costs about Rs 9; without `--yes` it only says so. For Kannada the same with `--lang kn`. The third makes the voices of its three cards, for about Rs 3: without them the shelf says of "Shyam's Mother" too that it is not here yet. The fourth to the sixth make Milestone Two (`--night 2`: in code and files a part is a night), for about Rs 29: it is in the app only when all of its sound is
 there, in both languages, its cards' voices too; without them everything is as with one milestone. The last three before the start make the sound of "The Hungry Stones", for about Rs 25: without all of it the shelf says that it is not here yet.
 
 ```bash
@@ -167,7 +167,7 @@ with one sentence on when to set it. Three things must not go wrong:
 - The shelf: of each of its books the name, the writer, the language and one sentence, and which of them can be read here. That stands on the same sheet, written by code from the shelf's own file, and is given to the model only when somebody asks for other books or names one: with it before the story, one question about the story was answered from the wrong sentence.
 - What a word, a custom or a place is, from general knowledge.
 
-It never tells what comes later in the book, and never says that another book can be read here or when one comes: code looks for that in every answer, because the model that checks let it by once.
+It never tells what comes later in the book. It never says of a book that is not here that it can be read here, or when it comes, nor of one that is here that it cannot: code looks for both in every answer, because the model that checks let each of them by once.
 
 ## The shelf
 
@@ -228,7 +228,7 @@ Whoever is sent the address sees the app's name, one sentence and a picture of t
 The three cards of a milestone are part of the book, the same for everybody, in one file each that is here in git ([Milestone One's](book/shyamchi_aai/night-01.part-2.cards.json), [Milestone Two's](book/shyamchi_aai/night-02.part-1.cards.json), [those of "The Hungry Stones"](book/hungry_stones/night-01.part-1.cards.json)). `python -m worker.smaran.night`,
 with `--night 2` for the second, made them once. A model writes six in English from the lines, another looks at each point (do the lines tell it, does it add anything), what passes is put into Kannada, and a
 machine puts the Kannada back into English. Then each English card is read against the lines, and dropped if it is not so, or not good; no word is changed by hand. The AI that builds
-this app, Claude, has done this reading, and no person yet. Of the last 42 that were written for Milestone One ten came through, and seven of those were dropped in the reading; of 72 for Milestone Two nine, and six of those were dropped. The command is not needed to run the app. Their voice is not in git; this makes it, for about Rs 3 a milestone:
+this app, Claude, has done this reading, and no person yet. Of the last 42 that were written for Milestone One ten came through, and seven of those were dropped in the reading; of 72 for Milestone Two nine, and six of those were dropped. Of 96 for "The Hungry Stones" one came through; its three are cards that fell by nothing but their title and were given another one, through every check again. The command is not needed to run the app. Their voice is not in git; this makes it, for about Rs 3 a milestone:
 
 ```bash
 .venv/bin/python -m worker.smaran.night --sounds --limit 50 --yes
@@ -275,7 +275,8 @@ They send nothing to Sarvam or LiveKit and cost nothing. Some drive a real brows
 
 `python -m tests.evening --help` does an evening of a club with the real LiveKit and Sarvam, and measures it. It costs about two rupees.
 `python -m tests.open_evening --help` does one visit to the open evening in the same way, for about a rupee and a half.
-`python -m tests.alone_day --help` does two days of one person alone in the same way, the second with the server's clock a day ahead, also for about two rupees.
+`python -m tests.alone_day --help` does two days of one person alone in the same way, the second with the server's clock a day ahead, for about three rupees.
+`python -m tests.alone_two_books --help` takes one person from one book into the other and back, for about a rupee.
 `python -m tests.shelf --help` asks the shelf forty times, for about sixty paise, and `python -m tests.about --help` asks Svaram about the book, and with `--only shelf` about the shelf.
 `python -m tests.two_letters --help` lets two people of a club that writes send each other a letter, in English and Kannada, for a few paise; it prints no word of a letter and deletes its store.
 
@@ -298,6 +299,7 @@ They send nothing to Sarvam or LiveKit and cost nothing. Some drive a real brows
 | `worker/discussion/facts.py` | `sarvam-prism`, `sarvam-105b-conversations` | in a talk: is this a fact of the story, does the book have it otherwise, and by which line? The other puts what was said into English for it |
 | `worker/discussion/answers.py` | the same two | answers what is asked in a talk, in the language of each who is there |
 | `book/vectors.py` | `embeddinggemma-2` | each book of the shelf as numbers, once |
+| `worker/shelf_ear.py` | `saaras:v4` | writes down what is said to the shelf |
 | `worker/suits.py`, for `worker/shelf.py` | `embeddinggemma-2`, `sarvam-105b-conversations`, `sarvam-prism` | which books of the shelf lie near what somebody is in the mood for; which of them suit, and why; whether that is so. `sarvam-105b-conversations` puts what was asked into English for it |
 | `worker/letters.py`, `worker/letter.py` | `sarvam-105b-conversations` | puts a letter of somebody in a club into another reader's language; no model checks it |
 | `worker/open_evening/` | `sarvam-105b-conversations`, `sarvam-prism`, `sarvam-105b`, `bulbul:v4-flash` | what the three say at the open evening, once: into Kannada, back again, through the check of a talk, and said aloud |
@@ -361,7 +363,10 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
 - **An answer can be wrong.** What is asked in writing is answered in English first and checked against the lines; only what passes is put into your
   language, and else you get its first sentence, or the book's own line. In the last tries something untrue, or not told yet, was found in 1 of 18 English
   answers and in 1 of 16 Kannada ones, by a machine's reading of the Kannada. Asked in the middle of Milestone Two (`python -m tests.written --set 6`), it answered ten of ten English questions about what had been read and nine of ten Kannada ones, and told nothing of
-  five a language about what comes later; one English answer held half a sentence that no line tells. An answer about a word, a custom or a place that names nobody of the story is not checked, for no line tells it.
+  five a language about what comes later; one English answer held half a sentence that no line tells. In the middle of the part of
+  "The Hungry Stones" (`--set 7`, twice) it answered seven of seven in each language and told nothing of four about what comes later; one English answer was untrue both times: that the travellers wait at the station because the first train is late. It is
+  the second. Asked ten things about that book itself (`python -m tests.about --book hungry_stones`, twice) it had nine or ten right in each language, and told none of eight that stay closed. Asked who translated it first, it names the translator of 1910 as the first, and its sheet
+  says only that he made one; asked in English whether Milestone Two can be heard here, it said once that only Milestone One can be heard, and once "We haven’t come to that yet". An answer about a word, a custom or a place that names nobody of the story is not checked, for no line tells it.
 - It says "we haven't come to that yet" to some questions that it could answer, and does not understand Kannada that is typed in Latin letters.
 - Aloud, Svaram is told only the lines up to yours, but it is not without fault. The book's "malaria had been clinging to her"
   came back turned round in four of five answers, as "she had been clinging to her" or "to it". Of 80 typed questions, half of them about what comes after the line

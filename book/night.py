@@ -66,11 +66,6 @@ def write_json(path, content):
     path.write_text(json.dumps(content, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
-def add_night_argument(parser):
-    """For a command that knows the first book alone."""
-    parser.add_argument("--night", type=int, default=1, choices=list(NIGHTS), help="which night; 1 if left out")
-
-
 def add_part_arguments(parser):
     add_book_arguments(parser)
     parser.add_argument("--part", required=True, type=int, help="which part of the night")

@@ -16,6 +16,9 @@ club's link is the last part of its address. They have one look and share all th
   being looked for; a night whose sound was made anew while the page lay open is fetched once more, with its new times; `js/bar.js` gives the browser's own bar the colour of the screen.
 - `js/socket.js`: the line to the server; `js/call.js`: the call; `js/mic.js`, `js/sound.js`: the microphone and the book's sound; `js/rest.js`: when a call that
   nobody uses is let go. What they say to each other: `server/MESSAGES.md`.
+- `js/asking.js`: one question to Svaram, from the press to the answer, and `js/presses.js`: what its buttons do; `js/speech.js`: the one open microphone inside a call; `js/voices.js`: where the others and Svaram are heard;
+  `js/silence.js`: starts every sound element in the first tap; `js/livekit.js`: LiveKit's library, from where and with which hash; `js/words.js`: the app's words, `js/languages.js`: the names of the languages; `js/keyboard.js`: how much a phone's
+  keyboard leaves to see.
 - `js/made.js`: a page that was made by other files than the server has now loads itself anew, once, at a quiet moment. On all three pages.
 - `preview.png`: the one picture that a messenger shows for an address of this app, made of `preview.svg` by `preview.py`. The lines that name it are written into every page by `server/preview.py`.
 - `js/html.js`, `js/guard.js`: how a screen is drawn, and that a button which has just come takes no press at first.
@@ -40,7 +43,7 @@ club's link is the last part of its address. They have one look and share all th
 - `js/alone/eyes.js`: which lines stand on the screen, when it has stood still, that she stays at her line, and when the last line has been before her: the panel that
   then comes neither covers it nor goes again; `fits.js`: a long sentence on a low phone, also under "Where were we?".
 - `js/alone/talk.js`: a question aloud; `question.js`: the steps of a question, aloud or in writing; `said.js`: an answer that is said on a press.
-- `js/alone/controls.js`: the phone's own controls; `parts.js`: the drawings.
+- `js/alone/controls.js`: the phone's own controls; `parts.js`: the drawings; `plates.js`: the pictures in the text, for who reads by eye.
 
 **The shelf of books** (at `/`: the second place at the foot)
 
@@ -101,5 +104,6 @@ Whoever opens `/club` by its address and is in a club already finds one quiet li
 
 **Writing to the others of a club**
 
+- `css/letters.css`: all of it, and leaving a club.
 - `js/letters/write/screens.js`: the field, who will read it (`readers.js`: the sentence of it), "Send"; `presses.js`: what each press does; `field.js`: the field ends at 500 as the server counts, and what
   she writes stays in view.

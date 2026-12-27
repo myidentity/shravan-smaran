@@ -21,6 +21,7 @@ reader of the language has checked it, and there are mistakes in it. The voices 
 | `night-01.<language>.part-<n>.times.json` | the second at which each line starts in that part's sound file |
 | `night-01.part-2.cards.json`, `night-02.part-1.cards.json` | the cards of the part: every one that stood, also those that were dropped in the reading. The first three that were not dropped are given. The numbers of Night Two's go on after Night One's |
 | `night-01.part-2.pictures.json`, `night-02.part-1.pictures.json` | at which line each picture of the part comes |
+| `night-01.part-2.evening.json` | what the three say at the open evening (`python -m worker.open_evening`) |
 | `night-02.called.json` | what the app calls the part of Night Two |
 | `night-01.who.txt`, `night-02.who.txt` | who is who in the lines of the night, for the models |
 | `night-01.part-2.speaks.json`, `night-02.part-1.speaks.json` | who speaks each line of the part, for its sound; a line that is not in it is the storyteller's |
@@ -79,7 +80,7 @@ chose them from its own reading of the Marathi; no reader of Marathi or of Kanna
 
 ## Who speaks, and in which voice
 
-**Whatever is recorded for a book from now on has its `speaks` table and a voice for each character before its sound is made.** Both parts that the app reads have it, in English and Kannada; Part one of Night One and
+**Whatever is recorded for a book from now on has its `speaks` table and a voice for each character before its sound is made.** Both parts of this book that the app reads have it, in English and Kannada; Part one of Night One and
 the six other languages of part two are read by the storyteller alone, as they were recorded before.
 
 | Who | Lines | Voice at Sarvam |

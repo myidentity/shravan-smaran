@@ -32,6 +32,7 @@ says to the page and to the store: [server/MESSAGES.md](../server/MESSAGES.md).
 | `shelf.py` | asking the shelf for a book: who waits for an answer, what it may cost, how long it may take. Nothing of it is kept. In the server's process too |
 | `suits.py` | which books suit a request: put into English where it is not, found by numbers (`embeddinggemma-2`), chosen among the nearest five by `sarvam-105b-conversations`, and held against their rows by `sarvam-prism` |
 | `shelf_ear.py` | what is said to the shelf, one recording of twelve seconds at most, written down (`saaras:v4`) |
+| `under_way.py` | requests on their way to Sarvam: one that nobody waits for any more still comes to its end, so that its cost is known |
 | `turns.py` | never more than five requests at Sarvam from all questions in writing, letters and the shelf among them |
 | `said.py` | the sound of an answer in writing, made once, when somebody first wants to hear it |
 | `spending.py` | what asking may cost in a day: hers, her address's, everybody's; and what letters may, and asking the shelf |

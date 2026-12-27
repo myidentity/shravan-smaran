@@ -56,8 +56,8 @@ The files here hold made-up places: `example.org`, the user `app`, `/home/app`. 
    with the code. So do the books of the shelf and their vectors (`book/shelf.json`, `book/shelf_vectors.json`): asking the shelf wants the key, and nothing else.
 
    The voice of Night One's three cards is made in the same way, once for all languages that have their sound: six files a language beside the part's,
-   `card-<number>-front.m4a` and `card-<number>-back.m4a` for the cards 9, 1 and 8 of this book. Without them the cards are there, "Read it to me" is not, and the
-   shelf of books says that this book is not here yet: it counts as here when everything of its first night is.
+   `card-<number>-front.m4a` and `card-<number>-back.m4a` for the cards 9, 1 and 8 of "Shyam's Mother". Without them the cards are there, "Read it to me" is not, and the
+   shelf says that "Shyam's Mother" is not here yet: it counts as here when everything of its first night is.
 
    ```bash
    .venv/bin/python -m worker.smaran.night --sounds --limit 50 --yes
