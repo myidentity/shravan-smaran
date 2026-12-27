@@ -55,6 +55,7 @@ DOOR_MOVES = {
     "set_hour": ("days", "half_hour"),
     "let_in_again": ("person",),
     "set_door": ("door",),
+    "take_out": ("person",),
 }
 # The letters of a club that writes (server/letters.py).
 LETTER_MOVES = {

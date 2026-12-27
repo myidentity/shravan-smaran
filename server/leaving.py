@@ -1,4 +1,5 @@
-"""Leaving a club: `MESSAGES.md`, "Leaving a club". What it does to the store is one change, made whole or not at all; then her page is told, and the others'.
+"""Leaving a club, and being taken out of one: `MESSAGES.md`, "Leaving a club" and "Taking somebody out". What it does to the store is one change, made whole or not at all; then her page is told, and
+the others'.
 
 Her row goes back to a book of her own, with her place, her cards, what she asked and the secret of her browser. What she wrote to the others stays with them.
 """
@@ -7,7 +8,7 @@ import logging
 import secrets
 import sqlite3
 
-from server.messages import is_word
+from server.messages import is_count, is_word
 from server.moves import Refused
 from server.ways import EVENING, way_of
 
@@ -40,6 +41,30 @@ class Leaving:
         self._live.is_nobodys(before)  # her calls end, and the others are told
         self._live.letters.tell_open(before.club)
 
+    def take_out(self, page, person):
+        """By whoever started the club, of anybody else in it, wherever they are. `person`: their number. Raises `Refused`. The one who pressed is told by whoever called this."""
+        before = self._is_taken_out(self._live.club_page.must_have_started_it(page), person)
+        log.info("club %s: person %s was taken out by %s", before.club, before.id, page.person)
+        if before.own_road:
+            self._reads_on_at_her_own_book(before.id)
+        else:
+            self._goes_from_wherever_she_is(before)
+        self._live.letters.tell_open(before.club)
+
+    def _reads_on_at_her_own_book(self, person):
+        """She has opened it at `/`: nothing of the club's is open for her, and the book she reads there is hers. So its page only forgets the club."""
+        page = self._live.alone.page_of.get(person)
+        if page is not None:
+            page.tell("left")
+        self._live.alone.tell_light(person)
+
+    def _goes_from_wherever_she_is(self, before):
+        page = self._live.page_of.pop(before.id, None)  # it is told `left`, not that a newer one is hers
+        if page is not None:
+            page.free()
+            page.tell("left")
+        self._live.is_nobodys(before)  # her calls end, the room has lost her, and the others are told
+
     def _nobody_is_at_the_door(self, club):
         """Whoever looks at the door of a club that is over: the link opens nothing for them either."""
         for page in [page for page in self._live.pages if page.club == club]:
@@ -63,13 +88,24 @@ class Leaving:
                 self._store.add_at_door(club.id, her.name, her.colour, self._live.moves.night.first, named=True)
             return her, bool(her.inviter) and not self._somebody_takes_her_place(club.id)
 
+    def _is_taken_out(self, club, person):
+        """Gives their row as it was. A name that nobody has come under is nobody to be taken out, and no name of theirs waits afterwards."""
+        with self._store.change():
+            them = self._store.person(person) if is_count(person) else None
+            if them is None or them.club != club or them.inviter or them.id not in self._store.held(club):
+                raise Refused("nobody whom she can take out of this club")
+            self._live.letters.kept.nobodys(them.id)
+            self._goes_home(them)
+            return them
+
     def _goes_home(self, her):
-        """What was asked until now is another pause's, and being in the middle of the book is of one road, as whenever she goes from one to the other."""
+        """What was asked until now is another pause's, and being in the middle of the book is of one road, as whenever she goes from one to the other. Whoever is at her own book already stays
+        where she is in it."""
         if her.home is None:
             self._store.make_home(her.id, self._live.clock())
-        self._store.write(
-            "UPDATE people SET club = home, home = NULL, inviter = 0, named = 0, own_road = 0, place = 'door', stop = stop + 1, in_book = 0 WHERE id = ?", her.id
-        )
+        self._store.write("UPDATE people SET club = home, home = NULL, inviter = 0, named = 0, own_road = 0 WHERE id = ?", her.id)
+        if not her.own_road:
+            self._store.write("UPDATE people SET place = 'door', stop = stop + 1, in_book = 0 WHERE id = ?", her.id)
 
     def _somebody_takes_her_place(self, club):
         """She had started it. Whoever came first of those whom a browser proves to be somebody starts things there now; one who has only chosen a language at the

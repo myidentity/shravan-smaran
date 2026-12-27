@@ -249,7 +249,7 @@ class Live(WhosePage, Watching):
             return self.starting.be(page, message)
         if page.person is None:
             raise Refused("nobody yet")
-        getattr(self.club_page, t)(page, *[message.get(name) for name in DOOR_MOVES[t]])
+        getattr(Leaving(self) if t == "take_out" else self.club_page, t)(page, *[message.get(name) for name in DOOR_MOVES[t]])
         self.tell_club(page.club, page)
 
     def _card(self, page, t, message):
