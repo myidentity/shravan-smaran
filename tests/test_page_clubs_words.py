@@ -13,6 +13,7 @@ NEVER = {
     " people persons readers results result recommend recommended",
     "kn": "ಸಾರ್ವಜನಿಕ ಖಾಸಗಿ ಸದಸ್ಯ ಸದಸ್ಯರು ಅಪರಿಚಿತ ಅಪರಿಚಿತರು ವರದಿ ಗ್ರಂಥಾಲಯ ಲೈಬ್ರರಿ ಲಿಂಕ್ ವಿಳಾಸ ಶೀಘ್ರ ಬೇಗ ಸದ್ಯದಲ್ಲೇ ರಾತ್ರಿ ಅವನು ಅವಳು ಅವನ ಅವಳ ಬೆಲೆ ಒಪ್ಪಿಗೆ ಎಐ ಜನ ಮಂದಿ ಓದುಗರು ಫಲಿತಾಂಶ ಶಿಫಾರಸು ಹುಡುಕಿ ಹುಡುಕು ಹುಡುಕಾಟ",
 }
+IN_A_NAME = {"readers", "ಓದುಗರು"}  # of a club, "Slow readers", they are its name; in a sentence they would be people whom somebody has counted
 OF_THE_EVENING = ("They are not real people.", "ನಿಜವಾದ ಜನರಲ್ಲ.")  # it says of the three what they are not
 
 
@@ -24,7 +25,9 @@ def forbidden(sentence, code):
 
 @pytest.mark.parametrize("code", ["en", "kn"])
 def test_no_sentence_of_the_clubs_has_a_word_that_it_must_not_say(code):
-    sentences = [*said(words_of(code)["clubs"]), *(own.asked[code] for own in OURS if own.asked)]
+    names = {own["name"] for own in words_of(code)["clubs"]["ours"].values()}
+    assert {word for name in names for word in forbidden(name, code)} <= IN_A_NAME
+    sentences = [*(one for one in said(words_of(code)["clubs"]) if one not in names), *(own.asked[code] for own in OURS if own.asked)]
     assert len(sentences) > 15 and {one: forbidden(one, code) for one in sentences if forbidden(one, code)} == {}
 
 
@@ -39,7 +42,8 @@ def test_each_of_them_is_said_somewhere():
     code = "\n".join(path.read_text(encoding="utf-8") for path in (PAGE / "js/clubs").glob("*.js"))
     asked = set(re.findall(r'say\.clubs\(["`]([\w.]+)', code))
     words = words_of("en")["clubs"]
-    keys = {f"label.{name}" for name in words["label"]} | set(words) - {"label", "in_it"} | {"in_it."}
+    keys = {f"label.{name}" for name in words["label"]} | set(words) - {"label", "in_it", "ours"} | {"in_it."}
+    assert "say(`ours.${club.ours}.name`)" in code and "say(`ours.${club.ours}.about`)" in code
     assert asked == keys and set(words["in_it"]) == {"together", "apart", "letters"}
 
 
