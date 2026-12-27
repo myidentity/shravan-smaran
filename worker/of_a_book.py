@@ -87,7 +87,8 @@ of somebody in the book. Never say whether what the stranger tells is true, nor 
         on_cards="""\
 Two people say "I" in the lines, one after the other, and the book names neither: write "the traveller" for the first and "the
 stranger" for the second, whom he meets in the train, never "I" or "you", and never a name for either. The lines are only the beginning of a story: say
-nothing of what may come of it, nor whether what the stranger tells is true. No advice, no praise, nothing about the reader.""",
+nothing of what may come of it, nor whether what the stranger tells is true. What he only hears, or what only seems so to him, a card says so: "he hears", "it seems to him", and never that it was so.
+No advice, no praise, nothing about the reader.""",
         ours=THEIR_WORDS,
         rests_on="""\
 Few lines of this author are short enough to stand on a card. So each of your cards rests on one of the lines that follow, each on another one: it asks for

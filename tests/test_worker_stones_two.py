@@ -41,3 +41,4 @@ def test_most_lines_in_which_he_says_i_did_would_be_caught_if_svaram_said_them()
 
 def test_no_answer_may_say_whether_what_he_tells_is_true():
     assert "Never say whether what the stranger tells is true" in OF[BOOK.key].people and "nor whether what the stranger tells is true" in OF[BOOK.key].on_cards
+    assert '"it seems to him", and never that it was so' in OF[BOOK.key].on_cards
