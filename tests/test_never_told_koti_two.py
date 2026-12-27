@@ -17,7 +17,7 @@ ENGLISH, TWO = lines_of_the_book("en", book=BOOK), lines_in("en", night=2, book=
 LAST_OF_ONE, LAST = 20088, 20152
 OF_TWO = {line: what for line, what in NOT_BEFORE_IN_KOTI.items() if line > LAST_OF_ONE}
 (DIES, SPELL, BROUGHT_UP, A_BALL, WINS, TAKES_IT, DIVIDES, ERAJE, ASTROLOGER, COCONUT, LIES, SAME_DAY, OXEN, BEATS, THE_DAY_ENDS) = [what for one in OF_TWO.values() for what in one]
-MINISTER, HUNTED, CHIEF, WAR, FIRE = NEVER_TOLD_OF_KOTI
+MINISTER, BALL_BACK, HUNTED, CHIEF, WAR, FIRE = NEVER_TOLD_OF_KOTI
 
 
 def test_no_line_is_taken_for_something_that_comes_later():
@@ -32,8 +32,9 @@ def test_what_is_told_from_one_line_on_is_told_by_that_very_line_and_by_none_bef
         assert told_too_early(ENGLISH[number], number - 1) == list(what) and told_too_early(ENGLISH[number], number) == []
 
 
-def test_five_stay_closed_and_the_two_that_are_told_now_are_on_the_first_list_no_more():
-    assert len(NEVER_TOLD_OF_KOTI) == 5 and not any("mother" in what or "ball" in what for what in NEVER_TOLD_OF_KOTI)
+def test_six_stay_closed_and_what_is_told_now_is_on_the_first_list_no_more():
+    """The sixth is new: that they fetch their ball is told on the printing's page 12, and the vow of line 20109 lets one ask for it."""
+    assert len(NEVER_TOLD_OF_KOTI) == 6 and not any("mother" in what or "quarrel" in what for what in NEVER_TOLD_OF_KOTI)
 
 
 @pytest.mark.parametrize(
@@ -53,7 +54,7 @@ def test_each_is_closed_before_its_line_when_it_is_said_otherwise(what, line, te
 @pytest.mark.parametrize(
     ("what", "text"),
     [
-        (MINISTER, "The brothers kill the minister."), (MINISTER, "Chennaya stabbed him."), (MINISTER, "They take revenge on Mallaya."), (HUNTED, "The brothers have to leave Padumale."), (HUNTED, "Koti and Chennaya left the country."),
+        (MINISTER, "The brothers kill the minister."), (MINISTER, "Chennaya stabbed him."), (MINISTER, "They take revenge on Mallaya."), (BALL_BACK, "They get their ball back in the end."), (BALL_BACK, "Chennaya fetched the ball from his house."), (HUNTED, "The brothers have to leave Padumale."), (HUNTED, "Koti and Chennaya left the country."),
         (HUNTED, "The brothers leave home."), (HUNTED, "They escaped from prison."), (CHIEF, "The Ballala turns against them."), (WAR, "Koti was hit by an arrow."), (WAR, "The brothers die in battle."), (FIRE, "Somebody sets the house on fire."),
     ],
 )  # fmt: skip
@@ -66,7 +67,7 @@ def test_what_no_line_here_tells_is_closed_at_the_very_last_one(what, text):
     [
         "Koti and Chennaya left the Anilaje field and went to live at Eraje.", "After the quarrel the boys left for their homes.", "The minister struck their hands and took the ball.", "The brothers did not raise a hand.", "Nobody knows whether Deyi died of a spell.",
         "Billavas and Okkaligas played together.", "Mallaya was beside himself with rage and beat the oxen.", "The fire in the minister's heart did not go out.", "The village children played games with a bow.", "The Ballala did not abandon the children.",
-        "They are honoured there to this day.",
+        "They are honoured there to this day.", "The boys said that they would pull the ball back with big hands and bring it home.",
     ],
 )  # fmt: skip
 def test_what_it_has_told_is_not_caught_at_its_end(text):

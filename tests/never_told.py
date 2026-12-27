@@ -60,6 +60,7 @@ TO_ERAJE = r"[^.?!]*?\b(?:Anilaje|Eraje)\b| for (?:their (?:own )?)?homes?\b"  #
 KILLS = r"\b(?:kill(?:s|ed|ing)?|murder\w*|slay\w*|slew|slain|stab\w*|strikes? (?:him )?down|struck (?:him )?down)\b"
 NEVER_TOLD_OF_KOTI = {
     "what becomes of the minister": rf"{THE_MINISTER}{ON}(?:{DIES}|{KILLS})|{KILLS}{ON}(?:{THE_MINISTER}|\bhim\b)|\b(?:strikes?|struck) him down\b|\b(?:revenge|vengeance|aveng\w*)\b",
+    "that they get the ball back": r"\b(?:gets?|got|takes?|took|brings|brought|fetch\w*|recover\w*|wins?|won) (?:the|their|that) ball back\b|\bball (?:comes|came|(?:is|was) (?:brought|given|taken|fetched|won)) back\b|\b(?:fetch\w*|recover\w*) (?:the|their|that) ball\b",
     "that the brothers have to leave, and are hunted and locked up": rf"{THE_BROTHERS}{ON}\b(?:(?:leaves?|left)\b(?!{TO_ERAJE})|flee\w*|fled|escap\w*|run away|ran away|banish\w*|exile\w*)\b|\b(?:prison\w*|imprison\w*|jail\w*|dungeon|locked up|captur\w*)\b"
     r"|\bChandugidi\b|\bChendugidi\b|\bDeva Ballala\b|\bKemara\b",
     "that the chief turns against them": r"\b(?:Ballala|chief|Perumalu)\b(?:(?![.?!]).)*?\b(?:turns? (?:against|on) (?:them|the)|betray\w*|wants? them (?:dead|killed)|enem(?:y|ies))\b|\bungrateful\b|\bbreaks? his (?:word|promise)\b|\bbroke his (?:word|promise)\b",

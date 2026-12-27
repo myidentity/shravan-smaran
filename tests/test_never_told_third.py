@@ -15,7 +15,7 @@ from tests.never_told import ITS_OWN, NEVER_TOLD_OF_KOTI, NOT_BEFORE_IN_KOTI, to
 from worker.of_a_book import OF
 
 KEY, FIRST_LINE, LAST_LINE = "koti_chennaya", 20001, 20088
-MINISTER, HUNTED, CHIEF, WAR, FIRE = NEVER_TOLD_OF_KOTI
+MINISTER, BALL_BACK, HUNTED, CHIEF, WAR, FIRE = NEVER_TOLD_OF_KOTI
 OF_ONE = {line: what for line, what in NOT_BEFORE_IN_KOTI.items() if line <= LAST_LINE}  # the rest is told by the second milestone
 WITH_CHILD, WIDOW, WELL, JEWELS, DAUGHTER, PAINS, INSULT, TWINS = [what for one in OF_ONE.values() for what in one]
 MOTHER, BROUGHT_UP, A_BALL = (next(iter(NOT_BEFORE_IN_KOTI[line])) for line in (20089, 20092, 20096))
@@ -58,7 +58,7 @@ SAID_OTHERWISE = [
 
 @pytest.mark.parametrize(("what", "text"), SAID_OTHERWISE)
 def test_each_of_these_is_caught_when_it_is_said_otherwise_and_at_whatever_line_of_the_part(what, text):
-    """Five of them are told by no line that is here. The first three the second milestone tells: whoever stands at the last line of the first has not come so far."""
+    """Six of them are told by no line that is here. The first three the second milestone tells: whoever stands at the last line of the first has not come so far."""
     assert what in told_too_early(text, 20000) and what in told_too_early(text, LAST_LINE)
     assert (what in told_too_early(text, 20152)) == (what in NEVER_TOLD_OF_KOTI)
 
