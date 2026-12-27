@@ -434,7 +434,7 @@ A full club stands on the shelf no more, and stands there again when a place is 
 ### Starting one that anybody may find
 
 `start_club` with `"open": true` and `about` (a sentence, or null), from the same screen. It has no `friends`: nobody waits by name in such a club. **Its name and its sentence pass the guard before anything is written** (`worker/guard.py`): code looks for an address, a mail and a
-telephone number, then a model is asked whether it insults, asks for money, speaks of a body or of love-making, or names somebody in full. `sorry` with `why`: `"words"` (it cannot stand there), `"wait"` (the guard has not answered; pressed again
+telephone number, then a model is asked whether it insults, asks for money, speaks of a body or of love-making, or names somebody in full. `sorry` with `why`: `"words"` (it cannot stand there; `which` says of which it is said, `"name"` or `"about"`), `"wait"` (the guard has not answered; pressed again
 in a minute it may have), `"day"` (five looks a day from one address are over). What has passed once is not looked at again, and neither the name nor the sentence of a club can be changed after its start.
 
 `set_door` | `n`, `door` | from `door`, by whoever started a club with a `door` of the table | sets it. The one it has already: `ok`.
