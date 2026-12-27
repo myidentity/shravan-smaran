@@ -8,6 +8,7 @@ import { figure } from "../together/figures.js";
 import { clock, when } from "../together/hour.js";
 import { tilt } from "../together/people.js";
 import { added, windowOf } from "./added.js";
+import { anybodys, choice, ofAnOpenClub, OF_THE_GUARD, whatFor } from "./anybody.js";
 import { chooser } from "./chooser.js";
 import { free, way } from "./drawings.js";
 import { letter } from "./letter.js";
@@ -33,8 +34,9 @@ function top({ step: now }, say, question) {
   });
 }
 
-/** What has to be said, where every screen says it. */
+/** What has to be said, where every screen says it. What the guard says stands under her words (`anybody.js`). */
 function said({ notice: key }, say, line) {
+  if (key in OF_THE_GUARD) return null;
   if (key && key !== "did_not_work") return html`<p class="notice" role="status" data-key="notice">${say.starting(key)}</p>`;
   return notice({ notice: key, server: line }, say);
 }
@@ -96,19 +98,22 @@ function shortly({ hour }, say) {
 }
 
 function people(starting, say, _, { line, typing }) {
-  if (typing) return frame({ kind: "rosy typed", crown: top(starting, say, null), field: field(low), wall: html`${herRow(starting, say)}` });
-  const many = starting.friends.length > LEAN_ON_THE_WALL;
+  const { anybody } = starting, own = ofAnOpenClub(starting);
+  if (typing) return frame({ kind: "rosy typed", crown: top(starting, say, null), field: field(low), wall: html`${anybody && whatFor(starting, own, say)}${herRow(starting, say)}` });
+  const many = !anybody && starting.friends.length > LEAN_ON_THE_WALL;
   const meets = starting.kind !== "letters"; // who write to each other have no day and no hour
   const first = meets && say.starting("first")[starting.kind], hour = meets && shortly(starting, say);
-  const send = foot(button({ press: "invite", sign: "give", word: say.starting("send"), kind: "main", off: starting.busy }));
-  const ourName = html`<button class="plank ${starting.clubName.length > LONG && "long-name"}" type="button" data-press="our_name" data-key="plank"><small>${say.starting("our_name")}</small><b><span>${starting.clubName}</span>${draw("sign", "pen")}</b></button>`;
+  const send = foot(anybody ? button({ press: "start_the_club", word: own("start"), kind: "main", off: starting.busy })
+    : button({ press: "invite", sign: "give", word: say.starting("send"), kind: "main", off: starting.busy }));
+  const plank = ["plank", starting.clubName.length > LONG && "long-name", starting.wrong === "name" && "is-wrong"].filter(Boolean).join(" ");
+  const ourName = html`<button class="${plank}" type="button" data-press="our_name" data-key="plank"><small>${say.starting("our_name")}</small><b><span>${starting.clubName}</span>${draw("sign", "pen")}</b></button>`;
   return frame({
-    kind: `rosy ${many && "crewed"}`,
+    kind: ["rosy starts", many && "crewed", anybody && "for-all"].filter(Boolean).join(" "),
     crown: top(starting, say, say.starting("who_comes")),
     field: field(html`${low}${!many && ourName}`),
-    wall: html`${many ? crew(starting, say) : onTheWall(starting, say)}${herRow(starting, say)}${many
+    wall: html`${anybody ? html`${anybodys()}${whatFor(starting, own, say)}` : many ? crew(starting, say) : onTheWall(starting, say)}${herRow(starting, say)}${many
       ? html`<div class="pair" data-key="pair">${changes("our_name", starting.clubName, null, say.starting("our_name"))}${meets && changes("when", hour, null, first)}</div>`
-      : meets && changes("when", hour, first)}${said(starting, say, line)}${send}`,
+      : meets && changes("when", hour, first)}${choice(starting, own)}${said(starting, say, line)}${send}`,
   });
 }
 

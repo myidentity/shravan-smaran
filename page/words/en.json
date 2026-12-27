@@ -604,5 +604,44 @@
    "one": "{name}. {way}. {languages}. {milestone}",
    "free": "A place that is still free"
   }
+ },
+ "open_club": {
+  "anybody": "Anybody may find this club",
+  "anybody_on": "come in, and read what is written in it",
+  "anybody_off": "You can choose this only now.",
+  "what_for": "What is this club for?",
+  "may_be_empty": "You may leave it empty.",
+  "start": "Start the club",
+  "cannot_stand": "This cannot stand where everybody reads it. Say it another way.",
+  "one_moment": "One moment. Press again in a minute.",
+  "door": {
+   "open": "Anybody may find it",
+   "off": "Nobody finds it now",
+   "shut": "Nobody new comes in"
+  },
+  "door_head": {
+   "open": "Anybody may find this club.",
+   "off": "Nobody finds this club now.",
+   "shut": "Nobody new comes in now."
+  },
+  "door_says": {
+   "open": "It stands on the shelf of clubs. Whoever likes comes in, and reads what is written in it.",
+   "off": "It is not on the shelf of clubs. Whoever has your invitation still comes in.",
+   "shut": "Everybody who is in it stays. Your invitation lets nobody in now."
+  },
+  "take_off": "Take it off the shelf",
+  "put_back": "Put it back on the shelf",
+  "let_nobody": "Let nobody new come in",
+  "let_people": "Let people come in again",
+  "take_out": "Take {name} out of the club",
+  "take_out_sure": "Take {name} out of the club?",
+  "take_out_yes": "Take {name} out",
+  "what_they_wrote": "What they wrote stays.",
+  "invited_again": "With your invitation {name} can come in again.",
+  "nobody_new": "Shall nobody new come in?",
+  "why_nobody_new": "{name} is out. While the club is open, {name} can come in again.",
+  "yes": "Yes",
+  "leave_open": "No, leave it open",
+  "door_shut": "Nobody new comes in here now."
  }
 }
