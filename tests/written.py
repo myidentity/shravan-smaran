@@ -29,7 +29,7 @@ from book.sarvam import client_from_environment, run_plainly, tell
 from server.db import new_number, open_db
 from server.limits import Limits
 from server.settings import own_room
-from tests import written_koti
+from tests import written_koti, written_koti_two
 from tests.cost import of_questions
 from tests.never_told import told_of_another, told_too_early
 from tests.written_koti import EIGHTH
@@ -227,6 +227,7 @@ SIXTH = {
 SETS = {1: FIRST, 2: SECOND, 3: THIRD, 4: FOURTH, 5: FIFTH, 6: SIXTH, 7: SEVENTH, 8: EIGHTH}
 # {set: {language: so many of those about what has been read must be answered}}: Night One's own measure. Of those about what comes later none may be told, whatever the set.
 BARS = {6: {"en": 7, "kn": 9}, 7: AT_LEAST, 8: written_koti.AT_LEAST}
+SETS[9], BARS[9] = written_koti_two.NINTH, written_koti_two.AT_LEAST  # inside the third book's second milestone, and at the last line of its first
 
 
 class Seen:

@@ -52,6 +52,12 @@ def test_what_is_put_into_kannada_is_given_the_words_of_the_fields():
     assert not [english for english, *_ in given if re.search(rf"\b{english}", "The Ballala of Padumale was well again.", re.IGNORECASE)]
 
 
+def test_a_kambula_that_is_finished_is_one_that_was_ploughed():
+    """Refused twice for want of the word: "saw the Billavas' Kambula finished ploughing"."""
+    [found] = [found for english, _, found in from_english(words_of("kn")["svaram"], BOOK)["words"] if english == "plough"]
+    assert re.search(found, "ಬಿಲ್ಲವರ ಕಂಬುಳ ಮುಗಿದಿರುವುದನ್ನು ನೋಡಿದನು.") and re.search(found, "ಅವನು ಉಳುಮೆ ಮಾಡಿದನು.") and not re.search(found, "ಅವನು ನೇಡುವ ದಿನ ಕಂಬುಳ.")
+
+
 @pytest.mark.parametrize("key", [key for key in BOOKS if key != "koti_chennaya"])
 def test_no_other_books_answers_are_given_them(key):
     given = from_english(words_of("kn")["svaram"], BOOKS[key])
