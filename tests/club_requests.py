@@ -33,7 +33,7 @@ REQUESTS = {
         ("People who want to learn the guitar with me", set(), None),
     ],
     "kn": [
-        ("ಪತ್ರ ಬರೆಯಲು ಜೊತೆ ಬೇಕು, ಗೊತ್ತಾದ ಸಮಯ ಬೇಡ", {SLOW, MOTHERS, OWN, NIGHT, KANNADA, FATHERS}, SLOW),
+        ("ಪತ್ರ ಬರೆಯಲು ಜೊತೆ ಬೇಕು, ನಿಗದಿತ ಸಮಯ ಬೇಡ", {SLOW, MOTHERS, OWN, NIGHT, KANNADA, FATHERS}, SLOW),
         ("ನಾನು ಕನ್ನಡದಲ್ಲಿ ಓದುತ್ತೇನೆ", {KANNADA, FATHERS, OWN, BUS}, KANNADA),
         ("ನಾವು ಓದುವುದು ಒಂದೇ ಭಾಷೆಯಲ್ಲಿ ಅಲ್ಲ", {OWN, BUS}, OWN),
         ("ಭಾನುವಾರ ಎಲ್ಲರ ಜೊತೆ ಕೂತು ಕೇಳಬೇಕು", {SUNDAY}, None),

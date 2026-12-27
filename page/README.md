@@ -14,7 +14,7 @@ club's link is the last part of its address. They have one look and share all th
   panel. `js/alone/screens/sheet.js` puts such a screen together; `js/pictures.js` knows which picture belongs to a line, fetches each once and fades
   from one to the next, never from one night into another; `js/night.js`: the nights, each fetched when it is opened, and whether one is late: then the screen says that the connection is
   being looked for; a night whose sound was made anew while the page lay open is fetched once more, with its new times; `js/bar.js` gives the browser's own bar the colour of the screen.
-- `js/socket.js`: the line to the server; `js/call.js`: the call; `js/mic.js`, `js/sound.js`: the microphone and the book's sound; `js/rest.js`: when a call that
+- `js/socket.js`: the line to the server; `js/call.js`: the call, whose messages are addressed to Svaram's place alone; `js/mic.js`, `js/sound.js`: the microphone, and why the phone gave none, and the book's sound; `js/rest.js`: when a call that
   nobody uses is let go. What they say to each other: `server/MESSAGES.md`.
 - `js/asking.js`: one question to Svaram, from the press to the answer, and `js/presses.js`: what its buttons do; `js/speech.js`: the one open microphone inside a call; `js/voices.js`: where the others and Svaram are heard;
   `js/silence.js`: starts every sound element in the first tap; `js/livekit.js`: LiveKit's library, from where and with which hash; `js/words.js`: the app's words, `js/languages.js`: the names of the languages; `js/keyboard.js`: how much a phone's
@@ -28,7 +28,7 @@ club's link is the last part of its address. They have one look and share all th
 
 - `css/cards.css` and `js/cards/`: the cards, the same on both pages. `model.js`: which come today and which of them stand together (at a night's end its own three alone), which side is shown, what is read aloud, and the presses
   that the server has not heard of yet; `screens.js`: a card's two sides, by the night's end and on a later day; `resting.js`: what stands there when no card
-  does; `foot.js`: the places at the foot, Book, Cards and Club, at `/` also Shelf, and the light at them; `presses.js`: its buttons; `sound.js`: one audio element for every side; `drawings.js`: the
+  does; `foot.js`: the places at the foot, Book, Cards and Club, at `/` also Shelf, and the light at them with its word; `presses.js`: its buttons; `sound.js`: one audio element for every side; `drawings.js`: the
   seven pictures.
 - `js/alone/line.js`: the line to the server with the reason of a refusal, for both pages.
 
@@ -36,7 +36,7 @@ club's link is the last part of its address. They have one look and share all th
 
 - `css/alone.css`: what longer texts, a real field and a phone's keyboard need.
 - `js/alone/main.js`: the beginning; `model.js`: where she is and what brings the server there; `numbers.js`: her place and her furthest line, by the
-  server's own rule; `presses.js`: what each button does; `view.js` and `screens/`: one function for each screen; `go_on.js`: who comes from the club's page goes on at once; `opens.js`: an address that names a book (`/#book-koti_chennaya`) opens it on its first screen, as the keeper's page leads to it.
+  server's own rule; `presses.js`: what each button does; `view.js` and `screens/`: one function for each screen; `go_on.js`: who comes from another page by a press that says what comes next: the book goes on at once, or her cards stand there; `opens.js`: an address that names a book (`/#book-koti_chennaya`) opens it on its first screen, as the keeper's page leads to it.
 - `js/alone/books.js`: which book is open, and her place in every other one. Of the first book the page has the words, the cover and the moons itself, and an open first one is `null` everywhere; of another one
   its night says them (`name`, `writer`, `says`, `called`), and until that has come the shelf does. `say.of` is the `id` of the open book for whoever draws a screen (`main.js`). A night's number never stands
   alone as a key, for Milestone One is number 1 in every book: the book stands beside it.
@@ -58,6 +58,8 @@ club's link is the last part of its address. They have one look and share all th
 - `js/shelf/covers.js`, `covers_india.js`, `covers_england.js`: a cover for each book, drawn by code, with its title and its writer as large as they have room for. It is the same drawing wherever the
   book stands: on its first screen, beside a sentence of it, on a card, in the hands of who holds it on the picture of what she kept. What the moon of a part shows, for another book than the first, stands with its cover.
 
+- **A play sign stands only on a press after which something is heard** (`andThen` in `js/alone/screens/frame.js`). For whoever reads by eye the same press opens the text and says "Read on" (`goesOn`), and out of a question it leads back (`outOfIt`). The club's page is not told in which way somebody reads, so its presses
+  into the book have the sign of the book. `tests/test_page_play_signs.py` goes through the screens.
 - `js/alone/onward.js`: what the end of a milestone says of the rest of the book, and where it leads on: to the next one where that is here; else to her club's letters (after the first book alone: a club has that one), to the
   cards of today, to the shelf. Whether the book goes on the server says (`goes_on`); the page says nothing of it before that.
 
@@ -68,7 +70,8 @@ club's link is the last part of its address. They have one look and share all th
   is painted, every place, size and colour (another book than the first stands beside the headline); `rows.js`: words in rows on a canvas; `file.js`: the file, and the wait for the letters; `drawings.js`: the parts that are drawn; `sheet.js`: the phone's
   sheet, also for one card from its back; `screens.js`, `presses.js`.
 - What the phone holds at `/` (`js/keep.js`, `HERS`), and no server is told: `hour`, which of the four and the day in India on which she first chose; `chosen`, for each night by its number those of the cards on its picture, and for a night of another book than the first by that book's `id` and the number (a phone that holds one list alone has it from before: it is Night One's of the first);
-  `signed`, the name on it: "" when she has emptied it, nothing when she has never touched it. They go together with `secret`, which says who she is.
+  `signed`, the name on it: "" when she has emptied it, nothing when she has never touched it; `asked`, that she has asked Svaram at an open evening once, and is not told any more who that is. They go together with `secret`, which says who she is.
+- **Her club's name** stands on the first screen of the book and at its ends, and leads back to it. The server says nothing of a club here: the phone has the name from the club's own page, and shows it only where the club is that of whoever has the book at "/" (`nameOfHerClub` in `js/keep.js`).
 - Two who read on one phone: whoever leaves a club while the book at `/` is somebody else's finds theirs kept beside it (`beside`); "Not you?" on the first screen changes the two over.
 
 **A club**
@@ -86,7 +89,8 @@ club's link is the last part of its address. They have one look and share all th
   `screens/apart.js`: the room and the talk of a club that reads apart.
 - `js/leaving/`: the one question before somebody leaves a club, and its press; `take_out.js`: the same for whoever started the club, of somebody else, and whether nobody new shall come in.
 - `css/open_club.css`, `js/together/doors.js`: a club that anybody may find; `screens/open_door.js`: its door, at which nobody is named, and the same door once nobody new comes in; `screens/its_door.js`: what whoever started it can make of that door.
-- `js/together/talk/`: `model.js` and `told.js`: what Svaram has told the pages; `screens.js`, `board.js`, `bench.js`, `people.js`: how it looks; `presses.js`: its buttons.
+- `js/together/talk/`: `model.js` and `told.js`: what Svaram has told the pages; `screens.js`, `board.js`, `bench.js`, `people.js`: how it looks; `presses.js`: its buttons. `writing.js`: a question to Svaram in letters, from the field until it is answered; `field.js`: the board with that field. Both also at the open
+  evening. No word of it goes to the server or to another page.
 
 **The open evening** (`/club`)
 

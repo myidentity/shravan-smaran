@@ -76,6 +76,8 @@ A club's talk, in `discussion/`:
 | `visit.py` | one job: from the dispatch until the talk has ended in the store |
 | `room.py` | LiveKit: a microphone for each person who has opened one in this talk |
 | `lead.py` | whom Svaram hears, what is written down, which remark is put right, and when it speaks |
+| `heard.py` | one remark or question, while Svaram deals with it |
+| `typed.py` | a part of `lead.py`: a question that is typed, for which no microphone has to be there; from its English on it is a question like a spoken one |
 | `telling.py` | a part of `lead.py`: what the pages are told, each in their own language |
 | `played.py` | the turns of the three whom the app plays at the open evening: which begins when, and when it is over; from there each goes the way of a person's remark |
 | `member.py` | what one person says, piece by piece, until it is a whole remark or question |

@@ -19,7 +19,7 @@ def test_a_light_says_that_cards_have_come_and_never_how_many(alone, opens):
     alone.hold(*NIGHT, OWN)
     alone.tell_state()
     page.wait_for_selector(".tabs .due")
-    assert cards.get_attribute("aria-label") == "Cards are here" and page.locator(".tabs").inner_text() == "Book\nShelf\nCards\nClub"
+    assert cards.get_attribute("aria-label") == "Cards are here" and page.locator(".tabs").inner_text() == "Book\nShelf\ntoday\nCards\nClub", "a word says what the light is for, and no number"
     alone.held = []
     alone.tell_state()
     page.wait_for_selector(".tabs .due", state="detached")

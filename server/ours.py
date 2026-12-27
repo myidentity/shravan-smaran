@@ -17,7 +17,7 @@ class Own(NamedTuple):
 
 # The Kannada was read by no reader of Kannada.
 OURS = (
-    Own("slow", "Slow readers", "No hurry. A few lines to each other when a milestone is reached.", ("en",), {"en": "Somebody to write to, without a fixed hour", "kn": "ಪತ್ರ ಬರೆಯಲು ಜೊತೆ ಬೇಕು, ಗೊತ್ತಾದ ಸಮಯ ಬೇಡ"}),
+    Own("slow", "Slow readers", "No hurry. A few lines to each other when a milestone is reached.", ("en",), {"en": "Somebody to write to, without a fixed hour", "kn": "ಪತ್ರ ಬರೆಯಲು ಜೊತೆ ಬೇಕು, ನಿಗದಿತ ಸಮಯ ಬೇಡ"}),
     Own("kannada", "ಕನ್ನಡ ಓದುಗರು", "ಕನ್ನಡದಲ್ಲಿ ಓದುತ್ತೇವೆ, ಕನ್ನಡದಲ್ಲೇ ಬರೆಯುತ್ತೇವೆ.", ("kn",), {"en": "I read in Kannada", "kn": "ನಾನು ಕನ್ನಡದಲ್ಲಿ ಓದುತ್ತೇನೆ"}),
     Own("mothers", "Mothers and children", "For whoever thinks of their own mother while reading.", ("en",)),
     Own("each", "Each in their own language", "Write in yours, all read it in theirs. ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲೇ ಬರೆಯಿರಿ.", ("en", "kn"), {"en": "We do not read in the same language", "kn": "ನಾವು ಓದುವುದು ಒಂದೇ ಭಾಷೆಯಲ್ಲಿ ಅಲ್ಲ"}),

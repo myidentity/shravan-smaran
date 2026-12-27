@@ -111,10 +111,10 @@ function sheet(club, evening, say, app) {
     kind: "rosy one-club",
     crown: crown({ row: back(say, "back_to_clubs") }),
     field: field(html`${draw("view", "low", "bare")}<p class="plank ${club.name.length > LONG && "long-name"}" data-key="plank">${own(club.name, "club-name")}${byUs(club, say)}</p>`),
-    wall: html`${lean(free(), "left:34px;--wide:min(112px, 14dvh)")}${book(say, app, "--wide:min(104px, 13dvh);right:40px")}
+    wall: html`${lean(html`${free()}<b class="its-place">${say.clubs("a_place")}</b>`, "left:34px;--wide:min(112px, 14dvh)")}${book(say, app, "--wide:min(104px, 13dvh);right:40px")}
       ${words && html`<p class="its-words own" lang="${words.language}" data-key="about">${words.words}</p>`}<p class="meta" data-key="of-it"><span>${readIn(club, say)}</span><b>${nightName(say, club.night)}</b></p>
       <div class="its-way" data-key="way">${way(club.kind)}<p><b>${wayOf(club, say)}</b><span>${say.clubs(`in_it.${club.kind}`)}</span></p></div>
-      ${club.empty && html`<p class="nobody-in-it" data-key="empty">${say.clubs("empty").join(" ")}</p>`}<p class="anybody-reads" data-key="anybody">${say.clubs("anybody_reads")}</p>${comes(evening, say)}`,
+      ${club.empty && html`<p class="nobody-in-it" data-key="empty">${say.clubs("empty").join(" ")}</p>`}<p class="anybody-reads" data-key="anybody">${say.clubs("anybody_reads")} ${say.clubs("can_leave")}</p>${comes(evening, say)}`,
   });
 }
 

@@ -45,7 +45,7 @@ export function notToday(cards, say, app, who) {
 
 /** The first night is not over: their places are kept. */
 export const noneYet = (cards, say, app, who) =>
-  resting({ cards, say, app, head: say.cards("none_yet", { night: nightName(say) }), small: kept(TO_COME), person: who("up", "chin"), at: "left:42px;--tilt:3deg" });
+  resting({ cards, say, app, head: say.cards("none_yet", { night: nightName(say) }), under: say.cards("what_one_is"), small: kept(TO_COME), person: who("up", "chin"), at: "left:42px;--tilt:3deg" });
 
 /** The cards cannot be fetched. */
 export function away(cards, say, app, who) {

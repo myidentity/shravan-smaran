@@ -7,7 +7,7 @@ A book that reads to you, shows you each moment, and answers when you are lost. 
 People do not stop reading because books got worse. There is no time, the mind wanders, the thread is lost, nobody reads with them, and a week later
 it is forgotten. Shravan Smaran answers each of these, with three books so far, and a shelf of eighteen more that it means to read:
 
-- **It reads to you** while your hands are busy, or you read the words yourself. "And then?" ("ಆಮೇಲೆ?" in Kannada) brings you back into the story,
+- **It reads to you** while your hands are busy, or you read the words yourself. "And then?" ("ಮುಂದೆ ಕೇಳಿ" in Kannada) brings you back into the story,
   and tomorrow you go on from where you stopped.
   The storyteller, the mother and the boy Shyam each have a voice of their own ([whose is which](book/shyamchi_aai/README.md#who-speaks-and-in-which-voice)); in "The Hungry Stones" so has the stranger who tells it, and in "Koti Chennaya" each of the seven who speak.
 - **It shows you each moment.** Under the sentence that is being read stands a watercolour of it, so that your eyes have somewhere to rest. The
@@ -24,11 +24,11 @@ by eye, with your people. **Remember it:** you asked it your own questions, you 
 These three are the heart of the app. **All three work: the first for somebody who reads alone and in a club, the second and the third with the faults that are
 [named below](#what-does-not-work-yet).**
 
-1. **Stop and ask.** Stop the book and ask it, aloud or in writing, one question after another, in private. It answers from the story as far as you
+1. **Stop and ask.** Stop the book and ask it, aloud or in writing, one question after another, in private. Where your phone gives no microphone, the field to type in stands there at once. It answers from the story as far as you
    have come, and under an answer in writing stands the sentence of the book it rests on.
 2. **A club with no homework.** People you know, by an invitation you send yourself. Nobody prepares anything. People bring a memory or an opinion. When someone has a
    fact of the story wrong, Svaram is to put it right for everyone, with the book's own line, and otherwise stay quiet
-   unless it is asked.
+   unless it is asked. You can ask it aloud or type; the others hear you only with the microphone.
 3. **Smaran.** Small cards, so that the book stays. Whoever has reached a milestone gets three of the part before it. A card asks, you try to remember and turn it over: "I forgot"
    brings it back tomorrow, "I remembered" after 3 days, then after 7, 16 and 35. From the next day on what you asked the book comes back too.
 
@@ -242,7 +242,8 @@ Leela, Arun and Dev are string puppets on the screen. What they say was made onc
 Svaram catches it every time: ten times out of ten in English, and ten out of ten in Kannada, before a voice was made for it. **Of forty other wrong facts it caught [sixteen](#what-does-not-work-yet).** So the evening shows
 what happens when a fact slips and Svaram notices. It does not show how often it notices.
 
-An evening is yours alone: no two visitors ever meet, and it is deleted after the day on which it was held. At its end you have Milestone One's three cards, though your own book has not moved.
+An evening is yours alone: no two visitors ever meet, and it is deleted after the day on which it was held. At its end you have Milestone One's three cards, though your own book has not moved: they are about the whole of the milestone, of which the evening read you the last minute, and the screen says so before you see them. In the same way
+an answer given aloud there, or in a club's talk, goes up to the end of the milestone that is talked about, which can be more than you heard yourself.
 `python -m worker.open_evening` made the turns: it puts the English into Kannada, back into English by a machine, and holds each against the check of a talk. No reader has read the Kannada.
 
 One whole visit was tried with the real LiveKit and Sarvam, in English, on a browser driven by a script, not yet with a real phone: Svaram began to put the wrong fact right 1.2 seconds
@@ -274,6 +275,12 @@ until somebody else comes, and the club's page says so. A club in which nobody i
 ```bash
 .venv/bin/python -m server.club --ours
 ```
+
+### Without a microphone
+
+On a train, or where a browser was told no, one can still ask. By yourself, in a club's talk and at the open evening the field stands there at once where the phone gives no microphone, with one small sentence that says why; and while Svaram listens, "Type instead" stands beside "Done".
+**What you type in a talk goes to Svaram alone:** not to the other phones, and not through the app's server. The others see that you ask, and hear and read the answer, as with a question asked aloud; the same checks look at it, and the talk's own rupees pay for it. Your words stay in the field until Svaram has taken them.
+Kannada that is typed on an English screen is understood, and answered in English, the screen's language. A remark cannot be typed: nobody but Svaram would read it.
 
 ### Letters
 
@@ -351,7 +358,7 @@ They send nothing to Sarvam or LiveKit and cost nothing. Some drive a real brows
 ```
 
 `python -m tests.evening --help` does an evening of a club with the real LiveKit and Sarvam, and measures it. It costs about two rupees.
-`python -m tests.open_evening --help` does one visit to the open evening in the same way, for about a rupee and a half.
+`python -m tests.open_evening --help` does one visit to the open evening in the same way, for about a rupee and a half; with `--typed` the phone gives no microphone, and the question is typed.
 `python -m tests.alone_day --help` does two days of one person alone in the same way, the second with the server's clock a day ahead, for about three rupees.
 `python -m tests.alone_two_books --help` takes one person from one book into the other and back, for about a rupee.
 `python -m tests.shelf --help` asks the shelf forty-two times, for about sixty paise, or with `--clubs` the shelf of clubs twenty times, for about thirty; `python -m tests.guard --help` shows the guard sixty good and sixty bad sentences for as much; and `python -m tests.about --help` asks Svaram about the book, and with `--only shelf` about the shelf.
@@ -389,7 +396,7 @@ They go through Sarvam's own `sarvamai` kit and, for the live ear and voice, Liv
 
 ## What stays private
 
-What you ask aloud goes from your browser through LiveKit to Svaram's worker, from there to Sarvam and back. What you ask in writing goes through the app's
+What you ask aloud goes from your browser through LiveKit to Svaram's worker, from there to Sarvam and back. What you ask in writing at your own book goes through the app's
 server to Sarvam and back; the server hands it on and writes it into no log. Both end in the `questions` table of the app's own file, which only Svaram's code
 reads. In a club the others see your name, the language you read in and how far you have come, also when you read on at your own book; of a question only that your book is paused, and of your cards nothing. Whoever opens a club's
 address and is nobody there yet sees who invites them, the first names that were given, and which of them are taken. In a club that anybody may find they are told no name at all until they are in it; its name, what it is for, how it reads, in which languages and at which milestone stand on the shelf for everybody. She who started a club can let somebody come in again under their name, from a new phone: their place and the cards of the book stay, and what they
@@ -397,7 +404,7 @@ had asked is deleted then, so that nobody who takes the name reads it. **A lette
 also to who comes into the club later;** through the app's server it goes to Sarvam and back for each other language that is read there, with the names in it and nothing else of the club. In a club that anybody may find it goes to Sarvam once more before that, to the guard, by itself and without your name. It is kept in the app's own file as you
 wrote it and in each of those languages; taken back, its words are deleted there in every language, and only that you wrote one that day is kept. If you leave the club, your place, your questions and your cards stay with you, and what you wrote stays with the club, under your name, and nobody can take it back.
 A question of yours comes back to your own page, as a card, and to nobody else's. **What is said in a talk is heard by everybody in it.** While your microphone is open there,
-it goes to Sarvam too, and what you said is kept in the same file, in English, with your number beside it, so that Svaram knows what the talk is about. What
+it goes to Sarvam too; so does a question that you type there, which goes through LiveKit to Svaram's place in the call and to no other phone; and what you said or typed is kept in the same file, in English, with your number beside it, so that Svaram knows what the talk is about. What
 is said before the book begins, or between two talks, goes only to the others: Svaram is not there. An open evening, with what you said in it, is deleted after its day. **What you ask either shelf is kept nowhere:** it goes through the app's server to Sarvam and back, and stands in no table and no log. No sound is kept. **A scan that the keeper brings goes to Sarvam,** when its price is pressed, without its file's name and without what was said of the book; the file, the reading and what was said of its rights lie on the machine until they are deleted there. Who runs the app can open the file, no other user of that machine can. How each message
 travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page loads its letters from Google Fonts, so Google sees that a browser opened it.
 
@@ -418,7 +425,7 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
   reads the end of Milestone One. A letter after Milestone Two that was written before a later one after Milestone One which you have seen does not light the lamp at "Club" when you come to it; it stands there all the same.
 - The addresses of Milestone Two's lines, sound and pictures are open to whoever types them, as Milestone One's later lines are. The app itself neither shows nor tells anything of them before their time.
 - A half-way place in a second reading is kept for the milestone you opened last only.
-- In a club that reads together nobody reads by eye or asks in writing yet. A phone is in one club at a time; whoever wants another leaves it first. She who started a club on the page has no
+- In a club that reads together nobody reads by eye, and "Ask, just for me", in the middle of the book there, takes a microphone: only in the talk can one type. A phone is in one club at a time; whoever wants another leaves it first. She who started a club on the page has no
   address of her own: on another phone she cannot be the one who started it again. Starting a club, its invitation, its door and its letters were tried with browsers driven by a script and a made-up
   sheet for sharing, not with a real phone or a messenger's own browser. The club's page takes the day from the phone's clock: a phone whose clock is wrong offers wrong days, and the
   server refuses only an hour that is over.

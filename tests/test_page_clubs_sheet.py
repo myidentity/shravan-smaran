@@ -39,7 +39,9 @@ def test_it_says_what_the_board_said_what_one_will_meet_and_that_anybody_may_rea
     assert page.locator(".plank .club-name").inner_text() == name and page.locator(".plank .by-us").count() == bool(row["ours"])
     assert page.locator(".wall > .its-words").all_inner_texts() == ([about] if about else [])
     assert page.locator(".its-way b").inner_text() == word(code, "ways", "starting")[kind][0] and page.locator(".its-way p span").inner_text() == word(code, f"in_it.{kind}")
-    assert page.locator(".anybody-reads").inner_text() == word(code, "anybody_reads") and page.locator(".foot button").all_inner_texts() == [word(code, "come_along")]
+    assert page.locator(".anybody-reads").inner_text() == f"{word(code, 'anybody_reads')} {word(code, 'can_leave')}", "before she joins: who reads there, that she can leave, and what stays"
+    assert page.locator(".its-place").inner_text().replace("\n", " ") == word(code, "a_place"), "what the dotted figure is"
+    assert page.locator(".foot button").all_inner_texts() == [word(code, "come_along")]
     assert page.locator(".wall .meta b").inner_text() == word(code, "nights", "alone")[row["night"] - 1] and page.locator(".wall .stands").count() == 1
     assert LINK not in page.content() and {message["t"] for message in clubs.heard} == {"hello"}, "nothing was asked for it"
 

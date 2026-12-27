@@ -12,8 +12,9 @@
 .tabs [aria-current]::before { content: ""; position: absolute; left: 50%; top: 0; width: 5px; height: 12px; margin-left: -2.5px; background: var(--root); }
 .tabs button:focus-visible { outline-offset: -3px; }
 :root[lang="kn"] .tabs .word-on { top: 1px; }
-/* some have come: a lamp, never a number */
-.tabs .due::after { content: ""; position: absolute; right: -8px; top: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--lamp); border: 2px solid var(--lamp-ring); }
+/* some have come: a lamp with a word, never a number */
+.tabs .says-so { position: absolute; left: 25px; top: -3px; height: 20px; padding: 0 7px; border-radius: 10px; font-size: 12.5px; font-style: normal; font-weight: 700; line-height: 16px; white-space: nowrap; color: var(--on-open); background: var(--lamp); border: 2px solid var(--lamp-ring); }
+:root[lang="kn"] .tabs .says-so { font-size: 11.5px; line-height: 18px; }
 
 /* ---- a card hangs in the banyan on two threads, the others behind it; its picture has a light that is on when it is turned ---- */
 .cards .field { display: flex; padding: 62px var(--side) 34px; }
