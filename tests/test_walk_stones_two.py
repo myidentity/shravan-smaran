@@ -67,6 +67,7 @@ def heard_of_two(app, page, code, two):
 def test_from_the_first_part_into_the_second_to_its_end_and_to_the_shelf(opens, code, way):
     app = opens(code)
     page, words, book = app.open(), words_in(code), app.night.book_at(ONES_FIRST)
+    page.set_viewport_size({"width": 390, "height": 844})  # by eye there are a hundred lines to go through: on a high phone in fewer screens
     one, two = book.nights
     loaded = []
     page.on("domcontentloaded", lambda page: loaded.append(page.url))
