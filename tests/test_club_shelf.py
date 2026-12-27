@@ -13,7 +13,7 @@ from server.ways import way_of
 from tests.made_night import FIRST, LAST
 from tests.server_club_shelf import ABOUT, Shelf, running
 
-A_ROW = {"id", "name", "kind", "languages", "night", "about", "ours"}
+A_ROW = {"id", "name", "kind", "languages", "night", "about", "ours", "empty"}
 
 
 @pytest.fixture
@@ -94,7 +94,7 @@ async def test_a_row_says_what_it_must_and_nothing_of_who_reads_there(shelf):
     page = await shelf.visit()
     (row,) = page.state["shelf"]["clubs"]
     assert set(row) == A_ROW
-    assert {**row, "id": None} == {"id": None, "name": "Late readers", "kind": "apart", "languages": ["en", "kn"], "night": 1, "about": ABOUT, "ours": None}
+    assert {**row, "id": None} == {"id": None, "name": "Late readers", "kind": "apart", "languages": ["en", "kn"], "night": 1, "about": ABOUT, "ours": None, "empty": False}
     told = json.dumps(page.told)
     assert not any(secret in told for secret in ("Asha", "Zubeida", club.link)), "no reader's name, and not the address"
     assert not {"people", "many", "count", "letters", "link", "hour"} & {key for one in page.state["shelf"]["clubs"] for key in one}
@@ -127,6 +127,40 @@ async def test_a_club_of_ours_has_the_languages_it_was_made_for_until_somebody_r
     club = next(shelf.store.club(one.id) for one in shelf.store.all("SELECT id FROM clubs WHERE language = 'en,kn'"))
     shelf.joins(club, "Zubeida", code="kn")
     assert {row["name"]: row["languages"] for row in await shelf.on_it()}[club.name] == ["kn"]
+
+
+async def is_empty(shelf):
+    """{the name of a club: what its row says of whether anybody is in it}"""
+    return {row["name"]: row["empty"] for row in await shelf.on_it()}
+
+
+async def test_a_club_in_which_nobody_is_says_so_until_somebody_comes_in_and_again_when_everybody_has_left(shelf):
+    """Yes or no, and never how many: nothing on a row changes when a second one comes."""
+    shelf.ours()
+    shelf.opens("Late readers")
+    ours = {own.name for own in OURS}
+    assert await is_empty(shelf) == {**dict.fromkeys(ours, True), "Late readers": False}, "she who started one is in it"
+    club = next(shelf.store.club(one.id) for one in shelf.store.all("SELECT id FROM clubs WHERE door = 'ours'"))
+    _, secret = shelf.joins(club, "Zubeida")
+    [one] = [row for row in await shelf.on_it() if row["name"] == club.name]
+    assert one["empty"] is False
+    _, other = shelf.joins(club, "Meera")
+    assert [row for row in await shelf.on_it() if row["name"] == club.name] == [one]
+    for left, whose in ((False, secret), (True, other)):
+        page = await shelf.at_the_door(club, whose)
+        assert (await page.press("leave_club"))["t"] == "ok" and (await is_empty(shelf))[club.name] is left
+
+
+async def test_a_page_that_was_told_so_before_is_told_at_its_next_press_that_somebody_is_there_now(shelf):
+    shelf.ours()
+    page = await shelf.visit()
+    row = page.state["shelf"]["clubs"][0]
+    club = next(shelf.store.club(one.id) for one in shelf.store.all("SELECT id, name FROM clubs") if one.name == row["name"])
+    shelf.joins(club, "Zubeida")
+    assert row["empty"] and "clubs" not in {message["t"] for message in page.told}
+    await page.press("come_along", club="no such word")
+    [now] = [message for message in page.told if message["t"] == "clubs"]
+    assert [one["empty"] for one in now["clubs"]] == [False, True, True, True]
 
 
 async def test_each_example_stands_there_only_while_the_club_that_it_brings_does(shelf):

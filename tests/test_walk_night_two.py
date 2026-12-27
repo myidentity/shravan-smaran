@@ -165,7 +165,8 @@ def test_from_the_end_of_night_one_to_the_end_of_night_two(opens, code, way):
         tap(page, "leave")
     page.wait_for_selector(".phone.home")
     assert page.locator(".home h1").inner_text() == words["back"]["finished"].format(night=two)
-    assert app.her["furthest"] == TWO_LAST and page.locator(".main").all_inner_texts() == [words["back"]["share"]]
+    assert app.her["furthest"] == TWO_LAST and page.locator(".main").all_inner_texts() == [words["cards"]["see"]], "those of Milestone One have not been looked at"
+    assert page.locator(".wall .of-the-rest").inner_text() == words["back"]["goes_on"]
     tap(page, "share_kept")
     page.wait_for_selector(".picture img")
     assert loaded == []

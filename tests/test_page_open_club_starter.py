@@ -54,6 +54,20 @@ def test_the_clubs_name_says_who_may_find_it_and_leads_to_changing_that(club, op
     assert page.locator(".its-door").count() == 1 and club.said("set_door") == []
 
 
+@CODES
+@WAYS
+@pytest.mark.parametrize("door", ["open", "off", "shut"])
+def test_it_says_there_too_how_somebody_is_taken_out_whichever_way_the_door_stands(club, opened, code, kind, door):  # noqa: F811
+    """And what it says is so: a press on them on the club's page leads there."""
+    club.on_its_page(code, door, kind=kind)
+    page, say = opened(code), words_in(code)["open_club"]
+    go(page, "its_door")
+    assert page.locator(".wall .about").all_inner_texts() == [f"{say['door_says'][door]} {say['takes_out']}"]
+    go(page, "our_page")
+    page.locator("[data-press=who]").first.click()
+    page.wait_for_selector("[data-press=take_out]")
+
+
 def test_each_press_does_what_it_says_and_the_screen_says_how_it_is_now(club, opened):  # noqa: F811
     page, say = opened() if club.on_its_page() else None, words_in("en")["open_club"]
     go(page, "its_door")

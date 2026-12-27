@@ -29,6 +29,8 @@ function readIn({ languages }, say) {
   const [one, other] = languages.map((code) => say("languages")[code]);
   return other ? say.clubs("and", { one, other }) : one ?? null;
 }
+/** Of a club in which nobody is, in words that hold where nobody has ever been and where everybody has left. */
+const nobody = (say) => say.clubs("empty")[0];
 const byUs = (club, say) => club.ours && html`<span class="by-us">${say.clubs("by_us")}</span>`;
 function own(text, kind) {
   const { language, words } = asWritten(text);
@@ -38,10 +40,10 @@ function own(text, kind) {
 /** All of it is one press, which opens its sheet. `why`: what speaks for it where it was asked for, in the place of its starter's sentence; it may be that very sentence. */
 function board(club, say, why = null) {
   const isTheirs = why === null || why === (club.written ?? club.about);
-  const label = [club.name, isTheirs ? club.about : why, wayOf(club, say), readIn(club, say), nightName(say, club.night), club.ours && say.clubs("by_us")].filter(Boolean).map((one) => one.replace(/[.\s]+$/, "")).join(". ");
+  const label = [club.name, isTheirs ? club.about : why, wayOf(club, say), readIn(club, say), nightName(say, club.night), club.ours && say.clubs("by_us"), club.empty && nobody(say)].filter(Boolean).map((one) => one.replace(/[.\s]+$/, "")).join(". ");
   return html`<li data-key="${club.id}"><button type="button" class="its-club" data-press="one_club" data-value="${club.id}" aria-label="${label}">${way(club.kind)}<span class="word-on">${
     own(club.name, "club-name")}${isTheirs ? club.about && own(club.about, "its-words") : html`<span class="reason">${why}</span>`}<span class="in-its-way">${wayOf(club, say)}</span><span class="of-it">${
-    readIn(club, say) && html`<span>${readIn(club, say)}</span> `}<span>${nightName(say, club.night)}</span></span>${byUs(club, say)}</span>${draw("sign", "next")}</button></li>`;
+    readIn(club, say) && html`<span>${readIn(club, say)}</span> `}<span>${nightName(say, club.night)}</span></span>${byUs(club, say)}${club.empty && html`<span class="nobody-in-it">${nobody(say)}</span>`}</span>${draw("sign", "next")}</button></li>`;
 }
 
 /** The first row. Wherever one of the three is to be seen it says that the app plays them. */
@@ -111,7 +113,7 @@ function sheet(club, evening, say, app) {
     wall: html`${lean(free(), "left:34px;--wide:min(112px, 14dvh)")}${book(say, app, "--wide:min(104px, 13dvh);right:40px")}
       ${words && html`<p class="its-words own" lang="${words.language}" data-key="about">${words.words}</p>`}<p class="meta" data-key="of-it"><span>${readIn(club, say)}</span><b>${nightName(say, club.night)}</b></p>
       <div class="its-way" data-key="way">${way(club.kind)}<p><b>${wayOf(club, say)}</b><span>${say.clubs(`in_it.${club.kind}`)}</span></p></div>
-      <p class="anybody-reads" data-key="anybody">${say.clubs("anybody_reads")}</p>${comes(evening, say)}`,
+      ${club.empty && html`<p class="nobody-in-it" data-key="empty">${say.clubs("empty").join(" ")}</p>`}<p class="anybody-reads" data-key="anybody">${say.clubs("anybody_reads")}</p>${comes(evening, say)}`,
   });
 }
 

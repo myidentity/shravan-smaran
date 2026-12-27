@@ -38,6 +38,7 @@
 .home .pair .plain { flex: none; width: 156px; padding: 0 8px 0 14px; gap: 8px; font-size: 16px; line-height: 1.2; white-space: normal; text-align: left; text-wrap: balance; }
 :root[lang="kn"] .home .pair .plain { font-size: 15px; line-height: 1.4; }
 .home .pair .main { flex: 1; font-size: 21px; }
+.home .pair:not(:has(.main)) .plain { flex: 1 1 0; width: auto; }
 
 /* ---- when suits you: four, one at most ---- */
 .home h2 { font: 650 20px/1.3 var(--text); }
@@ -48,6 +49,8 @@
 .times .chosen { flex: none; width: 28px; height: 28px; margin: 0 -2px 0 -4px; border-radius: 50%; display: grid; place-items: center; background: var(--open); color: var(--on-open); box-shadow: inset 0 0 0 2px var(--on-open); }
 .times .chosen .sign { width: 18px; height: 18px; stroke-width: 3; }
 :root[lang="kn"] .times button { gap: 7px; font-size: 16px; }
+.of-the-rest { font-size: 18px; line-height: 1.34; text-wrap: balance; }
+:root[lang="kn"] .of-the-rest { font-size: 17px; line-height: 1.46; }
 .waits { margin-top: 10px; font-size: 16px; color: var(--ink-soft); }
 
 @media (max-height: 740px) {

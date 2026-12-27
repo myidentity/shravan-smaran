@@ -58,6 +58,7 @@ def test_from_an_open_club_to_a_door_that_is_shut(two):
     address = she_starts_it(app, asha)
     they_come_by_its_address_and_are_told_nobodys_name(farida, address)
     both_stand_on_its_page(asha, farida)
+    what_she_was_told_of_is_there(asha)
     a_letter_goes_through_the_guard(farida, asha)
     she_takes_them_out(asha, farida)
     she_shuts_the_door(asha)
@@ -73,6 +74,7 @@ def she_starts_it(app, asha):
     asha.tap("next")
     asha.page.fill("#her-name", ASHA)
     asha.press("anybody_finds")
+    assert asha.page.locator(".later").inner_text() == own(asha, "later")
     for words in (BAD, KNIT):
         asha.page.fill("#what-for", words[asha.language])
         asha.press("start_the_club")
@@ -105,6 +107,23 @@ def both_stand_on_its_page(asha, farida):
     assert farida.page.locator(".its-door, [data-press=who]").count() == 0
     for phone in (asha, farida):
         phone.clean()
+
+
+def what_she_was_told_of_is_there(asha):
+    """Where she turned the choice on she read of three things that she can do later on the club's page: each has its press there, now that somebody has come in. She looks at them, and does none."""
+    asha.press("its_door")
+    asha.page.locator(".who-finds").wait_for()
+    assert asha.page.locator(".wall button").evaluate_all("all => all.map((one) => one.dataset.press)") == ["take_off", "let_nobody", "our_page"]
+    asha.sees(own(asha, "takes_out"))
+    asha.clean()
+    asha.press("our_page")
+    waits_for_the_page(asha)
+    asha.press("who")
+    asha.page.locator("[data-press=take_out]").wait_for()
+    assert asha.page.locator("[data-press=take_out]").inner_text() == own(asha, "take_out", name=FARIDA)
+    asha.press("our_page")
+    waits_for_the_page(asha)
+    assert asha.state()["club"]["door"] == "open" and list(asha.others()) == [FARIDA], "nothing has been done"
 
 
 def a_letter_goes_through_the_guard(farida, asha):

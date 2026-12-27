@@ -26,6 +26,7 @@ class AloneServer(HasShelf, HasBooks, StandInServer):
         self.over = None
         self._begin_shelf()
         self._begin_books()
+        self.goes_on = True  # whether the open book has more than what is here of it
         self.club_light = False  # somebody of her club has written, and she has not had its page since
         self.answer = ANSWER  # what is written under a question; None: nothing comes
         self.later = 0.05
@@ -80,7 +81,7 @@ class AloneServer(HasShelf, HasBooks, StandInServer):
 
     def state(self):
         nights = told(self.open_book, SimpleNamespace(**self.you)) if self.you else []
-        return {"t": "reader", "languages": ["en", "kn"], "you": self.you, "books": self._stages(), "nights": nights, "over": self.over, "cards": self.summary(), "club_light": self.club_light}
+        return {"t": "reader", "languages": ["en", "kn"], "you": self.you, "books": self._stages(), "nights": nights, "goes_on": self.goes_on if self.you else None, "over": self.over, "cards": self.summary(), "club_light": self.club_light}
 
     async def _take(self, message):
         why = self.why.get(message["t"])

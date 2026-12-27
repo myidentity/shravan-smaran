@@ -1,5 +1,5 @@
 """Coming back, through the real page and the real server: she reads the night to its end by eye, comes to the first screen of whoever has finished, says when the book suits her, changes the
-picture of what she kept and sends it, and stands there again on the next day. Alone and in a club that writes, in both languages, in a book of one night (from one into the next leads `test_walk_night_two.py`), every step pressed and the page never loaded again: the server's clock and the phone's turn together."""
+picture of what she kept and sends it, and stands there again on the next day. Alone and in a club that writes, in both languages, in a book of two nights of which she reads the first (into the second leads `test_walk_night_two.py`; where nothing more waits nobody is asked for an hour), every step pressed and the page never loaded again: the server's clock and the phone's turn together."""
 
 import json
 import sqlite3
@@ -7,7 +7,7 @@ import sqlite3
 import pytest
 
 from tests.made_night import FIRST, LAST
-from tests.page_alone_browser import everything, has, scroll_to, seen, tap
+from tests.page_alone_browser import everything, scroll_to, seen, tap
 from tests.page_browser import browser, wait_for  # noqa: F401
 from tests.page_kept_browser import PAINTS, TAKES, handed, on_it
 from tests.phone import of_night, words_in
@@ -22,13 +22,18 @@ HER_CLOCK = "window.ahead = {ahead}; (() => {{ const now = Date.now.bind(Date); 
 
 
 @pytest.fixture(params=["en", "kn"])
-def alone(request, tmp_path, one_night, browser, monkeypatch):  # noqa: F811
+def alone(request, tmp_path, made_night, browser, monkeypatch):  # noqa: F811
     monkeypatch.setattr("tests.test_walk_alone.Clock", AtNoon)
-    with Alone(tmp_path, one_night, browser, request.param) as app:
+    with Alone(tmp_path, made_night, browser, request.param) as app:
         app.context.add_init_script(HER_CLOCK.format(ahead=round(app.clock.ahead * 1000)))
         app.context.add_init_script(EVERY_WORD_OUT)
         app.context.add_init_script(PAINTS + TAKES)
         yield app
+
+
+def one_can(page, press):
+    """Whether this is what the moon of Milestone One does."""
+    return page.locator(f".nights li:first-child [data-press={press}]").count() == 1
 
 
 def comes_from_a_club_that_writes(app, page):
@@ -109,7 +114,7 @@ def test_she_finishes_says_when_it_suits_her_sends_what_she_kept_and_comes_back_
     tap(page, "leave")
     page.wait_for_selector(".phone.home")
     assert page.locator(".home h1").inner_text() == of_night(back["finished"], words) and chosen(page) == [] and greets(page) is None
-    assert has(page, "restart") and not has(page, "go_on") and page.locator(".main").all_inner_texts() == [back["share"]]
+    assert one_can(page, "restart") and not one_can(page, "go_on") and page.locator(".main").all_inner_texts() == [back["begin"]]
     alone.is_hers(page)
     tap(page, "suits", "sleep")
     first = held(page)
@@ -135,9 +140,9 @@ def test_she_finishes_says_when_it_suits_her_sends_what_she_kept_and_comes_back_
     page.wait_for_selector(".phone.home")
     wait_for(page, lambda: her_row(alone)["place"] == "door")
     line = her_row(alone)["line"]
-    assert her_row(alone)["furthest"] == LAST and has(page, "go_on") and not has(page, "restart")
-    shown = everything(page)
-    assert words["alone"]["where_were_we"] not in shown and words["alone"]["minutes_left"].split("}")[-1].strip() not in shown
+    assert her_row(alone)["furthest"] == LAST and one_can(page, "go_on") and not one_can(page, "restart")
+    shown = page.locator(".nights li:first-child").inner_text()
+    assert words["alone"]["where_were_we"] not in everything(page) and words["alone"]["minutes_left"].split("}")[-1].strip() not in shown
     alone.is_hers(page)
     tap(page, "go_on")
     page.wait_for_selector(".page")

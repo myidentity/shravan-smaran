@@ -17,9 +17,10 @@ export class Clubs extends Shelf {
 
   // From the server
 
-  /** `visit.shelf`, or `clubs`: what stands there now. A club that has gone is no answer any more; its sheet stays until she leaves it. */
+  /** `visit.shelf`, or `clubs`: what stands there now. A club that has gone is no answer any more; its sheet stays until she leaves it, and one that stands there still says what is so now. */
   takes(stand) {
     this.stand = stand ?? NOTHING_THERE;
+    if (this.one) this.one = this.bookOf(this.one.id) ?? this.one;
     this.found = this.found.map(({ book, why }) => ({ book: this.bookOf(book.id), why })).filter(({ book }) => book);
     if (this.phase === "found" && this.found.length === 0) this.toTheWhole();
     else this.draw();
@@ -78,7 +79,7 @@ export class Clubs extends Shelf {
     this.draw();
     const { answer, why } = await this.ask("come_along", { club: one.id });
     this.isComing = false;
-    if (this.one !== one) return; // she has gone back meanwhile
+    if (this.one?.id !== one.id) return; // she has gone back meanwhile
     if (answer) return void location.assign(addressOf(answer.link));
     this.no = ["gone", "day", "in_club"].includes(why) ? why : "here";
     this.draw();

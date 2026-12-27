@@ -1,7 +1,7 @@
 // Which book is open on this page, and her place in every other one: `server/MESSAGES.md`, "The books". A book is called by its `id`; the first one, whose words the page has itself, is
 // called null here.
 
-const NEW = { line: null, furthest: null, rows: [], anew: null }; // of a book of which this page knows nothing yet
+const NEW = { line: null, furthest: null, rows: [], goesOn: null, anew: null }; // of a book of which this page knows nothing yet
 
 /** What `say` gives for another book than the first, by the name that the page's own words have for the same: out of its night (`night.js`), and all but the last from the shelf, where she has
  * just pressed it. */
@@ -26,9 +26,9 @@ export class Books {
 
   /** This one is open from now on, and her place in the other is put by. Nothing of it begins. Says whether it is another one than before. */
   turnTo(id) {
-    const book = this.named(id), { line, furthest, rows, anew } = this.reader;
+    const book = this.named(id), { line, furthest, rows, goesOn, anew } = this.reader;
     if (book === this.open) return false;
-    this.put.set(this.open, { line, furthest, rows, anew });
+    this.put.set(this.open, { line, furthest, rows, goesOn, anew });
     this.open = book;
     Object.assign(this.reader, { ...NEW, ...this.put.get(book), ahead: null, last: null, listened: null, opening: null, sounding: null, told: null });
     this.put.delete(book);
@@ -36,10 +36,10 @@ export class Books {
   }
 
   /** What the server says of the books. Of another than the open one it knows better how things stand, and this page takes it when she opens that. */
-  take({ books = [], you, rows }) {
+  take({ books = [], you, rows, goesOn }) {
     this.all = books;
     this.first = books[0]?.id ?? this.first;
-    if (you && this.named(you.book) !== this.open) this.put.set(this.named(you.book), { line: you.line, furthest: you.furthest, rows, anew: null });
+    if (you && this.named(you.book) !== this.open) this.put.set(this.named(you.book), { line: you.line, furthest: you.furthest, rows, goesOn, anew: null });
   }
 
   /** She is somewhere in the open book, and only the server knows where: nothing is read before it has said it. */

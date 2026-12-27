@@ -8,9 +8,10 @@ import { free } from "./drawings.js";
 /** Its words, in the language of the page. */
 export const ofAnOpenClub = ({ language }) => (key, values) => speaker(language())(`open_club.${key}`, values);
 
-/** One sentence, and whether it is so. Off, it says that a club that was started by invitation stays one. */
+/** One sentence, and whether it is so. Off, it says that a club that was started by invitation stays one; on, what she who starts it can do later, in the words of the presses that do it (`../together/screens/`,
+ * `its_door.js` and `aside.js`). */
 export const choice = ({ anybody }, own) => html`<button type="button" class="finds" role="switch" aria-checked="${String(anybody)}" data-press="anybody_finds" data-key="finds"><span class="word-on"><b>${
-  own("anybody")}</b><small>${own(anybody ? "anybody_on" : "anybody_off")}</small></span><i class="switch">${draw("sign", "done")}</i></button>`;
+  own("anybody")}</b><small>${own(anybody ? "anybody_on" : "anybody_off")}</small></span><i class="switch">${draw("sign", "done")}</i></button>${anybody && html`<p class="later" data-key="later">${own("later")}</p>`}`;
 
 /** What the server says of her words, or that it cannot say anything now: the sentence for each. */
 export const OF_THE_GUARD = { cannot_stand: (own) => own("cannot_stand"), one_moment: (own) => own("one_moment"), all_today: (_, say) => say.letters("all_today") };

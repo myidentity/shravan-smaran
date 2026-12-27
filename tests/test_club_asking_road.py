@@ -140,7 +140,7 @@ async def test_no_message_to_the_page_holds_a_name_a_number_of_people_a_letter_o
         for hidden in ("Asha", "Zubeida", "Meenakshi", "Rukmini", "My aunt", club.link):
             assert hidden not in told and hidden not in sent, f"{hidden}: neither to the page nor to Sarvam"
         for row in (row for message in page.told if message["t"] in ("visit", "clubs") for row in (message.get("shelf") or message)["clubs"]):
-            assert set(row) == {"id", "name", "kind", "languages", "night", "about", "ours"} and not [value for key, value in row.items() if key != "night" and type(value) is int]
+            assert set(row) == {"id", "name", "kind", "languages", "night", "about", "ours", "empty"} and not [value for key, value in row.items() if key != "night" and type(value) is int]
         assert {key for message in page.told if message["t"] == "clubs_found" for key in message} == {"t", "q", "how", "clubs"}
         assert (await page.press("come_along", club=word))["link"] == club.link
 
