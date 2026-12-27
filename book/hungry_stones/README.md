@@ -75,7 +75,7 @@ With `--night 2` each does the same for the second part. The last six cost, and 
 Two people say "I" here, and each has a voice of his own, the same in both languages: the lines up to 10019 are read by the storyteller of every book (`aparna_en_companion`), and from 10020 on the stranger tells his story himself, 33 lines
 (`rustom_en_suspense`, a man's voice that Sarvam made for suspense). Nobody else is quoted word for word. Four men's voices were tried on three lines each. Code measured how high the two are (`book/pitch.py`); three semitones were asked for: 8.6 lie between them
 in English and 8.5 in Kannada on those three lines, 9.2 and 7.4 on all lines of the part. The machine's ear then heard each of the 33 new lines from beginning to end: 33 say their words in English and 32 in Kannada; in 10047 it wrote as two words what the line
-has as one. **No person had heard the two voices side by side before they were put in.** In the second part every line is the stranger's, in the same voice.
+has as one. **No person had heard the two voices side by side before they were put in.** In the second part every line is the stranger's, in the same voice, and the machine's ear heard each from beginning to end: 48 of 48 say their words in English, 48 of 48 in Kannada.
 
 ## What the machine's ear found
 

@@ -1,5 +1,5 @@
 """From the first part of The Hungry Stones into its second, through the real page, the real server and the real Svaram, with the book's own texts, cards and pictures, a made-up sound and a made-up Sarvam: she
-takes the book from the shelf, finishes the first part, turns its cards, presses "Begin" on the second, asks what it has told and what comes later, comes to its end, turns its cards and goes to the whole
+takes the book from the shelf, finishes the first part, turns its cards, presses "Begin" on the second, asks what it has told and what comes later, comes to its end, turns its cards, reads that the book goes on and goes to the whole
 shelf. By ear in English and by eye in Kannada, every step pressed and the page never loaded again."""
 
 import re
@@ -93,7 +93,10 @@ def test_from_the_first_part_into_the_second_to_its_end_and_to_the_shelf(opens, 
         hand.turns_the_nights(card, 3, REMEMBERED)
     app.is_hers(page)
 
-    # The second part waits: "Begin".
+    # The second part waits: the end leads back to the book and says nothing of what is not here, and there stands "Begin".
+    if way == "ear":  # the end stands there again behind the cards
+        page.locator("#app").get_by_text(words["cards"]["back_to_book"]).first.wait_for()
+    assert words["back"]["goes_on"] not in everything(page)
     if page.locator(".phone.home").count() == 0:
         tap(page, "leave")
     page.wait_for_selector(".phone.home")
@@ -142,12 +145,16 @@ def test_from_the_first_part_into_the_second_to_its_end_and_to_the_shelf(opens, 
     assert not any(hand.shows(card.question[code]) for card in one.cards()), "those of the first part wait for their own days"
     is_hers(app, page, book)
 
-    # What she has come to, and the whole shelf.
+    # The book goes on, but what comes next is not here: the end says so, and so does the first screen, which asks no more when the book suits her. Then the whole shelf.
+    if way == "ear":
+        page.locator("#app").get_by_text(words["back"]["goes_on"]).first.wait_for()
     if page.locator(".phone.home").count() == 0:
         tap(page, "leave")
     page.wait_for_selector(".phone.home")
     assert page.locator(".home h1").inner_text() == words["back"]["finished"].format(night=words["alone"]["nights"][1])
     assert app.in_the_second()[1] == TWOS_LAST and app.in_the_first() == (FIRST, FIRST - 1), "she has never begun the first book"
+    page.locator("#app").get_by_text(words["back"]["goes_on"]).first.wait_for()
+    assert page.locator("[data-press=suits]").count() == 0 and page.locator(".main").count() == 1
     tap(page, "shelf")
     page.wait_for_selector(".books li")
     assert page.locator(f'[data-value="{KEY}"] .lamp-on.read').count() == 1 and loaded == []
