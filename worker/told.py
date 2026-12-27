@@ -144,14 +144,15 @@ class Told:
 
     question: str
     to_write: list  # the messages for the model that writes the answer
-    state: str  # for the model that checks: who is who, and the same lines in English
+    state: str  # for the model that checks, before an answer: who is who, and the same lines in English
     questions: dict  # what the checking model is asked before anything may be said
     language: str  # the name of the answer's language, for the model
     code: str  # and its code
     who: str
-    lines: dict  # {number: line in English} of everything that may be told
+    lines: dict  # {number: line in English}: one of these stands under an answer
     about: str = ""  # what is known of the book itself, for the model that checks
     book: object = FIRST  # the one they are asked of (`book/books.py`)
+    proves: str = ""  # as `state`, for the proof of a finished answer: in writing only the lines that somebody at her place can have heard here
 
     def once_more(self, answer, said):
         """The messages that ask for the answer again. `said`: the words in it that make somebody of the book ours."""
@@ -170,7 +171,7 @@ class Told:
         return "\n".join(message["content"] for message in self.to_write if message["role"] != "system")
 
     def proof_of(self, answer):
-        """What the checking model is asked about a finished answer, with the same state."""
+        """What the checking model is asked about a finished answer, with `proves`."""
         asked = TO_BE_TOLD.format(question=self.question, answer=answer)
         return {name: yes_or_no(asked + question) for name, question in (PROOF | {"adds": f"Does the answer {of(self.book).adds}?"}).items()}
 
@@ -215,10 +216,12 @@ def told_to(ask, question, night, notebook):
         answer = answer or night.up_to(line, ask.language)[line]
         messages += [{"role": "user", "content": earlier}, {"role": "assistant", "content": answer}]
     messages.append({"role": "user", "content": question})
-    state = STATE.format(who=who, lines=_lines(night, ask.line, "en"))
+    everything, heard = night.up_to(ask.line, "en"), night.heard_up_to(ask.line, "en")
+    state = STATE.format(who=who, lines=as_told(book, everything, language="en"))
+    proves = STATE.format(who=who, lines=as_told(book, heard, language="en")) if ask.in_writing else state  # aloud it stays as it was measured
     return Told(
-        question, messages, state, _questions(question), words["language"], ask.language, who, night.up_to(ask.line, "en"),
-        SHEET.format(others=about.others, about=about.text()), book,
+        question, messages, state, _questions(question), words["language"], ask.language, who, heard if ask.in_writing else everything,
+        SHEET.format(others=about.others, about=about.text()), book, proves,
     )  # fmt: skip
 
 

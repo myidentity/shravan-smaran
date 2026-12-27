@@ -185,6 +185,8 @@ with one sentence on when to set it. Three things must not go wrong:
 ### What Svaram knows
 
 - The book that is open, up to the furthest sentence you have come to in it, and nothing after it, nor a line of the other book: also none of the names that only Milestone Two brings, while you have not begun it. In a club: up to the sentence where you are. In a talk: as far as whoever is least far, over both.
+  What you read as an answer is held against the sentences that the app has read to you, and against no others: "Shyam's Mother" begins in the middle of a chapter here, and what only the chapter's opening tells is not in an answer in writing.
+  One that you hear is not held against each sentence in this way, and may know the opening.
 - A few facts about the book and its writer, and what this app is: one short sheet a book ([the first's](book/shyamchi_aai/about.txt), [the second's](book/hungry_stones/about.txt)), and nothing that a model remembers of them. What the sheet does not have, it says it does not know.
 - The shelf: of each of its books the name, the writer, the language and one sentence, and which of them can be read here. That stands on the same sheet, written by code from the shelf's own file, and is given to the model only when somebody asks for other books or names one: with it before the story, one question about the story was answered from the wrong sentence.
 - What a word, a custom or a place is, from general knowledge.

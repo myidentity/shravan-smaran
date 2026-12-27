@@ -49,40 +49,41 @@ def test_a_line_that_is_not_likelier_than_none_does_not_count(line_under, none):
 @pytest.mark.parametrize(
     ("first", "second", "line"),
     [
-        (stands_on({1: 0.5}, none=0.4), stands_on({6: 0.7}, none=0.2), 6),
-        (stands_on({1: 0.8}, none=0.1), stands_on({6: 0.7}, none=0.2), 1),
-        (stands_on({1: 0.45}, none=0.5), stands_on({6: 0.4}, none=0.3), 6),
-        (stands_on({1: 0.2}, none=0.8), stands_on({6: 0.2}, none=0.7), None),
+        (stands_on({4: 0.5}, none=0.4), stands_on({8: 0.7}, none=0.2), 8),
+        (stands_on({4: 0.8}, none=0.1), stands_on({8: 0.7}, none=0.2), 4),
+        (stands_on({4: 0.45}, none=0.5), stands_on({8: 0.4}, none=0.3), 8),
+        (stands_on({4: 0.2}, none=0.8), stands_on({8: 0.2}, none=0.7), None),
     ],
 )
 def test_each_stretch_is_measured_against_its_own_none_and_of_two_the_likelier_counts(line_under, in_slices, first, second, line):
     sarvam = Sarvam(checks=[first, second])
-    found, took = line_under(sarvam)
+    found, took = line_under(sarvam, line=9)
     assert (found and found.line) == line
     assert len(sarvam.asked_to_check) == 2 and took == pytest.approx(0.2), "one after the other"
 
 
-def test_a_line_that_the_book_does_not_have_in_her_language_is_none(line_under):
-    second = stands_on({2: 0.9}, none=0.1)
-    assert line_under(Sarvam(checks=[second]))[0] is None and line_under(Sarvam(checks=[second]), person=ANNA)[0].line == 2
+def test_a_line_that_the_book_does_not_have_in_her_language_is_none(line_under, made_night, monkeypatch):
+    its_line, fifth = made_night.line, stands_on({5: 0.9}, none=0.1)
+    monkeypatch.setattr(made_night, "line", lambda language, number: None if (language, number) == ("kn", 5) else its_line(language, number))
+    assert line_under(Sarvam(checks=[fifth]))[0] is None and line_under(Sarvam(checks=[fifth]), person=ANNA)[0].line == 5
 
 
-@pytest.mark.parametrize("name", ["008", "013", "999", "a line"])
+@pytest.mark.parametrize("name", ["001", "003", "008", "013", "999", "a line"])
 def test_code_looks_once_more_that_the_line_may_be_told(line_under, name):
     assert line_under(Sarvam(checks=[stands_on({name: 0.9}, none=0.1)]))[0] is None
 
 
 def test_both_requests_together_have_a_second_and_a_half(line_under, in_slices):
-    slow = [(0.8, stands_on({1: 0.9}, none=0.1)), (0.8, stands_on({6: 0.95}, none=0.0))]
-    found, took = line_under(Sarvam(checks=slow))
+    slow = [(0.8, stands_on({4: 0.9}, none=0.1)), (0.8, stands_on({8: 0.95}, none=0.0))]
+    found, took = line_under(Sarvam(checks=slow), line=9)
     assert found is None and took == pytest.approx(1.5)
-    quick = [(0.7, stands_on({1: 0.9}, none=0.1)), (0.7, stands_on({6: 0.95}, none=0.0))]
-    assert line_under(Sarvam(checks=quick))[0].line == 6
+    quick = [(0.7, stands_on({4: 0.9}, none=0.1)), (0.7, stands_on({8: 0.95}, none=0.0))]
+    assert line_under(Sarvam(checks=quick), line=9)[0].line == 8
 
 
 def test_after_the_time_nothing_more_is_sent_and_what_is_under_way_is_paid_at_its_true_cost(line_under, in_slices, tmp_path):
-    sarvam = Sarvam(checks=[(2.0, stands_on({1: 0.9}, none=0.1))])
-    assert line_under(sarvam)[0] is None
+    sarvam = Sarvam(checks=[(2.0, stands_on({4: 0.9}, none=0.1))])
+    assert line_under(sarvam, line=9)[0] is None
     assert len(sarvam.asked_to_check) == 1
     assert purse_in(tmp_path).spent() == pytest.approx(1000 * 4 / 1e6)
 

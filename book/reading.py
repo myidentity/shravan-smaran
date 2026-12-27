@@ -96,6 +96,11 @@ class Night(OneNight):
         by_choice = [there.lines(code) for code in (language, "en", there.book.original)]
         return {n: next(lines[n] for lines in by_choice if n in lines) for n in range(there.book.line, line + 1)}
 
+    def heard_up_to(self, line, language):
+        """The same without what comes before the first line that the app reads: that stands in the book, and nobody has heard it here."""
+        begins = self.book_at(line).first
+        return {n: words for n, words in self.up_to(line, language).items() if n >= begins}
+
     def line(self, language, number):
         """The words of one line in this language, whichever book it is of; None where it has none there, or `number` is None."""
         return None if number is None else self.book_at(number).lines(language).get(number)

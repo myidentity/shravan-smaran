@@ -131,12 +131,34 @@ def test_the_checks_are_the_measured_ones_also_in_writing(db, made_night):
     assert (written.state, written.questions, written.proof_of("She.")) == (aloud.state, aloud.questions, aloud.proof_of("She."))
 
 
+# Lines 1 to 3 of the made-up night come before the part that the app reads: they are given to the models, and nobody hears them.
+
+
+@pytest.mark.parametrize("written", [{"way": "eye"}, {"typed": 77}])
+def test_what_proves_an_answer_in_writing_begins_with_the_first_line_that_the_app_reads(db, made_night, written):
+    given = told(db, made_night, BINA, "Where was the well?", line=6, **written)
+    assert made_night.first == 4 and [LINES["en"][n] in given.proves for n in (1, 2, 4, 5, 6, 7)] == [False, False, True, True, True, False]
+    assert given.proves.startswith(f"Who is who: {WHO}") and list(given.lines) == [4, 5, 6]
+    assert LINES["en"][1] in given.state and LINES["en"][1] in told(db, made_night, ANNA, "Where?", line=6, **written).to_write[0]["content"], "whoever writes keeps all of them, and so do the three questions before an answer"
+
+
+def test_a_question_asked_aloud_is_given_the_same_lines_as_ever(db, made_night):
+    given = told(db, made_night, ANNA, "Where was the well?", line=6)
+    assert given.proves == given.state and list(given.lines) == [1, 2, 3, 4, 5, 6]
+    assert all(LINES["en"][n] in given.state and LINES["en"][n] in given.to_write[0]["content"] for n in (1, 2, 4, 5, 6))
+
+
+def test_whoever_has_not_begun_has_nothing_that_proves_an_answer(db, made_night):
+    given = told(db, made_night, ANNA, "Where was the well?", line=3, way="eye")
+    assert given.proves.endswith("The lines:\n\n") and given.lines == {} and list(given.rests_on("Behind the house.")) == []
+
+
 def test_the_line_an_answer_rests_on_is_chosen_among_hers_and_no_later_one(db, made_night, monkeypatch):
     monkeypatch.setattr("worker.told.LINES_AT_ONCE", 4)
-    given = told(db, made_night, BINA, "ಯಾರು?", line=6, way="eye")
+    given = told(db, made_night, BINA, "ಯಾರು?", line=9, way="eye")
     asked = list(given.rests_on("ಅವಳು."))
-    assert [list(questions["line"]["criteria"]) for _, questions in asked] == [["001", "002", "003", "004", "none"], ["005", "006", "none"]]
+    assert [list(questions["line"]["criteria"]) for _, questions in asked] == [["004", "005", "006", "007", "none"], ["008", "009", "none"]]
     (first, questions), (second, _) = asked
-    assert first.startswith(f"Who is who: {WHO}") and f"001\t{LINES['en'][1]}" in first and f"006\t{LINES['en'][6]}" in second
+    assert first.startswith(f"Who is who: {WHO}") and f"004\t{LINES['en'][4]}" in first and f"009\t{LINES['en'][9]}" in second
     assert questions["line"]["instructions"] == 'A reader asked: "ಯಾರು?" and is told: "ಅವಳು." Which one line tells this most plainly?'
-    assert LINES["en"][7] not in repr(asked)
+    assert LINES["en"][10] not in repr(asked) and LINES["en"][1] not in repr(asked)

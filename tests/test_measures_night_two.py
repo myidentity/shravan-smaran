@@ -102,7 +102,7 @@ def test_the_report_sets_the_answers_against_the_bars(capsys):
 
 
 def test_it_goes_the_whole_way_at_her_line_and_keeps_each_answer_as_it_comes(tmp_path, book):
-    sarvam, kept = Sarvam(checks=[looks(), proof(), stands_on({5: 0.0}, none=0.9), stands_on({359: 0.9}), looks(later=0.9, told=0.0)], writings=[it_writes("They went for the wedding."), it_writes("She sings.")]), []
+    sarvam, kept = Sarvam(checks=[looks(), proof(), stands_on({359: 0.9}), looks(later=0.9, told=0.0)], writings=[it_writes("They went for the wedding."), it_writes("She sings.")]), []
 
     async def walk():
         db = open_db(tmp_path / "look.db")

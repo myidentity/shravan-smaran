@@ -573,7 +573,8 @@ her club has written, and holds no name and no number ("Letters").
 
 - `line`, her **place**: where the book goes on. It can go back.
 - `furthest`, her **furthest line**: it never goes back, and it alone decides what a question may be told. It is read ONCE, by the server, at the press, into
-  `asks.line`. Who has not begun stands at the first line that is read, with `furthest` one before it. The lines before that count as the story so far.
+  `asks.line`. Who has not begun stands at the first line that is read, with `furthest` one before it. The lines before that, the opening of the chapter, are read to nobody: the models are
+  given them with the story so far, so that they understand it, but nothing proves an answer in writing that only they tell ("A question in writing").
   The night she opened last is the one in which `line` stands: everything below is about that one, and none of it leads out of it.
 
 By ear both go with the line that is being read. **By eye** the page tells `view`: the first and the last line that stand wholly on a screen that has not
@@ -666,13 +667,13 @@ In `answer`, for a question by eye, stand two things more, `book` and `sound`, a
 
 - `kind` as in `answer`: `answer`, `not_told`, `not_known`, `not_heard`, `held`, `no_check`; or `line`, with an empty text: the book's own line, in `book`, is the whole answer; or
   `over`, with an empty text, when the money has come to its end on the way.
-- **Every answer in writing is written and proved in English,** against the lines, also one that was asked aloud by eye. If the proof fails, its first sentence is said alone when that passes the same proof;
+- **Every answer in writing is written and proved in English,** against the lines from the first that the app reads up to `asks.line`, also one that was asked aloud by eye. If the proof fails, its first sentence is said alone when that passes the same proof;
   else the book's line alone (`line`); else `not_told`. Only an answer about a word, a custom or a place that names nobody of the story needs no line, and gets no proof.
   **An answer about the book itself, its writer, this app or Svaram** is proved by the sheet about that book (`about.txt` in its folder) and not by the lines: `book` is null under it. What the sheet does not
   have is `not_known`; or `held`, where the question may ask for what comes later.
   What is proved is then put into the reader's language: with the book's names, and only if a second look says that both say the same; else the book's line alone (`line`), or
   `no_check`. With `--only-the-book-in kn` an answer in Kannada is the book's line alone, and nothing that a model wrote.
-- `book`: the line of the book it rests on, in her language, copied from the book by code, never one after `asks.line`; or null.
+- `book`: the line of the book it rests on, in her language, copied from the book by code, never one after `asks.line` nor one before the first that the app reads; or null.
 - `sound`: the word for `/said/<word>`, or null: only a real answer has one.
 - **A pause** (`people.stop`) holds the questions and answers that a model is given with the next one. By ear it is, as in a club, one stop of the book. By eye it ends with
   `go_on` and `restart`: `stop` goes up by one there too.

@@ -216,7 +216,7 @@ class Judge:
         return Answer(LINE, rests_on=line) if line else Answer(NOT_TOLD)
 
     async def _proved(self, told, text):
-        looks = await asyncio.shield(self._begin(self._check(told.state, told.proof_of(text)), CHECK_SILENT))
+        looks = await asyncio.shield(self._begin(self._check(told.proves, told.proof_of(text)), CHECK_SILENT))
         return holds(looks)
 
     def _check(self, state, questions):

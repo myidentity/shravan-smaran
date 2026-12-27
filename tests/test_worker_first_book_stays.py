@@ -1,6 +1,7 @@
 """What every model is told of the first book, to the letter: the fingerprints were taken of the code as it was before a second book could be read, and hold with that book beside it too."""
 
 import hashlib
+from dataclasses import replace
 
 import pytest
 
@@ -42,13 +43,15 @@ def book(request, tmp_path_factory):
 
 
 def asked_at(folder, book, line, person, way):
-    """Everything that is given for one question of hers with one before it in the same pause, and all that may be asked after it."""
+    """Everything that is given for one question of hers with one before it in the same pause, and all that may be asked after it. In writing the line under an answer is chosen among fewer lines
+    today, and the answer is proved by fewer (`test_worker_told.py`); how it is asked for is the same, and so it is asked here among all of them."""
     notebook = notebook_of(club_in(folder), person)
     before = notebook.ask(press(notebook._db, person, line=line, way=way))
     notebook.write_answer(notebook.write_question(before, "Who is Bhaurao?"), "answer", "He is Shyam's father.")
     given = told_to(notebook.ask(press(notebook._db, person, line=line, way=way)), "Why does she walk round it?", book, notebook)
     after = [given.once_more("Your mother is ill.", "Your mother"), given.without("Tukaram said so.", "Tukaram"), given.proof_of("She is ill."), given.proof_by_the_sheet("It is a book.")]
-    return repr([given.to_write, given.state, given.questions, given.who, given.about, after, list(given.rests_on("She is ill."))])
+    among_all = replace(given, lines=book.up_to(line, "en"))
+    return repr([given.to_write, given.state, given.questions, given.who, given.about, after, list(among_all.rests_on("She is ill."))])
 
 
 def everything(folder, book):
