@@ -202,5 +202,6 @@ def test_no_line_after_its_last_can_be_reached(tmp_path, books):
 def test_a_model_is_given_the_lines_up_to_hers_and_who_is_who_of_as_much(books):
     second = books.book_at(ONES_LAST)
     assert max(books.up_to(ONES_LAST, "en")) == ONES_LAST and "same stranger from its first line" not in books.who_up_to(ONES_LAST) and "same stranger from its first line" in books.who_up_to(TWOS_FIRST)
+    assert "he seemed to hear" in books.who_up_to(TWOS_FIRST) and "he seemed to hear" not in books.who_up_to(ONES_LAST), "that he hears more than he sees is told from there on"
     assert list(books.up_to(TWOS_FIRST + 3, "kn"))[-1] == TWOS_FIRST + 3 and [name.spelled["en"] for name in second.people_up_to(TWOS_LAST)] == ["Karim Khan"]
     assert "Shusta" in books.key_terms("en", TWOS_FIRST)

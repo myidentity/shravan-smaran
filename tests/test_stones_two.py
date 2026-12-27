@@ -162,8 +162,15 @@ def test_every_line_of_it_is_the_strangers_and_none_the_storytellers(language):
 def test_who_is_who_says_that_it_is_still_the_stranger_and_tells_nothing_of_what_happens():
     who = (BOOK.folder / "night-02.who.txt").read_text(encoding="utf-8")
     assert "the same stranger from its first line to its last" in who and "nobody in it has a name" in who
-    assert not any(word in who for word in ("women", "hear", "hall", "river", "palace", "laugh", "Karim"))
+    assert not any(word in who for word in ("women", "bath", "hall", "river", "palace", "laugh", "Karim"))
     assert (BOOK.folder / "night-02.people.txt").read_text(encoding="utf-8") == "", "nobody lives in it under a name"
+
+
+def test_a_model_is_told_to_say_what_only_seems_so_to_him_as_he_does():
+    """One answer had the women bathe as a fact. The lines have it so, behind "it seemed as clearly as if I saw it, that" in the line before. Whoever is in the first part alone is not told this."""
+    who = (BOOK.folder / "night-02.who.txt").read_text(encoding="utf-8")
+    assert 'say "he seemed to hear" and "it seemed to him that"' in who and "never tell it as a thing that was there" in who
+    assert "seemed" not in (BOOK.folder / "night-01.who.txt").read_text(encoding="utf-8")
 
 
 def test_what_it_is_called():
