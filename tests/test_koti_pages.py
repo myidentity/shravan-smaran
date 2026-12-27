@@ -53,6 +53,7 @@ def test_the_pages_of_a_later_milestone_come_beside_those_that_are_there(tmp_pat
 def test_pages_that_are_all_there_are_not_asked_for_again(tmp_path):
     book, asked = a_scan(tmp_path), []
     fetch_scan(book, tmp_path / "data", get=wiki(asked))
+    (book.folder / "source" / "page_003.json").write_text("what lay there", encoding="utf-8")
     before = {path: path.read_bytes() for path in (book.folder / "source").rglob("*") if path.is_file()}
     assert fetch_scan(book, tmp_path / "data", get=wiki(asked)) == {} and len(asked) == 1
     assert {path: path.read_bytes() for path in (book.folder / "source").rglob("*") if path.is_file()} == before

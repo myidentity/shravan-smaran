@@ -38,6 +38,16 @@ def test_whoever_wrote_it_so_is_told_the_names_of_both_milestones():
     assert all(name in said for name in ("Deyi", "the Ballala", "the minister", "Koti", "Chennaya", "Sayina Baidya")) and told_too_early(said, 20088) == []
 
 
+def test_whoever_writes_the_cards_is_shown_what_a_plain_point_is():
+    assert '"The bearers carried the palanquin."' in of(BOOK).on_cards and 'never "the lines" or "the story"' in of(BOOK).on_cards
+
+
+def test_whoever_writes_them_is_told_what_let_most_of_the_first_ones_fall():
+    """Of 24 cards five fell for a "why" that no line answers, five for a title without room, and most had five or six points."""
+    told = of(BOOK).rests_on
+    assert "ask why only where a line gives the reason" in told and "Two points, or three, and no more" in told and "at most 28 letters" in told and "{lines}" in told
+
+
 def test_no_card_is_made_of_an_insult_a_spell_or_a_death():
     told = of(BOOK).on_cards
     assert "Make no card of what the minister shouts at Deyi, nor of who she is by birth" in told and "nor of anybody's death, nor of a spell" in told and told_too_early(told, 20088) == []

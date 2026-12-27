@@ -24,8 +24,8 @@
    "parts": {
     "1": {
      "text": true,
-     "sound": false,
-     "minutes": null
+     "sound": true,
+     "minutes": 8.3
     }
    }
   },
@@ -34,8 +34,8 @@
    "parts": {
     "1": {
      "text": true,
-     "sound": false,
-     "minutes": null
+     "sound": true,
+     "minutes": 7.7
     }
    }
   },

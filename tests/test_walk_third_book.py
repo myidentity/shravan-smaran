@@ -35,10 +35,16 @@ class InThree(AtTheShelf):
 
 
 @pytest.fixture
-def opens(tmp_path, browser, monkeypatch):  # noqa: F811
+def nights():
+    """So many milestones of the third book are here."""
+    return 1
+
+
+@pytest.fixture
+def opens(tmp_path, browser, monkeypatch, nights):  # noqa: F811
     monkeypatch.setattr("tests.test_walk_alone.Clock", AtNoon)
     monkeypatch.setattr("tests.test_walk_alone.Sarvams", RestsOn)
-    first, second, third = three_books_in(tmp_path / "books", A_LINE)
+    first, second, third = three_books_in(tmp_path / "books", A_LINE, nights)
     for file in first.nights[0].missing(first.ready()):  # the voices that its cards lack
         file.touch()
     there = []

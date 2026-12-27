@@ -108,14 +108,16 @@ in the book's words.""",
         once_more=ONCE_MORE_OF_THE_CHIEF,
         on_cards="""\
 Nobody in the lines is the reader or you: name them ("Deyi", "the Ballala"), never "I", "you", "my" or "your". The lines are only the beginning of a story: say nothing of what may come of it.
-Make no card of what the minister shouts at Deyi, nor of who she is by birth, nor of anybody's death, nor of a spell. No advice, no praise, nothing about the reader.""",
+Make no card of what the minister shouts at Deyi, nor of who she is by birth, nor of anybody's death, nor of a spell. A point is a plain sentence that
+a line tells, about somebody who is named in it: "The bearers carried the palanquin."; never "the lines" or "the story". No advice, no praise, nothing about the reader.""",
         ours=THE_CHIEFS_WORDS,
         rests_on="""\
 Each of your cards rests on one of the lines that follow, each on another one, for only these are short enough to stand on a card: it asks for what that line tells, and answers from it and
 from the lines around it. Copy its number whole, all its figures. Take those of which there is something to tell, and leave a bare cry or question.
 {lines}
 
-Each title is a small sentence that says who does what: "The boy hides a key".""",
+Ask what somebody did or said, or how; ask why only where a line gives the reason. Two points, or three, and no more. Each title is a small sentence of at most 28 letters that says who does what:
+"The boy hides a key".""",
         says_quotes=True,
         adds="say something that no line tells, or say of one person what the lines tell of another",  # with the first book's words the check threw out what the lines say word for word
     ),
