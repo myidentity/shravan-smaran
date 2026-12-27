@@ -32,6 +32,7 @@ class OpenEvening:
     def start(self):
         """The server has just started: nobody has a page open yet."""
         self._evenings.forget_earlier()
+        self._live.club_shelf.look()
         for club in self._store.evenings():
             if self._moves.is_open(club.id):
                 self._watch(club.id)
@@ -43,6 +44,7 @@ class OpenEvening:
     def looked_at(self, in_use):
         """About once a minute. `in_use`: the clubs in which a page is open."""
         self._evenings.forget_earlier(in_use)
+        self._live.club_shelf.look()
 
     def gone(self, person):
         """No page of theirs has been open for a while; they may be somebody of a club. The three do not talk on without her."""
@@ -72,6 +74,11 @@ class OpenEvening:
                 self._hello(page, message)
             elif t == "join_now":
                 self._join_now(page, message.get("code"))
+            elif t == "come_along":
+                return page.tell("ok", n=n, link=self._live.club_shelf.come_along(page, message.get("club")))
+            elif t in ("ask_clubs", "hear_shelf"):
+                answer = self._live.club_shelf.asked(page, message)
+                return page.tell(**answer, n=n)
             elif t in ("ended", "enough", "leave"):
                 self._must_be_in(page)
                 getattr(self, f"_{t}")(page)
@@ -159,7 +166,7 @@ class OpenEvening:
         her = page.her and self._store.person(page.her)
         is_open = bool(her) and self._evenings.open_of(her.id) is not None
         over = not is_open and not self._evenings.can_begin(her and her.id, self._addresses.mark(page.address))
-        page.tell("visit", languages=self._evenings.ready, you=her and {"language": her.language}, open=is_open, over=over, **self._live.starting.told(her))
+        page.tell("visit", languages=self._evenings.ready, you=her and {"language": her.language}, open=is_open, over=over, **self._live.starting.told(her), shelf=self._live.club_shelf.visited(page, her))
 
     # From the last line to the end
 

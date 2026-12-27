@@ -23,7 +23,11 @@ CREATE TABLE IF NOT EXISTS clubs (
   -- They read apart and write to each other (`kind` is 'apart' then: its CHECK knows three words, and SQLite changes none without a new table). Such a club
   -- has no day, no hour and no room. Ask `way_of(club)` in `server/ways.py`, never these two columns
   writes           INTEGER NOT NULL DEFAULT 0,
-  empty_at         REAL                       -- when the last of its people who had a browser left it: its link opens nothing any more. Else null
+  empty_at         REAL,                      -- when the last of its people who had a browser left it: its link opens nothing any more. Else null
+  -- Who may come in, and whether anybody may find it: `server/doors.py`, which alone says what each word means. A club that was started by invitation stays so for ever
+  door             TEXT NOT NULL DEFAULT 'invited' CHECK (door IN ('invited', 'open', 'off', 'shut', 'ours')),
+  about            TEXT,                      -- what it is for, in a sentence of who started it, or null. It has passed the guard before it is written here
+  language         TEXT                       -- the languages of a club in which nobody is yet, like `en,kn`; else null: then those of its people count
 );
 
 CREATE TABLE IF NOT EXISTS people (

@@ -3,7 +3,7 @@
 A book that is read to you, or that you read yourself, and that you can ask. Alone, or in a club of people you know that works like a call: they
 hear it together and talk about it; or of one that never meets, where each reads when it suits and they write a few lines to each other, which each
 reads in their own language with the writer's own words under them. In the talk Svaram is silent but where it finds a fact of the story told wrong, which it does fewer than half of the
-times. Whoever has nobody to read with finds an open evening, with three whom the app plays and who are said to be played on every screen.
+times. Whoever has nobody to read with finds a shelf of clubs that anybody may join (`server/doors.py`: `clubs.door` says who may come in; `worker/guard.py` reads what strangers would read), and an open evening, with three whom the app plays and who are said to be played on every screen.
 Small cards of what they read, and of what they asked, come back on their days. A part of a book is a `night` in code, files and
 messages, and a milestone to whoever reads (`tests/milestones.py` holds every screen to it). Wherever the book is read, a picture of the moment stands
 under the sentence: a watercolour, or in a book that was read from a scan the printed paragraph itself. The README says what does not exist yet.
@@ -38,7 +38,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt && .venv/
 .venv/bin/python -m pytest -m browser            # one file at a time where memory is short
 set -a; . ./.env; set +a                         # the keys, see .env.example
 .venv/bin/python run.py start --limit RUPEES     # and: run.py stop
-.venv/bin/python -m server.club --help           # makes a club, prints its two addresses
+.venv/bin/python -m server.club --help           # makes a club, prints its two addresses; with --ours the app's own clubs, once
 .venv/bin/python -m worker.smaran.night          # the cards of the night, once: says what it costs; read them before --sounds
 .venv/bin/python -m tests.evening --help         # a whole evening of a club, live and paid
 .venv/bin/python -m worker.open_evening          # what the three say at the open evening, once: says what it costs; --sounds makes their voices
@@ -52,7 +52,8 @@ set -a; . ./.env; set +a                         # the keys, see .env.example
 .venv/bin/python -m book.apart --help            # whether the voices of a part can be told apart, before it is recorded, paid
 .venv/bin/python -m book.heard --help            # whether each line of another voice than the storyteller's says its words, paid
 .venv/bin/python -m book.vectors                 # each book of the shelf as numbers: again when a row changes, paid
-.venv/bin/python -m tests.shelf --help           # which books of the shelf come to 40 requests, paid
+.venv/bin/python -m tests.shelf --help           # which books of the shelf come to 40 requests, and with --clubs which clubs to 20, paid
+.venv/bin/python -m tests.guard --help           # what the guard makes of what strangers would read in an open club, paid
 .venv/bin/python -m tests.answers --help         # what Svaram answers to 96 questions, most about Shyam's mother, paid
 .venv/bin/python -m tests.about --help           # what it says about the book itself, and what stays closed, 76 questions, paid
 .venv/bin/python -m tests.written --help         # and to 24 in writing, with the book's sentence under each, paid

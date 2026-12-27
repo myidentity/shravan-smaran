@@ -4,12 +4,14 @@ change, made whole or not at all; all that decides it is looked at inside of it,
 
 from book.day import day_of
 from server.alone import NotNow
+from server.doors import SHUT, may_be_found
 from server.figures import figure_for
 from server.hour import hour_on
 from server.messages import is_word
 from server.moves import MOST_PEOPLE, Refused
-from server.names import clean_name
+from server.names import clean_about, clean_name
 from server.ways import LETTERS, STARTED_ON_THE_PAGE, way_of
+from worker.contact import says_where
 
 CLUBS_A_PERSON = 3  # in a day
 CLUBS_AN_ADDRESS = 10
@@ -30,11 +32,13 @@ class DoorMoves:
         code, name, (own_name, own_figure), friends = self._read(wanted)
         way = wanted["kind"]
         with self.store.change():
-            if link := self._started_just_now(her, name, way):
+            if link := self._started_just_now(her, name, wanted):
                 return link, her, None
             self._must_start_one(her, mark)
             now, first = self.moves.clock(), self.moves.night.first
             club, link = self.store.start_club(name, way, self._hour(way, wanted.get("hour")), now)
+            if wanted.get("open"):
+                self.store.open_to_anybody(club, clean_about(wanted.get("about")))
             secret, figure = None, figure_for([], own_figure)
             if her is None:
                 her = self.store.add_at_door(club, own_name, figure, first, inviter=True)
@@ -50,21 +54,34 @@ class DoorMoves:
             self.store.add_address_club(self.allowance.day(), mark)
         return link, her, secret
 
+    def is_made(self, her, wanted):
+        """Whether this very press has made its club already."""
+        return self._started_just_now(her, self._read(wanted)[1], wanted) is not None
+
+    def may_start(self, her, wanted, mark):
+        """Gives (the name, the sentence) of one that anybody may find, just as they would stand there. What cannot be started now is said here, before anybody looks at them, and once more when it is made."""
+        _, name, _, _ = self._read(wanted)
+        self._must_start_one(her, mark)
+        self._hour(wanted["kind"], wanted.get("hour"))
+        return name, clean_about(wanted.get("about"))
+
     def _read(self, wanted):
         her, friends = wanted.get("her"), wanted.get("friends")
         self._must_be_ready(wanted.get("code"))
-        if wanted.get("kind") not in STARTED_ON_THE_PAGE or not isinstance(friends, list) or len(friends) >= MOST_PEOPLE:
+        if wanted.get("kind") not in STARTED_ON_THE_PAGE or not isinstance(friends, list) or len(friends) >= MOST_PEOPLE or (friends and wanted.get("open")):
             raise Refused("no club that can be started")
         name, (own_name, own_figure) = _name(wanted.get("name")), _somebody(her)
         if not name or not own_name:
             raise NotNow("name")
+        if wanted.get("open") and says_where(own_name):
+            raise NotNow("words", which="her")
         return wanted["code"], name, (own_name, own_figure), [(friend, figure) for friend, figure in map(_somebody, friends) if friend]
 
-    def _started_just_now(self, her, name, way):
+    def _started_just_now(self, her, name, wanted):
         """The link of the club that this very press has made already, or None."""
         club = her and self.store.club(self.store.person(her).club)
-        same = club and club.made_by == her and (club.name, way_of(club)) == (name, way) and self.moves.clock() - club.made_at < THE_SAME_PRESS
-        return club.link if same else None
+        same = club and club.made_by == her and (club.name, way_of(club), may_be_found(club)) == (name, wanted["kind"], bool(wanted.get("open")))
+        return club.link if same and self.moves.clock() - club.made_at < THE_SAME_PRESS else None
 
     def _must_start_one(self, her, mark):
         if her is not None and self.club_of(self.store.person(her)):
@@ -113,6 +130,8 @@ class DoorMoves:
                 return own.id, None
             if self.club_of(own):
                 raise NotNow("in_club")
+            if self.store.club(club).door == SHUT:
+                raise NotNow("shut")
             person = self._takes_a_name(club, said["who"], own) if said.get("who") is not None else self._somebody_else(club, said, own)
             self._is_there(person, said["code"], page)
             return person, None if own else self.store.add_browser(person)
@@ -135,6 +154,8 @@ class DoorMoves:
         if self.moves.is_full(club):
             raise NotNow("full")
         name, figure = _name(said.get("name", "")), self.moves.figure_in(club, said.get("colour"))
+        if may_be_found(self.store.club(club)) and says_where(name):  # by code alone: nobody waits for a model at a door
+            raise NotNow("words")
         if own is None:
             return self.store.add_at_door(club, name, figure, self.moves.night.first)
         self.store.move_to_club(own.id, club, name, figure)

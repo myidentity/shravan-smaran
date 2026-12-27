@@ -25,7 +25,7 @@ async def test_opening_the_page_makes_nothing_and_says_that_one_can_be_begun(tmp
         page = await visitor(server)
         assert (await page.hello())["t"] == "ok"
         india = page.state["india"]
-        assert page.state == {"t": "visit", "languages": ["en", "kn"], "you": None, "open": False, "over": False, "clubs": True, "club": None, "india": india}
+        assert page.state == {"t": "visit", "languages": ["en", "kn"], "you": None, "open": False, "over": False, "clubs": True, "club": None, "india": india, "shelf": {"clubs": [], "examples": {"en": [], "kn": []}, "asks": False}}
         assert india == {"weekday": in_india(time.time())["weekday"], "half_hours": india["half_hours"]}
         assert server.stored("SELECT count(*) FROM people") == [(1,)], "only the inviter of the club that was there"
 

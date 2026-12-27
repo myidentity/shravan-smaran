@@ -1,7 +1,8 @@
 // The page of the open evening: a club's page (`../club.js`) whose people are the visitor and three whom the app plays. What is different stands here: its hello, the first
-// screen, that no call is open before the talk, and the turns of the three.
+// screen, that no call is open before the talk, and the turns of the three. On its first screen the shelf of clubs stands too (`../clubs/`).
 
 import { Club } from "../club.js";
+import { Clubs } from "../clubs/model.js";
 import { phoneLanguage } from "../languages.js";
 import { Starting } from "../starting/model.js";
 import { Turns } from "./turns.js";
@@ -14,6 +15,10 @@ export class Evening extends Club {
     super(how);
     Object.assign(this, { startsClubs, visit: null, missing: null });
     this.starting = new Starting({ line: this.connection, draw: () => this.draw(), language: () => this.language }); // a club of her own
+    this.clubs = new Clubs({
+      line: this.connection, ask: (t, more) => this.connection.ask(t, more), language: () => this.language, comeBack: () => this.replaced && this.comeBack(),
+      anew: () => this.comeBack(), draw: () => this.draw(),
+    });
     this.turns = new Turns({
       changed: () => this.draw(),
       tell: (t, number) => this.call.svaram.here && this.call.tell({ t, number }), // one that comes later begins anew
@@ -61,6 +66,8 @@ export class Evening extends Club {
   take(message) {
     if (message.t === "visit") this.takeVisit(message);
     else if (message.t === "started") this.starting.link = message.link;
+    else if (message.t === "clubs") this.clubs.takes(message);
+    else if (message.t === "clubs_found") this.clubs.take(message);
     else super.take(message);
   }
 
@@ -73,7 +80,7 @@ export class Evening extends Club {
     this.connection.greet();
     this.nights.get(this.language);
     this.turns.load(this.language, false);
-    this.draw();
+    this.clubs.takes(visit.shelf); // and draws
   }
 
   takeState(state) {
@@ -105,6 +112,7 @@ export class Evening extends Club {
 
   look() {
     super.look();
+    this.clubs.look();
     this.bringTheBook();
     this.sendForSvaram();
   }
@@ -132,6 +140,7 @@ export class Evening extends Club {
   // Her presses
 
   async joinNow() {
+    this.clubs.rest();
     if (this.replaced && !(await this.comeBack())) return;
     this.waiting++;
     this.change({ busy: "join_now", trouble: false });
@@ -145,6 +154,7 @@ export class Evening extends Club {
 
   /** From the night's end by way of the first screen: there the evening is behind her. */
   async startAClub() {
+    this.clubs.rest();
     if (this.state && !(await this.send("leave", {}, { wish: "door" }))) return;
     if (this.starting.canStart) this.starting.open();
   }

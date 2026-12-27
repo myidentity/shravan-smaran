@@ -6,11 +6,12 @@ change. What it says to the page and to the worker, and what it never says, is a
 ```bash
 .venv/bin/python -m server --limit 20
 .venv/bin/python -m server.club --inviter Sunanda --club "The well readers" --hour 20:30
+.venv/bin/python -m server.club --ours
 ```
 
 The first needs `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, the worker's `AGENT_NAME` and `SARVAM_API_KEY` in the environment, for it answers
 what is asked in writing; with `KEEPERS_WORD` there too it has a page for whoever keeps the app; `--limit` is in rupees, over everything the ledger holds. It listens on this machine only. The second prints two addresses: the club's
-link, for everybody, and the inviter's own.
+link, for everybody, and the inviter's own. The third makes the clubs of the app's own that are not there yet.
 
 | File | What it does |
 |---|---|
@@ -23,7 +24,8 @@ link, for everybody, and the inviter's own.
 | `discussions.py` | a discussion as the store holds it: who is in it, who was invited, how it ends |
 | `discussion_moves.py` | what a person can do about a discussion, and the ends that no press brings |
 | `discussion_live.py` | the discussions as they happen: Svaram is sent for, the clock ends them, each page is told |
-| `club_page.py` | the club's page: who belongs to the club, who is here, how far each has come; the next day, and letting somebody in again, for who started the club; and the talk of those who read apart, which opens by itself |
+| `club_page.py` | the club's page: who belongs to the club, who is here, how far each has come; the next day, the door of one that anybody may find, and letting somebody in again, for who started the club; and the talk of those who read apart, which opens by itself |
+| `doors.py`, `club_shelf.py`, `ours.py` | who may come into a club, in one word, and what whoever started it can make of that; the shelf of clubs as a page of `/club` is told it, and "Come along"; the clubs of the app's own, each with the word by which a page finds its name in the reader's language |
 | `ways.py` | how a club reads, in one word: together, apart, letters, or an open evening |
 | `letters_kept.py` | the letters of a club that writes, as the store holds them: the ONLY file that reads or writes their three tables, and the wall: who may be told a letter now |
 | `letters.py` | letters as they happen: sending one, taking it back, what each open page is told, the light at Club, and the asking for other languages |
@@ -53,7 +55,8 @@ link, for everybody, and the inviter's own.
 | `book_sound.py` | the sound of a part, under an address that changes with its bytes, so that no phone plays a sound by the times of another |
 | `app.py` | the addresses. It also hands out the book's pictures, which lie beside the texts of each book (`book/shyamchi_aai/pictures/`, `book/hungry_stones/pictures/`, `book/koti_chennaya/pictures/`) and not under `page/` |
 | `starting.py`, `door_moves.py` | starting a club on the page, and coming into one at its door: who is told what; and each in the store, whole or not at all |
-| `leaving.py` | leaving a club, in the store and on every page: what stays hers, what stays theirs, and who starts things after her |
+| `guarded.py` | a look of the guard (`worker/guard.py`) as the server asks for it: who pays, and what the page is told |
+| `leaving.py` | leaving a club, or being taken out of it by whoever started it, in the store and on every page: what stays hers, what stays theirs, and who starts things after her |
 | `figures.py` | which figure somebody has on every page: one for each of a club, for good |
 | `names.py`, `hour.py` | a name as it may be shown; the hour at which a club meets, as it is chosen and as it is told |
 | `keeper.py` | the gate of the keeper's page ([keeper/](../keeper/README.md)): ONE function answers everything under `/keeper`, for every method, and whoever has not opened the word gets from it what an address gets that does not exist |

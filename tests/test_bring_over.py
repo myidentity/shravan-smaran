@@ -1,4 +1,4 @@
-"""A store of version 5, 6 or 7 becomes one of this version in place, whole or not at all, and nobody loses anything. Who is in the three: `test_bring_over_people.py`; the
+"""A store of version 5, 6, 7 or 8 becomes one of this version in place, whole or not at all, and nobody loses anything. Who is in the four: `test_bring_over_people.py`; the
 copy that is laid beside it: `test_bring_over_copy.py`."""
 
 import os
@@ -21,7 +21,7 @@ LETTERS = {"letters", "letter_words", "letters_seen"}  # since version 7
 STOPS = [(old, step, at) for old in over.STEPS for step in over.STEPS if step >= old for at in range(len(over.STEPS[step]) + 1)]
 
 
-@pytest.fixture(params=[5, 6, 7])
+@pytest.fixture(params=[5, 6, 7, 8])
 def old(request, tmp_path):
     return Older(tmp_path, request.param)
 
@@ -54,16 +54,26 @@ def test_every_row_is_there_and_every_old_column_says_what_it_said(old):
     assert bool(before.get("letters")) == bool(after["letters"]), "who had written has, and else nobody"
 
 
-def test_everybody_has_the_first_book_open_and_no_place_in_another(old):
+def test_everybody_has_the_first_book_open_and_no_place_in_another_but_who_had_it(old):
     open_db(old.path, may_bring_over=True).close()
     after = everything(old.path)
-    assert {row["book"] for row in after["people"]} == {1} and after["places"] == []
+    if old.version < 8:
+        assert {row["book"] for row in after["people"]} == {1} and after["places"] == []
+    else:
+        assert {row["id"]: row["book"] for row in after["people"] if row["book"] != 1} == {18: 2, 19: 2} and len(after["places"]) == 2
 
 
 def test_a_club_that_stands_writes_no_letters_and_is_not_empty(old):
     open_db(old.path, may_bring_over=True).close()
-    wrote = {(1, None)} if old.version == 7 else set()
+    wrote = {(1, None)} if old.version >= 7 else set()
     assert {(club["writes"], club["empty_at"]) for club in everything(old.path)["clubs"]} == {(0, None)} | wrote
+
+
+def test_no_club_that_stands_comes_onto_the_shelf_of_clubs(old):
+    """Its people wrote among people they know: nobody finds it, whoever has started it, for ever."""
+    open_db(old.path, may_bring_over=True).close()
+    clubs = everything(old.path)["clubs"]
+    assert len(clubs) >= 3 and {(club["door"], club["about"], club["language"]) for club in clubs} == {("invited", None, None)}
 
 
 def test_it_is_made_as_a_new_store_is_table_for_table_and_column_for_column(old, tmp_path):

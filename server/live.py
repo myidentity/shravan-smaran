@@ -15,6 +15,7 @@ from server.addresses import Addresses
 from server.allowance import Allowance
 from server.alone import AloneMoves, NotNow
 from server.club_page import ClubPage
+from server.club_shelf import ClubShelf
 from server.discussion_live import Talks
 from server.evenings import Evenings
 from server.her_call import HerCalls
@@ -89,10 +90,11 @@ class Live(WhosePage, Watching):
             allowance=allowance, addresses=addresses, written=written, ask_livekit=self._ask_livekit,
             comes_by=self.comes_by, club_light=lambda person: self.letters.kept.light(person),
         )
+        self.guard = getattr(written, "guard", None)  # a stand-in for the answers in writing may have none: then nothing passes
         self.letters = Letters(self, LettersKept(store, moves.night, clock, limits.letters_a_person), letter_road)
         evenings = Evenings(store, moves.night, clock, times.count, cards, allowance, written.a_visit_is_left)
         self.open_evening = OpenEvening(self, evenings, addresses, self._later, self._ask_livekit)
-        self.starting, self.club_page = Starting(self, addresses), ClubPage(self)
+        self.starting, self.club_page, self.club_shelf = Starting(self, addresses), ClubPage(self), ClubShelf(self, addresses)
         self.stirs = {}  # club: a word that changes when somebody in its room stirs
         self.stopped = False
 
@@ -150,8 +152,10 @@ class Live(WhosePage, Watching):
         if message["t"] == "hello" and page.road != (road := _road(message)):
             self._whoever_it_was_lets_go(page)
             page.road = road
+        if message["t"] == "hello":
+            self.starting.says_hello(message.get("page"))
         if page.road == EVENING and message["t"] == "start_club":
-            return self._start_a_club(page, message)
+            return self.starting.take(page, message)
         {OWN: self.alone.take, EVENING: self.open_evening.take, CLUB: self.take_in_a_club}[page.road](page, message)
         if page.road == OWN and message["t"] in MOVES_ALONE and page.person is not None:
             self._now(self._tell_her_club, page.person)
@@ -161,16 +165,6 @@ class Live(WhosePage, Watching):
         club = self.store.club(self.store.person(person).club)
         if not club.alone:
             self.tell_club(club.id)
-
-    def _start_a_club(self, page, message):
-        try:
-            self.starting.start(page, message)
-            page.tell("ok", n=message["n"])
-        except Refused as no:
-            page.tell("sorry", n=message["n"], **({"why": no.why} if isinstance(no, NotNow) else {}))
-        except sqlite3.Error as problem:
-            log.error("a club could not be written: %s", type(problem).__name__)
-            page.tell("sorry", n=message["n"])
 
     def take_in_a_club(self, page, message):
         """One message of a page whose person is in a club, or in an evening."""
@@ -255,7 +249,7 @@ class Live(WhosePage, Watching):
             return self.starting.be(page, message)
         if page.person is None:
             raise Refused("nobody yet")
-        getattr(self.club_page, t)(page, *[message.get(name) for name in DOOR_MOVES[t]])
+        getattr(Leaving(self) if t == "take_out" else self.club_page, t)(page, *[message.get(name) for name in DOOR_MOVES[t]])
         self.tell_club(page.club, page)
 
     def _card(self, page, t, message):
@@ -376,7 +370,11 @@ class Live(WhosePage, Watching):
             return  # Svaram would open a room in which nobody may be
         if what == self.calls.send_worker and way_of(self.store.club(club)) == EVENING:
             return  # nobody asks alone there, and before its talk no call is open
-        errand = asyncio.get_running_loop().create_task(self._errand(what, club, about))
+        self.runs(self._errand(what, club, about))
+
+    def runs(self, what):
+        """Something that nobody waits for; it ends with the server."""
+        errand = asyncio.get_running_loop().create_task(what)
         self.errands.add(errand)
         errand.add_done_callback(self.errands.discard)
 

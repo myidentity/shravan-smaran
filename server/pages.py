@@ -24,6 +24,7 @@ class Page:
         self.letters = None  # the night whose letters it shows
         self.letters_told = None  # what it was last told of them
         self.letters_since = None  # {night: the newest letter after it that she had seen when this page came, or last showed them}: what came later is new on it
+        self.clubs_told = None  # the shelf of clubs as it was last told it (server/club_shelf.py)
         self.cards = None  # what it was last told of its cards; None: it has not asked for them
 
     def tell(self, t, **what):

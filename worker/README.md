@@ -31,6 +31,8 @@ says to the page and to the store: [server/MESSAGES.md](../server/MESSAGES.md).
 | `letters.py`, `letter.py` | a letter of somebody in a club, put into another reader's language: the way there and code's look at what came; what the model is asked. In the server's process too |
 | `shelf.py` | asking the shelf for a book: who waits for an answer, what it may cost, how long it may take. Nothing of it is kept. In the server's process too |
 | `suits.py` | which books suit a request: put into English where it is not, found by numbers (`embeddinggemma-2`), chosen among the nearest five by `sarvam-105b-conversations`, and held against their rows by `sarvam-prism` |
+| `clubs_asked.py` | the same asking over the clubs that anybody may join: what the models are told of a club, what no sentence may say of one, and the clubs' numbers, made of their rows and held in memory alone |
+| `guard.py`, `contact.py` | what strangers would read in a club that anybody may find, its name, its sentence and each letter: code looks for addresses, mails and telephone numbers, then `sarvam-prism` answers four questions; without a clear no to all four nothing passes |
 | `shelf_ear.py` | what is said to the shelf, one recording of twelve seconds at most, written down (`saaras:v4`) |
 | `under_way.py` | requests on their way to Sarvam: one that nobody waits for any more still comes to its end, so that its cost is known |
 | `turns.py` | never more than five requests at Sarvam from all questions in writing, letters and the shelf among them |

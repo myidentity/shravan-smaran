@@ -22,7 +22,7 @@ function appName(club, say, app) {
   return html`<p class="name"><span>${one}</span>${means("listen_means")}<br><span>${two}</span>${means("remember_means")}</p>`;
 }
 
-const languages = (club, say) => html`<div class="choice" role="group" aria-label="${say("label.languages")}" data-key="languages">${club.languages.map((code) =>
+export const languages = (club, say) => html`<div class="choice" role="group" aria-label="${say("label.languages")}" data-key="languages">${club.languages.map((code) =>
   html`<button type="button" data-key="${code}" data-press="language" data-value="${code}" aria-pressed="${String(code === club.language)}"><span class="own" lang="${code}">${NAMES[code]}</span></button>`)}</div>`;
 
 export const row = (club, say, app) => html`${appName(club, say, app)}${languages(club, say)}`;
@@ -30,10 +30,11 @@ export const row = (club, say, app) => html`${appName(club, say, app)}${language
 /** `under` stands small under the headline. */
 const head = (sentence, under, kind) => html`${draw("leaves")}<div class="promise-box" data-key="head"><h1 class="promise ${sentence.length > LONG && "long-name"}">${sentence}</h1><p class="${kind}">${under}</p></div>`;
 
-/** Whose address this is. */
+/** Whose address this is. A club of the app's own has nobody who invites. */
 function headline(club, say) {
   const { club: { name, inviter } } = club.state;
-  return head(club.isInviter ? name : say("invited", { name: nameOf(inviter, say) }), club.isInviter ? say("your_club") : name, "place");
+  if (club.isInviter) return head(name, say("your_club"), "place");
+  return inviter ? head(say("invited", { name: nameOf(inviter, say) }), name, "place") : head(name, null, "place");
 }
 
 export function wayIn(club, say, app) {
@@ -41,7 +42,7 @@ export function wayIn(club, say, app) {
   const hour = meets(club);
   const asksName = !club.isKnown && !club.isInviter;
   const named = club.name.trim() !== "";
-  const hangs = (state.club.name + state.club.inviter.name).length <= WORDY && !club.typing;
+  const hangs = (state.club.name + (state.club.inviter?.name ?? "")).length <= WORDY && !club.typing;
   return frame({
     kind: ["door", named && "named", club.typing && "typed"].filter(Boolean).join(" "),
     crown: crown({ voice: "open", still: true, row: row(club, say, app), more: !club.typing && headline(club, say) }),
@@ -61,7 +62,7 @@ const mine = ({ colour }, say) => html`<li data-key="mine" style="${tilt(0)}">${
 /** Who invites keeps the place beside theirs, once anybody is there. Who exactly is there, a door is not told. */
 function beside({ state, isInviter }, say) {
   if (!state.inside) return html`<li class="first" data-key="nobody">${say("nobody_yet")}</li>`;
-  return !isInviter && html`<li data-key="keeper" style="${tilt(1)}">${keeper()}<b><span class="its-name">${nameOf(state.club.inviter, say)}</span></b></li>`;
+  return !isInviter && state.club.inviter && html`<li data-key="keeper" style="${tilt(1)}">${keeper()}<b><span class="its-name">${nameOf(state.club.inviter, say)}</span></b></li>`;
 }
 
 const theBook = (club, say, hour = null) => html`<div class="this-book" data-key="book">${draw("cover")}<p><b>${say("book")}</b><span>${say("writer")}</span><br><span data-key="minutes">${

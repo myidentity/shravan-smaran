@@ -217,6 +217,12 @@ def test_who_is_in_another_club_reads_so_without_a_press_and_one_press_leads_the
     until(page, "location.pathname === '/c/other'")
 
 
+def test_one_of_the_apps_own_is_called_as_this_page_would_call_it(club, door):
+    """The phone keeps which one it is, for she may have read in another language there."""
+    page = door(kept={"other": {"secret": "x", "name": "ಅಮ್ಮಂದಿರು ಮತ್ತು ಮಕ್ಕಳು", "ours": "mothers"}, **HERS}, last="other")
+    assert "You are in “Mothers and children” already." in seen(page) and "ಅಮ್ಮಂದಿರು" not in seen(page)
+
+
 def test_a_club_from_before_whose_name_nobody_kept_is_said_without_it(club, door):
     page = door(kept={"other": {"secret": "x"}})
     assert "You are in a club already." in seen(page) and "undefined" not in words(page)

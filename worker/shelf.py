@@ -1,5 +1,5 @@
 """Asking the shelf, in the server's process: `MESSAGES.md`, "Asking the shelf". Here stands who waits for an answer, what it may cost and how long it may take; how the books are found stands in
-`suits.py`, how speech becomes words in `shelf_ear.py`. It takes its turns in the line of requests of the questions in writing (`written.py`), and has nothing else of theirs.
+`suits.py`, how speech becomes words in `shelf_ear.py`; that the clubs are asked for in the same way, in `clubs_asked.py`. It takes its turns in the line of requests of the questions in writing (`written.py`), and has nothing else of theirs.
 
 Kept nowhere: no store is opened here, a log holds only the kind of an error, the ledger only what a request cost. For a minute the words are held in memory, so that the same ones are not paid twice.
 """
@@ -35,13 +35,23 @@ class Asking:
     """`client`: Sarvam's kit; `way`: `book.vectors.Vectors`; `turns`: the line of requests; `spending`: a `worker.spending.Spending`; `most_in_line`: how many may stand in it before nobody is
     taken any more. An `asker` is a `worker.spending.AtTheShelf`. Everything is used inside one running loop."""
 
+    called = "books"  # what is brought, in what is told
+
     def __init__(self, client, way, turns, spending, most_in_line, shelf=None, vectors=None):
         self._client, self._way, self._turns, self._spending, self._most_in_line = client, way, turns, spending, most_in_line
         self._shelf = shelf or load_shelf()
-        self._vectors = vectors or _of_today(self._shelf)
-        self._needs = max(most_of_an_asking(self._shelf, language) for language in ABOUT_WORDS)
+        self._vectors = _of_today(self._shelf) if vectors is None else vectors
+        self._needs = self._most_of_one()
         self._asked = {}  # {(address, language, words): _Asked} of the last minute
         self._tasks = set()  # what thinks, and each request that is under way
+
+    def _most_of_one(self):
+        """The rupees that one asking can need."""
+        return max(most_of_an_asking(self._shelf, language) for language in ABOUT_WORDS)
+
+    async def _find(self, kit, text, language, each):
+        """The `worker.suits.Brought` of a request."""
+        return await find(kit, self._shelf, self._vectors, text, language, each=each)
 
     def is_open(self):
         """Whether anybody can ask at all today."""
@@ -58,7 +68,7 @@ class Asking:
         return _key(text, language, asker) in self._asked
 
     def take(self, text, language, asker, tell):
-        """Take a request and return at once, with a function that takes it back. `tell({"how": ..., "books": [...]})` is called once, later, never before this has returned, and not at all
+        """Take a request and return at once, with a function that takes it back. `tell({"how": ..., "books": [...]})`, or `"clubs"`, is called once, later, never before this has returned, and not at all
         when it was taken back. Raises nothing for what goes wrong at Sarvam."""
         loop, key = asyncio.get_running_loop(), _key(text, language, asker)
         one = self._asked.get(key)
@@ -84,20 +94,20 @@ class Asking:
             del self._asked[key]
 
     async def _think(self, key, one, text, language, asker, until):
-        how, books = FAILED, []
+        how, brought = FAILED, []
         turn = self._turns.next(places=1)
         try:
             await turn.comes(TOO_LONG)
             kit = Kit(turn.client(self._client), SimpleNamespace(of=turn.counted(self._way.of)), self._spending.shelf_purse(asker))
-            came = await find(kit, self._shelf, self._vectors, text, language, each=partial(self._to_its_end, until))
-            how, books = FOUND if came else NONE, [{"id": book.id, "why": book.why} for book in came]
+            came = await self._find(kit, text, language, partial(self._to_its_end, until))
+            how, brought = FOUND if came else NONE, [{"id": found.id, "why": found.why} for found in came]
         except OutOfMoney:
             how = OVER
         except Exception as problem:  # its text may hold her words, so only its kind is logged
             log.warning("the shelf gave no answer: %s", type(problem).__name__)
         finally:
             turn.end()
-        one.told = {"how": how, "books": books}
+        one.told = {"how": how, self.called: brought}
         if how not in (FOUND, NONE):
             self._forget(key, one)  # asked again it is tried again
         for tell in one.waits:

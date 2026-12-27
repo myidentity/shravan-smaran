@@ -2,11 +2,13 @@
 
     python -m tests.shelf --limit RUPEES --yes --only near|one|whole [--lang kn]
     python -m tests.shelf --limit RUPEES --yes --only heard --lang en RECORDING ...
+    python -m tests.shelf --limit RUPEES --yes --clubs [--lang kn]
 
 - `--only near`: for the ten requests that one named book suits, whether that book is among the five that lie nearest: for the request as it is, and for the Kannada one put into English first.
 - `--only one`: one asking, with what each of its requests cost and how long it took. `--text "..."` asks something of your own.
 - `--only whole`: all forty-two, and beside what came the bars that were set before any was tried.
 - `--only heard`: recordings (`.webm`, `.m4a`, `.ogg`), and the words that come of each.
+- `--clubs`: the shelf of clubs in its place (`shelf_of_clubs.py`): ten requests a language, and its own bars.
 
 Without `--yes` it says what it would cost, and nothing is sent. Every answer is kept in `data/rig/`. **Code cannot see whether a sentence is true or tells an end: read them.** The Kannada
 requests were written by an AI, and no reader of Kannada has read them.
@@ -30,12 +32,14 @@ from book.prices import conversations_cost, hearing_cost, vectors_cost
 from book.sarvam import KEY_NAME, Plain, client_from_environment, run_plainly, tell
 from book.shelf import load_shelf
 from book.vectors import Vectors, load_vectors
+from tests.shelf_of_clubs import measure_clubs
+from tests.shelf_of_clubs import what_it_costs as what_the_clubs_cost
 from tests.shelf_requests import NOTHING, ONE, REQUESTS, SOME
 from worker.asking import NotTaken, Purse
 from worker.shelf_ear import KINDS, LONGEST_SPOKEN, written_down
 from worker.suits import NEAREST, Kit, by_nearness, find, put_into_english
 
-NEAR, WHOLE, HEARD = "near", "whole", "heard"
+NEAR, WHOLE, HEARD, CLUBS = "near", "whole", "heard", "clubs"
 AS_IT_IS, IN_ENGLISH = "as it is", "put into English"
 AT_ONCE = 2  # askings, each with one request under way. With four at once Sarvam refused four of forty, twice each
 ONCE_MORE_AFTER = 5.0  # seconds: one that Sarvam did not take is asked anew, so that all come; only the second time is counted
@@ -256,7 +260,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m tests.shelf", description=__doc__.splitlines()[0])
     parser.add_argument("--limit", type=float, required=True, help="the rupees the ledger may reach")
     parser.add_argument("--yes", action="store_true", help="really ask")
-    parser.add_argument("--only", choices=(NEAR, ONE, WHOLE, HEARD), required=True)
+    what = parser.add_mutually_exclusive_group(required=True)
+    what.add_argument("--only", choices=(NEAR, ONE, WHOLE, HEARD))
+    what.add_argument("--clubs", action="store_const", const=CLUBS, dest="only", help="the shelf of clubs")
     parser.add_argument("--lang", choices=LANGUAGES, help="one language alone; both if left out")
     parser.add_argument("--text", help="with --only one: what is asked, in place of the first example")
     parser.add_argument("files", nargs="*", type=Path, help="with --only heard: the recordings")
@@ -265,6 +271,9 @@ def main(argv=None):
         parser.error("--only heard takes recordings, and nothing else does")
     languages = (args.lang,) if args.lang else LANGUAGES
     if not args.yes:
+        if args.only == CLUBS:
+            tell("About Rs {:.2f}, at the very most Rs {:.2f}. Nothing was sent: add --yes.".format(*what_the_clubs_cost(languages)))
+            return 0
         tell(f"About Rs {what_it_costs(args.only, languages, args.files):.3f}. Nothing was sent: add --yes.")
         return 0
 
@@ -276,6 +285,7 @@ def main(argv=None):
                 ONE: lambda keep: measure_one(kit, languages, args.text, keep),
                 WHOLE: lambda keep: measure_whole(kit, languages, keep),
                 HEARD: lambda keep: measure_heard(kit, languages, args.files, keep),
+                CLUBS: lambda keep: measure_clubs(kit, languages, _side_by_side, Watched, keep),
             }[args.only](lambda rows: _keep(args.only, rows))
         finally:
             await kit.way.close()

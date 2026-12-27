@@ -114,7 +114,7 @@ async def test_the_first_screen_is_told_in_which_club_she_is_and_what_day_it_is(
         india = {"weekday": 4, "half_hours": 27}  # a Friday, half past one
         assert live.starting.told(None) == live.starting.told(her()) == {"clubs": True, "club": None, "india": india}
         start(server, her=reader.number)
-        assert live.starting.told(her())["club"] == {"name": "Sunday readers"}
+        assert live.starting.told(her())["club"] == {"name": "Sunday readers", "ours": None}
 
 
 # At the door
@@ -227,7 +227,7 @@ async def test_everybody_is_here_only_when_the_names_that_wait_have_come_too(tmp
 async def test_a_club_of_the_command_works_as_before_for_its_inviter_and_has_no_names_at_its_door(tmp_path, made_night):
     async with running(tmp_path, made_night) as server:
         guest = await at_the_door(server)
-        assert guest.state["door"] == {"names": [], "free": list(range(1, 12)), "full": False}
+        assert guest.state["door"] == {"names": [], "free": list(range(1, 12)), "full": False, "shut": False}
         his = await server.inviter()
         assert his.state["you"]["inviter"] and his.state["you"]["place"] == "room"
         assert (await guest.press("be", code="en", name="", colour=9))["t"] == "ok"
@@ -254,7 +254,7 @@ async def test_from_the_first_screen_of_the_open_evening_to_the_clubs_page(tmp_p
         await back.hello()
         assert back.state["t"] == "state", "she is in her evening"
         await back.press("leave")
-        assert back.state["club"] == {"name": "Sunday readers"}
+        assert back.state["club"] == {"name": "Sunday readers", "ours": None}
         assert (await back.press(**{**{key: value for key, value in WANTED.items() if key != "n"}, "name": "Another"}))["why"] == "in_club"
 
 

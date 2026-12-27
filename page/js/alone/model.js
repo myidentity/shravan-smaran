@@ -3,7 +3,7 @@
 
 import { Hour } from "../back/hour.js";
 import { Cards } from "../cards/model.js";
-import { forgetHer } from "../keep.js";
+import { forgetHer, leaveHerClub } from "../keep.js";
 import { Share } from "../kept/model.js";
 import { Nights } from "../night.js";
 import { Shelf } from "../shelf/model.js";
@@ -176,6 +176,7 @@ export class Reader {
     else if (message.t === "written") this.takeWritten(message);
     else if (message.t === "cards") this.cards.take(message);
     else if (message.t === "club_light") this.lightClub(message.on);
+    else if (message.t === "left") (leaveHerClub(), this.draw()); // she was taken out of her club: the book goes on, and only "Club" leads elsewhere
     else if (message.t === "shelf_found") this.shelf.take(message);
     else if (message.t === "replaced") this.giveUp();
   }

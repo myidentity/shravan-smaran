@@ -7,6 +7,7 @@ import { addressOf, copy, invite } from "./invitation.js";
 
 export const MOST = 11; // friends: a club holds twelve
 const FIGURES = 12;
+const OF_THE_GUARD = { words: "cannot_stand", wait: "one_moment", day: "all_today" }; // of a club that anybody may find
 const BACK = { how: null, people: "how", name: "people", our_name: "people", when: "people" };
 
 export class Starting {
@@ -22,8 +23,11 @@ export class Starting {
     this.friends = []; // {name, colour}, in the order in which they were added
     this.typed = ""; // the name that is being added
     this.typedColour = 1;
+    this.anybody = false; // whether anybody may find it: then no name waits in it, and the friends are kept here for when she turns it off again
+    this.about = ""; // what such a club is for
     this.chosen = null; // {weekday, half_hour}: a day keeps its name also when a page stays open over midnight
     this.notice = null; // the key of a sentence
+    this.wrong = null; // "name", "about" or "her", her own first name: of which of them that sentence is
     this.busy = false;
     this.link = null; // of the club, once it is made
     this.copied = null; // whether the letter was copied; null: not tried
@@ -80,7 +84,7 @@ export class Starting {
   // What she presses
 
   change(some) {
-    Object.assign(this, { notice: null }, some);
+    Object.assign(this, { notice: null, wrong: null }, some);
     this.draw();
   }
 
@@ -133,15 +137,25 @@ export class Starting {
   /** "Send the invitation": the club is made, and in the same breath the phone's own way of sending opens. The letter stands behind it, for a phone that has none or refuses it,
    * and for one that never says what became of it. */
   async send() {
-    if (this.busy) return;
-    if (!this.her.name.trim()) return this.change({ notice: "name_first" });
-    this.change({ busy: true });
-    const { why } = this.link ? {} : await this.line.ask("start_club", this.wanted());
-    this.busy = false;
-    if (!this.link) return this.change({ notice: this.reason(why) }); // with a link it is made, also when the answer behind it was lost
-    this.keep();
+    if (this.busy || !(await this.make())) return;
     this.change({ step: "letter" });
     if ((await invite(this.invitation)) === "sent") this.toOurClub();
+  }
+
+  /** "Start the club": anybody may find it, so nothing has to be sent. Its page is next, and the invitation can be sent from there. */
+  async start() {
+    if (!this.busy && (await this.make())) this.toOurClub();
+  }
+
+  /** Says whether it is there. With a link it is made, also when the answer behind it was lost. */
+  async make() {
+    if (!this.her.name.trim()) return this.change({ notice: "name_first" }), false;
+    this.change({ busy: true });
+    const { why, which } = this.link ? {} : await this.line.ask("start_club", this.wanted());
+    this.busy = false;
+    if (!this.link) return this.change({ notice: this.reason(why), wrong: which }), false;
+    this.keep();
+    return true;
   }
 
   wanted() {
@@ -150,13 +164,15 @@ export class Starting {
       kind: this.kind,
       name: this.clubName,
       her: { name: this.her.name.trim(), colour: this.her.colour },
-      friends: this.friends,
+      friends: this.anybody ? [] : this.friends,
       hour: this.kind === "letters" ? null : this.meets, // who write to each other never meet
+      ...(this.anybody && { open: true, about: this.about.trim() }),
     };
   }
 
   reason(why) {
     if (why === "name") return "name_first";
+    if (why in OF_THE_GUARD) return OF_THE_GUARD[why];
     return ["clubs", "hour", "in_club"].includes(why) ? `why.${why}` : "did_not_work";
   }
 

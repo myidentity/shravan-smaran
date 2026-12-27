@@ -6,8 +6,7 @@ import { moonOf } from "../back/drawings.js";
 import { places } from "../cards/foot.js";
 import { html } from "../html.js";
 import { standing } from "./covers.js";
-import { LETTERS } from "./model.js";
-import { canRecord } from "./recording.js";
+import { aloud, asks, examples, isHeard, looksAlong, sentence, title } from "./field.js";
 
 export function screen(reader, say) {
   const { shelf } = reader;
@@ -49,17 +48,7 @@ const boards = (reader, say) => html`<ul class="books" aria-label="${say.shelf("
 // ---- the place where one asks
 
 const arrow = (say, does) => button({ press: does, sign: "back", label: say("label.back"), kind: "round" });
-const title = (words) => html`<h1 tabindex="-1" data-head data-key="head">${words}</h1>`;
-const sentence = (words, more = null) => html`<p class="told-you" role="status" tabindex="-1" data-head data-key="told"><span>${words}</span>${more && html`<span>${more}</span>`}</p>`;
-const examples = ({ shelf }) => html`<div class="examples" data-key="examples">${shelf.told.examples.map((one, k) => button({ press: "example", value: k + 1, word: one, kind: "" }))}</div>`;
-
-/** Her words are put into the field by the page (`page.js`): a drawing never touches them. */
-function asks({ shelf }, say) {
-  const isBusy = shelf.phase === "looks", off = html`aria-disabled="true"`;
-  return html`<div class="mood" data-key="mood"><textarea rows="1" maxlength="${LETTERS}" enterkeyhint="send" aria-label="${say.shelf("mood")}" ${isBusy && html`readonly`}></textarea>${
-    canRecord() && html`<button type="button" class="mic" data-press="speak_shelf" aria-label="${say("label.speak")}" ${isBusy && off}>${draw("sign", "mic")}</button>`}<button type="button" class="sends" data-press="ask_shelf" aria-label="${
-    say.shelf("ask")}" ${(isBusy || !shelf.words.trim()) && off}>${draw("sign", "send")}</button></div>`;
-}
+const itsField = ({ shelf }, say) => asks(shelf, say, { what: say.shelf("mood"), ask: say.shelf("ask") });
 
 /** All of it is moved by the finger, the tree's edge stays at the top. `head` stands in the tree, `below` under it. */
 const whole = (reader, say, head, below) => html`<main class="phone on-shelf"><div class="rolls" data-key="rolls"><header class="crown" data-key="crown">${head}</header><div class="bough" data-key="bough">${
@@ -70,22 +59,14 @@ const out = (say, does) => html`<div class="row" data-key="row">${arrow(say, "wh
 
 function all(reader, say) {
   if (!reader.shelf.canBeAsked) return whole(reader, say, title(say.shelf("whole")), boards(reader, say));
-  return whole(reader, say, html`${title(say.shelf("mood"))}${asks(reader, say)}${examples(reader)}`, boards(reader, say));
+  return whole(reader, say, html`${title(say.shelf("mood"))}${itsField(reader, say)}${examples(reader.shelf)}`, boards(reader, say));
 }
 
 const didNotCome = (reader, say) => whole(reader, say, html`${sentence(say.shelf("did_not_come"))}<div class="choice" data-key="does">${button({ press: "shelf_again", sign: "again", word: say.cards("try_again") })}</div>`, null);
 
-/** She is heard where she would have typed. Until the phone has opened her microphone nothing says that she is. */
-function hears(reader, say) {
-  const { state, phoneAsks } = reader.shelf.mic, isOpen = state === "open";
-  const words = isOpen ? say("hears_you") : phoneAsks && say("press_allow");
-  const bar = html`<div class="mood is-heard ${!isOpen && "not-yet"}" data-key="hears" role="status"><span class="open-now">${draw("sign", "mic")}</span><span class="says">${words}</span>${
-    button({ press: "done_speaking", sign: "done", word: say("done"), kind: "done-now", off: !isOpen })}</div>`;
-  return whole(reader, say, html`<div class="row" data-key="row">${arrow(say, "whole_shelf")}${title(say.shelf("mood"))}</div>${bar}${examples(reader)}`, boards(reader, say));
-}
+const hears = (reader, say) => whole(reader, say, html`<div class="row" data-key="row">${arrow(say, "whole_shelf")}${title(say.shelf("mood"))}</div>${isHeard(reader.shelf, say)}${examples(reader.shelf)}`, boards(reader, say));
 
-const looks = (reader, say) => whole(reader, say, html`${out(say, { press: "whole_shelf", sign: "stop", word: say("stop") })}${asks(reader, say)}<p class="told-you looks" role="status" tabindex="-1" data-head data-key="told">${
-  draw("voiceOf", "thinks")}<span>${say.shelf("looks")}</span></p>`, boards(reader, say));
+const looks = (reader, say) => whole(reader, say, html`${out(say, { press: "whole_shelf", sign: "stop", word: say("stop") })}${itsField(reader, say)}${looksAlong(say.shelf("looks"))}`, boards(reader, say));
 
 /** Straight into a book that was found: "Begin", or "And then?" where she is inside it. Not where she has come to its end, and not where one alone can be read, which has its presses at "Book". */
 function straight(book, reader, say) {
@@ -99,14 +80,13 @@ function straight(book, reader, say) {
 function found(reader, say) {
   const one = ({ book, why }) => press(book, reader, say, html`<span class="stands-there">${coverOf(book, reader)}${lamp(book, reader)}</span><span class="why word-on"><span class="reason">${why}</span>${under(book, say)}</span>`,
     { why, beside: straight(book, reader, say) });
-  return whole(reader, say, html`${out(say, { press: "whole_shelf", word: say.shelf("whole") })}${asks(reader, say)}`, html`<ul class="three-found" aria-label="${say.shelf("label.books")}" data-key="found">${reader.shelf.found.map(one)}</ul>`);
+  return whole(reader, say, html`${out(say, { press: "whole_shelf", word: say.shelf("whole") })}${itsField(reader, say)}`, html`<ul class="three-found" aria-label="${say.shelf("label.books")}" data-key="found">${reader.shelf.found.map(one)}</ul>`);
 }
 
 /** A sentence over the whole shelf. `does`: the press in words. Where nothing can be asked any more there is no field. */
 const says = (words, does) => (reader, say) =>
-  whole(reader, say, html`${out(say, does(say, reader.shelf))}${reader.shelf.canBeAsked && asks(reader, say)}${sentence(...[words(say)].flat())}`, boards(reader, say));
+  whole(reader, say, html`${out(say, does(say, reader.shelf))}${reader.shelf.canBeAsked && itsField(reader, say)}${sentence(...[words(say)].flat())}`, boards(reader, say));
 
-const aloud = (say) => (canRecord() ? { press: "speak_shelf", sign: "mic", word: say("label.speak") } : { press: "type_shelf", sign: "pen", word: say("type_instead") });
 const nothing = says((say) => say.shelf("nothing"), (say) => ({ press: "ask_anew", word: say("ask_more") }));
 const late = says((say) => say.shelf("too_long"), (say, { words }) => (words.trim() ? { press: "ask_shelf", sign: "again", word: say("again") } : aloud(say)));
 const enough = says((say) => say.shelf("enough"), (say) => ({ press: "whole_shelf", word: say.shelf("whole") }));

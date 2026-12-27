@@ -75,7 +75,13 @@ FROM_7_TO_8 = (
       UNIQUE (person, book)
     )""",
 )
-STEPS = {5: FROM_5_TO_6, 6: FROM_6_TO_7, 7: FROM_7_TO_8}  # by the version that each begins with, in their order. A new one goes to the end, and no old one is changed
+# Every club that stands was started among people who know each other, and so none of them can ever be found by anybody (`server/doors.py`).
+FROM_8_TO_9 = (
+    "ALTER TABLE clubs ADD COLUMN door TEXT NOT NULL DEFAULT 'invited' CHECK (door IN ('invited', 'open', 'off', 'shut', 'ours'))",
+    "ALTER TABLE clubs ADD COLUMN about TEXT",
+    "ALTER TABLE clubs ADD COLUMN language TEXT",
+)
+STEPS = {5: FROM_5_TO_6, 6: FROM_6_TO_7, 7: FROM_7_TO_8, 8: FROM_8_TO_9}  # by the version that each begins with, in their order. A new one goes to the end, and no old one is changed
 
 
 def copy_of(path, version, nth=1):

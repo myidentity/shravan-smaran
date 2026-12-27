@@ -580,5 +580,73 @@
    "inside": "You have begun it",
    "finished": "You have read what is here"
   }
+ },
+ "clubs": {
+  "ours": {
+   "slow": {"name": "Slow readers", "about": "No hurry. A few lines to each other when a milestone is reached."},
+   "kannada": {"name": "Kannada readers", "about": "We read in Kannada, and write in Kannada."},
+   "mothers": {"name": "Mothers and children", "about": "For whoever thinks of their own mother while reading."},
+   "each": {"name": "Each in their own language", "about": "Write in yours. Everybody reads it in theirs."}
+  },
+  "suits": "What kind of club would suit you?",
+  "ask": "Look for a club",
+  "all": "All the clubs",
+  "back": "Back to the clubs",
+  "looks": "Looking along the clubs",
+  "nothing": ["No club here is quite that.", "Start one of your own."],
+  "enough": ["That is all the asking for today.", "The clubs are here."],
+  "and": "{one} and {other}",
+  "by_us": "Started by Shravan Smaran",
+  "in_it": {
+   "together": "You hear it together, and come in where they are.",
+   "apart": "Read first. The talk goes only as far as the one who has read least.",
+   "letters": "Their letters open once you have reached that milestone."
+  },
+  "anybody_reads": "Anybody may find this club and read what is written in it.",
+  "come_along": "Come along",
+  "gone": "That club is not here any more.",
+  "label": {
+   "clubs": "The clubs"
+  }
+ },
+ "open_club": {
+  "anybody": "Anybody may find this club",
+  "anybody_on": "come in, and read what is written in it",
+  "anybody_off": "You can choose this only now.",
+  "what_for": "What is this club for?",
+  "may_be_empty": "You may leave it empty.",
+  "start": "Start the club",
+  "cannot_stand": "This cannot stand where everybody reads it. Say it another way.",
+  "one_moment": "One moment. Press again in a minute.",
+  "door": {
+   "open": "Anybody may find it",
+   "off": "Nobody finds it now",
+   "shut": "Nobody new comes in"
+  },
+  "door_head": {
+   "open": "Anybody may find this club.",
+   "off": "Nobody finds this club now.",
+   "shut": "Nobody new comes in now."
+  },
+  "door_says": {
+   "open": "It stands on the shelf of clubs. Whoever likes comes in, and reads what is written in it.",
+   "off": "It is not on the shelf of clubs. Whoever has your invitation still comes in.",
+   "shut": "Everybody who is in it stays. Your invitation lets nobody in now."
+  },
+  "take_off": "Take it off the shelf",
+  "put_back": "Put it back on the shelf",
+  "let_nobody": "Let nobody new come in",
+  "let_people": "Let people come in again",
+  "take_out": "Take {name} out of the club",
+  "take_out_sure": "Take {name} out of the club?",
+  "take_out_yes": "Take {name} out",
+  "what_they_wrote": "What they wrote stays.",
+  "invited_again": "With your invitation {name} can come in again.",
+  "nobody_new": "Shall nobody new come in?",
+  "why_nobody_new": "{name} is out. While the club is open, {name} can come in again.",
+  "yes": "Yes",
+  "leave_open": "No, leave it open",
+  "door_shut": "Nobody new comes in here now.",
+  "only_you_are_in": "Only you are in this club now. When somebody writes, a light burns at “Club”."
  }
 }

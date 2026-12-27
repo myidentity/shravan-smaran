@@ -1,7 +1,9 @@
 """What one page is told: the whole `state` of its club, or the whole `reader` of somebody who reads alone, as in `MESSAGES.md`."""
 
+from server.doors import may_be_found
 from server.hour import hour_told
 from server.nights import night_for, place_in, told_in_a_club, told_no_further
+from server.ours import word_of
 from server.ways import EVENING, way_of
 
 
@@ -19,7 +21,7 @@ def state_for(club, people, person, left_out, languages, ask, stirred, talk, eno
     return {
         "t": "state",
         "languages": languages,
-        "club": {"name": club.name, "kind": way_of(club), "hour": hour_told(club.hour, now), "inviter": _inviter(people)},
+        "club": {"name": club.name, "kind": way_of(club), "hour": hour_told(club.hour, now), "inviter": _inviter(people) if you or not may_be_found(club) else None, "door": club.door, "about": club.about, "ours": word_of(club)},
         "you": you and _you(you, ask, her_line(book, way_of(club), night, you)),
         "inside": any(somebody.place == "room" for somebody in others),
         "people": [] if at_door else [_other(o, night, in_room) for o in others if o.place != "door" and not o.own_road and o.id not in left_out],
@@ -74,7 +76,7 @@ def milliseconds(seconds):
 
 
 def _inviter(people):
-    """None in a club that everybody has left: nobody is told anything of it, but its last timers may still look."""
+    """None in a club that everybody has left: nobody is told anything of it, but its last timers may still look. None too in one of the app's own, which nobody has started."""
     inviter = next((somebody for somebody in people if somebody.inviter), None)
     return inviter and {"id": inviter.id, "name": inviter.name, "colour": inviter.colour}
 

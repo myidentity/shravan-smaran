@@ -105,6 +105,7 @@ People start their clubs themselves on the page, under "Club". A club by a comma
 
 ```bash
 .venv/bin/python -m server.club --inviter Asha --club "Our book club" --address https://example.org --db data/entry.db
+.venv/bin/python -m server.club --ours --db data/entry.db   # the app's own clubs on the shelf of clubs, once
 ```
 
 ## A newer version
@@ -121,14 +122,14 @@ sudo systemctl start shravan-smaran-worker
 Both old programs stop before a new one starts, and the server starts first: if the tables have changed since the version before, it brings `data/entry.db` over in place, and everybody keeps their place,
 their cards and their club. It knows the stores of version 5, 6 and 7; one that is older still is refused in one sentence, and has to be moved away. A worker that is started too early says "Start the server first" and ends; systemd starts it again.
 
-Before anything is changed the server lays a whole copy beside the store, for the app's user only, named after the version that it holds: for example `data/entry.db.version-7`. No copy is ever written over.
-If a file of that name lies there already and does not hold exactly what the store holds now, it stays, and the new copy is called `data/entry.db.version-7.2`, the next one `.version-7.3`. No copy is ever deleted either: that is yours to do.
+Before anything is changed the server lays a whole copy beside the store, for the app's user only, named after the version that it holds: for example `data/entry.db.version-8`. No copy is ever written over.
+If a file of that name lies there already and does not hold exactly what the store holds now, it stays, and the new copy is called `data/entry.db.version-8.2`, the next one `.version-8.3`. No copy is ever deleted either: that is yours to do.
 
 The way back to the version before:
 
 1. Stop both units, and move `data/entry.db`, `data/entry.db-wal` and `data/entry.db-shm` away.
-2. Copy the newest copy, for example `data/entry.db.version-7`, to `data/entry.db`.
-3. **Move that copy away too**, out of `data/` or to another name. If it stays and somebody has read on meanwhile, the next bringing-over finds that it is older than the store and lays a second one beside it, `.version-7.2`: nothing is lost,
+2. Copy the newest copy, for example `data/entry.db.version-8`, to `data/entry.db`.
+3. **Move that copy away too**, out of `data/` or to another name. If it stays and somebody has read on meanwhile, the next bringing-over finds that it is older than the store and lays a second one beside it, `.version-8.2`: nothing is lost,
    but then the plain name is the older of the two.
 4. Start the code that belongs to the version in the copy's name.
 

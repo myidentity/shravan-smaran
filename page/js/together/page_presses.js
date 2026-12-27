@@ -22,6 +22,8 @@ function chosenFirst(club) {
   return hour && !hour.meeting ? { days: hour.days, half_hour: hour.of_day * 2 + (hour.minute >= 30) } : comingSunday(inIndia());
 }
 
+const setDoor = (club, door, then = {}) => club.send("set_door", { door }, { then });
+
 export const PRESSES = {
   read_on: () => location.assign(`/${GO_ON}`),
 
@@ -46,7 +48,14 @@ export const PRESSES = {
   at_hour: (club, half) => choose(club, { ...club.aside, half_hour: Number(half) }),
   hour_done: (club) => club.send("set_hour", { days: club.aside.days, half_hour: club.aside.half_hour }, { then: { aside: null } }),
 
-  // Somebody who cannot get in
+  // Who may find it (screens/its_door.js). The screen stays, and says how it is now; but after the question whether nobody new shall come in, the page is next
+  its_door: (club) => club.change({ aside: { what: "door" }, trouble: false }),
+  take_off: (club) => setDoor(club, "off"),
+  put_back: (club) => setDoor(club, "open"),
+  let_people: (club) => setDoor(club, "off"),
+  let_nobody: (club) => setDoor(club, "shut", club.aside.what === "door" ? {} : { aside: null }),
+
+  // Somebody of the club: they cannot get in, or are to be taken out
   who: (club, id) => club.change({ aside: { what: "who", id: Number(id) }, trouble: false }),
   let_in_again: (club, id) => club.send("let_in_again", { person: Number(id) }, { then: { aside: null } }),
 };
