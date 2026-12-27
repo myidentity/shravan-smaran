@@ -4,7 +4,7 @@ import pytest
 
 from book.books import BOOKS
 from book.night import lines_in
-from worker.of_a_book import OF, takes_for_ours
+from worker.of_a_book import OF, as_told, takes_for_ours
 
 BOOK = BOOKS["hungry_stones"]
 
@@ -37,6 +37,13 @@ def test_most_lines_in_which_he_says_i_did_would_be_caught_if_svaram_said_them()
     his = [number for number, line in lines.items() if f" {line} ".count(" I ") or " my " in line]
     caught = [number for number in his if takes_for_ours(lines[number], "en", BOOK)]
     assert len(his) == 24 and len(caught) >= 14, caught
+
+
+@pytest.mark.parametrize(("language", "who"), [("en", "The stranger: "), ("kn", "ಅಪರಿಚಿತ: ")])
+def test_every_line_of_it_is_given_to_a_model_as_the_strangers(language, who):
+    """Two people say "I" in this book, and a model that takes one for the other says of the traveller what the stranger did."""
+    lines = lines_in(language, night=2, book=BOOK)
+    assert as_told(BOOK, lines, language=language).split("\n") == [f"{who}{line}" for line in lines.values()] and len(lines) == 48
 
 
 def test_the_writer_of_its_cards_is_told_to_take_a_turn_of_the_story_before_a_feeling():
