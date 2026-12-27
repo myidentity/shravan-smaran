@@ -73,7 +73,6 @@ export class Clubs extends Shelf {
 
   /** "Come along": only now is her page told where the club is. */
   async comeAlong() {
-    if (this.isComing) return;
     const { one } = this;
     Object.assign(this, { isComing: true, no: null });
     this.draw();

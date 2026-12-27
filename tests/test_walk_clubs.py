@@ -116,6 +116,11 @@ def test_from_the_shelf_by_an_example_to_a_club_back_to_her_place_and_along_to_i
     assert STARTER not in "\n".join(phone.told) and phone.loaded == ["/club", f"/c/{link}"], "nothing was loaded anew on the way"
     nothing_of_what_she_asked_is_kept(shelf)
 
+    back_key(page)  # the phone's own key leads from the door to the shelf again
+    page.wait_for_url(f"{shelf.app.address}/club")
+    page.locator(".its-club").first.wait_for()
+    assert len(names(page)) == 5
+
 
 def _link(shelf):
     with sqlite3.connect(shelf.folder / "club.db") as db:
