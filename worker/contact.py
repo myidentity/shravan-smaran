@@ -57,9 +57,9 @@ DIGITS = {
 }  # fmt: skip
 WORTH = {unicodedata.normalize("NFKC", word): str(digit) for digit, words in DIGITS.items() for word in words}
 TIMES = {"double": 2, "ಡಬಲ್": 2, "triple": 3, "ಟ್ರಿಪಲ್": 3}
-A_DIGIT_WORD = re.compile(rf"{NO_LETTER_BEFORE}(?:({_one_of(*TIMES)})[\s-]+)?({_one_of(*sorted(WORTH, key=len, reverse=True))}|\d){NO_LETTER_AFTER}")
+A_DIGIT_WORD = re.compile(rf"{NO_LETTER_BEFORE}(?:({_one_of(*TIMES)})[\s-]+)?({_one_of(*sorted(WORTH, key=len, reverse=True))}|[0-9]){NO_LETTER_AFTER}")
 BETWEEN = rf"(?:[^{LETTERS}]|_)"
-A_RUN = re.compile(rf"\d(?:{BETWEEN}{{0,3}}\d)*")
+A_RUN = re.compile(rf"[0-9](?:{BETWEEN}{{0,3}}[0-9])*")  # in plain digits: `_plain` has made them so
 A_DATE = re.compile(r"(?<!\d)(?:(?:0?[1-9]|[12]\d|3[01])([-/.])(?:0?[1-9]|1[0-2])\1(?:1[5-9]|20)\d\d|(?:1[5-9]|20)\d\d-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01]))(?!\d)")
 SPACED_DATE = re.compile(r"(?:0?[1-9]|[12]\d|3[01]) (?:0?[1-9]|1[0-2]) (?:1[5-9]|20)\d\d")
 YEARS = re.compile(r"(?:1[5-9]|20)\d\d(?:\D+(?:1[5-9]|20)\d\d)+")

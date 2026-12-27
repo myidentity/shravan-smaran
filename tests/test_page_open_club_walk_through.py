@@ -22,6 +22,10 @@ STANDS = FITS_HERE.replace("if (box(p).bottom >", 'if (box(p.matches(".is-down .
 NEVER = re.compile(
     r"\b(?:public|private|members?|strangers?|moderators?|reports?|block(?:ed)?|librar\w*|search\w*|AI|links?|address(?:es)?|soon|nights?|he|she|his|her|hers|him|price|consent)\b"
     r"|ಸಾರ್ವಜನಿಕ|ಖಾಸಗಿ|ಸದಸ್ಯ|ಅಪರಿಚಿತ|ಗ್ರಂಥಾಲಯ|ಲೈಬ್ರರಿ|ಲಿಂಕ್|ವಿಳಾಸ|ಶೀಘ್ರ|ಅವನ|ಅವಳ|ಇವನ|ಇವಳ", re.IGNORECASE)  # fmt: skip
+HIDDEN = """() => {
+  const wall = document.querySelector(".wall").getBoundingClientRect().top;
+  return [...document.querySelectorAll("button.plank b, .hang-letters .its-name")].filter((one) => one.getBoundingClientRect().bottom > wall).map((one) => `behind the wall: ${one.innerText}`);
+}"""
 CUT = """() => [...document.querySelectorAll("textarea")].filter((one) => one.scrollHeight > one.clientHeight + 2).map((one) => `${one.id}: ${one.scrollHeight} in ${one.clientHeight}`)"""
 
 
@@ -61,5 +65,5 @@ def _fits(name, club, code, phone):
         page.emulate_media(color_scheme=dark)
         page.set_viewport_size({"width": size[0], "height": size[1]})
         page.wait_for_timeout(120)
-        faults = page.evaluate(STANDS, name.endswith(FREE)) + page.evaluate(CUT) + page.evaluate(NO_FACE)
+        faults = page.evaluate(STANDS, name.endswith(FREE)) + page.evaluate(CUT) + page.evaluate(HIDDEN) + page.evaluate(NO_FACE)
         assert not faults, f"{size} {dark} {faults}"

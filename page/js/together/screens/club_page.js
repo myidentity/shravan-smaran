@@ -9,6 +9,7 @@ import { html } from "../../html.js";
 import { nobodyNew, sure } from "../../leaving/take_out.js";
 import { writingClub } from "../../letters/read/club_page.js";
 import { nightName } from "../../night.js";
+import { mayInvite } from "../doors.js";
 import { figure } from "../figures.js";
 import { clock, meets, when } from "../hour.js";
 import { dots, highest, nameOf, tilt } from "../people.js";
@@ -139,8 +140,8 @@ const partHere = (club, say) => (standing(club).night === 1 ? say("part") : nigh
 // ---- one thing to do
 
 function presses(club, say) {
-  const { you, state } = club;
-  const send = you.inviter && button({ press: "invite", sign: "give", word: say.starting("send") });
+  const { state } = club;
+  const send = mayInvite(club) && button({ press: "invite", sign: "give", word: say.starting("send") });
   if (state.club.kind !== "apart") return foot(send, button({ press: "come_in", word: say("come_in"), kind: "main" }));
   const onward = toHerBook(standing(club), say, "plain");
   return foot(send && onward ? besideHerBook(standing(club), send, onward) : send || onward, button({ press: "come_in", sign: "club", word: say("to_the_talk"), kind: "main" }));

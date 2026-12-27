@@ -90,6 +90,13 @@ def test_a_press_that_did_not_work_says_so_and_changes_nothing(club, opened):  #
     assert page.locator(".notice:not(:empty)").count() == 1 and its_presses(page)[0] == "take_off"
 
 
+@WAYS
+@pytest.mark.parametrize("door, stands", [("open", 1), ("off", 1), ("shut", 0), ("invited", 1)])
+def test_no_invitation_is_sent_where_it_would_let_nobody_in(club, opened, kind, door, stands):  # noqa: F811
+    club.on_its_page(door=door, kind=kind)
+    assert opened().locator("[data-press=invite]").count() == stands
+
+
 # Taking somebody out
 
 
@@ -194,6 +201,10 @@ def test_what_the_guard_says_of_a_letter_stands_under_it_and_her_words_stay(club
     assert page.locator(".notice:not(:empty)").inner_text() == words_in(code)[block][key] and page.input_value("#letter") == "My mother too."
     if why == "day":
         return
+    assert page.locator("[data-press=letter_send]").get_attribute("aria-disabled") != "true", "the same words can be sent once more"
+    go(page, "write_back")
+    go(page, "write", 1)
+    assert page.input_value("#letter") == "My mother too.", "they are kept, and do not only stand in the field"
     club.whys.clear()
     page.fill("#letter", "Mine as well.")
     assert page.locator(".notice:not(:empty)").count() == 0
