@@ -3,6 +3,8 @@ came, and the two tries that a line has inside its few seconds.
 
 It is of a letter's kind (`worker/letter.py`), not `discussion.texts.INTO_ENGLISH`, which reports to Svaram what was said and turns "I" into "he": the line stays the
 speaker's own. A line that does not come right, or not in time, is no line: the others have heard her voice all the same.
+
+Measured on sixty lines that were said (`tests/aloud.py`): from English into Kannada every bar holds, without the check; from Kannada into English it does not, with it or without.
 """
 
 import asyncio
@@ -182,7 +184,7 @@ def _plain(text):
 async def put_across(said, source, target, names, friends, until, requests, words=(), checked=False):
     """What was said in the language `source`, in the language `target`; or None if it did not come right in two requests, not by `until` (by the loop's clock), or
     cannot be paid. `names`, `friends`, `words`: see `asked_to_put_across`. `requests`: a `worker.discussion.requests.Requests`. `checked`: a second model
-    must find that both say the same. Raises nothing for what goes wrong."""
+    must find that both say the same; only the measure asks for that, into Kannada the bars hold without it. Raises nothing for what goes wrong."""
     asked, most_out = asked_to_put_across(said, source, target, names, friends, words), BYTES_A_LETTER * _longest(said)
 
     async def one_try():

@@ -18,6 +18,15 @@ The bars, set before the first run, each direction by itself, of the thirty line
 6. At least 20 are shown.
 7. Half of them stand there within 3 seconds of the last word, and none after 6. The 1.5 seconds in which the remark is taken for ended are in it.
 `mayura:v1` is worth its price only if at least two lines more keep their meaning, and every bar holds.
+
+The first two runs, read by the AI that builds this app and by no reader of Kannada: in the first 4 lines of thirty said something else in Kannada and 3 in English. The wording was mended
+once, on other lines, and the second run counts: 2 in Kannada, 5 in English. So from English into Kannada every bar holds, and from Kannada into English the first bar FELL. The
+check stopped none of those in Kannada, and one right line; of those in English it mended one in each run. `mayura:v1` changed 8 and one name.
+
+The third run (`--third`) is from Kannada into English alone, with a wording of its own, found on other lines; the wording into Kannada stays as the second run had it. Thirty new lines are
+said and heard, and the first thirty are put across once more as the ear wrote them. The bars, set before it:
+- the seven above hold on the thirty new ones, without the check;
+- of the sixty together at most 6 say something else, and in none of the sixty bars 2 to 5 fall.
 """
 
 import argparse
@@ -40,7 +49,7 @@ from book.reading import Night
 from book.sarvam import KEY_NAME, NO_RETRIES_BY_THE_KIT, Plain, client_from_environment, run_plainly, tell
 from book.say import MODEL as VOICE_MODEL
 from book.say import request_for, speak
-from tests.aloud_lines import CALLED, LINES
+from tests.aloud_lines import CALLED, LINES, MORE_KANNADA
 from worker.alarm import now
 from worker.aloud import IN_TIME, fault_of, names_met, put_across, words_of_things
 from worker.asking import Purse, asked
@@ -50,6 +59,7 @@ from worker.ear import RATE, Ear, Listening
 from worker.room import FRAME_MS, for_the_ear
 
 COMMAND = "aloud"
+ALL = {"en": LINES["en"], "kn": [*LINES["kn"], *MORE_KANNADA]}
 LINE = 354  # how far the talk has come: to the end of the first milestone
 OTHER = {"en": "kn", "kn": "en"}
 SLOW = 0.8
@@ -169,7 +179,7 @@ def sound_of(folder, number):
 def say_all(folder, wanted, client, purse):
     """Each line that has no sound yet, in its voice."""
     for language, rows in wanted.items():
-        for place, (number, _, text, _) in enumerate(LINES[language]):
+        for place, (number, _, text, _) in enumerate(ALL[language]):
             if number not in rows or sound_of(folder, number).exists():
                 continue
             voice, pace = VOICES[language][place % 2]
@@ -199,7 +209,7 @@ async def measure(folder, wanted, purse, night, translate):
     known, client, done = await hear_all(folder, wanted, purse, night), AsyncSarvamAI(api_subscription_key=os.environ[KEY_NAME]), []
     measured, run = Measure(client, purse, night), next(number for number in range(1, 100) if not (folder / f"run-{number}.json").exists())
     for language, rows in wanted.items():
-        for number, kinds, text, stays in LINES[language]:
+        for number, kinds, text, stays in ALL[language]:
             if number not in rows:
                 continue
             next_at = now() + APART
@@ -234,12 +244,14 @@ def report(rows):
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m tests.aloud", description=__doc__.splitlines()[0])
     parser.add_argument("--sounds", type=Path, required=True, help="the folder that keeps the voices and what the ear wrote")
+    parser.add_argument("--third", action="store_true", help="the third run: from Kannada alone, the first thirty and the thirty new ones")
     parser.add_argument("--only", nargs="+", help="these lines, by their names")
     parser.add_argument("--no-mayura", action="store_true", help="without the translation model")
     parser.add_argument("--limit", type=float, required=True, help="the rupees the ledger may reach")
     parser.add_argument("--yes", action="store_true", help="really ask")
     args = parser.parse_args(argv)
-    wanted = {language: [row[0] for row in rows if not args.only or row[0] in args.only] for language, rows in LINES.items()}
+    chosen = {"kn": ALL["kn"]} if args.third else LINES
+    wanted = {language: [row[0] for row in rows if not args.only or row[0] in args.only] for language, rows in chosen.items()}
     if not args.yes:
         tell(reckoned(args.sounds, wanted, not args.no_mayura))
         return 0
@@ -256,12 +268,12 @@ def main(argv=None):
 
 def reckoned(folder, wanted, translate):
     """What it would send, and what that costs."""
-    texts = {row[0]: row[2] for rows in LINES.values() for row in rows}
+    texts = {row[0]: row[2] for rows in ALL.values() for row in rows}
     known = json.loads((folder / "heard.json").read_text(encoding="utf-8")) if (folder / "heard.json").exists() else {}
     all_of_them = [number for rows in wanted.values() for number in rows]
     voices = speech_cost(sum(len(texts[number]) for number in all_of_them if not sound_of(folder, number).exists()))
     ears = hearing_cost(SOUND_A_LINE * sum(number not in known for number in all_of_them))
-    lines, by_mayura = A_LINE * len(all_of_them), translation_cost(sum(len(texts[number]) for number in wanted["kn"])) if translate else 0.0
+    lines, by_mayura = A_LINE * len(all_of_them), translation_cost(sum(len(texts[number]) for number in wanted.get("kn", ()))) if translate else 0.0
     whole = voices + ears + lines + by_mayura
     return f"{len(all_of_them)} lines, about Rs {whole:.2f}: voices {voices:.2f}, the ear {ears:.2f}, the lines and their check {lines:.2f}, {TRANSLATOR} {by_mayura:.2f}. Nothing was sent: add --yes."
 

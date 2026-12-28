@@ -47,6 +47,7 @@ set -a; . ./.env; set +a                         # the keys, see .env.example
 .venv/bin/python -m tests.alone_two_books --help  # one person from one book into the other and back, live and paid
 .venv/bin/python -m tests.two_letters --help     # two people of a club that writes, in two languages, live and paid
 .venv/bin/python -m tests.facts --help           # whom Svaram puts right in a talk, of 60 remarks, and whom it must not, paid
+.venv/bin/python -m tests.aloud --help           # whether what is said aloud in a talk can stand on another's page in their language, 60 lines, paid
 .venv/bin/python -m tests.gate --help            # what the check makes of 26 questions, paid
 .venv/bin/python -m tests.gate_wide --help       # which of 80 more are answered, paid
 .venv/bin/python -m book.apart --help            # whether the voices of a part can be told apart, before it is recorded, paid

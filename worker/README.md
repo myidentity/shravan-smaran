@@ -29,6 +29,7 @@ says to the page and to the store: [server/MESSAGES.md](../server/MESSAGES.md).
 | `written.py`, `in_writing.py` | a question in writing, from the page to its answer in the store |
 | `talk_in_writing.py` | a question that is asked aloud by somebody who reads the text herself: answered in writing |
 | `letters.py`, `letter.py` | a letter of somebody in a club, put into another reader's language: the way there and code's look at what came; what the model is asked. In the server's process too |
+| `aloud.py` | what somebody says aloud in a talk, put into the language of another who is in it: what the model is asked, code's look at what came, two requests at most in six seconds. Nothing asks for it yet but its measure, `tests/aloud.py` |
 | `shelf.py` | asking the shelf for a book: who waits for an answer, what it may cost, how long it may take. Nothing of it is kept. In the server's process too |
 | `suits.py` | which books suit a request: put into English where it is not, found by numbers (`embeddinggemma-2`), chosen among the nearest five by `sarvam-105b-conversations`, and held against their rows by `sarvam-prism` |
 | `clubs_asked.py` | the same asking over the clubs that anybody may join: what the models are told of a club, what no sentence may say of one, and the clubs' numbers, made of their rows and held in memory alone |
