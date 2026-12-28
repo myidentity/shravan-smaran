@@ -12,6 +12,7 @@ from tests.worker_stand_ins import ANNA, BINA, CHITRA
 
 HERS, BY_AN_ENGLISH_EAR = "ನನ್ನ ಅಜ್ಜಿಯೂ ಹೀಗೇ ಮರ ಸುತ್ತುತ್ತಿದ್ದರು.", "Nanna ajjiyu heege mara suttuttiddaru."
 HIS, BY_A_KANNADA_EAR = "My grandmother used to walk round a tree like that too.", "ಮೈ ಗ್ರಾಂಡ್ ಮದರ್ ಯೂಸ್ಡ್ ಟು ವಾಕ್ ರೌಂಡ್ ಅ ಟ್ರೀ ಲೈಕ್ ದಟ್ ಟೂ."
+AT_SCHOOL, AT_SCHOOL_BY_A_KANNADA_EAR = "He was scared the boys at school would laugh.", "ಹೀ ವಾಸ್ ಸ್ಕೇರ್ಡ್ ದ ಬಾಯ್ಸ್ ಅಟ್ ಸ್ಕೂಲ್ ವುಡ್ ಲಾಫ್."  # the one that came through in a real call
 LATER = 0.3  # seconds: by then it has come out of the other's loudspeaker
 
 
@@ -32,7 +33,7 @@ async def comes_back(scene, speaker, words, other, written, seconds=2.0):
     await asyncio.gather(scene.says(speaker, words, seconds), a_little_later())
 
 
-@pytest.mark.parametrize(("speaker", "words", "other", "written"), [(BINA, HERS, ANNA, BY_AN_ENGLISH_EAR), (ANNA, HIS, BINA, BY_A_KANNADA_EAR)])
+@pytest.mark.parametrize(("speaker", "words", "other", "written"), [(BINA, HERS, ANNA, BY_AN_ENGLISH_EAR), (ANNA, HIS, BINA, BY_A_KANNADA_EAR), (ANNA, AT_SCHOOL, BINA, AT_SCHOOL_BY_A_KANNADA_EAR)])
 def test_what_a_loudspeaker_brings_back_is_no_line_of_who_holds_the_microphone(run, speaker, words, other, written):  # noqa: F811
     async def walk(scene):
         scene.opens(ANNA), scene.opens(BINA)
@@ -159,3 +160,19 @@ def test_what_was_said_is_not_kept_for_longer_than_a_minute(run):  # noqa: F811
         assert kept == {ANNA: ["The third."], BINA: [HERS]}
 
     run(walk, sarvam=harmless(), across=BOTH)
+
+
+@pytest.mark.parametrize(("hers", "his"), [
+    ("ನನಗೆ ಈಗಲೂ ಆ ದಿನ ನೆನಪಿದೆ.", "My grandmother used to walk round a tree like that too."),
+    ("ನಮ್ಮ ಊರಲ್ಲಿ ದೊಡ್ಡ ಆಲದ ಮರ ಇತ್ತು.", "My brother laughed at me the whole day."),
+], ids=["alike by 0.86, and short", "alike by 0.84, and long"])  # fmt: skip
+def test_what_two_say_at_the_same_time_in_two_languages_is_each_ones_own(run, hers, his):  # noqa: F811
+    async def walk(scene):
+        scene.opens(ANNA), scene.opens(BINA)
+        await comes_back(scene, *first, *then)
+        await asyncio.sleep(15)
+
+    first, then = (ANNA, his), (BINA, hers)
+    if "ಊರಲ್ಲಿ" in hers:  # what comes second is held against what came first: here it is his that is long
+        first, then = then, first
+    assert set(lines_of(run(walk, sarvam=harmless(), across=BOTH))) == {(ANNA, his), (BINA, hers)}
