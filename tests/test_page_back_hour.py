@@ -171,10 +171,10 @@ def test_it_is_told_to_nobody(alone, opens, club):  # noqa: F811
     page.wait_for_selector(".phone.sheet")
     tap(page, "leave")
     page.wait_for_selector(".phone.home")
-    out = page.evaluate("window.out")
+    out, hellos = page.evaluate("window.out"), len(alone.said("hello"))  # two already, where the page looked at its line after a day in which nothing had come
     page.reload()
     page.wait_for_selector(".phone.home")
-    wait_for(page, lambda: len(alone.said("hello")) == 2)
+    wait_for(page, lambda: len(alone.said("hello")) > hellos)
     out += [*page.evaluate("window.out"), *asked, page.url, page.evaluate("document.title + document.cookie + JSON.stringify(sessionStorage) + JSON.stringify(history.state)")]
     said = [value for message in alone.heard for pair in message.items() for value in pair]
     assert chosen(page) == ["sleep"] and len(out) > 5
