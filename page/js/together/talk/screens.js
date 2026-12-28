@@ -73,21 +73,23 @@ const STANDS = { [AS_THEY_STOOD]: "", [CLOSER]: "closer", [NAMES_ALONE]: "names-
 export const wayOut = ({ discussion: { writing } }, say) => back(say, writing.isOpen ? "back_to_talk" : "leave");
 
 const isSought = ({ trouble, connection, discussion }) => !trouble && (connection.isDark || discussion.isCut);
-const whatIsWrong = ({ mic, trouble, wasLong, state }) => (trouble ? "did_not_work" : mic.phoneAsks ? "press_allow" : state.enough ? "enough" : wasLong ? "was_long" : null);
+const whatIsWrong = ({ mic, trouble, state }) => (trouble ? "did_not_work" : mic.phoneAsks ? "press_allow" : state.enough ? "enough" : null);
+/** That her microphone has closed by itself, and what became of her question. */
+const whatIsSaidOnce = ({ wasLong, discussion }) => (wasLong ? "was_long" : discussion.now.note);
 
-/** Whether `tells` has a sentence that nothing may stand in the place of: what is wrong for as long as it is so, what became of this reader's question until it has been read. */
+/** Whether `tells` has a sentence that nothing may stand in the place of: what is wrong for as long as it is so, what is said once until it has been read. */
 function isTold(club) {
-  const { now: { cannot, note }, noteIsRead } = club.discussion;
-  return Boolean(isSought(club) || whatIsWrong(club) || cannot || (note && !noteIsRead));
+  const { now, isRead } = club.discussion;
+  return Boolean(isSought(club) || whatIsWrong(club) || now.cannot || (whatIsSaidOnce(club) && !isRead));
 }
 
 /** One sentence at most, above the presses: what is wrong now, what the phone waits for, what became of this reader's question. `isTaken`: what somebody said stands in its place. */
 function tells(club, say, quietly, isTaken) {
   const { state } = club;
-  const { cannot, note } = club.discussion.now;
+  const { cannot } = club.discussion.now;
   if (isSought(club)) return html`<p class="notice" data-key="notice">${seeking(say)}</p>`;
   if (isTaken) return html`<p class="notice" role="status" data-key="notice"></p>`;
-  const key = whatIsWrong(club) ?? note;
+  const key = whatIsWrong(club) ?? whatIsSaidOnce(club);
   return html`<p class="notice" role="status" data-key="notice">${key && say(key)}</p>${!key && !cannot && quietly(club, say)}${
     cannot && !state.enough && html`<p class="knows hears-whom" role="status" data-key="cannot">${draw("svaram")}<span>${say("svaram_not_today")}</span></p>`}`;
 }

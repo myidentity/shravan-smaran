@@ -250,6 +250,7 @@ export class Club extends InStep {
     const speaks = mic.state === "open" || (call.inside === "club" && [...call.people.values()].some((person) => person.mic));
     if (!this.rest.begins(call.wanted, speaks && call.people.size > 0)) return;
     this.wasLong = mic.state === "open" && this.rest.wasLong;
+    if (this.wasLong) this.discussion.isToBeRead();
     if (this.you.place === "asking") return void this.stopAsking();
     this.closeMic();
     this.asking = null; // Svaram goes home: an answer could not be said again
