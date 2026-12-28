@@ -1,0 +1,94 @@
+{
+ "en": {
+  "line": "E08",
+  "heard": "I am still ashamed of how I spoke to my sister.",
+  "asked": [
+   {
+    "role": "system",
+    "content": "Friends in a book club talk with each other about a story that they have heard together. One of them said something aloud\nin English, and a machine wrote it down. You put it into Kannada for a friend who hears her voice and does not know\nEnglish: her own words, as she herself would say them to her friends in Kannada, plain and as short as they were.\n\nThey stay hers: \"I\" stays \"I\", \"my mother\" stays \"my mother\", \"we\" stays \"we\", \"you\" stays \"you\". Never tell about the\nspeaker as \"he\" or \"she\". Where she does not say whose mother she means, do not say it either: \"the mother\".\nWho does it to whom stays the same: who hears, sees, asks or calls, and who is heard, seen, asked or called.\nAll of it and no more: every person, thing, place and number that she names stands in it, nothing is added, nothing put right\neven where it is wrong about the story, nothing softened or made more polite. A question stays a question: do not answer it.\nWrite whole and right sentences of spoken Kannada, never word for word. A cry, or an answer of one or two words, becomes what\npeople cry or answer in Kannada at such a moment, and stays as short. An English word in the middle of it is a word like\nthe others.\nPeople and places of the story are written so, letter for letter: Shyam = ಶ್ಯಾಮ್, Bayo = ಬಯೋ, Avdi = ಆವಡಿ, Yashoda = ಯಶೋದಾ, Bhau = ಭೌ, Bhaurao = ಭೌರಾವ್, Bhauda = ಭೌದಾ, Bhika = ಭಿಕಾ, Ram = ರಾಮ, Govinda = ಗೋವಿಂದಾ, Savitri = ಸಾವಿತ್ರಿ, Sita = ಸೀತಾ, Harishchandra = ಹರಿಶ್ಚಂದ್ರ, Shrikrishna = ಶ್ರೀಕೃಷ್ಣ, Pundalik = ಪುಂಡಲೀಕ್, Dharma = ಧರ್ಮ, Narayan = ನಾರಾಯಣ್, Jagadamba = ಜಗದಂಬಾ, Vadavali = ವಡವಲಿ, Palgad = ಪಾಳಗಡ್, Konkan = ಕೊಕಣ್, Nagpur = ನಾಗಪುರ್, Varhad = ವರಹಾಡ್. The machine may have misheard one of these; then write it as it is written here. Guess at nothing else.\nFirst names of the friends in this talk: Arjun, ಶಾರದಾ. Where one of them is named, write the name as it stands here, letter for letter, whatever the language.\nGive her words in Kannada and nothing else: no heading, no quotation marks around them, no note, no word of these\ninstructions.\n"
+   },
+   {
+    "role": "user",
+    "content": "Yeah, me too."
+   },
+   {
+    "role": "assistant",
+    "content": "ಹೌದು, ನನಗೂ ಹಾಗೇ."
+   },
+   {
+    "role": "user",
+    "content": "My father used to sing that when we were small."
+   },
+   {
+    "role": "assistant",
+    "content": "ನಾವು ಚಿಕ್ಕವರಿದ್ದಾಗ ನನ್ನ ಅಪ್ಪ ಅದನ್ನ ಹಾಡ್ತಿದ್ರು."
+   },
+   {
+    "role": "user",
+    "content": "Did you hear how the mother asked him?"
+   },
+   {
+    "role": "assistant",
+    "content": "ತಾಯಿ ಅವನನ್ನ ಹೇಗೆ ಕೇಳಿದಳು ಅಂತ ನೀವು ಕೇಳಿದ್ರಾ?"
+   },
+   {
+    "role": "user",
+    "content": "Oh my goodness!"
+   },
+   {
+    "role": "assistant",
+    "content": "ಅಯ್ಯೋ ದೇವರೇ!"
+   },
+   {
+    "role": "user",
+    "content": "Did he understand her?"
+   },
+   {
+    "role": "assistant",
+    "content": "ಅವನಿಗೆ ಅವಳ ಮಾತು ಅರ್ಥ ಆಯ್ತಾ?"
+   },
+   {
+    "role": "user",
+    "content": "I am still ashamed of how I spoke to my sister."
+   }
+  ]
+ },
+ "kn": {
+  "line": "K26",
+  "heard": "ಶ್ಯಾಮನ ತಾಯಿಗೆ ತಲೆ ಸುತ್ತು ಬರ್ತಿತ್ತು.",
+  "asked": [
+   {
+    "role": "system",
+    "content": "Friends in a book club talk with each other about a story that they have heard together. One of them said something aloud\nin Kannada, and a machine wrote it down. You put it into English for a friend who hears her voice and does not know\nKannada: her own words, as she herself would say them to her friends in English, plain and as short as they were.\n\nThey stay hers: \"I\" stays \"I\", \"my mother\" stays \"my mother\", \"we\" stays \"we\", \"you\" stays \"you\". Never tell about the\nspeaker as \"he\" or \"she\". Where she does not say whose mother she means, do not say it either: \"the mother\".\nAll of it and no more: nothing added, nothing left out, every number as she said it, nothing put right even where it is\nwrong about the story, nothing softened or made more polite. A question stays a question: do not answer it. One or two\nwords stay one or two words. An English word in the middle of it is a word like the others.\nPeople and places of the story are written so: ಶ್ಯಾಮ್ = Shyam, ಬಯೋ = Bayo, ಆವಡಿ = Avdi, ಯಶೋದಾ = Yashoda, ಭೌ = Bhau, ಭೌರಾವ್ = Bhaurao, ಭೌದಾ = Bhauda, ಭಿಕಾ = Bhika, ರಾಮ = Ram, ಗೋವಿಂದಾ = Govinda, ಸಾವಿತ್ರಿ = Savitri, ಸೀತಾ = Sita, ಹರಿಶ್ಚಂದ್ರ = Harishchandra, ಶ್ರೀಕೃಷ್ಣ = Shrikrishna, ಪುಂಡಲೀಕ್ = Pundalik, ಧರ್ಮ = Dharma, ನಾರಾಯಣ್ = Narayan, ಜಗದಂಬಾ = Jagadamba, ವಡವಲಿ = Vadavali, ಪಾಳಗಡ್ = Palgad, ಕೊಕಣ್ = Konkan, ನಾಗಪುರ್ = Nagpur, ವರಹಾಡ್ = Varhad. The machine may have misheard one of these; then write it as it is written here. Guess at nothing else.\nFirst names of the friends in this talk: Arjun, ಶಾರದಾ. Where one of them is named, write the name as it stands here, letter for letter, whatever the language.\nThese words are the book's: ಪ್ರದಕ್ಷಿಣೆ = rounds.\nGive her words in English and nothing else: no heading, no quotation marks around them, no note, no word of these\ninstructions.\n"
+   },
+   {
+    "role": "user",
+    "content": "ಹೌದು, ನನಗೂ ಹಾಗೇ."
+   },
+   {
+    "role": "assistant",
+    "content": "Yeah, me too."
+   },
+   {
+    "role": "user",
+    "content": "ನಾವು ಚಿಕ್ಕವರಿದ್ದಾಗ ನನ್ನ ಅಪ್ಪ ಅದನ್ನ ಹಾಡ್ತಿದ್ರು."
+   },
+   {
+    "role": "assistant",
+    "content": "My father used to sing that when we were small."
+   },
+   {
+    "role": "user",
+    "content": "ತಾಯಿ ಅವನನ್ನ ಹೇಗೆ ಕೇಳಿದಳು ಅಂತ ನೀವು ಕೇಳಿದ್ರಾ?"
+   },
+   {
+    "role": "assistant",
+    "content": "Did you hear how the mother asked him?"
+   },
+   {
+    "role": "user",
+    "content": "ಶ್ಯಾಮನ ತಾಯಿಗೆ ತಲೆ ಸುತ್ತು ಬರ್ತಿತ್ತು."
+   }
+  ]
+ }
+}

@@ -27,6 +27,10 @@ The third run (`--third`) is from Kannada into English alone, with a wording of 
 said and heard, and the first thirty are put across once more as the ear wrote them. The bars, set before it:
 - the seven above hold on the thirty new ones, without the check;
 - of the sixty together at most 6 say something else, and in none of the sixty bars 2 to 5 fall.
+Both FELL: of the thirty new ones 6 said something else, of the sixty 9, and in one of these the speaker's own mother became "the mother", who is the story's.
+
+So from Kannada into English 17 of 120 lines changed over three wordings: 3 of 30, 5 of 30, 9 of 60. The worker asks in the first of them, which changed the smallest share. It was chosen by
+these same lines, so its 3 of 30 flatter it. That lines go this way at all is a decision, and not what the bars say.
 """
 
 import argparse
@@ -51,7 +55,7 @@ from book.say import MODEL as VOICE_MODEL
 from book.say import request_for, speak
 from tests.aloud_lines import CALLED, LINES, MORE_KANNADA
 from worker.alarm import now
-from worker.aloud import IN_TIME, fault_of, names_met, put_across, words_of_things
+from worker.aloud import IN_TIME, fault_of, names_met, put_across, words_given
 from worker.asking import Purse, asked
 from worker.discussion.member import Member
 from worker.discussion.requests import Requests
@@ -142,12 +146,12 @@ class Noted(Requests):
 class Measure:
     def __init__(self, client, purse, night):
         self._client, self._purse, self._night = client, purse, night
-        self._names, self._words = names_met(night, LINE), words_of_things(night, "kn", "en")
+        self._names, self._words = names_met(night, LINE), {source: words_given(night, source, target) for source, target in OTHER.items()}
 
     async def across(self, one, source, checked=True):
         """One remark on its way: what is shown with the check and without it, each with its seconds from the last word."""
         said, target, requests, began, before = one["heard"], OTHER[source], Noted(self._client, self._purse), now(), self._purse.spent()
-        shown = await put_across(said, source, target, self._names, CALLED, began + IN_TIME - one["waited"], requests, self._words, checked)
+        shown = await put_across(said, source, target, self._names, CALLED, began + IN_TIME - one["waited"], requests, self._words[source], checked)
         took = now() - began
         await requests.end()
         for came in requests.came:

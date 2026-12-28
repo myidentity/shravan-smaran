@@ -11,7 +11,7 @@ from tests import aloud
 from tests.aloud_lines import CALLED, LIFE, LINES, MIXED, MORE_KANNADA, NAME, NUMBER, SHORT, WRONG, YOU
 from tests.stand_in import written
 from tests.worker_stand_ins import Sarvam, play, purse_in, same
-from worker.aloud import EXAMPLES
+from worker.aloud import WORDINGS
 from worker.ear import RATE
 
 SETS = {**LINES, "more kn": MORE_KANNADA}
@@ -34,7 +34,7 @@ def test_only_the_mixed_ones_hold_latin_letters():
 
 
 def test_none_of_them_stands_in_the_task():
-    given = {text for pairs in EXAMPLES.values() for pair in pairs for text in pair}
+    given = {text for wording in WORDINGS.values() for pair in wording.examples for text in pair}
     assert not given & {text for rows in SETS.values() for _, _, text, _ in rows}
 
 

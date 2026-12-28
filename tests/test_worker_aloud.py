@@ -3,16 +3,18 @@ made-up Sarvam that is late, silent, too busy and wrong. Nothing is paid. The Ka
 
 import json
 import logging
-from hashlib import sha256
+from pathlib import Path
 
 import httpx
 import pytest
 
 from book.names import load_names
+from book.reading import Night
+from tests.aloud import LINE
+from tests.aloud_lines import CALLED
 from tests.stand_in import refused, written
 from tests.worker_stand_ins import Sarvam, now, play, purse_in, same, spend_everything
-from worker.aloud import FROM_KANNADA, TRIES, asked_to_put_across, asked_whether_same, fault_of, names_met, put_across, words_of_things
-from worker.aloud import SAID as SAID_TO_OTHERS
+from worker.aloud import asked_to_put_across, asked_whether_same, fault_of, names_met, put_across, words_given
 from worker.discussion.requests import Requests
 
 NAMES = [name for name in load_names() if name.spelled["en"] in ("Shyam", "Savitri", "Bhau")]
@@ -44,11 +46,13 @@ def test_it_stays_the_speakers_own_and_is_known_to_be_written_down_by_a_machine(
     assert '"I" stays "I"' in said and '"you" stays "you"' in said and "put right" in said and "even where it is wrong" in said and "a machine wrote it down" in said
 
 
-def test_into_kannada_it_is_word_for_word_what_was_measured():
-    """The other direction has a wording of its own. Whoever changes a letter of this one measures it anew (`tests/aloud.py`), and then changes this."""
-    asked = asked_to_put_across("Arjun, the banyan!", "en", "kn", NAMES, FRIENDS, WORDS)
-    assert sha256(json.dumps(asked, ensure_ascii=False).encode()).hexdigest() == "7c1c63c6144d4c1e4b253c4cc4e197cd979edf97be74cb0ac42c251c0a54b6cc"
-    assert FROM_KANNADA.split("{")[0] in task("x", "kn", "en") and SAID_TO_OTHERS.split("{")[0] in task("x", "kn", "te")
+@pytest.mark.parametrize(("source", "target"), [("en", "kn"), ("kn", "en")])
+def test_it_is_letter_for_letter_the_request_that_was_measured(source, target):
+    """`aloud_asked.json` holds one request of each direction as the measure sent it (`tests/aloud.py`): of the second run into Kannada, of the first into English. Whoever
+    changes a word of either measures it anew, and only then puts the new one there."""
+    sent, night = json.loads((Path(__file__).parent / "aloud_asked.json").read_text(encoding="utf-8"))[source], Night()
+    asked = asked_to_put_across(sent["heard"], source, target, names_met(night, LINE), CALLED, words_given(night, source, target))
+    assert asked == sent["asked"]
 
 
 def test_every_name_that_the_talk_has_met_is_given_in_both_spellings_also_one_that_was_not_said():
@@ -67,13 +71,11 @@ def test_the_books_words_are_given_where_they_were_said():
     assert "ಆಲದ ಮರ = banyan" in task("ಆಲದ ಮರ!", "kn", "en")
 
 
-def test_only_the_names_of_things_are_handed_over_and_no_verb_or_cry(made_night):
-    """Measured: a verb as the words file has it, "be ashamed", stood in the line as it was, and "poor thing" became a sin."""
-    things = words_of_things(made_night, "kn", "en")
-    assert things == words_of_things(made_night, "en", "kn") and "ಆಲದ ಮರ" in [theirs for _, theirs, _ in things]
-    for cry in ("ಅಯ್ಯೋ ಪಾಪ!", "ನನಗೆ ನಾಚಿಕೆ ಆಯ್ತು.", "ಮರ ಸುತ್ತು.", "ಹಾಲು ಕೊಡು."):
-        assert "In the book" not in asked_to_put_across(cry, "kn", "en", NAMES, FRIENDS, things)[0]["content"]
-    assert words_of_things(made_night, "kn", "te") == []
+def test_the_verbs_of_the_words_file_go_along_only_where_they_were_measured(made_night):
+    into_kannada, into_english = ([english for english, _, _ in words_given(made_night, *pair)] for pair in (("en", "kn"), ("kn", "en")))
+    assert "banyan" in into_kannada and "ashamed" not in into_kannada
+    assert into_english[: len(into_kannada)] == into_kannada and "ashamed" in into_english
+    assert words_given(made_night, "kn", "te") == [], "the words file stands between English and one other language"
 
 
 def test_nobodys_own_language_is_asked_for():
@@ -144,8 +146,8 @@ def test_and_so_does_one_into_kannada(said, came):
         ("English: My grandmother used to tell Shyam's story.", "a heading"), (f"{CAME}\n\nShe loved it.", "a heading"),
         (f'"{CAME}"', "quotation marks"), (f"“{CAME}”", "quotation marks"),
         (WITHOUT_THE_NAME, "names"), ("My grandmother used to tell Sam's story.", "names"), ("My grandmother used to tell Shyama's story.", "names"),
-        ("Shyam: what she said, as she would say it herself.", "a heading"),
-        ("Shyam, what she said, as she would say it herself.", "the task"),
+        ("Shyam: give her own words in English, as she herself would say them.", "a heading"),
+        ("Shyam, give her own words in English, as she herself would say them.", "the task"),
         (CAME * 4, "too long"),
     ],
 )  # fmt: skip
@@ -208,14 +210,14 @@ WRONG = {
 @pytest.mark.parametrize("wrong", WRONG.values(), ids=WRONG)
 def test_whatever_is_wrong_with_the_first_there_is_one_more_request(line, wrong):
     sarvam = Sarvam(writings=[wrong, written(CAME)])
-    assert line(sarvam)[0] == CAME and len(sarvam.asked_to_write) == TRIES
+    assert line(sarvam)[0] == CAME and len(sarvam.asked_to_write) == 2
 
 
 @pytest.mark.parametrize("wrong", WRONG.values(), ids=WRONG)
 def test_and_never_a_third(line, wrong):
     sarvam = Sarvam(writings=[wrong, wrong, written(CAME)])
     came, took = line(sarvam)
-    assert came is None and len(sarvam.asked_to_write) == TRIES and took < SECONDS
+    assert came is None and len(sarvam.asked_to_write) == 2 and took < SECONDS
 
 
 def test_the_time_is_over_for_both_at_the_same_moment(line):
@@ -243,7 +245,7 @@ def test_and_one_that_was_not_found_the_same_is_written_once_more_and_no_more(li
     sarvam = Sarvam(writings=[written(CAME), written(other)], checks=[problem, same(0.9)])
     assert line(sarvam, checked=True)[0] == other
     sarvam = Sarvam(writings=[written(CAME), written(other), written(CAME)], checks=[problem, problem])
-    assert line(sarvam, checked=True)[0] is None and (len(sarvam.asked_to_write), len(sarvam.asked_to_check)) == (TRIES, TRIES)
+    assert line(sarvam, checked=True)[0] is None and (len(sarvam.asked_to_write), len(sarvam.asked_to_check)) == (2, 2)
 
 
 def test_a_line_that_cannot_be_paid_is_dropped_and_raises_nothing(line, tmp_path):
