@@ -2,7 +2,8 @@
 
 import pytest
 
-from tests.page_club_screens import apart, apart_after_a_talk, apart_after_a_talk_not_begun, apart_alone_not_begun, apart_before_anybody_has_begun, apart_finished, apart_talk
+from tests.page_club_screens import apart, apart_after_a_talk, apart_after_a_talk_not_begun, apart_alone_not_begun, apart_before_anybody_has_begun, apart_finished, apart_talk, apart_talk_of_two
+from tests.page_talk_across import OTHER, SHORT, SIZES
 from tests.page_together_browser import browser, club, friend, phone, until, wait_for, words  # noqa: F401
 from tests.page_together_screens import TALK
 from tests.test_page_club_page import presses, tap
@@ -118,6 +119,26 @@ def test_while_svaram_cannot_help_no_screen_says_that_it_does(club, phone):
     page = phone(wait="main.our-club")
     go(page)
     assert "Lost the thread" not in words(page)
+
+
+@pytest.mark.parametrize("code", ["en", "kn"])
+def test_what_the_other_of_two_says_stands_under_their_name_in_her_language(club, phone, code):
+    go = apart_talk_of_two(club, code)
+    page = phone(wait="main.our-club", locale=f"{code}-IN")
+    go(page)
+    text, said = SHORT[code]
+    page.evaluate("message => call.svaram(message)", {"t": "put_across", "discussion": OPEN["number"], "person": 1, "language": OTHER[code], "text": text, "said": said})
+    page.wait_for_selector(".across")
+    assert page.locator(".across .line").inner_text() == text and page.locator(".across .own").inner_text() == said and page.locator(".points").count() == 1
+    assert page.locator(".lost, .who-svaram").count() == 0, "one thing at a time stands over the presses"
+    for size in SIZES:
+        page.set_viewport_size({"width": size[0], "height": size[1]})
+        page.wait_for_timeout(100)
+        leaf, presses, names = (page.locator(one).first.bounding_box() for one in (".across", ".talking", ".bench"))
+        assert names["y"] + names["height"] < leaf["y"] and leaf["y"] + leaf["height"] <= presses["y"], size
+        assert page.locator(".wall .person").first.is_visible() and page.locator(".by-ai").count() == 1
+    page.evaluate("call.part('p-1')")
+    page.wait_for_selector(".across", state="detached")
 
 
 def test_a_newer_page_of_hers_has_the_call(club, phone):

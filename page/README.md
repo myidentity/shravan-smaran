@@ -96,6 +96,10 @@ club's link is the last part of its address. They have one look and share all th
 - `css/open_club.css`, `js/together/doors.js`: a club that anybody may find; `screens/open_door.js`: its door, at which nobody is named, and the same door once nobody new comes in; `screens/its_door.js`: what whoever started it can make of that door.
 - `js/together/talk/`: `model.js` and `told.js`: what Svaram has told the pages; `screens.js`, `board.js`, `bench.js`, `people.js`: how it looks; `presses.js`: its buttons. `writing.js`: a question to Svaram in letters, from the field until it is answered; `field.js`: the board with that field. Both also at the open
   evening. No word of it goes to the server or to another page.
+- `js/together/talk/across.js`: what one of the others said aloud, for whoever reads in another language: the line in the reader's own, under it small the speaker's own words and that AI put it across, on a leaf under
+  the row of names. Its point goes up to the name; of five and more, who have no place for one, it begins with the small figure and the name. One line at a time, for half a minute at most, and gone when the speaker leaves
+  the call; `model.js` keeps it, apart from what Svaram said, and nothing of it is kept anywhere else. What is wrong now stands in its place for as long as it is so, what became of this reader's own question until it can have been read, and the field while they type. Where a phone has no room for a board and a line, what put it across goes first,
+  then the speaker's own words; no word of Svaram's does. For a screen reader it is said once, with the name, by a place of its own that no drawing changes.
 
 **The open evening** (`/club`)
 

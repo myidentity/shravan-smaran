@@ -198,6 +198,7 @@
   "ask_svaram": "Ask Svaram",
   "only_svaram_reads": "The others hear you only with the microphone. Svaram reads what you type.",
   "asks_svaram": "{name} asks Svaram",
+  "put_across": "From {language} · by AI",
   "you_ask_svaram": "Svaram is listening to you",
   "svaram_thinks": "Svaram is thinking",
   "svaram_not_heard": "Svaram did not hear that. Say it again.",

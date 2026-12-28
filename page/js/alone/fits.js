@@ -8,9 +8,13 @@ const SMALLEST = 0.5; // of their size: smaller than this they are not drawn at 
 const LEVELS = 5; // 0: everything; 1: without the one after; 2: alone; 3 and 4: in smaller letters
 const known = new Map(); // what stands there: the level at which it fits
 let level = 0;
+let most = LEVELS; // so many has what stands there now
 
-/** How much gives way now, for the screen that is being written. */
-export const levelOf = (key) => (level = known.get(key) ?? 0);
+/** How much gives way now, for the screen that is being written. `levels`: where there is another number of steps. */
+export function levelOf(key, levels = LEVELS) {
+  most = levels;
+  return (level = known.get(key) ?? 0);
+}
 
 /** What was measured is no longer true: the letters have come, or the window has changed. */
 export const forget = () => known.clear();
@@ -18,10 +22,10 @@ export const forget = () => known.clear();
 /** Draws, looks whether the sentence fits, and draws again with less until it does. */
 export function fit(draw) {
   draw();
-  for (let tries = 0; tries < LEVELS; tries++) {
+  for (let tries = 0; tries < most; tries++) {
     const words = document.querySelector(".field[data-fits]");
     if (!words) return;
-    if (level === LEVELS - 1 || !overflows(words)) return void known.set(words.dataset.fits, level);
+    if (level === most - 1 || !overflows(words)) return void known.set(words.dataset.fits, level);
     known.set(words.dataset.fits, level + 1);
     draw();
   }
@@ -50,10 +54,11 @@ function overflows(field) {
   if (card) return card.scrollHeight > card.clientHeight + 1;
   if (field.closest(".sheet")) return crowdsThePicture(field);
   if (field.closest(".in-mid-night")) return isTooHigh(field.closest(".phone"));
+  if (field.closest(".talk") && !field.querySelector(".board")) return standTooHigh(field.closest(".phone"));
   const boxes = [...field.children].map((each) => each.getBoundingClientRect());
   if (!boxes.length) return false;
   const heads = [...document.querySelectorAll(LEANS)].map((each) => each.getBoundingClientRect()).filter(({ height }) => height > 0);
-  const low = heads.length ? Math.min(...heads.map(({ top }) => top)) : field.getBoundingClientRect().bottom;
+  const low = Math.min(field.getBoundingClientRect().bottom, ...heads.map(({ top }) => top)); // small faces on the wall itself are lower than its edge
   return boxes[0].top < rootsEnd() || boxes.at(-1).bottom > low;
 }
 
@@ -61,6 +66,13 @@ function overflows(field) {
 function isTooHigh(phone) {
   const wall = phone.querySelector(".wall").getBoundingClientRect().top, edge = phone.querySelector(".crown .edge").getBoundingClientRect().bottom;
   return wall < edge - 8 || phone.lastElementChild.getBoundingClientRect().bottom > innerHeight + 1;
+}
+
+/** A talk in which no board hangs, and what somebody said stands on the wall: whoever leans there or stands on the steps is behind the tree. */
+function standTooHigh(phone) {
+  const edge = phone.querySelector(".crown .edge").getBoundingClientRect().bottom;
+  const tops = (what) => [...phone.querySelectorAll(what)].map((each) => each.getBoundingClientRect()).filter(({ height }) => height > 0).map(({ top }) => top);
+  return Math.min(innerHeight, ...tops(".wall .person, .riser .person")) < edge - 8 || Math.min(...tops(".wall, .riser")) < rootsEnd();
 }
 
 /** On the book's sheet the words leave the picture its room: as much of it is seen above the panel as the sheet of styles wishes
