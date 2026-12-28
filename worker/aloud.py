@@ -33,6 +33,8 @@ SILENT = 2.0  # seconds after which a request counts as failed, so that there is
 TOO_MANY = 0.6  # seconds to wait where Sarvam said that too many came at once
 SAME = 0.5
 NOT_IN_TALK = ("commit sin",)  # rows of the words file that no line is handed: its Kannada word is also what people cry over somebody they pity, and "poor thing" came back as "Oh, commit sin."
+# And one that a line is not handed where the word is another one: it is an aunt, and it is "I cried", or "we", as the last word of a sentence. "I read this and cried." came back as "... and became an aunt."
+ANOTHER_WORD = {"aunt": re.compile(r"(?:^|[\s.!?।,])ನಾ[ನವ][ುೂ](?=[\s,])[^.!?।]*(?<=[\s,])ಅತ್ತೆ(?:ವು)?\s*(?:[.!?।]|$)")}
 TIMES_AS_LONG, LETTERS_MORE = 2, 40  # what comes may be so much longer than what was said
 A_RUN = 6  # so many words of the task in a row, and the model has given its instruction back
 
@@ -139,7 +141,7 @@ def asked_to_put_across(said, source, target, names, friends, words=()):
         raise ValueError("what was said is put into another language than its own")
     into = LANGUAGES[target].name
     told, wording = _names_told(source, target, names, friends), _wording(source, target)
-    if spelled := words_in_it(said, source, words):
+    if spelled := words_in_it(said, source, [row for row in words if not (row[0] in ANOTHER_WORD and ANOTHER_WORD[row[0]].search(said))]):
         told += wording.things.format(spelled=", ".join(spelled))
     task = wording.task.format(source=LANGUAGES[source].name, target=into, english=LANGUAGES[ENGLISH].name, names=told)
     messages = [{"role": "system", "content": task}]

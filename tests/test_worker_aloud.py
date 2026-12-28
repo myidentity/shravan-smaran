@@ -85,6 +85,16 @@ def test_a_cry_of_pity_is_not_handed_the_word_for_a_sin():
     assert "sin" not in re.findall(r"[a-z]+", asked[0]["content"].lower()) and "ಪಾಪ" not in asked[0]["content"]
 
 
+@pytest.mark.parametrize(("said", "an_aunt"), [
+    ("ಇದನ್ನ ಓದಿ ನಾನು ಅತ್ತೆ.", False), ("ಆ ಭಾಗ ಕೇಳಿ ನಾನೂ ಅತ್ತೆ", False), ("ಪಾಪ. ನಾನು ತುಂಬಾ ಅತ್ತೆ! ನೀವು?", False), ("ನಾವು ಅತ್ತೆವು.", False),
+    ("ನನ್ನ ಅತ್ತೆ ಈ ಕಥೆ ಹೇಳ್ತಿದ್ರು.", True), ("ಅವಳು ನನ್ನ ಅತ್ತೆ.", True), ("ನಾನು ಕೇಳಿದೆ. ಅವಳು ನನ್ನ ಅತ್ತೆ.", True), ("ನಾನು ಅತ್ತೆ ಮನೆಗೆ ಹೋದೆ.", True),
+])  # fmt: skip
+def test_who_says_that_she_cried_is_not_handed_the_word_for_an_aunt(said, an_aunt):
+    """One word is both; with the row "I read this and cried." came back as "I read this and became an aunt."."""
+    asked = asked_to_put_across(said, "kn", "en", names_met(Night(), LINE), CALLED, words_given(Night(), "kn", "en"))
+    assert ("ಅತ್ತೆ = aunt" in asked[0]["content"]) is an_aunt
+
+
 def test_and_every_measured_line_is_asked_as_it_was(monkeypatch):
     """Of the lines of the measure one holds that word, and the ear wrote another in its place: so what was measured is what is asked."""
     def of_every_line():
@@ -93,6 +103,7 @@ def test_and_every_measured_line_is_asked_as_it_was(monkeypatch):
 
     now_asked = of_every_line()
     monkeypatch.setattr("worker.aloud.NOT_IN_TALK", ())
+    monkeypatch.setattr("worker.aloud.ANOTHER_WORD", {})
     then_asked = of_every_line()
     assert [number for number in then_asked if then_asked[number] != now_asked[number]] == ["K18"] and len(now_asked) == 60
 
