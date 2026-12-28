@@ -104,7 +104,7 @@ def test_the_book_that_stands_still(name, code, alone, opens):
 
 
 @CODES
-@pytest.mark.parametrize("name", ["asking_aloud", "asking_aloud_before_a_word", "not_heard", "phone_asks", "no_microphone"])
+@pytest.mark.parametrize("name", ["asking_aloud", "asking_aloud_before_a_word", "not_heard", "phone_asks", "no_microphone", "asking_aloud_ahead"])
 def test_a_question_aloud(name, code, alone, opens):
     look(name, code, alone, opens)
 
@@ -137,7 +137,9 @@ def test_a_question_in_writing(name, code, alone, opens):
 
 
 @CODES
-@pytest.mark.parametrize("name", ["talking_is_over", "talking_does_not_work", "no_more_questions", "no_more_questions_while_listening"])
+@pytest.mark.parametrize("name", [  # fmt: skip
+    "talking_is_over", "talking_does_not_work", "talking_is_over_by_eye", "talking_does_not_work_by_eye", "no_more_questions", "no_more_questions_while_listening",
+])
 def test_what_is_used_up(name, code, alone, opens):
     look(name, code, alone, opens)
 

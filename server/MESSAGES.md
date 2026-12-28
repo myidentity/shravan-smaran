@@ -658,6 +658,9 @@ It is open only while she asks aloud. The worker is sent, and a pass given, at `
 anywhere but `paused`, and at the latest a minute after her microphone closed. By eye one press is one question: the page closes the microphone at
 `thinking`, sends `pause` when the answer is there, and the server closes the room.
 
+"Ask the book" is this `ask` by eye as by ear, also of somebody who then types instead: her page sends `pause`, the row in `asks` stays without a question, and by eye the server closes the room at once.
+"I have read this far", pressed while she is listened to, is told as `pause`, `read_far` and a new `ask`, in this order: `read_far` is taken from `text` alone, and `asks.line` is read at the press.
+
 In `answer`, for a question by eye, stand two things more, `book` and `sound`, as in `written`, and `kind` may be `line` too; it is not said aloud.
 
 ### A question in writing

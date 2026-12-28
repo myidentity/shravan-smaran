@@ -111,6 +111,7 @@ class Day:
     def asks_in_writing(self):
         page, top = self.phone.page, seen(self.phone.page)[0]
         self.tap("ask")
+        self.tap("type")
         for asked in TYPES[self.language]:
             page.locator("textarea").fill(asked)
             self.tap("send")
@@ -118,7 +119,7 @@ class Day:
             if page.locator('button[data-press="hear_it"]').count():
                 break
             self.tap("type")  # the book's own line alone, or a fixed sentence, has nothing to hear: she asks something else
-        assert self.rooms() == [], "a question in writing opens no call"
+        self.until(lambda: self.rooms() == [], 10, "a question in writing needs no call: the one of the press that led here is closed")
         self.tap("hear_it")
         self.sounds("Hear it to the first sound", "/said/")
         page.wait_for_timeout(1500)
@@ -128,7 +129,6 @@ class Day:
 
     def asks_aloud_by_eye(self, voice):
         self.tap("ask")
-        self.tap("speak")
         said = self.says(voice)
         self.answer_is_there("aloud by eye", said["to"])
         assert self.phone.open_microphones() == 0, "one press is one question"

@@ -90,6 +90,7 @@ def test_who_never_opens_the_second_finds_every_screen_of_the_first_as_if_it_wer
         then and then(page)
         page.wait_for_timeout(700)
         found.append(page.evaluate(ALL_OF_IT))
+        page.close()  # the stand-in tells every open page everything, and the first one would take the second out of its question
     assert found[0] == found[1] and len(found[0]) > 1000
 
 

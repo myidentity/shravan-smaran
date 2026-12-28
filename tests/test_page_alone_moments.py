@@ -117,9 +117,12 @@ def test_a_question_from_the_text_has_the_picture_of_the_line_she_stands_at(alon
     scroll_to(page, FIRST + 5)
     page.wait_for_timeout(STILL)
     tap(page, "ask")
-    page.wait_for_selector("textarea")
+    page.wait_for_selector(".open-now")
     line = alone.you["line"]
     assert line == FIRST + 5 and alone.you["furthest"] > FIRST + 7
+    shows(page, line)
+    tap(page, "type")
+    page.wait_for_selector("textarea")
     shows(page, line)
 
 

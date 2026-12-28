@@ -44,9 +44,6 @@ def by_eye(alone, opens):
     page = opens()
     tap(page, "go_on")
     tap(page, "ask")
-    page.wait_for_selector("textarea")
-    assert page.evaluate("phone.asked.length") == 0  # from the text she types; the microphone is a press of its own
-    tap(page, "speak")
     in_the_call(page, alone)
     return page
 
@@ -167,16 +164,17 @@ def test_where_the_phone_says_no_the_field_stands_there_at_once(alone, opens, co
     wait_for(page, lambda: alone.you["place"] == "paused")
     assert page.locator("h1").count() == 0, "no headline over it"
     assert page.locator(".no-mic").inner_text() == " ".join(words_in(code)["alone"]["no_mic"][why])
-    assert page.locator(".mic").count() == 0, "no press for a microphone that is not there"
+    assert page.locator('button[data-press="speak"]').inner_text().strip() == words_in(code)["alone"]["again"], "no press says that she can speak"
 
 
 def test_what_she_had_typed_before_she_tried_to_speak_stands_in_the_field_again(alone, opens):
     alone.be(line=FIRST + 3, way="eye")
     page = opens()
-    page.evaluate("phone.answer = 'no'")
     tap(page, "go_on")
     tap(page, "ask")
+    tap(page, "type")
     page.locator("textarea").fill("Why does she")
+    page.evaluate("phone.answer = 'no'")
     tap(page, "speak")
     page.wait_for_selector(".no-mic")
     assert page.locator("textarea").input_value() == "Why does she"

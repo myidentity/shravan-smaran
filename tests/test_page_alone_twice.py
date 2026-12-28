@@ -31,7 +31,9 @@ def test_going_on_and_stopping_open_no_microphone(alone, opens, code, screen, na
 
 
 @pytest.mark.parametrize("code", ["en", "kn"])
-@pytest.mark.parametrize(("screen", "main", "then"), [("reading_ahead", "ask", "textarea"), ("typing_ahead", "send", ".quoted"), ("asked_ahead", "go_on", ".choice")])
+@pytest.mark.parametrize(("screen", "main", "then"), [  # fmt: skip
+    ("reading_ahead", "ask", ".speaks"), ("asking_aloud_ahead", "done", ".thinks-now"), ("typing_ahead", "send", ".quoted"), ("asked_ahead", "go_on", ".choice"),
+])
 def test_i_have_read_this_far_neither_asks_nor_sends_nor_goes_on(alone, opens, code, screen, main, then):
     page = bring(screen, alone, code, opens)
     sent = len(alone.said("typed")), len(alone.said("go_on"))

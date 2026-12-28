@@ -83,8 +83,7 @@ def finishes_one(app, page, way):
 
 def asks_in_writing(page, words):
     tap(page, "ask")
-    if page.locator("textarea").count() == 0:
-        tap(page, "type")
+    tap(page, "type")
     page.locator("textarea").fill(words)
     tap(page, "send")
 

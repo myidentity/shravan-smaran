@@ -32,31 +32,33 @@ function sheet(reader, say, { voice = null, inside, wall }) {
 /** How it stands with the voice, by a sign and in words, with what can be done about it. */
 const by = (sign, words, more = null) => html`<p class="by" role="status" data-key="by">${words && html`${sign}<span>${words}</span>${more}`}</p>`;
 const spoken = (words, kind = "") => html`<h1 class="spoken ${kind} ${long(words)}" data-key="spoken">${words}</h1>`;
-const openMic = () => html`<span class="open-now">${draw("sign", "mic")}</span>`;
 const type = (say, kind, word) => button({ press: "type", sign: "pen", word: say(word), kind });
 
-/** She speaks. Until the phone has opened her microphone nobody hears her, and nothing says so. */
+/** She speaks. The large microphone is a picture and no press. Until the phone has opened hers nobody hears her: it is unlit, and nothing says that anybody does. Once it is open it is lit, and what she is to do stands
+ * under it, until her own words, or that none were heard, come in that place. */
 export function listens(reader, say) {
   const { question, talk } = reader;
   const { phoneAsks, state } = talk.mic;
   const isOpen = state === "open";
-  const words = phoneAsks ? say("press_allow") : !isOpen ? null : question.note === "nothing" ? say("not_heard_you") : say("hears_you");
+  const head = isOpen && !question.heard && say(question.note === "nothing" ? "not_heard_you" : "speak_question");
+  const small = isOpen ? say("hears_you") : phoneAsks && say("press_allow");
+  const ready = button({ press: "done", sign: "done", word: say("done"), kind: "main", off: !isOpen });
   return sheet(reader, say, {
-    voice: !isOpen && "stands",
-    inside: html`${question.heard && spoken(question.heard, "follows")}${by(isOpen ? openMic() : draw("sign", "mic"), words)}`,
-    wall: html`${notice(reader, say)}${foot(!reader.inClub && type(say, "quiet", "type_instead"), button({ press: "done", sign: "done", word: say("done"), kind: "main", off: !isOpen }))}`,
+    inside: html`<div class="speaks" data-key="speaks"><span class="large-mic ${isOpen && "open-now"}">${draw("sign", "mic")}</span>${question.heard && spoken(question.heard, "follows")}
+      <div class="says" role="status" data-key="says">${head && html`<h1 class="headline">${head}</h1>`}${small && html`<p>${small}</p>`}</div></div>`,
+    wall: html`${notice(reader, say)}${foot(!reader.inClub && type(say, "quiet", "type_instead"), besideReadFar(reader, say, ready, "quiet"))}`,
   });
 }
 
-/** She types, on the paper itself. The question stays there until the server has taken it. Where the phone has given no microphone that is said small under her words, and in the place of the microphone it can be
- * asked for once more. */
+/** She types, on the paper itself. The question stays there until the server has taken it. Beside the press that sends it stands the way to speaking; where the phone has given no microphone that is said small under her
+ * words, and in that place it can be asked for once more. */
 export function typing(reader, say) {
   const { question, over } = reader;
   const sends = question.phase === "sending";
   const more = sends && Date.now() - question.since > SLOW ? "searching" : question.note;
   const send = button({ press: "send", sign: "send", word: say("send"), kind: "main", off: sends });
   const aloud = !over && !sends && (question.noMic ? button({ press: "speak", sign: "again", word: say("again"), kind: "quiet once-more" })
-    : html`<button type="button" class="mic" data-press="speak" aria-label="${say("label.speak")}">${draw("sign", "mic")}</button>`);
+    : button({ press: "speak", sign: "mic", word: say("speak_instead"), lit: true }));
   return sheet(reader, say, {
     voice: "stands",
     inside: html`<div class="typing" data-key="typing"><textarea class="ask" rows="1" maxlength="${LETTERS}" enterkeyhint="send" aria-label="${say("your_question")}" placeholder="${
@@ -103,15 +105,15 @@ export function runsOn(app) {
 
 /** Out of an answer; under "We haven't come to that yet", which asks whether to read on, the press says yes to it. */
 const onFrom = (reader, say) => (isNotYet(reader) ? leadsOn(reader, say) : outOfIt(reader, say));
+/** "Ask something else", in the way in which she has asked: aloud, or in the field. */
+const askMore = ({ question }, say) => (question.how === "aloud" ? button({ press: "speak", sign: "mic", word: say("ask_more") }) : type(say, "plain", "ask_more"));
 
-/** What can be done under an answer in writing. */
-export const under = (reader, say) => [type(say, "plain", "ask_more"), onFrom(reader, say)];
+/** What can be done under an answer. */
+export const under = (reader, say) => [askMore(reader, say), onFrom(reader, say)];
 
 /** By ear: an answer that Svaram says aloud, or one in writing. */
 export function answered(reader, say) {
-  const { question } = reader;
-  const presses = question.how === "aloud" ? [button({ press: "speak", sign: "mic", word: say("ask_more") }), onFrom(reader, say)] : under(reader, say);
-  return sheet(reader, say, { inside: told(reader, say), wall: html`${notice(reader, say)}${foot(...presses)}` });
+  return sheet(reader, say, { inside: told(reader, say), wall: html`${notice(reader, say)}${foot(...under(reader, say))}` });
 }
 
 /** It cannot be asked, or not aloud: a headline, and what she can do. */

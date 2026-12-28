@@ -59,6 +59,8 @@
   "hears_you": "I’m listening",
   "done": "Done",
   "type_instead": "Type instead",
+  "speak_question": "Speak your question",
+  "speak_instead": "Speak instead",
   "your_question": "Your question",
   "send": "Ask the book",
   "thinking": "The book is thinking",

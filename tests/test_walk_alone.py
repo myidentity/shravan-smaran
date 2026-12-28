@@ -125,6 +125,11 @@ class Alone:
         assert len(rows) <= 1, "she is one person, however often she comes"
         return rows[0] if rows else None
 
+    def asked_up_to(self):
+        """How far each of her presses on a question may be told, in their order."""
+        with sqlite3.connect(self.folder / "club.db") as db:
+            return [line for (line,) in db.execute("SELECT line FROM asks ORDER BY id")]
+
     def is_hers(self, page, *names):
         """Nothing on the screen, or read out from it, speaks of others or of how it works, and it is all in her language. `names`: what her club is called."""
         words = but_for_the_third_place(everything(page), self.code)
@@ -189,14 +194,18 @@ def test_by_eye_to_the_last_line_with_a_question_in_writing(alone):
     wait_for(page, lambda: alone.her["furthest"] == seen(page)[-1])
     alone.is_hers(page)
     tap(page, "ask")
+    until(page, "window.madeCall?.rooms.size === 1")
     alone.is_hers(page)
+    tap(page, "type")
+    alone.is_hers(page)
+    wait_for(page, lambda: alone.running.call.svarams == {} and alone.running.call.rooms == {}, seconds=6)  # the call of that press is closed
     page.locator("textarea").fill(TYPED)
     tap(page, "send")
     assert ANSWER[alone.code] in answered(page)
     assert LINES[alone.code][5] in page.locator(".rests, .leaf").first.inner_text()
     assert TYPED in everything(page) and page.locator("#app .wall img, #app [onerror]").count() == 0
     alone.is_hers(page)
-    assert alone.running.call.svarams == {} and alone.running.call.rooms == {}, "it opens no call"
+    assert alone.running.call.svarams == {} and alone.running.call.rooms == {}, "a question in writing needs none"
     tap(page, "hear_it")
     until(page, "sounds.some((sound) => sound.currentSrc.includes('/said/')) || Boolean(window.said)")
     tap(page, "go_on")
@@ -206,6 +215,34 @@ def test_by_eye_to_the_last_line_with_a_question_in_writing(alone):
     wait_for(page, lambda: alone.her["furthest"] == LAST)
     assert not any(SECRET in line for line in alone.log.lines), "her words are in no log"
     assert not any(SECRET in frame for frame in alone.frames if json.loads(frame)["t"] != "written"), "nor in what the server says of her"
+
+
+def test_i_have_read_this_far_said_while_she_is_listened_to_counts_for_what_she_then_asks(alone):
+    """The server takes it from the text alone, and reads once, at the press, how far a question may be told: she goes out of the question, says it, and is in a new one, all by that one press."""
+    page = alone.open()
+    page.set_viewport_size({"width": 390, "height": 520})
+    tap(page, "begin", "eye")
+    page.wait_for_timeout(1300)
+    wait_for(page, lambda: alone.her["furthest"] == seen(page)[-1])
+    before = alone.her["furthest"]
+    scroll_to(page, LAST)
+    page.locator('button[data-press="read_far"]').wait_for()
+    first, last = seen(page)[0], seen(page)[-1]
+    tap(page, "ask")
+    until(page, "window.madeCall?.rooms.size === 1")
+    assert alone.her["furthest"] == before < last == LAST and alone.asked_up_to() == [before]
+    tap(page, "read_far")
+    wait_for(page, lambda: alone.asked_up_to() == [before, LAST] and alone.her["place"] == "asking")
+    assert (alone.her["line"], alone.her["furthest"]) == (first, LAST) and page.locator('button[data-press="read_far"]').count() == 0
+    until(page, "window.madeCall?.rooms.size === 1 && document.querySelector('.open-now')")
+    page.wait_for_timeout(1300)
+    page.evaluate("text => madeCall.say(text)", SAID)
+    assert ANSWER[alone.code] in answered(page)
+    alone.is_hers(page)
+    wait_for(page, lambda: alone.her["place"] == "text" and alone.running.call.rooms == {}, seconds=6)
+    tap(page, "go_on")
+    page.locator(".page").wait_for()
+    assert seen(page)[0] == first and page.locator('button[data-press="read_far"]').count() == 0
 
 
 def test_she_comes_back_the_same_day_a_day_later_and_after_eight_days(alone):

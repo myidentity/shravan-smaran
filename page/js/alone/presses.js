@@ -100,23 +100,28 @@ export const PRESSES = {
   read: (reader) => goOn(reader, "eye"),
   listen_on: (reader) => goOn(reader, "ear"),
 
+  /** While she is listened to she asks anew: how far a question may be told is read once, at its press, and the server takes this one from the text alone. */
   read_far(reader) {
     if (!reader.ahead) return; // she has gone back meanwhile, and what stands there has counted
-    const { first, last } = reader.ahead;
+    const { first, last } = reader.ahead, isAsking = reader.place === "asking";
+    if (isAsking) reader.talk.stop();
     Object.assign(reader, { ahead: null, line: first, furthest: Math.max(reader.furthest, last) });
     reader.tell("read_far", { first, last });
+    if (isAsking) reader.talk.start();
   },
 
   // A question
-  /** From listening she asks aloud; from the text she types, and the microphone stands beside the field. */
+  /** She speaks, however she reads, and to type is a press beside it. By eye nobody loses the field: it stands there at once where no line is there that could hear her. */
   ask(reader) {
     if (reader.over === "all") return reader.change({ notice: "over_all" });
-    if (reader.way === "eye") return PRESSES.type(reader);
+    if (reader.way === "eye" && reader.server.isDark) return PRESSES.type(reader);
     return PRESSES.speak(reader);
   },
 
+  /** When talking is used up it opens no microphone: by eye the field stands there, with that over it. */
   speak(reader) {
     if (reader.over !== "talk") return void reader.talk.start();
+    if (reader.way === "eye") return PRESSES.type(reader);
     if (reader.place === "reading") reader.pause();
     reader.change({ question: no("over_talk") });
   },

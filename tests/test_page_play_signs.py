@@ -80,6 +80,7 @@ def test_under_an_answer_by_eye_it_leads_back_to_the_text_with_her_line_in_sight
     page.wait_for_timeout(1300)
     line = alone.you["line"]
     tap(page, "ask")
+    tap(page, "type")
     page.locator("textarea").fill("?!")
     tap(page, "send")
     page.wait_for_selector(".quoted")

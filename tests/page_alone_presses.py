@@ -24,6 +24,7 @@ PAPER = {
     "not_heard": "back type done",
     "asking_aloud": "back type done",
     "a_long_question_aloud": "back type done",
+    "asking_aloud_ahead": "back type read_far done",
     "thinking": "back mic_off go_on",
     "a_long_question_that_is_thought_about": "back mic_off go_on",
     "no_answer_yet": "back mic_off retry go_on",
@@ -46,6 +47,8 @@ PAPER = {
     "no_microphone": "back speak send",
     "talking_is_over": "back go_on type",
     "talking_does_not_work": "back go_on type",
+    "talking_is_over_by_eye": "back send",
+    "talking_does_not_work_by_eye": "back speak send",
     "no_more_questions": "back go_on",
 }
 WITH_CARDS = f"{BOOK} restart share_kept ask cards"  # the last line stands before her eyes, and the night's cards have come

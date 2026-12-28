@@ -89,6 +89,7 @@ def test_beside_a_question_asked_from_there_she_can_say_it_too(text, alone):
     text.wait_for_selector('button[data-press="read_far"]')
     lines = seen(text)
     tap(text, "ask")
+    tap(text, "type")
     text.locator("textarea").fill("Who?")
     tap(text, "read_far")
     wait_for(text, lambda: alone.you["furthest"] == lines[-1])
