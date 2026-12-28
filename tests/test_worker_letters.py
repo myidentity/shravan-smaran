@@ -9,6 +9,7 @@ import httpx
 import pytest
 
 from server.limits import Limits
+from tests.letters_lines import NEW
 from tests.stand_in import refused, written
 from tests.test_worker_written import Desk
 from tests.worker_stand_ins import Sarvam, now, play, purse_in
@@ -118,6 +119,13 @@ def test_a_cry_of_pity_is_not_handed_the_word_for_a_sin(road, letter):
 def test_from_kannada_the_others_of_them_go_along(road, letter, word):
     """Without them who was ashamed came as shy, and who went round the tree tied a rope around it."""
     assert word in handed(road, letter, "kn")
+
+
+@pytest.mark.parametrize(("source", "letter"), [(source, letter) for source, rows in NEW.items() for _, letter, _ in rows])
+def test_the_measured_letters_are_handed_nothing_that_did_harm(road, source, letter):
+    """In those twenty-four stand the everyday words that the words file has for the cards."""
+    row = handed(road, letter, source)
+    assert "sin" not in row and (source == "kn" or not any(word in row for word in ("shame", "fed", "feed", "rounds")))
 
 
 @pytest.mark.parametrize(("source", "target"), [("en", "kn"), ("kn", "en")])

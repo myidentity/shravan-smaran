@@ -2,7 +2,9 @@
 was seen, to be put into the other language twice in one run: with the words as every letter was given them until now, and with those that what is said aloud is given.
 
 The second way is taken if, on these and on sixty older letters each, it has no more letters that say something else than the first way has in the same run; nobody's "I" is another's; and a name of
-the story comes changed no more often. They are read by the AI that builds this app, without knowing which way an answer came. It wrote the Kannada too, and no reader of Kannada has read it."""
+the story comes changed no more often. They are read by the AI that builds this app, without knowing which way an answer came. It wrote the Kannada too, and no reader of Kannada has read it.
+
+What came, on 28 December: of these 3 said something else the second way and 11 the first; of the sixty 4 and 5. Nobody's "I" was another's, no name was changed. So the second way was taken."""
 
 NEW = {  # {language: [(number, the letter, what it says, or what to look at)]}
     "kn": [
