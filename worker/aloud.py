@@ -49,6 +49,23 @@ the others.
 {names}Give her words in {target} and nothing else: no heading, no quotation marks around them, no note, no word of these
 instructions.
 """
+# From Kannada into English the wording above, which came of a mend for the other direction, did worse than before it: a tree got lost, and where nobody was named it wrote "he".
+FROM_KANNADA = """\
+Friends in a book club talk about a story that they have heard together. One of them said something aloud in {source}, and a
+machine wrote it down. Give it in {target} to a friend who hears her voice and does not know {source}: what she said, as she
+would say it herself in plain spoken {target}, and as short as it was.
+
+"I" stays "I", "my" stays "my", "we" stays "we", "you" stays "you". The speaker is never "he" or "she". The ending of a
+{source} word tells who it is. Where it does not tell, and she names nobody, leave it open: "one should". Put in no
+"he", "him", "me" or "my" of your own: the mother of the story is "the mother", her own is "Mother".
+Every person, thing, place and number that she names stands in it with its own word: a tree stays "the tree".
+A figure of speech is never put word for word: write plainly what people mean by it. A burning stomach is envy.
+Nothing is added, left out, softened or put right, even where it is wrong about the story. A question stays a question: do not
+answer it. A cry, or an answer of one or two words, becomes what people cry or answer in {target}, and stays as short. An
+{english} word in the middle of it is a word like the others.
+{names}Give her words in {target} and nothing else: no heading, no quotation marks around them, no note, no word of these
+instructions.
+"""
 STORY = (
     "People and places of the story are written so, letter for letter: {spelled}. The machine may have misheard one of these; then write it as it is written here. "
     "Guess at nothing else.\n"
@@ -69,9 +86,11 @@ EXAMPLES = {
         ("ನಾವು ಚಿಕ್ಕವರಿದ್ದಾಗ ನನ್ನ ಅಪ್ಪ ಅದನ್ನ ಹಾಡ್ತಿದ್ರು.", "My father used to sing that when we were small."),
         ("ತಾಯಿ ಅವನನ್ನ ಹೇಗೆ ಕೇಳಿದಳು ಅಂತ ನೀವು ಕೇಳಿದ್ರಾ?", "Did you hear how the mother asked him?"),
         ("ಅಯ್ಯೋ ದೇವರೇ!", "Oh my goodness!"),
-        ("ಅವನಿಗೆ ಅವಳ ಮಾತು ಅರ್ಥ ಆಯ್ತಾ?", "Did he understand her?"),
+        ("ದೀಪ ಆರಿಸಬಾರದು.", "One shouldn't put out the lamp."),
+        ("ಅವಳಾಗಿದ್ರೆ ಸುಮ್ಮನೆ ಇರ್ತಿರಲಿಲ್ಲ.", "If it were her, she wouldn't have kept quiet."),
     ],
 }
+TASKS = {("kn", "en"): FROM_KANNADA}  # the wording of every other direction is `SAID`
 SAYS_THE_SAME = (
     'Somebody said in {source}: "{said}" Another person reads this in {target}: "{line}" Does the {target} say the same as the {source}: the same '
     'people, each doing the same, "I" and "my" where she says it of herself, the same number, the same yes or no, with nothing more and nothing less?'
@@ -105,11 +124,15 @@ def asked_to_put_across(said, source, target, names, friends, words=()):
     told = _names_told(source, target, names, friends)
     if spelled := words_in_it(said, source, words):
         told += BOOK_WORDS.format(spelled=", ".join(spelled))
-    task = SAID.format(source=LANGUAGES[source].name, target=into, english=LANGUAGES[ENGLISH].name, names=told)
+    task = _task(source, target).format(source=LANGUAGES[source].name, target=into, english=LANGUAGES[ENGLISH].name, names=told)
     messages = [{"role": "system", "content": task}]
     for one, same in EXAMPLES.get((source, target), []):
         messages += [{"role": "user", "content": one}, {"role": "assistant", "content": same}]
     return [*messages, {"role": "user", "content": said}]
+
+
+def _task(source, target):
+    return TASKS.get((source, target), SAID)
 
 
 def _names_told(source, target, names, friends):
@@ -142,7 +165,7 @@ def fault_of(line, said, source, target, names, friends):
         return "another script"
     if script_of(source) in hers and (script_of(target) not in theirs or " ".join(line.split()) == " ".join(said.split())):
         return "not put into it"
-    if _gives_back(line):
+    if _gives_back(line, _task(source, target)):
         return "the task"
     there = names_of_the_story(said, {source, ENGLISH}).intersection(names)
     if not there <= names_of_the_story(line, {target}):
@@ -169,8 +192,8 @@ def _without(friends, text):
     return text
 
 
-def _gives_back(line):
-    words, task = _plain(line), f" {' '.join(_plain(SAID.format(source='', target='', english='', names='')))} "
+def _gives_back(line, task):
+    words, task = _plain(line), f" {' '.join(_plain(task.format(source='', target='', english='', names='')))} "
     return any(f" {' '.join(words[start : start + A_RUN])} " in task for start in range(len(words) - A_RUN + 1))
 
 

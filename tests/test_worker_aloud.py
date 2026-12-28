@@ -1,7 +1,9 @@
 """What somebody says aloud in a talk, put into another's language: what the model is asked, what code sees wrong with it, and the two tries inside its few seconds, with a
 made-up Sarvam that is late, silent, too busy and wrong. Nothing is paid. The Kannada is read by no reader."""
 
+import json
 import logging
+from hashlib import sha256
 
 import httpx
 import pytest
@@ -9,7 +11,8 @@ import pytest
 from book.names import load_names
 from tests.stand_in import refused, written
 from tests.worker_stand_ins import Sarvam, now, play, purse_in, same, spend_everything
-from worker.aloud import TRIES, asked_to_put_across, asked_whether_same, fault_of, names_met, put_across, words_of_things
+from worker.aloud import FROM_KANNADA, TRIES, asked_to_put_across, asked_whether_same, fault_of, names_met, put_across, words_of_things
+from worker.aloud import SAID as SAID_TO_OTHERS
 from worker.discussion.requests import Requests
 
 NAMES = [name for name in load_names() if name.spelled["en"] in ("Shyam", "Savitri", "Bhau")]
@@ -35,9 +38,17 @@ def test_what_was_said_goes_last_and_alone_after_examples_that_go_the_same_way(s
     assert "Kannada" in system["content"] and "English" in system["content"]
 
 
-def test_it_stays_the_speakers_own_and_is_known_to_be_written_down_by_a_machine():
-    said = task("x", "kn", "en")
-    assert '"I" stays "I"' in said and '"you" stays "you"' in said and "nothing put right" in said and "a machine wrote it down" in said
+@pytest.mark.parametrize(("source", "target"), [("en", "kn"), ("kn", "en"), ("kn", "te")])
+def test_it_stays_the_speakers_own_and_is_known_to_be_written_down_by_a_machine(source, target):
+    said = " ".join(task("x", source, target).split())
+    assert '"I" stays "I"' in said and '"you" stays "you"' in said and "put right" in said and "even where it is wrong" in said and "a machine wrote it down" in said
+
+
+def test_into_kannada_it_is_word_for_word_what_was_measured():
+    """The other direction has a wording of its own. Whoever changes a letter of this one measures it anew (`tests/aloud.py`), and then changes this."""
+    asked = asked_to_put_across("Arjun, the banyan!", "en", "kn", NAMES, FRIENDS, WORDS)
+    assert sha256(json.dumps(asked, ensure_ascii=False).encode()).hexdigest() == "7c1c63c6144d4c1e4b253c4cc4e197cd979edf97be74cb0ac42c251c0a54b6cc"
+    assert FROM_KANNADA.split("{")[0] in task("x", "kn", "en") and SAID_TO_OTHERS.split("{")[0] in task("x", "kn", "te")
 
 
 def test_every_name_that_the_talk_has_met_is_given_in_both_spellings_also_one_that_was_not_said():
@@ -133,8 +144,8 @@ def test_and_so_does_one_into_kannada(said, came):
         ("English: My grandmother used to tell Shyam's story.", "a heading"), (f"{CAME}\n\nShe loved it.", "a heading"),
         (f'"{CAME}"', "quotation marks"), (f"“{CAME}”", "quotation marks"),
         (WITHOUT_THE_NAME, "names"), ("My grandmother used to tell Sam's story.", "names"), ("My grandmother used to tell Shyama's story.", "names"),
-        ("Shyam: give her own words in English, as she herself would say them.", "a heading"),
-        ("Shyam, give her own words in English, as she herself would say them.", "the task"),
+        ("Shyam: what she said, as she would say it herself.", "a heading"),
+        ("Shyam, what she said, as she would say it herself.", "the task"),
         (CAME * 4, "too long"),
     ],
 )  # fmt: skip

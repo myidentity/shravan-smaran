@@ -144,10 +144,10 @@ class Measure:
         self._client, self._purse, self._night = client, purse, night
         self._names, self._words = names_met(night, LINE), words_of_things(night, "kn", "en")
 
-    async def across(self, one, source):
+    async def across(self, one, source, checked=True):
         """One remark on its way: what is shown with the check and without it, each with its seconds from the last word."""
         said, target, requests, began, before = one["heard"], OTHER[source], Noted(self._client, self._purse), now(), self._purse.spent()
-        shown = await put_across(said, source, target, self._names, CALLED, began + IN_TIME - one["waited"], requests, self._words, checked=True)
+        shown = await put_across(said, source, target, self._names, CALLED, began + IN_TIME - one["waited"], requests, self._words, checked)
         took = now() - began
         await requests.end()
         for came in requests.came:
@@ -204,7 +204,7 @@ async def hear_all(folder, wanted, purse, night):
     return known
 
 
-async def measure(folder, wanted, purse, night, translate):
+async def measure(folder, wanted, purse, night, translate, checked=True):
     """Every line, one after the other; gives back a row for each."""
     known, client, done = await hear_all(folder, wanted, purse, night), AsyncSarvamAI(api_subscription_key=os.environ[KEY_NAME]), []
     measured, run = Measure(client, purse, night), next(number for number in range(1, 100) if not (folder / f"run-{number}.json").exists())
@@ -213,7 +213,7 @@ async def measure(folder, wanted, purse, night, translate):
             if number not in rows:
                 continue
             next_at = now() + APART
-            pieces = [one | await measured.across(one, language) for one in known[number]]
+            pieces = [one | await measured.across(one, language, checked) for one in known[number]]
             if language == "kn" and translate:
                 pieces = [one | await measured.translated(one) for one in pieces]
             done.append({"number": number, "language": language, "kinds": kinds, "said": text, "stays": stays, "pieces": pieces})
@@ -246,6 +246,7 @@ def main(argv=None):
     parser.add_argument("--sounds", type=Path, required=True, help="the folder that keeps the voices and what the ear wrote")
     parser.add_argument("--third", action="store_true", help="the third run: from Kannada alone, the first thirty and the thirty new ones")
     parser.add_argument("--only", nargs="+", help="these lines, by their names")
+    parser.add_argument("--no-check", action="store_true", help="without the model that checks: then both ways are the same")
     parser.add_argument("--no-mayura", action="store_true", help="without the translation model")
     parser.add_argument("--limit", type=float, required=True, help="the rupees the ledger may reach")
     parser.add_argument("--yes", action="store_true", help="really ask")
@@ -260,7 +261,7 @@ def main(argv=None):
         client, purse = client_from_environment(os.environ), Purse(LEDGER, limit=args.limit)
         args.sounds.mkdir(parents=True, exist_ok=True)
         say_all(args.sounds, wanted, client, purse)
-        report(asyncio.run(measure(args.sounds, wanted, purse, Night(), not args.no_mayura)))
+        report(asyncio.run(measure(args.sounds, wanted, purse, Night(), not args.no_mayura, not args.no_check)))
         tell(f"The ledger holds Rs {purse.spent():.2f}.")
 
     return run_plainly(ask)
