@@ -93,6 +93,14 @@ words herself finds them in the text, like plates in a book.
   Then a shelf of clubs that anybody may join: whoever knows nobody to read with looks along it, asks it in their own words for a club that suits them, and comes along, or starts one that others can find. A guard reads what strangers would read before they do ([the shelf of clubs](#the-shelf-of-clubs)).
   A script walked it on three pretend phones, from starting such a club over the shelf into it and off the shelf again, with a made-up Sarvam; the asking and the guard were measured with the real one.
   Then a page for whoever keeps the app: a scan is brought there, Sarvam reads it in seconds, and each page stands beside what was read from it, line for line, with a thin frame round each piece of text that lights up together with its words ([the keeper's page](#the-keepers-page)).
+  Then what people who had never seen the app met in it, played by AI as pretend readers: a sign that nobody could read has a word now, an answer in writing rests only on what the app has read to you, the examples on the shelf bring books that can be read, "Koti Chennaya" opens its old printed page large, and
+  under the text that you read yourself stands no bar.
+- **28 December:** whoever asks for what comes later is no longer only told that you have not come to it yet: the app looks through the lines ahead and says where the book tells it, further on in this milestone or in the next one, and never what. One press leads there. Of 44 questions written before the run
+  it named the wrong place for none, and the right one for 28 of the 32 that the books do answer ([how well](#what-does-not-work-yet)).
+  Then "Ask the book" opens the microphone first, also for whoever reads by eye, and to type is a press beside it. Where your phone gives no microphone, the field to type in stands there at once.
+  Then a talk in two languages: what one says aloud stands on the page of whoever reads the other one, in that language, with the speaker's own words small under it ([a talk in two languages](#a-talk-in-two-languages)). One talk of two was held with the real LiveKit and Sarvam, by made voices on two browsers driven by a script: twelve lines of twelve came,
+  most of them within two seconds of the last word. From Kannada into English about one line in seven said something else when it was measured. It is switched on all the same ([which ones](#what-does-not-work-yet)).
+  Then letters: a few of the book's words did harm in them, and "Oh, poor thing!" came as "what a sin!". They are given those words no more ([letters](#letters)).
 
 ## Run it
 
