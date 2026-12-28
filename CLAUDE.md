@@ -3,7 +3,7 @@
 A book that is read to you, or that you read yourself, and that you can ask. Alone, or in a club of people you know that works like a call: they
 hear it together and talk about it; or of one that never meets, where each reads when it suits and they write a few lines to each other, which each
 reads in their own language with the writer's own words under them. In the talk Svaram is silent but where it finds a fact of the story told wrong, which it does fewer than half of the
-times. Whoever has nobody to read with finds a shelf of clubs that anybody may join (`server/doors.py`: `clubs.door` says who may come in; `worker/guard.py` reads what strangers would read), and an open evening, with three whom the app plays and who are said to be played on every screen.
+times; and what one says aloud there stands on the page of whoever reads the other language, in that one (`worker/aloud.py`, `worker/discussion/across.py`). Whoever has nobody to read with finds a shelf of clubs that anybody may join (`server/doors.py`: `clubs.door` says who may come in; `worker/guard.py` reads what strangers would read), and an open evening, with three whom the app plays and who are said to be played on every screen.
 Small cards of what they read, and of what they asked, come back on their days. A part of a book is a `night` in code, files and
 messages, and a milestone to whoever reads (`tests/milestones.py` holds every screen to it). Wherever the book is read, a picture of the moment stands
 under the sentence: a watercolour, or in a book that was read from a scan the printed paragraph itself. The README says what does not exist yet.
