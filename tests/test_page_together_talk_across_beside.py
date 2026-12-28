@@ -53,15 +53,8 @@ def _did_not_work(page, club):  # noqa: F811
     tap(page, "go_on")
 
 
-def _was_long(page, club):  # noqa: F811
-    tap(page, "talk")
-    until(page, "call.published.length")
-    svaram(page, "quiet")
-
-
 NOTICES = {
     "did_not_work": _did_not_work,
-    "was_long": _was_long,
     "press_allow": _allow,
     "svaram_not_heard": _not_heard,
     "enough": lambda page, club: club.tell_state(enough=True),
@@ -151,6 +144,56 @@ def test_what_became_of_the_next_question_has_its_own_time(club, opens):  # noqa
     assert not is_shown(page) and text(page, ".notice") == NOTES["nothing"]
     page.clock.run_for(2_500)
     assert is_shown(page)
+
+
+LONG = words_in("en")["together"]["was_long"]
+
+
+def _sixty_quiet_seconds(page, club):  # noqa: F811
+    """She opened her microphone once, and listens."""
+    tap(page, "talk")
+    until(page, "call.published.length")
+    svaram(page, "quiet")
+
+
+def _the_longest_time(page, club):  # noqa: F811
+    """Her microphone was open for an hour, and the phone's own clock has let the call go. Then somebody else presses something, and she is in it again."""
+    page.evaluate("call.join('p-3', true)")
+    tap(page, "talk")
+    until(page, "call.published.length")
+    for minutes in [5] * 11 + [6]:
+        page.clock.fast_forward(minutes * 60_000)
+        page.wait_for_timeout(300)
+    until(page, "!call.room")
+    club.tell_state(stirred=77)
+    until(page, "call.room")
+    page.evaluate("call.join('p-3'); call.join('svaram')")
+
+
+@pytest.mark.parametrize("closes", [_sixty_quiet_seconds, _the_longest_time])
+def test_that_her_microphone_has_closed_is_read_once_and_then_whoever_listens_sees_the_lines_again(club, opens, closes):  # noqa: F811
+    page = into_the_talk(club, opens, many=3, clock=True)
+    closes(page, club)
+    page.wait_for_selector(f"text={LONG}")
+    page.clock.run_for(2_000)
+    across(page, "en")
+    page.clock.run_for(4_000)
+    assert not is_shown(page) and text(page, ".notice") == LONG
+    page.clock.run_for(2_500)
+    assert line_on(page) == SHORT["en"][0] and page.locator(".notice").inner_text() == ""
+    passes(page, 30)
+    assert not is_shown(page) and page.locator(".notice").inner_text() == "", "it does not come back"
+
+
+@pytest.mark.parametrize("closes", [_sixty_quiet_seconds, _the_longest_time])
+def test_a_line_that_comes_nine_seconds_after_her_microphone_closed_stands_there_at_once(club, opens, closes):  # noqa: F811
+    page = into_the_talk(club, opens, many=3, clock=True)
+    closes(page, club)
+    page.wait_for_selector(f"text={LONG}")
+    page.clock.run_for(9_000)
+    assert text(page, ".notice") == LONG, "without a line it stays"
+    across(page, "en")
+    assert line_on(page) == SHORT["en"][0] and page.locator(".notice").inner_text() == ""
 
 
 def test_a_note_over_the_field_she_types_in_stays_though_a_line_goes_that_nobody_saw(club, opens):  # noqa: F811

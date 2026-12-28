@@ -8,7 +8,7 @@ const ANSWERS_WITHIN = 12000; // milliseconds after "Ask Svaram": Svaram knows o
 const LAST_WORDS = 5000; // after "Done": Svaram has written the last words down by then, and the microphone need not wait any longer
 const THINKS_AT_MOST = 12000; // it never thinks for so long: a word of its own was lost on the way
 const A_LINE_STAYS = 30000; // what somebody said: by then the talk has gone on
-const A_NOTE_IS_READ = 8000; // what became of her own question: so long nothing takes its place
+const IS_READ = 8000; // what is said to her once: so long nothing takes its place
 
 export class Discussion {
   /** `club` is the page's one model. */
@@ -18,7 +18,7 @@ export class Discussion {
     this.said = NOTHING; // what Svaram has told: see told.js
     this.room = null; // the call in which it was told
     this.mine = null; // this reader's own question to Svaram: see `ask`
-    this.noteIsRead = false; // what became of it has stood there long enough, and what somebody says may take its place
+    this.isRead = false; // what became of it, or that her microphone has closed, has stood there long enough: what somebody says may take its place
     this.writing = new Writing(club); // and the same in letters
   }
 
@@ -109,6 +109,7 @@ export class Discussion {
     if (this.club.mic.state === "off") return;
     this.club.closeMic();
     this.club.wasLong = true;
+    this.isToBeRead();
   }
 
   /** Somebody else who is in the call now. */
@@ -120,17 +121,18 @@ export class Discussion {
     this.stays = setTimeout(() => (this.letGo(), this.club.draw()), A_LINE_STAYS);
   }
 
-  /** A note in whose place it stood does not come back. */
+  /** What was to be read once, and in whose place it stood, does not come back. */
   letGo() {
-    const { note } = this.said;
-    this.said = { ...this.said, across: null, note: this.noteIsRead && !this.writing.isOpen ? null : note };
+    const wasTaken = this.isRead && !this.writing.isOpen;
+    this.said = { ...this.said, across: null, note: wasTaken ? null : this.said.note };
+    if (wasTaken) this.club.wasLong = false;
   }
 
-  /** What became of her own question is said once. */
+  /** What became of her own question, and that her microphone has closed by itself, is said once; both were so a moment ago, and are not what is wrong now. */
   isToBeRead() {
-    this.noteIsRead = false;
+    this.isRead = false;
     clearTimeout(this.reads);
-    this.reads = setTimeout(() => ((this.noteIsRead = true), this.club.draw()), A_NOTE_IS_READ);
+    this.reads = setTimeout(() => ((this.isRead = true), this.club.draw()), IS_READ);
   }
 
   /** What Svaram said last hangs there no more. */
