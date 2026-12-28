@@ -29,6 +29,9 @@ VECTORS_RS_PER_MILLION_TOKENS_IN = 2.00
 # sarvam-vision, Document AI: Parse, a scan as text (docs.sarvam.ai, Pricing, read 2026-12-27), by the page. Whether a page that could not be read is billed is not said there
 SCAN_RS_PER_PAGE = 0.50
 
+# mayura:v1, translation (docs.sarvam.ai, Pricing, "Translate (formal and colloquial)", read 2026-12-28), by the character that goes in. Only `tests/aloud.py` asks it
+TRANSLATION_RS_PER_1000_CHARACTERS = 2.00
+
 
 def speech_cost(characters):
     return characters * SPEECH_RS_PER_1000_CHARACTERS / 1000
@@ -60,6 +63,10 @@ def vectors_cost(tokens_in):
 
 def scan_cost(pages):
     return pages * SCAN_RS_PER_PAGE
+
+
+def translation_cost(characters):
+    return characters * TRANSLATION_RS_PER_1000_CHARACTERS / 1000
 
 
 def rupees(amount):
