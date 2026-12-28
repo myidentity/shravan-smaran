@@ -8,14 +8,13 @@ from pathlib import Path
 
 import pytest
 
-from book.books import BOOKS
 from book.day import day_of
 from book.ledger import Ledger
-from book.reading import Night
 from server.limits import Limits
 from server.settings import club_room
 from tests.both_nights import the_book_of
 from tests.made_night import night_in
+from tests.made_third import third_in
 from tests.worker_stand_ins import ANNA, BINA, LINK, Sarvam, club_in, notebook_of, press, purse_in
 from worker.ahead import where_told
 from worker.asking import OutOfMoney
@@ -200,7 +199,7 @@ def test_what_a_question_can_need_is_reckoned_from_the_longest_text_up_to_the_la
 @pytest.mark.parametrize("at", ["its first line", "its last line"])
 def test_the_look_for_the_line_that_tells_it_beside_the_writing_is_reckoned_too(tmp_path, at):
     """Each line stands in that request twice: before the last line those that she has read, before the first one all that is to come. In a book of which every line is read to her."""
-    book, purse = Night(book=BOOKS["koti_chennaya"]), purse_in(tmp_path)
+    book, purse = third_in(tmp_path, nights=2), purse_in(tmp_path)
     notebook, sarvam = notebook_of(club_in(tmp_path), BINA), Sarvam()
     ask = notebook.ask(press(notebook._db, BINA, line=book.first if at == "its first line" else book.nights[-1].last, way="eye"))
     told = told_to(ask, "ದೇಯಿ ಯಾರು?", book, notebook)
