@@ -13,7 +13,8 @@ from book.languages import LANGUAGES
 from book.names import JOINERS, LETTERS, load_names, spelling_pattern
 from worker.asking import NotTaken, OutOfMoney
 from worker.letter import ENGLISH, LETTER, asked_to_put_a_letter
-from worker.smaran.languages import words_for
+from worker.of_a_book import from_english
+from worker.told import sentences
 from worker.writer import NotWhole, write
 
 log = logging.getLogger(__name__)
@@ -78,10 +79,11 @@ class LetterRoad:
         return Put(None, tried=True, spent=False)
 
     def _words_of_the_book(self, source, target):
-        """The words file stands between English and one other language; between two others it has nothing to say."""
+        """What an answer is given of the words file, and not the rows that only a card needs: they are everyday words in a letter, and "Oh, poor thing!" came as "what a sin!". The file
+        stands between English and one other language; between two others it has nothing to say."""
         if ENGLISH not in (source, target):
             return []
-        return words_for(self._night, target if source == ENGLISH else source)["words"]
+        return from_english(sentences(self._night, target if source == ENGLISH else source), self._night.book)["words"]
 
     async def _written(self, purse, messages, most_out):
         try:

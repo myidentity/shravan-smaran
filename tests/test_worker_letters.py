@@ -15,8 +15,9 @@ from tests.worker_stand_ins import Sarvam, now, play, purse_in
 from worker import letters as letters_module
 from worker.letter import asked_to_put_a_letter
 from worker.letters import Put
-from worker.smaran.languages import words_for
+from worker.of_a_book import from_english
 from worker.spending import Payer
+from worker.told import sentences
 
 SENT, CAME = "Shyam was shy, like zibbledorf.", "ಶ್ಯಾಮ್ ನಾಚಿಕೊಂಡಿದ್ದ, ಝಿಬಲ್ ಹಾಗೆ."
 WITHOUT_THE_NAME, ONE_MORE = "ಅವನು ನಾಚಿಕೊಂಡಿದ್ದ.", "ಶ್ಯಾಮ್ ಮತ್ತು ಸಾವಿತ್ರಿ ನಾಚಿಕೊಂಡಿದ್ದರು."
@@ -80,7 +81,7 @@ def test_the_request_is_the_measured_task_with_the_letter_and_the_names_in_it_an
     sarvam = Wire(written("ಮೀರಾ, ಆಲದ ಮರ!"))
     road(sarvam, lambda put, desk: put("Meera, the banyan tree!", friends=("Meera", "Nikhil", "Tre", "")))
     (request,) = sarvam.asked_to_write
-    words = words_for(made_night, "kn")["words"]
+    words = from_english(sentences(made_night, "kn"), made_night.book)["words"]
     assert request["messages"] == asked_to_put_a_letter("Meera, the banyan tree!", "en", "kn", words, ("Meera",))
     assert (request["model"], request["temperature"], request["reasoning_effort"]) == ("sarvam-105b-conversations", 0.2, None)
     assert "ಆಲದ ಮರ" in request["messages"][0]["content"] and "Nikhil" not in repr(request) and "Tre," not in repr(request)
@@ -91,6 +92,40 @@ def test_from_kannada_the_books_words_are_handed_over_too(road):
     sarvam = Wire(written("The banyan tree!"))
     assert road(sarvam, lambda put, desk: put("ಆಲದ ಮರ!", "kn", "en")).words == "The banyan tree!"
     assert "ಆಲದ ಮರ = banyan" in sarvam.asked_to_write[0]["messages"][0]["content"]
+
+
+def handed(road, letter, source):
+    """The line of the request in which words are handed over, or an empty one."""
+    sarvam = Wire(written("The banyan tree!" if source == "kn" else "ಆಲದ ಮರ!"))
+    road(sarvam, lambda put, desk: put(letter, source, {"en": "kn", "kn": "en"}[source]))
+    lines = sarvam.asked_to_write[0]["messages"][0]["content"].splitlines()
+    return next((line for line in lines if line.startswith("These are written so")), "")
+
+
+@pytest.mark.parametrize(("source", "letter"), [
+    ("kn", "ಅಯ್ಯೋ ಪಾಪ!"), ("kn", "ನನಗೆ ಅವನ ಮೇಲೆ ಪಾಪ ಅನಿಸಿತು."), ("kn", "ನನಗೆ ಈಗಲೂ ನಾಚಿಕೆ ಆಗುತ್ತೆ."), ("kn", "ದಿನಾ ಎರಡು ಸುತ್ತು ಹಾಕ್ತೀನಿ."), ("kn", "ಹಾಲು ಕುಡಿದು ಮಲಗು."),
+    ("en", "I fed the cat, and then I had to feed the dog."), ("en", "Three rounds of cards!"), ("en", "What a shame, I missed it."), ("en", "I am ashamed of it."), ("en", "Nobody should commit sin."),
+])  # fmt: skip
+def test_the_words_that_only_a_card_needs_are_handed_to_no_letter(road, source, letter):
+    """They are the book's in a card, and everyday words in a letter: "Oh, poor thing!" came as "what a sin!", and the cat was suckled."""
+    assert handed(road, letter, source) == ""
+
+
+@pytest.mark.parametrize(("source", "letter", "word"), [
+    ("en", "We had a banyan too.", "banyan = ಆಲದ ಮರ"), ("kn", "ನಮ್ಮಲ್ಲೂ ಆಲದ ಮರ ಇತ್ತು.", "ಆಲದ ಮರ = banyan"),
+    ("en", "She kept her vow.", "vow = ವ್ರತ"), ("kn", "ನನ್ನ ಅಜ್ಜಿ ವ್ರತ ಮಾಡ್ತಿದ್ರು.", "ವ್ರತ = vow"), ("en", "My aunt told me.", "aunt = ಅತ್ತೆ"),
+])  # fmt: skip
+def test_the_books_own_things_are_handed_over_as_before(road, source, letter, word):
+    assert word in handed(road, letter, source)
+
+
+@pytest.mark.parametrize(("letter", "an_aunt"), [
+    ("ನಾನು ಇದನ್ನು ಓದಿ ಅತ್ತೆ.", False), ("ಇದನ್ನ ಓದಿ ನಾನು ಅತ್ತೆ", False), ("ನಾನೂ ಅತ್ತೆ 😢", False), ("ನಾನು ಅತ್ತೆ😭😭 ನೀವು?", False), ("ನಾನು ತುಂಬಾ ಅತ್ತೆ\nನೀವು?", False), ("ನಾವು ಅತ್ತೆವು ❤️", False),
+    ("ನನ್ನ ಅತ್ತೆ ಬಂದರು.", True), ("ಅವರು ನನ್ನ ಅತ್ತೆ.", True), ("ನಾನು ಅತ್ತೆ ಮನೆಯಲ್ಲಿ ಓದಿದೆ.", True), ("ನಾನು ಓದಿದೆ\nಜೊತೆಗೆ ನನ್ನ ಅತ್ತೆ 😊", True), ("ನಾನು, ಅತ್ತೆ, ಮಾವ ಓದಿದ್ವಿ.", True),
+])  # fmt: skip
+def test_who_writes_that_she_cried_is_not_handed_the_word_for_an_aunt(road, letter, an_aunt):
+    """One word is both. A letter ends in a heart or a line break where a voice only stops."""
+    assert ("ಅತ್ತೆ = aunt" in handed(road, letter, "kn")) is an_aunt
 
 
 def test_a_friends_name_with_an_ending_is_handed_over():

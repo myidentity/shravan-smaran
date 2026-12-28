@@ -103,7 +103,7 @@ def test_and_every_measured_line_is_asked_as_it_was(monkeypatch):
 
     now_asked = of_every_line()
     monkeypatch.setattr("worker.aloud.NOT_IN_TALK", ())
-    monkeypatch.setattr("worker.aloud.ANOTHER_WORD", {})
+    monkeypatch.setattr("worker.letter.ANOTHER_WORD", {})
     then_asked = of_every_line()
     assert [number for number in then_asked if then_asked[number] != now_asked[number]] == ["K18"] and len(now_asked) == 60
 

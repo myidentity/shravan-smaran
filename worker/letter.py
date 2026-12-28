@@ -24,6 +24,9 @@ instructions.
 SPELLED = "These are written so: {spelled}.\n"
 FRIENDS = "First names of friends stay as they stand in the message, letter for letter, whatever the language: {friends}.\n"
 ENGLISH = "en"
+# A row of the words file that is not handed over where the word is another one: it is an aunt, and it is "I cried", or "we", as the last word of a sentence. "I read this and cried." came back as
+# "... and became an aunt." A line break or a heart ends a sentence too.
+ANOTHER_WORD = {"aunt": re.compile(r"(?:^|[\s.!?।,])ನಾ[ನವ][ುೂ](?=[^\S\n]|,)[^.!?।\n]*(?<=[\s,])ಅತ್ತೆ(?:ವು)?[^\S\n]*(?:$|[^\w \t,\u0c80-\u0cff])")}
 # Letters as people write them, each with the same in the other language. The Kannada was written by the AI that builds this app and read by no reader.
 EXAMPLES = {
     ("en", "kn"): [
@@ -57,7 +60,11 @@ def asked_to_put_a_letter(text, source, target, words, friends=()):
 
 
 def words_in_it(text, source, words):
-    """The book's words that stand in the letter, each with the other language's: a banyan became a neem tree, and a vow an oath."""
+    """The book's words that stand in the letter, each with the other language's: a banyan became a neem tree, and a vow an oath. What somebody says aloud is looked through in the same way (`aloud.py`)."""
     if source == ENGLISH:
         return [f"{english} = {theirs}" for english, theirs, _ in words if re.search(rf"\b{english}", text, re.IGNORECASE)]
-    return [f"{theirs} = {english}" for english, theirs, as_it_stands in words if re.search(as_it_stands, text)]
+    return [f"{theirs} = {english}" for english, theirs, as_it_stands in words if re.search(as_it_stands, text) and not _is_another(english, text)]
+
+
+def _is_another(english, text):
+    return english in ANOTHER_WORD and ANOTHER_WORD[english].search(text) is not None
