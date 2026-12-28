@@ -8,6 +8,7 @@ from tests.stand_in import refused, written
 from tests.worker_stand_ins import AT_ONCE
 
 HID = "Shyam hid the key in the well."  # what a friend has wrong: it was under the mat, line 5
+ACROSS = {"English": "She put it into English.", "Kannada": "ಅವಳ ಮಾತು ಕನ್ನಡದಲ್ಲಿ."}  # what a line for another's page comes to, where a test says nothing else
 ANSWER = "en\tHe hid it under the mat.\nkn\tಅವನು ಅದನ್ನು ಚಾಪೆಯ ಕೆಳಗೆ ಬಚ್ಚಿಟ್ಟ."
 WRONG = {  # a remark that is put right with line 5
     "claim": 0.9, "read": 0.95, "whole": 0.95, "right": 0.05, "line": 5, "sure": 0.8, "none": 0.05, "before": 0.1,
@@ -20,11 +21,12 @@ ASKED = {"itself": 0.05, "later": 0.05, "told": 0.9, "about": "story", "about_su
 
 class Sarvam:
     """`of`: {a piece of a remark or a question: the scores that differ for it}. `goes_wrong`: {name of a request: an error, or the
-    seconds that it takes}. `english` and `answers`: what is written."""
+    seconds that it takes}. `english`, `answers` and `lines`: what is written, `lines` for the page of another: {what was said: what comes, or a list of
+    what comes the first time, the second}; each may be (the seconds more that it takes, what comes)."""
 
-    def __init__(self, of=None, english=None, answers=(), goes_wrong=None, **scores):
+    def __init__(self, of=None, english=None, answers=(), goes_wrong=None, lines=None, **scores):
         self.scores, self.of = WRONG | ASKED | scores, of or {}
-        self.english, self.answers = english or {}, list(answers)
+        self.english, self.answers, self.lines = english or {}, list(answers), lines or {}
         self.goes_wrong = goes_wrong or {}
         self.asked_to_check, self.asked_to_write = [], []  # [(name of the request, the request)]
         self.under_way = self.most_at_once = self.too_many = 0
@@ -53,12 +55,18 @@ class Sarvam:
 
     async def _write(self, **request):
         text = request["messages"][0]["content"]
-        name = "english" if text.startswith("A member") else "answer"
+        name = "english" if text.startswith("A member") else "line" if text.startswith("Friends in a book club") else "answer"
         self.asked_to_write.append((name, request))
         await self._takes_its_time(name)
         if name == "english":
             heard = text.split("What was said: ")[1].strip()
             return written(self.english.get(heard, "He said so."))
+        if name == "line":
+            came = self.lines.get(request["messages"][-1]["content"], next(line for into, line in ACROSS.items() if f"You put it into {into}" in text))
+            came = came.pop(0) if isinstance(came, list) else came
+            seconds, came = came if isinstance(came, tuple) else (0.0, came)
+            await asyncio.sleep(seconds)
+            return written(came)
         answer = self.answers.pop(0) if self.answers else ANSWER
         if isinstance(answer, Exception):
             raise answer

@@ -11,6 +11,9 @@ class UnderWay:
     def __iter__(self):
         return iter(self._tasks)
 
+    def __len__(self):
+        return len(self._tasks)
+
     def begin(self, request, silent):
         """Start a request, and count it as failed after so many silent seconds. Wait for it with `asyncio.shield`."""
         task = asyncio.create_task(asyncio.wait_for(request, silent))

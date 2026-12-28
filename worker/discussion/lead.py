@@ -13,6 +13,7 @@ from book.prices import hearing_cost
 from server.db import new_number
 from worker.alarm import Alarm, now
 from worker.asking import OutOfMoney
+from worker.discussion.across import Across
 from worker.discussion.heard import Heard
 from worker.discussion.member import Member
 from worker.discussion.telling import Telling
@@ -35,13 +36,15 @@ LOOK_AGAIN = 0.1
 
 class Lead(Telling, Typed):
     """`tell(message, people)` hands a message to the pages of these people, or to everybody's; `open_ear` is `Member`'s. `silent_in`: the
-    languages in which nobody is put right who has not asked. `was_played(moment)`: what one whom the app plays said then."""
+    languages in which nobody is put right who has not asked. `was_played(moment)`: what one whom the app plays said then. `across`: from which
+    language into which what is said aloud is put onto the others' pages."""
 
-    def __init__(self, record, facts, answers, voice, open_ear, tell, silent_in=(), was_played=lambda moment: ""):
+    def __init__(self, record, facts, answers, voice, open_ear, tell, silent_in=(), was_played=lambda moment: "", across=()):
         self._record, self._facts, self._answers, self._voice = record, facts, answers, voice
         self._open_ear, self._tell_pages, self._silent_in = open_ear, tell, silent_in
         self._was_played = was_played
         self._in_call = set()
+        self._across = Across(record, facts.night, facts.requests, self._in_call, self._tell, across)
         self._members = {}  # {person: whose microphone is open}
         self._left_at = 0.0  # when somebody whose microphone is closed by now was last speaking
         self._asking = []  # who has pressed "Ask Svaram" and not finished, the newest last
@@ -151,7 +154,9 @@ class Lead(Telling, Typed):
             self.asks_no_more(member)
             self._tell("nothing", [member.person])
             return
-        self._takes(member.person, member.language, text, asks, now() if member.speaks else member.quiet_since)
+        at = now() if member.speaks else member.quiet_since
+        self._takes(member.person, member.language, text, asks, at)
+        self._across.said(member.person, member.language, text, at)
 
     def _takes(self, person, language, text, asks, at, written_in=None, **more):
         """What somebody has said or typed is whole: into English, and in line to be written down. `written_in`: the language of its letters, where they were typed."""
@@ -383,4 +388,4 @@ class Lead(Telling, Typed):
         for alarm in self._comes_soon.values():
             alarm.stop()
         members = [member.close() for member in self._members.values()]
-        await asyncio.gather(*self._works, *members, return_exceptions=True)
+        await asyncio.gather(*self._works, *members, self._across.close(), return_exceptions=True)

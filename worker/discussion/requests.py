@@ -14,6 +14,8 @@ from worker.under_way import UnderWay
 from worker.writer import write
 
 TOKENS_A_LANGUAGE = 300  # of an answer: forty words, now and then written twice
+BESIDE_A_LINE = 1  # request may be under way when a line for another's page begins: Sarvam refuses the sixth at once, and the three checks of a remark begin together
+LOOK_AGAIN = 0.05
 
 
 class Requests:
@@ -29,9 +31,12 @@ class Requests:
         most = TOKENS_A_LANGUAGE * languages
         return asyncio.shield(self._under_way.begin(write(self._client, self.purse, messages, most), silent))
 
-    def line(self, messages, most_out, silent):
-        """What somebody said, for the page of another (`worker/aloud.py`): one request and no more, so that whoever asks counts them."""
-        return asyncio.shield(self._under_way.begin(write(self._once, self.purse, messages, most_out), silent))
+    async def line(self, messages, most_out, silent):
+        """What somebody said, for the page of another (`worker/aloud.py`): one request and no more, so that whoever asks counts them. It waits until there is room
+        for it and for whatever Svaram may have to ask meanwhile; `silent` counts from then on."""
+        while len(self._under_way) > BESIDE_A_LINE:
+            await asyncio.sleep(LOOK_AGAIN)
+        return await asyncio.shield(self._under_way.begin(write(self._once, self.purse, messages, most_out), silent))
 
     def look(self, state, questions, silent):
         """A check of such a line, the same way."""

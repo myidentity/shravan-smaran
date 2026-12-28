@@ -801,7 +801,8 @@ Every message of the worker's carries `discussion`, the number of the talk it be
 | Worker to page | To | With it | When |
 |---|---|---|---|
 | `hears` | everybody | `people`: ids | an ear has opened or closed: these are the ones whom Svaram hears now |
-| `heard` | everybody | `person` | words of theirs were heard (which, is told to nobody) |
+| `heard` | everybody | `person` | words of theirs were heard (which, stands in no `heard`: whoever reads another language gets them with `put_across`) |
+| `put_across` | each of the others whose page is in another language than it was said in, in theirs | `person`, `language`, `text`, `said` | what `person` said aloud just now: `text` in the reader's language, `said` in the speaker's own words as the ear wrote them, `language` the code of the language in which it was said. All of them are always there |
 | `asked` | everybody | `person` or null | this person is asking Svaram now; null: nobody is |
 | `thinking` | everybody | | the question is complete, or a fact is about to be put right |
 | `says` | each in their own language | `q`, `kind`, `text`, `sentences`, `line`?, `quote`?, `person`? | Svaram begins to say it. `kind`: `answer`, `fact`, `not_told`, `not_known`, `private`, `held`, `no_check`. `sentences`: the same as `text`, one by one. With `fact` the text is always the same few words, that the book has it this way, and beside them stand the number of the book's line and the line itself, in the reader's language, and `person`, whose words that puts right: Svaram says no sentence of its own there |
@@ -826,6 +827,12 @@ Every message of the worker's carries `discussion`, the number of the talk it be
 - Anybody's word stops Svaram's voice. The words stay on the pages until the next `says`.
 - Whoever comes into the call is sent the last `hears` and `asked` once more, and the last `says` if it told nothing that lies after her own furthest line.
 - What a person says in a language in which Svaram puts nobody right by itself (`--only-when-asked-in`) is written down like the rest, and not checked.
+- **What is said aloud, for those who read another language** (`put_across`, `worker/discussion/across.py`). Of each remark and each spoken question, of one word too, whole: for everybody who is in the call as it ends, but not for the
+  speaker and not for those who read the language in which it was said. In the directions that `--put-across` names; for any other, and in an open evening, there is none. It is asked for beside Svaram's own requests and never in their way, and it is
+  a help and no promise: what code sees to be wrong (`worker/aloud.py`), what is not ready six seconds after the last word, and what finds less than Rs 2 left for the talk is sent to nobody, and nobody is told that it was not. The lines of one
+  person come in the order in which she said them. What another's loudspeaker brings back into a microphone is no line of whoever holds that one. A typed question is put onto nobody's page.
+- A line stands until the next one comes, whoever said that; nothing of the worker's takes it back. It is written nowhere, and whoever comes into the call later is not sent it. **A page lets one go by** where `person` is the reader or is not in the
+  talk, and where `text` or `said` is empty or is no text.
 
 ## What the server and the worker leave each other in the store
 

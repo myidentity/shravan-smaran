@@ -121,6 +121,31 @@ async def test_a_remark_is_checked_but_not_in_a_language_in_which_svaram_speaks_
     await end(called)
 
 
+@pytest.mark.parametrize(("option", "sent"), [({}, True), ({"put_across": "kn-en"}, True), ({"put_across": "en-kn"}, False), ({"put_across": ""}, False)])
+async def test_what_is_said_aloud_goes_to_the_page_of_whoever_reads_another_language_and_never_to_the_room(called, monkeypatch, option, sent):
+    ears, sent_to = [], []
+    monkeypatch.setattr(discussion_visit, "Ear", lambda listening, purse, hearer, terms: ears.append(EarStandIn("kn", hearer)) or ears[-1])
+    monkeypatch.setenv("WORKER_LIMITS", json.dumps(asdict(Limits(**option))))
+
+    async def publish_data(payload, *, destination_identities, **how):
+        sent_to.append((json.loads(payload), destination_identities))
+
+    called.room.local_participant.publish_data = publish_data
+    (first, anna), (second, bina) = microphone_of(ANNA, called.number, "TR_1"), microphone_of(BINA, called.number, "TR_2")
+    called.room.remote_participants = {one.identity: one for one in (anna, bina)}
+    await visit.visit(called.context)
+    called.room.emit("track_subscribed", SimpleNamespace(sid="TR_2"), second, bina)
+    await until(lambda: ears)
+    ears[0].hearer.speech_began()
+    ears[0].hearer.words("ಹೌದು")
+    ears[0].hearer.speech_ended(quiet_for=1.0)
+    await until(lambda: rows_of(called.db, called.discussion))
+    await asyncio.sleep(0.4)
+    line = {"t": "put_across", "discussion": called.number, "person": BINA, "language": "kn", "text": "She put it into English.", "said": "ಹೌದು"}
+    assert [(message, to) for message, to in sent_to if message["t"] == "put_across"] == ([(line, [f"p-{ANNA}"])] if sent else [])
+    await end(called)
+
+
 async def test_when_only_the_rupees_for_typing_are_left_nobody_is_heard(called, made_up, tmp_path, monkeypatch):  # noqa: F811
     monkeypatch.setenv("WORKER_LIMITS", json.dumps(asdict(Limits(rupees_a_day=10, rupees_for_typing=10))))
     microphone, anna = microphone_of(ANNA, called.number, "TR_1")

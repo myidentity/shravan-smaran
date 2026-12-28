@@ -34,7 +34,9 @@ class EarOf:
 
 
 class ClubSvaram:
-    def __init__(self, room, sarvam, silent_in=()):
+    """`across`: from which language into which what is said aloud is put onto the others' pages; into none unless a walk says so."""
+
+    def __init__(self, room, sarvam, silent_in=(), across=()):
         self.room, self.microphones = room, {}
         self.db = open_db(room.folder / "club.db")
         self.record, purse = Record(self.db, room.number), purse_in(room.folder)
@@ -43,7 +45,7 @@ class ClubSvaram:
         facts, answers = Facts(self.requests, room.night), Answers(self.requests, room.night)
         self.played = Played(self.record, room.night.evening(), self._tell) if self.record.is_evening() else None
         was_played = {"was_played": self.played.was_saying} if self.played else {}
-        self.lead = Lead(self.record, facts, answers, self.voice, lambda language, hearer: EarOf(hearer), self._tell, silent_in, **was_played)
+        self.lead = Lead(self.record, facts, answers, self.voice, lambda language, hearer: EarOf(hearer), self._tell, silent_in, across=across, **was_played)
         if self.played:
             self.played.begin(self.lead)
         self.front = self.played or self.lead  # what the room tells
