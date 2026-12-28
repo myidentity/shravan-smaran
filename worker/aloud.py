@@ -10,7 +10,7 @@ import logging
 import re
 
 from book.languages import LANGUAGES
-from book.names import JOINERS, load_names, spelling_pattern
+from book.names import JOINERS, load_names
 from worker.alarm import now
 from worker.asking import NotTaken, OutOfMoney
 from worker.checks import yes_or_no
@@ -18,6 +18,8 @@ from worker.discussion.names import IN_THE_STORY
 from worker.letter import ENGLISH, words_in_it
 from worker.letters import BYTES_A_LETTER, as_a_word, names_of_the_story, script_of, scripts_in
 from worker.not_met import not_met
+from worker.of_a_book import from_english
+from worker.told import sentences
 
 log = logging.getLogger(__name__)
 
@@ -36,17 +38,20 @@ in {source}, and a machine wrote it down. You put it into {target} for a friend 
 
 They stay hers: "I" stays "I", "my mother" stays "my mother", "we" stays "we", "you" stays "you". Never tell about the
 speaker as "he" or "she". Where she does not say whose mother she means, do not say it either: "the mother".
-All of it and no more: nothing added, nothing left out, every number as she said it, nothing put right even where it is
-wrong about the story, nothing softened or made more polite. A question stays a question: do not answer it. One or two
-words stay one or two words. An {english} word in the middle of it is a word like the others.
+Who does it to whom stays the same: who hears, sees, asks or calls, and who is heard, seen, asked or called.
+All of it and no more: every person, thing, place and number that she names stands in it, nothing is added, nothing put right
+even where it is wrong about the story, nothing softened or made more polite. A question stays a question: do not answer it.
+Write whole and right sentences of spoken {target}, never word for word. A cry, or an answer of one or two words, becomes what
+people cry or answer in {target} at such a moment, and stays as short. An {english} word in the middle of it is a word like
+the others.
 {names}Give her words in {target} and nothing else: no heading, no quotation marks around them, no note, no word of these
 instructions.
 """
 STORY = (
-    "People and places of the story are written so: {spelled}. The machine may have misheard one of these; then write it as it is written here. "
+    "People and places of the story are written so, letter for letter: {spelled}. The machine may have misheard one of these; then write it as it is written here. "
     "Guess at nothing else.\n"
 )
-BOOK_WORDS = "These words are the book's: {spelled}.\n"
+BOOK_WORDS = "In the book these are the same: {spelled}. Write them so where she means just that.\n"
 FRIENDS = "First names of the friends in this talk: {friends}. Where one of them is named, write the name as it stands here, letter for letter, whatever the language.\n"
 # As people say it, each with the same in the other language. The Kannada was written by the AI that builds this app and read by no reader.
 EXAMPLES = {
@@ -54,11 +59,15 @@ EXAMPLES = {
         ("Yeah, me too.", "ಹೌದು, ನನಗೂ ಹಾಗೇ."),
         ("My father used to sing that when we were small.", "ನಾವು ಚಿಕ್ಕವರಿದ್ದಾಗ ನನ್ನ ಅಪ್ಪ ಅದನ್ನ ಹಾಡ್ತಿದ್ರು."),
         ("Did you hear how the mother asked him?", "ತಾಯಿ ಅವನನ್ನ ಹೇಗೆ ಕೇಳಿದಳು ಅಂತ ನೀವು ಕೇಳಿದ್ರಾ?"),
+        ("Oh my goodness!", "ಅಯ್ಯೋ ದೇವರೇ!"),
+        ("Did he understand her?", "ಅವನಿಗೆ ಅವಳ ಮಾತು ಅರ್ಥ ಆಯ್ತಾ?"),
     ],
     ("kn", "en"): [
         ("ಹೌದು, ನನಗೂ ಹಾಗೇ.", "Yeah, me too."),
         ("ನಾವು ಚಿಕ್ಕವರಿದ್ದಾಗ ನನ್ನ ಅಪ್ಪ ಅದನ್ನ ಹಾಡ್ತಿದ್ರು.", "My father used to sing that when we were small."),
         ("ತಾಯಿ ಅವನನ್ನ ಹೇಗೆ ಕೇಳಿದಳು ಅಂತ ನೀವು ಕೇಳಿದ್ರಾ?", "Did you hear how the mother asked him?"),
+        ("ಅಯ್ಯೋ ದೇವರೇ!", "Oh my goodness!"),
+        ("ಅವನಿಗೆ ಅವಳ ಮಾತು ಅರ್ಥ ಆಯ್ತಾ?", "Did he understand her?"),
     ],
 }
 SAYS_THE_SAME = (
@@ -77,9 +86,17 @@ def names_met(night, line):
     return [name for name in load_names() if name.kind in IN_THE_STORY and name not in later]
 
 
+def words_of_things(night, source, target):
+    """The rows of the words file that a line is given: the banyan, the vow, the lighthouse. The other rows, which a letter and a card are given too, are verbs and words of
+    every day: "ashamed" came back in its bare form in the middle of a sentence, and "poor thing", the word for a sin, as a sin."""
+    if ENGLISH not in (source, target):
+        return []
+    return from_english(sentences(night, target if source == ENGLISH else source), night.book)["words"]
+
+
 def asked_to_put_across(said, source, target, names, friends, words=()):
     """The messages for the model that writes. `names`: the story's, as `names_met` gives them; `friends`: the first names of the club's people as each was typed;
-    `words`: the rows of the words file, as a letter is given them."""
+    `words`: what `words_of_things` gives."""
     if source == target:
         raise ValueError("what was said is put into another language than its own")
     into = LANGUAGES[target].name
@@ -126,7 +143,7 @@ def fault_of(line, said, source, target, names, friends):
     if _gives_back(line):
         return "the task"
     there = names_of_the_story(said, {source, ENGLISH}).intersection(names)
-    if not all(spelling_pattern(name, target).search(line) for name in there):
+    if not there <= names_of_the_story(line, {target}):
         return "names"
     if len(line) > _longest(said):
         return "too long"

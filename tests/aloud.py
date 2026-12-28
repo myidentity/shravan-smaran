@@ -42,13 +42,12 @@ from book.say import MODEL as VOICE_MODEL
 from book.say import request_for, speak
 from tests.aloud_lines import CALLED, LINES
 from worker.alarm import now
-from worker.aloud import IN_TIME, fault_of, names_met, put_across
+from worker.aloud import IN_TIME, fault_of, names_met, put_across, words_of_things
 from worker.asking import Purse, asked
 from worker.discussion.member import Member
 from worker.discussion.requests import Requests
 from worker.ear import RATE, Ear, Listening
 from worker.room import FRAME_MS, for_the_ear
-from worker.smaran.languages import words_for
 
 COMMAND = "aloud"
 LINE = 354  # how far the talk has come: to the end of the first milestone
@@ -61,7 +60,8 @@ GIVES_UP = 12.0  # seconds of silence after which nothing more is waited for
 MORE = 0.5  # seconds of silence after a remark has ended: a slow voice may go on
 QUIET = 0.02  # of the loudest: what is softer is no word
 SOUND_A_LINE = 5.5  # seconds an ear is open for one line, about: for what it says before it asks
-A_LINE = 0.006  # rupees, about: written and checked
+A_LINE = 0.0085  # rupees, about: written and checked
+APART = 1.2  # seconds from one line to the next: from about sixty requests in a minute on Sarvam's chat model answers 429. The wait is between the lines, and in no line's seconds
 
 
 class Hears:
@@ -132,7 +132,7 @@ class Noted(Requests):
 class Measure:
     def __init__(self, client, purse, night):
         self._client, self._purse, self._night = client, purse, night
-        self._names, self._words = names_met(night, LINE), words_for(night, "kn")["words"]
+        self._names, self._words = names_met(night, LINE), words_of_things(night, "kn", "en")
 
     async def across(self, one, source):
         """One remark on its way: what is shown with the check and without it, each with its seconds from the last word."""
@@ -202,11 +202,13 @@ async def measure(folder, wanted, purse, night, translate):
         for number, kinds, text, stays in LINES[language]:
             if number not in rows:
                 continue
+            next_at = now() + APART
             pieces = [one | await measured.across(one, language) for one in known[number]]
             if language == "kn" and translate:
                 pieces = [one | await measured.translated(one) for one in pieces]
             done.append({"number": number, "language": language, "kinds": kinds, "said": text, "stays": stays, "pieces": pieces})
             (folder / f"run-{run}.json").write_text(json.dumps(done, ensure_ascii=False, indent=1), encoding="utf-8")
+            await asyncio.sleep(max(0.0, next_at - now()))
     return done
 
 

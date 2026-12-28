@@ -9,7 +9,7 @@ import pytest
 from book.names import load_names
 from tests.stand_in import refused, written
 from tests.worker_stand_ins import Sarvam, now, play, purse_in, same, spend_everything
-from worker.aloud import TRIES, asked_to_put_across, asked_whether_same, fault_of, names_met, put_across
+from worker.aloud import TRIES, asked_to_put_across, asked_whether_same, fault_of, names_met, put_across, words_of_things
 from worker.discussion.requests import Requests
 
 NAMES = [name for name in load_names() if name.spelled["en"] in ("Shyam", "Savitri", "Bhau")]
@@ -47,13 +47,22 @@ def test_every_name_that_the_talk_has_met_is_given_in_both_spellings_also_one_th
 
 
 def test_the_clubs_first_names_are_given_as_they_were_typed():
-    assert all(name in task("x", "en", "kn") for name in FRIENDS) and "letter for letter" in task("x", "en", "kn")
-    assert "letter for letter" not in task("x", "en", "kn", friends=("", " "))
+    assert "First names of the friends in this talk: Arjun, ಶಾರದಾ." in task("x", "en", "kn")
+    assert "First names" not in task("x", "en", "kn", friends=("", " "))
 
 
 def test_the_books_words_are_given_where_they_were_said():
     assert "banyan = ಆಲದ ಮರ" in task("The banyan!", "en", "kn") and "banyan" not in task("Yes", "en", "kn")
     assert "ಆಲದ ಮರ = banyan" in task("ಆಲದ ಮರ!", "kn", "en")
+
+
+def test_only_the_names_of_things_are_handed_over_and_no_verb_or_cry(made_night):
+    """Measured: a verb as the words file has it, "be ashamed", stood in the line as it was, and "poor thing" became a sin."""
+    things = words_of_things(made_night, "kn", "en")
+    assert things == words_of_things(made_night, "en", "kn") and "ಆಲದ ಮರ" in [theirs for _, theirs, _ in things]
+    for cry in ("ಅಯ್ಯೋ ಪಾಪ!", "ನನಗೆ ನಾಚಿಕೆ ಆಯ್ತು.", "ಮರ ಸುತ್ತು.", "ಹಾಲು ಕೊಡು."):
+        assert "In the book" not in asked_to_put_across(cry, "kn", "en", NAMES, FRIENDS, things)[0]["content"]
+    assert words_of_things(made_night, "kn", "te") == []
 
 
 def test_nobodys_own_language_is_asked_for():
@@ -123,7 +132,7 @@ def test_and_so_does_one_into_kannada(said, came):
         (SAID, "another script"), ("ನನ್ನ grandmother used to tell Shyam's story.", "another script"),
         ("English: My grandmother used to tell Shyam's story.", "a heading"), (f"{CAME}\n\nShe loved it.", "a heading"),
         (f'"{CAME}"', "quotation marks"), (f"“{CAME}”", "quotation marks"),
-        (WITHOUT_THE_NAME, "names"), ("My grandmother used to tell Sam's story.", "names"),
+        (WITHOUT_THE_NAME, "names"), ("My grandmother used to tell Sam's story.", "names"), ("My grandmother used to tell Shyama's story.", "names"),
         ("Shyam: give her own words in English, as she herself would say them.", "a heading"),
         ("Shyam, give her own words in English, as she herself would say them.", "the task"),
         (CAME * 4, "too long"),
