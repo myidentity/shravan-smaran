@@ -30,7 +30,7 @@ says to the page and to the store: [server/MESSAGES.md](../server/MESSAGES.md).
 | `written.py`, `in_writing.py` | a question in writing, from the page to its answer in the store |
 | `talk_in_writing.py` | a question that is asked aloud by somebody who reads the text herself: answered in writing |
 | `letters.py`, `letter.py` | a letter of somebody in a club, put into another reader's language: the way there and code's look at what came; what the model is asked. In the server's process too |
-| `aloud.py` | what somebody says aloud in a talk, put into the language of another who is in it: what the model is asked, code's look at what came, two requests at most in six seconds. Nothing asks for it yet but its measure, `tests/aloud.py` |
+| `aloud.py` | what somebody says aloud in a talk, put into the language of another who is in it: what the model is asked, code's look at what came, two requests at most in six seconds. `discussion/across.py` asks for it, and its measure, `tests/aloud.py` |
 | `shelf.py` | asking the shelf for a book: who waits for an answer, what it may cost, how long it may take. Nothing of it is kept. In the server's process too |
 | `suits.py` | which books suit a request: put into English where it is not, found by numbers (`embeddinggemma-2`), chosen among the nearest five by `sarvam-105b-conversations`, and held against their rows by `sarvam-prism` |
 | `clubs_asked.py` | the same asking over the clubs that anybody may join: what the models are told of a club, what no sentence may say of one, and the clubs' numbers, made of their rows and held in memory alone |
@@ -83,6 +83,8 @@ A club's talk, in `discussion/`:
 | `telling.py` | a part of `lead.py`: what the pages are told, each in their own language |
 | `played.py` | the turns of the three whom the app plays at the open evening: which begins when, and when it is over; from there each goes the way of a person's remark |
 | `member.py` | what one person says, piece by piece, until it is a whole remark or question |
+| `across.py` | what one says aloud, for the pages of those of the others who read another language: who gets it, in which order, and that it is never in Svaram's way; how it is written is `aloud.py`, above |
+| `came_back.py` | another's voice that came out of a loudspeaker and back through somebody's microphone: known where the two ears write different letters. Only `across.py` asks |
 | `facts.py` | a remark against the book: many conditions, and all must hold before anybody is put right |
 | `memory.py` | a remark about the speaker's own life, which is never put right |
 | `answers.py` | an answer to "Ask Svaram": written, checked and decided as in private |
@@ -91,11 +93,14 @@ A club's talk, in `discussion/`:
 | `rows.py` | an answer in several languages, as the model writes it |
 | `names.py`, `echo.py` | names of the story that were misheard; Svaram's own voice in somebody's microphone |
 | `played.py` | at an open evening: leads the turns of the three whom the app plays, and hands each to `lead.py` like what a person has said |
-| `record.py`, `requests.py` | the talk in the store; one request to Sarvam, with its time |
+| `record.py`, `requests.py` | the talk in the store; one request to Sarvam, with its time. A line for another's page waits while more than one other is on its way |
 
 What the three say was made once, by `open_evening/`: `python -m worker.open_evening`. Nothing in there runs at a visit.
 
 How it is asked whether a remark tells a fact of the story stands for each language in `CLAIM_ASKED` in `facts.py`. What is said in the languages of
 `--only-when-asked-in` is written down and not checked. `python -m tests.facts --help` measures the checks.
+
+`--put-across` names from which language into which what is said aloud is put onto the others' pages; with nothing behind it no line is asked for. A direction can be named only once it was measured (`python -m tests.aloud --help`), and then it
+stands in `DIRECTIONS` in `server/limits.py` and has its wording in `aloud.py`.
 
 `talk.py`, `desk.py`, `judge.py` and `echo_guard.py`, and in `discussion/` all but `visit.py` and `room.py`, know nothing of LiveKit. The tests run them by a made-up clock.

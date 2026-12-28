@@ -168,7 +168,8 @@ A command makes a club too. It prints two addresses: the club's link, for everyb
 ```
 
 In a talk Svaram checks each remark by itself, and is silent on most ([how well](#what-does-not-work-yet)). `run.py start --only-when-asked-in en,kn` stops
-that for what is said in the languages you name: there it answers only when it is asked.
+that for what is said in the languages you name: there it answers only when it is asked. What is said aloud there is also put onto the page of whoever reads the other language ([a talk in two
+languages](#a-talk-in-two-languages)); `run.py start --put-across=` switches that off, and `--put-across en-kn` leaves only English into Kannada.
 
 A question aloud costs 30 to 70 paise, most of it for the voice; one in writing about 13, and as much again or more when its answer is read aloud.
 
@@ -296,6 +297,17 @@ On a train, or where a browser was told no, one can still ask. By yourself, in a
 **What you type in a talk goes to Svaram alone:** not to the other phones, and not through the app's server. The others see that you ask, and hear and read the answer, as with a question asked aloud; the same checks look at it, and the talk's own rupees pay for it. Your words stay in the field until Svaram has taken them.
 Kannada that is typed on an English screen is understood, and answered in English, the screen's language. A remark cannot be typed: nobody but Svaram would read it.
 
+### A talk in two languages
+
+A grandmother speaks Kannada in a club's talk, and her grandson reads the book in English. He hears her voice, and beside her name stands what she said, in English, with her own words small under it and a sign that AI put it there. What he says
+stands on her page in Kannada in the same way. Whoever reads the language in which it was said gets nothing: they have heard it. One line stands at a time, the newest; it goes with the next one, and after half a minute at the latest. A question to Svaram that is asked aloud goes the same way; one that is typed goes to nobody but Svaram.
+
+Sarvam's ear writes down what was said, and `sarvam-105b-conversations` puts it into the other language with a task of its own ([worker/aloud.py](worker/aloud.py)): it is given those words, the names of the story that the talk has come to, the first names of the club, a few of the book's words where they were said, and nothing else of the talk. Code looks at its letters, its length
+and the names of the story in it; no model checks it. **It comes within six seconds of the last word or not at all,** and nothing on the page says that one is missing. In a talk of sixteen such lines with the real models, but without a voice and an ear, all sixteen came, half of them within 1.9 seconds of the last word and the last after 2.2, and Svaram's own checks and answers took
+no longer than without them. A line costs 0.7 paise; when a club has less than two rupees left for the day, there are none, so that Svaram can still be asked.
+
+It is there for English and Kannada, both ways. **From Kannada into English about one line in seven said something else when it was measured** ([how, and which](#what-does-not-work-yet)). At the open evening there is none: the three who are played speak the guest's language.
+
 ### Letters
 
 A club that never finds one hour together reads apart and writes: after a milestone each can write a few lines to the others, and each reads them in the language they read the book in.
@@ -346,7 +358,7 @@ reads, by ear and by eye. Each number is an option of `run.py start`. What the k
 |---|---|---|---|
 | Minutes in calls, Svaram's counted | 20 `--minutes-a-person` | 60 `--minutes-an-address` | 300 `--minutes-a-day`; a club 150 `--minutes-a-club`; one visit to the open evening 10 `--minutes-a-visit`, all of them 100 `--minutes-for-visits` |
 | Calls open at one moment | 1 `--calls-a-person` | 3 `--calls-an-address` | 8 `--calls-at-once` |
-| Rupees at Sarvam | 8 `--rupees-a-person` | 20 `--rupees-an-address` | 40 `--rupees-a-day`, the last 10 for asking in writing `--rupees-for-typing`; a club 15 `--rupees-a-club`; one visit 3 `--rupees-a-visit`, all of them 15 `--rupees-for-visits` |
+| Rupees at Sarvam | 8 `--rupees-a-person` | 20 `--rupees-an-address` | 40 `--rupees-a-day`, the last 10 for asking in writing `--rupees-for-typing`; a club 15 `--rupees-a-club`, of which the last 2 are not for putting what is said in its talk into another language; one visit 3 `--rupees-a-visit`, all of them 15 `--rupees-for-visits` |
 | Questions in writing under way | 1 `--typed-a-person` | 3 `--typed-an-address` | 5 requests at Sarvam `--requests-at-once`, 20 people in line `--typed-in-turn` |
 | New people | | 10 a minute `--people-a-minute`, 200 a day `--people-a-day` | |
 | Rupees at Sarvam for asking either shelf, and for what the guard reads | 1 `--rupees-for-shelf-a-person`, by the address where nobody has begun a book yet | 3 `--rupees-for-shelf-an-address` | 5 `--rupees-for-shelf`, inside the 40 |
@@ -377,6 +389,7 @@ They send nothing to Sarvam or LiveKit and cost nothing. Some drive a real brows
 `python -m tests.alone_day --help` does two days of one person alone in the same way, the second with the server's clock a day ahead, for about three rupees.
 `python -m tests.alone_two_books --help` takes one person from one book into the other and back, for about a rupee.
 `python -m tests.shelf --help` asks the shelf forty-two times, for about sixty paise, or with `--clubs` the shelf of clubs twenty times, for about thirty; `python -m tests.guard --help` shows the guard sixty good and sixty bad sentences for as much; and `python -m tests.about --help` asks Svaram about the book, and with `--only shelf` about the shelf.
+`python -m tests.aloud --help` lets made voices say sixty lines of a talk, hears them and puts each into the other language, for about seven rupees; what the lines say then has to be read.
 `python -m tests.two_letters --help` lets two people of a club that writes send each other a letter, in English and Kannada, for a few paise; it prints no word of a letter and deletes its store.
 
 ## Which file uses which Sarvam product
@@ -399,6 +412,7 @@ They send nothing to Sarvam or LiveKit and cost nothing. Some drive a real brows
 | `worker/smaran/` | `sarvam-105b-conversations`, `sarvam-prism`, `sarvam-105b`, `bulbul:v4-flash` | writes the cards of a milestone, checks each point, puts them into Kannada, reads that back, and says them. `own.py` there asks again, in writing, what you had asked aloud |
 | `worker/discussion/facts.py` | `sarvam-prism`, `sarvam-105b-conversations` | in a talk: is this a fact of the story, does the book have it otherwise, and by which line? The other puts what was said into English for it |
 | `worker/discussion/answers.py` | the same two | answers what is asked in a talk, in the language of each who is there |
+| `worker/aloud.py`, for `worker/discussion/across.py` | `sarvam-105b-conversations` | puts what somebody says aloud in a talk into the language of another who is in it, a second request beside the one for Svaram; no model checks it |
 | `book/vectors.py` | `embeddinggemma-2` | each book of the shelf as numbers, once |
 | `worker/shelf_ear.py` | `saaras:v4` | writes down what is said to the shelf |
 | `worker/suits.py`, for `worker/shelf.py` | `embeddinggemma-2`, `sarvam-105b-conversations`, `sarvam-prism` | which books of the shelf lie near what somebody is in the mood for; which of them suit, and why; whether that is so. `sarvam-105b-conversations` puts what was asked into English for it |
@@ -420,7 +434,7 @@ had asked is deleted then, so that nobody who takes the name reads it. **A lette
 also to who comes into the club later;** through the app's server it goes to Sarvam and back for each other language that is read there, with the names in it and nothing else of the club. In a club that anybody may find it goes to Sarvam once more before that, to the guard, by itself and without your name. It is kept in the app's own file as you
 wrote it and in each of those languages; taken back, its words are deleted there in every language, and only that you wrote one that day is kept. If you leave the club, your place, your questions and your cards stay with you, and what you wrote stays with the club, under your name, and nobody can take it back.
 A question of yours comes back to your own page, as a card, and to nobody else's. **What is said in a talk is heard by everybody in it.** While your microphone is open there,
-it goes to Sarvam too; so does a question that you type there, which goes through LiveKit to Svaram's place in the call and to no other phone; and what you said or typed is kept in the same file, in English, with your number beside it, so that Svaram knows what the talk is about. What
+it goes to Sarvam too, and what it was taken for goes there once more where somebody else in the talk reads in another language, with the story's names and the club's first names: it then stands on their page in that language for half a minute at most, with your own words under it, and is kept nowhere; so does a question that you type there, which goes through LiveKit to Svaram's place in the call and to no other phone; and what you said or typed is kept in the same file, in English, with your number beside it, so that Svaram knows what the talk is about. What
 is said before the book begins, or between two talks, goes only to the others: Svaram is not there. An open evening, with what you said in it, is deleted after its day. **What you ask either shelf is kept nowhere:** it goes through the app's server to Sarvam and back, and stands in no table and no log. No sound is kept. **A scan that the keeper brings goes to Sarvam,** when its price is pressed, without its file's name and without what was said of the book; the file, the reading and what was said of its rights lie on the machine until they are deleted there. Who runs the app can open the file, no other user of that machine can. How each message
 travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page loads its letters from Google Fonts, so Google sees that a browser opened it.
 
@@ -451,6 +465,13 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
 - **A letter can come with another meaning,** about one in twelve in our one measure ([above](#letters)); that is why the writer's own words stand under it. Nobody can answer one letter by itself or write to one
   person, a letter cannot be heard, and nothing tells you outside the app that somebody has written: a small light at "Club" does, when you open it. Svaram does not read letters and says nothing to them, also where
   the story is told wrong in one.
+- **What is said aloud in a talk can stand on the other's page with another meaning, and nobody there sees which line it is** (`python -m tests.aloud`). The speaker's own words stand under it, and whoever does not read that language cannot read them either. Ninety lines, as people say them in a talk, were said by made voices, heard by Sarvam's
+  ear and put across; what each said was read by the AI that builds this app. **From English into Kannada 2 of 30 came with their meaning changed** in the run that counts, after its wording had been mended once, and 4 of 30 before that; at most 3 of 30 was the bar that had been set. **From Kannada into English that bar was missed:** 5 of 30 in the run that counts, and 9 of 60 with
+  another wording. Of three wordings together it was 17 of 120 lines, about one in seven; the app asks in the one that changed the fewest, 3 of 30, and was chosen by those very lines. It is switched on from Kannada into English all the same: that is a decision, and not what the measure says. In four of the 17 the ear had already written something else. Among the
+  worst: "I once told my mother a lie" stood there as "I once told the mother a lie", who is the story's; "Have you never cried?" as "Haven't you ever gone there?"; "Poor thing!", which the ear had taken for "heat", as "Hot."; "He ran off to school" as "One should run to school."; "What would you have done if it were you?" as "What would you have done if you were me?"; and, in the
+  wording that the app uses, "Shyam's mother used to get dizzy" as "Shyam's mother had a headache." and "My grandmother went round a tree just like this too" as "My grandmother used to do rounds like this." Into Kannada "Same!" became "That one.", and whether somebody older is addressed politely there is left to chance.
+  **The voices were made ones, not people's, and no reader of Kannada has read a line.** A model that was asked whether both say the same let too many wrong ones by, and is not asked. Sarvam's own model for translation, `mayura:v1`, changed 8 of the same 30 and cost eight times as much.
+- Where a phone without headphones picks up another's voice, those words are left off the page only where the two read different languages: there the ear writes them in the wrong letters, and code knows them by that. Svaram takes them for a remark of whoever holds that phone, as it always has.
 - **Svaram catches fewer than half of the wrong facts.** Sixty remarks a language were given to it in two rounds (`python -m tests.facts`), the second after its checks
   had been changed. Of twenty wrong facts it spoke at 9 in English, two of them with a sentence of the book that is beside the point, and at 7 in Kannada, each with the right one. Of forty harmless
   remarks a language it corrected one, in English, in the first round, before the change.

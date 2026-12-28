@@ -90,6 +90,7 @@ class Across:
         try:
             self._requests.purse.check(LEFT_FOR_QUESTIONS)
         except OutOfMoney:
+            log.info("discussion %s: what was said is put onto no page: less than Rs %s is left", self._record.number, LEFT_FOR_QUESTIONS)
             return
         names, words = names_met(self._night, self._record.line()), words_given(self._night, said.language, into)
         friends = tuple(self._record.names().values())

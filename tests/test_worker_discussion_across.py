@@ -340,9 +340,11 @@ def test_a_line_that_cannot_be_paid_is_dropped_by_itself_and_svaram_goes_on(run,
 
 
 @pytest.mark.parametrize(("left", "comes"), [(1.99, False), (2.2, True)])
-def test_the_lines_stop_while_the_talk_has_two_rupees_left_so_that_questions_outlive_them(run, tmp_path, left, comes):
+def test_the_lines_stop_while_the_talk_has_two_rupees_left_so_that_questions_outlive_them(run, tmp_path, caplog, left, comes):
     with Ledger(tmp_path / "ledger.jsonl", limit=100).hold("test", "something", 5.0) as entry:
         entry.settle("something", 5.0)
+
+    caplog.set_level(logging.INFO)
 
     async def walk(scene):
         await says()(scene)
@@ -350,6 +352,7 @@ def test_the_lines_stop_while_the_talk_has_two_rupees_left_so_that_questions_out
 
     scene = run(walk, sarvam=sarvam(), purse=purse_in(tmp_path, limit=5.0 + left), across=BOTH)
     assert bool(scene.of("put_across")) is comes is bool(scene.sarvam.asked("line"))
+    assert ("less than Rs 2.0 is left" in caplog.text) is not comes, "whoever runs it finds out why there is none"
     assert scene.of("says")[0].kind == "answer" and not scene.of("cannot")
 
 
