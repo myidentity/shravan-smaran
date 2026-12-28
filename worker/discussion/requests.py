@@ -2,8 +2,12 @@
 nobody waits for it any more."""
 
 import asyncio
+from types import SimpleNamespace
 
-from worker.asking import OutOfMoney
+from sarvamai.core.api_error import ApiError
+
+from book.sarvam import TOO_MANY_REQUESTS
+from worker.asking import NotTaken, OutOfMoney
 from worker.checks import check
 from worker.judge import CHECK_SILENT, WRITER_SILENT
 from worker.under_way import UnderWay
@@ -15,6 +19,7 @@ TOKENS_A_LANGUAGE = 300  # of an answer: forty words, now and then written twice
 class Requests:
     def __init__(self, client, purse):
         self._client, self.purse, self._under_way = client, purse, UnderWay()
+        self._once = _asked_once(client)
 
     def check(self, state, questions):
         """Begins at once; await what it gives back."""
@@ -24,12 +29,38 @@ class Requests:
         most = TOKENS_A_LANGUAGE * languages
         return asyncio.shield(self._under_way.begin(write(self._client, self.purse, messages, most), silent))
 
+    def line(self, messages, most_out, silent):
+        """What somebody said, for the page of another (`worker/aloud.py`): one request and no more, so that whoever asks counts them."""
+        return asyncio.shield(self._under_way.begin(write(self._once, self.purse, messages, most_out), silent))
+
+    def look(self, state, questions, silent):
+        """A check of such a line, the same way."""
+        return asyncio.shield(self._under_way.begin(check(self._once, self.purse, state, questions), silent))
+
     async def end(self):
         """Wait for everything that is on its way: only then is its true cost known."""
         await asyncio.gather(*self._under_way, return_exceptions=True)
 
     async def close(self):
         await self._under_way.close()
+
+
+def _asked_once(client):
+    """The same client, but after a 429 nothing is asked again behind the caller's back (`worker.asking.asked` does)."""
+
+    def once(send):
+        async def request(**with_it):
+            try:
+                return await send(**with_it)
+            except ApiError as refusal:
+                if refusal.status_code == TOO_MANY_REQUESTS:
+                    raise NotTaken("Sarvam refused: too many at once.") from None
+                raise
+
+        return request
+
+    chat, decisions = SimpleNamespace(completions=once(client.chat.completions)), SimpleNamespace(create=once(client.decisions.create))
+    return SimpleNamespace(chat=chat, decisions=decisions)
 
 
 async def all_of(*asked):

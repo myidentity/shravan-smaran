@@ -101,7 +101,7 @@ class LetterRoad:
 def standing_in(friends, words):
     """Those of these first names that stand in the letter as words of their own: Ann is not in "Annual"."""
     words = JOINERS.sub("", words)
-    return [friend for friend in friends if friend.strip() and re.search(_as_a_word(friend), words)]
+    return [friend for friend in friends if friend.strip() and re.search(as_a_word(friend), words)]
 
 
 def fault_of(result, sent, source, target, names):
@@ -109,15 +109,15 @@ def fault_of(result, sent, source, target, names):
     club's people. A line break, a heart and a friend's name in either script are nothing wrong."""
     if not result or not result.strip():
         return "nothing whole"
-    if " ".join(result.split()) == " ".join(sent.split()) or _script(target) not in _scripts(result):
+    if " ".join(result.split()) == " ".join(sent.split()) or script_of(target) not in scripts_in(result):
         if _has_words(sent, source, target, names):
             return "not put into it"
-    if _scripts(result) - _scripts(sent) - {_script(target)}:
+    if scripts_in(result) - scripts_in(sent) - {script_of(target)}:
         return "another script"
     if any(line in " ".join(result.split()) for line in WORDS_OF_THE_TASK):
         return "the task"
     spellings = {source, target, ENGLISH}  # people write a name in Latin letters in any language
-    if not _names_of_the_story(sent, spellings) <= _loosely(result, spellings) or not _names_of_the_story(result, spellings) <= _loosely(sent, spellings):
+    if not names_of_the_story(sent, spellings) <= _loosely(result, spellings) or not names_of_the_story(result, spellings) <= _loosely(sent, spellings):
         return "names"
     if len(result) > _longest(sent):
         return "too long"
@@ -128,11 +128,11 @@ def _longest(sent):
     return TIMES_AS_LONG * len(sent) + LETTERS_MORE
 
 
-def _script(language):
+def script_of(language):
     return LANGUAGES[language].script_name.upper()
 
 
-def _scripts(text):
+def scripts_in(text):
     """The scripts of its letters, as Unicode names them. A mark is no letter: that of a heart belongs to none."""
     return {unicodedata.name(character, "").split(" ")[0] for character in text if unicodedata.category(character).startswith("L")}
 
@@ -142,21 +142,21 @@ def _has_words(sent, source, target, names):
     rest = JOINERS.sub("", sent)
     for name in names:
         if name.strip():
-            rest = re.sub(_as_a_word(name), " ", rest)
+            rest = re.sub(as_a_word(name), " ", rest)
     for name in load_names():
         for language in {source, target, ENGLISH}:
-            rest = re.sub(_as_a_word(name.spelled[language]), " ", rest, flags=re.IGNORECASE)
-    return bool(_scripts(rest))
+            rest = re.sub(as_a_word(name.spelled[language]), " ", rest, flags=re.IGNORECASE)
+    return bool(scripts_in(rest))
 
 
-def _as_a_word(name):
+def as_a_word(name):
     """The name where it begins a word. In Latin letters it ends there too, or before an 's; an Indian language puts an ending on it."""
     name = JOINERS.sub("", name.strip())
     ends = rf"(?![{LETTERS}])" if name.isascii() else ""
     return rf"(?<![{LETTERS}]){re.escape(name)}{ends}"
 
 
-def _names_of_the_story(text, languages):
+def names_of_the_story(text, languages):
     """The names that surely stand in it: Ram is not in "ramble", nor in the Kannada word for comfort. The longest is looked for first."""
     text, found = JOINERS.sub("", text), set()
     for name in sorted(load_names(), key=lambda one: -len(one.spelled[ENGLISH])):

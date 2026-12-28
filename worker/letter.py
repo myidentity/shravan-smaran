@@ -46,7 +46,7 @@ def asked_to_put_a_letter(text, source, target, words, friends=()):
     if source == target:
         raise ValueError("a letter is put into another language than its own")
     names = [f"{name.spelled[source]} = {name.spelled[target]}" for name in names_in_it(text, source)]
-    spelled = [*names, *_words_in(text, source, words)]
+    spelled = [*names, *words_in_it(text, source, words)]
     theirs = [friend for friend in friends if friend in text]
     told = (SPELLED.format(spelled=", ".join(spelled)) if spelled else "") + (FRIENDS.format(friends=", ".join(theirs)) if theirs else "")
     task = LETTER.format(source=LANGUAGES[source].name, target=LANGUAGES[target].name, names=told)
@@ -56,7 +56,7 @@ def asked_to_put_a_letter(text, source, target, words, friends=()):
     return [*messages, {"role": "user", "content": text}]
 
 
-def _words_in(text, source, words):
+def words_in_it(text, source, words):
     """The book's words that stand in the letter, each with the other language's: a banyan became a neem tree, and a vow an oath."""
     if source == ENGLISH:
         return [f"{english} = {theirs}" for english, theirs, _ in words if re.search(rf"\b{english}", text, re.IGNORECASE)]
