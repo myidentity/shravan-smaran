@@ -10,8 +10,9 @@ from tests.worker_discussion_sarvam import ACROSS, HARMLESS, Sarvam
 from tests.worker_discussion_scene import Scene
 from tests.worker_evening_scene import evening, to_the_end  # noqa: F401 (a fixture)
 from tests.worker_stand_ins import ANNA, BINA, CHITRA, play
-from worker.aloud import asked_to_put_across, names_met, words_given
+from worker.aloud import asked_to_put_across, names_met
 from worker.discussion import across
+from worker.letter import words_given
 
 BOTH = (("kn", "en"), ("en", "kn"))
 HERS, HERS_EN = "ನನ್ನ ಅಜ್ಜಿಯೂ ಹೀಗೇ ಮರ ಸುತ್ತುತ್ತಿದ್ದರು.", "My grandmother used to walk round a tree like that too."

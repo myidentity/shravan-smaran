@@ -8,6 +8,8 @@ import re
 
 from book.languages import LANGUAGES
 from worker.into_language import names_in_it
+from worker.of_a_book import from_english
+from worker.told import sentences
 
 LETTER = """\
 You translate a short message from {source} into {target}. A friend wrote it to friends in a book club who know each
@@ -24,7 +26,8 @@ instructions.
 SPELLED = "These are written so: {spelled}.\n"
 FRIENDS = "First names of friends stay as they stand in the message, letter for letter, whatever the language: {friends}.\n"
 ENGLISH = "en"
-# A row of the words file that is not handed over where the word is another one: it is an aunt, and it is "I cried", or "we", as the last word of a sentence. "I read this and cried." came back as
+NOT_HANDED = ("commit sin",)  # rows of the words file: its Kannada word is also what people cry over somebody they pity, and "Oh, poor thing!" came back as "what a sin!"
+# And one that is not handed over where the word is another one: it is an aunt, and it is "I cried", or "we", as the last word of a sentence. "I read this and cried." came back as
 # "... and became an aunt." A line break or a heart ends a sentence too.
 ANOTHER_WORD = {"aunt": re.compile(r"(?:^|[\s.!?।,])ನಾ[ನವ][ುೂ](?=[^\S\n]|,)[^.!?।\n]*(?<=[\s,])ಅತ್ತೆ(?:ವು)?[^\S\n]*(?:$|[^\w \t,\u0c80-\u0cff])")}
 # Letters as people write them, each with the same in the other language. The Kannada was written by the AI that builds this app and read by no reader.
@@ -57,6 +60,17 @@ def asked_to_put_a_letter(text, source, target, words, friends=()):
     for one, same in EXAMPLES.get((source, target), []):
         messages += [{"role": "user", "content": one}, {"role": "assistant", "content": same}]
     return [*messages, {"role": "user", "content": text}]
+
+
+def words_given(night, source, target):
+    """The rows of the words file that may go along with a letter, and with what is said aloud (`aloud.py`), into the other language. Into an Indian language only the names of things, the banyan, the vow: of
+    those that are made for the cards "ashamed" came back in its bare form in the middle of a sentence, and "I fed the cat" as "I suckled the cat". From it the others too, but for `NOT_HANDED`: without them
+    who was ashamed came back as shy. The file stands between English and one other language; between two others it has nothing to say."""
+    if ENGLISH not in (source, target):
+        return []
+    rows = from_english(sentences(night, target if source == ENGLISH else source), night.book)
+    given = [*rows["words"], *(rows.get("on_cards", []) if target == ENGLISH else [])]
+    return [row for row in given if row[0] not in NOT_HANDED]
 
 
 def words_in_it(text, source, words):

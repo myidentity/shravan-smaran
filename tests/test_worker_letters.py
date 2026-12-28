@@ -13,11 +13,9 @@ from tests.stand_in import refused, written
 from tests.test_worker_written import Desk
 from tests.worker_stand_ins import Sarvam, now, play, purse_in
 from worker import letters as letters_module
-from worker.letter import asked_to_put_a_letter
+from worker.letter import asked_to_put_a_letter, words_given, words_in_it
 from worker.letters import Put
-from worker.of_a_book import from_english
 from worker.spending import Payer
-from worker.told import sentences
 
 SENT, CAME = "Shyam was shy, like zibbledorf.", "ಶ್ಯಾಮ್ ನಾಚಿಕೊಂಡಿದ್ದ, ಝಿಬಲ್ ಹಾಗೆ."
 WITHOUT_THE_NAME, ONE_MORE = "ಅವನು ನಾಚಿಕೊಂಡಿದ್ದ.", "ಶ್ಯಾಮ್ ಮತ್ತು ಸಾವಿತ್ರಿ ನಾಚಿಕೊಂಡಿದ್ದರು."
@@ -81,7 +79,7 @@ def test_the_request_is_the_measured_task_with_the_letter_and_the_names_in_it_an
     sarvam = Wire(written("ಮೀರಾ, ಆಲದ ಮರ!"))
     road(sarvam, lambda put, desk: put("Meera, the banyan tree!", friends=("Meera", "Nikhil", "Tre", "")))
     (request,) = sarvam.asked_to_write
-    words = from_english(sentences(made_night, "kn"), made_night.book)["words"]
+    words = words_given(made_night, "en", "kn")
     assert request["messages"] == asked_to_put_a_letter("Meera, the banyan tree!", "en", "kn", words, ("Meera",))
     assert (request["model"], request["temperature"], request["reasoning_effort"]) == ("sarvam-105b-conversations", 0.2, None)
     assert "ಆಲದ ಮರ" in request["messages"][0]["content"] and "Nikhil" not in repr(request) and "Tre," not in repr(request)
@@ -102,13 +100,31 @@ def handed(road, letter, source):
     return next((line for line in lines if line.startswith("These are written so")), "")
 
 
-@pytest.mark.parametrize(("source", "letter"), [
-    ("kn", "ಅಯ್ಯೋ ಪಾಪ!"), ("kn", "ನನಗೆ ಅವನ ಮೇಲೆ ಪಾಪ ಅನಿಸಿತು."), ("kn", "ನನಗೆ ಈಗಲೂ ನಾಚಿಕೆ ಆಗುತ್ತೆ."), ("kn", "ದಿನಾ ಎರಡು ಸುತ್ತು ಹಾಕ್ತೀನಿ."), ("kn", "ಹಾಲು ಕುಡಿದು ಮಲಗು."),
-    ("en", "I fed the cat, and then I had to feed the dog."), ("en", "Three rounds of cards!"), ("en", "What a shame, I missed it."), ("en", "I am ashamed of it."), ("en", "Nobody should commit sin."),
+@pytest.mark.parametrize("letter", [
+    "I fed the cat, and then I had to feed the dog.", "Three rounds of cards!", "What a shame, I missed it.", "I am ashamed of it.", "Nobody should commit sin.",
 ])  # fmt: skip
-def test_the_words_that_only_a_card_needs_are_handed_to_no_letter(road, source, letter):
-    """They are the book's in a card, and everyday words in a letter: "Oh, poor thing!" came as "what a sin!", and the cat was suckled."""
-    assert handed(road, letter, source) == ""
+def test_the_words_that_only_a_card_needs_are_handed_to_no_letter_in_english(road, letter):
+    """In a card they are the book's, in a letter everyday words: the cat was suckled, and three rounds of cards went round a shrine."""
+    assert handed(road, letter, "en") == ""
+
+
+@pytest.mark.parametrize("letter", ["ಅಯ್ಯೋ ಪಾಪ!", "ನನಗೆ ಅವನ ಮೇಲೆ ಪಾಪ ಅನಿಸಿತು."])
+def test_a_cry_of_pity_is_not_handed_the_word_for_a_sin(road, letter):
+    """ "Oh, poor thing!" came as "what a sin!"."""
+    assert handed(road, letter, "kn") == ""
+
+
+@pytest.mark.parametrize(("letter", "word"), [("ನನಗೆ ಈಗಲೂ ನಾಚಿಕೆ ಆಗುತ್ತೆ.", "ನಾಚಿಕೆಪಡು = ashamed"), ("ಶ್ಯಾಮನ ಅಕ್ಕ ಮರಕ್ಕೆ ಸುತ್ತು ಹಾಕಿದಳು.", "ಪ್ರದಕ್ಷಿಣೆ = rounds")])
+def test_from_kannada_the_others_of_them_go_along(road, letter, word):
+    """Without them who was ashamed came as shy, and who went round the tree tied a rope around it."""
+    assert word in handed(road, letter, "kn")
+
+
+@pytest.mark.parametrize(("source", "target"), [("en", "kn"), ("kn", "en")])
+def test_a_letter_is_given_the_same_words_as_what_is_said_aloud(road, made_night, source, target):
+    letter = {"en": "She was ashamed of the vow, the banyan and three rounds.", "kn": "ಆಲದ ಮರ, ವ್ರತ, ನಾಚಿಕೆ, ಪಾಪ, ಸುತ್ತು."}[source]
+    row = handed(road, letter, source).removeprefix("These are written so: ").removesuffix(".")
+    assert row.split(", ") == words_in_it(letter, source, words_given(made_night, source, target))
 
 
 @pytest.mark.parametrize(("source", "letter", "word"), [

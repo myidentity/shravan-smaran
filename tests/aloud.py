@@ -55,11 +55,12 @@ from book.say import MODEL as VOICE_MODEL
 from book.say import request_for, speak
 from tests.aloud_lines import CALLED, LINES, MORE_KANNADA
 from worker.alarm import now
-from worker.aloud import IN_TIME, fault_of, names_met, put_across, words_given
+from worker.aloud import IN_TIME, fault_of, names_met, put_across
 from worker.asking import Purse, asked
 from worker.discussion.member import Member
 from worker.discussion.requests import Requests
 from worker.ear import RATE, Ear, Listening
+from worker.letter import words_given
 from worker.room import FRAME_MS, for_the_ear
 
 COMMAND = "aloud"

@@ -22,8 +22,6 @@ from worker.discussion.names import IN_THE_STORY
 from worker.letter import ENGLISH, words_in_it
 from worker.letters import BYTES_A_LETTER, as_a_word, names_of_the_story, script_of, scripts_in
 from worker.not_met import not_met
-from worker.of_a_book import from_english
-from worker.told import sentences
 
 log = logging.getLogger(__name__)
 
@@ -32,7 +30,6 @@ TRIES = 2  # requests to the model that writes, whatever was wrong with the firs
 SILENT = 2.0  # seconds after which a request counts as failed, so that there is time for the second
 TOO_MANY = 0.6  # seconds to wait where Sarvam said that too many came at once
 SAME = 0.5
-NOT_IN_TALK = ("commit sin",)  # rows of the words file that no line is handed: its Kannada word is also what people cry over somebody they pity, and "poor thing" came back as "Oh, commit sin."
 TIMES_AS_LONG, LETTERS_MORE = 2, 40  # what comes may be so much longer than what was said
 A_RUN = 6  # so many words of the task in a row, and the model has given its instruction back
 
@@ -46,7 +43,6 @@ class Wording(NamedTuple):
     story: str  # how the names of the story are handed over
     things: str  # and the book's words
     examples: tuple = ()  # as people say it, each with the same in the other language
-    every_row: bool = False  # of the words file: the verbs and the words of every day too, which a letter and a card are given
 
 
 # The Kannada of the examples was written by the AI that builds this app and read by no reader.
@@ -102,7 +98,6 @@ instructions.
         ("ನಾವು ಚಿಕ್ಕವರಿದ್ದಾಗ ನನ್ನ ಅಪ್ಪ ಅದನ್ನ ಹಾಡ್ತಿದ್ರು.", "My father used to sing that when we were small."),
         ("ತಾಯಿ ಅವನನ್ನ ಹೇಗೆ ಕೇಳಿದಳು ಅಂತ ನೀವು ಕೇಳಿದ್ರಾ?", "Did you hear how the mother asked him?"),
     ),
-    every_row=True,
 )
 WORDINGS = {("en", "kn"): INTO_KANNADA, ("kn", "en"): FROM_KANNADA}
 NOT_MEASURED = INTO_KANNADA._replace(examples=())  # any other direction: no line of one is to be shown before it is measured
@@ -122,19 +117,9 @@ def names_met(night, line):
     return [name for name in load_names() if name.kind in IN_THE_STORY and name not in later]
 
 
-def words_given(night, source, target):
-    """The rows of the words file that go along, as each direction was measured. Into Kannada only the names of things, the banyan, the vow: of the others "ashamed" came
-    back in its bare form in the middle of a sentence. From Kannada all of them went along, and stay, though they pull at a line there too; but for `NOT_IN_TALK`."""
-    if ENGLISH not in (source, target):
-        return []
-    rows = from_english(sentences(night, target if source == ENGLISH else source), night.book)
-    given = [*rows["words"], *(rows.get("on_cards", []) if _wording(source, target).every_row else [])]
-    return [row for row in given if row[0] not in NOT_IN_TALK]
-
-
 def asked_to_put_across(said, source, target, names, friends, words=()):
     """The messages for the model that writes. `names`: the story's, as `names_met` gives them; `friends`: the first names of the club's people as each was typed;
-    `words`: what `words_given` gives."""
+    `words`: what `letter.words_given` gives."""
     if source == target:
         raise ValueError("what was said is put into another language than its own")
     into = LANGUAGES[target].name

@@ -15,8 +15,9 @@ from tests.aloud import ALL, LINE
 from tests.aloud_lines import CALLED
 from tests.stand_in import refused, written
 from tests.worker_stand_ins import Sarvam, now, play, purse_in, same, spend_everything
-from worker.aloud import asked_to_put_across, asked_whether_same, fault_of, names_met, put_across, words_given
+from worker.aloud import asked_to_put_across, asked_whether_same, fault_of, names_met, put_across
 from worker.discussion.requests import Requests
+from worker.letter import words_given
 
 NAMES = [name for name in load_names() if name.spelled["en"] in ("Shyam", "Savitri", "Bhau")]
 FRIENDS = ("Arjun", "ಶಾರದಾ")
@@ -102,7 +103,7 @@ def test_and_every_measured_line_is_asked_as_it_was(monkeypatch):
         return {number: asked_to_put_across(text, "kn", "en", names_met(Night(), LINE), CALLED, words) for number, _, text, _ in ALL["kn"]}
 
     now_asked = of_every_line()
-    monkeypatch.setattr("worker.aloud.NOT_IN_TALK", ())
+    monkeypatch.setattr("worker.letter.NOT_HANDED", ())
     monkeypatch.setattr("worker.letter.ANOTHER_WORD", {})
     then_asked = of_every_line()
     assert [number for number in then_asked if then_asked[number] != now_asked[number]] == ["K18"] and len(now_asked) == 60

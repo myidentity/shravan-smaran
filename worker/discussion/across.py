@@ -9,9 +9,10 @@ import logging
 from dataclasses import dataclass
 
 from worker.alarm import now
-from worker.aloud import IN_TIME, names_met, put_across, words_given
+from worker.aloud import IN_TIME, names_met, put_across
 from worker.asking import OutOfMoney
 from worker.discussion.came_back import their_own
+from worker.letter import words_given
 
 log = logging.getLogger(__name__)
 

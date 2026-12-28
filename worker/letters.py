@@ -12,9 +12,7 @@ from typing import NamedTuple
 from book.languages import LANGUAGES
 from book.names import JOINERS, LETTERS, load_names, spelling_pattern
 from worker.asking import NotTaken, OutOfMoney
-from worker.letter import ENGLISH, LETTER, asked_to_put_a_letter
-from worker.of_a_book import from_english
-from worker.told import sentences
+from worker.letter import ENGLISH, LETTER, asked_to_put_a_letter, words_given
 from worker.writer import NotWhole, write
 
 log = logging.getLogger(__name__)
@@ -62,7 +60,7 @@ class LetterRoad:
         return Put(None, tried=True, spent=False)
 
     async def _try(self, words, source, target, friends, payer):
-        messages = asked_to_put_a_letter(words, source, target, self._words_of_the_book(source, target), standing_in(friends, words))
+        messages = asked_to_put_a_letter(words, source, target, words_given(self._night, source, target), standing_in(friends, words))
         purse, most_out = self._spending.letters_purse(payer), BYTES_A_LETTER * _longest(words)
         async with self._places:
             turn = self._turns.next(places=1)
@@ -77,13 +75,6 @@ class LetterRoad:
             finally:
                 turn.end()
         return Put(None, tried=True, spent=False)
-
-    def _words_of_the_book(self, source, target):
-        """What an answer is given of the words file, and not the rows that only a card needs: they are everyday words in a letter, and "Oh, poor thing!" came as "what a sin!". The file
-        stands between English and one other language; between two others it has nothing to say."""
-        if ENGLISH not in (source, target):
-            return []
-        return from_english(sentences(self._night, target if source == ENGLISH else source), self._night.book)["words"]
 
     async def _written(self, purse, messages, most_out):
         try:
