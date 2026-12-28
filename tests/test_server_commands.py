@@ -188,6 +188,13 @@ def test_without_a_limit_for_what_it_may_spend_it_does_not_start(tmp_path, made_
     assert len(said) == 1 and "--limit" in said[0] and not (tmp_path / "club.db").exists()
 
 
+def test_with_a_direction_that_there_is_not_it_does_not_start(tmp_path, made_night, capsys):
+    argv = ["--db", str(tmp_path / "club.db"), "--limit", "1", "--put-across", "kn"]
+    assert start(argv, env=ENV, night=made_night, written_answers=pytest.fail) == 1
+    said = capsys.readouterr().err.splitlines()
+    assert len(said) == 1 and "--put-across" in said[0] and not (tmp_path / "club.db").exists()
+
+
 def test_whoever_starts_it_can_hand_it_a_clock_and_every_part_goes_by_that_one(tmp_path, made_night, monkeypatch):
     clocks = []
 

@@ -41,6 +41,7 @@ def never(*given, **also):
         (["--limit", "5"], {"AGENT_NAME": "entry-"}, "AGENT_NAME"),
         (["--limit", "5"], {"LIVEKIT_URL": None}, "LIVEKIT_URL"),
         (["--limit", "5"], {"SARVAM_API_KEY": None}, "SARVAM_API_KEY"),
+        (["--limit", "5", "--put-across", "kn"], {}, "--put-across"),
     ],
 )
 def test_it_refuses_in_one_plain_sentence_before_anything_connects(capsys, argv, change, sentence):

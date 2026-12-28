@@ -1,9 +1,14 @@
 """How much may be used up: every number, and the option that changes it. The server and the worker take the same ones, and
-`run.py` hands them on, so that both count by the same. One more thing that both must know stands here too: in which languages
-an answer in writing is only the book's own line, and in which Svaram speaks in a talk only when it is asked.
+`run.py` hands them on, so that both count by the same. A few things more that both must know stand here too: in which languages
+an answer in writing is only the book's own line, in which Svaram speaks in a talk only when it is asked, and from which language into which
+what somebody says aloud in a talk is put onto the others' pages.
 """
 
 from dataclasses import dataclass, fields
+
+from book.sarvam import Plain
+
+DIRECTIONS = ("kn-en", "en-kn")  # from which language into which: those that were measured (`tests/aloud.py`), and there are no others
 
 
 @dataclass(frozen=True)
@@ -41,6 +46,7 @@ class Limits:
     rupees_for_scans: float = 20.0
     only_the_book_in: str = ""
     only_when_asked_in: str = ""  # a language in which one harmless remark is corrected in the measure (`tests/facts.py`) belongs here
+    put_across: str = ",".join(DIRECTIONS)  # from Kannada into English too, although that missed its bar (`tests/aloud.py`): a decision
 
     def only_the_book(self):
         """The codes of these languages."""
@@ -49,6 +55,10 @@ class Limits:
     def only_when_asked(self):
         """The same: in these Svaram puts nobody right by itself."""
         return _codes(self.only_when_asked_in)
+
+    def directions(self):
+        """((from, into), ...): what is said aloud in a talk is put into another's language in these, and in no other."""
+        return tuple(tuple(one.split("-")) for one in DIRECTIONS if one in _codes(self.put_across))
 
 
 def _codes(text):
@@ -87,6 +97,7 @@ WHAT = {
     "rupees_for_scans": "rupees at Sarvam that reading scans may cost in a day, on the keeper's page alone; they are no part of the rupees of the day",
     "only_the_book_in": "languages, like kn or kn,mr, in which an answer in writing is the book's own line and nothing that a model wrote",
     "only_when_asked_in": "languages in which Svaram puts nobody right by itself in a talk: what is said in them is written down and not checked",
+    "put_across": "from which language into which what somebody says aloud in a talk is put, for the pages of those who read that one; empty: it is put onto nobody's page",
 }
 
 
@@ -98,7 +109,10 @@ def add_limits(parser):
 
 
 def limits_of(args):
-    return Limits(**{field.name: getattr(args, field.name) for field in fields(Limits)})
+    limits = Limits(**{field.name: getattr(args, field.name) for field in fields(Limits)})
+    if wrong := next((one for one in _codes(limits.put_across) if one not in DIRECTIONS), None):
+        raise Plain(f"--put-across takes {' and '.join(DIRECTIONS)}, with a comma between them, or nothing: “{wrong}” is neither.")
+    return limits
 
 
 def as_options(limits):
