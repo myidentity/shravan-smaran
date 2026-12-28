@@ -81,6 +81,7 @@ def test_until_the_microphone_is_open_nothing_says_that_anybody_hears_her(alone,
     page.get_by_text(says(code, "press_allow")).wait_for()
     unlit = page.evaluate(COLOUR)
     assert page.locator(".open-now").count() == 0 and page.locator(".speaks h1").count() == 0
+    assert page.locator("button[data-press=done]").count() == 1 and page.locator(LISTENS).count() == 0, "there is nothing yet that could be done with"
     assert says(code, "hears_you") not in on_screen(page) and says(code, "speak_question") not in on_screen(page)
     page.evaluate("phone.decide()")
     page.wait_for_selector(LISTENS)

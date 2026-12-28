@@ -312,6 +312,24 @@ def test_away_from_the_end_her_microphone_closes(alone, opens, cards, press):  #
     assert page.evaluate(live) == 0 and alone.you["place"] != "asking" and page.evaluate("call.told.at(-1).t") == "hush"
 
 
+@CODES
+@pytest.mark.parametrize("where", ["in its middle", "at its end"])
+def test_by_eye_what_she_said_aloud_is_asked_on_aloud_and_read_on_by_eye(alone, opens, code, where):  # noqa: F811
+    """The first press goes by how she asked, the second one by what was answered. By eye her microphone is closed by then, and no minutes are counted."""
+    stands(alone, FIRST_BOOK, code, "eye", two=True, at=0, finished=False, **({"line": LINE} if where == "in its middle" else {}))
+    page = opens(locale=f"{code}-IN")
+    the_end(page, "eye") if where == "at its end" else tap(page, "go_on")
+    aloud(alone, page, {**HELD, "text": sentence(code, "held_in"), "tells_at": FIRST + 63, "book": None, "sound": None})
+    page.wait_for_selector(".told")
+    words, live = words_in(code)["alone"], "phone.tracks.filter((track) => track.readyState === 'live').length"
+    leads = READ_ON["eye"][code] if where == "in its middle" else words["not_yet"]["open"].format(night=words["nights"][1])
+    assert wall(page) == [["speak", words["ask_more"]], ["go_on", leads]] and has_sign(page, "book")
+    assert told(page) == [sentence(code, "held_in")] and page.evaluate(live) == 0
+    tap(page, "speak")
+    page.wait_for_selector(".large-mic.open-now")
+    assert page.evaluate(live) == 1 and page.locator("textarea").count() == 0
+
+
 # Nothing goes on by itself
 
 
