@@ -92,6 +92,17 @@ def test_what_he_asks_svaram_aloud_stands_on_hers_and_the_answer_comes_as_ever(r
     assert with_lines.of("says")[0].kind == "answer" and told_but_lines(with_lines) == told_but_lines(without)
 
 
+def test_she_gets_nothing_of_her_own_also_after_she_has_changed_the_language_of_her_page(run):
+    """Her ear goes on hearing the language in which it was opened."""
+    async def walk(scene):
+        scene.opens(BINA)
+        scene.db.execute("UPDATE people SET language = 'en' WHERE id = ?", (BINA,))
+        await scene.says(BINA, HERS)
+        await asyncio.sleep(15)
+
+    assert [(line.to, line.language) for line in run(walk, sarvam=sarvam(), across=BOTH).of("put_across")] == [([ANNA], "kn")]
+
+
 def test_it_is_asked_for_once_for_each_language_and_not_for_each_reader(run):
     scene = run(says(), sarvam=sarvam(), people=(ANNA, BINA, CHITRA), across=BOTH)
     assert [line.to for line in scene.of("put_across")] == [[ANNA, CHITRA]] and len(scene.sarvam.asked("line")) == 1
@@ -100,6 +111,7 @@ def test_it_is_asked_for_once_for_each_language_and_not_for_each_reader(run):
 def test_it_is_asked_in_the_words_that_were_measured_with_what_this_talk_knows(run, made_night):
     scene = run(says(), sarvam=sarvam(), across=BOTH)
     names, words = names_met(made_night, 9), words_given(made_night, "kn", "en")
+    assert len(names) < len(names_met(made_night, made_night.nights[-1].last)), "whom the talk has not come to is named to no model"
     assert [one["messages"] for one in scene.sarvam.asked("line")] == [asked_to_put_across(HERS, "kn", "en", names, ("Anna", "Bina", ""), words)] and names and words
 
 
@@ -160,6 +172,17 @@ def test_who_comes_later_is_told_nothing_of_it_and_who_has_gone_neither(run):
         assert len(scene.of("put_across")) == 1
 
     run(walk, sarvam=sarvam(goes_wrong={"line": 1.0}), across=BOTH)
+
+
+def test_who_reads_another_language_by_the_time_it_is_there_is_not_sent_the_old_one(run):
+    async def walk(scene):
+        scene.opens(BINA)
+        await scene.says(BINA, HERS)
+        await asyncio.sleep(1.6)
+        of_chitras_page(scene, "kn")
+        await asyncio.sleep(10)
+
+    assert [line.to for line in run(walk, sarvam=sarvam(goes_wrong={"line": 1.0}), people=(ANNA, BINA, CHITRA), across=BOTH).of("put_across")] == [[ANNA]]
 
 
 # The option.
@@ -224,25 +247,24 @@ def test_where_she_speaks_on_they_count_from_the_moment_in_which_the_remark_was_
 
 def test_the_lines_of_one_come_in_her_order_and_nobody_waits_for_anothers(run):
     first, second = "ಮೊದಲ ಮಾತು ಇದು.", "ಎರಡನೇ ಮಾತು."
-    lines = {first: [(1.5, HERS), "The first."], second: "The second.", HIS: HIS_KN}
+    lines = {first: [(1.85, HERS), "The first."], second: "The second.", HIS: HIS_KN}
 
     async def walk(scene):
-        scene.opens(ANNA), scene.opens(BINA)
-        await scene.says(BINA, first)  # taken for ended at 2.5, and right after its second try, at 4.2
+        scene.opens(BINA)
+        await scene.says(BINA, first)  # taken for ended at 2.5, and right after its second try, at 4.5
         await asyncio.sleep(1.55)
-        await scene.says(BINA, second, seconds=0.1)  # at 4.15
-        await scene.says(ANNA, HIS, seconds=0.1)
+        await scene.says(BINA, second, seconds=0.1)  # taken for ended at 4.15, and by itself it would be there before the first
         await asyncio.sleep(15)
 
     scene = run(walk, sarvam=sarvam(lines=lines), across=BOTH)
-    assert [line.text for line in scene.of("put_across") if line.person == BINA] == ["The first.", "The second."]
+    assert [line.text for line in scene.of("put_across")] == ["The first.", "The second."]
 
     async def both_at_once(scene):
         scene.opens(ANNA), scene.opens(BINA)
         await asyncio.gather(scene.says(BINA, first), scene.says(ANNA, HIS))
         await asyncio.sleep(15)
 
-    lines[first] = [(1.5, HERS), "The first."]
+    lines[first] = [(1.85, HERS), "The first."]
     scene = run(both_at_once, sarvam=sarvam(lines=lines), across=BOTH)
     assert [line.person for line in scene.of("put_across")] == [ANNA, BINA]
 
@@ -290,10 +312,14 @@ def test_while_the_requests_at_once_are_at_their_most_a_line_waits_or_is_dropped
             requests[-1]._under_way.begin(scene.sarvam._takes_its_time("others"), 60.0)
         await asyncio.sleep(20)
 
-    scenes = [run(walk, sarvam=sarvam(goes_wrong={"others": busy_for + 0.1, "question": 0.5}), across=pairs) for pairs in (BOTH, ())]
+    def made_up():
+        return sarvam(goes_wrong={"others": busy_for + 0.1, "question": 0.5, "line": 1.0}, lines={ASKS: [ASKS, ASKS_KN]})
+
+    scenes = [run(walk, sarvam=made_up(), across=pairs) for pairs in (BOTH, ())]
     assert [scene.sarvam.too_many for scene in scenes] == [0, 0]
     assert told_but_lines(scenes[0]) == told_but_lines(scenes[1]) and scenes[0].of("says")[0].kind == "answer"
     assert [line.text for line in scenes[0].of("put_across")] == ([ASKS_KN] if comes else [])
+    assert len(scenes[0].sarvam.asked("line")) == 2 * comes, "to have waited has cost it neither of its two tries"
 
 
 # The money.
@@ -343,6 +369,7 @@ def test_once_svaram_cannot_help_any_more_there_is_no_line(run, tmp_path):
 
 def test_the_store_and_what_svaram_is_given_are_byte_for_byte_as_without_a_line(run):
     with_lines, without = (run(says(), sarvam=sarvam(), across=pairs) for pairs in (BOTH, ()))
+    assert [name for name, _ in with_lines.sarvam.asked_to_write] == ["english", "line"], "and Svaram's own request goes first"
     assert with_lines.of("put_across") and with_lines.said == without.said == [(BINA, "remark", "His grandmother walked round a tree.")]
     assert with_lines.sarvam.asked("english") == without.sarvam.asked("english") and with_lines.sarvam.asked_to_check == without.sarvam.asked_to_check
 

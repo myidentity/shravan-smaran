@@ -76,23 +76,26 @@ def test_nor_is_it_his_where_hers_are_put_onto_no_page(run):  # noqa: F811
 
 
 def test_two_ears_that_part_it_differently_still_know_whose_it_was(run):  # noqa: F811
-    """Her ear wrote two pieces and his only one: neither of hers is taken for his."""
+    """Her ear wrote two pieces and his only one, which began before her second: neither of hers is taken for his."""
+    more, more_by_an_english_ear = "ಶ್ಯಾಮನ ತಾಯಿಗೆ ತಲೆ ಸುತ್ತು ಬರ್ತಿತ್ತು.", "Shyamana taayige tale suttu bartittu."
+
     async def walk(scene):
         scene.opens(ANNA), scene.opens(BINA)
 
         async def she():
-            await scene.says(BINA, "ನನ್ನ ಅಜ್ಜಿಯೂ ಹೀಗೇ", 0.9)
+            await scene.says(BINA, HERS, 0.9)
             await asyncio.sleep(0.4)
-            await scene.says(BINA, "ಮರ ಸುತ್ತುತ್ತಿದ್ದರು.", 0.9)
+            await scene.says(BINA, more, 0.9)
 
         async def his_phone():
             await asyncio.sleep(LATER)
-            await scene.says(ANNA, BY_AN_ENGLISH_EAR, 2.2)
+            await scene.says(ANNA, f"{BY_AN_ENGLISH_EAR} {more_by_an_english_ear}", 2.2)
 
         await asyncio.gather(she(), his_phone())
         await asyncio.sleep(15)
 
-    assert lines_of(run(walk, sarvam=harmless(), across=BOTH)) == [(BINA, HERS)]
+    sarvam = harmless(lines={f"{HERS} {more}": "My grandmother did too. Shyam's mother was dizzy."})
+    assert lines_of(run(walk, sarvam=sarvam, across=BOTH)) == [(BINA, f"{HERS} {more}")]
 
 
 # What stays somebody's own.
@@ -141,3 +144,18 @@ def test_a_piece_that_was_let_go_with_a_question_is_in_no_later_line(run):  # no
 
     scene = run(walk, sarvam=harmless(), across=BOTH)
     assert lines_of(scene) == [(ANNA, "I see it.")] and scene.of("put_across")[0].text == ACROSS["Kannada"]
+
+
+def test_what_was_said_is_not_kept_for_longer_than_a_minute(run):  # noqa: F811
+    async def walk(scene):
+        scene.opens(ANNA)
+        for words in ("The first.", "The second.", "The third."):
+            await scene.says(ANNA, words)
+            await asyncio.sleep(50)
+        scene.opens(BINA)
+        await scene.says(BINA, HERS)
+        await asyncio.sleep(5)
+        kept = {person: [piece.words for piece in pieces] for person, pieces in scene.lead._across._lately.items()}
+        assert kept == {ANNA: ["The third."], BINA: [HERS]}
+
+    run(walk, sarvam=harmless(), across=BOTH)

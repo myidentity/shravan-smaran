@@ -121,7 +121,7 @@ async def test_a_remark_is_checked_but_not_in_a_language_in_which_svaram_speaks_
     await end(called)
 
 
-@pytest.mark.parametrize(("option", "sent"), [({}, True), ({"put_across": "kn-en"}, True), ({"put_across": "en-kn"}, False), ({"put_across": ""}, False)])
+@pytest.mark.parametrize(("option", "sent"), [({}, True), ({"put_across": "kn-en"}, True), ({"put_across": "en-kn"}, False), ({"put_across": ""}, False), ({"rupees_a_club": 1.9}, False), ({"rupees_a_day": 11.9}, False)])
 async def test_what_is_said_aloud_goes_to_the_page_of_whoever_reads_another_language_and_never_to_the_room(called, monkeypatch, option, sent):
     ears, sent_to = [], []
     monkeypatch.setattr(discussion_visit, "Ear", lambda listening, purse, hearer, terms: ears.append(EarStandIn("kn", hearer)) or ears[-1])
