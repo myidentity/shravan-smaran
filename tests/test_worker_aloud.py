@@ -3,6 +3,7 @@ made-up Sarvam that is late, silent, too busy and wrong. Nothing is paid. The Ka
 
 import json
 import logging
+import re
 from pathlib import Path
 
 import httpx
@@ -10,7 +11,7 @@ import pytest
 
 from book.names import load_names
 from book.reading import Night
-from tests.aloud import LINE
+from tests.aloud import ALL, LINE
 from tests.aloud_lines import CALLED
 from tests.stand_in import refused, written
 from tests.worker_stand_ins import Sarvam, now, play, purse_in, same, spend_everything
@@ -76,6 +77,24 @@ def test_the_verbs_of_the_words_file_go_along_only_where_they_were_measured(made
     assert "banyan" in into_kannada and "ashamed" not in into_kannada
     assert into_english[: len(into_kannada)] == into_kannada and "ashamed" in into_english
     assert words_given(made_night, "kn", "te") == [], "the words file stands between English and one other language"
+
+
+def test_a_cry_of_pity_is_not_handed_the_word_for_a_sin():
+    """"ಅಯ್ಯೋ ಪಾಪ" is what people cry over somebody who suffers; with the words file's row for "commit sin" it came back as "Oh, commit sin."."""
+    asked = asked_to_put_across("ಅಯ್ಯೋ ಪಾಪ.", "kn", "en", names_met(Night(), LINE), CALLED, words_given(Night(), "kn", "en"))
+    assert "sin" not in re.findall(r"[a-z]+", asked[0]["content"].lower()) and "ಪಾಪ" not in asked[0]["content"]
+
+
+def test_and_every_measured_line_is_asked_as_it_was(monkeypatch):
+    """Of the lines of the measure one holds that word, and the ear wrote another in its place: so what was measured is what is asked."""
+    def of_every_line():
+        words = words_given(Night(), "kn", "en")
+        return {number: asked_to_put_across(text, "kn", "en", names_met(Night(), LINE), CALLED, words) for number, _, text, _ in ALL["kn"]}
+
+    now_asked = of_every_line()
+    monkeypatch.setattr("worker.aloud.NOT_IN_TALK", ())
+    then_asked = of_every_line()
+    assert [number for number in then_asked if then_asked[number] != now_asked[number]] == ["K18"] and len(now_asked) == 60
 
 
 def test_nobodys_own_language_is_asked_for():

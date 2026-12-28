@@ -32,6 +32,7 @@ TRIES = 2  # requests to the model that writes, whatever was wrong with the firs
 SILENT = 2.0  # seconds after which a request counts as failed, so that there is time for the second
 TOO_MANY = 0.6  # seconds to wait where Sarvam said that too many came at once
 SAME = 0.5
+NOT_IN_TALK = ("commit sin",)  # rows of the words file that no line is handed: its Kannada word is also what people cry over somebody they pity, and "poor thing" came back as "Oh, commit sin."
 TIMES_AS_LONG, LETTERS_MORE = 2, 40  # what comes may be so much longer than what was said
 A_RUN = 6  # so many words of the task in a row, and the model has given its instruction back
 
@@ -123,11 +124,12 @@ def names_met(night, line):
 
 def words_given(night, source, target):
     """The rows of the words file that go along, as each direction was measured. Into Kannada only the names of things, the banyan, the vow: of the others "ashamed" came
-    back in its bare form in the middle of a sentence. From Kannada all of them went along, and stay, though they pull at a line there too ("poor thing" is the word for a sin)."""
+    back in its bare form in the middle of a sentence. From Kannada all of them went along, and stay, though they pull at a line there too; but for `NOT_IN_TALK`."""
     if ENGLISH not in (source, target):
         return []
     rows = from_english(sentences(night, target if source == ENGLISH else source), night.book)
-    return [*rows["words"], *(rows.get("on_cards", []) if _wording(source, target).every_row else [])]
+    given = [*rows["words"], *(rows.get("on_cards", []) if _wording(source, target).every_row else [])]
+    return [row for row in given if row[0] not in NOT_IN_TALK]
 
 
 def asked_to_put_across(said, source, target, names, friends, words=()):
