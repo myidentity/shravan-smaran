@@ -10,6 +10,13 @@ from server.store import Row
 FIRST = 1  # the number of the first book, whose places stand in `people`
 
 
+def line_in(db, person, number):
+    """Their line in the book of this number, or None where they have no place in it. For the worker, which has the store's file and no `Store`."""
+    first, other = ("SELECT line FROM people WHERE id = ?", (person,)), ("SELECT line FROM places WHERE person = ? AND book = ?", (person, number))
+    row = db.execute(*(first if number == FIRST else other)).fetchone()
+    return row[0] if row else None
+
+
 class Places:
     """`books`: the `book.reading.Night` that everybody holds, which knows of the others."""
 

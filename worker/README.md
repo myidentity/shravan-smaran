@@ -25,6 +25,7 @@ says to the page and to the store: [server/MESSAGES.md](../server/MESSAGES.md).
 | `echo_guard.py` | takes Svaram's own words out of what the microphone hears |
 | `judge.py` | the check (`sarvam-prism`), and the order in which code decides what may be said; in writing, the proof of every answer; about the book itself, the proof by its sheet (`book/about.py`) |
 | `rests.py` | which line of the book stands under an answer in writing |
+| `ahead.py` | where the book tells what somebody asks for too early: the lines after hers are looked through, and a place comes back, never a word of what stands there |
 | `into_language.py` | puts an answer that was proved in English into the reader's language, with the book's names and words |
 | `written.py`, `in_writing.py` | a question in writing, from the page to its answer in the store |
 | `talk_in_writing.py` | a question that is asked aloud by somebody who reads the text herself: answered in writing |

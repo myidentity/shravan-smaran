@@ -35,6 +35,6 @@ export function sending(question, now) {
 
 export const taken = (question, now) => (question.phase === "sending" ? { ...question, phase: "thinking", question: question.text, since: now } : question);
 
-export const written = (question, { kind, text, book, sound }) => ({
-  ...question, phase: "answer", question: question.text, answer: text, kind, book: book ?? null, sound: sound ?? null, note: null,
+export const written = (question, { kind, text, book, sound, tells_at: tellsAt }) => ({
+  ...question, phase: "answer", question: question.text, answer: text, kind, book: book ?? null, sound: sound ?? null, tellsAt: tellsAt ?? null, note: null,
 });

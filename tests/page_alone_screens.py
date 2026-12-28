@@ -101,8 +101,6 @@ def _aloud(server, code, *messages, way="ear"):
     def go(page):
         _tap(page, "go_on")
         _tap(page, "ask")
-        if way == "eye":
-            _tap(page, "speak")
         page.wait_for_function("window.call?.room")
         page.evaluate("call.join('svaram')")
         page.wait_for_function("window.call.published.length > 0")
@@ -234,6 +232,7 @@ def _types(server, code, then=lambda page: None):
     def go(page):
         _tap(page, "go_on")
         _tap(page, "ask")
+        _tap(page, "type")
         page.locator("textarea").fill(TYPED[code])
         then(page)
         page.evaluate("document.documentElement.style.setProperty('--seen', innerHeight - (innerHeight > 740 ? 300 : 270) + 'px')")
@@ -258,7 +257,12 @@ def typing_at_length(server, code):
 def _ahead(server, code, then):
     """She has flung the text far ahead of what she has read, and asks from there."""
     go = reading_ahead(server, code)
-    return lambda page: (go(page), _tap(page, "ask"), page.locator("textarea").fill(TYPED[code]), then(page))
+    return lambda page: (go(page), _tap(page, "ask"), _tap(page, "type"), page.locator("textarea").fill(TYPED[code]), then(page))
+
+
+def asking_aloud_ahead(server, code):
+    go = reading_ahead(server, code)
+    return lambda page: (go(page), _tap(page, "ask"), page.wait_for_selector(".open-now"))
 
 
 def typing_ahead(server, code):
@@ -276,11 +280,8 @@ def _written(server, code, way, then=".quoted", **answer):
 
     def go(page):
         _tap(page, "go_on")
-        if way == "ear":
-            _tap(page, "ask")
-            _tap(page, "type")
-        else:
-            _tap(page, "ask")
+        _tap(page, "ask")
+        _tap(page, "type")
         page.locator("textarea").fill(TYPED[code])
         _tap(page, "send")
         page.wait_for_selector(then)
@@ -352,6 +353,18 @@ def talking_does_not_work(server, code):
     server.be(code, line=LINE)
     server.why = {"ask": "calls"}
     return lambda page: (_tap(page, "go_on"), _tap(page, "ask"), page.wait_for_selector(".headline"))
+
+
+def talking_is_over_by_eye(server, code):
+    server.be(code, line=LINE, way="eye")
+    server.over = "talk"
+    return lambda page: (_tap(page, "go_on"), _tap(page, "ask"), page.wait_for_selector("textarea"))
+
+
+def talking_does_not_work_by_eye(server, code):
+    server.be(code, line=LINE, way="eye")
+    server.why = {"ask": "calls"}
+    return lambda page: (_tap(page, "go_on"), _tap(page, "ask"), page.wait_for_selector("textarea"))
 
 
 def no_more_questions(server, code):

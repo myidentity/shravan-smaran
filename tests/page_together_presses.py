@@ -44,7 +44,7 @@ ON_THE_PANEL = {
     "asking_no_microphone": [BACK, ("mic_again", "again"), AND_THEN],
     "thinking": [BACK, MIC_OFF, AND_THEN],
     "answered": ANSWERED,
-    "not_yet": ANSWERED,
+    "not_yet": [*ANSWERED[:-1], ("go_on", "not_yet.reads_on")],
     "the_end_alone": [LEAVE, ENOUGH],
     "the_end_with_one": [LEAVE, ENOUGH, TALK],
     "the_end_with_friends": [LEAVE, ENOUGH, TALK],

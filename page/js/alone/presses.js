@@ -17,14 +17,14 @@ export const PRESSES = {
   ...OF_THE_SHELF,
   ...OF_WHAT_STANDS_OVER,
 
-  // The places at the foot: from any of them to any other
-  shelf: (reader) => (reader.cards.close(), reader.shelf.open()),
-  cards: (reader) => (reader.shelf.close(), OF_THE_CARDS.cards(reader)),
+  // The places at the foot: from any of them to any other. From under an answer at the end of a milestone (`not_yet.js`) too, where her microphone may still be open
+  shelf: (reader) => (outOfTheQuestion(reader), reader.cards.close(), reader.shelf.open()),
+  cards: (reader) => (outOfTheQuestion(reader), reader.shelf.close(), OF_THE_CARDS.cards(reader)),
   book: (reader) => (reader.shelf.close(), OF_THE_CARDS.book(reader)),
 
   club: () => location.assign(clubAddress()),
   to_her_club: () => location.assign(clubAddress()),
-  to_letters: (_, night) => goToTheLetters(night),
+  to_letters: (reader, night) => (outOfTheQuestion(reader), goToTheLetters(night)),
   not_you: () => (changeOver(), location.reload()), // as whoever opens this phone's own book
 
   // Two books
@@ -100,23 +100,28 @@ export const PRESSES = {
   read: (reader) => goOn(reader, "eye"),
   listen_on: (reader) => goOn(reader, "ear"),
 
+  /** While she is listened to she asks anew: how far a question may be told is read once, at its press, and the server takes this one from the text alone. */
   read_far(reader) {
     if (!reader.ahead) return; // she has gone back meanwhile, and what stands there has counted
-    const { first, last } = reader.ahead;
+    const { first, last } = reader.ahead, isAsking = reader.place === "asking";
+    if (isAsking) reader.talk.stop();
     Object.assign(reader, { ahead: null, line: first, furthest: Math.max(reader.furthest, last) });
     reader.tell("read_far", { first, last });
+    if (isAsking) reader.talk.start();
   },
 
   // A question
-  /** From listening she asks aloud; from the text she types, and the microphone stands beside the field. */
+  /** She speaks, however she reads, and to type is a press beside it. By eye nobody loses the field: it stands there at once where no line is there that could hear her. */
   ask(reader) {
     if (reader.over === "all") return reader.change({ notice: "over_all" });
-    if (reader.way === "eye") return PRESSES.type(reader);
+    if (reader.way === "eye" && reader.server.isDark) return PRESSES.type(reader);
     return PRESSES.speak(reader);
   },
 
+  /** When talking is used up it opens no microphone: by eye the field stands there, with that over it. */
   speak(reader) {
     if (reader.over !== "talk") return void reader.talk.start();
+    if (reader.way === "eye") return PRESSES.type(reader);
     if (reader.place === "reading") reader.pause();
     reader.change({ question: no("over_talk") });
   },
@@ -168,6 +173,11 @@ function turnTo(reader, id) {
   reader.shelf.close();
   reader.cards.close();
   return reader.books.turnTo(id);
+}
+
+/** From under an answer to another place: the question is over, as after "Back". */
+function outOfTheQuestion(reader) {
+  if (reader.question) PRESSES.back(reader);
 }
 
 /** Whatever belongs to a question is over. */

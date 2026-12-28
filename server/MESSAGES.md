@@ -658,6 +658,9 @@ It is open only while she asks aloud. The worker is sent, and a pass given, at `
 anywhere but `paused`, and at the latest a minute after her microphone closed. By eye one press is one question: the page closes the microphone at
 `thinking`, sends `pause` when the answer is there, and the server closes the room.
 
+"Ask the book" is this `ask` by eye as by ear, also of somebody who then types instead: her page sends `pause`, the row in `asks` stays without a question, and by eye the server closes the room at once.
+"I have read this far", pressed while she is listened to, is told as `pause`, `read_far` and a new `ask`, in this order: `read_far` is taken from `text` alone, and `asks.line` is read at the press.
+
 In `answer`, for a question by eye, stand two things more, `book` and `sound`, as in `written`, and `kind` may be `line` too; it is not said aloud.
 
 ### A question in writing
@@ -679,6 +682,12 @@ In `answer`, for a question by eye, stand two things more, `book` and `sound`, a
   first sentence stands alone if it needs no proof or passes it; else it is asked for once more, in general and without the book.
   **An answer about the book itself, its writer, this app or Svaram** is proved by the sheet about that book (`about.txt` in its folder) and not by the lines: `book` is null under it. What the sheet does not
   have is `not_known`; or `held`, where the question may ask for what comes later.
+- **Before `held` is said** of a question about the story, asked aloud too, the lines after `asks.line` are looked through, as far as the book is here (`worker/ahead.py`), and `text` says where the book tells it: further on in the
+  milestone that she has open, in another one by its name, or that it cannot be seen in what is here. Where nobody could look, for it took more than two seconds, something went wrong, or no money was left, `text` is the
+  sentence that asks whether to read on. So it is before a `not_told`, unless a line up to hers may tell it and only the answer was not good enough; there only a place that was found changes the answer, into `held`. No answer has a word of
+  the line that was found, and no model that writes is given one. In a club's talk, at an open evening, and where a question is asked again for its card, nothing is looked for.
+- `tells_at`: beside a `held` that names a place, and beside nothing else: the number of that line, for the page to say how many minutes it is from where she is. It is not kept: an answer that is told once more from the
+  store, after a line that died, comes without it, and says everything but the minutes.
   What is proved is then put into the reader's language: with the book's names, and only if a second look says that both say the same; else the book's line alone (`line`), or
   `no_check`. With `--only-the-book-in kn` an answer in Kannada is the book's line alone, and nothing that a model wrote.
 - `book`: the line of the book it rests on, in her language, copied from the book by code, never one after `asks.line` nor one before the first that the app reads; or null.
@@ -762,7 +771,7 @@ question; both are random.
 | `ear` | `ask`, `open` | Sarvam's ear is connected, or has ended |
 | `heard` | `ask`, `text` | all she has said so far of the question that is still open; may be empty again |
 | `thinking` | `ask`, `q`, `text` | the question is complete and stands in the store |
-| `answer` | `ask`, `q`, `text`, `kind` | the answer stands in the store and Svaram begins to say it. `kind`: `answer`, `not_told`, `not_known`, `not_heard`, `held`, `no_check` |
+| `answer` | `ask`, `q`, `text`, `kind`, `tells_at`? | the answer stands in the store and Svaram begins to say it. `tells_at` as in `written`. `kind`: `answer`, `not_told`, `not_known`, `not_heard`, `held`, `no_check` |
 | `spoken` | `ask`, `q` | Svaram has finished, or was stopped |
 | `nothing` | `ask` | the question ended and not a word was heard |
 | `quiet` | `ask` | 60 quiet seconds: the ear is closed. The page closes the microphone and sends `pause` to the server |

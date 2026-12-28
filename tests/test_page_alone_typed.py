@@ -18,9 +18,15 @@ def typing(alone, opens):
     alone.be(line=FIRST + 3, way="eye")
     page = opens()
     tap(page, "go_on")
-    tap(page, "ask")
-    page.wait_for_selector("textarea")
+    to_the_field(page)
     return page
+
+
+def to_the_field(page):
+    """The press opens the microphone, and beside it stands the field."""
+    tap(page, "ask")
+    tap(page, "type")
+    page.wait_for_selector("textarea")
 
 
 def ask(page, text):
@@ -36,7 +42,8 @@ def test_it_is_asked_answered_and_said_on_a_press(typing, alone):
     assert sent["text"] == "What is his mother ill with?" and isinstance(sent["q"], int)
     assert typing.locator(".rests").inner_text() == "Shyam looked for the key."
     assert typing.locator(".quoted").inner_text() == "“What is his mother ill with?”"
-    assert alone.said("ask") == [] and alone.said("pass") == []
+    assert len(alone.said("ask")) == 1 and len(alone.said("pass")) <= 1, "to type opens no call: the one that the press on the way here had opened"
+    assert typing.evaluate("!window.call?.room && phone.tracks.every((track) => track.readyState === 'ended')"), "is closed"
     assert typing.evaluate("sounds.filter((sound) => !sound.paused).length") == 0
     typing.evaluate("sounds.forEach((sound) => (sound.before = sound.src))")
     tap(typing, "hear_it")
@@ -130,7 +137,7 @@ def test_and_then_leads_back_to_the_text_where_it_stood(typing, alone):
     typing.evaluate(f"{top} += 130")
     typing.wait_for_timeout(100)
     stood = typing.evaluate(top)
-    tap(typing, "ask")
+    to_the_field(typing)
     ask(typing, "Who?")
     typing.wait_for_selector("text=She has malaria.")
     assert typing.evaluate(top) == pytest.approx(stood, abs=2)
@@ -146,8 +153,7 @@ def test_after_the_last_line_she_can_still_ask_and_is_at_the_end_again(alone, op
     page = opens()
     tap(page, "go_on")
     page.wait_for_selector("text=You reached Milestone One.")
-    tap(page, "ask")
-    tap(page, "type")
+    to_the_field(page)
     ask(page, "Who?")
     page.wait_for_selector("text=She has malaria.")
     assert alone.you["furthest"] == FIRST + 3

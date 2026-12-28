@@ -101,7 +101,6 @@
 .asks .spoken.long { font-size: 22px; line-height: 1.32; max-height: 9.3em; overflow-y: auto; }
 .asks .by { min-height: 44px; font-size: 18px; gap: 11px; }
 .asks .spoken:not(:empty) + .by { margin-top: 12px; }
-.asks .by:first-child { font-size: 23px; gap: 14px; } /* before a word of hers there is nothing else to read */
 .asks .by .voice-of { margin-right: 0; width: 40px; height: 30px; }
 .asks .by .plain { margin-left: auto; min-height: 44px; padding: 0 14px 0 11px; font-size: 16px; gap: 6px; border-width: 1.8px; }
 .asks .quoted { flex: none; font: 500 17px/1.34 var(--text); color: var(--ink-soft); -webkit-line-clamp: 2; }
@@ -109,6 +108,7 @@
 .asks .quoted + .answer, .asks .quoted + .book { margin-top: 10px; }
 .asks .answer { line-height: 1.34; }
 .asks .answer.long { font-size: 19px; }
+.sheet .told .beside-it { margin-top: 10px; font: 500 18px/1.34 var(--text); color: var(--ink-soft); }
 .asks .told { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; padding-bottom: 14px; }
 .asks .told.runs-on { padding-bottom: 34px; mask-image: linear-gradient(black calc(100% - 40px), transparent); }
 .asks .book { min-height: 0; margin: 12px 3px 6px 0; }
@@ -120,12 +120,23 @@
 :root[lang="kn"] .asks .spoken { font-size: 26px; line-height: 1.44; }
 :root[lang="kn"] .asks .spoken.long { font-size: 20px; line-height: 1.5; }
 
+/* she speaks: the microphone large in the middle, a picture and no press. Its place and its size are those of the phone alone, so that it stands still when it is lit and when her words come */
+.speaks { --size: clamp(76px, 14dvh, 116px); display: flex; flex-direction: column; align-items: center; min-height: 0; margin-right: calc(27px - var(--side)); padding-top: clamp(12px, 7.2dvh, 60px); text-align: center; }
+.speaks .large-mic { position: relative; flex: none; width: var(--size); height: var(--size); margin-bottom: clamp(14px, 2.8dvh, 24px); display: grid; place-items: center; border-radius: 50%; border-width: 5px; }
+.speaks .large-mic:not(.open-now) { color: var(--ink-soft); border: 5px solid var(--ink-soft); }
+.speaks .large-mic::before { inset: -5px; border-width: 8px; }
+.speaks .large-mic .sign { width: 60%; height: 60%; }
+.speaks .spoken { align-self: stretch; }
+.speaks .spoken.long { text-align: left; }
+.speaks .says p { margin-top: 10px; font: 600 19px/1.34 var(--text); color: var(--ink-soft); }
+.speaks .says p:first-child { margin-top: 0; font-size: 23px; color: var(--ink); } /* before the microphone is open there is nothing else to read */
+.speaks .spoken + .says p:first-child { margin-top: 10px; font-size: 19px; color: var(--ink-soft); }
+
 /* she types on the paper itself, where the sentence stood */
 .asks .typing { display: block; }
 .asks textarea.ask { flex: none; width: 100%; height: auto; min-height: 44px; max-height: 5.4em; padding: 2px 0 8px; font: 500 26px/1.3 var(--text); color: var(--ink); background: none; border: 0; border-bottom: 2px solid var(--paper-pencil); border-radius: 0; caret-color: var(--ink); }
 .asks textarea.ask:focus { outline: 0; border-bottom-color: var(--ink); }
 .sheet .foot .once-more { flex: 0 1 auto; }
-.sheet .foot .mic { flex: 0 0 50px; width: 50px; min-height: 50px; padding: 0; border-width: 2px; }
 
 /* ---- she reads herself: the text, and in it the pictures like plates in a book, each after the line that tells it ---- */
 /* how high a plate is: any higher, and whoever simply reads on would be told on a low phone that she is ahead (tried: 260 of 664 px does it) */
@@ -146,6 +157,7 @@
 .sheet .wall .quoted { font-size: 16px; }
 .sheet .wall .answer { font-size: 21px; line-height: 1.32; }
 .sheet .wall .answer.long { font-size: 18px; }
+.sheet .wall .told .beside-it { margin-top: 6px; font-size: 16.5px; }
 .sheet .wall .by { min-height: 44px; font-size: 17px; }
 .sheet .wall .by .voice-of { margin-right: 0; }
 .sheet .wall .by .plain { margin-left: auto; min-height: 44px; padding: 0 14px 0 11px; font-size: 16px; gap: 6px; border-width: 1.8px; }
@@ -219,11 +231,12 @@
 }
 /* and as narrow as the first small ones were: the words of a press matter more than its sign */
 @media (max-width: 345px) {
-  .sheet .foot button:not(.hold, .mic) > .sign { display: none; }
+  .sheet .foot button:not(.hold) > .sign { display: none; }
   .sheet .talks button { padding: 0 4px; font-size: 14px; }
   .who:not(.of-2, .of-3, .of-many) { --names: calc((100vw - 214px) / 3); gap: 3px; }
   .who .face, :root[lang="kn"] .who .face { width: 30px; }
   .asks .by { font-size: 16.5px; gap: 8px; }
+  .asks .speaks h1.headline { font-size: 27px; }
 }
 
 /* ---- small things that the built screens showed ---- */
@@ -234,6 +247,7 @@
 @media (prefers-reduced-motion: reduce) { /* the ring stands still, and outside of the round: lying on it, it would hide its edge */
   main.sheet :is(.open-now, .sheet .right .mic) { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 5px var(--open); }
   main.sheet :is(.open-now, .sheet .right .mic)::before { content: none; }
+  main.sheet .field .speaks .large-mic.open-now { box-shadow: 0 0 0 5px var(--sheet), 0 0 0 12px var(--open); }
 }
 /* a club's name of two rows of Kannada has room beside Back on a low phone too */
 :root[lang="kn"] .sheet .crown .where { line-height: 1.34; }

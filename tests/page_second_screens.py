@@ -131,6 +131,7 @@ def answered(server, code):
     def go(page):
         tap(page, "go_on")
         tap(page, "ask")
+        tap(page, "type")
         page.locator("textarea.ask").fill(OF_THIS_BOOK[code])
         tap(page, "send")
         page.wait_for_selector(".rests")

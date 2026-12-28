@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from tests.made_night import LINES
-from tests.stand_in import written
+from tests.stand_in import refused, written
 from tests.worker_stand_ins import ANNA, BINA, Sarvam, club_in, looks, notebook_of, play, press, proof, purse_in, same, stands_on
 from worker.in_writing import answer_in_writing
 from worker.judge import Judge
@@ -98,7 +98,7 @@ def test_without_a_line_either_she_is_asked_to_ask_again_and_not_told_that_the_b
 
 
 def test_a_fixed_sentence_is_the_apps_own_in_her_language(ask):
-    told = ask(Sarvam(checks=[looks(later=0.9, told=0.1)], writings=[written(ENGLISH)]))
+    told = ask(Sarvam(checks=[looks(later=0.9, told=0.1), refused(500)], writings=[written(ENGLISH)]))  # nobody could look where the book tells it
     assert (told.kind, told.text) == ("held", HELD)
 
 

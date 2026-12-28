@@ -14,9 +14,12 @@ from server.limits import Limits
 from server.settings import club_room
 from tests.both_nights import the_book_of
 from tests.made_night import night_in
+from tests.made_third import third_in
 from tests.worker_stand_ins import ANNA, BINA, LINK, Sarvam, club_in, notebook_of, press, purse_in
+from worker.ahead import where_told
 from worker.asking import OutOfMoney
 from worker.checks import check
+from worker.rests import rests_on
 from worker.spending import Spending, Whose, most_of_a_question
 from worker.told import told_to
 from worker.writer import write
@@ -191,6 +194,26 @@ def test_what_a_question_can_need_is_reckoned_from_the_longest_text_up_to_the_la
     first_rows = {row["request"]: row for row in reversed([json.loads(row) for row in purse.path.read_text().splitlines()])}
     at_once = sum(row["rupees"] for row in first_rows.values())
     assert at_once <= most_of_a_question(made_night) < 2 * at_once
+
+
+@pytest.mark.parametrize("at", ["its first line", "its last line"])
+def test_the_look_for_the_line_that_tells_it_beside_the_writing_is_reckoned_too(tmp_path, at):
+    """Each line stands in that request twice: before the last line those that she has read, before the first one all that is to come. In a book of which every line is read to her."""
+    book, purse = third_in(tmp_path, nights=2), purse_in(tmp_path)
+    notebook, sarvam = notebook_of(club_in(tmp_path), BINA), Sarvam()
+    ask = notebook.ask(press(notebook._db, BINA, line=book.first if at == "its first line" else book.nights[-1].last, way="eye"))
+    told = told_to(ask, "ದೇಯಿ ಯಾರು?", book, notebook)
+
+    def begin(state, asked):
+        return asyncio.create_task(check(sarvam, purse, state, asked))
+
+    async def walk():
+        look = where_told(told, ask, book, begin) if at == "its first line" else rests_on(told, None, ask, begin)
+        await asyncio.gather(write(sarvam, purse, told.to_write), look)
+
+    asyncio.run(walk())
+    as_held = {row["request"]: row["rupees"] for row in reversed([json.loads(row) for row in purse.path.read_text().splitlines()])}
+    assert len(sarvam.asked_to_check) == 1 and len(as_held) == 2 and sum(as_held.values()) <= most_of_a_question(book)
 
 
 def test_with_night_two_here_a_question_can_need_more_than_with_night_one_alone(tmp_path):

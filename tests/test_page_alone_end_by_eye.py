@@ -155,7 +155,7 @@ def test_who_has_no_club_that_writes_and_has_jumped_is_not_told_either_that_it_i
     assert not at(page)["over"] and not alone.you["finished"] and page.locator(".wall .main").get_attribute("data-press") == "ask"
 
 
-@pytest.mark.parametrize(("press", "then"), [("read_far", ".wall [data-press=to_letters]"), ("ask", "textarea")])
+@pytest.mark.parametrize(("press", "then"), [("read_far", ".wall [data-press=to_letters]"), ("ask", ".speaks")])
 def test_there_a_finger_that_lands_twice_does_one_thing(near, alone, press, then):  # noqa: F811
     page = near(LOW, from_=FIRST, cards=True)
     page.evaluate(PUT, 10)

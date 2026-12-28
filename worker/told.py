@@ -270,6 +270,11 @@ def sentences(night, language, alone=False):
     return words | {"not_heard": words["only_you"]} if alone else words
 
 
+def milestone(night, language, number):
+    """What the app calls the night of this number in this language."""
+    return json.loads((night.words / f"{language}.json").read_text(encoding="utf-8"))["alone"]["nights"][number - 1]
+
+
 def _lines(night, line, language):
     return as_told(night.book_at(line).book, night.up_to(line, language), language=language)
 

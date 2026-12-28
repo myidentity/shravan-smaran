@@ -5,7 +5,7 @@ question and for one that is asked aloud by somebody who reads.
 import logging
 import secrets
 
-from worker.judge import ANSWER, NO_CHECK
+from worker.judge import ANSWER, NO_CHECK, place_of
 from worker.notebook import Answered
 from worker.told import sentences
 
@@ -17,13 +17,13 @@ SOUND_BYTES = 32  # of chance in the word of a sound's address: nobody finds one
 async def answer_in_writing(judge, night, notebook, ask, question, text):
     """Find the answer to a question that stands in the store, write it down there, and give what the page is told of it. Raises
     OutOfMoney, or what goes wrong with the store."""
-    answer = await judge.answer(ask, text)
+    answer = await judge.answer(ask, text, ahead=True)
     line, sound = answer.rests_on, None
     if answer.kind == ANSWER:
         line = None if answer.by_the_sheet else await judge.line_under(ask, text, answer.proved)
         sound = secrets.token_urlsafe(SOUND_BYTES)
     _write(notebook, question, answer.kind, answer.text, line and line.line, sound)
-    return as_told(night, ask, notebook.answered(question))
+    return as_told(night, ask, notebook.answered(question)) | place_of(answer)
 
 
 def without_an_answer(night, notebook, ask, question):

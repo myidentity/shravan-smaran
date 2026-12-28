@@ -58,6 +58,7 @@ set -a; . ./.env; set +a                         # the keys, see .env.example
 .venv/bin/python -m tests.answers --help         # what Svaram answers to 96 questions, most about Shyam's mother, paid
 .venv/bin/python -m tests.about --help           # what it says about the book itself, and what stays closed, 76 questions, paid
 .venv/bin/python -m tests.written --help         # and to 24 in writing, with the book's sentence under each, paid
+.venv/bin/python -m tests.where --help           # whether the place is right that somebody is told who asks for what comes later, 44 questions, paid
 ```
 
 Python 3.11 and later: use nothing newer than 3.11 offers. What the app needs is in `requirements.txt`, what only

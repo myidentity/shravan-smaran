@@ -43,7 +43,7 @@ club's link is the last part of its address. They have one look and share all th
 - `js/alone/eyes.js`: which lines stand on the screen, and when they count: when it has stood still for a second, at a press, and once a second while she moves the text no faster than a third of what stands there
   in that second; never in a flick, nor in the second in which one runs out. That she stays at her line, for which a text that glides is not stopped; and when the last line has been before her: the panel that
   then comes, when she rests, neither covers it nor goes again; `fits.js`: a long sentence on a low phone, also under "Where were we?".
-- `js/alone/talk.js`: a question aloud; `question.js`: the steps of a question, aloud or in writing; `said.js`: an answer that is said on a press.
+- `js/alone/talk.js`: a question aloud. That is what "Ask the book" opens, however she reads, and to type is a press beside it; where she cannot be heard, whoever reads by eye has the field at once, with what is wrong (`instead`); `question.js`: the steps of a question, aloud or in writing; `said.js`: an answer that is said on a press.
 - `css/printed.css`, `js/alone/aside.js` and `screens/aside.js`: what stands over a screen while somebody looks at it, and leads back to it. Of a book that was read from a scan, a piece of its printed page: the picture under the sentence, or in the text, is a press there, and opens alone, as wide as it
   was made. The book is read on under it, or stands as it stood, and the text keeps its place. And where a book comes from, behind one line on its first screen: the words come with the book (`comes_from`), and no file of the page has any of them. A watercolour is no press (`printed`, in `js/night.js`).
 - `js/alone/controls.js`: the phone's own controls; `parts.js`: the drawings; `plates.js`: the pictures in the text, for who reads by eye. Under that text stands no bar and no minutes left: both are the sound's.
@@ -63,6 +63,8 @@ club's link is the last part of its address. They have one look and share all th
 
 - **A play sign stands only on a press after which something is heard** (`andThen` in `js/alone/screens/frame.js`). For whoever reads by eye the same press opens the text and says "Read on" (`goesOn`), and out of a question it leads back (`outOfIt`). The club's page is not told in which way somebody reads, so its presses
   into the book have the sign of the book. `tests/test_page_play_signs.py` goes through the screens.
+- `js/alone/not_yet.js`: under "We haven't come to that yet" the press says "Read on"; at the end of a milestone it opens the next one by its name, or is the end's own where none is here. The sentence says where the book tells
+  it and holds no number; how many minutes that is from her line now, by the sound, the page says under it to whoever listens. Nothing goes on by itself.
 - `js/alone/onward.js`: what the end of a milestone says of the rest of the book, and where it leads on: to the next one where that is here; else to her club's letters (after the first book alone: a club has that one), to the
   cards of today, to the shelf. Whether the book goes on the server says (`goes_on`); the page says nothing of it before that.
 
