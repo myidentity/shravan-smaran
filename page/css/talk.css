@@ -57,7 +57,7 @@
 .board textarea.ask:focus { outline: 0; }
 :root[lang="kn"] .board textarea.ask { font-size: 20px; line-height: 1.44; }
 .board .no-mic + .no-mic { margin-top: 6px; }
-@media (max-height: 640px) { .talk.types { --cords: 48px; } .talk.types .between { margin-top: -30px; } }
+@media (max-height: 640px) { .talk:is(.types, .gives-0) { --cords: 48px; } .talk:is(.types, .gives-0) .between { margin-top: -30px; } } /* or the board begins behind the tree */
 .types .pair .quiet { flex: 0 1 auto; }
 .types .pair .main { min-height: 56px; }
 :root[style*="--seen"] .types { --cords: 44px; }
@@ -88,6 +88,8 @@
 .faces .person { width: 136%; margin: 1px 0 0 -18%; }
 .faces .speaks { border-color: var(--open); box-shadow: 0 0 0 2px var(--ink); }
 .in-front .faces { margin-top: 8px; }
+.in-front:is(.gives-3, .gives-4) .faces { margin-top: 2px; }
+.in-front:is(.gives-3, .gives-4) .faces li { flex-basis: 28px; }
 
 /* ---- one sentence above the presses ---- */
 /* who Svaram is, for whoever has never asked it: longer than one row, and nothing that has to be read before the presses */

@@ -76,6 +76,13 @@ def test_the_longest_line_of_the_book_is_seen_whole_on_a_low_phone(club, opens, 
     assert page.evaluate("parseFloat(getComputedStyle(document.querySelector('.rests p')).fontSize)") >= 17
 
 
+@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("name", ["asking", "meera_asks", "thinking", "answer", "fact_among_five"])
+def test_on_the_smallest_phone_a_board_hangs_below_the_tree_and_above_the_names(club, opens, name, code):  # noqa: F811
+    page = bring(name, club, opens, code, size=(320, 568))
+    assert [one for one in page.evaluate(WRONG) if not one.startswith("not to be seen: face")] == []
+
+
 @some
 def test_english_by_day_on_a_tall_phone(club, opens, name):  # noqa: F811
     _holds(club, opens, name, "en", PHONE, "light")

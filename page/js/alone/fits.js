@@ -53,7 +53,7 @@ function overflows(field) {
   const boxes = [...field.children].map((each) => each.getBoundingClientRect());
   if (!boxes.length) return false;
   const heads = [...document.querySelectorAll(LEANS)].map((each) => each.getBoundingClientRect()).filter(({ height }) => height > 0);
-  const low = heads.length ? Math.min(...heads.map(({ top }) => top)) : field.getBoundingClientRect().bottom;
+  const low = Math.min(field.getBoundingClientRect().bottom, ...heads.map(({ top }) => top)); // small faces on the wall itself are lower than its edge
   return boxes[0].top < rootsEnd() || boxes.at(-1).bottom > low;
 }
 
