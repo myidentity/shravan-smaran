@@ -11,10 +11,14 @@ const ON_STEPS = 5; // with their names; more than so many listeners stand there
 const row = (inside, kind = "") => html`<ul class="bench ${kind}" data-key="bench">${inside}</ul>`;
 const step = (key, seats, say, how) => seats.length > 0 && html`<div class="riser" data-key="${key}">${row(seats.map((seat) => leaning(seat, say, how)))}</div>`;
 
-/** `{kind, steps, wall}`: a word for the whole screen, what stands in the field, and the row on the wall. */
-export function bench(all, club, say, looksUp) {
-  if (all.length <= A_ROW) return { kind: all.length <= FEW ? "few" : "", steps: null, wall: row(all.map((seat) => leaning(seat, say, { looksUp }))) };
-  return looksUp ? underTheBoard(all, club, say) : onSteps(all, say);
+/** So few have one row, and each their name in it: a point can go up to it. */
+export const inOneRow = (all) => all.length <= A_ROW;
+
+/** `{kind, steps, wall}`: a word for the whole screen, what stands in the field, and the row on the wall. `isClose`: they stand as under a board, though none hangs; `pointsAt`: whose
+ * words stand under the row (across.js): right under the names, so there is no word more between. */
+export function bench(all, club, say, { looksUp, isClose = false, pointsAt = null }) {
+  if (inOneRow(all)) return { kind: all.length <= FEW ? "few" : "", steps: null, wall: row(all.map((seat) => leaning(seat, say, { looksUp, points: seat.id === pointsAt, under: pointsAt === null }))) };
+  return looksUp || isClose ? inFront(all, club, say, looksUp) : onSteps(all, say);
 }
 
 function onSteps(all, say) {
@@ -40,14 +44,14 @@ function listeners(away, say) {
 const faces = (seats, say) => html`<ul class="faces" data-key="faces">${seats.map((seat) => face(seat, say))}</ul>`;
 
 /** In front stay you, whoever asks Svaram, and the two who spoke last: they keep their seats while others say a word. */
-function underTheBoard(all, club, say) {
+function inFront(all, club, say, looksUp) {
   const { asked } = club.discussion.now;
   const spoke = club.call.front.slice(0, A_ROW - 2).map((identity) => Number(identity.replace("p-", "")));
-  const isInFront = (seat) => seat.you || (!seat.away && (seat.id === asked || spoke.includes(seat.id)));
-  const how = { looksUp: true, crowd: true };
+  const isBefore = (seat) => seat.you || (!seat.away && (seat.id === asked || spoke.includes(seat.id)));
+  const how = { looksUp, crowd: true };
   return {
     kind: "in-front",
     steps: null,
-    wall: html`${row(all.filter(isInFront).map((seat) => leaning(seat, say, how)))}${faces(all.filter((seat) => !isInFront(seat)), say)}`,
+    wall: html`${row(all.filter(isBefore).map((seat) => leaning(seat, say, how)))}${faces(all.filter((seat) => !isBefore(seat)), say)}`,
   };
 }

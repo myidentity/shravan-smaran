@@ -7,6 +7,8 @@ import { Writing } from "./writing.js";
 const ANSWERS_WITHIN = 12000; // milliseconds after "Ask Svaram": Svaram knows of it by then, or it did not work
 const LAST_WORDS = 5000; // after "Done": Svaram has written the last words down by then, and the microphone need not wait any longer
 const THINKS_AT_MOST = 12000; // it never thinks for so long: a word of its own was lost on the way
+const A_LINE_STAYS = 30000; // what somebody said: by then the talk has gone on
+const A_NOTE_IS_READ = 8000; // what became of her own question: so long nothing takes its place
 
 export class Discussion {
   /** `club` is the page's one model. */
@@ -16,6 +18,7 @@ export class Discussion {
     this.said = NOTHING; // what Svaram has told: see told.js
     this.room = null; // the call in which it was told
     this.mine = null; // this reader's own question to Svaram: see `ask`
+    this.noteIsRead = false; // what became of it has stood there long enough, and what somebody says may take its place
     this.writing = new Writing(club); // and the same in letters
   }
 
@@ -71,8 +74,12 @@ export class Discussion {
     const { club } = this;
     if (this.number === null || (message.discussion ?? this.number) !== this.number) return;
     if (message.t === "nothing" && !this.asks) return;
+    if (message.t === "put_across" && !this.isAnother(message.person)) return;
+    const { across } = this.said;
     this.said = hear(this.now, message);
     this.room = club.call.room;
+    if (this.said.across !== across) this.staysAWhile();
+    if (["nothing", "failed"].includes(message.t)) this.isToBeRead();
     this.writing.told(message);
     if (message.t === "heard") club.rest.stir(); // words count like a press
     if (message.t === "asked" && message.person === club.you.id) club.kept.set("asked", true);
@@ -83,8 +90,9 @@ export class Discussion {
     club.draw();
   }
 
-  /** After every change of the call. When Svaram leaves, what it was about to say goes with it for good, and so does a question that waits for it only. */
+  /** After every change of the call. What somebody said goes when they go. When Svaram leaves, what it was about to say goes with it for good, and so does a question that waits for it only. */
   look() {
+    if (this.said.across && !this.isAnother(this.said.across.person)) this.letGo();
     if (this.club.call.svaram.here) return;
     this.said = { ...this.said, ...QUIET };
     if (this.asks?.done) this.finish();
@@ -101,6 +109,28 @@ export class Discussion {
     if (this.club.mic.state === "off") return;
     this.club.closeMic();
     this.club.wasLong = true;
+  }
+
+  /** Somebody else who is in the call now. */
+  isAnother = (person) => person !== this.club.you?.id && this.club.call.people.has(`p-${person}`);
+
+  /** What somebody said, in this reader's language: each line has a time of its own. */
+  staysAWhile() {
+    clearTimeout(this.stays);
+    this.stays = setTimeout(() => (this.letGo(), this.club.draw()), A_LINE_STAYS);
+  }
+
+  /** A note in whose place it stood does not come back. */
+  letGo() {
+    const { note } = this.said;
+    this.said = { ...this.said, across: null, note: this.noteIsRead && !this.writing.isOpen ? null : note };
+  }
+
+  /** What became of her own question is said once. */
+  isToBeRead() {
+    this.noteIsRead = false;
+    clearTimeout(this.reads);
+    this.reads = setTimeout(() => ((this.noteIsRead = true), this.club.draw()), A_NOTE_IS_READ);
   }
 
   /** What Svaram said last hangs there no more. */

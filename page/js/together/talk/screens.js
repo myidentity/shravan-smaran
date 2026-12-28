@@ -6,7 +6,8 @@ import { html } from "../../html.js";
 import { figure } from "../figures.js";
 import { CROWDED, dots, inTheBook, inWords, isAhead, nameOf } from "../people.js";
 import { asReader } from "../reader.js";
-import { bench } from "./bench.js";
+import { AS_THEY_STOOD, CLOSER, NAMES_ALONE, putAcross, standsAlone } from "./across.js";
+import { bench, inOneRow } from "./bench.js";
 import { field, hanging } from "./board.js";
 import { toType, typing } from "./field.js";
 import { seats } from "./people.js";
@@ -53,25 +54,40 @@ export const whoIsSvaram = ({ state, discussion, kept }, say) => !state.svaram_s
  * (../screens/apart.js). */
 export function talk(club, say, app, { more = "", quietly = whoIsSvaram, below = presses } = {}) {
   const { isOpen } = club.discussion.writing;
-  const hung = isOpen ? toType(club, say) : hanging(club, say, ({ whose }) => whose && toWhom(club, whose, say));
-  const { kind, steps, wall } = bench(seats(club, say), club, say, hung !== null);
+  const across = isOpen || isTold(club) ? null : club.discussion.now.across; // the field to type in needs the room, and what is wrong now has this place
+  const hung = isOpen ? toType(club, say) : hanging(club, say, ({ whose }) => whose && toWhom(club, whose, say), across);
+  const alone = hung ? null : standsAlone(across, club), stand = alone?.stand ?? AS_THEY_STOOD;
+  const all = seats(club, say);
+  const { kind, steps, wall } = bench(all, club, say, { looksUp: hung !== null, isClose: stand !== AS_THEY_STOOD, pointsAt: across?.person ?? null });
   return frame({
-    kind: `rosy talk seats ${isOpen ? "types" : more} ${kind} ${hung ? `gives-${hung.level}` : ""}`,
+    kind: `rosy talk seats ${isOpen ? "types" : more} ${kind} ${hung ? `gives-${hung.level}` : STANDS[stand]}`,
     crown: crown({ voice: hung ? null : "open", still: !club.call.svaram.speaking, row: html`${wayOut(club, say)}<p class="where">${club.state.club.name}</p>` }),
-    field: field(hung, steps),
-    wall: html`${wall}${tells(club, say, isOpen ? () => null : quietly)}${isOpen ? typing(club, say) : below(club, say)}`,
+    field: field(hung, steps, (hung ?? alone)?.key),
+    wall: html`${wall}${tells(club, say, isOpen ? () => null : quietly, across !== null)}${putAcross(club, say, across && { less: (hung ?? alone).less, named: !inOneRow(all) })}${isOpen ? typing(club, say) : below(club, say)}`,
   });
 }
+
+const STANDS = { [AS_THEY_STOOD]: "", [CLOSER]: "closer", [NAMES_ALONE]: "names-alone" }; // css/talk.css
 
 /** Out of the talk, or from the field back to it. */
 export const wayOut = ({ discussion: { writing } }, say) => back(say, writing.isOpen ? "back_to_talk" : "leave");
 
-/** One sentence at most, above the presses: what is wrong now, what the phone waits for, what became of this reader's question. */
-function tells(club, say, quietly) {
-  const { mic, trouble, wasLong, state } = club;
-  const { note, cannot } = club.discussion.now;
-  if (!trouble && (club.connection.isDark || club.discussion.isCut)) return html`<p class="notice" data-key="notice">${seeking(say)}</p>`;
-  const key = trouble ? "did_not_work" : mic.phoneAsks ? "press_allow" : state.enough ? "enough" : wasLong ? "was_long" : note;
+const isSought = ({ trouble, connection, discussion }) => !trouble && (connection.isDark || discussion.isCut);
+const whatIsWrong = ({ mic, trouble, wasLong, state }) => (trouble ? "did_not_work" : mic.phoneAsks ? "press_allow" : state.enough ? "enough" : wasLong ? "was_long" : null);
+
+/** Whether `tells` has a sentence that nothing may stand in the place of: what is wrong for as long as it is so, what became of this reader's question until it has been read. */
+function isTold(club) {
+  const { now: { cannot, note }, noteIsRead } = club.discussion;
+  return Boolean(isSought(club) || whatIsWrong(club) || cannot || (note && !noteIsRead));
+}
+
+/** One sentence at most, above the presses: what is wrong now, what the phone waits for, what became of this reader's question. `isTaken`: what somebody said stands in its place. */
+function tells(club, say, quietly, isTaken) {
+  const { state } = club;
+  const { cannot, note } = club.discussion.now;
+  if (isSought(club)) return html`<p class="notice" data-key="notice">${seeking(say)}</p>`;
+  if (isTaken) return html`<p class="notice" role="status" data-key="notice"></p>`;
+  const key = whatIsWrong(club) ?? note;
   return html`<p class="notice" role="status" data-key="notice">${key && say(key)}</p>${!key && !cannot && quietly(club, say)}${
     cannot && !state.enough && html`<p class="knows hears-whom" role="status" data-key="cannot">${draw("svaram")}<span>${say("svaram_not_today")}</span></p>`}`;
 }

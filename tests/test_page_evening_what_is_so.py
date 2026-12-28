@@ -67,3 +67,14 @@ def test_while_svaram_can_no_more_nothing_says_that_it_answers(evening, opens): 
     page = into_the_talk(evening, opens, turn=2)
     evening.tell_state(svaram_spent=True)
     page.wait_for_selector(WHO, state="detached")
+
+
+def test_nothing_that_was_said_is_put_across_here(evening, opens):  # noqa: F811
+    """The three speak in the visitor's own language, and nobody else is there: whatever comes, the evening has no place for it."""
+    page = into_the_talk(evening, opens, turn=4)
+    page.evaluate("call.join('p-9')")
+    before = page.evaluate("document.getElementById('app').innerHTML")
+    for person in (9, *(one["id"] for one in evening.people)):
+        says(page, "put_across", person=person, language="kn", text="Same with us!", said="ನಮ್ಮಲ್ಲೂ ಹಾಗೇ!")
+    page.wait_for_timeout(100)
+    assert page.evaluate("document.getElementById('app').innerHTML") == before

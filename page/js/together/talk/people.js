@@ -34,8 +34,8 @@ function label(seat, say) {
 const poses = (seat, looksUp) => (seat.away ? ["closed", "phones"] : [seat.speaks && "speaks", looksUp && "up"].filter(Boolean));
 const microphone = (on) => html`<span class="${on ? "lit" : "off"}">${draw("sign", on ? "mic" : "micoff")}</span>`;
 
-/** One who leans on the wall. `looksUp`: a board hangs there; `crowd`: a closed microphone is shown at "You" only; `under`: a word more. */
-export const leaning = (seat, say, { looksUp = false, crowd = false, under = true } = {}) => html`<li class="${[seat.away && "away", seat.speaks && "speaking"].filter(Boolean).join(" ")}"
+/** One who leans on the wall. `looksUp`: a board hangs there; `crowd`: a closed microphone is shown at "You" only; `under`: a word more; `points`: what they said stands under them. */
+export const leaning = (seat, say, { looksUp = false, crowd = false, under = true, points = false } = {}) => html`<li class="${[seat.away && "away", seat.speaks && "speaking", points && "points"].filter(Boolean).join(" ")}"
   style="--tilt:${seat.tilt}deg" aria-label="${label(seat, say)}" data-key="${seat.id}">${figure(seat.colour, ...poses(seat, looksUp))}<b>${
   !seat.away && (seat.mic || seat.you || !crowd) && microphone(seat.mic)}<span class="its-name">${seat.name}</span></b>${
   under && seat.listens && html`<span>${say("still_listening")}</span>`}${

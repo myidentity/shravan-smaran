@@ -88,6 +88,13 @@ def is_open(page):
     return page.evaluate("phone.tracks.some((track) => track.readyState === 'live')")
 
 
+def passes(page, seconds):
+    """So long, in steps between which the line to the server can answer that it is alive."""
+    for step in [4] * (seconds // 4) + [seconds % 4]:
+        page.clock.run_for(step * 1000)
+        page.wait_for_timeout(30)
+
+
 def text(page, where):
     return page.locator(where).first.inner_text()
 

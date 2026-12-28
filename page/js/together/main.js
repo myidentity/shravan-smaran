@@ -20,6 +20,7 @@ import { hasWords, loadWords, speaker } from "../words.js";
 import { Door } from "./door.js";
 import { meets } from "./hour.js";
 import { PRESSES } from "./presses.js";
+import { measuresTheLine } from "./talk/across.js";
 import { keepsTheField } from "./talk/field.js";
 import { screen } from "./view.js";
 
@@ -89,7 +90,10 @@ function draw() {
   document.title = words("app");
   const focused = document.activeElement;
   const still = holdsStill(app);
-  fit(() => put(app, screen(club, say, words("app")), (button) => appeared(button, running || first || club.busy !== null)));
+  fit(() => {
+    put(app, screen(club, say, words("app")), (button) => appeared(button, running || first || club.busy !== null));
+    measuresTheLine(app);
+  });
   still(club);
   clear(app);
   runsOn(app);

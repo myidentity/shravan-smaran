@@ -2,10 +2,10 @@
 // the book's own sentence, which hangs under them and is the largest thing there.
 
 import { draw } from "../../alone/parts.js";
-import { levelOf } from "../../alone/fits.js";
 import { html } from "../../html.js";
 import { voiceBetween } from "../figures.js";
 import { nameOf } from "../people.js";
+import { sharesWith } from "./across.js";
 
 const SCROLLS = 4; // the last level: what is still too long is scrolled
 
@@ -27,22 +27,21 @@ const fromTheBook = ({ quote }, say) => html`<blockquote class="book rests" aria
 const says = (words) => html`<h1 data-key="first">${words.first}</h1>${words.more && html`<p class="answer" data-key="more">${words.more}</p>`}`;
 
 /** The field between the tree and the wall: a board that hangs there, or the hill and whoever stands on `steps`. What comes to hang there is
- * read out, so its place is there from the beginning. */
-export const field = (hung, steps) => html`<section class="field ${hung && "asked-field"}" ${hung && html`data-fits="${hung.key}"`} data-key="field">
+ * read out, so its place is there from the beginning. `fits`: what has to have room, where that is no board. */
+export const field = (hung, steps, fits = hung?.key) => html`<section class="field ${hung && "asked-field"}" ${fits && html`data-fits="${fits}"`} data-key="field">
   ${!hung && draw("view")}${steps}<div class="hangs" aria-live="polite" data-key="hangs">${hung?.board}</div></section>`;
 
-/** `{board, key, level}`, or null when nothing hangs there. `level`: how much gives way until it hangs above the faces (../../alone/fits.js). `to(words)`: a small
- * window with whose words the book puts right. */
-export function hanging(club, say, to = () => null) {
+/** `{board, key, level, less}`, or null when nothing hangs there. `level`: how much gives way until it hangs above the faces (../../alone/fits.js). `to(words)`: a small
+ * window with whose words the book puts right. `across`: what somebody said and stands under the names meanwhile, `less`: how much that gives way (across.js). */
+export function hanging(club, say, to = () => null, across = null) {
   const { now, number } = club.discussion;
   const { words } = now;
   const does = doing(club, say);
   if (!words && !does) return null;
-  const key = `talk ${number} ${words?.q} ${does} ${club.you.language} ${innerWidth} ${innerHeight}`;
-  const level = levelOf(key);
+  const { key, level, less } = sharesWith(across, `talk ${number} ${words?.q} ${does} ${club.you.language} ${innerWidth} ${innerHeight}`);
   const quiet = !club.call.svaram.speaking && !now.thinking;
   const board = html`<div class="hung ${words?.quote ? "leads" : "whole"}" ${level === SCROLLS && html`tabindex="0"`} data-key="${words ? `says ${words.q}` : "asks"}">
     <div class="cords ${now.thinking && "thinking"} ${quiet && "still"}"><i></i>${voiceBetween()}<i></i></div>
     <div class="board" data-key="board">${by(does ?? say("svaram"), words?.quote && !does && to(words))}${words && says(words)}</div>${words?.quote && fromTheBook(words, say)}</div>`;
-  return { board, key, level };
+  return { board, key, level, less };
 }
