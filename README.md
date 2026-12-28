@@ -304,7 +304,7 @@ stands on her page in Kannada in the same way. Whoever reads the language in whi
 
 Sarvam's ear writes down what was said, and `sarvam-105b-conversations` puts it into the other language with a task of its own ([worker/aloud.py](worker/aloud.py)): it is given those words, the names of the story that the talk has come to, the first names of the club, a few of the book's words where they were said, and nothing else of the talk. Code looks at its letters, its length
 and the names of the story in it; no model checks it. **It comes within six seconds of the last word or not at all,** and nothing on the page says that one is missing. In a talk of sixteen such lines with the real models, but without a voice and an ear, all sixteen came, half of them within 1.9 seconds of the last word and the last after 2.2, and Svaram's own checks and answers took
-no longer than without them. A line costs 0.7 paise; when a club has less than two rupees left for the day, there are none, so that Svaram can still be asked.
+no longer than without them. In one real call of two browsers, with LiveKit, Sarvam's ear and made voices, twelve of twelve came, ten remarks and a wrong fact within 2.2 seconds of the last word. A line costs 0.7 paise; when a club has less than two rupees left for the day, there are none, so that Svaram can still be asked.
 
 It is there for English and Kannada, both ways. **From Kannada into English about one line in seven said something else when it was measured** ([how, and which](#what-does-not-work-yet)). At the open evening there is none: the three who are played speak the guest's language.
 

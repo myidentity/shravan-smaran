@@ -32,22 +32,22 @@ def what_is_theirs(heard, said):
     return what_is_hers(heard, said)
 
 
-def is_in_other_letters(text, other):
-    """Whether `other` holds the very words of `text`, written in the letters of another language."""
-    return _is_indian(text) != _is_indian(other) and _sounds_alike(_sounds(text), _sounds(other))
+def is_in_other_letters(text, other, alike=lambda sounds: SOUNDS_ALIKE):
+    """Whether `other` holds the very words of `text`, written in the letters of another language. `alike(sounds)`: how much alike so many sounds have to be."""
+    return _is_indian(text) != _is_indian(other) and _sounds_alike(_sounds(text), _sounds(other), alike)
 
 
 def _is_indian(text):
     return any(ord(letter) in INDIAN_SCRIPTS for letter in text)
 
 
-def _sounds_alike(heard, said):
+def _sounds_alike(heard, said, alike):
     """Whether what was heard is like some stretch of what was said, in which one sound may have been lost."""
     length = len(heard)
     if length < ENOUGH:
         return False
     stretches = (said[start : start + long] for long in (length, length + 1) for start in range(max(1, len(said) - long + 1)))
-    return any(SequenceMatcher(None, heard, stretch, autojunk=False).ratio() >= SOUNDS_ALIKE for stretch in stretches)
+    return any(SequenceMatcher(None, heard, stretch, autojunk=False).ratio() >= alike(length) for stretch in stretches)
 
 
 def _sounds(text):

@@ -8,7 +8,10 @@ said the same, so it stays theirs.
 
 from dataclasses import dataclass
 
-from worker.discussion.echo import is_in_other_letters
+from worker.discussion.echo import SOUNDS_ALIKE, is_in_other_letters
+
+LONG, LONG_ALIKE = 10, 0.85  # of so many sounds that much is enough: "school" and "laugh" are not written as they sound, and an echo in a real call was alike by 0.897. Of 37,757 pairs that are no
+# echo 2 are so long and so much alike; a short one is like another by chance, so for it the bar stays. And it must have been said while the other spoke, who began.
 
 
 @dataclass(frozen=True)
@@ -33,7 +36,11 @@ def _is_of(other, piece, of_theirs):
         return False
     here = [one for one in of_theirs if any(_together(one, said) for said in beside)]
     they_began = min(one.began for one in beside) < min(one.began for one in here)
-    return they_began and is_in_other_letters(piece.words, " ".join(one.words for one in beside))
+    return they_began and is_in_other_letters(piece.words, " ".join(one.words for one in beside), _alike)
+
+
+def _alike(sounds):
+    return LONG_ALIKE if sounds >= LONG else SOUNDS_ALIKE
 
 
 def _together(one, other):
