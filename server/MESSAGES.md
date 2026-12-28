@@ -830,7 +830,7 @@ Every message of the worker's carries `discussion`, the number of the talk it be
 - **What is said aloud, for those who read another language** (`put_across`, `worker/discussion/across.py`). Of each remark and each spoken question, of one word too, whole: for everybody who is in the call as it ends, but not for the
   speaker and not for those who read the language in which it was said. In the directions that `--put-across` names; for any other, and in an open evening, there is none. It is asked for beside Svaram's own requests and never in their way, and it is
   a help and no promise: what code sees to be wrong (`worker/aloud.py`), what is not ready six seconds after the last word, and what finds less than Rs 2 left for the talk is sent to nobody, and nobody is told that it was not. The lines of one
-  person come in the order in which she said them. What another's loudspeaker brings back into a microphone is no line of whoever holds that one. A typed question is put onto nobody's page.
+  person come in the order in which she said them. What comes out of a loudspeaker and back through a microphone is no line of whoever holds that one, where the two ears write different letters (`worker/discussion/came_back.py`). A typed question is put onto nobody's page.
 - A line stands until the next one comes, whoever said that; nothing of the worker's takes it back. It is written nowhere, and whoever comes into the call later is not sent it. **A page lets one go by** where `person` is the reader or is not in the
   talk, and where `text` or `said` is empty or is no text.
 

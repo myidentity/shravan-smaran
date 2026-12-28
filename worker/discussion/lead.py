@@ -44,8 +44,8 @@ class Lead(Telling, Typed):
         self._open_ear, self._tell_pages, self._silent_in = open_ear, tell, silent_in
         self._was_played = was_played
         self._in_call = set()
-        self._across = Across(record, facts.night, facts.requests, self._in_call, self._tell, across)
         self._members = {}  # {person: whose microphone is open}
+        self._across = Across(record, facts.night, facts.requests, self._in_call, self._members, self._tell, across)
         self._left_at = 0.0  # when somebody whose microphone is closed by now was last speaking
         self._asking = []  # who has pressed "Ask Svaram" and not finished, the newest last
         self._comes_soon = {}  # {person: the alarm that waits for the microphone of who asks}
@@ -156,7 +156,7 @@ class Lead(Telling, Typed):
             return
         at = now() if member.speaks else member.quiet_since
         self._takes(member.person, member.language, text, asks, at)
-        self._across.said(member.person, member.language, text, at)
+        self._across.said(member, at)
 
     def _takes(self, person, language, text, asks, at, written_in=None, **more):
         """What somebody has said or typed is whole: into English, and in line to be written down. `written_in`: the language of its letters, where they were typed."""

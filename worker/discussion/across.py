@@ -8,12 +8,15 @@ import asyncio
 import logging
 from dataclasses import dataclass
 
+from worker.alarm import now
 from worker.aloud import IN_TIME, names_met, put_across, words_given
 from worker.asking import OutOfMoney
+from worker.discussion.came_back import their_own
 
 log = logging.getLogger(__name__)
 
 LEFT_FOR_QUESTIONS = 2.0  # rupees: while the talk may spend less than this today no line is made, so that the lines stop first and Svaram can still be asked
+KEPT = 60.0  # seconds: what somebody said is not held against another's microphone any longer
 
 
 @dataclass(frozen=True)
@@ -28,23 +31,40 @@ class Said:
 
 
 class Across:
-    """`there`: who is in the call, as `Lead` keeps it. `tell(kind, people, **what)` hands a message to the pages of these people. `directions`: ((from, into), ...), those of
+    """`there`: who is in the call, and `members`: whose microphone is open, as `Lead` keeps them. `tell(kind, people, **what)` hands a message to the pages of these people. `directions`: ((from, into), ...), those of
     `Limits.directions()`; in an open evening none of them holds."""
 
-    def __init__(self, record, night, requests, there, tell, directions):
-        self._record, self._night, self._requests, self._there, self._tell = record, night, requests, there, tell
+    def __init__(self, record, night, requests, there, members, tell, directions):
+        self._record, self._night, self._requests, self._there, self._members, self._tell = record, night, requests, there, members, tell
         self._directions = () if not directions or record.is_evening() else directions
+        self._lately = {}  # {a person: the pieces of what they said}
         self._waiting, self._works = {}, []  # {a speaker: what they said and no line has come of yet}, and for each speaker the task that takes one after the other
 
-    def said(self, person, language, text, at):
-        """Whoever is there now has heard it, and nobody else is told of it."""
-        readers = self._readers(person, language)
-        if not readers:
+    def said(self, member, at):
+        """What this member has just said is whole. `at`: when its last word was said. Whoever is there now has heard it, and nobody else is told of it."""
+        if not self._directions:
+            return
+        person, text = member.person, " ".join(piece.words for piece in self._own(member))
+        readers = self._readers(person, member.language)
+        if not text or not readers:
             return
         if person not in self._waiting:
             self._waiting[person] = asyncio.Queue()
             self._works.append(asyncio.create_task(self._one_by_one(self._waiting[person])))
-        self._waiting[person].put_nowait(Said(person, language, text, at, readers))
+        self._waiting[person].put_nowait(Said(person, member.language, text, at, readers))
+
+    def _own(self, member):
+        """Without what came out of a loudspeaker of theirs, and was said by another."""
+        for person, pieces in self._lately.items():
+            self._lately[person] = [piece for piece in pieces if piece.written > now() - KEPT]
+        theirs = self._lately.setdefault(member.person, [])
+        theirs += member.said
+        others = {*self._lately, *self._members} - {member.person}
+        return their_own(member.said, theirs, [self._all_of(other) for other in others])
+
+    def _all_of(self, person):
+        still = self._members[person].is_saying if person in self._members else []
+        return [*self._lately.get(person, []), *still]
 
     def _readers(self, speaker, language):
         readers = {}

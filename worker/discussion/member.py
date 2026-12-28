@@ -6,6 +6,7 @@ No LiveKit and no Sarvam in here. The ear tells what it hears, the page which bu
 import asyncio
 
 from worker.alarm import Alarm, now
+from worker.discussion.came_back import Piece
 from worker.discussion.echo import what_is_theirs
 from worker.talk import AT_LEAST, DONE_WAITS, QUIET_CLOSES_THE_EAR, QUIET_ENDS_THE_QUESTION
 
@@ -19,7 +20,8 @@ class Member:
         self.is_heard = False
         self.speaks = False
         self.quiet_since = now()
-        self._words = []
+        self._words = []  # `Piece`s
+        self.said = []  # those of the last remark or question that has ended
         self._stretch = None  # when their running or last stretch of speech began
         self._stretch_had_words = self._long_noise = False
         self._waits_for_last_words = self._closes_after_them = False
@@ -27,6 +29,11 @@ class Member:
         self._ends = Alarm(self._end)
         self._closes = Alarm(self._quiet_for_long)
         self._listen()
+
+    @property
+    def is_saying(self):
+        """What their ear has written of a remark or a question that has not ended."""
+        return self._words
 
     def _listen(self):
         self._deaf = False
@@ -66,7 +73,7 @@ class Member:
         if not theirs:
             return
         self._stretch_had_words, self._long_noise = True, False
-        self._words.append(theirs)
+        self._words.append(Piece(theirs, self._stretch, now()))
         self._closes.set(QUIET_CLOSES_THE_EAR)
         self._lead.words_of(self)
         if self._waits_for_last_words:
@@ -137,10 +144,10 @@ class Member:
         if self._waits_for_last_words:
             self._waits_for_last_words = self.speaks = False
         asked, self.asks = self.asks, False
-        said, self._words = " ".join(self._words), []
+        self.said, self._words = self._words, []
         if self._closes_after_them:
             self._close_ear()
-        self._lead.has_said(self, said, asked)
+        self._lead.has_said(self, " ".join(piece.words for piece in self.said), asked)
 
     def _quiet_for_long(self):
         """Sixty quiet seconds. Nobody is cut off while they speak, but a noise is not waited for twice."""
