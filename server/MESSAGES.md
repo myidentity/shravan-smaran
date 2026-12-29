@@ -353,7 +353,7 @@ text round, goes; the ends are trimmed. It is counted in code points, as Python 
   writer's own, for now or for good. `own`: what the writer wrote and in which language, when `words` is another language's; null when `words` are the
   writer's own. `comes`: `words` are the writer's own for now, and her language may still come (a try is under way or left for today); false when it will not come today (three tries, or the money
   for it has ended). **A letter is never empty, never held back and never an error.**
-- `readers`: everybody else of the club with a browser, as they are now, each with the language they read in: for "Meera and Nikhil will read it in Kannada." `today.left`: how many she can still send today.
+- `readers`: everybody else of the club with a browser, as they are now, each with the language in which they will read what she writes: for "Meera and Nikhil will read it in Kannada." It is the one that they read in, or hers where no letter is put from hers into that one ("Into her language"). `today.left`: how many she can still send today.
 - It is told whole each time; a page that has them open is told again when one is sent, taken back or has come in her language.
 
 **The light at Club.** `reader` (the page at `/`) says `"club_light": true` when somebody else of her club has written since she last had the club's page, after a night whose row she is shown there, else false; an open page at `/` is told
@@ -417,7 +417,7 @@ A full club stands on the shelf no more, and stands there again when a place is 
 ```
 
 - **Nothing else of it, in no message to `/club`:** no name of anybody who reads there, no number of them, no letter, not the address. `id` is a random word that the server holds in memory; after its next start every club has another.
-- `languages`: those its readers read in; of a club in which nobody is yet, those it was made for. `night`: the first that not everybody in it has finished, by their furthest lines; the first where nobody is. `about`: its starter's sentence, 80 letters at most, or null.
+- `languages`: those its readers read in; of a club in which nobody is yet, those it was made for, or for the app's own that is for every language each that is let into clubs. `night`: the first that not everybody in it has finished, by their furthest lines; the first where nobody is. `about`: its starter's sentence, 80 letters at most, or null.
 - `ours`: null, or for one of the app's own a word (`server/ours.py`). **The page shows such a club under the name and the sentence that `page/words` has for that word, in the language that is read there,** wherever it is shown; `name` and `about` are what lies in the store. What somebody wrote who started a club stays as it was written. `state.club` has `ours` too, and so has `visit.club`.
 - `empty`: whether nobody is in it at this moment, which can be so of one of the app's own alone: nobody has come yet, or everybody has left. Yes or no, and never how many. The page says it in words. **No model and no vector is given it.**
 - `examples`: what can be asked, to press; each stands there only while the club of the app's own that it brings does. `asks`: whether the shelf can be asked now.

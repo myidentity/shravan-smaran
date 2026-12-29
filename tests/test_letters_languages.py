@@ -6,6 +6,8 @@ import json
 import pytest
 
 from server.app import LIVE
+from tests.made_hindi import opened, with_hindi
+from tests.made_night import night_in
 from tests.server_letters import (
     ASHA, FAILED, MEERA, NIKHIL, REFUSED, SPENT, Put, in_language, last_told, told_next, told_until, words, writing,
 )  # fmt: skip
@@ -87,6 +89,35 @@ async def test_for_a_pair_that_is_not_on_the_list_nothing_is_asked_for_and_the_w
         await quiet()
         assert club.road.pairs() == [("ನಮಸ್ಕಾರ", "en")]
         assert words(await club.opens(asha)) == [WORDS, in_language("ನಮಸ್ಕಾರ", "en")]
+
+
+async def test_who_will_read_it_in_the_writers_own_words_is_told_to_her_so(tmp_path, made_night, monkeypatch):
+    """ "Nikhil will read it in Kannada" would not be so."""
+    async with writing(tmp_path, made_night) as club:
+        asha, *_ = await club.three()
+        assert [one["language"] for one in (await club.opens(asha))["readers"]] == ["en", "kn"]
+        monkeypatch.setattr("worker.letter.PAIRS", (("kn", "en"),))
+        asha = await club.server.browser(like=asha)
+        await asha.hello()
+        assert [one["language"] for one in (await club.opens(asha))["readers"]] == ["en", "en"]
+
+
+async def test_between_english_and_hindi_they_go_and_between_hindi_and_kannada_none_does(tmp_path):
+    book = night_in(tmp_path)
+    async with writing(tmp_path, opened(book, with_hindi(tmp_path, book)), languages="en,kn,hi", languages_of_clubs="en,kn,hi") as club:
+        asha, meera, nikhil = await club.three(asha="hi", meera="en", nikhil="kn")
+        hers = "मुझे भी रोना आ गया।"
+        await club.writes(asha, hers)
+        await quiet()
+        assert club.road.pairs() == [(hers, "en")]
+        assert only(await club.opens(meera)) == (in_language(hers, "en"), {"language": "hi", "words": hers}, False)
+        assert only(await club.opens(nikhil)) == (hers, None, False)
+        await club.writes(nikhil, "ನನಗೂ!")
+        await club.writes(meera, WORDS)
+        await quiet()
+        assert club.road.pairs()[1:] == [("ನನಗೂ!", "en"), (WORDS, "hi"), (WORDS, "kn")]
+        assert words(await club.opens(asha)) == [hers, "ನನಗೂ!", in_language(WORDS, "hi")]
+        assert [(one["name"], one["language"]) for one in (await club.opens(asha))["readers"]] == [(MEERA, "en"), (NIKHIL, "hi")]
 
 
 # Until it has come
