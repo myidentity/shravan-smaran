@@ -12,6 +12,7 @@ from tests.made_call import LIBRARY, running
 from tests.made_club_svaram import ClubSvaram
 from tests.made_evening import TURNS
 from tests.made_night import LAST
+from tests.page_alone_browser import hold
 from tests.phone import of_night
 from tests.starting_walk import Phone, takes_a_name
 from tests.test_walk_evening import sounds  # noqa: F401 (a fixture)
@@ -73,6 +74,10 @@ def at_her_own_book(app, phone):
     phone.tap("read_to_me")
     phone.wait_until(lambda: phone.book() and phone.book()["playing"], why="the book is heard")
     phone.tap("ask")
+    phone.page.locator("[data-hold]").wait_for()
+    hold(phone.page, opens=False)  # the phone says no, and the field is there without another press
+    phone.page.locator("textarea.ask").wait_for()
+    phone.page.mouse.up()
     types(phone, WHERE)
     phone.sees(ANSWER["en"])
     phone.tap("and_then")
