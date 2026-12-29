@@ -37,7 +37,7 @@ def asked_for(server):
     return {number for number, _ in server.nights_asked}
 
 
-def test_who_has_finished_night_one_finds_night_two_with_its_name_and_its_minutes_and_begin_as_the_main_press(alone, opens):  # noqa: F811
+def test_who_has_finished_night_one_finds_night_two_with_its_name_and_its_minutes_and_the_main_press_goes_on_to_it(alone, opens):  # noqa: F811
     alone.read(a_night(), the_night_after(a_night(), seconds=540))
     finished_one(alone)
     page = opens(wait=".phone.home")
@@ -47,8 +47,8 @@ def test_who_has_finished_night_one_finds_night_two_with_its_name_and_its_minute
         [f"Two, {CALLED['en']}, 9 minutes", "go_on", "2"],
         ["Three, is not here yet", None, None],
     ]
-    assert page.locator("button.main").inner_text() == "Begin" and page.locator("button.main").count() == 1
-    assert "share_kept" in page.locator(".foot button").evaluate_all("all => all.map((one) => one.dataset.press)")
+    assert page.locator("button.main").inner_text() == "Go on to Milestone Two" and page.locator("button.main").count() == 1
+    assert "share_kept" in page.locator(".wall button").evaluate_all("all => all.map((one) => one.dataset.press)")
     assert asked_for(alone) == {1}, "nothing of Milestone Two is fetched before she opens it"
 
 

@@ -1,4 +1,4 @@
-"""Both nights in one evening, every press by hand and no reload in between: Night One to its end and its cards, the row of nights, "Begin", a question, Night Two to its end, its cards, its picture,
+"""Both nights in one evening, every press by hand and no reload in between: Night One to its end and its cards, the row of nights, on to the second, a question, Night Two to its end, its cards, its picture,
 and "You finished Night Two.". By ear in English, by eye in Kannada."""
 
 import pytest
@@ -38,7 +38,7 @@ def test_both_nights_in_one_evening(alone, opens, code, way):  # noqa: F811
     said = everything(page)
     assert back["finished"].format(night=one) in said and all(word in said for word in (two, CALLED[code], alone_["nights"][2], back["not_here_yet"]))
 
-    assert page.locator(".main").inner_text() == back["begin"]
+    assert page.locator(".main").inner_text() == back["go_on_to"].format(night=two)
     page.locator(".main").click()
     wait_for(page, lambda: alone.you["furthest"] >= begins)
     ask(page, alone, way)

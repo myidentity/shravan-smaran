@@ -225,5 +225,5 @@ def test_the_words_of_the_four_and_of_what_is_under_them(alone, opens, code):  #
     back = words_in(code)["back"]
     assert page.locator(".home h2").inner_text() == back["when"] and page.locator(".waits").inner_text() == back["waits"]
     assert page.locator("[data-press=suits]").all_inner_texts() == list(back["hours"].values())
-    assert "2" not in page.locator(".wall").inner_text(), "no number of days"
+    assert "2" not in page.locator(".wall .under").inner_text(), "no number of days"
     assert everything(page).count(back["when"]) == 2, "once to be seen, once as the name of the four"

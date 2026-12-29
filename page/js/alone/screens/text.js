@@ -2,7 +2,7 @@
 
 import { html } from "../../html.js";
 import { toTheLetters } from "../../letters/read/her_book.js";
-import { ofTheRest, onward, seeTheCards } from "../onward.js";
+import { comesNext, ofTheRest, onward, seeTheCards } from "../onward.js";
 import { plateAt } from "../plates.js";
 import { back, button, foot, isDark, nightOf, notice, pair, partName, seeking, shareKept, ways } from "./frame.js";
 import { toHerClub } from "./first.js";
@@ -24,8 +24,8 @@ function page(reader, say) {
 /** That the night is over, and that the book is still here. */
 const itsEnd = (reader, say) => say("the_end", { night: nightOf(reader, say) });
 
-/** The end is simply under the text. When it leads on from there, the wall says that the night is over, and what is to be said of the rest of the book. */
-const end = (reader, say) => html`<footer class="end">${!leadsOn(reader, say) && html`<h2>${itsEnd(reader, say)[0]}</h2>`}${!ofTheRest(reader.follows, say) && html`<p class="here">${itsEnd(reader, say)[1]}</p>`}${
+/** The end is simply under the text. When it leads on from there, the wall says that the night is over, and what is to be said of the rest of the book; what comes next stands here. */
+const end = (reader, say) => html`<footer class="end">${!leadsOn(reader, say) && html`<h2>${itsEnd(reader, say)[0]}</h2>`}${!ofTheRest(reader.follows, say) && html`<p class="here">${comesNext(reader, say) ?? itsEnd(reader, say)[1]}</p>`}${
   button({ press: "restart", word: say("from_beginning"), kind: "plain" })}</footer>`;
 
 export const readFar = (reader, say, kind = "plain") => reader.ahead && button({ press: "read_far", sign: "done", word: say("read_so_far"), kind });

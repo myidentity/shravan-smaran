@@ -89,6 +89,7 @@
 .sheet .foot .lit { width: 30px; height: 30px; margin-left: -5px; }
 .sheet .foot .lit .sign { width: 19px; height: 19px; }
 .sheet .foot .hold { flex: 0 0 50px; padding: 0; }
+.sheet .foot .to-the-next { flex-basis: 100%; } /* on into the next milestone: a row of its own */
 .sheet .foot .big { min-height: 64px; font-size: 21px; }
 .sheet .wall > .foot:first-child { margin-top: 0; }
 :root:is([lang="kn"], [lang="hi"]) .sheet .foot button { font-size: 15.5px; }

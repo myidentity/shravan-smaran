@@ -3,7 +3,7 @@
 import { html } from "../../html.js";
 import { pictures } from "../../pictures.js";
 import { levelOf } from "../fits.js";
-import { ofTheRest, onward } from "../onward.js";
+import { comesNext, ofTheRest, onward } from "../onward.js";
 import { andThen, back, button, field, foot, nightOf, notice, pair, place, shareKept, ways } from "./frame.js";
 import { toHerClub } from "./first.js";
 import { moment, paper, told, voiceOf } from "./sheet.js";
@@ -54,7 +54,7 @@ export function ended(reader, say) {
   return paper({
     kind: "the-end",
     row: html`${back(say, "leave")}${voiceOf("stands")}`,
-    field: html`${field(html`<h1 class="headline" data-key="over">${over}</h1><p class="answer" data-key="here">${ofTheRest(reader.follows, say) ?? here}</p>`, "asks")}${moment(reader, say)}`,
+    field: html`${field(html`<h1 class="headline" data-key="over">${over}</h1><p class="answer" data-key="here">${ofTheRest(reader.follows, say) ?? comesNext(reader, say) ?? here}</p>`, "asks")}${moment(reader, say)}`,
     wall: html`${notice(reader, say)}${foot(
       pair(button({ press: "read", word: say("read_myself") }), button({ press: "restart", word: say("from_beginning"), kind: "quiet" })),
       share && main && pair(share, question),

@@ -123,7 +123,7 @@
 /* narrow phones, and the smallest */
 @media (max-width: 374px) { .send-row :is(.pair + .pair, .longer) .sign { display: none; } }
 @media (max-height: 620px) {
-  :is(.home, .rosy, .in-mid-night) > .wall > .with-others:not([data-press="invite"]) { display: none; } /* Club stands at the foot; at the end of the book nothing does */
+  :is(.home > .wall > .under, :is(.home, .rosy, .in-mid-night) > .wall) > .with-others:not([data-press="invite"]) { display: none; } /* Club stands at the foot; at the end of the book nothing does */
   .changing .wall { padding-top: 14px; }
   .changing .wall > .to-choose { padding-bottom: 8px; mask-image: linear-gradient(black calc(100% - 14px), transparent); } /* three do not stand there whole: they scroll too */
 }

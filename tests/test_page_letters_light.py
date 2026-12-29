@@ -53,6 +53,7 @@ def by_ear(alone, opens, light=False, script=None):  # noqa: F811
     page = opens(script=script)
     tap(page, "go_on")
     page.wait_for_selector(".phone.the-end")
+    page.wait_for_selector(".wall [data-press=go_on]")  # the server has said that the next one is here
     return page
 
 
@@ -65,7 +66,7 @@ def on_the_wall(page):
 ])  # fmt: skip
 def test_the_nights_end_leads_to_the_letters_beside_what_she_kept(alone, opens, light, wrote, word):  # noqa: F811
     page = by_ear(alone, opens, light, of_a_club(wrote=wrote))
-    assert page.locator(".main").inner_text() == word and on_the_wall(page) == ["read", "restart", "share_kept", "ask", "to_letters"]
+    assert page.locator(".main").inner_text() == word and on_the_wall(page) == ["read", "restart", "share_kept", "ask", "go_on", "to_letters"]
     gone_to = []
     page.on("framenavigated", lambda frame: gone_to.append(frame.url.removeprefix(alone.address)))
     with page.expect_navigation():
@@ -109,15 +110,16 @@ def test_at_the_end_of_night_one_letters_after_night_two_are_no_reason_to_say_th
 def test_who_is_in_no_club_that_writes_finds_the_end_as_it_was(alone, opens, script):  # noqa: F811
     """The last of them: the phone was in it, and its name there was freed."""
     page = by_ear(alone, opens, script=script)
-    assert page.locator(".main").inner_text() == "Ask the book" and page.locator("[data-press=to_letters]").count() == 0
+    assert page.locator(".main").inner_text() == "Go on to Milestone Two" and page.locator("[data-press=to_letters]").count() == 0
 
 
 @pytest.mark.parametrize("size", [PHONE, LOW])
 def test_right_after_the_last_line_that_was_read_to_her(alone, opens, size):  # noqa: F811
     """Also where the night has no card."""
     page = bring("the_end", alone, "en", lambda **more: opens(script=of_a_club(), size=size, **more))
+    page.wait_for_selector(".wall [data-press=go_on]")  # the server has said that the next one is here
     assert page.locator("[data-press=to_letters]").evaluate("one => one.getBoundingClientRect().bottom < innerHeight") and alone.you["finished"]
-    assert on_the_wall(page) == ["read", "restart", "ask", "to_letters"]
+    assert on_the_wall(page) == ["read", "restart", "ask", "go_on", "to_letters"]
     assert page.locator(".main").inner_text() == "Write to them"
 
 
@@ -130,8 +132,9 @@ def test_by_eye_the_last_line_before_her_leads_there_too(alone, opens, cards):  
     page = opens(script=of_a_club(wrote=True))
     tap(page, "go_on")
     page.wait_for_selector(".wall [data-press=to_letters]")
+    page.wait_for_selector(".wall [data-press=go_on]")  # the server has said that the next one is here
     assert page.locator(".wall h1").inner_text() == "You reached Milestone One." and page.locator("h2").count() == 0
-    assert on_the_wall(page) == (["share_kept", "ask", "cards"] if cards else ["ask"]) + ["to_letters"]
+    assert on_the_wall(page) == (["share_kept", "ask", "cards"] if cards else ["ask"]) + ["go_on", "to_letters"]
 
 
 @pytest.mark.parametrize("code", ["en", "kn"])

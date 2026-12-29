@@ -561,6 +561,8 @@
   "begin": "Begin",
   "goes_on": "The book goes on. Its next milestone is not here yet.",
   "is_over": "This is the end of the book.",
+  "go_on_to": "Go on to {night}",
+  "comes_next": "Next: {what}. {minutes}.",
   "not_here_yet": "is not here yet",
   "once_more": "Once more",
   "when": "One a day: when suits you?",

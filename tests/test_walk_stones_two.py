@@ -1,5 +1,5 @@
 """From the first part of The Hungry Stones into its second, through the real page, the real server and the real Svaram, with the book's own texts, cards and pictures, a made-up sound and a made-up Sarvam: she
-takes the book from the shelf, finishes the first part, turns its cards, presses "Begin" on the second, asks what it has told and what comes later, comes to its end, turns its cards, reads that the book goes on and goes to the whole
+takes the book from the shelf, finishes the first part, turns its cards, goes on to the second, asks what it has told and what comes later, comes to its end, turns its cards, reads that the book goes on and goes to the whole
 shelf. By ear in English and by eye in Kannada, every step pressed and the page never loaded again."""
 
 import re
@@ -97,15 +97,14 @@ def test_from_the_first_part_into_the_second_to_its_end_and_to_the_shelf(opens, 
         hand.turns_the_nights(card, 3, REMEMBERED)
     app.is_hers(page)
 
-    # The second part waits: the end leads back to the book and says nothing of what is not here, and there stands "Begin".
-    if way == "ear":  # the end stands there again behind the cards
-        page.locator("#app").get_by_text(words["cards"]["back_to_book"]).first.wait_for()
-    assert words["back"]["goes_on"] not in everything(page)
-    if page.locator(".phone.home").count() == 0:
-        tap(page, "leave")
+    # The second part waits: the end leads on into it and says nothing of what is not here; and so does her first screen.
+    onward = words["back"]["go_on_to"].format(night=words["alone"]["nights"][1])
+    wait_for(page, lambda: page.locator(".wall .main").all_inner_texts() == [onward])  # the end stands there again behind the cards
+    assert words["back"]["goes_on"] not in everything(page) and page.locator(".phone.home").count() == 0
+    tap(page, "leave")
     page.wait_for_selector(".phone.home")
     assert page.locator(".home h1").inner_text() == words["back"]["finished"].format(night=words["alone"]["nights"][0]) and called()[code] in page.locator(".nights").inner_text()
-    assert page.locator(".main").inner_text() == words["back"]["begin"] and heard_of_two(app, page, code, two) == [], "she has not opened it"
+    assert page.locator(".main").inner_text() == onward and heard_of_two(app, page, code, two) == [], "she has not opened it"
     page.wait_for_timeout(1300)
     page.locator(".main").click()
     wait_for(page, lambda: app.in_the_second()[1] >= TWOS_FIRST)

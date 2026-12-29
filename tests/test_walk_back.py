@@ -115,7 +115,7 @@ def test_she_finishes_says_when_it_suits_her_sends_what_she_kept_and_comes_back_
     tap(page, "leave")
     page.wait_for_selector(".phone.home")
     assert page.locator(".home h1").inner_text() == of_night(back["finished"], words) and chosen(page) == [] and greets(page) is None
-    assert one_can(page, "restart") and not one_can(page, "go_on") and page.locator(".main").all_inner_texts() == [back["begin"]]
+    assert one_can(page, "restart") and not one_can(page, "go_on") and page.locator(".main").all_inner_texts() == [of_night(back["go_on_to"], words, 2)]
     alone.is_hers(page, *its_name)
     tap(page, "suits", "sleep")
     first = held(page)

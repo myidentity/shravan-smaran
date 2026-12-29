@@ -148,22 +148,22 @@ def test_the_end_of_another_book_leads_to_its_own_next_milestone_and_not_away(al
     one, two = stands(alone, SECOND_BOOK, code, way, two=True, at=0, finished=False, cards=cards)
     page, words = opens(locale=f"{code}-IN"), words_in(code)
     the_end(page, way)
-    assert words["back"]["goes_on"] not in said(page) and words["alone"]["the_end"][1] in said(page)
-    assert page.locator(".wall .main").all_inner_texts() == [words["cards"]["back_to_book"]] and page.locator(".wall .plain[data-press=shelf]").count() == 1
+    onward = words["back"]["go_on_to"].format(night=words["alone"]["nights"][1])
+    wait_for(page, lambda: page.locator(".wall .main").all_inner_texts() == [onward])
+    assert words["back"]["goes_on"] not in said(page) and "shelf" not in wall(page)
     page.wait_for_timeout(850)
+    assert alone.you["line"] == one.last and alone.you["book"] == SECOND_BOOK, "it does not run on by itself"
     page.locator(".wall .main").click()
-    page.wait_for_selector(".phone.home")
-    assert page.locator(".main").inner_text() == words["back"]["begin"] and alone.you["line"] == one.last and alone.you["book"] == SECOND_BOOK, "it does not run on by itself"
-    tap(page, "go_on", 2)
-    wait_for(page, lambda: alone.you["line"] == two.first)
+    wait_for(page, lambda: alone.you["line"] == two.first and alone.you["book"] == SECOND_BOOK)
 
 
 @WAYS
-def test_the_end_of_milestone_one_of_the_first_book_is_as_it_was_where_two_is_here(alone, opens, way):  # noqa: F811
+def test_nor_does_that_of_milestone_one_of_the_first_book_where_two_is_here(alone, opens, way):  # noqa: F811
     stands(alone, FIRST_BOOK, way=way, two=True, at=0, finished=False)
     page = opens()
     the_end(page, way)
-    assert "The book is still here." in said(page) and "goes on" not in said(page) and "shelf" not in wall(page)
+    wait_for(page, lambda: main(page) == ["go_on"])
+    assert "Next: Two" in said(page) and "goes on" not in said(page) and "shelf" not in wall(page)
 
 
 # Her first screen

@@ -1,5 +1,5 @@
 """The third book from its beginning to the end of its second milestone, through the real page, the real server and the real Svaram, with a made-up Sarvam: from the shelf into the book, the first milestone
-to its end and its cards, "Begin" on the second, a question that it has told and one that it tells later, its end, its cards, that the book goes on, and the shelf. By ear in English and by eye in Kannada, every step
+to its end and its cards, from there on into the second, a question that it has told and one that it tells later, its end, its cards, that the book goes on, and the shelf. By ear in English and by eye in Kannada, every step
 pressed and the page never loaded again."""
 
 import pytest
@@ -72,15 +72,12 @@ def test_from_the_shelf_to_the_end_of_the_second_milestone(opens, code, way):  #
     turns_its_cards(app, page, code, one, words)
     assert app.in_the_third()[1] == THIRDS_LAST, "it does not run on by itself"
     assert not [line for line in its.values() if len(line) > 12 and line in everything(page)]
-    if page.locator(".phone.home").count() == 0:  # the end leads back to the book, where the second one waits, and not away from it
-        assert page.locator(".wall .main").all_inner_texts() == [words["cards"]["back_to_book"]] and back["goes_on"] not in everything(page)
-        page.wait_for_timeout(1300)
-        page.locator(".wall .main").click()
-    page.wait_for_selector(".phone.home")
 
-    # "Begin" on the second.
+    # The end leads on into the second, and not away from the book.
+    onward = back["go_on_to"].format(night=words["alone"]["nights"][1])
+    wait_for(page, lambda: page.locator(".wall .main").all_inner_texts() == [onward])
     said = everything(page)
-    assert back["finished"].format(night=words["alone"]["nights"][0]) in said and called(2)[code] in said and page.locator(".main").inner_text() == back["begin"]
+    assert words["alone"]["the_end"][0].format(night=words["alone"]["nights"][0]) in said and called(2)[code] in said and back["goes_on"] not in said and page.locator(".phone.home").count() == 0
     fetched = page.evaluate("performance.getEntriesByType('resource').map((one) => one.name)")
     assert of_the_second() == [called(2)[code]] and not [name for name in fetched if "/night/2/" in name or "/night-02/" in name], "she has not opened it"
     page.wait_for_timeout(1300)
