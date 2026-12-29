@@ -43,7 +43,7 @@ def test_hindi_has_one_word_for_what_stands_in_many_lines():
     assert not {"बुआ", "नाव", "जहाज़", "दीदी"} & {name.spelled["hi"] for name in load_names()}, "everyday words are no names"
 
 
-PARTS = [(2, 1)]  # (night, part), as the app reads them
+PARTS = [(1, 2), (2, 1)]  # (night, part), as the app reads them
 FIRST = BOOKS["shyamchi_aai"]
 
 
