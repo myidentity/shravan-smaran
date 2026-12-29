@@ -104,7 +104,8 @@ A club's talk, in `discussion/`:
 
 What the three say was made once, by `open_evening/`: `python -m worker.open_evening`. Nothing in there runs at a visit.
 
-How it is asked whether a remark tells a fact of the story stands for each language in `CLAIM_ASKED` in `facts.py`. What is said in the languages of
+How it is asked whether a remark tells a fact of the story stands for each language in `CLAIM_ASKED` in `facts.py`. An opinion said in
+English that every other check has wrong is asked about once more (`BEHIND` in `texts.py`): "I think" often stands before a plain fact. What is said in the languages of
 `--only-when-asked-in` is written down and not checked. `python -m tests.facts --help` measures the checks.
 
 `--put-across` names from which language into which what is said aloud is put onto the others' pages; with nothing behind it no line is asked for. A direction can be named only once it was measured (`python -m tests.aloud --help`), and then it

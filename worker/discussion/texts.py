@@ -40,6 +40,17 @@ KINDS = {
     "question": 'a question.',
     "joke": 'a joke or a wish.',
 }
+BEHIND = (  # asked of an opinion, and only where every other check has the remark wrong
+    'A friend in a book club says: "{remark}" Does the friend name an event, an illness, an injury, a time or a number that '
+    'is to have been so in the story, right or wrong?'
+)
+BEHIND_YES = (
+    'it names one, as what was so in the story; "I think" before it, or "because", changes nothing.'
+)
+BEHIND_NO = (
+    'it judges, praises or blames, says what should be, or guesses at what somebody in the story thinks, wants or feels, or '
+    'why they do what they do; or it is of no one and nothing in the story.'
+)
 WRONG = (
     'A friend says of this story: "{remark}" Does the friend have a fact of the story wrong?'
 )

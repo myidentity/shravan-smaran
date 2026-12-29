@@ -13,6 +13,7 @@ ANSWER = "en\tHe hid it under the mat.\nkn\tಅವನು ಅದನ್ನು ಚ�
 WRONG = {  # a remark that is put right with line 5
     "claim": 0.9, "read": 0.95, "whole": 0.95, "right": 0.05, "line": 5, "sure": 0.8, "none": 0.05, "before": 0.1,
     "kind": "fact", "kind_sure": 0.6,  # the same as `claim`, asked as a choice
+    "behind": 0.05,  # asked only where nothing but the kind "opinion" keeps Svaram silent
     "as_said": 0.95, "right_as_said": 0.05,  # asked once more in the language in which it was said
 }
 HARMLESS = {"claim": 0.1, "kind": "opinion", "read": 0.1, "whole": 0.1, "right": 0.6}
@@ -113,6 +114,8 @@ def _must_be_well_formed(questions):
 def _name_of(questions):
     if "claim" in questions or "kind" in questions:
         return "claim" if "claim" in questions else "kind"
+    if "behind" in questions:
+        return "behind"
     if "wrong" in questions:
         if "right" not in questions:
             return "read"

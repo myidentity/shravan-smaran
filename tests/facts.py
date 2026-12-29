@@ -83,7 +83,7 @@ REMARKS = [  # (kind, the discussion's line, the lines that settle it, the remar
 ]  # fmt: skip
 
 
-SCORES = ("claim", "kinds", "wrong", "wrong_in_all", "right", "wrong_as_said", "right_as_said")
+SCORES = ("claim", "kinds", "wrong", "wrong_in_all", "right", "wrong_as_said", "right_as_said", "behind")
 
 
 async def look_at(client, purse, night, taking_turns, language, remark, languages=LANGUAGES):

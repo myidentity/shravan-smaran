@@ -117,6 +117,36 @@ def test_only_the_likeliest_kind_counts_and_only_a_fact_of_the_story_goes_on(fac
     assert settles(facts, Sarvam(kind="fact", kind_sure=0.3)) == 5, "there is no bar: each of the others has 0.175"
 
 
+I_THINK = "I think Shyam cried because the key was in the well."
+
+
+@pytest.mark.parametrize("sure, line", [(0.95, 5), (0.8, 5), (0.79, None)])
+def test_an_opinion_in_which_something_of_the_story_is_told_wrong_is_put_right(facts, sure, line):
+    sarvam = Sarvam(kind="opinion", behind=sure)
+    assert settles(facts, sarvam, I_THINK, (I_THINK, "en")) == line
+    (kind,), (behind,) = sarvam.asked("kind"), sarvam.asked("behind")
+    assert behind["state"] == kind["state"], "beside the names of the story, and no line of it"
+    asked = behind["questions"]["behind"]
+    assert asked["type"] == "noul" and I_THINK in asked["instructions"] and "guesses at what somebody in the story thinks" in asked["criteria"]["false"]
+
+
+@pytest.mark.parametrize("scores", [{"read": 0.89}, {"whole": 0.89}, {"right": 0.31}, {"line": 10}, {"sure": 0.2, "none": 0.21}, {"kind": "own life"}, {"kind": "question"}, {"kind": "joke"}])
+def test_it_is_asked_only_where_nothing_but_the_opinion_keeps_svaram_silent(facts, scores):
+    sarvam = Sarvam(**{"kind": "opinion", "behind": 0.99} | scores)
+    assert settles(facts, sarvam, I_THINK, (I_THINK, "en")) is None and sarvam.asked("behind") == []
+
+
+def test_of_a_fact_and_of_what_was_not_said_in_english_it_is_not_asked(facts):
+    sarvam = Sarvam(behind=0.99)
+    assert settles(facts, sarvam) == 5 and sarvam.asked("behind") == []
+    sarvam = Sarvam(kind="opinion", behind=0.99)
+    assert settles(facts, sarvam, **IN_KANNADA) is None and sarvam.asked("behind") == []
+
+
+def test_if_that_goes_wrong_svaram_is_silent(facts):
+    assert settles(facts, Sarvam(kind="opinion", behind=0.99, goes_wrong={"behind": ValueError("no")})) is None
+
+
 def test_every_language_that_people_read_in_has_its_way(made_night):
     assert set(the_checks.CLAIM_ASKED) == {*BOTH, "hi"} and set(the_checks.CLAIM_ASKED.values()) <= {YES_OR_NO, CHOICE}
 

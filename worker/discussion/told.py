@@ -23,6 +23,7 @@ BEFORE, LINE = "before", "line"  # how the questions of these are called: before
 NO_LINE = "none"
 YES_OR_NO, CHOICE = "yes or no", "choice"  # two ways to ask whether a remark tells a fact of the story
 CLAIM, KIND, A_FACT = "claim", "kind", "fact"  # the question of each way, and the kind that goes on
+BEHIND, AN_OPINION = "behind", "opinion"  # one more question, and the kind of which it is asked
 NO_LINE_SETTLES = "no line settles it"
 MOST_LETTERS = 200  # of a line, where one is chosen out of many
 THE_SAME_ROWS = "the same languages and the same rows"
@@ -51,7 +52,11 @@ class Here:
         questions = {CLAIM: yes_or_no(texts.CLAIM.format(remark=remark), texts.CLAIM_YES, texts.CLAIM_NO)}
         if way == CHOICE:
             questions = {KIND: {"type": "choice", "instructions": texts.KIND.format(remark=remark), "criteria": texts.KINDS}}
-        return f"Who is who: {self.who}\nNames in the story: {self._names()}\n", questions
+        return self._beside_the_names(), questions
+
+    def behind(self, remark):
+        """Whether an opinion tells something of the story that was so or was not ("I think ... because the leg was broken")."""
+        return self._beside_the_names(), {BEHIND: yes_or_no(texts.BEHIND.format(remark=remark), texts.BEHIND_YES, texts.BEHIND_NO)}
 
     def lines_read(self, remark):
         questions = {"wrong": yes_or_no(texts.WRONG.format(remark=remark))}
@@ -119,6 +124,9 @@ class Here:
     def about(self):
         """The sheet about the book itself, and which questions and answers must keep to it."""
         return about_at(self.night, self.line)
+
+    def _beside_the_names(self):
+        return f"Who is who: {self.who}\nNames in the story: {self._names()}\n"
 
     def _names(self):
         return ", ".join(story_names(not_met(self.night, self.line)))

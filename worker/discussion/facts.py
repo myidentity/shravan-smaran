@@ -10,13 +10,14 @@ from worker.asking import OutOfMoney
 from worker.discussion.memory import is_a_memory
 from worker.discussion.names import everyday_words, put_names_right, story_names, sure_names
 from worker.discussion.requests import all_of
-from worker.discussion.told import A_FACT, BEFORE, CHOICE, CLAIM, KIND, LINE, NO_LINE, YES_OR_NO
+from worker.discussion.told import A_FACT, AN_OPINION, BEFORE, BEHIND, CHOICE, CLAIM, KIND, LINE, NO_LINE, YES_OR_NO
 from worker.not_met import not_met
 from worker.writer import can_be_spoken
 
 log = logging.getLogger(__name__)
 
 CLAIMS, WRONG, WRONG_IN_ALL, RIGHT_AT_MOST, SAME_AGAIN = 0.5, 0.9, 0.9, 0.3, 0.5  # measured
+BEHIND_AN_OPINION = 0.8  # measured, in English alone
 # How it is asked whether a remark tells a fact of the story, by the language in which it was SAID: with a bar, or the likeliest of the kinds.
 CLAIM_ASKED = {"en": CHOICE, "kn": CHOICE, "hi": CHOICE}  # each as the measure has it (`tests/facts.py`)
 ENGLISH_SILENT = 5.0  # seconds: everything that is said after it waits for it
@@ -36,6 +37,7 @@ class Looks:
     before: tuple = ()  # for each fact that was put right here: it is the same mistake again
     wrong_as_said: float | None = None  # by the whole night's, in the language in which it was said; None: that was not asked
     right_as_said: float | None = None
+    behind: float | None = None  # an opinion that tells something of the story as so; None: that was not asked
 
     @property
     def line(self):
@@ -48,11 +50,16 @@ class Looks:
         """The likeliest."""
         return max(self.kinds, key=self.kinds.get)
 
+    @property
+    def tells_a_fact(self):
+        """By the choice: it is one, or an opinion that has one in it."""
+        return self.kind == A_FACT or (self.kind == AN_OPINION and self.behind is not None and self.behind >= BEHIND_AN_OPINION)
+
 
 def what_stops(looks, up_to, way):
     """The checks that keep Svaram silent, by their names. `up_to`: the discussion's line. `way`: how it was asked for a fact of the story."""
     holds = {
-        "claim": looks.kind == A_FACT if way == CHOICE else looks.claim >= CLAIMS,
+        "claim": looks.tells_a_fact if way == CHOICE else looks.claim >= CLAIMS,
         "wrong": looks.wrong >= WRONG,
         "wrong in all": looks.wrong_in_all >= WRONG_IN_ALL,
         "right": looks.right <= RIGHT_AT_MOST,
@@ -113,10 +120,14 @@ class Facts:
 
     async def looks(self, here, remark, heard, language, ways):
         """The three checks of a remark, and the one more that what was not said in English needs before it is put right. None for a memory:
-        that is never put right, and nothing is asked. `ways`: how to ask for a fact of the story; the measure asks in both."""
+        that is never put right, and nothing is asked. `ways`: how to ask for a fact of the story; the measure asks in both. An opinion said in English
+        that all the others have wrong is asked about once more: "I think", or "because", often has a plain fact behind it."""
         if is_a_memory(remark, self._names(here)):
             return None
         looks = await self._first_looks(here, remark, ways)
+        if language == "en" and CHOICE in ways and looks.kind == AN_OPINION and what_stops(looks, here.line, CHOICE) == ["claim"]:
+            behind = await self.requests.check(*here.behind(remark))
+            return replace(looks, behind=behind[BEHIND].noul)
         if language == "en" or not any(puts_right(looks, here.line, way) for way in ways):
             return looks
         said = await self.requests.check(*here.as_it_was_said(heard))
