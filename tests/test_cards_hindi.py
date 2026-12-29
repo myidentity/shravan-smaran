@@ -8,8 +8,9 @@ import pytest
 
 from book.cards import SIDES, cards_file
 from server.moves import Refused
-from tests.made_hindi import SAID, opened, with_hindi
-from tests.made_night import LAST, night_in
+from tests.made_cards import CARDS
+from tests.made_hindi import opened, with_hindi
+from tests.made_night import LAST, LINES, night_in
 from tests.server_cards import NIGHT, MadeCards
 from tests.test_cards_own import own, the_next_day
 from worker.smaran.own import read_aloud
@@ -35,8 +36,9 @@ def test_the_nights_three_come_in_hindi_with_the_books_line_and_both_sounds(made
     made.finish()
     cards = made.shown()["cards"]
     assert [made.row(card["number"]).card for card in cards] == NIGHT
-    for card in cards:
-        assert {card["question"], card["title"], *card["points"]} == {card["quote"].rstrip("।")} and card["quote"].startswith(SAID)
+    for card, its in zip(cards, [CARDS[0], *CARDS[2:4]], strict=True):
+        assert (card["question"], card["title"], card["quote"]) == (its["question"]["hi"], its["title"]["hi"], LINES["hi"][its["line"]])
+        assert card["points"] == [point["hi"] for point in its["points"]]
         assert set(card["sounds"]) == set(SIDES) and all(address.startswith("/card-sound/hi/") for address in card["sounds"].values())
     assert [card["title"] for card in made.cards.kept(made.her, 1)["cards"]] == [card["title"] for card in cards]
 
@@ -46,11 +48,11 @@ def test_what_was_asked_in_hindi_comes_back_in_hindi_with_the_sentence_of_the_hi
     made.finish()
     the_next_day(made)
     (card,) = own(made)
-    assert (card["question"], card["answer"], card["quote"]) == (WHERE, UNDER, f"{SAID} 5।")
+    assert (card["question"], card["answer"], card["quote"]) == (WHERE, UNDER, LINES["hi"][5])
     assert not OTHER_LETTERS.search(card["question"] + card["answer"] + card["quote"])
     word = card["sounds"]["front"].split("/")[2]
     assert read_aloud(made.store.db, made.night, word, "front") == (made.her, WHERE, "hi")
-    assert read_aloud(made.store.db, made.night, word, "back") == (made.her, f"{UNDER} {SAID} 5।", "hi")
+    assert read_aloud(made.store.db, made.night, word, "back") == (made.her, f"{UNDER} {LINES['hi'][5]}", "hi")
 
 
 def test_the_same_words_with_another_stop_are_one_card(made):
@@ -97,7 +99,7 @@ def test_a_card_that_lacks_a_text_in_hindi_is_shown_to_nobody_who_reads_it_and_t
 def test_nobody_is_told_what_they_kept_of_a_night_whose_cards_lack_it(tmp_path, files):
     book, words = files
     path = cards_file(book.part, book.folder)
-    path.write_text(re.sub(r',\s*"hi": "[^"]*"', "", path.read_text(encoding="utf-8")), encoding="utf-8")
+    path.write_text(json.dumps(json.loads(path.read_text(encoding="utf-8"), object_hook=lambda one: {key: said for key, said in one.items() if key != "hi"})), encoding="utf-8")
     made = MadeCards(tmp_path, opened(book, words))
     hers = made.somebody("hi")
     made.store.set_numbers(hers, LAST, LAST)

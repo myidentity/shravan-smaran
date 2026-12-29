@@ -2,7 +2,7 @@
 
     python -m tests.written --set 4 --limit RUPEES --yes
 
-There are thirteen sets, the fourth in Kannada alone, the last three in Hindi alone (`tests/written_hindi.py`, one a book): about what has been read, about what comes later, about a word or a custom, and some in other
+There are fourteen sets, the fourth in Kannada alone, the last four in Hindi (`tests/written_hindi.py`, one a book, and some of one in English beside it): about what has been read, about what comes later, about a word or a custom, and some in other
 letters than the screen's. Each was written before the change of the code that it was to try: the second before every answer was proved, the third,
 most of it in Kannada, before an answer was written and proved in English first, the fourth before that was put into the language with the book's words, the fifth before an answer was told not to speak
 of the book's lines, the sixth before Svaram was given two nights: all of it is asked at line 410, in the middle of Night Two, where the rowing boat has just put off. The harbour, the
@@ -378,10 +378,11 @@ def _report(rows, sets, bars=None):
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m tests.written", description=__doc__.splitlines()[0])
     parser.add_argument("--set", type=int, choices=SETS, default=4, help="which questions")
+    parser.add_argument("--at", type=int, help="only those that are asked at this line; all if left out")
     parser.add_argument("--limit", type=float, required=True, help="the rupees the ledger may reach")
     parser.add_argument("--yes", action="store_true", help="really ask")
     args = parser.parse_args(argv)
-    sets = SETS[args.set]
+    sets = {language: [row for row in asked if args.at in (None, row[1])] for language, asked in SETS[args.set].items()}
     if not args.yes:
         usual, most = of_questions(Night(), [(line, language) for language, asked in sets.items() for _, line, _, _ in asked])
         tell(f"{sum(map(len, sets.values()))} questions, about Rs {usual:.2f}, at most Rs {most:.2f}. Nothing was sent: add --yes.")
@@ -396,13 +397,13 @@ def main(argv=None):
         return await look(answers, db, night, sets, keep)
 
     def keep(rows):
-        (DATA / f"written-{args.set}.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+        (DATA / f"written-{args.set}{f'-{args.at}' if args.at else ''}.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
 
     def ask():
         with tempfile.TemporaryDirectory() as folder:
             rows = asyncio.run(walk(folder))
         _report(rows, sets, BARS.get(args.set))
-        for line in of_the_places(Night(), rows):
+        for line in of_the_places(Night(), rows) if args.set in SETS_IN_HINDI else ():
             tell(line)
 
     return run_plainly(ask)

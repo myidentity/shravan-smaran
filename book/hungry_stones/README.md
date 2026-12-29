@@ -72,16 +72,19 @@ With `--night 2` each does the same for the second part. The last six cost, and 
 
 ## Who speaks, and in which voice
 
-Two people say "I" here, and each has a voice of his own, the same in both languages: the lines up to 10019 are read by the storyteller of every book (`aparna_en_companion`), and from 10020 on the stranger tells his story himself, 33 lines
+Two people say "I" here, and each has a voice of his own, the same in every language: the lines up to 10019 are read by the storyteller of every book (`aparna_en_companion`), and from 10020 on the stranger tells his story himself, 33 lines
 (`rustom_en_suspense`, a man's voice that Sarvam made for suspense). Nobody else is quoted word for word. Four men's voices were tried on three lines each. Code measured how high the two are (`book/pitch.py`); three semitones were asked for: 8.6 lie between them
 in English and 8.5 in Kannada on those three lines, 9.2 and 7.4 on all lines of the part. The machine's ear then heard each of the 33 new lines from beginning to end: 33 say their words in English and 32 in Kannada; in 10047 it wrote as two words what the line
 has as one. **No person had heard the two voices side by side before they were put in.** In the second part every line is the stranger's, in the same voice, and the machine's ear heard each from beginning to end: 48 of 48 say their words in English, 48 of 48 in Kannada.
 
+**In Hindi the two were not tried on three lines beforehand:** they were measured on what was recorded. On all lines of the first part 9.9 semitones lie between them. Of the stranger's 33 lines there every second one
+was heard from beginning to end: 17 of 17 say their words.
+
 ## What the machine's ear found
 
-The first part lasts 7 minutes 3 seconds in English and 8 minutes 3 in Kannada, the second 7 minutes 31 and 7 minutes 49. What follows is of the first recording, in one voice; the storyteller's lines are still the same, and code has found every line of the new files at its second.
+The first part lasts 7 minutes 3 seconds in English, 8 minutes 3 in Kannada and 7 minutes 18 in Hindi, the second 7 minutes 31 and 7 minutes 49. What follows is, for English and Kannada, of the first recording, in one voice; the storyteller's lines are still the same, and code has found every line of the new files at its second.
 Every odd-numbered line was listened to for four seconds from the second where it
-should start. A start matches when 0.7 or more of the words heard are words said there: **26 of 26 matched in English, 26 of 26 in Kannada.** The even lines among
+should start. A start matches when 0.7 or more of the words heard are words said there: **26 of 26 matched in English, 26 of 26 in Kannada, 26 of 26 in Hindi.** In English and in Kannada the even lines among
 those put right by hand and the last line were heard too, and matched. With the English cut one line late on purpose, 0 of 20 did, so the check does see a wrong
 start. It says nothing about whether a translation is right, and no person has listened.
 
@@ -153,11 +156,41 @@ the same AI, after the first text and one second read and without a further paid
 | 10050 | Hindi | the place lies between hills | the hills stand between |
 | 10051 | Hindi | three verbs in a row over which one stumbles | he thought of a ride, and was about to get up |
 
+In the second part it was 24 of the 48 lines. **There the model never came to an end over seven lines, 10067 to 10073:** its second read changed more than half of them each time, so it was stopped, and what stands there is
+its last first text, read against the Bengali by the same AI and put right by it in four of the seven. How each line was stands in `night-02.hi.second-read.tsv`:
+
+| Line | Language | What had been wrong | What it says now |
+|---|---|---|---|
+| 10053 | Hindi | he "agreed with" the trick of the senses | he took it for one, and had hardly sat down again |
+| 10055 | Hindi | three learned words for "clearly", one upon the other | as clearly as if he saw it |
+| 10056 | Hindi | "a group women", which is no Hindi | a group of merry women |
+| 10060 | Hindi | they were invisible "beside" him | to him, and he to them |
+| 10061 | Hindi | the bangles without their tinkling, and arms that are spread out | tinkling bangles, arms that move |
+| 10062 | Hindi | "fists of drops like a fist of pearls" | drops like handfuls of pearls |
+| 10066 | Hindi | a curtain that is old by two hundred and fifty years | a curtain of two hundred and fifty years |
+| 10067 | Hindi | he looked behind the curtain | he only would like to |
+| 10068 | Hindi | a full stop in the middle of the sentence; the wind made the water "winding" | a comma; the water curls while one looks |
+| 10071 | Hindi | they laughed so loudly that there was no sound; "took a dip" | loud laughter without a sound; they leaped in |
+| 10073 | Hindi | two stops, one behind the other | one |
+| 10074 | Hindi | two Bengali words: "the destructive" without a noun, and "to fell the head" | the ruinous goddess, come to be the end of him |
+| 10075 | Hindi | the diseases come and "press" | they come and take hold of one |
+| 10076 | Hindi | a wrong gender; a feast cooked in ghee | the right one; a dinner |
+| 10080 | Hindi | it does not say that something pulls | something began to pull him |
+| 10085 | Hindi | a sentence that does not hold together | three rows of pillars hold up the roof |
+| 10086 | Hindi | **"your" emptiness: the Bengali word for "its own" is the Hindi word for "your"** | its own |
+| 10089 | Hindi | "everybody fled which way" | who fled which way |
+| 10092 | Hindi | "the head cream of the lost remains" | the last scent of the paste for the hair and of attar, left from days long gone |
+| 10094 | Hindi | a full stop in the middle of the sentence | a comma |
+| 10095 | Hindi | three Bengali words in Hindi letters | the gong strikes the hour, shehnai from the gatehouse, the drops of the chandelier tinkle |
+| 10096 | Hindi | the "dead people's" world, and a wrong form of "around me" | the world of the dead; the right one |
+| 10097 | Hindi | an "untouched, unavailable matter" | a thing that can be neither touched nor reached |
+| 10098 | Hindi | "so-and-so" four times in a row | twice |
+
 A test finds one more in either part. Whoever makes a text anew (`book.text --anew`) loses them. **Bengali has no capitals, and in two English lines of the second part, 10094 and 10098, the model had written a small letter where
 a sentence begins, or "i" for "I": there code set the letter and changed no word** (`with_its_capitals` in `book/text.py`).
 
 Eleven spellings of names were chosen by hand too: Barich and Swachchhatoya in English, Kolkata, Mahmud and the Nizam in Kannada, and Kolkata, Junagadh, Hyderabad, Barich, Mahmud and Karim Khan in Hindi. And so were the meanings of
-some old or rare words, which the model is told for the English (`book/prompts_stones.py`), and nine words that Kannada writes the same in every line, two for the first part, the
+some old or rare words, which the model is told for the English (`book/prompts_stones.py`), and the words that Hindi and Kannada write the same in every line. In Hindi they are the palace, the duty, cotton, the hall, the hat, the cart, the crickets and the river where the printing has its name wrong. In Kannada they are nine, two for the first part, the
 palace and the duty on cotton, and seven for the second: the hall, the hat, the cart, the crickets, the veranda, the crane, and the river where the printing has its name wrong (`FIXED_WORDS` in `book/names.py`).
 
 There will be other mistakes that nobody has seen. The AI doubts these lines and left them as they are: in Kannada 10009 (the stranger is spoken of without
@@ -173,6 +206,8 @@ hill", for "the hills near by"). In the second part, in English: 10055 (it halts
 lines are short enough to stand on a card in every language, so the writer is told which. Four makings gave one card, a thin one; the fourth broke off when Sarvam refused more requests. Three cards of the fourth had been proved and fell by nothing but
 their title; they went on from its record with a title asked for anew (`--titles RECORD`), through every check again: these are the three, on lines 10033, 10034 and 10052. No word of them was changed by hand. The AI that
 wrote this code read them against the Bengali, and no person has. The second had a title at first that said the half which is not the point, "They work until evening time"; it was asked for another one, and has it since the next morning.
+
+In Hindi they were added afterwards (`--into hi`, which changes nothing else of a card): of the twelve texts two titles had no room, and these and two questions were put right by hand by that AI: the clerk is "मुंशी" in the lines, and one was stiff. No reader of Hindi has read them.
 
 ## The three cards of the second part
 

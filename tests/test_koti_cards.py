@@ -32,7 +32,9 @@ def written_in_kannada(tmp_path):
 
 def test_the_line_of_a_book_that_was_written_in_kannada_is_shown_once_in_kannada(written_in_kannada):
     line = written_in_kannada.first
-    card = Card(**{**CARDS[0], "number": 10001, "line": line})
+    in_two = {part: {code: CARDS[0][part][code] for code in ("en", "kn")} for part in ("question", "title")}  # as a card comes from its making
+    points = [{code: point[code] for code in ("en", "kn")} for point in CARDS[0]["points"]]
+    card = Card(**{**CARDS[0], **in_two, "points": points, "number": 10001, "line": line})
     rows = [{"language": "kn", "back": "x", "same": None, "found": False}] * (2 + len(card.points))
     text = shown([card], {card.number: rows}, written_in_kannada)
     there = [row for row in text[1 : text.index("  question")] if row.startswith("    ")]

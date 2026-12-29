@@ -23,8 +23,10 @@ HINDI = {
 
 @pytest.fixture
 def run(tmp_path, made_night, capsys):
+    """The made-up cards as they stood before anybody had put them into Hindi."""
     run = Run(tmp_path, made_night, capsys)
     run.cards()
+    run.file.write_text(without_hindi(run.file), encoding="utf-8")
     return run
 
 
@@ -51,7 +53,7 @@ def test_only_the_cards_that_are_given_get_it_and_nothing_else_in_the_file_chang
     assert (cards[0].question["hi"], cards[0].title["hi"], [point["hi"] for point in cards[0].points]) == (
         "श्याम ने चाबी कहाँ छिपाई?", "छिपी हुई चाबी", ["श्याम ने चाबी चटाई के नीचे छिपाई।", "श्याम की माँ ने देखा कि चटाई सरक गई है।"],
     ), "a title has no stop"  # fmt: skip
-    assert "Cards 1, 3 and 4 into Hindi" in said and "3 of 3 stand in Hindi" in said and "पंक्ति 5." in said, "each is shown with the book's line in it"
+    assert "Cards 1, 3 and 4 into Hindi" in said and "3 of 3 stand in Hindi" in said and LINES["hi"][5] in said, "each is shown with the book's line in it"
     assert [card.number for card in run.night().cards()] == [1, 3, 4]
 
 
@@ -99,12 +101,12 @@ def test_points_that_have_no_room_together_are_told_and_the_card_waits(run):
 def test_without_yes_it_says_so_and_sends_nothing(run):
     before = run.file.read_bytes()
     code, said = run(*INTO, env={})
-    assert code == 0 and "at most Rs 1.00" in said and "Nothing was sent." in said and run.models.requests == 0 and run.file.read_bytes() == before
+    assert code == 0 and "about Rs 0.30" in said and "Nothing was sent." in said and run.models.requests == 0 and run.file.read_bytes() == before
 
 
 def test_a_sentence_of_the_book_that_has_no_room_is_told_before_anything_is_sent(run):
     path = run.texts / "night-01.hi.tsv"
-    path.write_text(path.read_text(encoding="utf-8").replace("पंक्ति 9.", "लंबी पंक्ति " * 8 + "।"), encoding="utf-8")
+    path.write_text(path.read_text(encoding="utf-8").replace(LINES["hi"][9], "लंबी पंक्ति " * 8 + "।"), encoding="utf-8")
     code, said = run(*INTO, *YES, models=models())
     assert code == 1 and said.splitlines()[-1].startswith("In Hindi line 9, under card 3, has 97 letters: there is room for 90") and run.models.requests == 0
 

@@ -6,10 +6,11 @@ import re
 
 LETTER = "\u0900-\u0963\u0971-\u097f"  # without the full stop and the figures
 A_WORD_ENDS = rf"(?![{LETTER}])"
+TWICE_THE_SAME = re.compile(rf"([{LETTER}]+)\s*/\s*\1{A_WORD_ENDS}")  # "हूँ/हूँ"
 BOTH = re.compile(rf"[{LETTER}]+\s*/\s*[{LETTER}]+")  # "आऊँगा/आऊँगी": both ends stand there, and nothing is told
 OF_I_ALONE = re.compile(
     rf"[{LETTER}]*(?:ूँ|ूं|ऊँ|ऊं)(?:गा|गी){A_WORD_ENDS}"  # I shall
-    rf"|[{LETTER}]*(?:ता|ती|रहा|रही|गया|गई|गयी|आया|आई|आयी|चुका|चुकी|पाया|पाई|वाला|वाली|हुआ|हुई|थका|थकी|अकेला|अकेली|बड़ा|बड़ी|छोटा|छोटी|बूढ़ा|बूढ़ी|अच्छा|अच्छी)\s+(?:नहीं\s+)?(?:हूँ|हूं){A_WORD_ENDS}"  # I am
+    rf"|[{LETTER}]*(?:ता|ती|रहा|रही|गया|गई|गयी|आया|आई|आयी|चुका|चुकी|पाया|पाई|वाला|वाली|हुआ|हुई|थका|थकी|अकेला|अकेली|बड़ा|बड़ी|छोटा|छोटी|बूढ़ा|बूढ़ी|अच्छा|अच्छी|का|की)\s+(?:नहीं\s+)?(?:हूँ|हूं){A_WORD_ENDS}"  # I am
 )
 A_PART_ENDS = re.compile(rf"[^{LETTER}\w\s\-/]+|\n|(?<![{LETTER}])(?:और|लेकिन|मगर|कि|(?<!मैं )तो|क्योंकि|जब|तब|इसलिए){A_WORD_ENDS}")
 I_DID = re.compile(rf"(?<![{LETTER}])मैं(?=\s)(.*)", re.DOTALL)  # not "मैंने": after that the verb goes with what was done
@@ -20,9 +21,26 @@ DID = re.compile(
 )
 
 
+ALONE, BEFORE_HERE = rf"(?<![{LETTER}/])", rf"(?=\s+(?:नहीं\s+)?(?:हूँ|हूं){A_WORD_ENDS})"  # no other end stands beside it; and before "I am"
+ENDS = [
+    (re.compile(rf"{ALONE}([{LETTER}]*(?:ूँ|ूं|ऊँ|ऊं))(?:गा|गी){A_WORD_ENDS}(?!\s*/)"), r"\1गा/\1गी"),
+    (re.compile(rf"{ALONE}([{LETTER}]+)(?:ता|ती){BEFORE_HERE}"), r"\1ता/\1ती"),
+    (re.compile(rf"{ALONE}(?:रहा|रही){BEFORE_HERE}"), "रहा/रही"),
+    (re.compile(rf"{ALONE}(?:का|की){BEFORE_HERE}"), "का/की"),
+]
+
+
+def with_both_ends(text):
+    """The same with both ends of a verb where nothing but that end tells it: "कल आऊँगा/आऊँगी". What was done ("मैं रोई") stays as it is: there more than one word may tell it."""
+    text = TWICE_THE_SAME.sub(r"\1", text)
+    for one, both in ENDS:
+        text = one.sub(both, text)
+    return text
+
+
 def man_or_woman(text):
     """The words that tell it, or None."""
-    text = BOTH.sub(" / ", text)
+    text = BOTH.sub(" / ", TWICE_THE_SAME.sub(r"\1", text))
     if found := OF_I_ALONE.search(text):
         return found[0].strip()
     for part in A_PART_ENDS.split(text):
