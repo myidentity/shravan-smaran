@@ -6,16 +6,18 @@ import re
 
 import pytest
 
+from book.books import FIRST
 from book.checks import fault_in
 from book.names import names_for
 from book.night import lines_in, times_file
+from book.speaks import speaks_file
 from tests.by_hand import as_it_was, by_hand
 
 BY_HAND = {
     "en": [252, 253, 263, 265, 273, 274, 275],
     "kn": [252, 253, 261, 265, 266, 270, 276, 340],
     "hi": [252, 253, 256, 257, 258, 261, 264, 265, 266, 270, 271, 276, 277, 281, 285, 287, 288, 290, 291, 292, 293, 294, 295, 298, 299, 302, 303, 305, 307]
-    + [310, 312, 315, 316, 317, 318, 319, 321, 322, 323, 325, 328, 332, 333, 335, 339, 340, 341, 345, 348, 349],
+    + [310, 312, 315, 316, 317, 318, 319, 321, 322, 323, 325, 328, 332, 333, 335, 339, 340, 341, 345, 348, 349, 353],
 }
 AS_SARVAM_LEFT_IT = {  # all of Night One that there is in that language, after the last paid pass
     "en": "0543130c0bf127a651ad84c322b331df8701189eb67396e2959512741efe5633",
@@ -66,9 +68,10 @@ MARKS = ('"', "'")
 
 
 def test_in_hindi_he_and_his_mother_call_each_other_what_a_mother_and_a_son_do():
-    """She says तू to him and never तुम but where she means all her children, he तुम to her; and each has the verbs of a woman or of a boy."""
+    """She says तू to him and never तुम, he तुम to her; and each has the verbs of a woman or of a boy."""
     lines = lines_in("hi")
     hers = " ".join(lines[number] for number in (*range(264, 268), *range(276, 282), *range(287, 296), *range(306, 325), 348, 349))
+    hers += next(words for who, words in json.loads(speaks_file(2, FIRST.folder).read_text(encoding="utf-8"))["325"]["hi"] if who == "mother")
     his = " ".join(lines[number] for number in (*range(261, 264), 285, *range(298, 303), *range(336, 346)))
     assert "तू " in hers and not re.search(r"तुम|देखो|जाऊंगा|करूँगा", hers) and "तुम्हारे" in his and not re.search(r"तू |तेर|जाऊँगी|जाऊंगी", his)
 
