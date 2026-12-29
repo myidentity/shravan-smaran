@@ -103,7 +103,7 @@ def test_at_night_on_a_low_phone_and_the_last_ones(evening, opens, name, code): 
 def test_every_screen_that_the_view_knows_is_gone_through():
     """A function of a screen that no test brings a page to would be one that nobody has counted. Those of the shelf of clubs: `test_page_clubs_fits.py`."""
     view = (PAGE / "js" / "open_evening" / "view.js").read_text(encoding="utf-8")
-    assert set(re.findall(r"return ([^;]+);", view.split("function pick")[1])) == {
+    assert set(re.findall(r"return ([^;]+);", view.split("function pick")[1].split("\n}")[0])) == {
         "awaited", "aClubOfHerOwn", "theClubs", "visit?.over && !visit.open ? overForToday : nobody", "ended", "noMicrophone", "state.discussion ? talk : count",
         'place === "reading" ? listening : stopped',
     }  # fmt: skip
