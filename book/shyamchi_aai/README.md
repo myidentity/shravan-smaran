@@ -1,7 +1,7 @@
 # Shyamchi Aai: Night One, and a part of Night Two
 
 The first of the 42 nights of *Shyamchi Aai* ("Shyam's Mother") by Sane Guruji (Pandurang Sadashiv Sane), as
-numbered lines in eight languages, and a part of the second in Marathi, English and Kannada, with the second at which
+numbered lines in eight languages, and a part of the second in Marathi, English, Kannada and Hindi, with the second at which
 each line starts in the sound.
 
 **The Marathi is the book's own text. Every other language here is a translation made by AI and read again by AI. No
@@ -70,19 +70,20 @@ The last eight cost, and send nothing until you add `--yes`. One ledger in `data
 before the sum passes its `--limit`. The sound stays in `data/`, outside git.
 
 A line that says something else than the Marathi goes back to the model: `--doubt 300` has it read once more, `--anew 300`
-has it made from the start. No line is written by hand, but for [some of Night One](#lines-of-night-one-that-were-put-right-by-hand) and
-[six of Night Two](#six-lines-of-night-two-that-were-put-right-by-hand).
+has it made from the start. No line is written by hand, but for [some of Night One](#lines-of-night-one-that-were-put-right-by-hand),
+[six of Night Two](#six-lines-of-night-two-that-were-put-right-by-hand) and [92 of the Hindi](#the-hindi-of-the-two-parts).
 
 **What was chosen by hand.** One spelling: the model wrote the port of Night Two as Harne, and it was changed to Harnai, as
 it is called in English. The meanings of some old or rare words, which the model is told for the English
 (`WORDS_FOR_ENGLISH` in `book/prompts.py`). And five words that Kannada writes the same in every line of Night Two
-(`FIXED_WORDS` in `book/names.py`), because the model had four words for one aunt. The AI that wrote this code
-chose them from its own reading of the Marathi; no reader of Marathi or of Kannada did.
+(`FIXED_WORDS` in `book/names.py`), because the model had four words for one aunt. For Hindi ten such words, three names of places that Hindi
+writes otherwise than Marathi, and what the model is told for Hindi alone (`HINDI` in `book/prompts.py`): who says तू and who तुम, and that Shyam speaks of his mother with respect. The AI that wrote this code
+chose them from its own reading of the Marathi; no reader of Marathi, of Kannada or of Hindi did.
 
 ## Who speaks, and in which voice
 
-**Whatever is recorded for a book from now on has its `speaks` table and a voice for each character before its sound is made.** Both parts of this book that the app reads have it, in English and Kannada; Part one of Night One and
-the six other languages of part two are read by the storyteller alone, as they were recorded before.
+**Whatever is recorded for a book from now on has its `speaks` table and a voice for each character before its sound is made.** Both parts of this book that the app reads have it, in English, Kannada and Hindi; Part one of Night One and
+the five other languages of part two are read by the storyteller alone, as they were recorded before.
 
 | Who | Lines | Voice at Sarvam |
 |---|---|---|
@@ -94,23 +95,24 @@ the six other languages of part two are read by the storyteller alone, as they w
 
 Who speaks was decided by the AI that wrote this code, line by line from the Marathi: the quotation marks of the translations are wrong in many places. **No reader of Marathi has checked it.** What the grown Shyam says to his friends, and
 his mother's words where he only remembers them (328, 354), are the storyteller's, and so is what people in general say of a crying child (447). Eleven lines that the storyteller begins or ends around somebody's words are cut inside the line, eight in
-Night One (260, 261, 264, 270, 275, 305, 325, 335) and three in Night Two (413, 452, 460), in each language at its own place. `book/speaks.py` refuses a table whose pieces are not the line, letter for letter.
+Night One (260, 261, 264, 270, 275, 305, 325, 335) and three in Night Two (413, 452, 460), in each language at its own place. `book/speaks.py` refuses a table whose pieces are not the line, letter for letter, and `book.record` a language that lacks the pieces of a line.
 
-Each has the same voice in both languages. The names say for which language Sarvam made a voice; none of these was made for Kannada. Before the recording the storyteller, the mother and the boy said the same three lines, and code measured how high each
+Each has the same voice in all three languages. The names say for which language Sarvam made a voice; none of these was made for Kannada, the boy's for Hindi and the mother's for English and Hindi. Before the recording the storyteller, the mother and the boy said the same three lines, and code measured how high each
 voice is (`book/pitch.py`); three semitones between any two were asked for:
 
 | | mother and storyteller | the boy and the storyteller | the boy and his mother |
 |---|---|---|---|
 | English: three lines, and all their whole lines in Night One | 3.9, and 4.2 | 9.1, and 10.6 | 5.2, and 6.4 |
 | Kannada: the same | 3.5, and 4.0 | 9.1, and 8.6 | 5.6, and 4.5 |
+| Hindi: the same | 4.5, and 4.9 | 8.9, and 10.2 | 4.4, and 5.3 |
 
 The mother's voice is the higher one. A lower, older one was looked for, and none of the women's voices that were tried stood three semitones below the storyteller's. The voices of the others were chosen by their names and by Sarvam's own samples, and not measured
-beforehand. The machine's ear then heard each of the 84 new lines in each language from beginning to end: 84 say their words in English, and 83 in Kannada at once and line 315 when it was made a second time. **No person had heard the voices side by side before they were put in.**
+beforehand. The machine's ear then heard each of the 84 new lines in each language from beginning to end: 84 say their words in English and in Hindi, and 83 in Kannada at once and line 315 when it was made a second time. **No person had heard the voices side by side before they were put in.**
 
 ## What the machine's ear found
 
 Every odd-numbered line, of Night One and of the part of Night Two, was listened to for four seconds from the second where it should start, by Sarvam's
-`saaras:v4`. A start matches when 0.7 or more of the words heard are words said there. In part two of Night One and in Night Two, in English and Kannada, that was the recording in one voice. Since the others have theirs the storyteller's lines are the
+`saaras:v4`. A start matches when 0.7 or more of the words heard are words said there. In part two of Night One and in Night Two, in English and Kannada, that was the recording in one voice. In Hindi it was the recording with all its voices, and every fourth line, with the last of Night One. Since the others have theirs the storyteller's lines in English and Kannada are the
 same recordings at new seconds, but for five that were [put right by hand](#lines-of-night-one-that-were-put-right-by-hand) later, and code has found every line of the four at its second to within a thousandth.
 
 | | Night One, part one | Night One, part two | Night Two | Lines that did not match |
@@ -120,7 +122,8 @@ same recordings at new seconds, but for five that were [put right by hand](#line
 | Telugu | 126 of 126 | 51 of 51 | | |
 | Marathi | | 50 of 51 | | 331 |
 | Tamil | | 49 of 51 | | 293, 317 |
-| Hindi, Bengali, Gujarati | | 51 of 51 each | | |
+| Hindi, every fourth | | 27 of 27 | 28 of 28 | |
+| Bengali, Gujarati | | 51 of 51 each | | |
 
 In each of the eleven the words heard are the right line's, heard or spelled a little differently. With English part two
 of Night One cut one line late on purpose, 16 of 20 starts failed, so the check does see a wrong start. For Night Two nothing
@@ -181,6 +184,31 @@ line, where they should be. Whoever makes this text anew (`book.text --anew`) lo
 There will be other mistakes that nobody has seen: no reader of Kannada has read it. The AI doubts these Kannada lines and left them as they are: 376, 383, 393, 407, 412, 418, 422, 437,
 441, 447 and 459; and in English 369 to 371 (one boat, where the Marathi has several), 383, 432 and 452 ("the aunt" for "my aunt").
 Of its cards, the question of card 18 has a slip of grammar in Kannada ("ಮಗುವಿನ ಮೊದಲೆ"); it too stands as the model gave it.
+
+## The Hindi of the two parts
+
+Part two of Night One lasts 5 minutes 55 in Hindi, the part of Night Two 9 minutes 2. Sarvam's model made both texts from the Marathi and from the English as they are now, and read them again. **Then 51 of the 103 lines of the one and 41 of the 109 of the
+other were put right by hand, by the AI that wrote this code and not by Sarvam's model, before they were recorded. No reader of Hindi has read a line, and no person has listened to one.** `night-01.hi.second-read.tsv` and `night-02.hi.second-read.tsv` hold each of the 92 as it was
+and as it is, and tests find one more. Whoever makes these texts anew (`book.text --anew`) loses them. What they were put right for, with some of them:
+
+| What had been wrong | Lines | As it was | As it is |
+|---|---|---|---|
+| 252 and 253 say here what they say in English and Kannada, and not what the Marathi says | 253 | अब तक बस एक प्रस्तावना ही थी। | बात यूँ हुई। |
+| a lover's word for a child, or तुम from a mother who says तू | 266, and 252 to 353 in many places | तू भी थका होगा, प्यारे। | तू भी थक गया होगा, बेटा। |
+| a question that ended as a statement | 290, 315 to 319, 348 | क्या तू मैं नहीं है। | तू यानी मैं ही, है ना? |
+| a woman's words with a man's verb | 323 | मैं कम से कम भगवान के पास तो जाऊंगा। | कम से कम भगवान के पास तो जाऊँगी। |
+| Shrikrishna drove the horses and took up the used plates in the house of Dharma, who is called Dharmaraj here, so that nobody takes him for the word "dharma" | 318 | तुम्हारा पसंदीदा श्रीकृष्ण घोड़े दौड़ाता है और धर्मघर से जूठन लाता है। | तेरे प्यारे श्रीकृष्ण तो घोड़े हाँकते थे और धर्मराज के घर की जूठन उठाते थे। |
+| Pundalik grew up, where he became great | 339 | पुंडलीक अपने माता-पिता की सेवा करके बड़ा हुआ। | पुंडलीक अपने माता-पिता की सेवा करके महान बना। |
+| as in Kannada, with "by his devotion" | 340 | उसने भगवान को बाँधकर ला लाया। | वह अपनी भक्ति से भगवान को ही बाँधकर ले आया। |
+| a Marathi word that is none in Hindi, or another: बंदर is a monkey, भरती a recruiting | 332, 372, 375, 392, 393, 398, 408 | हर्णे बंदर थोड़ा कष्टदायक था। | हर्णे बंदरगाह पर थोड़ी तकलीफ़ होती थी। |
+| the ship was in a bad state, where the journey was hard | 367 | उस समय जहाज़ की हालत बहुत खराब थी। | उन दिनों जहाज़ से सफ़र करना बहुत मुश्किल था। |
+| "on her body", where a child is at the breast | 414, 416, 417, 455 | बुआ के शरीर पर भी दूध पीने वाला बच्चा था। | बुआ का भी एक दूध पीता बच्चा था। |
+| other people's milk, where other milk than a mother's is meant | 418 | बच्चे को दूसरे का दूध पिलाया जा रहा था; … | बच्चे को ऊपर का दूध पिलाते थे; … |
+| the aunt asks what he is chewing, where he bites | 430 | 'अरे क्या चबा रहे हो ऐसे? | 'अरे, ऐसे काटता क्यों है? |
+| a verse that is Hindi in the book itself had been put into other words | 445 | गरीबों पर दया करने वाला और दान देने वाला दूसरा कोई नहीं। | दीन को दयालु दानी दूसरा न कोई। |
+
+In line 321 the Hindi follows the Marathi's turn of phrase, "at the most, what will happen?", which English and Kannada have word for word, "coming and going". There will be other mistakes that nobody has seen. The AI doubts these lines and left them as the model gave them: 279, 289, 308, 313, 314, 342, 344 and 346;
+369 to 371 (one boat, where the Marathi has several), 376, 377, 387, 389, 395, 405, 423, 429, 431, 432, 439, 444, 447, 452 and 459.
 
 ## Licence
 
