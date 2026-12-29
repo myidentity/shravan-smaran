@@ -25,7 +25,8 @@ class Typed:
         self._asking.append(person)
         self._tell_asked()
         hers = self._record.friend(person).language
-        self._takes(person, hers, text, True, now(), written_in=language_of(text, hers, LANGUAGES), typed=True)
+        known = (*self._facts.night.ready(), *LANGUAGES)  # what somebody may read here first: Hindi and Marathi have the same letters
+        self._takes(person, hers, text, True, now(), written_in=language_of(text, hers, known), typed=True)
 
     def _has_its_answer(self, heard):
         """Or none will come: from now on that person's next one is taken."""
