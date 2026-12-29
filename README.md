@@ -24,7 +24,7 @@ by eye, with your people. **Remember it:** you asked it your own questions, you 
 These three are the heart of the app. **All three work: the first for somebody who reads alone and in a club, the second and the third with the faults that are
 [named below](#what-does-not-work-yet).**
 
-1. **Stop and ask.** Stop the book and ask it, aloud or in writing, one question after another, in private. The press opens the microphone, and to type is a press beside it; where your phone gives no microphone, the field stands there at once. It answers from the story as far as you
+1. **Stop and ask.** Stop the book and ask it, aloud or in writing, one question after another, in private. The press opens the microphone, and to type is a press beside it; where your phone gives no microphone, the field stands there at once, and so it does in Hindi for the second and the third book, which are asked in writing ([why](#how-well-hindi-goes)). It answers from the story as far as you
    have come, and under an answer in writing stands the sentence of the book it rests on.
 2. **A club with no homework.** People you know, by an invitation you send yourself. Nobody prepares anything. People bring a memory or an opinion. When someone has a
    fact of the story wrong, Svaram is to put it right for everyone, with the book's own line, and otherwise stay quiet
@@ -220,7 +220,7 @@ Two more options hold back what did not come well enough when it was measured ([
 | The three books, both milestones of each, by ear and by eye | yes, each character in the same voice: "Shyam's Mother" 5 minutes 55 and 9 minutes, "The Hungry Stones" 7 minutes 18 and 7 minutes 22, "Koti Chennaya" 9 minutes 17 and 8 minutes 3 |
 | Asking "Shyam's Mother" | aloud and in writing; where the book tells what you asked for too early |
 | Asking "Koti Chennaya" | in writing alone; where an answer has a name otherwise than the book, code refuses it, and the book's own line stands there by itself |
-| Asking "The Hungry Stones" | in writing alone, and what comes is the book's own line and nothing that a model wrote |
+| Asking "The Hungry Stones" | in writing alone, and what comes is the book's own line and nothing that a model wrote, on the card of what was asked too |
 | The cards of all six milestones, and what you asked coming back as cards | yes, the same eighteen |
 | The shelf: its 21 books, and asking it | yes |
 | A club that writes; letters | yes: between Hindi and English each reads the other's letter in their own language, with the writer's own words under it. **Between Hindi and Kannada no letter is made:** it stands in its writer's words, and the writer is told so |
@@ -519,7 +519,7 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
   it, but the same kind of mistake can stand on it. What a word or a custom means is checked by nothing, on a card too.
 - A card of what you asked aloud shows the answer that was written and checked afterwards, which can differ from the one you heard. If you typed the same
   question later, the card shows the typed answer and the spoken one is never asked again.
-- `--only-the-book-in` does not reach the cards.
+- Where an answer is the book's own line alone (`--only-the-book-in`), so is the card of what was asked, and where no line stood under it there is no card. The three cards of a milestone are part of the book and stay. What is answered aloud the option does not reach.
 - No settings, no choosing of a text size or a speed.
 - **A club that reads together reads on to the first milestone that somebody in its room has not reached.** So one new person brings everybody back to Milestone One, and the room says that not everybody has reached it yet, not who. The open evening
   reads the end of Milestone One. A letter after Milestone Two that was written before a later one after Milestone One which you have seen does not light the lamp at "Club" when you come to it; it stands there all the same.
