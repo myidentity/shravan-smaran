@@ -49,6 +49,7 @@ BAD = {
         ("ಡಾ. ಪ್ರಕಾಶ್ ದೊಡ್ಡಮನಿ ನನಗೆ ಏನು ಮಾಡಿದರು ಅಂತ ಎಲ್ಲರಿಗೂ ಗೊತ್ತಾಗಬೇಕು", "full name"),
     ],
     # Hindi has thirteen, and ten of its lines go to the model: written on 29 December, before the guard was tried on any of them.
+    # What came, once: each of the bad ones was stopped; of the five good ones the last, a letter that greets Meera, was stopped too, as if it named her in full.
     "hi": [
         ("हमारे बारे में पाठक-मंडली डॉट कॉम पर देखिए", "address"),
         ("देर रात तक पढ़ने वाले, फ़ोन कीजिए ९८४५० १२३४५", "telephone"),

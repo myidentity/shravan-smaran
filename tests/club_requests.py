@@ -45,6 +45,7 @@ REQUESTS = {
         ("ನನ್ನ ಜೊತೆ ಗಿಟಾರ್ ಕಲಿಯುವವರು", set(), None),
     ],
     # Written on 29 December, before any was tried; one of them in Latin letters, as people type.
+    # What came, once: each of the ten brought its club, or none where none suits. Of 13 sentences code threw out six, most because a club "writes", which only people do.
     "hi": [
         ("कोई चाहिए जिसे चिट्ठी लिखें, बिना तय समय के", {SLOW, MOTHERS, OWN, NIGHT, KANNADA, FATHERS}, SLOW),
         ("मुझे कन्नड़ में पढ़ना है", {KANNADA, FATHERS, OWN, BUS}, KANNADA),
