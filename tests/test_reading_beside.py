@@ -10,7 +10,7 @@ from book.evening import evening_file
 from book.night import text_file, times_file
 from book.shelf import can_be_read
 from tests.made_hindi import opened, with_hindi
-from tests.made_night import LAST, PART, TWO_FIRST
+from tests.made_night import LAST, LINES_OF_TWO, PART, TWO_FIRST
 from tests.made_second import two_books_in
 
 FIRST, SECOND = "shyamchi_aai", "hungry_stones"
@@ -55,7 +55,7 @@ def test_where_all_is_whole_a_reader_of_it_finds_what_the_others_find(made):
     assert theirs is book.for_reader("hi") and theirs is not book, "one object, whoever asks"
     assert [one.book.key for one in theirs.books] == [FIRST, SECOND] and [night.number for night in theirs.nights] == [1, 2] and can_be_read(book, "hi") == {FIRST: 2, SECOND: 1}
     assert [card.number for card in theirs.cards()] == [card.number for card in book.cards()] and theirs.evening() is not None
-    assert (theirs.ready(), theirs.first, theirs.of(TWO_FIRST).number, theirs.line("hi", TWO_FIRST)) == (["hi"], book.first, 2, f"पंक्ति {TWO_FIRST}।")
+    assert (theirs.ready(), theirs.first, theirs.of(TWO_FIRST).number, theirs.line("hi", TWO_FIRST)) == (["hi"], book.first, 2, LINES_OF_TWO["hi"][TWO_FIRST])
 
 
 GONE = {

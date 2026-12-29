@@ -87,7 +87,7 @@ def second_in(folder):
 
 def _cards_in(texts, sounds):
     write_cards(cards_file(SECOND_PART, texts), [Card(**card) for card in SECOND_CARDS])
-    for language in ("en", "kn", "hi"):
+    for language in (one.name for one in sounds.iterdir()):
         for card in SECOND_CARDS:
             for side in SIDES:
                 shutil.copy(sounds / language / f"part-{SECOND_PART}.m4a", sound_file(sounds, language, card["number"], side))
