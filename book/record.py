@@ -30,7 +30,7 @@ from book.prices import rupees, speech_cost
 from book.sarvam import PATIENT, Plain, client_from_environment, run_plainly, tell
 from book.say import MODEL, VOICE, request_for, speak
 from book.sound import RATE, join, samples_in, to_m4a, trimmed, wav
-from book.speaks import load_speaks, read_by, speaks_file
+from book.speaks import lacks_pieces, load_speaks, read_by, speaks_file
 from book.voices import load_voices
 
 MOST_REQUESTS_A_MINUTE = 90
@@ -135,11 +135,15 @@ def _cut(sound, language, number):
         raise Plain(f"The sound of line {number} in {language} is only silence: delete it and record again.") from None
 
 
-def voices_of(book, night, part, language, lines):
-    """{number: [(voice, words), ...]} of a part, its table held against the text in every language that there is."""
+def voices_of(book, night, part, language, lines, every_cut=True):
+    """{number: [(voice, words), ...]} of a part, its table held against the text in every language that there is. A language that lacks the pieces of a line
+    that is cut is refused, or the storyteller would read that line whole and nobody would be told; `every_cut=False` lets it through."""
     voices = load_voices(book)
     texts = {code: lines_in(code, night=night, book=book) for code in LANGUAGES}
-    speaks = load_speaks(speaks_file(part, book.folder, night), numbers_of(part, night, book), voices, texts)
+    table = speaks_file(part, book.folder, night)
+    speaks = load_speaks(table, numbers_of(part, night, book), voices, texts)
+    if every_cut and (without := lacks_pieces(speaks, language)):
+        raise Plain(f"{table.name} does not say where line {without[0]} is cut in {LANGUAGES[language].name}: give its pieces there first, for {len(without)} lines in all.")
     return read_by(speaks, language, lines, voices)
 
 

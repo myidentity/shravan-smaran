@@ -2,7 +2,7 @@
 
 `night-01.part-2.speaks.json`: {line: who speaks it}, by the names of `voices.json`. A line that is not in it is the storyteller's. A line that the storyteller
 begins and somebody else ends is cut: {line: {language: [[who, words], ...]}}, its pieces in their order. In a language for which it has no pieces the
-storyteller reads it whole. No letter of the text is in the table alone: the pieces of a line, a space between each two, must be that line. Where the line goes on
+storyteller reads it whole, and `book.record` refuses to record that language. No letter of the text is in the table alone: the pieces of a line, a space between each two, must be that line. Where the line goes on
 close behind a dash, as an old printing sets it, nothing stands between them.
 """
 
@@ -55,6 +55,11 @@ def _are(pieces, line):
         elif rest and not words.endswith("—"):
             return False
     return rest == ""
+
+
+def lacks_pieces(speaks, language):
+    """The numbers of the lines that are cut in some language and not in this one."""
+    return [number for number, row in speaks.items() if not isinstance(row, str) and language not in row]
 
 
 def read_by(speaks, language, lines, voices):
