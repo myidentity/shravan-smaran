@@ -174,6 +174,8 @@ lines are short enough to stand on a card in every language, so the writer is to
 their title; they went on from its record with a title asked for anew (`--titles RECORD`), through every check again: these are the three, on lines 10033, 10034 and 10052. No word of them was changed by hand. The AI that
 wrote this code read them against the Bengali, and no person has. The second had a title at first that said the half which is not the point, "They work until evening time"; it was asked for another one, and has it since the next morning.
 
+In Hindi they were added afterwards (`--into hi`, which changes nothing else of a card): of the twelve texts two titles had no room, and these and two questions were put right by hand by that AI: the clerk is "मुंशी" in the lines, and one was stiff. No reader of Hindi has read them.
+
 ## The three cards of the second part
 
 They were made in the same way with `--night 2`, their numbers going on after those of the first: 10005, 10008 and 10009, on lines 10060, 10077 and 10080. Sixteen of the 48 lines are short enough to stand on a card. Three makings gave
