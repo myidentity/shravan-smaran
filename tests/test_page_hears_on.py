@@ -57,6 +57,10 @@ def test_after_the_last_line_of_one_two_is_heard_by_itself(alone, opens, code, s
 def test_two_seconds_are_quiet_and_they_are_played_by_the_element_that_reads(alone, opens):  # noqa: F811
     """A phone lets a page go on for as long as that one sounds."""
     page = hears_the_last_line(alone, opens)
+    for _ in range(3):  # also while the server speaks, which draws the page anew
+        alone.tell_state()
+        page.wait_for_timeout(250)
+        assert page.evaluate("[lastPlayed.src.slice(0, 14), lastPlayed.paused]") == ["data:audio/wav", False]
     wait_for(page, lambda: alone.you["line"] >= FIRST_OF_TWO)
     played = page.evaluate("sounds")
     one, quiet, two = played[-3:]
