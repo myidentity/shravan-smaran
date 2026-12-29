@@ -23,7 +23,7 @@ class Phone:
     def __init__(self, browser, language, size=TALL, look="light", voices=None, scale=1):
         """`voices` is {name: path of a sound file}: what this phone's owner can say."""
         self.language, self.words = language, words_in(language)
-        locale = {"en": "en-IN", "kn": "kn-IN"}[language]
+        locale = {"en": "en-IN", "kn": "kn-IN", "hi": "hi-IN"}[language]
         width, height = size
         self.context = browser.new_context(
             viewport={"width": width, "height": height}, color_scheme=look, locale=locale, has_touch=True, device_scale_factor=scale

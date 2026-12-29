@@ -7,9 +7,12 @@ from tests.phone import Phone
 
 KANNADA = re.compile(r"[\u0c80-\u0cff]")
 LATIN = re.compile(r"[A-Za-z]")
+DEVANAGARI = re.compile(r"[\u0900-\u0963\u0970-\u097f]")
+FOREIGN = {"en": (KANNADA, DEVANAGARI), "kn": (LATIN, DEVANAGARI), "hi": (LATIN, KANNADA)}  # letters that stand on no screen in this language but in a name, or in what somebody has said
 NEVER = {  # what no screen of a club may say, or have read out
     "en": "line lines room link pass price rupees consent stranger strangers".split(),
     "kn": "ಸಾಲು ಕೋಣೆ ಲಿಂಕ್ ಪಾಸ್ ಬೆಲೆ ರೂಪಾಯಿ ಅಪರಿಚಿತ".split(),
+    "hi": "पंक्ति कमरा कीमत क़ीमत रुपये रुपया सहमति अजनबी".split(),
 }
 ON_THE_SCREEN = """() => {
   const seen = [document.title, document.body.innerText];
@@ -66,9 +69,9 @@ class ClubPhone(Phone):
         """One language, and none of the words that are not for people. `typed`: names and what somebody has said themselves."""
         language, seen = self.shown
         assert language == self.language, f"the page is in {language}"
-        for piece in (*typed, "Allow", "English", "ಕನ್ನಡ"):
+        for piece in (*typed, "Allow", "English", "ಕನ್ನಡ", "हिन्दी"):
             seen = seen.replace(piece, "")
-        found = [word for word in NEVER[language] if word in re.findall(r"[\w\u0c80-\u0cff]+", seen.casefold())]
+        found = [word for word in NEVER[language] if word in re.findall(r"[\w\u0900-\u0963\u0970-\u097f\u0c80-\u0cff]+", seen.casefold())]
         assert not found, f"{found} in {seen!r}"
-        foreign = (LATIN if language == "kn" else KANNADA).findall(seen)
+        foreign = [letter for letters in FOREIGN[language] for letter in letters.findall(seen)]
         assert not foreign, f"{''.join(foreign)!r} in {seen!r}"
