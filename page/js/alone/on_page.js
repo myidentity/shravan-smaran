@@ -23,7 +23,7 @@ export function onThePage(reader) {
 const linesOf = ({ number }, { nights, language, books }) => nights.get(language, number, books.open);
 
 /** The row after the one that she has open, or null. */
-const after = ({ rows, open }) => rows[rows.indexOf(open) + 1] ?? null;
+export const after = ({ rows, open }) => rows[rows.indexOf(open) + 1] ?? null;
 
 /** The next one, where it stands on the page: {row, night}, or null. */
 export const nextOnThePage = (reader) => onThePage(reader).find(({ row }) => row === after(reader)) ?? null;

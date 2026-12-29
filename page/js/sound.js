@@ -1,6 +1,6 @@
 // The book being read: one audio element, played from the beginning of a line.
 
-import { wake } from "./silence.js";
+import { quietFor, wake } from "./silence.js";
 
 const STILL = 1000; // nothing has moved by then: the phone holds the sound back
 const LOOK = 100;
@@ -15,6 +15,7 @@ export class Book {
     this.night = null;
     this.playing = false; // it should be heard now
     this.finished = false;
+    this.resting = null; // what is done when the quiet is over that is played now
     this.once = null; // the one line that is said again while the book is paused
     this.from = 0;
     this.audio.addEventListener("loadedmetadata", () => this.seek());
@@ -30,7 +31,7 @@ export class Book {
   }
 
   use(night) {
-    if (!night || this.night === night) return;
+    if (!night || this.night === night || this.resting) return;
     this.stop();
     this.night = night;
     this.audio.src = night.sound;
@@ -46,6 +47,14 @@ export class Book {
   say(line) {
     this.once = line;
     this.begin(line);
+  }
+
+  /** Quiet for so many seconds, in the element in which the book was heard; then `over()`. Until `stop` nothing else is taken up. */
+  rest(seconds, over) {
+    this.stop();
+    Object.assign(this, { night: null, resting: over });
+    this.audio.src = quietFor(seconds);
+    this.audio.play().catch(() => {});
   }
 
   begin(line) {
@@ -83,6 +92,7 @@ export class Book {
     this.playing = false;
     this.finished = false;
     this.once = null;
+    this.resting = null;
     clearTimeout(this.timer);
     clearInterval(this.watch);
   }
@@ -104,6 +114,7 @@ export class Book {
   }
 
   end() {
+    if (this.resting) return this.resting();
     if (!this.playing) return;
     const once = this.once !== null;
     this.stop();

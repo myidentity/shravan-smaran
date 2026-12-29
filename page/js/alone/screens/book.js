@@ -3,7 +3,7 @@
 import { html } from "../../html.js";
 import { pictures } from "../../pictures.js";
 import { levelOf } from "../fits.js";
-import { comesNext, ofTheRest, onward } from "../onward.js";
+import { comesNext, goesOver, ofTheRest, onward } from "../onward.js";
 import { andThen, back, button, field, foot, nightOf, notice, pair, place, shareKept, ways } from "./frame.js";
 import { toHerClub } from "./first.js";
 import { moment, paper, told, voiceOf } from "./sheet.js";
@@ -43,6 +43,17 @@ export function kept(reader, say, below = "") {
   const after = level === 0 && night?.has(line + 1);
   return html`<section class="field words fits-${level}" data-fits="${key}" data-key="field"><p class="place-kept" role="status" data-key="kept"><b>${one}</b> <span>${two}</span></p>
     ${night && html`<p class="now" data-key="${line}" aria-current="true"><b>${night.text(line)}</b></p>`}${after && html`<p class="after" data-key="${line + 1}">${night.text(line + 1)}</p>`}</section>${scene}`;
+}
+
+/** After the last line, where the next milestone is heard in a moment: which one she has reached, and what comes. The press that stops the book stops that too. */
+export function between(reader, say) {
+  const next = reader.turning.next;
+  return paper({
+    kind: "the-turn",
+    row: html`${back(say, "leave")}${voiceOf("stands")}${ways(reader, say)}`,
+    field: html`${field(goesOver(reader.open, next, reader, say, reader.stageOf(next)), "asks")}${moment(reader, say)}`,
+    wall: html`${place(reader, say)}${notice(reader, say, { dark: false })}${foot(ask(say), button({ press: "pause", sign: "stop", word: say("stop"), kind: "main" }))}`,
+  });
 }
 
 /** After the last line: its picture stays, and the words stand where the sentence stood. The last press leads on (`onward.js`). */

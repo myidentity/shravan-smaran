@@ -86,7 +86,7 @@ function draw() {
   fillField();
   shelfStands();
   pieceStands();
-  controls.show(reader.place, partName(reader, say), say);
+  controls.show(reader.turning.isOn ? "reading" : reader.place, partName(reader, say), say);
   goOnAtOnce();
   layForTheKey();
 }
@@ -125,9 +125,16 @@ function grow(area) {
   area.style.height = `${area.scrollHeight + area.offsetHeight - area.clientHeight}px`;
 }
 
+/** The last line is over, and something is about to come: with any press it does not, nor does what the press was meant for, where that stood on a screen that is over. */
+function isTooLate() {
+  const { turning, cards } = reader, isOver = turning.isOn && !turning.next;
+  turning.stop();
+  return cards.isTooLate() || isOver;
+}
+
 function run(button) {
   const { press, value } = button.dataset;
-  if (reader.cards.isTooLate() && press !== "leave") return void draw();
+  if (isTooLate() && press !== "leave") return void draw();
   pressed(button);
   eyes.rests(); // at a press what stands on the screen counts at once
   if (reader.place !== "door") reader.server.tell("stir");

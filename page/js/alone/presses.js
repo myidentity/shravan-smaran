@@ -88,7 +88,7 @@ export const PRESSES = {
   // The book
   /** "And then?" in the night she has open; "Begin", and "And then?" of another one, by its number. */
   go_on: (reader, number) => goOn(reader, reader.way, another(reader, number)),
-  pause: (reader) => reader.pause(),
+  pause: (reader) => (reader.place === "ended" ? reader.draw() : reader.pause()), // between two nights the end stands there then: the press has stopped what was to come
   again: (reader) => reader.read(reader.line),
 
   listen(reader) {

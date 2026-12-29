@@ -16,6 +16,7 @@ import { cut, onThePage } from "./on_page.js";
 import { NO, field, no, sending, taken, written } from "./question.js";
 import { Said } from "./said.js";
 import { Talk } from "./talk.js";
+import { Turning } from "./turning.js";
 
 const NIGHT_ONE = { number: 1 }; // what is open while the server has said nothing of the nights
 const TROUBLE_STAYS = 8000;
@@ -57,6 +58,7 @@ export class Reader {
     this.nights = new Nights(() => this.follow());
     this.book = new Book({ moved: () => this.moved(), ended: () => this.ended(), heldBack: (yes) => this.change({ held: yes }) });
     this.book.audio.addEventListener("pause", () => this.silenced());
+    this.turning = new Turning(this); // from one night into the next, by ear
     this.said = new Said(() => this.complain(), () => this.draw());
     this.talk = new Talk(this);
     this.server = new Line({ address, hello: () => this.hello(page), hear: (message) => this.take(message) });
@@ -323,6 +325,7 @@ export class Reader {
     if (this.place === "reading" && !this.book.playing && !this.book.finished) this.read(this.line);
     if (this.place === "text" && this.opening === null && this.last === null && this.line !== null && this.night) this.opening = this.line; // a text that was opened before anybody knew where
     this.talk.follow();
+    this.turning.look();
     this.draw();
   }
 
@@ -341,11 +344,13 @@ export class Reader {
     if (!this.night || this.books.isPlaceAwaited) return this.book.wake();
     this.line = line ?? this.night.first;
     Object.assign(this, { held: false, listened: null, sounding: null });
+    this.book.use(this.night); // after a moment of quiet it holds none
     this.book.play(this.line);
   }
 
   /** Everything that sounds or hears, stops. */
   quiet() {
+    this.turning.stop();
     this.book.stop();
     this.said.stop();
     this.talk.close();
@@ -365,15 +370,31 @@ export class Reader {
     this.server.tell("at", { line });
   }
 
-  /** After the last line. */
+  /** After the last line. The server counts the night as finished now, and says whether the next one is here: then that is heard in a moment (turning.js). */
   ended() {
     const line = this.night.last;
     this.anew = false;
-    this.cards.expect(); // before the first drawing: where cards come, the end itself is not to be seen
-    this.change({ place: "ended", line, furthest: line });
+    this.comesTo(line);
+    this.turning.begin();
+    this.change({ place: "ended", line });
     this.server.tell("at", { line });
     this.tell("ended");
+  }
+
+  /** The end itself stands there now; where cards come, it is not to be seen before them. */
+  itsCardsCome() {
+    this.cards.expect();
     this.cards.await(); // asked for after "ended", or the server has none yet
+    this.draw();
+  }
+
+  /** The next night is heard, as if she had pressed "Go on to Milestone Two": where she stopped in it, or from its beginning where she has come to its end before. */
+  hearsOn(row) {
+    const isAgain = this.stageOf(row) === "finished";
+    this.turnTo(row);
+    Object.assign(this, { anew: isAgain || null, place: "reading", told: null });
+    this.read(this.line);
+    this.tell(isAgain ? "restart" : "go_on", { way: "ear", night: row.number });
   }
 
   /** The sound has stopped without a press of hers: a call came in, or the headphones went. */
