@@ -16,7 +16,8 @@ from tests.stand_in import never_called
 from worker.open_evening.voices import VOICES as EVENING
 
 PARTS = {1: 2, 2: 1}  # {night: the part that the app reads}
-OWED = ("en", "kn")
+OWED = ("en", "kn", "hi")  # the languages in which each who speaks has a voice
+OF_THE_STONES = ("en", "kn")
 VOICES = {TELLER: VOICE, "mother": "a_low_voice", "boy": "a_high_voice"}
 LINES = {
     "en": {10001: "Ratan went to Kolkata.", 10002: 'She called, "Ratan!" and he came.', 10003: "Go.", 10004: "I go."},
@@ -90,7 +91,7 @@ def table(night):
 
 
 @pytest.mark.parametrize("night", PARTS)
-def test_the_books_own_table_holds_against_every_language_and_cuts_a_line_in_both_that_are_owed(night):
+def test_the_books_own_table_holds_against_every_language_and_cuts_a_line_in_each_that_is_owed(night):
     texts = {language: part_in(language, PARTS[night], night=night) for language in OWED}
     speaks = load_speaks(speaks_file(PARTS[night], FIRST.folder, night), texts["en"], load_voices(FIRST), texts)
     assert speaks and all(set(row) == set(OWED) for row in table(night).values() if not isinstance(row, str))
@@ -125,7 +126,7 @@ def test_a_cut_line_says_who_said_it_in_the_storytellers_voice(night):
 
 
 @pytest.mark.parametrize("night", PARTS)
-def test_a_cut_line_is_said_by_the_same_people_in_both_languages(night):
+def test_a_cut_line_is_said_by_the_same_people_in_every_language(night):
     for number, row in table(night).items():
         if not isinstance(row, str):
             assert len({frozenset(who for who, _ in pieces) for pieces in row.values()}) == 1 and all(len(pieces) > 1 for pieces in row.values()), number
@@ -136,7 +137,7 @@ def test_a_cut_line_is_said_by_the_same_people_in_both_languages(night):
 
 def test_the_stranger_tells_his_own_story_and_everything_before_it_is_the_travellers():
     stones = BOOKS["hungry_stones"]
-    texts = {language: part_in(language, 1, book=stones) for language in OWED}
+    texts = {language: part_in(language, 1, book=stones) for language in OF_THE_STONES}
     speaks = load_speaks(speaks_file(1, stones.folder), texts["en"], load_voices(stones), texts)
     assert speaks == dict.fromkeys(range(10020, 10053), "stranger") and max(texts["en"]) == 10052
     assert texts["en"][10019] == "That night I did not sleep anymore." and texts["en"][10020].startswith("Because of a difference of opinion"), "the one ends and the other begins"
