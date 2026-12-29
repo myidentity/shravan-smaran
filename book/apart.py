@@ -39,7 +39,7 @@ SLOWEST = 8  # letters a second: what the hearing costs at the most is reckoned 
 def who_speaks_much(book, night, part, language, lines):
     """{who: the voice}: the storyteller first, then everybody with so many lines, whole or in a piece."""
     voices = load_voices(book)
-    by = voices_of(book, night, part, language, lines)
+    by = voices_of(book, night, part, language, lines, every_cut=False)
     count = Counter(voice for pieces in by.values() for voice in {voice for voice, _ in pieces})
     return {who: voice for who, voice in voices.items() if who == TELLER or count[voice] >= MUCH}
 
