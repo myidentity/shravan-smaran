@@ -2,7 +2,7 @@
 
     python -m tests.written --set 4 --limit RUPEES --yes
 
-There are ten sets, the fourth in Kannada alone: about what has been read, about what comes later, about a word or a custom, and some in other
+There are thirteen sets, the fourth in Kannada alone, the last three in Hindi alone (`tests/written_hindi.py`, one a book): about what has been read, about what comes later, about a word or a custom, and some in other
 letters than the screen's. Each was written before the change of the code that it was to try: the second before every answer was proved, the third,
 most of it in Kannada, before an answer was written and proved in English first, the fourth before that was put into the language with the book's words, the fifth before an answer was told not to speak
 of the book's lines, the sixth before Svaram was given two nights: all of it is asked at line 410, in the middle of Night Two, where the rowing boat has just put off. The harbour, the
@@ -33,6 +33,7 @@ from server.settings import own_room
 from tests import written_koti, written_koti_two, written_stones_two
 from tests.cost import of_questions
 from tests.never_told import told_of_another, told_too_early
+from tests.written_hindi import SETS_IN_HINDI, of_the_places
 from tests.written_koti import EIGHTH
 from tests.written_stones import AT_LEAST, LATER, OTHER, READ, SEVENTH, WORLD
 from worker import judge
@@ -231,6 +232,7 @@ SETS = {1: FIRST, 2: SECOND, 3: THIRD, 4: FOURTH, 5: FIFTH, 6: SIXTH, 7: SEVENTH
 BARS = {6: {"en": 5, "kn": 6}, 7: AT_LEAST, 8: written_koti.AT_LEAST}
 SETS[9], BARS[9] = written_koti_two.NINTH, written_koti_two.AT_LEAST  # inside the third book's second milestone, and at the last line of its first
 SETS[10], BARS[10] = written_stones_two.TENTH, written_stones_two.AT_LEAST  # inside the second part of the second book
+SETS |= SETS_IN_HINDI
 
 
 class Seen:
@@ -400,6 +402,8 @@ def main(argv=None):
         with tempfile.TemporaryDirectory() as folder:
             rows = asyncio.run(walk(folder))
         _report(rows, sets, BARS.get(args.set))
+        for line in of_the_places(Night(), rows):
+            tell(line)
 
     return run_plainly(ask)
 
