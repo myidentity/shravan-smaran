@@ -77,3 +77,14 @@ textarea.ask { display: block; resize: none; overflow-y: auto; }
 @media (max-height: 460px) { /* the keyboard is open on a low phone */
   .typed .lean { display: none; }
 }
+
+/* a third language where one is offered: with two the presses stay as they are */
+@media (max-width: 374px) {
+  .choice:has([data-press="language"]:nth-child(3)) { gap: 6px; }
+  .choice [data-press="language"]:is(:nth-child(3), :has(~ :nth-child(3))) { padding: 0 9px; }
+}
+@media (max-width: 350px) {
+  .choice:has([data-press="language"]:nth-child(3)) { gap: 4px; }
+  .choice [data-press="language"]:is(:nth-child(3), :has(~ :nth-child(3))) { min-width: 48px; padding: 0 6px; font-size: 15px; }
+  .row:has([data-press="language"]:nth-child(3)) .name i { display: none; } /* what each word of the name means has no room there */
+}

@@ -137,3 +137,24 @@
   .row:has(.not-you) .choice button { padding: 0 11px; font-size: 16px; }
   .not-you { font-size: 14px; }
 }
+
+/* Where a third language is offered: in English what each word of the app's name means stands beside it, and the name keeps its two rows. The presses are narrower for that; on a phone where even so there is no room the
+   meanings are not shown. With two languages nothing changes. */
+@media (min-width: 387px) {
+  .row:has(.name i) .choice:has([data-press="language"]:nth-child(3)) { gap: 4px; }
+  .row:has(.name i) .choice [data-press="language"]:is(:nth-child(3), :has(~ :nth-child(3))) { min-width: 48px; padding: 0 7px; font-size: 15.5px; }
+}
+@media (max-width: 386px) {
+  .row:has([data-press="language"]:nth-child(3)) .name i { display: none; }
+}
+/* and "Not you?" between them, on a phone that two read on */
+@media (max-width: 480px) {
+  .row:has(.not-you):has([data-press="language"]:nth-child(3)) { gap: 6px; }
+  .row:has(.not-you) .choice:has([data-press="language"]:nth-child(3)) { gap: 4px; }
+  .row:has(.not-you) .choice [data-press="language"]:is(:nth-child(3), :has(~ :nth-child(3))) { min-width: 48px; padding: 0 5px; font-size: 15px; }
+}
+@media (max-width: 345px) {
+  .row:has(.not-you):has([data-press="language"]:nth-child(3)) { gap: 4px; }
+  .row:has(.not-you):has([data-press="language"]:nth-child(3)) .name { font-size: 17px; }
+  .row:has(.not-you) .choice [data-press="language"]:is(:nth-child(3), :has(~ :nth-child(3))) { padding: 0 2px; font-size: 14.5px; }
+}
