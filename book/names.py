@@ -77,6 +77,18 @@ FIXED_WORDS = {
         Name({"bn": "বারান্দা", "kn": "ವರಾಂಡ"}, ("বারান্দা",)),  # the veranda
         Name({"bn": "সারস", "kn": "ಸಾರಸ"}, ("সারস",)),  # the crane
     ),
+    # Hindi shares many words with Bengali, and some of them mean something else there: झिल्ली is a thin skin.
+    ("hungry_stones", "hi"): (
+        Name({"bn": "প্রাসাদ", "hi": "महल"}, ("প্রাসাদ",)),  # the palace, as the part is called too
+        Name({"bn": "মাশুল", "hi": "महसूल"}, ("মাশুল",)),  # the duty on cotton
+        Name({"bn": "তুলা", "hi": "रुई"}, ("তুলার",)),  # cotton
+        Name({"bn": "বৃহৎ ঘর", "hi": "हॉल"}, ("ঘরটি", "ঘরে"), not_in=(10038,)),  # the great hall, as the second part is called; in line 10038 it is his room
+        Name({"bn": "দিলশুস্তা", "hi": "शुस्ता"}, ("দিলশুস্তা",)),  # the river, where the printing has its name wrong: in line 10068
+        Name({"bn": "শুস্কা", "hi": "शुस्ता"}, ("শুস্কা",)),  # and in line 10071
+        Name({"bn": "সোলার টুপি", "hi": "हैट"}, ("সোলার টুপি", "সোলাটুপি")),  # his sun hat
+        Name({"bn": "টম্‌টম্‌", "hi": "टमटम"}, ("টম্‌টম্‌",)),  # his cart
+        Name({"bn": "ঝিল্লি", "hi": "झींगुर"}, ("ঝিল্লি",)),  # crickets
+    ),
 }
 
 

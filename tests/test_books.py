@@ -169,8 +169,8 @@ def test_the_text_is_made_from_its_own_lines_with_its_own_words_a_few_at_a_time(
 
 
 def test_it_is_put_into_no_language_in_which_its_names_are_not_spelled(stones, tmp_path, capsys):
-    for code in ("hi", "bn"):
-        assert run(text, "--lang", code, "--part", "1", data=tmp_path) == 1 and "English and Kannada only" in capsys.readouterr().err
+    for code in ("ta", "bn"):
+        assert run(text, "--lang", code, "--part", "1", data=tmp_path) == 1 and "English and Kannada and Hindi only" in capsys.readouterr().err
 
 
 def test_its_names_are_spelled_from_its_own_list_and_kept_apart(stones, tmp_path):
@@ -179,12 +179,13 @@ def test_its_names_are_spelled_from_its_own_list_and_kept_apart(stones, tmp_path
     class Spells(StandIn):
         def _answer(self, **request):
             self.calls.append(request)
-            return written("1\tMashul" if "in English" in request["messages"][0]["content"] else "1\tಮಾಶುಲ್")
+            task = request["messages"][0]["content"]
+            return written("3\tMashul" if "in English" in task else "3\tಮಾಶುಲ್" if "in Kannada" in task else "1\tरतन\n2\tकोलकाता\n3\tमाशुल")
 
     client = Spells([])
     assert run(find_names, "--spell", "--yes", data=tmp_path, client=client) == 0
-    assert len(client.calls) == 2 and all("Bengali book" in call["messages"][0]["content"] and "भाऊ" not in call["messages"][0]["content"] for call in client.calls)
-    assert [name.spelled for name in load_names(names_file(stones))][2] == {"bn": "মাশুল", "en": "Mashul", "kn": "ಮಾಶುಲ್"}
+    assert len(client.calls) == 3 and all("Bengali book" in call["messages"][0]["content"] and "भाऊ" not in call["messages"][0]["content"] for call in client.calls)
+    assert [name.spelled for name in load_names(names_file(stones))][2] == {"bn": "মাশুল", "en": "Mashul", "kn": "ಮಾಶುಲ್", "hi": "माशुल"}
     assert (tmp_path / "names" / "hungry_stones" / "en.json").exists() and not (tmp_path / "names" / "en.json").exists()
 
 
@@ -241,4 +242,4 @@ def test_cards_that_are_made_anew_take_only_the_sounds_of_their_own_book_away(st
 
 def test_every_language_of_the_table_is_one_that_the_app_knows():
     assert all({book.original, *book.into} <= set(LANGUAGES) and book.original not in book.into for book in BOOKS.values())
-    assert FIRST.at_once == 14 and BOOKS[KEY].into == ("en", "kn")
+    assert FIRST.at_once == 14 and BOOKS[KEY].into == ("en", "kn", "hi")
