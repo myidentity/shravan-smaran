@@ -4,17 +4,18 @@ import { html } from "../../html.js";
 import { pictures } from "../../pictures.js";
 import { levelOf } from "../fits.js";
 import { ofTheRest, onward } from "../onward.js";
+import { isTypedOnly } from "../question.js";
 import { andThen, back, button, field, foot, nightOf, notice, pair, place, shareKept, ways } from "./frame.js";
 import { toHerClub } from "./first.js";
 import { moment, paper, told, voiceOf } from "./sheet.js";
 
-const ask = (say, more = {}) => button({ press: "ask", sign: "mic", word: say("ask"), lit: true, ...more });
+const ask = (reader, say, more = {}) => button({ press: "ask", word: say("ask"), ...(isTypedOnly(reader) ? { sign: "pen" } : { sign: "mic", lit: true }), ...more });
 
 export function listening(reader, say) {
   const { held, night } = reader;
   const presses = held
     ? foot(button({ press: "listen", sign: "play", word: say("tap_to_listen"), kind: "main big" }))
-    : foot(button({ press: "again", sign: "again", word: say("again") }), ask(say), button({ press: "pause", sign: "stop", word: say("stop"), kind: "main" }));
+    : foot(button({ press: "again", sign: "again", word: say("again") }), ask(reader, say), button({ press: "pause", sign: "stop", word: say("stop"), kind: "main" }));
   return paper({
     row: html`${back(say, "leave")}${voiceOf(held || !night ? "stands" : "heard")}${ways(reader, say)}`,
     field: told(reader, "", say),
@@ -25,7 +26,7 @@ export function listening(reader, say) {
 /** It stands still: the sentence is still the largest thing on the sheet, and where the one before it stood is said that her place is kept.
  * "Ask the book" stands in a pair, so that it is another button than the one that comes under her finger after "And then?" (guard.js). */
 export function stopped(reader, say) {
-  const presses = foot(pair(ask(say), button({ press: "enough", word: say("enough_today"), kind: "quiet" })), andThen(say));
+  const presses = foot(pair(ask(reader, say), button({ press: "enough", word: say("enough_today"), kind: "quiet" })), andThen(say));
   return paper({
     row: html`${back(say, "leave")}${voiceOf("stands")}${ways(reader, say)}`,
     field: kept(reader, say),
@@ -49,7 +50,7 @@ export function kept(reader, say, below = "") {
 export function ended(reader, say) {
   const [over, here] = say("the_end", { night: nightOf(reader, say) });
   const { main, beside } = onward(reader, say), share = shareKept(reader, say);
-  const question = ask(say, { lit: false, kind: main ? "plain" : "main" });
+  const question = ask(reader, say, { lit: false, kind: main ? "plain" : "main" });
   const [last, ...before] = [main ?? question, ...(share ? beside : main ? [question, ...beside] : [])];
   return paper({
     kind: "the-end",

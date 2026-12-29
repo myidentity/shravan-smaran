@@ -24,6 +24,9 @@ export function heard(question, message, now) {
 /** The field, with what may stand in it already. `noMic`: why the phone gave no microphone (`../mic.js`), where that has led here. */
 export const field = (text = "", note = null, noMic = null) => ({ how: "typed", phase: "field", text: text.slice(0, LETTERS), note, noMic, q: null, since: 0 });
 
+/** The open book is asked in writing only in the language she reads in (`typed_only` in `server/MESSAGES.md`): the field stands there at every press that asks, and nothing says why, for nothing is wrong. */
+export const isTypedOnly = ({ here, language }) => Boolean(here?.typed_only) && here.language === language;
+
 export const no = (words) => ({ how: "no", words });
 
 /** It goes to the server, and stays in the field until it is taken. `q` is the page's own number for it: the same question sent
