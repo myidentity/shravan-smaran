@@ -179,7 +179,7 @@
   "starts": "{name} starts the book",
   "you_start": "You start the book",
   "not_yet": "Not yet",
-  "languages": {"en": "English", "kn": "Kannada"},
+  "languages": {"en": "English", "kn": "Kannada", "hi": "Hindi"},
   "ask_for_me": "Ask, just for me",
   "stop_and_talk": "Stop and talk",
   "ahead": "a little ahead",
@@ -529,11 +529,13 @@
   "in_language": {
    "en": "English",
    "kn": "Kannada",
+   "hi": "Hindi",
    "te": "Telugu"
   },
   "language_name": {
    "en": "English",
    "kn": "Kannada",
+   "hi": "Hindi",
    "te": "Telugu"
   },
   "label": {
