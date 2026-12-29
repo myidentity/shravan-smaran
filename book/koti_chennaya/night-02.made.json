@@ -43,7 +43,7 @@
    "name": "Hindi",
    "parts": {
     "1": {
-     "text": false,
+     "text": true,
      "sound": false,
      "minutes": null
     }
