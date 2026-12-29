@@ -72,11 +72,23 @@ export const isShared = () => beside().length > 0;
 
 /** "Not you?": the next one's book is at "/", with all that is theirs, and whoever's it was waits beside it. */
 export function changeOver() {
-  const own = keepFor(ALONE);
   const [next, ...others] = beside();
-  if (!next) return;
+  if (next) isAtTheBook(next, (was) => [...others, ...was]);
+}
+
+/** A press in this club leads to the book of whoever this phone is there. Where somebody else has theirs at "/", that one waits beside it from now on, as the first to whom "Not you?" leads back. */
+export function openHerBook(link) {
+  const { secret } = read(`${PLACE}${link}`), own = keepFor(ALONE).get("secret");
+  if (!secret || secret === own) return;
+  const hers = beside().find((one) => one.secret === secret) ?? { secret }; // with what she has chosen, where she has read here before
+  isAtTheBook(hers, (was) => [...was, ...beside().filter((one) => ![secret, own].includes(one.secret))]);
+}
+
+/** `next`, as HERS, has the book at "/". `waiting(was)` gives who waits beside it: `was` is a list of whoever had it, or of nobody. */
+function isAtTheBook(next, waiting) {
+  const own = keepFor(ALONE);
   const was = Object.fromEntries(HERS.map((name) => [name, own.get(name)]).filter(([, value]) => value !== undefined));
-  write(BESIDE, was.secret ? [...others, was] : others);
+  write(BESIDE, waiting(was.secret ? [was] : []));
   HERS.forEach((name) => own.set(name, next[name]));
 }
 
@@ -89,7 +101,7 @@ export function isNobody(kept) {
   kept.set("been", undefined);
 }
 
-// What a press in a club puts after "/" when it leads to her own book. No secret, and in no log: a browser keeps what stands after # to itself. A club has the first book, so that one is
+// What a press in a club puts after "/" when it leads to her own book, which `openHerBook` has put there. No secret, and in no log: a browser keeps what stands after # to itself. A club has the first book, so that one is
 // open then, whichever she had open last (`alone/go_on.js`).
 export const FROM_CLUB = "#from-club";
 export const GO_ON = "#go-on"; // and it goes on at once, in the way she used last, or by ear where she has used none

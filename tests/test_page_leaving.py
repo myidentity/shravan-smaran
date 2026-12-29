@@ -76,14 +76,14 @@ def test_after_it_this_phone_forgets_the_club_and_is_at_her_own_book_as_who_she_
     assert page.evaluate("import('/page/js/keep.js').then((keep) => keep.clubAddress())") == "/club", "Club leads to where one can be started"
 
 
-def test_where_the_phones_own_book_is_somebody_elses_hers_is_kept_beside_it(club, on_its_page):
+def test_where_the_phones_own_book_is_somebody_elses_hers_is_there_after_it_and_the_other_waits_beside_it(club, on_its_page):
     page = on_its_page()
     page.evaluate("""localStorage.setItem("club:/", '{"secret": "his"}')""")
     asks(page)
     live(page)
     press(page, "leave_sure")
     until(page, "location.pathname === '/'")
-    assert held(page, LINK) == {} and held(page, "/") == {"secret": "his"} and page.evaluate("localStorage.getItem('beside')") == '[{"secret":"hers"}]'
+    assert held(page, LINK) == {} and held(page, "/") == {"secret": "hers"} and page.evaluate("localStorage.getItem('beside')") == '[{"secret":"his"}]'
 
 
 def test_a_page_that_is_told_so_unasked_forgets_the_club_too_and_keeps_her_own_book(club, on_its_page):

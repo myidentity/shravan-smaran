@@ -6,7 +6,7 @@ import { goOn, PRESSES as OF_A_CLUB } from "../presses.js";
 import { PRESSES as OF_LEAVING } from "../leaving/presses.js";
 import { PRESSES as OF_READING_LETTERS } from "../letters/read/presses.js";
 import { PRESSES as OF_WRITING_ONE } from "../letters/write/presses.js";
-import { PRESSES as OF_ITS_PAGE } from "./page_presses.js";
+import { PRESSES as OF_ITS_PAGE, goesToHerBook } from "./page_presses.js";
 import { PRESSES as OF_THE_TALK } from "./talk/presses.js";
 
 const OF_THE_EVENING = {
@@ -18,7 +18,7 @@ const OF_THE_EVENING = {
   },
 
   // The other places at the foot: her own book is on another page
-  book: () => location.assign(`/${FROM_CLUB}`),
+  book: (club) => goesToHerBook(club, FROM_CLUB),
   club: leaveThem,
 
   // The way in
@@ -50,7 +50,7 @@ const OF_THE_EVENING = {
     if (atTheEnd && !club.state.discussion && club.state.may_discuss) await OF_THE_TALK.discuss(club); // "Talk with the others"
   },
 
-  read_alone: () => location.assign(`/${FROM_CLUB}`),
+  read_alone: (club) => goesToHerBook(club, FROM_CLUB),
 
   // The night's end
   enough: (club) => OF_A_CLUB.leave(club),

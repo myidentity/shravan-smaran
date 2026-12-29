@@ -1,6 +1,6 @@
 // What the buttons of the club's page do, and those behind it (`screens/aside.js`). `club.aside`: which of these stands there now, null for the page itself.
 
-import { GO_ON } from "../keep.js";
+import { GO_ON, openHerBook } from "../keep.js";
 import { comingSunday, fitting, inIndia } from "../starting/days.js";
 import { copy, invite } from "../starting/invitation.js";
 import { speaker } from "../words.js";
@@ -22,10 +22,13 @@ function chosenFirst(club) {
   return hour && !hour.meeting ? { days: hour.days, half_hour: hour.of_day * 2 + (hour.minute >= 30) } : comingSunday(inIndia());
 }
 
+/** To the book of whoever this phone is in this club, also where somebody else has read alone on it. `sign`: what happens there (`../keep.js`). */
+export const goesToHerBook = ({ link }, sign) => (openHerBook(link), location.assign(`/${sign}`));
+
 const setDoor = (club, door, then = {}) => club.send("set_door", { door }, { then });
 
 export const PRESSES = {
-  read_on: () => location.assign(`/${GO_ON}`),
+  read_on: (club) => goesToHerBook(club, GO_ON),
 
   /** The page itself again. */
   our_page: (club) => club.change({ aside: null, trouble: false }),
