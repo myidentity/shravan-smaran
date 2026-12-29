@@ -90,9 +90,12 @@ def found_one(server, code):
     return _asked(server, code, books(code, "hungry_stones"), MOOD[code], ".three-found")
 
 
+DETECTIVE = {"en": "A detective and his friend", "kn": "ಒಬ್ಬ ಪತ್ತೇದಾರ ಮತ್ತು ಅವನ ಗೆಳೆಯ", "hi": "एक जासूस और उसका दोस्त"}
+
+
 def found_one_that_is_not_here(server, code):
     """And the nearest that is, before it."""
-    return _asked(server, code, books(code, "sherlock_holmes", reasons=NOT_HERE, near="hungry_stones"), {"en": "A detective and his friend", "kn": "ಒಬ್ಬ ಪತ್ತೇದಾರ ಮತ್ತು ಅವನ ಗೆಳೆಯ"}[code], ".three-found")
+    return _asked(server, code, books(code, "sherlock_holmes", reasons=NOT_HERE, near="hungry_stones"), DETECTIVE[code], ".three-found")
 
 
 def found_three_that_are_not_here(server, code):

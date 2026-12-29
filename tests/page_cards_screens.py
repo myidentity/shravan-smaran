@@ -11,6 +11,7 @@ from book.reading import Night
 from tests.page_alone_screens import TEXTS, a_book, pictures
 from tests.page_browser import settle
 from tests.page_cards_server import NIGHT, NIGHT_TWO, OWN, own
+from tests.page_hindi import LANGUAGES, hindi_too
 from tests.page_server import FIRST, a_night, a_sound, the_night_after
 
 LINE = FIRST + 8
@@ -35,13 +36,13 @@ def letters(code, many, start=0):
 def the_longest(*points):
     """A card of the night about as long as `book.cards.LONGEST` lets through; `points`: the letters of each of its points."""
     both = ("en", "kn")
-    return {
+    return hindi_too({
         **NIGHT[0],
         "question": {code: letters(code, LONGEST["question"]) for code in both},
         "title": {code: letters(code, LONGEST["title"], 9) for code in both},
         "points": [{code: letters(code, most, start) for code in both} for start, most in zip((0, 12, 24), points, strict=False)],
         "quote": {code: letters(code, LONGEST["line"], 5) for code in both},
-    }
+    })  # fmt: skip
 
 
 def long_question(asked, answered, quote):
@@ -144,13 +145,13 @@ def the_end_by_eye(server, code):
 
 def _of_the_book(number):
     """The cards of this night, as the book's file has them."""
-    night, both = Night().in_the_making(number), ("en", "kn")
+    night = Night().in_the_making(number)
     given = [card for card in load_cards(cards_file(night.part, night.folder, number)) if not card.dropped][:GIVEN]
-    return [
+    return hindi_too([
         {"number": NIGHT_TWO[k]["number"], "from": "night", "night": number, "drawing": card.drawing, "question": card.question, "title": card.title,
-         "points": [{code: point[code] for code in both} for point in card.points], "quote": {code: night.lines(code)[card.line] for code in both}}
+         "points": [{code: point[code] for code in LANGUAGES if code in point} for point in card.points], "quote": {code: night.lines(code)[card.line] for code in LANGUAGES if night.lines(code)}}
         for k, card in enumerate(given)
-    ]  # fmt: skip
+    ])  # fmt: skip
 
 
 def two_ends(server, code):

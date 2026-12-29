@@ -251,3 +251,5 @@
 }
 /* a club's name of two rows of Kannada has room beside Back on a low phone too */
 :root:is([lang="kn"], [lang="hi"]) .sheet .crown .where { line-height: 1.34; }
+/* Hindi's signs stand higher over their letters than a row is: where words scroll, or no more than two rows are seen, the first row has room for them inside the box */
+:root[lang="hi"] :is(.quoted, .told) { margin-top: -5px; padding-top: 5px; }
