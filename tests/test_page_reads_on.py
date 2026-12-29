@@ -8,7 +8,7 @@ import pytest
 from tests.page_alone_book import LAST, TWO, the_book
 from tests.page_alone_browser import STILL, alone, browser, everything, has, opens, scroll_to, seen, tap  # noqa: F401
 from tests.page_browser import wait_for
-from tests.page_cards_server import NIGHT
+from tests.page_cards_server import NIGHT, OWN
 from tests.page_hindi import foreign
 from tests.page_letters_end_screens import of_a_club
 
@@ -171,6 +171,32 @@ def test_loaded_anew_in_the_middle_of_two_she_is_where_she_was_and_one_does_not_
     page.wait_for_timeout(STILL)
     assert seen(page)[0] == here["line"] and lines(page)[0] == FIRST_OF_TWO and page.locator(".goes-over").count() == 0
     assert alone.you["furthest"] == max(here["furthest"], seen(page)[-1]) and json.dumps(alone.you["book"]) == '"shyamchi_aai"'
+
+
+def test_the_pictures_of_two_come_as_she_scrolls_to_them(alone, opens):  # noqa: F811
+    page = near_the_end(alone, opens)
+    comes_to_the_end_of_one(page, alone)
+    scroll_to(page, LAST)
+    page.wait_for_selector(".goes-over ~ .plate img", timeout=9000)
+    second = page.locator(".goes-over ~ .plate").nth(1)  # the first one is the picture of the moment too, and would come by itself
+    second.scroll_into_view_if_needed()
+    second.locator("img").wait_for(timeout=9000)
+    assert second.locator("img").evaluate("(one) => one.decode().then(() => one.naturalWidth > 0)")
+
+
+def test_once_her_cards_are_turned_it_is_said_no_more_that_they_wait(alone, opens):  # noqa: F811
+    """She has reached One, and has turned its cards; another card of hers is due today. She goes through One once more."""
+    page = near_the_end(alone, opens)
+    comes_to_the_end_of_one(page, alone)
+    assert "Three cards wait" in page.locator(".goes-over .reached").inner_text()
+    tap(page, "leave")
+    wait_for(page, lambda: alone.you["place"] == "door")
+    alone.held.clear()
+    alone.hold(*NIGHT, due=3).hold(OWN)
+    alone.tell_state()
+    tap(page, "restart", 1) if page.locator("[data-press=restart][data-value='1']").count() else tap(page, "restart")
+    page.wait_for_selector(".goes-over", state="attached")
+    assert " ".join(page.locator(".goes-over .reached").inner_text().split()) == "You reached Milestone One."
 
 
 # Without a line, and where something is slow
