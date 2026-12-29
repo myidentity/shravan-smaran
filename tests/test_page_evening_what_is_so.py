@@ -3,6 +3,7 @@
 import pytest
 
 from tests.page_evening_browser import KEPT, browser, evening, into_the_talk, opens, says, tap, word  # noqa: F401
+from tests.page_hindi import LANGUAGES
 from tests.phone import of_night, words_in
 
 pytestmark = pytest.mark.browser
@@ -13,8 +14,9 @@ def spoken(page, where):
     return " ".join(page.locator(where).inner_text().split())
 
 
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 def test_the_count_says_what_is_read_what_comes_then_and_where_the_rest_is(evening, opens, code):  # noqa: F811
+    evening.speaks(code)
     evening.count_ms = 60_000
     page = opens(code)
     tap(page, "join_now")
@@ -30,7 +32,7 @@ def test_the_count_says_what_is_read_what_comes_then_and_where_the_rest_is(eveni
 
 
 @pytest.mark.parametrize("finished", [False, True])
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 def test_at_the_end_it_says_that_she_reached_the_milestone_only_where_she_has(evening, opens, code, finished):  # noqa: F811
     evening.finished = finished
     page = into_the_talk(evening, opens, code, turn=4)
@@ -42,14 +44,14 @@ def test_at_the_end_it_says_that_she_reached_the_milestone_only_where_she_has(ev
     assert (of_night(words["alone"]["the_end"][0], words) in page.locator("#app").inner_text()) == finished
 
 
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 def test_the_press_that_ends_the_evening_says_so_and_has_no_play_sign(evening, opens, code):  # noqa: F811
     page = into_the_talk(evening, opens, code, turn=4)
     main = page.locator("button.main")
     assert main.inner_text() == word(code, "end") and main.locator("svg").count() == 0
 
 
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 def test_who_svaram_is_stands_under_ask_svaram_until_she_has_asked_once(evening, opens, code):  # noqa: F811
     page = into_the_talk(evening, opens, code, turn=4)
     says(page, "turn", number=None)

@@ -58,6 +58,7 @@ def opens(browser, club):  # noqa: F811
 
 def into_the_talk(club, opens, code="en", many=2, away=0, svaram=True, name="Asha", **phone):
     """A reader who has stopped the book, is asked, and joins."""
+    club.speaks(code)
     club.be(code, "paused", name).people = a_club(many, away)
     club.opens(invited_ms=30_000)
     page = opens(code, **phone)

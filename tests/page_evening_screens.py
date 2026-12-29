@@ -20,8 +20,9 @@ ME = 1
 ENDLESS = 30.0
 DEV, LEELA = 3, 1
 ANSWER = {"en": ["He was ashamed of going round the tree.", "He thought that the others would laugh at him."],
-          "kn": ["ಮರವನ್ನು ಸುತ್ತಲು ಅವನಿಗೆ ನಾಚಿಕೆಯಾಯಿತು.", "ಬೇರೆಯವರು ತನ್ನನ್ನು ನೋಡಿ ನಗುತ್ತಾರೆ ಎಂದು ಅವನು ಅಂದುಕೊಂಡ."]}  # fmt: skip
-HELD, HER_CLUB = "her-club", {"en": "Sunday readers", "kn": "ಭಾನುವಾರದ ಓದುಗರು"}
+          "kn": ["ಮರವನ್ನು ಸುತ್ತಲು ಅವನಿಗೆ ನಾಚಿಕೆಯಾಯಿತು.", "ಬೇರೆಯವರು ತನ್ನನ್ನು ನೋಡಿ ನಗುತ್ತಾರೆ ಎಂದು ಅವನು ಅಂದುಕೊಂಡ."],
+          "hi": ["उसे पेड़ की परिक्रमा करने में शर्म आ रही थी।", "उसे लगा कि दूसरे उस पर हँसेंगे।"]}  # fmt: skip
+HELD, HER_CLUB = "her-club", {"en": "Sunday readers", "kn": "ಭಾನುವಾರದ ಓದುಗರು", "hi": "रविवार के पाठक"}
 NO_LINE = "window.WebSocket = class { constructor() { this.readyState = 0; } close() {} send() {} };"
 
 

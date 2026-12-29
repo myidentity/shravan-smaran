@@ -2,12 +2,14 @@
 seen when something fails on the way."""
 
 import json
+import re
 
 import pytest
 
 from tests.page_browser import live
 from tests.page_evening_browser import KEPT, browser, evening, into_the_talk, opens, press, says, tap, until, wait_for, word  # noqa: F401
 from tests.page_evening_server import FROM
+from tests.page_hindi import LANGUAGES
 
 pytestmark = pytest.mark.browser
 WATCH_SOUND = """
@@ -109,12 +111,13 @@ READS_TO_HER, HER_CARDS = "/#read-to-me", "/#cards"  # both signs open the first
 # The tops, and what fails
 
 
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 def test_a_top_that_is_found_at_the_press_says_one_sentence_and_offers_the_book(evening, opens, code):  # noqa: F811
+    evening.speaks(code)
     page = opens(code)
     evening.visit = {**evening.visit, "over": True}
     tap(page, "join_now")
-    over = word(code, "over_today").split(". ")[0]
+    over = re.split(r"[.।] ", word(code, "over_today"))[0]
     page.wait_for_function("over => document.querySelector('h1').innerText.replace(/\\s+/g, ' ').startsWith(over)", arg=over)
     assert page.locator(".notice:not(:empty)").count() == 0, "never an error in its place"
     assert page.locator("button.main").count() == 1

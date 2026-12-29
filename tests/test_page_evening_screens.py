@@ -1,16 +1,18 @@
-"""Every screen of the open evening, in both languages, at two heights, light and dark: wherever one of the three is to be seen it stands there, and is read out, that the app plays
+"""Every screen of the open evening, in every language, at two heights, light and dark: wherever one of the three is to be seen it stands there, and is read out, that the app plays
 them; nothing is cut off, one language, and no word of how it works."""
 
 import re
 
 import pytest
 
-from tests.club_phone import KANNADA, LATIN, NEVER
+from tests.club_phone import NEVER
 from tests.evening_phone import NOT_HERE, PLAYED
 from tests.page_alone_texts import TEXTS
 from tests.page_browser import LOW, PHONE
 from tests.page_evening_browser import browser, evening, opens, tap, word  # noqa: F401
 from tests.page_evening_screens import LONGEST, SCREENS, bring
+from tests.page_hindi import LANGUAGES, foreign
+from tests.page_ink import cut_signs
 from tests.page_server import PAGE
 from tests.page_together_fits import everything
 from tests.test_page_together_talk_walk_through import WRONG
@@ -48,9 +50,9 @@ def _holds(evening, opens, name, code, size, look):  # noqa: F811
     said = "\n".join(everything(page)).replace("Shravan Smaran", "").replace("Allow", "").replace(LONGEST[code], "")
     for sentence in TEXTS[code]:  # the book may use any word, and numbers
         said = said.replace(sentence, "")
-    foreign = (LATIN if code == "kn" else KANNADA).findall(said)
-    assert not foreign, "".join(foreign)
-    for_people = set(re.findall(r"[\w\u0c80-\u0cff]+", said.casefold()))
+    assert foreign(said, code) == [], said
+    assert code != "hi" or cut_signs(page) == []
+    for_people = set(re.findall(r"[\w\u0900-\u0963\u0970-\u097f\u0c80-\u0cff]+", said.casefold()))
     assert not for_people & {*NEVER[code], *NOT_HERE[code], *NEVER_IN_A_CLUB[code].split()}
     if name not in ("the_count", "not_yet_known"):
         assert not re.search(r"\d", re.sub(r"(?<!\d)1(?!\d)", "", said) if code == "kn" else said), "no number stands on it"
@@ -59,40 +61,40 @@ def _holds(evening, opens, name, code, size, look):  # noqa: F811
 _third = len(SCREENS) // 3
 parts = [list(SCREENS)[:_third], list(SCREENS)[_third : 2 * _third], list(SCREENS)[2 * _third :]]
 one, two, three = (pytest.mark.parametrize("name", names) for names in parts)
-in_both = pytest.mark.parametrize("code", ["en", "kn"])
+in_all = pytest.mark.parametrize("code", LANGUAGES)
 
 
-@in_both
+@in_all
 @one
 def test_by_day_on_a_tall_phone(evening, opens, name, code):  # noqa: F811
     _holds(evening, opens, name, code, PHONE, "light")
 
 
-@in_both
+@in_all
 @two
 def test_by_day_on_a_tall_phone_too(evening, opens, name, code):  # noqa: F811
     _holds(evening, opens, name, code, PHONE, "light")
 
 
-@in_both
+@in_all
 @three
 def test_by_day_on_a_tall_phone_and_the_last_ones(evening, opens, name, code):  # noqa: F811
     _holds(evening, opens, name, code, PHONE, "light")
 
 
-@in_both
+@in_all
 @one
 def test_at_night_on_a_low_phone(evening, opens, name, code):  # noqa: F811
     _holds(evening, opens, name, code, LOW, "dark")
 
 
-@in_both
+@in_all
 @two
 def test_at_night_on_a_low_phone_too(evening, opens, name, code):  # noqa: F811
     _holds(evening, opens, name, code, LOW, "dark")
 
 
-@in_both
+@in_all
 @three
 def test_at_night_on_a_low_phone_and_the_last_ones(evening, opens, name, code):  # noqa: F811
     _holds(evening, opens, name, code, LOW, "dark")

@@ -6,6 +6,7 @@ import pytest
 
 from tests.page_browser import until, wait_for
 from tests.page_evening_browser import browser, evening, into_the_talk, opens, says, tap, told, word  # noqa: F401
+from tests.page_hindi import LANGUAGES
 from tests.page_server import a_sound
 from tests.phone import words_in
 
@@ -26,7 +27,7 @@ def no_microphone(page, press):
 
 
 @pytest.mark.parametrize("press", ["talk", "ask_svaram"])
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 def test_the_field_stands_there_at_once_whichever_she_pressed(evening, opens, code, press):  # noqa: F811
     page = no_microphone(into_the_talk(evening, opens, code, turn=4), press)
     says(page, "turn", number=None)
