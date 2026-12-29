@@ -35,6 +35,7 @@ const SIGNS = {
   more: '<circle class="full" cx="6" cy="12" r="1.600"/><circle class="full" cx="12" cy="12" r="1.600"/><circle class="full" cx="18" cy="12" r="1.600"/>',
   cards: '<rect x="4" y="8.500" width="13" height="11.500" rx="2.500"/><path d="M8 5h9.500a3 3 0 0 1 3 3v8.500"/>',
   people: '<path class="full" d="M4 18c0-4 2.200-6 5-6s5 2 5 6z"/><circle class="full" cx="9" cy="8" r="3"/><path d="M15.500 12.200c2.600 0 4.500 2 4.500 5.800M15 5.200a3 3 0 0 1 0 5.600"/>',
+  help: '<circle cx="12" cy="12" r="9.300"/><path d="M9.400 9.500a2.700 2.700 0 1 1 4 2.400c-1 .6-1.400 1.100-1.400 2.100"/><circle class="full" cx="12" cy="16.800" r=".5"/>',
   seeking: '<path d="M4 10a12 12 0 0 1 16 0M7.500 13.700a7 7 0 0 1 9 0"/><circle class="full" cx="12" cy="17.500" r="1.200"/>',
 };
 const sign = (name) => svg('0 0 24 24', SIGNS[name], 'sign');

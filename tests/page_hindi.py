@@ -137,6 +137,6 @@ def foreign(said, code, *own):
     return FOREIGN[code].findall(said)
 
 
-def first_tag(languages, let_in):
+def first_tag(languages, let_in, help_site=""):
     """The first tag of a page as the server writes it, for these languages; `let_in`: {a place: those that may go there}."""
-    return '<html lang="en"' + "".join(f' data-{place}="{",".join(let_in.get(place, languages))}"' for place in PLACES) + ">"
+    return '<html lang="en"' + "".join(f' data-{place}="{",".join(let_in.get(place, languages))}"' for place in PLACES) + (f' data-help="{help_site}"' if help_site else "") + ">"

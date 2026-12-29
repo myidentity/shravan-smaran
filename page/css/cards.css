@@ -5,12 +5,12 @@
 :root { --tabs-high: 74px; }
 .tabs { position: relative; z-index: 2; flex: none; display: flex; gap: 8px; padding: 0 var(--side) env(safe-area-inset-bottom); background: var(--paper-low); color: var(--ink); }
 .phone:has(.tabs) .wall { padding-bottom: 14px; }
-.tabs button { position: relative; flex: 1 1 0; min-width: 0; height: var(--tabs-high); flex-direction: column; justify-content: flex-end; gap: 3px; padding: 0 0 8px; font-size: 15px; font-weight: 500; line-height: 20px; color: var(--ink-soft); border-radius: 18px; }
+.tabs :is(button, .to-help) { position: relative; flex: 1 1 0; min-width: 0; height: var(--tabs-high); flex-direction: column; justify-content: flex-end; gap: 3px; padding: 0 0 8px; font-size: 15px; font-weight: 500; line-height: 20px; color: var(--ink-soft); border-radius: 18px; }
 .tabs .bulb { position: relative; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; }
 .tabs [aria-current] { color: var(--ink); font-weight: 700; cursor: default; }
 .tabs [aria-current] .bulb { background: var(--open); color: var(--on-open); box-shadow: inset 0 0 0 2px var(--on-open); }
 .tabs [aria-current]::before { content: ""; position: absolute; left: 50%; top: 0; width: 5px; height: 12px; margin-left: -2.5px; background: var(--root); }
-.tabs button:focus-visible { outline-offset: -3px; }
+.tabs :is(button, .to-help):focus-visible { outline-offset: -3px; }
 :root:is([lang="kn"], [lang="hi"]) .tabs .word-on { top: 1px; }
 /* some have come: a lamp with a word, never a number */
 .tabs .bulb.due { position: static; margin-right: 26px; } /* the sign makes room for the word beside it */
@@ -138,7 +138,7 @@
 /* ---- a small phone ---- */
 @media (max-height: 740px) {
   :root { --tabs-high: 64px; }
-  .tabs button { padding-bottom: 5px; gap: 1px; }
+  .tabs :is(button, .to-help) { padding-bottom: 5px; gap: 1px; }
   .tabs .bulb { width: 32px; height: 32px; }
   .tabs [aria-current]::before { height: 9px; }
   .phone:has(.tabs) .wall { padding-bottom: 12px; }

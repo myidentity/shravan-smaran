@@ -1,0 +1,12 @@
+/* The way to the help (js/help.js): the last at the foot, with its word, as the places beside it (cards.css); and where no foot stands a small sign beside the arrow back. */
+.to-help { flex: none; color: inherit; text-decoration: none; cursor: pointer; touch-action: manipulation; }
+.to-help:active { transform: scale(0.97); }
+.to-help:focus-visible { outline: 3px solid var(--fig); outline-offset: -3px; border-radius: 18px; }
+.crown .to-help { width: 44px; height: 44px; margin-right: auto; display: grid; place-items: center; }
+.crown .to-help .sign { width: 26px; height: 26px; stroke-width: 1.8; }
+.crown .name + .to-help { margin-left: -6px; }
+.name:has(+ .to-help) i { display: none; } /* at a door what each word of the name means gives it the room */
+.sheet .crown .to-help { margin-right: 0; color: var(--ink-soft); }
+.sheet .crown .to-help + .right { margin-left: auto; }
+.tabs .to-help { display: inline-flex; align-items: center; font-family: var(--text); white-space: nowrap; }
+@media (max-width: 359px) { .tabs:has(.to-help) .says-so { right: -5px; } } /* five places: the light keeps off the sign that it belongs to */

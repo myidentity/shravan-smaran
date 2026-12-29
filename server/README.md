@@ -31,6 +31,7 @@ link, for everybody, and the inviter's own. The third makes the clubs of the app
 | `letters.py` | letters as they happen: sending one, taking it back, what each open page is told, the light at Club, and the asking for other languages |
 | `letters_road.py` | the road into other languages (`worker/letters.py`) as the letters use it: who pays, by the names the ledger knows |
 | `preview.py` | what a messenger shows for an address of this app: a name, a sentence and one picture, the same lines in every page, and never which club it is |
+| `help_site.py` | where the help is, a site of its own: the address of `--help-site`, as every page is told it. Without one no page leads to any |
 | `made.py` | one word for the files under `page/`: written into each page, told first on every line, so that a page made by other files can load itself anew |
 | `state.py` | what one page is told: of its club, or of somebody who reads alone |
 | `messages.py` | reading what a page sends, believing nothing of it |

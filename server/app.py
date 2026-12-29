@@ -33,9 +33,10 @@ LIVE = web.AppKey("live", Live)
 ADDRESS_OF = web.AppKey("address_of", AddressOf)
 
 
-def create_app(*, night, db_path, calls, written, times=Times(), page=PAGE, clock=time.time, limits=Limits(), behind_a_proxy=False, keeper=None):
+def create_app(*, night, db_path, calls, written, times=Times(), page=PAGE, clock=time.time, limits=Limits(), behind_a_proxy=False, keeper=None, help_site=""):
     """The whole server. `night`: the first book, as everybody holds it, with the others beside it. `calls`: LiveKit, or a stand-in. `written`: `worker.written.WrittenAnswers`, or a
-    stand-in. `page`: the folder of the page's files. `limits`: how much may be used up. `keeper`: a `server.keeper.Keeper`, or None where there is no keeper's page."""
+    stand-in. `page`: the folder of the page's files. `limits`: how much may be used up. `keeper`: a `server.keeper.Keeper`, or None where there is no keeper's page.
+    `help_site`: the address of the help, or "" (`server/help_site.py`)."""
     app = web.Application()
     store = app[STORE] = Store(db_path)
     cards = Cards(store, night, clock, Own(store.db, night, limits.only_the_book()), written)
@@ -45,7 +46,7 @@ def create_app(*, night, db_path, calls, written, times=Times(), page=PAGE, cloc
     live = app[LIVE] = Live(store, moves, cards, calls, clock, times, limits, written, letter_road=road)
     app[ADDRESS_OF] = AddressOf(behind_a_proxy)
     live.made = word_of(Path(page))
-    files = _Files(night, store, Path(page), live.made, behind_a_proxy, getattr(written, "shelf", None), offered)
+    files = _Files(night, store, Path(page), live.made, behind_a_proxy, getattr(written, "shelf", None), offered, help_site)
     app.router.add_get("/", files.alone)
     app.router.add_get("/c/{link}", files.club)
     app.router.add_get("/club", files.no_club_yet)
@@ -88,15 +89,16 @@ async def _headers(request, response):
 
 
 class _Files:
-    def __init__(self, night, store, page, made, behind_a_proxy, asking, offered):
+    def __init__(self, night, store, page, made, behind_a_proxy, asking, offered, help_site):
         """`asking`: a `worker.shelf.Asking`, or None where the shelf cannot be asked."""
         self._night, self._store, self._page, self._made, self._behind_a_proxy, self._asking = night, store, page, made, behind_a_proxy, asking
+        self._help_site = help_site
         self._offered, self._can_be_read = offered, {code: can_be_read(night, code) for code in night.ready()}
 
     def _a_page(self, request, name, languages, status=200):
-        """A page as it lies there now, with the word of the files it will load, the languages that may be chosen on it, and what a messenger shows for it."""
+        """A page as it lies there now, with the word of the files it will load, the languages that may be chosen on it, where the help is, and what a messenger shows for it."""
         page = (self._page / name).read_text(encoding="utf-8")
-        page = with_preview(written_into(page, self._made, self._offered.told_to_a_page(languages)), request.headers.get("Host"), self._behind_a_proxy)
+        page = with_preview(written_into(page, self._made, self._offered.told_to_a_page(languages), self._help_site), request.headers.get("Host"), self._behind_a_proxy)
         return web.Response(text=page, content_type="text/html", status=status)
 
     async def alone(self, request):

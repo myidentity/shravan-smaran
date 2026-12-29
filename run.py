@@ -130,11 +130,12 @@ def _start(args, env):
         asyncio.run(must_answer(livekit(env)))
     db = args.db or DB
     proxy = ["--behind-a-proxy"] if args.behind_a_proxy else []
+    leads = ["--help-site", args.help_site] if args.help_site else []
     both = ["--db", str(db), "--limit", str(args.limit), *as_options(limits_of(args))]
     here = [sys.executable, "-m"]
     start(
         {
-            "server": [*here, "server", "--port", str(args.port), *proxy, *both],
+            "server": [*here, "server", "--port", str(args.port), *proxy, *leads, *both],
             "worker": [*here, "worker", *both],
         },
         RUN,
@@ -183,6 +184,7 @@ def main(argv=None, env=None):
             command.add_argument("--limit", type=float, required=True, help="the rupees the ledger may reach")
             command.add_argument("--port", type=int, default=PORT)
             command.add_argument("--behind-a-proxy", action="store_true", help="believe the last X-Forwarded-For about who comes")
+            command.add_argument("--help-site", default="", help="the address of a site that says how the app is used; without it no page leads to one")
             add_limits(command)
     args = parser.parse_args(argv)
     return run_plainly(lambda: args.does(args, os.environ if env is None else env))

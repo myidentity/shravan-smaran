@@ -8,6 +8,7 @@ import { inThisLanguage } from "../clubs/ours.js";
 import { hearBackKey } from "../back_key.js";
 import { appeared, pressed, tooEarly } from "../guard.js";
 import { colourBar } from "../bar.js";
+import { leadsToHelp, stopsForHelp } from "../help.js";
 import { put } from "../html.js";
 import { forgetClub, FROM_CLUB, isNobody, keepFor, leaveClub, useClub } from "../keep.js";
 import { room } from "../keyboard.js";
@@ -22,7 +23,7 @@ import { meets } from "./hour.js";
 import { PRESSES } from "./presses.js";
 import { measuresTheLine } from "./talk/across.js";
 import { keepsTheField } from "./talk/field.js";
-import { screen } from "./view.js";
+import { helpedBy, screen } from "./view.js";
 
 const BLOCKS = ["together", "club_page"]; // of the words
 const LOOK = 250; // milliseconds between two looks at the clock
@@ -91,7 +92,7 @@ function draw() {
   const focused = document.activeElement;
   const still = holdsStill(app);
   fit(() => {
-    put(app, screen(club, say, words("app")), (button) => appeared(button, running || first || club.busy !== null));
+    put(app, screen(club, say, words("app")), (button) => appeared(button, running || first || club.busy !== null), (wanted) => leadsToHelp(wanted, helpedBy(club), code, words));
     measuresTheLine(app);
   });
   still(club);
@@ -142,6 +143,8 @@ app.addEventListener("click", (event) => {
   if (!button || tooEarly(button) || button.getAttribute("aria-busy") === "true" || button.getAttribute("aria-disabled") === "true") return;
   run(button);
 });
+
+stopsForHelp(app, run);
 
 app.addEventListener("input", (event) => {
   if (event.target.id === "name") club.change({ name: event.target.value });

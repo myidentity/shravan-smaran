@@ -2,6 +2,7 @@
 
 import { stillNoAnswer } from "../asking.js";
 import { hearBackKey } from "../back_key.js";
+import { leadsToHelp, stopsForHelp } from "../help.js";
 import { appeared, pressed, tooEarly } from "../guard.js";
 import { colourBar } from "../bar.js";
 import { put } from "../html.js";
@@ -26,7 +27,7 @@ import { fetchPlates } from "./plates.js";
 import { PRESSES } from "./presses.js";
 import { partName } from "./screens/frame.js";
 import { runsOn } from "./screens/question.js";
-import { screen } from "./view.js";
+import { helpedBy, screen } from "./view.js";
 
 const LOOK = 250; // milliseconds between two looks at the clock
 const app = document.getElementById("app");
@@ -72,7 +73,7 @@ function draw() {
   document.documentElement.lang = code;
   document.title = words("app");
   const focused = document.activeElement;
-  fit(() => put(app, screen(reader, say, words("app")), (button) => appeared(button, running || first)));
+  fit(() => put(app, screen(reader, say, words("app")), (button) => appeared(button, running || first), (wanted) => leadsToHelp(wanted, helpedBy(reader), code, words)));
   clear(app);
   runsOn(app);
   colourBar(app);
@@ -153,6 +154,8 @@ app.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-press]");
   if (button && !tooEarly(button) && button.getAttribute("aria-disabled") !== "true") run(button);
 });
+
+stopsForHelp(app, run);
 
 app.addEventListener("input", ({ target }) => {
   if (target !== field) return;

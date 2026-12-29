@@ -386,7 +386,7 @@ that club any more is answered `left` too: the phone forgets the club, and the s
 ### A page that was made by other files
 
 At its start the server makes one word of all files under `page/` (`server/made.py`) and writes it into each page it hands out (`<html lang="en" data-made="...">`). Beside it stand the languages that may be chosen (`server/offered.py`): `data-languages` on this very page,
-`data-clubs`, `data-talks` and `data-evenings` in the places to which a press may lead, each like `en,kn`. A page knows them before it has a line, and draws no press that leads where its reader's language is not spoken. **The first thing every
+`data-clubs`, `data-talks` and `data-evenings` in the places to which a press may lead, each like `en,kn`. A page knows them before it has a line, and draws no press that leads where its reader's language is not spoken. Where the server was started with `--help-site` the address of the help stands there too, as `data-help` (`server/help_site.py`, `page/js/help.js`); without it nothing of help stands in any page. **The first thing every
 connection is told, before any hello is answered, is `{"t": "made", "word": "..."}`.** A page that was made with another word loads itself anew, once for one word, and not while the book sounds, a
 call is open or words stand in a field.
 

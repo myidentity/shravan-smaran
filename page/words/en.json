@@ -274,6 +274,10 @@
    "to_you": "To you"
   }
  },
+ "help": {
+  "word": "Help",
+  "label": "Help, on a page of its own"
+ },
  "cards": {
   "read_it": "Read it to me",
   "read_both": "Read both to me",

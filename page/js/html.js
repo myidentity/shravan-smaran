@@ -21,10 +21,11 @@ export function html(strings, ...values) {
   return new Markup(text.replace(/>\s+</g, "><").trim());
 }
 
-/** Makes the inside of `place` look like `markup`. A node that is still wanted stays the same node. */
-export function put(place, markup, onNew = () => {}) {
+/** Makes the inside of `place` look like `markup`. A node that is still wanted stays the same node. `more` may add to what is wanted before. */
+export function put(place, markup, onNew = () => {}, more = () => {}) {
   const wanted = document.createElement("template");
   wanted.innerHTML = markup.text;
+  more(wanted.content);
   match(place, wanted.content, onNew);
 }
 

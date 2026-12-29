@@ -110,6 +110,8 @@ def somebody(id, name, colour, place="room", line=FIRST, inviter=False, language
 
 
 class StandInServer(HasCards, HasNights):
+    help_site = ""  # the address of the help, as `--help-site` gives it: written into every page that is handed out after
+
     def __init__(self, folder, night=None):
         self.languages, self.let_in = ("en", "kn"), dict.fromkeys(PLACES[1:], ("en", "kn"))  # what may be chosen, and what is spoken in the clubs, the talks and at the open evening
         self._begin_cards()
@@ -307,9 +309,9 @@ class StandInServer(HasCards, HasNights):
 
     def a_page(self, name):
         """As the server hands it out: what may be chosen stands in its first tag. With English and Kannada alone the page does without."""
-        if self.languages == ("en", "kn"):
+        if self.languages == ("en", "kn") and not self.help_site:
             return web.FileResponse(PAGE / name)
-        page = (PAGE / name).read_text(encoding="utf-8").replace('<html lang="en">', first_tag(self.languages, self.let_in), 1)
+        page = (PAGE / name).read_text(encoding="utf-8").replace('<html lang="en">', first_tag(self.languages, self.let_in, self.help_site), 1)
         return web.Response(text=page, content_type="text/html")
 
     async def _drop(self):

@@ -1,6 +1,7 @@
 // Which screen it is. One function for each; the first that fits is drawn.
 
 import { screen as ofACard } from "../cards/screens.js";
+import { hears } from "../help.js";
 import { leaving } from "../leaving/screens.js";
 import { letters } from "../letters/read/screens.js";
 import { writing } from "../letters/write/screens.js";
@@ -37,4 +38,21 @@ function pick(club) {
   if (place === "room") return state.discussion ? talk : here;
   if (asking) return ask;
   return place === "reading" ? listening : stopped;
+}
+
+/** The part of the help that speaks of each screen, as in `../alone/view.js`. */
+const HELP = new Map([
+  [noSuchClub, "invited"], [full, "invited"], [guest, "invited"], [itsCards, "cards"], [letters, "letters"], [writing, "letters"], [leaving, "club"], [ended, "milestone"], [noMicrophone, "microphone"],
+  [listening, "listen"], [stopped, "listen"],
+]);
+
+/** In the room of a club the others may be heard at any time: from there a way leads only while nobody else is in it. */
+export function helpedBy(club) {
+  const screen = pick(club);
+  if (hears(club.mic) || screen === count || (club.place === "room" && club.state?.discussion)) return null;
+  if (club.place === "room" && !club.cards.isOpen) return club.here.length ? null : "alone";
+  if (screen === ask) return club.asking?.note === "failed" ? "trouble" : club.asking?.phase === "answer" ? "ask" : null;
+  if (screen === wayIn) return club.isInviter ? "club" : "invited";
+  if (screen === clubPage) return club.state.club.kind === "letters" ? "letters" : "club";
+  return HELP.get(screen);
 }

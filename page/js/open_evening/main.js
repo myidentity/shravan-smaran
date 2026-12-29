@@ -3,6 +3,7 @@
 import { clear, fit, forget } from "../alone/fits.js";
 import { colourBar } from "../bar.js";
 import { hearBackKey } from "../back_key.js";
+import { leadsToHelp, stopsForHelp } from "../help.js";
 import { inThisLanguage } from "../clubs/ours.js";
 import { appeared, pressed, tooEarly } from "../guard.js";
 import { put } from "../html.js";
@@ -18,7 +19,7 @@ import { hasWords, loadWords, speaker } from "../words.js";
 import { Evening } from "./model.js";
 import { PRESSES } from "./presses.js";
 import { CLUBS_CAN_BE_STARTED } from "./starts.js";
-import { screen } from "./view.js";
+import { helpedBy, screen } from "./view.js";
 
 const LOOK = 250; // milliseconds between two looks at the clock
 const app = document.getElementById("app");
@@ -58,7 +59,7 @@ function draw() {
   document.documentElement.lang = code;
   document.title = words("app");
   const focused = document.activeElement;
-  fit(() => put(app, screen(evening, say, words("app")), (button) => appeared(button, running || first || evening.busy !== null)));
+  fit(() => put(app, screen(evening, say, words("app")), (button) => appeared(button, running || first || evening.busy !== null), (wanted) => leadsToHelp(wanted, helpedBy(evening), code, words)));
   clear(app);
   colourBar(app);
   pictures.ready(evening.night, evening.state ? evening.line : evening.night?.last);
@@ -96,6 +97,8 @@ app.addEventListener("click", (event) => {
   if (!button || tooEarly(button) || button.getAttribute("aria-busy") === "true" || button.getAttribute("aria-disabled") === "true") return;
   run(button);
 });
+
+stopsForHelp(app, run);
 
 // Some screens change with the clock alone.
 let shown = "";

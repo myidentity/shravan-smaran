@@ -82,9 +82,10 @@ def test_every_number_that_may_be_used_up_goes_to_both_programs(monkeypatch, tmp
     monkeypatch.setattr(run, "_ours", lambda folder: {"server": 1})  # so that LiveKit is not asked
     env = {KEY_NAME: "a-key", "AGENT_NAME": "entry-test"}
     options = ["--rupees-a-day", "7.5", "--calls-at-once", "2", "--minutes-a-club", "33"]
-    assert run.main(["start", "--limit", "9", "--db", str(tmp_path / "a.db"), "--behind-a-proxy", *options], env) == 0
+    assert run.main(["start", "--limit", "9", "--db", str(tmp_path / "a.db"), "--behind-a-proxy", "--help-site", "https://help.example/", *options], env) == 0
     numbers = as_options(Limits(rupees_a_day=7.5, calls_at_once=2, minutes_a_club=33.0))
     for name in ("server", "worker"):
         command = seen[name]
         assert command[command.index("--limit") + 1] == "9.0" and command[-len(numbers) :] == numbers
     assert "--behind-a-proxy" in seen["server"] and "--behind-a-proxy" not in seen["worker"]
+    assert seen["server"][seen["server"].index("--help-site") + 1] == "https://help.example/" and "--help-site" not in seen["worker"], "the worker makes no page"

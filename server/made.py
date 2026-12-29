@@ -2,6 +2,7 @@
 first: a page that was made by other files loads itself anew (`MESSAGES.md`, "A page that was made by other files")."""
 
 import hashlib
+from html import escape
 
 FIRST_TAG = '<html lang="en">'
 
@@ -14,8 +15,9 @@ def word_of(folder):
     return all_of_it.hexdigest()[:16]
 
 
-def written_into(page, word, offered=None):
+def written_into(page, word, offered=None, help_site=""):
     """The page with the word in its first tag; one without that tag as it is. `offered`: {a name: codes of languages}, which stand there too (`Offered.told_to_a_page`): the page has to know them before
-    the server has said anything on the line."""
+    the server has said anything on the line. `help_site`: where the help is (`server/help_site.py`); nothing is written where there is none."""
     said = "".join(f' data-{name}="{",".join(codes)}"' for name, codes in (offered or {}).items())
+    said += f' data-help="{escape(help_site)}"' if help_site else ""
     return page.replace(FIRST_TAG, f'{FIRST_TAG[:-1]} data-made="{word}"{said}>', 1)

@@ -308,11 +308,11 @@ class Running:
 
     def __init__(
         self, folder, night, sarvam_for, times=Times(count=2.0), club_svaram=None, limits=Limits(), make_written=lambda app: MadeWritten(),
-        clock=time.time,
+        clock=time.time, help_site="",
     ):  # fmt: skip
         self.folder, self.night, self.sarvam_for, self.times, self.clock = folder, night, sarvam_for, times, clock
         self.club_svaram, self.limits, self.make_written = club_svaram, limits, make_written
-        self.port = 0
+        self.help_site, self.port = help_site, 0
         self.start()
 
     @property
@@ -331,7 +331,7 @@ class Running:
         self.written = self.make_written(self)
         app = create_app(
             night=self.night, db_path=self.folder / "club.db", calls=self.call, written=self.written, times=self.times, limits=self.limits,
-            clock=self.clock,
+            clock=self.clock, help_site=self.help_site,
         )  # fmt: skip
         app.router.add_get("/made-call", self.call.socket)
         runner = web.AppRunner(app, access_log=None, shutdown_timeout=0.2)

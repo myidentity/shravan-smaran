@@ -1,6 +1,7 @@
 // Which screen it is. One function for each; the first that fits is drawn.
 
 import { home } from "../back/screens.js";
+import { hears } from "../help.js";
 import { html } from "../html.js";
 import { screen as ofACard } from "../cards/screens.js";
 import { screen as ofWhatSheKept } from "../kept/screens.js";
@@ -40,4 +41,17 @@ function pick(reader) {
   if (question?.how === "no") return over;
   if (question?.phase === "answer" && way === "eye") return asked;
   return question ? PHASES[question.phase] : IN_THE_BOOK[place];
+}
+
+/** The part of the help that speaks of each screen. A screen that is not here has no way to it: a question that is asked or thought about, and the first moment of the page. */
+const HELP = new Map([
+  [first, "start"], [again, "lost"], [home, "milestone"], [ended, "milestone"], [between, "listen"], [listening, "listen"], [stopped, "listen"], [text, "read"], [answered, "ask"], [asked, "ask"], [over, "trouble"],
+  [itsCards, "cards"], [ofWhatSheKept, "cards"], [ofTheShelf, "shelf"],
+]);
+
+export function helpedBy(reader) {
+  if (hears(reader.talk.mic)) return null; // that of the shelf closes at the press
+  const screen = pick(reader);
+  if (screen === awaited) return reader.books.hasTurned ? "trouble" : null; // the foot stands there already
+  return screen === typing ? (reader.question.noMic ? "microphone" : "ask") : HELP.get(screen);
 }
