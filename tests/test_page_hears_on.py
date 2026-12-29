@@ -90,7 +90,7 @@ def test_asked_in_these_seconds_nothing_goes_on_and_nothing_of_two_is_told(alone
     page.wait_for_timeout(850)
     page.locator("button[data-press=ask]").click()
     page.wait_for_timeout(2900)
-    assert alone.you["furthest"] == LAST and alone.you["place"] == "asking" and ("go_on", 2) not in presses(alone)
+    assert alone.you["furthest"] == LAST and alone.you["place"] == "ended" and page.locator("[data-hold]").count() == 1 and ("go_on", 2) not in presses(alone)
 
 
 @pytest.mark.parametrize("press", ["leave", "read"])

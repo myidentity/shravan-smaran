@@ -21,7 +21,7 @@ LANDS = {
         "first_screen": "start", "too_many_new_people": "start", "next_day": "lost", "listening": "listen", "held_back": "listen", "no_connection": "listen", "stopped": "listen",
         "reading_myself": "read", "reading_ahead": "read", "typing": "ask", "typed_while_listening": "ask", "no_microphone": "microphone", "asked_on_the_page": "ask", "the_books_line_alone": "ask",
         "talking_is_over": "trouble", "talking_does_not_work": "trouble", "no_more_questions": "trouble", "the_end": "milestone", "the_end_of_the_text": "read",
-        "about_to_ask": "ask", "held_too_short": "ask", "not_heard": "ask", "asking_aloud": None, "asking_aloud_before_a_word": None, "phone_asks": None, "thinking": None, "no_answer_yet": None, "answered_aloud": None,
+        "about_to_ask": "ask", "held_too_short": "ask", "not_heard": "ask", "asking_aloud": None, "asking_aloud_before_a_word": None, "phone_asks": None, "thinking": None, "no_answer_yet": None, "answered_aloud": "ask",
     },
     "back": {"finished_two": "milestone", "two_waits": "milestone", "in_a_club": "milestone", "two_in_mid_night": "lost", "two_on_this_phone": "milestone"},
     "goes_on": {"end_by_ear": "milestone", "end_by_ear_of_two_of_the_first": "milestone", "end_by_eye": "read", "home_after_two_of_the_first": "milestone"},
