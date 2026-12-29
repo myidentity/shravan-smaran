@@ -107,6 +107,7 @@ words herself finds them in the text, like plates in a book.
   Then the book goes on like a book: under the last line of Milestone One stand the first of Milestone Two, by ear two quiet seconds pass and it is heard, and nobody has to find the way over the first screen any more. Where the newest milestone ends the app says that this is as far as the book goes here, and why.
   Then a way to the help: on every screen on which the app rests, "Help" at the foot or a small "?" beside the arrow leads to the part of [the site](https://myidentity.github.io/shravan-smaran/help/) that speaks of that screen, in your language. Where somebody is most likely lost one line asks their question, "How do I allow it?" where the microphone is off, and leads to its answer. It opens a page of its own and the book stops at your line; out of a talk nothing leads away ([how it is switched on](#the-way-to-the-help)).
   Then holding to speak: in a room with other people or a television the open microphone took every voice for a question. Whoever reads alone now holds the press while they speak and lets go when they have asked; between two holds no microphone is open. In a club and at the open evening it is as it was.
+  Then the way back: in the middle of Milestone Two nothing led to Milestone One any more. On "Where were we?" the milestone's name is a press now, and behind it stands a plain list of the milestones of that book: one that you have finished opens again from its beginning, and the one you are in goes on where you were.
 
 ## Run it
 
@@ -409,6 +410,8 @@ sent from its back, as plain words: its headline, the book's sentence and the sa
 
 **Where the next milestone is here, the book goes on by itself.** By eye its lines stand under the last line of the one before, on the same page, and you scroll on; by ear two seconds are quiet, and it is heard. A small line says which milestone you have reached and that its three cards wait. What stands
 on the page is read only when it has stood whole before your eyes for a second, or when you press something: until then an answer tells you nothing of it.
+
+**To an earlier milestone and back.** "Where were we?" names the milestone you are in, and that name opens the list of those of the book: an earlier one begins again, and how far you have come, your cards and your questions stay as they are.
 
 **It reminds you of nothing.** "When suits you?" (going to work, after dinner, before sleep, any time) stands there while a milestone that is here waits for you. It is kept on your phone and told to nobody. All it does is one sentence, from the day after on. No days are
 counted, no badge, no notification, no "you missed".

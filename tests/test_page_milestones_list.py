@@ -5,7 +5,7 @@ import pytest
 
 from tests.back_key import back_key
 from tests.made_night import CALLED
-from tests.page_alone_browser import alone, browser, everything, has, opens, scroll_to, tap  # noqa: F401
+from tests.page_alone_browser import alone, browser, everything, has, opens, scroll_to, seen, tap  # noqa: F401
 from tests.page_alone_screens import LINE
 from tests.page_browser import until, wait_for
 from tests.page_hindi import LANGUAGES, foreign
@@ -40,6 +40,15 @@ def the_list(page):
     page.wait_for_selector(LIST)
 
 
+def stands_at(page, way):
+    """The line that is read to her, or the first one that stands whole on her page."""
+    if way == "ear":
+        return int(page.locator(".sheet p.now").get_attribute("data-key"))
+    page.wait_for_selector(".page [data-line]")
+    page.wait_for_timeout(400)
+    return seen(page)[0]
+
+
 def told(server):
     return [message for message in server.heard if message["t"] in STEPS]
 
@@ -66,7 +75,8 @@ def test_from_the_middle_of_two_back_to_one_and_two_waits_where_she_was(alone, o
     assert moons(page)[1]["does"] == on and page.locator(".was-read").count() == 1
     tap(page, "go_on", 2)
     wait_for(page, lambda: alone.you["line"] >= first)
-    assert alone.said("go_on")[-1]["night"] == 2 and alone.you["furthest"] >= first + IN_TWO and alone.you["line"] >= first + IN_TWO - (0 if way == "ear" else 1)
+    assert alone.said("go_on")[-1]["night"] == 2 and alone.you["furthest"] >= first + IN_TWO
+    assert first + IN_TWO <= stands_at(page, way) <= first + IN_TWO + 1, "on her screen, whatever the server has"
 
 
 @pytest.mark.parametrize("code", LANGUAGES)
@@ -167,12 +177,7 @@ def test_without_a_line_it_leads_to_one_and_back_to_the_line_where_she_was(alone
     tap(page, "go_on", 2)
     if way == "ear":
         page.wait_for_selector(".sheet .now")
-        assert int(page.locator(".sheet p.now").get_attribute("data-key")) >= first + IN_TWO + 2
-    else:
-        page.wait_for_selector(".page [data-line]")
-        page.wait_for_timeout(300)
-        top = page.evaluate("(() => { const page = document.querySelector('.page'), edge = document.querySelector('.crown').getBoundingClientRect().bottom; return Number([...page.querySelectorAll('[data-line]')].find((one) => one.getBoundingClientRect().bottom > edge).dataset.line); })()")
-        assert top >= first + IN_TWO + 2
+    assert stands_at(page, way) >= first + IN_TWO + 2
 
 
 def test_it_does_not_stay_over_another_screen(alone, opens):  # noqa: F811
