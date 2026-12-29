@@ -67,7 +67,7 @@ CARDS_OF_TWO = [
 def cards_of_two_in(texts, sounds, part):
     """The three of Night Two, whose numbers go on after Night One's, and every side of them said aloud: else the night would not be here."""
     write_cards(cards_file(part, texts, night=2), [Card(**card) for card in CARDS_OF_TWO])
-    for language in ("en", "kn", "hi"):
+    for language in (one.name for one in sounds.iterdir()):
         for card in CARDS_OF_TWO:
             for side in SIDES:
                 shutil.copy(sounds / language / f"part-{part}.m4a", sound_file(sounds, language, card["number"], side))
