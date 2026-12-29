@@ -7,11 +7,13 @@ import re
 from functools import lru_cache
 
 from book.books import BOOKS, FIRST
+from book.hindi import HINDI, alone, finds, freely
 from book.languages import LANGUAGES
-from book.names import JOINERS, load_names, names_file, spelling_pattern, stem
+from book.names import JOINERS, load_names, names_file, stem
 from book.shelf import load_shelf
 
 ENGLISH, KANNADA = "en", "kn"
+DEVANAGARI, KANNADA_LETTERS = LANGUAGES[HINDI].script, LANGUAGES[KANNADA].script
 HAS = "This app has a shelf of {many} books. {readable} can be heard and read here. The others cannot be read here yet, and nobody can say when they can."
 AND_OTHERS = ", of the other books on its shelf"
 KNOWN = "Of the others it knows only what stands in these lines:"
@@ -28,24 +30,36 @@ know. If it asks for a book that has no line above, say that it is not on the sh
 ANSWER_IN = "Answer in {language}, also where it asks for a book in another language.\n"  # asked in Kannada for a book in Kannada, it answered in Kannada, twice of three times
 # Words by which a question asks for books, whichever they are: it does not name one. "Which bad books do we read?" is a question about the story, and "Can I hear Night Two here?" one about this book.
 NO_NIGHT = r"(?:(?!night|milestone|ರಾತ್ರಿ|ಮೈಲ)[^.?!])"
+NO_NIGHT_IN_HINDI = f"(?:(?!{freely('पड़ाव')}|{alone('रात|रातें')})[^.?!।])"
+READS_IN_HINDI = alone("(?:पढ़|सुन)(?:ी|ने|ना|कर)? ?(?:जा |को |के लिए )?(?:सक|सकता|सकती|सकते|सकूँगा|सकूँगी|सकें|सकेंगे|पाऊँगा|पाऊँगी|मिल|मिलेगी|मिलेगा|मिलती|मिलता)")
+SOME_BOOKS = "(?:किताब|किताबें|किताबों|पुस्तक|पुस्तकें|पुस्तकों)"
+IN_HINDI_FOR_BOOKS = (  # "माँ कौन सी किताब पढ़ती है?" is a question about the story: which books are asked for only where they are said to be here, or the one who answers to have them
+    alone(f"(?:कौन[ -]?सी|कौन[ -]कौन[ -]सी|कितनी|क्या)(?: और| दूसरी)? {SOME_BOOKS} (?:यहाँ |इसमें |इस ऐप में |ऐप में |उपलब्ध |मौजूद |मैं |हम |आपके पास )*(?:हैं|है|मिलेंगी|मिलती|पढ़ सक(?:ता|ती|ते)|सुन सक(?:ता|ती|ते))")
+    + "|" + alone(f"(?:दूसरी|अन्य|बाक़ी|और भी|कोई और|कोई दूसरी|एक और|अलग) {SOME_BOOKS}|और किताबें|शेल्फ़ (?:पर|में)|अलमारी (?:पर|में)|(?:आपके|तुम्हारे) पास")
+    + f"|{alone('यहाँ')} {NO_NIGHT_IN_HINDI}{{0,60}}{READS_IN_HINDI}|{READS_IN_HINDI}[^.?!।]{{0,20}} {alone('यहाँ')}"
+)
 ASKS_FOR_BOOKS = re.compile(
     r"(?i:\b(?:which|what|how many) (?:other |more )?books (?:do you|does (?:it|this)|are|can|have you|will|is)\b|\b(?:other|more) books\b|\b(?:another|a different|any other) book\b"
     rf"|\bcan (?:i|we) (?:read|hear|listen to) {NO_NIGHT}{{1,80}}\bhere\b|\bon (?:the|your|this) shelf\b|\bdo you have\b|\bhave you got\b)"
+    rf"|{IN_HINDI_FOR_BOOKS}"
     rf"|(?:ಯಾವ|ಎಷ್ಟು|ಬೇರೆ|ಇತರ|ಇನ್ನೊಂದು|ಮತ್ತೊಂದು|ಇನ್ನೂ) ಪುಸ್ತಕ|ಕಪಾಟಿನಲ್ಲಿ|ನಿಮ್ಮ (?:ಹತ್ತಿರ|ಬಳಿ)|ಇಲ್ಲಿ {NO_NIGHT}{{0,60}}(?:ಓದಬಹುದ|ಕೇಳಬಹುದ)|(?:ಓದಬಹುದ|ಕೇಳಬಹುದ)[^.?!]{{0,20}} ಇಲ್ಲಿ"
 )
 # Of an answer, sentence by sentence: that a book is here or comes, and that it does not. "Nobody can say when it will come" promises nothing.
 IS_HERE = re.compile(
     r"\b(?:can|could|may)\b[^.]*\b(?:read|hear|heard|listen\w*|enjoy\w*)\b|\b(?:is|are) (?:here|available|ready)\b|\bsoon\b|\bwill (?:be|come|arrive)\b|\bcomes\b"
+    rf"|{READS_IN_HINDI}|{alone('यहाँ (?:है|हैं|मौजूद|उपलब्ध)|उपलब्ध (?:है|हैं)|आएगी|आएगा|आयेगी|आयेगा|आने वाली|आने वाला|आ रही|आ रहा|जल्द|जल्दी|मिलेगी|मिलेगा')}"
     r"|(?:ಓದ|ಕೇಳ)(?:ಬಹುದ|ಲು ಸಾಧ್ಯ)|ಇಲ್ಲಿದೆ|ಬರುತ್ತದೆ|ಬರಲಿದೆ|ಬೇಗ", re.IGNORECASE)  # fmt: skip
-IS_NOT = re.compile(r"\b(?:not|cannot|nobody|only|no|never)\b|n't\b|ಇಲ್ಲ(?!ಿ)|ಮಾತ್ರ|ಲಾಗದ|ಲಾಗುವುದಿಲ್ಲ|ಯಾರ(?:ೂ|ಿಗೂ)", re.IGNORECASE)
+IS_NOT = re.compile(alone("नहीं|न|मत|सिर्फ़|केवल|बस|कोई नहीं|किसी को|कभी नहीं") + r"|\b(?:not|cannot|nobody|only|no|never)\b|n't\b|ಇಲ್ಲ(?!ಿ)|ಮಾತ್ರ|ಲಾಗದ|ಲಾಗುವುದಿಲ್ಲ|ಯಾರ(?:ೂ|ಿಗೂ)", re.IGNORECASE)
 # And that a book is not here, said of one that is. Of its later parts, and of the others, that is true.
 NOT_HERE = re.compile(
     r"\b(?:cannot|can't|can not|could not)\b[^.]*\b(?:read|hear|heard|listen\w*)\b|\b(?:is|are)(?: not|n't)\b[^.]*\b(?:here|available|ready)\b|\bnobody (?:can say|knows) when\b"
+    rf"|{alone('(?:पढ़|सुन)(?:ी|ने|ना)? ?(?:जा )?नहीं (?:जा )?(?:सक|सकता|सकती|सकते|मिल|मिलेगी|मिलेगा)')}|{alone('नहीं (?:पढ़|सुन)(?:ी|ने|ना)? ?(?:जा )?(?:सक|सकता|सकती|सकते)')}"
+    rf"|{alone('यहाँ (?:अभी |अब तक |अभी तक )?नहीं|अभी (?:तक )?(?:यहाँ )?(?:नहीं|उपलब्ध नहीं)|उपलब्ध नहीं')}|{alone('कब')}[^.।]*{alone('कोई नहीं|किसी को')}"
     r"|(?:ಓದ|ಕೇಳ)ಲ(?:ಾಗುವುದಿಲ್ಲ|ಾಗದು|ು (?:ಸಾಧ್ಯವಿಲ್ಲ|ಆಗುವುದಿಲ್ಲ))|ಇಲ್ಲಿ (?:ಇನ್ನೂ )?ಇಲ್ಲ|ಇನ್ನೂ (?:ಬಂದಿಲ್ಲ|ಇಲ್ಲ)|ಯಾವಾಗ[^.]*ಯಾರ(?:ೂ|ಿಗೂ)", re.IGNORECASE)  # fmt: skip
-OF_THE_REST = re.compile(r"\b(?:others?|rest|parts?|milestones?|nights?)\b|ಬೇರೆ|ಇತರ|ಉಳಿದ|ಮೈಲ|ರಾತ್ರಿ|ಭಾಗ", re.IGNORECASE)
-YES = re.compile(r"^\W*(?:yes\b|ಹೌದು)", re.IGNORECASE)
-ASKS_IF_HERE = re.compile(r"\bhere\b|\bcan (?:i|we)\b|ಇಲ್ಲಿ|ಬಹುದ", re.IGNORECASE)
-SENTENCE = re.compile(r"(?<=[.!?;])\s+")
+OF_THE_REST = re.compile(alone("दूसरी|दूसरे|अन्य|बाक़ी|शेष|पड़ाव|रात|रातें|हिस्सा|हिस्से|भाग") + r"|\b(?:others?|rest|parts?|milestones?|nights?)\b|ಬೇರೆ|ಇತರ|ಉಳಿದ|ಮೈಲ|ರಾತ್ರಿ|ಭಾಗ", re.IGNORECASE)
+YES = re.compile(rf"^\W*(?:yes\b|ಹೌದು|{alone('हाँ|जी हाँ|जी')})", re.IGNORECASE)
+ASKS_IF_HERE = re.compile(r"\bhere\b|\bcan (?:i|we)\b|ಇಲ್ಲಿ|ಬಹುದ|" + alone("यहाँ|सकता|सकती|सकते|सकूँगा|सकूँगी"), re.IGNORECASE)
+SENTENCE = re.compile(r"(?<=[.!?;।])\s+")
 
 
 @lru_cache
@@ -89,10 +103,12 @@ def asks_for_books(question, key=FIRST.key):
 
 @lru_cache
 def _names(key):
-    """[(a book, every name and other spelling of it)]. In Kannada an ending goes on in the same word; in English a name ends where a word does."""
+    """[(a book, every name and other spelling of it)]. In Kannada an ending goes on in the same word; in English a name ends where a word does, and so in Devanagari: a book whose own name is Marathi or Hindi stands there as it is."""
 
     def pattern(name):
-        return re.escape(_kannada_stem(name)) if _is_kannada(name) else rf"\b{re.escape(name)}\b"
+        if _is_in(DEVANAGARI, name):
+            return alone(re.escape(name)) + (f"|{alone(re.escape(name[:-1]) + 'े')}" if name.endswith("ा") else "")  # "मेघदूत में", and "किनारे पर" of "किनारा"
+        return re.escape(_kannada_stem(name)) if _is_in(KANNADA_LETTERS, name) else rf"\b{re.escape(name)}\b"
 
     return [(book, re.compile("|".join(pattern(one.replace("’", "'")) for one in (*book.name.values(), *book.also)), re.IGNORECASE)) for book in _others(key)]
 
@@ -124,8 +140,8 @@ def denies(question, text, readable, key=FIRST.key):
     return any(NOT_HERE.search(one) and is_of_it(one) for one in SENTENCE.split(text.replace("’", "'")))
 
 
-def _is_kannada(text):
-    return any("\u0c80" <= letter <= "\u0cff" for letter in text)
+def _is_in(script, text):
+    return any(ord(letter) in script for letter in text)
 
 
 def _kannada_stem(text):
@@ -141,7 +157,8 @@ def spelled(language, key=FIRST.key):
 
 def _found_by(theirs, language):
     """Its last word, with any ending, and with or without the joiner that a model may leave out."""
-    return re.sub("[\u200b-\u200d]", "[\u200b-\u200d]?", stem(theirs.split()[-1], language))
+    last = stem(theirs.split()[-1], language)
+    return freely(last) if language == HINDI else re.sub("[\u200b-\u200d]", "[\u200b-\u200d]?", last)
 
 
 def without_their_names(text, language, key=FIRST.key):
@@ -153,5 +170,5 @@ def without_their_names(text, language, key=FIRST.key):
 def _alike(language, key):
     names = load_names(names_file(BOOKS[key]))
     words = {word for book in _others(key) for said in (book.name[language], book.writer[language]) for word in said.split()}
-    alike = [stem(word, language) for word in words if any(spelling_pattern(name, language).search(word) and name.spelled[language] != word for name in names)]
+    alike = [stem(word, language) for word in words if any(finds(name, language).search(word) and name.spelled[language] != word for name in names)]
     return re.compile("|".join(map(re.escape, alike)) or r"(?!)")

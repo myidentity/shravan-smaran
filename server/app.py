@@ -16,6 +16,7 @@ from server.live import Live, Times
 from server.letters_road import paid_by_name
 from server.made import word_of, written_into
 from server.messages import LONGEST, is_word
+from server.offered import Offered
 from server.preview import with_preview
 from server.said import Said
 from server.smaran.cards import Cards
@@ -38,12 +39,13 @@ def create_app(*, night, db_path, calls, written, times=Times(), page=PAGE, cloc
     app = web.Application()
     store = app[STORE] = Store(db_path)
     cards = Cards(store, night, clock, Own(store.db, night), written)
-    moves = ClubMoves(store, night, clock, times.count, times.invitation)
+    offered = Offered(night, limits)
+    moves = ClubMoves(store, night, clock, times.count, times.invitation, offered)
     road = paid_by_name(getattr(written, "letters", None), store)  # a stand-in for the answers in writing may have none
     live = app[LIVE] = Live(store, moves, cards, calls, clock, times, limits, written, letter_road=road)
     app[ADDRESS_OF] = AddressOf(behind_a_proxy)
     live.made = word_of(Path(page))
-    files = _Files(night, store, Path(page), live.made, behind_a_proxy, getattr(written, "shelf", None))
+    files = _Files(night, store, Path(page), live.made, behind_a_proxy, getattr(written, "shelf", None), offered)
     app.router.add_get("/", files.alone)
     app.router.add_get("/c/{link}", files.club)
     app.router.add_get("/club", files.no_club_yet)
@@ -86,32 +88,34 @@ async def _headers(request, response):
 
 
 class _Files:
-    def __init__(self, night, store, page, made, behind_a_proxy, asking):
+    def __init__(self, night, store, page, made, behind_a_proxy, asking, offered):
         """`asking`: a `worker.shelf.Asking`, or None where the shelf cannot be asked."""
         self._night, self._store, self._page, self._made, self._behind_a_proxy, self._asking = night, store, page, made, behind_a_proxy, asking
-        self._can_be_read = can_be_read(night)
+        self._offered, self._can_be_read = offered, {code: can_be_read(night, code) for code in night.ready()}
 
-    def _a_page(self, request, name, status=200):
-        """A page as it lies there now, with the word of the files it will load, and what a messenger shows for it."""
+    def _a_page(self, request, name, languages, status=200):
+        """A page as it lies there now, with the word of the files it will load, the languages that may be chosen on it, and what a messenger shows for it."""
         page = (self._page / name).read_text(encoding="utf-8")
-        page = with_preview(written_into(page, self._made), request.headers.get("Host"), self._behind_a_proxy)
+        page = with_preview(written_into(page, self._made, self._offered.told_to_a_page(languages)), request.headers.get("Host"), self._behind_a_proxy)
         return web.Response(text=page, content_type="text/html", status=status)
 
     async def alone(self, request):
-        return self._a_page(request, "alone.html")
+        return self._a_page(request, "alone.html", self._offered.alone)
 
     async def club(self, request):
         """The same page where no club has this link: it says so in the reader's language."""
         link = request.match_info["link"]
-        known = is_word(link) and self._store.club_of(link) is not None
-        return self._a_page(request, "together.html", 200 if known else 404)
+        club = self._store.club_of(link) if is_word(link) else None
+        languages = self._offered.at_the_shelf_of_clubs() if club is None else self._offered.at(club)
+        return self._a_page(request, "together.html", languages, 404 if club is None else 200)
 
     async def no_club_yet(self, request):
-        return self._a_page(request, "club.html")
+        return self._a_page(request, "club.html", self._offered.at_the_shelf_of_clubs())
 
     async def evening(self, request):
         """From where the open evening reads, and what the three say in it."""
-        language, evening = self._ready(request), self._night.evening()
+        language = self._ready(request)
+        evening = self._night.for_reader(language).evening()
         if evening is None:
             raise web.HTTPNotFound
         turns = [
@@ -135,7 +139,8 @@ class _Files:
 
     async def shelf(self, request):
         """The books that the app means to read, and which of them it can: the same for everybody."""
-        told = load_shelf().told(self._ready(request), self._can_be_read)
+        language = self._ready(request)
+        told = load_shelf().told(language, self._can_be_read[language])
         return web.json_response({**told, "asks": self._asking is not None and self._asking.is_open()})
 
     async def night(self, request):
@@ -161,24 +166,16 @@ class _Files:
 
     def _which(self, request):
         """The night of this address. The first book's Night One has no number, and none of its own stands beside it."""
-        number, book = request.match_info.get("number", "1"), self._book(request)
+        books = self._night.for_reader(request.match_info["language"])
+        number, book = request.match_info.get("number", "1"), _book_of(request, books)
         night = book.numbered(int(number)) if number.isascii() and number.isdigit() and len(number) < 4 else None
-        if night is None or (book is self._night and night.number == 1 and "number" in request.match_info):
+        if night is None or (book is books and night.number == 1 and "number" in request.match_info):
             raise web.HTTPNotFound
         return night
 
-    def _book(self, request):
-        """The book of this address: the first where none is named, and that one has no address with its name."""
-        if "book" not in request.match_info:
-            return self._night
-        there = next((one for one in self._night.books[1:] if one.book.key == request.match_info["book"]), None)
-        if there is None:
-            raise web.HTTPNotFound
-        return there
-
     async def picture(self, request):
         """`FileResponse` answers a browser that has it already with "not changed". Python before 3.13 does not know the type."""
-        path = self._book(request).picture(request.match_info["folder"], request.match_info["name"])
+        path = _book_of(request, self._night).picture(request.match_info["folder"], request.match_info["name"])
         if path is None:
             raise web.HTTPNotFound
         return web.FileResponse(path, headers={"Content-Type": "image/webp"})
@@ -188,6 +185,16 @@ class _Files:
         if language not in self._night.ready():
             raise web.HTTPNotFound
         return language
+
+
+def _book_of(request, books):
+    """The book of this address: the first where none is named, and that one has no address with its name."""
+    if "book" not in request.match_info:
+        return books
+    there = next((one for one in books.books[1:] if one.book.key == request.match_info["book"]), None)
+    if there is None:
+        raise web.HTTPNotFound
+    return there
 
 
 def _said_of(night, language):

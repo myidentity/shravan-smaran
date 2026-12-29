@@ -9,6 +9,7 @@ from server.doors import may_be_found
 from server.figures import figure_for
 from server.names import clean_name
 from server.nights import in_the_middle, night_of_the_room, place_in
+from server.offered import Offered
 from server.ways import APART, EVENING, LETTERS, way_of
 from worker.contact import says_where
 
@@ -27,16 +28,17 @@ class Full(Refused):
 
 
 class Moves:
-    def __init__(self, store, night, clock, count_seconds, invitation_seconds=30.0):
+    def __init__(self, store, night, clock, count_seconds, invitation_seconds=30.0, offered=None):
+        """`offered`: in which languages somebody may be where, a `server.offered.Offered`."""
         self.store, self.night, self.clock, self.count_seconds = store, night, clock, count_seconds
         self.discussions = Discussions(store, clock, invitation_seconds)
-        self.ready, self.not_yet = night.ready(), night.not_yet()
+        self.offered, self.ready, self.not_yet = offered or Offered(night), night.ready(), night.not_yet()
 
     # Who somebody is
 
     def new_person(self, club, code, page):
         """Somebody unknown has chosen a language: a new person, and the secret their browser keeps."""
-        self._must_be_ready(code)
+        self._must_be_ready(code, club)
         if way_of(club) == LETTERS or may_be_found(club):
             raise Refused("whoever says no name there is a guest at the door")
         with self.store.change():
@@ -50,10 +52,12 @@ class Moves:
     def arrive(self, person, page, fresh, new_browser=False):
         """A page of theirs has connected. A fresh one becomes theirs, and finds the book standing: it has no sound
         that may play yet; after the night's end it finds the club's page. Gives the secret for a browser that has none, else None. Whoever comes back after a day to a club
-        that has filled up meanwhile has no place in it, but still their line."""
+        that has filled up meanwhile has no place in it, but still their line. Whoever has read at home in a language that is not offered here is spoken to in English from now on."""
         with self.store.change():
             self.store.set_own_road(person, False)
             found = self.store.person(person)
+            if (spoken := self.offered.spoken(found.language, self.offered.at(self.store.club(found.club)))) != found.language:
+                self.store.set_language(person, spoken)
             if found.been and not _keeps_a_place(found) and person in self._long_away(found.club) and self.is_full(found.club):
                 self.store.set_been(person, False)
                 self.store.set_place(person, "door")
@@ -76,9 +80,8 @@ class Moves:
     # At the door
 
     def language(self, person, code):
-        self._must_be_ready(code)
         with self.store.change():
-            self._from(person, "door")
+            self._must_be_ready(code, self.store.club(self._from(person, "door").club))
             self.store.set_language(person, code)
 
     def come_in(self, person, name=None):
@@ -239,8 +242,8 @@ class Moves:
         """Those who have had no page open for so long that somebody else may have their place."""
         return self.store.not_seen_since(club, self.clock() - PLACE_IS_KEPT)
 
-    def _must_be_ready(self, code):
-        if code not in self.ready:
+    def _must_be_ready(self, code, club):
+        if code not in self.offered.at(club):
             raise Refused("not one of the languages")
 
     def _keep_line(self, person, line):

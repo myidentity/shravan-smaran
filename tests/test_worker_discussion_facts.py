@@ -118,7 +118,7 @@ def test_only_the_likeliest_kind_counts_and_only_a_fact_of_the_story_goes_on(fac
 
 
 def test_every_language_that_people_read_in_has_its_way(made_night):
-    assert set(the_checks.CLAIM_ASKED) == set(BOTH) and set(the_checks.CLAIM_ASKED.values()) <= {YES_OR_NO, CHOICE}
+    assert set(the_checks.CLAIM_ASKED) == {*BOTH, "hi"} and set(the_checks.CLAIM_ASKED.values()) <= {YES_OR_NO, CHOICE}
 
 
 JAGGERY = "I stole some jaggery from the kitchen once, and my mother gave me such a slap."

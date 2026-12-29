@@ -14,6 +14,7 @@ from functools import lru_cache
 
 from book import other_books
 from book.books import FIRST
+from book.hindi import HINDI, alone, freely
 from book.languages import LANGUAGES
 from book.names import stem
 from book.shelf import can_be_read, load_shelf
@@ -40,13 +41,15 @@ class OfABook:
     both: dict = field(default_factory=dict)  # {language: (a name of it that somebody in the story bears too, the words beside which in one sentence it is the book)}
 
 
+THE_TWO_IN_HINDI = "कोटि[ -](?:और )?(?:चेन्नय|चेन्नया|चेन्नैया|चेनय्या|चेन्नय्या)"
 BOOKS = {
-    "shyamchi_aai": OfABook({"en": "Shyamchi|Sane|Guruji|Gokhale|Atre", "kn": "ಶ್ಯಾಮ್?\u200c?ಚಿ|ಸಾನೆ|ಗೋಖಲೆ|ಅತ್ರೆ"}, has_nights=True, parts=42),
+    "shyamchi_aai": OfABook({"en": "Shyamchi|Sane|Guruji|Gokhale|Atre", "kn": "ಶ್ಯಾಮ್?\u200c?ಚಿ|ಸಾನೆ|ಗೋಖಲೆ|ಅತ್ರೆ", "hi": "श्याम ?ची|साने|गोखले|अत्रे"}, has_nights=True, parts=42),
     # One story without parts of its own: more milestones than anybody will ask for.
     "hungry_stones": OfABook(
         {
             "en": "Kshudhita|Khudito|Pashan|Hungry Stones|Tagore|Thakur|Rabindranath|Galpa|Galpaguchchha|Sadhana|Nobel|Shahibaug|Ahmedabad|Sabarmati|Panna Lal|Tapan|Sinha|Lekin|Gulzar",
             "kn": "ಕ್ಷುಧಿತ|ಪಾಷಾಣ|ಟ್ಯಾಗೋರ|ಟಾಗೋರ|ಠಾಕೂರ|ಠಾಕುರ|ರವೀಂದ್ರ|ರಬೀಂದ್ರ|ಗಲ್ಪ|ಸಾಧನಾ|ನೊಬೆಲ|ಅಹಮದಾಬಾದ|ಅಹ್ಮದಾಬಾದ|ಸಾಬರಮತಿ|ಸಬರಮತಿ|ತಪನ್ ಸಿನ್ಹಾ|ಗುಲ್ಜಾರ",
+            "hi": "क्षुधित|क्षुधित पाषाण|भूखे पत्थर|भूखे पत्थरों|टैगोर|ठाकुर|ठाकूर|रवींद्रनाथ|रवींद्र|रबींद्रनाथ|गल्प|गल्पगुच्छ|साधना पत्रिका|पत्रिका “?साधना|नोबेल|शाहीबाग|अहमदाबाद|साबरमती|पन्नालाल|तपन सिन्हा|फ़िल्म “?लेकिन|गुलज़ार",
         },
         has_nights=False,
         parts=20,
@@ -56,6 +59,8 @@ BOOKS = {
         {
             "en": "Panje|Mangesha?|Kavishishya|Navodaya|Bantwal|Mangalore|Balasahitya|[Gg]arodis?|[Gg]aradis?|Document AI",
             "kn": "ಪಂಜೆ|ಮಂಗೇಶ|ಕವಿಶಿಷ್ಯ|ನವೋದಯ|ಬಂಟ್?ವಾಳ|ಮಂಗಳೂರ|ಬಾಲಸಾಹಿತ್ಯ|ಗರಡಿ",
+            "hi": "पंजे|मंगेश|मंगेशराव|कविशिष्य|नवोदय|बंटवाल|मंगलूर|मंगलौर|मंगलुरु|बालसाहित्य|गरडी|गरोडी|गरड़ी"
+            f"|{THE_TWO_IN_HINDI} (?:क्या है|के बारे में)",
         },
         has_nights=False,
         parts=20,
@@ -66,12 +71,19 @@ BOOKS = {
                 r"|\bwhat(?:['’]s| is) (?=Koti[- ]Chennayy?a\b(?!['’]))|\babout (?=Koti[- ]Chennayy?a\b(?!['’]))",
             ),
             "kn": ("ಕೋಟಿ[ -]ಚೆನ್ನಯ(?:್ಯ)?(?!ರ)", "ಪುಸ್ತಕ(?!ದಲ್ಲಿ)|ಕ[ಥತ]ೆ(?!ಯಲ್ಲಿ)|ಬರೆದ|ಲೇಖಕ|ಸಿನಿಮಾ|ಚಿತ್ರ|ಪ್ರಕಟ|(?<!ಸ)ಮುದ್ರ|ಅನುವಾದ|ಭಾಷೆ|ಹಾಡ|ಕಾವ್ಯ|ಗುಡಿ|ಬಗ್ಗೆ|[ಅಎ]ಂದರೆ"),
+            "hi": (
+                freely(THE_TWO_IN_HINDI),
+                alone("किताब(?! में)|पुस्तक(?! में)|कहानी(?! में)|कथा(?! में)|किसने लिखा|किसने लिखी|लिखी गई|लिखी गयी|लेखक|फ़िल्म|सिनेमा|छपी|छपा|प्रकाशित|अनुवाद|भाषा|गाई|गाया|गीत|काव्य|मंदिर"),
+            ),
         },
     ),
 }
 # Words by which a text shows that it speaks of this very book as a book, or of its writer. None of them stands in the lines of the book.
 OF_THIS_BOOK = r"(?i:\b(?:this|the) book\b[^.]*\b(?:wrote|written|published|translated|film)\b|\b(?:the|its|this book[’']s) (?:author|writer)\b)"
 OF_THIS_BOOK_IN_KANNADA = "ಈ ಪುಸ್ತಕ[^.]*(?:ಲೇಖಕ|ಬರೆದ|ಪ್ರಕಟ|ಅನುವಾದ|ಚಲನಚಿತ್ರ)"
+OF_THIS_BOOK_IN_HINDI = (
+    f"{alone('(?:किताब|पुस्तक)(?! में)')}[^.।?!]*{alone('लेखक|लेखिका|लिखा|लिखी|प्रकाशित|छपी|छपा|अनुवाद|फ़िल्म')}|{alone('(?:इसके|इसका|किताब के|किताब का|पुस्तक के|पुस्तक का) (?:लेखक|रचयिता)')}"
+)
 # And words by which a question asks for it, or for Svaram and this app. Nothing is told for such a question but what stands on the sheet, so one that
 # is taken for such by mistake tells nothing too early. {parts}: how it may call what this book is read in.
 ASKS_OF_IT = {
@@ -80,11 +92,19 @@ ASKS_OF_IT = {
         r"|\b(?:name|title) of (?:the|this) book\b|\bbook[’']s (?:name|title)\b|\bwho wrote (?:the|this) book\b|\bhow many (?:{parts})\b|\b(?:other (?:{parts})|rest of the book)\b|\bauthor\b|\b(?:been|it) translated\b)"
     ),
     "kn": "(?:ನೀವು|ನೀನು|ನೀವ್) ಯಾರು|ನಿಮ್ಮ ಹೆಸರ|ನಿಮ್ಮ ಬಗ್ಗೆ|ಇಲ್ಲಿ (?:ನಾನು )?ಏನು ಮಾಡಬಹುದು|ಈ (?:ಆ್ಯಪ್|ಆಪ್)|ಪುಸ್ತಕದ ಹೆಸರ|ಎಷ್ಟು (?:{parts})|ಲೇಖಕ",
+    "hi": alone(  # "किताब में लिखा है" is said of the story, and "अपने बारे में" of anybody in it
+        "(?:आप|तुम|तू) कौन(?![ -]?(?:सा|सी|से))|(?:आपका|तुम्हारा|तेरा) नाम|(?:आपके|तुम्हारे) बारे में|(?:आप|मुझे|हमें) अपने बारे में|अपने बारे में (?:कुछ )?(?:बता|बताइए|बताइये|बताएँ|बताओ)"
+        "|यहाँ (?:मैं |हम |आप )?क्या(?:[ -]क्या)? (?:कर|किया|करूँ|करना)|(?:मैं|हम) यहाँ क्या|ऐप|एप|(?:किताब|पुस्तक) का नाम|(?:किताब|पुस्तक) के नाम|कितने (?:{parts})|कितनी (?:{parts})|लेखक|लेखिका"
+        "|(?:इसे|इसको|यह|ये|श्याम की माँ) किसने (?:लिखा|लिखी)"
+    ),
 }
-PARTS = {"en": ("milestones", "nights"), "kn": ("ಮೈಲ[ಿು]ಗಲ್ಲ", "ರಾತ್ರಿ")}  # the second only where the book has nights
+PARTS = {"en": ("milestones", "nights"), "kn": ("ಮೈಲ[ಿು]ಗಲ್ಲ", "ರಾತ್ರಿ"), "hi": (freely("पड़ाव"), "रातें|रात")}  # the second only where the book has nights
 # How a night is called by its number: "Milestone Two", as the app says; and "Night Two", "night 2", "the second night", "2nd night", as whoever knows the book may. Of a night that somebody has not begun nothing but the sheet may
 # speak, so what names one goes there; whoever has begun it is told of it from the lines.
-NUMBERS = {2: ("two|second", "ಎರಡನ"), 3: ("three|third", "ಮೂರನ"), 4: ("four|fourth", "ನಾಲ್ಕನ"), 5: ("five|fifth", "ಐದನ"), 6: ("six|sixth", "ಆರನ")}
+NUMBERS = {
+    2: ("two|second", "ಎರಡನ", "दो|दूसरा|दूसरे|दूसरी"), 3: ("three|third", "ಮೂರನ", "तीन|तीसरा|तीसरे|तीसरी"), 4: ("four|fourth", "ನಾಲ್ಕನ", "चार|चौथा|चौथे|चौथी"),
+    5: ("five|fifth", "ಐದನ", "पाँच|पाँचवाँ|पाँचवें|पाँचवीं"), 6: ("six|sixth", "ಆರನ", "छह|छः|छठा|छठे|छठी"),
+}  # fmt: skip
 STONE = "ಮೈಲ[ಿು]ಗಲ್ಲು?"  # "milestone" in Kannada, in either spelling and with whatever is hung onto it
 
 
@@ -95,6 +115,7 @@ def _speaks_of(key):
     return {
         "en": re.compile(rf"\b(?:{names['en']})\b|{OF_THIS_BOOK}{_the_book_of_the_two(key, 'en')}"),
         "kn": re.compile(f"{names['kn']}|{OF_THIS_BOOK_IN_KANNADA}{_the_book_of_the_two(key, 'kn')}"),
+        "hi": re.compile(f"{alone(names['hi'])}|{OF_THIS_BOOK_IN_HINDI}{_the_book_of_the_two(key, 'hi')}"),
     }
 
 
@@ -103,7 +124,8 @@ def _the_book_of_the_two(key, language):
     if language not in BOOKS[key].both:
         return ""
     name, words = BOOKS[key].both[language]
-    return f"|(?i:{name}[^.?!]*?(?:{words})|(?:{words})[^.?!]*?{name})"
+    ends = ".?!।" if language == HINDI else ".?!"
+    return f"|(?i:{name}[^{ends}]*?(?:{words})|(?:{words})[^{ends}]*?{name})"
 
 
 @lru_cache
@@ -115,20 +137,30 @@ def _asks_of(key):
 
 @lru_cache
 def _of_a_part_after(key, number):
-    """(how an answer names one, how a question does, how either does in Kannada). "At night two men came" names none, nor does "ರಾತ್ರಿ 2 ಗಂಟೆ", two o'clock at night."""
+    """(how an answer names one, how a question does, how either does in Kannada, and in Hindi). "At night two men came" names none, nor does "ರಾತ್ರಿ 2 ಗಂಟೆ" or "रात 2 बजे", two o'clock at night."""
     later = range(number + 1, BOOKS[key].parts + 1)
     figures = "|".join(map(str, later))
-    english, kannada = ("|".join(NUMBERS[one][k] for one in later if one in NUMBERS) for k in (0, 1))
+    english, kannada, hindi = ("|".join(NUMBERS[one][k] for one in later if one in NUMBERS) for k in (0, 1, 2))
     nights = BOOKS[key].has_nights
     either = rf"\bmilestone (?:{english}|{figures})\b|\b(?:{english}|(?:{figures})(?:st|nd|rd|th)) {'(?:night|milestone)' if nights else 'milestone'}\b"
     by_its_place = rf"{STONE} (?:{figures})(?!\d)|(?:(?:{kannada})(?:ೇ|ೆಯ?)|(?:{figures})ನೇ) {f'(?:ರಾತ್ರಿ|{STONE})' if nights else STONE}"
+    in_hindi = re.compile(_in_hindi(hindi, figures, nights))
     if not nights:
-        return re.compile(either, re.IGNORECASE), re.compile(either, re.IGNORECASE), re.compile(by_its_place)
+        return re.compile(either, re.IGNORECASE), re.compile(either, re.IGNORECASE), re.compile(by_its_place), in_hindi
     return (
         re.compile(rf"\bNight (?i:{english}|{figures})\b|(?i:{either})"),
         re.compile(rf"(?<!\bat )\bnight (?:{english}|{figures})\b|{either}", re.IGNORECASE),
         re.compile(rf"ರಾತ್ರಿ (?:{figures})(?!\d| ?ಗಂಟೆ)|{by_its_place}"),
+        in_hindi,
     )
+
+
+def _in_hindi(words, figures, nights):
+    """"पड़ाव दो", "पड़ाव 2", "दूसरा पड़ाव", "2वाँ पड़ाव"; and where the book has nights "दूसरी रात", but not "दो रात", which is how long somebody stayed, nor "रात दो बजे"."""
+    counted = "|".join(word for word in words.split("|") if word[-1] in "ाेींँ")
+    parts = "पड़ाव|रात" if nights else "पड़ाव"
+    behind = alone(f"(?:{counted}|(?:{figures})(?:रा|रे|री|था|थे|थी|वाँ|वें|वीं|ठा|ठे|ठी)) (?:{parts})") if words else alone(f"(?:{figures})(?:वाँ|वें|वीं) (?:{parts})")
+    return f"{alone(f'पड़ाव (?:{words}|{figures})' if words else f'पड़ाव (?:{figures})')}|{behind}"
 
 
 class About:
@@ -182,9 +214,9 @@ class About:
 
     def is_spoken_of(self, text, language):
         """Whether a text says something of the book as a book, of its writer, of a book of the shelf, or of a night that has not been begun. Then it has to stand on the sheet."""
-        in_english, _, in_kannada = _of_a_part_after(self._key, self._begun)
+        in_english, _, in_kannada, in_hindi = _of_a_part_after(self._key, self._begun)
         speaks = _speaks_of(self._key)
-        ways = {"en": (speaks["en"], in_english), "kn": (speaks["kn"], in_kannada)}
+        ways = {"en": (speaks["en"], in_english), "kn": (speaks["kn"], in_kannada), "hi": (speaks["hi"], in_hindi)}
         return any(words.search(text) for words in ways.get(language, ())) or other_books.names_one(text, self._key)
 
     def is_asked_of(self, question):
@@ -227,6 +259,8 @@ class About:
 
 def _with_any_ending(name):
     """How a name of a book or of a writer is found: its last word, without the sign that falls away before an ending."""
+    if any("\u0900" <= letter <= "\u097f" for letter in name):
+        return freely(name.split()[-1].removesuffix("\u094d"))
     return name.split()[-1].removesuffix("\u0ccd")
 
 

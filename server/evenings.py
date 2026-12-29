@@ -14,12 +14,12 @@ NONE_NOW = "evening"  # what the page is told, whichever of the reasons it is
 
 class Evenings:
     """`cards`: a `server.smaran.cards.Cards`. `allowance`: a `server.allowance.Allowance`. `rupees_are_left(rooms)`: whether a whole visit can be paid beside these that
-    are open (`WrittenAnswers.a_visit_is_left`)."""
+    are open (`WrittenAnswers.a_visit_is_left`). `ready`: the languages in which one can be begun; left out, all that can be chosen."""
 
-    def __init__(self, store, night, clock, count_seconds, cards, allowance, rupees_are_left):
+    def __init__(self, store, night, clock, count_seconds, cards, allowance, rupees_are_left, ready=None):
         self.store, self.night, self.clock, self.count_seconds = store, night, clock, count_seconds
         self.cards, self.allowance, self.rupees_are_left = cards, allowance, rupees_are_left
-        self.ready = night.ready()
+        self.ready = night.ready() if ready is None else ready
 
     # Whose
 

@@ -12,7 +12,7 @@ from pathlib import Path
 from book.about import About
 from book.books import BOOKS, FIRST, number_at
 from book.cut import name_of
-from book.languages import LANGUAGES
+from book.languages import EVERYWHERE, LANGUAGES
 from book.ledger import DATA
 from book.names import LETTERS, spelling_pattern
 from book.one_night import OneNight
@@ -24,21 +24,46 @@ MOST_KEY_TERMS = 50
 
 class Night(OneNight):
     """`folder`, `sounds`, `part`: where a book of the tests lies; left out, the real one's. `beside`: the other books that may be here, each a `Night` of its own; left out, the real
-    ones beside the real first book, and none beside any other."""
+    ones beside the real first book, and none beside any other. `offered`: the languages that may be chosen; files of any other are not looked at."""
 
-    def __init__(self, folder=None, sounds=None, part=None, words=WORDS, book=FIRST, beside=None):
+    def __init__(self, folder=None, sounds=None, part=None, words=WORDS, book=FIRST, beside=None, offered=EVERYWHERE):
         is_the_apps_own = folder is sounds is None and book is FIRST
-        super().__init__(1, folder or book.folder, sounds or book.kept_in(DATA, "sound", 1), part or book.nights[1].read, words, book)
-        self.beside = tuple(beside) if beside is not None else tuple(Night(book=one) for one in BOOKS.values() if one is not FIRST) if is_the_apps_own else ()
-        self._whole = {}
+        super().__init__(1, folder or book.folder, sounds or book.kept_in(DATA, "sound", 1), part or book.nights[1].read, words, book, offered)
+        others = tuple(Night(book=one, offered=offered) for one in BOOKS.values() if one is not FIRST) if beside is None and is_the_apps_own else ()
+        self.beside = others if beside is None else tuple(beside)
+        self._whole, self._for = {}, {}
+
+    # In which languages
+
+    @cached_property
+    def _ready(self):
+        """One that is offered beside those of `EVERYWHERE` must have everything of Night One, or nobody can begin in it."""
+        begins = self.in_the_making(1)
+        return [code for code in super().ready() if code in EVERYWHERE or not begins.missing([code])]
+
+    def ready(self):
+        return self._ready
+
+    def for_reader(self, language):
+        """The books as whoever reads this language finds them. In the languages of `EVERYWHERE` that is all that is here, this very object. In one that is offered beside them it is what is
+        whole in that one: a book or a night that lacks something in it is for this reader as if nobody had heard of it, and for all others as it was."""
+        if language in EVERYWHERE or language not in self.ready():
+            return self
+        if language not in self._for:
+            others = [one._in_this_alone(language, ()) for one in self.books[1:]]
+            self._for[language] = self._in_this_alone(language, others)
+        return self._for[language]
+
+    def _in_this_alone(self, language, beside):
+        return Night(self.folder, self.sounds, self.part, self.words, self.book, beside, (language,))
 
     # The other books
 
     @cached_property
     def books(self):
-        """This one, and of the others those that can be read: everything of their first night is here, in every language that can be chosen. One that lacks anything is not here, and then
+        """This one, and of the others those that can be read: everything of their first night is here, in each language of `whole_in`. One that lacks anything is not here, and then
         everything is as if nobody had heard of it."""
-        return self, *(one for one in self.beside if not one.nights[0].missing(self.ready()))
+        return self, *(one for one in self.beside if not one.nights[0].missing(self.whole_in()))
 
     def book_at(self, line):
         """The book in which a line stands. The number before a book's first line is where somebody stands who has not begun it. A line of a book that is not here is no other's: it is
@@ -53,12 +78,12 @@ class Night(OneNight):
 
     @cached_property
     def nights(self):
-        """The nights that are here, the first one first. One that lacks anything in a language that can be chosen is not here, and then everything is as if nobody had
+        """The nights that are here, the first one first. One that lacks anything in a language of `whole_in` is not here, and then everything is as if nobody had
         heard of it; nor is any that would come after it."""
         there = [self.in_the_making(1)]
         for number in list(self.book.nights)[1:]:
             one = self.in_the_making(number)
-            if one.missing(self.ready()):
+            if one.missing(self.whole_in()):
                 break
             there.append(one)
         return tuple(there)
@@ -66,8 +91,8 @@ class Night(OneNight):
     def in_the_making(self, number):
         """One of the book's nights, whether everything of it is here or not: whoever makes its cards needs it before it can be here."""
         if number == 1:
-            return OneNight(1, self.folder, self.sounds, self.part, self.words, self.book)
-        return OneNight(number, self.folder, self.sounds.with_name(name_of(number)), self.book.nights[number].read, self.words, self.book)
+            return OneNight(1, self.folder, self.sounds, self.part, self.words, self.book, self.offered)
+        return OneNight(number, self.folder, self.sounds.with_name(name_of(number)), self.book.nights[number].read, self.words, self.book, self.offered)
 
     def numbered(self, number):
         """The night of this number, or None where it is not here."""
