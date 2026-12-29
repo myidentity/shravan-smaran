@@ -126,6 +126,37 @@ def test_so_does_one_in_kannada(run, why):
     assert desk.told[0]["clubs"] == [{"id": WORD[KANNADA], "why": "ಕನ್ನಡದಲ್ಲಿ ಓದುತ್ತೇವೆ, ಕನ್ನಡದಲ್ಲೇ ಬರೆಯುತ್ತೇವೆ."}]
 
 
+@pytest.mark.parametrize("why", [
+    "यहाँ चार लोग एक-दूसरे को लिखते हैं।", "यहाँ ७ पाठक हैं।", "यहाँ बहुत से लोग आराम से पढ़ते हैं।", "यह एक सार्वजनिक क्लब है।", "यहाँ हर सदस्य लिखता है।", "कोई न कोई हमेशा जवाब देता है।", "आपको ज़रूर उत्तर मिलेगा।", "यह क्लब हिन्दी में लिखता है।",
+    "धीमे पढ़ने वालों के लिए पहला नतीजा।", "ಅವಸರ ಇಲ್ಲ.", "No hurry here.", "यहाँ किसी अनजान से दोस्ती होगी।",
+])  # fmt: skip
+def test_and_one_in_hindi(run, why):
+    async def walk(desk):
+        desk.take("कोई चाहिए जिसे चिट्ठी लिखी जा सके", language="hi")
+
+    desk = run(walk, sarvam=AtTheClubs(SLOW, whys={SLOW: why}))
+    assert desk.told[0]["clubs"] == [{"id": WORD[SLOW], "why": "No hurry. A few lines to each other when a milestone is reached."}]
+
+
+@pytest.mark.parametrize("why", ["कोई जल्दी नहीं, पड़ाव पूरा होने पर थोड़ी-सी बातें लिखिए।", "यहाँ आप अपने समय पर पढ़कर दूसरों को लिख सकते हैं।", "यहाँ मिलने का कोई तय समय नहीं है।", "अपनी भाषा में लिखिए और अपनी भाषा में पढ़िए।"])
+def test_what_a_row_says_stands_in_hindi(run, why):
+    async def walk(desk):
+        desk.take("कोई चाहिए जिसे चिट्ठी लिखी जा सके", language="hi")
+
+    desk = run(walk, sarvam=AtTheClubs(SLOW, whys={SLOW: why}))
+    assert desk.told[0]["clubs"] == [{"id": WORD[SLOW], "why": why}]
+
+
+def test_a_request_in_hindi_is_put_into_english_first_also_in_latin_letters(run):
+    async def walk(desk):
+        desk.take("mujhe kisi ko likhna hai", language="hi")
+
+    desk = run(walk)
+    assert desk.wire.asked[-1] == [A_REQUEST + "Somebody to write to"] and desk.sarvam.given["they_say"] == "mujhe kisi ko likhna hai"
+    row = next(one for one in desk.sarvam.given["clubs"] if one["name"] == SLOW)
+    assert row["how_it_reads_in_Hindi"] == "अलग-अलग पढ़ें, फिर लिखें" and row["reads_in_in_Hindi"] == ["अंग्रेज़ी"]
+
+
 def test_a_club_without_a_sentence_of_its_own_has_none_where_the_models_cannot_stand(run):
     assert run(looks_and_asks, sarvam=AtTheClubs(SUNDAY, whys={SUNDAY: "Twelve people hear it together."})).told[0]["clubs"] == [{"id": WORD[SUNDAY], "why": None}]
 
@@ -205,7 +236,7 @@ def test_a_model_is_given_the_row_and_nothing_that_stands_elsewhere(run):
     assert not any(word in told for word in WORD.values()), "nor by which word the server calls it"
 
 
-@pytest.mark.parametrize("language", ["en", "kn"])
+@pytest.mark.parametrize("language", ["en", "kn", "hi"])
 def test_that_nobody_is_in_a_club_is_told_to_no_model_and_changes_no_vector(language):
     """A row says it to the page alone: letter for letter these are what they were before a row said it."""
     for club in ROWS:
@@ -232,11 +263,11 @@ def test_what_the_model_is_told_speaks_of_clubs_of_no_night_and_of_nobody_who_re
     assert "book to read" not in task and "at most {letters}" in task and "how many" in task and not re.search(r"\bnights?\b", " ".join((task, Clubs.holds, Clubs.of_that_kind, Clubs.into_english)), re.IGNORECASE)
 
 
-@pytest.mark.parametrize("language", ["en", "kn"])
+@pytest.mark.parametrize("language", ["en", "kn", "hi"])
 async def test_one_asking_costs_eighteen_paise_at_most_and_no_more_than_was_set_aside_whatever_stands_there(tmp_path, language):
     letter = "ಕ"
     rows = {f"club_{k}": {**row(letter * 40, "letters", ("en", "kn"), 3, letter * 80, True), "id": f"club_{k}"} for k in range(1, 6)}
-    sarvam, wire = AtTheClubs(writings=[written("w" * 900), written(json.dumps({"clubs": [{"id": one, "why": (letter if language == "kn" else "k") * 90} for one in rows]}))]), Wire()
+    sarvam, wire = AtTheClubs(writings=[written("w" * 900), written(json.dumps({"clubs": [{"id": one, "why": {"en": "k", "kn": letter, "hi": "क"}[language] * 90} for one in rows]}))]), Wire()
     kit, vectors = Kit(sarvam, wire.way(), purse_in(tmp_path)), {one: HERE[book] for one, book in zip(rows, FIVE)}
     assert len((await find(kit, rows, vectors, letter * 300, language, of=Clubs))[0]) == 3
     first = {}
@@ -246,7 +277,7 @@ async def test_one_asking_costs_eighteen_paise_at_most_and_no_more_than_was_set_
     assert len(first) == 4 and sum(first.values()) <= asking._needs <= 0.18
 
 
-@pytest.mark.parametrize(("language", "said"), [("en", False), ("kn", True)])
+@pytest.mark.parametrize(("language", "said"), [("en", False), ("kn", True), ("hi", False)])
 def test_the_apps_kannada_word_for_a_club_is_said_to_who_writes_kannada_alone(run, language, said):
     """Told of it for English too, the model wrote "This ಬಳಗ lets each write": no sentence of it could stand."""
 

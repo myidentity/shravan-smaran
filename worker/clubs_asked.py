@@ -12,7 +12,9 @@ import re
 from functools import lru_cache
 from types import SimpleNamespace
 
+from book.hindi import BEGINS, alone, freely
 from book.languages import LANGUAGES
+from book.names import LETTERS
 from book.shelf import WORDS, Shelf, load_shelf
 from book.vectors import A_BOOK
 from server.ours import OURS
@@ -82,6 +84,15 @@ SAID_NOWHERE = re.compile(
     re.IGNORECASE,
 )
 
+SOME = "दो|तीन|चार|पाँच|छह|छः|सात|आठ|नौ|दस|ग्यारह|बारह|दर्जनों?|सैकड़ों|कई|अनेक|बहुत|ढेर सारे|कुछ"
+OF_THEM = "लोग|लोगों|पाठक|पाठकों|दोस्त|दोस्तों|साथी|साथियों|माँएँ|माँओं|औरतें|आवाज़ें"
+SAID_NOWHERE_IN_HINDI = re.compile(
+    BEGINS + freely("(?:सार्वजनिक|निजी|सदस्य|अजनबी|अनजान|शिकायत|रिपोर्ट|पुस्तकालय|लाइब्रेरी|खोज|ढूँढ|सिफ़ारिश|सुझाव|नतीज|परिणाम|लिंक|क़ीमत|मुफ़्त|सहमति|अनुमति|जवाब|उत्तर|वाद[ाे]|गारंटी|निश्चित|दोनों|तीनों|चारों)")
+    + "|" + alone("पता|पते|जल्द|जल्दी ही|रात|रातें|हमेशा|ज़रूर|पक्का|मर्द|औरत")  # "कोई जल्दी नहीं" is what the app says itself
+    + "|" + alone(f"(?:{SOME}) (?:\\S+ ){{0,2}}(?:{OF_THEM})")
+    + "|" + freely("क्लब (?:\\S+ ){0,3}(?:पढ़त|लिखत|सुनत|मिलत|बोलत)")
+)  # fmt: skip
+
 
 @lru_cache
 def _said_in(language):
@@ -107,7 +118,10 @@ class Clubs:
     called = "clubs"
     into_english, choose, holds, of_that_kind = INTO_ENGLISH, CHOOSE, HOLDS, OF_THAT_KIND
     beside = FOR_ALL_OF_THEM
-    its_word = {"kn": " Where the sentence has a word for the club, that word is ಬಳಗ; it can do without one."}  # told of it for English too, the model wrote "This ಬಳಗ lets each write"
+    its_word = {
+        "kn": " Where the sentence has a word for the club, that word is ಬಳಗ; it can do without one.",
+        "hi": " Where the sentence has a word for the club, that word is क्लब; it can do without one. Say आप to them, and nothing by which they would be a man or a woman.",
+    }  # told of it for English too, the model wrote "This ಬಳಗ lets each write"
     signs = 2 * len(AT_ITS_LONGEST.encode()) * LONGEST_NAME + 200
 
     @staticmethod
@@ -134,7 +148,7 @@ class Clubs:
     @staticmethod
     def may_stand(why, club, language, shelf):
         """What code sees of a sentence: that it is one, in her letters, not too long, says nothing that the app says of no club, and names no other one."""
-        if not why or len(why) > LONGEST_WHY or not can_be_spoken(why, language) or SAID_NOWHERE.search(why):
+        if not why or len(why) > LONGEST_WHY or not can_be_spoken(why, language) or SAID_NOWHERE.search(why) or (language == "hi" and SAID_NOWHERE_IN_HINDI.search(why)):
             return False
         return not any(_names(why, other["name"]) for other in shelf.values() if other["id"] != club["id"] and not _names(club["name"], other["name"]))
 
@@ -161,7 +175,7 @@ def _in_words(club, language):
 
 def _names(text, name):
     """Whether this name stands in the text as words of its own."""
-    return re.search(rf"(?<![\w\u0c80-\u0cff]){re.escape(name)}(?![\w\u0c80-\u0cff])", text, re.IGNORECASE) is not None
+    return re.search(rf"(?<![{LETTERS}]){re.escape(name)}(?![{LETTERS}])", text, re.IGNORECASE) is not None
 
 
 class ClubsAsked(Asking):

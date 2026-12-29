@@ -159,9 +159,14 @@ class Letters:
         return {
             "night": night,
             "today": {"left": self.kept.left_today(her.id)},
-            "readers": self._readers(her.club, her.id),
+            "readers": [{**one, "language": self._reads_hers_in(one["language"], her.language)} for one in self._readers(her.club, her.id)],
             "letters": [self._letter(letter, her) for letter in self.kept.newest_of(her.club, night, her.language)],
         }
+
+    @staticmethod
+    def _reads_hers_in(theirs, hers):
+        """In which language somebody will read what she writes: where no letter is made for the two of them, in hers, as she wrote it."""
+        return theirs if is_put(hers, theirs) else hers
 
     def _letter(self, letter, her):
         """In her language if it is there, else as its writer wrote it. Her own stand as she wrote them, whatever she reads in now."""
