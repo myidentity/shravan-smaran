@@ -13,13 +13,14 @@ from tests.worker_stand_ins import play, purse_in
 from worker import spending
 from worker.shelf import Asking
 from worker.spending import Spending
+from worker.suits import ABOUT_WORDS
 from worker.turns import Turns
 
 SHELF = load_shelf()
 ROWS = {book.id: book for book in SHELF.books}
 READ_HERE = ("shyamchi_aai", "hungry_stones", "koti_chennaya")
 MEERA = spending.AtTheShelf("entry-x-own-1", "mark-1")
-EXAMPLES = [(one["id"], code, says) for one in SHELF.examples for code, says in one["says"].items()]
+EXAMPLES = [(one["id"], code, says) for one in SHELF.examples for code, says in one["says"].items() if code in ABOUT_WORDS]  # the languages in which it can be asked
 WROTE = {  # what a model may write of each: of two of them there is much that no sentence may say (`worker/kept_back.py`)
     "shyamchi_aai": {"en": "To hear with your own mother.", "kn": "ನಿಮ್ಮ ಅಮ್ಮನ ಜೊತೆ ಕೇಳಲು."}, "hungry_stones": {"en": "A ghost story in an old white palace.", "kn": "ಹಳೆಯ ಬಿಳಿ ಅರಮನೆ, ಒಂದು ದೆವ್ವದ ಕಥೆ."},
     "koti_chennaya": {"en": "An old folk tale about a woman who can heal.", "kn": "ಪಂಜೆ ಮಂಗೇಶರಾವ್ ಬರೆದ ಹಳೆಯ ಜನಪದ ಕಥೆ."},
