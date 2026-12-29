@@ -8,9 +8,11 @@ import pytest
 from book.about import About, about_at
 from book.books import BOOKS, FIRST
 from book.names import load_names, names_file
-from book.night import lines_of_the_book
+from book.night import lines_of_the_book, text_file
 from book.reading import WORDS, Night
+from tests.made_hindi import opened, with_hindi
 from tests.made_night import LAST, LINES, TWO_FIRST
+from tests.made_second import two_books_in
 from tests.never_told import told_of_another, told_too_early
 from tests.stand_in import written
 from tests.test_worker_ahead import COMES_LATER, there
@@ -116,6 +118,25 @@ def test_a_book_of_the_shelf_that_is_not_here_is_said_not_to_be():
     about = about_at(Night(), 300)
     said = about.instead("क्या गोदान यहाँ पढ़ी जा सकती है?", "hi")
     assert said == HI["on_the_shelf"].format(book="गोदान") and not about.is_wrong_about_the_shelf("क्या गोदान यहाँ पढ़ी जा सकती है?", said)
+
+
+def test_what_is_not_in_hindi_yet_is_no_place_that_a_reader_of_hindi_is_sent_to(tmp_path):
+    """Milestone Two stands here in English and Kannada: "the book tells it in Milestone Two" is true for these two readers, and for one of Hindi there is no such milestone, on the sheet either."""
+    book, words = (made := two_books_in(tmp_path)), with_hindi(tmp_path, made)
+    text_file("hi", folder=book.folder, night=2).unlink()
+    night, db = opened(book, words), club_in(tmp_path)
+
+    def told(language):
+        notebook = notebook_of(db, ANNA)
+        judge = Judge(Sarvam(checks=[COMES_LATER, stands_on({TWO_FIRST: 0.9}), there(0.95)]), purse_in(tmp_path), night, notebook)
+        pressed = notebook.ask(press(db, ANNA, language=language))
+        answer = play(judge.answer(pressed, "?", ahead=True))
+        return answer.text, judge._told(pressed, "?").about
+
+    said, sheet = told("en")
+    assert said.endswith("The book tells it in Milestone Two.") and "Milestone One and Milestone Two" in sheet
+    said, sheet = told("hi")
+    assert said == json.loads((words / "hi.json").read_text(encoding="utf-8"))["svaram"]["held_nowhere"] and "Milestone Two is not here yet" in sheet
 
 
 # What the models are given
