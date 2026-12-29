@@ -150,8 +150,9 @@ WATCH_BOOK = """(() => {
 
 
 @pytest.fixture(params=["en", "kn"])
-def alone(request, tmp_path, made_night, browser):  # noqa: F811
-    with Alone(tmp_path, made_night, browser, request.param) as app:
+def alone(request, tmp_path, one_night, browser):  # noqa: F811
+    """Of a book of which Milestone One alone is here: where Two is, it goes on by itself (`test_walk_night_two.py`, `test_walk_reads_on.py`)."""
+    with Alone(tmp_path, one_night, browser, request.param) as app:
         yield app
 
 

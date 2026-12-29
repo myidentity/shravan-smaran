@@ -6,7 +6,7 @@ import pytest
 from tests.milestones import says_no_night
 from tests.page_alone_book import LAST, TWO, the_book
 from tests.page_alone_browser import alone, browser, everything, has, opens, seen, tap  # noqa: F401
-from tests.page_browser import wait_for
+from tests.page_browser import settle, wait_for
 from tests.page_cards_server import NIGHT, NIGHT_TWO
 from tests.page_goes_on_screens import stands, the_end
 from tests.page_hindi import foreign
@@ -228,6 +228,7 @@ def test_the_first_screen_has_the_press_whole_and_nothing_lies_over_it(alone, op
     the_book(alone)
     alone.be(code, line=LAST).hold(*NIGHT)
     page = opens(wait=".phone.home", locale=f"{code}-IN", size=size)
+    settle(page)  # until the book's own letters are there the phone's stand in for them, and are wider
     if wrong:
         alone.why = {"go_on": "here"}
         page.evaluate("() => { const now = Date.now; Date.now = () => now() + 26000; }")

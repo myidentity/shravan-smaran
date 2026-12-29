@@ -11,6 +11,7 @@ from tests.made_night import CALLED, FIRST, LAST, LINES, LINES_OF_TWO, TWO_FIRST
 from tests.page_alone_browser import everything, scroll_to, seen, tap
 from tests.page_browser import browser, until, wait_for  # noqa: F401
 from tests.phone import words_in
+from tests.test_page_hears_on import AT_ONCE
 from tests.test_page_reads_on import CUT
 from tests.test_walk_alone import ANSWER, Alone, Sarvams
 from tests.test_walk_cards import AtNoon
@@ -208,7 +209,10 @@ def test_from_the_last_line_of_one_straight_into_two_and_all_six_cards_are_hers(
     assert page.evaluate("homes") == 0, "no first screen between"
 
     if way == "ear":
-        wait_for(page, lambda: app.her["place"] == "ended" and app.her["line"] == TWO_LAST, seconds=25)
+        page.evaluate("() => { window.over = null; book().addEventListener('ended', () => (window.over ??= performance.now())); }")
+        page.wait_for_selector(".keep", timeout=25000)
+        assert page.evaluate("performance.now() - over") < AT_ONCE, "after the newest one her cards wait for no quiet"
+        wait_for(page, lambda: app.her["place"] == "ended" and app.her["line"] == TWO_LAST)
     else:
         reads_on_to(page, TWO_LAST)
         wait_for(page, lambda: app.her["furthest"] == TWO_LAST)
