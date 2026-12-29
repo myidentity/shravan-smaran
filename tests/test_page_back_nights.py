@@ -127,7 +127,7 @@ def test_beginning_two_leaves_one_as_it_was_finished(alone, opens, way):  # noqa
 
 
 def test_once_more_of_night_one_while_two_is_half_way_keeps_the_place_in_two(alone, opens):  # noqa: F811
-    """From "Where were we?" of Night Two nothing leads back to One; from the first screen it does, and Two stays where it was."""
+    """From the first screen of whoever has finished One; what leads there from "Where were we?" of Night Two stands in `test_page_milestones_list.py`."""
     first, _ = (stands(alone, lambda first, last: LINE, lambda first, last: first + 20), two(alone))[1]
     page = opens(wait=".phone.home")
     tap(page, "go_on")  # that of Night One: the first of them

@@ -53,7 +53,7 @@ export class Reader {
     this.anew = null; // whether she has begun a night again that she has finished, as this page knows it before the server says so
     this.waiting = 0; // presses that have no answer yet
     this.told = null; // the last screen the server has heard of
-    this.aside = null; // what stands over the screen for as long as she looks at it (`screens/aside.js`): {what: "comes_from"}, or {what: "piece", address}
+    this.aside = null; // what stands over the screen for as long as she looks at it (`screens/aside.js`): {what: "comes_from"} or {what: "milestones"}, or {what: "piece", address}
     this.untold = []; // what she has seen while there was no line
     this.nights = new Nights(() => this.follow());
     this.book = new Book({ moved: () => this.moved(), ended: () => this.ended(), heldBack: (yes) => this.change({ held: yes }) });
@@ -334,8 +334,9 @@ export class Reader {
     Object.assign(this, { line, furthest: line - 1 });
   }
 
-  /** Another night than the one she has open, at the line where it goes on, or at its first. Where she is on the screen stays the caller's. */
-  turnTo(row, line = this.stageOf(row) === "inside" ? row.line : row.first) {
+  /** Another night than the one she has open, at the line where it goes on, or at its first. Where she is on the screen stays the caller's. Inside one that is the furthest line she has come to, as on the
+   * server; what that last said of it (`row.line`) may be older than what she has read since without a line. */
+  turnTo(row, line = this.stageOf(row) === "inside" ? this.reached : row.first) {
     Object.assign(this, { line, anew: null, ahead: null, last: null, listened: null, pageFrom: null });
   }
 

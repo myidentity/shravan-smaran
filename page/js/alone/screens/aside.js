@@ -1,4 +1,4 @@
-// What stands over a screen for as long as somebody looks at it, and leads back to it: where a book comes from, over its first screen, and a piece of its printed page, over the book that is read.
+// What stands over a screen for as long as somebody looks at it, and leads back to it: where a book comes from, over its first screen, its milestones (`milestones.js`), and a piece of its printed page, over the book that is read.
 // Nothing of hers moves by either, and the server is told of neither.
 
 import { html } from "../../html.js";
@@ -6,7 +6,7 @@ import { pictures } from "../../pictures.js";
 import { draw } from "../parts.js";
 import { book, button, crown, field, foot, frame } from "./frame.js";
 
-const back = (say) => button({ press: "put_away", sign: "back", label: say("label.back"), kind: "round" });
+export const back = (say) => button({ press: "put_away", sign: "back", label: say("label.back"), kind: "round" });
 
 /** The one line on a book's first screen that says which printing it is. Not of the first book, nor of any other whose row of the shelf says nothing of it. */
 export const whence = ({ comesFrom }) => comesFrom && html`<button type="button" class="comes-from" data-press="comes_from" data-key="comes-from"><u>${comesFrom.short}</u></button>`;

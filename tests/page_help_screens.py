@@ -26,7 +26,7 @@ LANDS = {
     "back": {"finished_two": "milestone", "two_waits": "milestone", "in_a_club": "milestone", "two_in_mid_night": "lost", "two_on_this_phone": "milestone"},
     "goes_on": {"end_by_ear": "milestone", "end_by_ear_of_two_of_the_first": "milestone", "end_by_eye": "read", "home_after_two_of_the_first": "milestone"},
     "not_yet": {"further_on_by_ear": "ask", "further_on_by_eye": "ask"},
-    "nights": {"begun": "listen", "read_by_herself": "read", "where_were_we": "lost"},
+    "nights": {"begun": "listen", "read_by_herself": "read", "where_were_we": "lost", "the_milestones": "lost"},
     "cards": {"none_yet": "cards", "tonight": "cards", "tonight_the_other_side": "cards", "all_done": "cards", "two_came_back": "cards", "no_connection": "cards", "the_quiet_seconds": "cards"},
     "kept": {"change_it": "cards", "no_connection": "cards"},
     "shelf": {"the_shelf": "shelf", "a_short_sheet": "shelf", "nothing_suits": "shelf", "found_three": "shelf", "did_not_come": "shelf", "mic_refused": "shelf", "used_up": "shelf", "looking": "shelf", "she_speaks": "shelf", "the_phone_asks": "shelf"},

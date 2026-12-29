@@ -142,3 +142,29 @@
   .in-mid-night .pair button { min-width: 0; padding: 0 10px; font-size: 16px; line-height: 1.15; }
   .in-mid-night .pair .quiet { white-space: normal; text-wrap: balance; }
 }
+
+/* ---- the milestones as a plain list, behind the name of the one she is in on "Where were we?" ---- */
+.its-name-leads { align-items: flex-end; min-height: 48px; margin: -17px 0 -9px; padding: 0 0 9px; gap: 3px; font-size: inherit; line-height: inherit; }
+.its-name-leads u { text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.its-name-leads .sign { width: 18px; height: 18px; }
+.one-book.milestones .stands { --wide: clamp(76px, calc((100dvh - 664px) * 0.4 + 124px), 200px); margin-left: calc(var(--wide) / -2); }
+.milestones .sun { display: none; } /* a round light over a list of milestones is taken for a moon */
+.milestones [data-head]:focus { outline: none; } /* she is brought there; it is no press */
+.milestones ul { margin-top: 8px; }
+.milestones li + li { border-top: 1.5px solid var(--paper-low); }
+.milestones li button { display: flex; justify-content: space-between; gap: 12px; width: 100%; min-height: 72px; padding: 10px 0; text-align: left; white-space: normal; border-radius: 12px; }
+.milestones .which { flex: 1; min-width: 0; font-size: 16px; line-height: 1.3; font-weight: 500; color: var(--ink-soft); }
+.milestones .which > * { display: block; }
+.milestones .which b { font-size: 19px; font-weight: 650; color: var(--ink); }
+.milestones .then { flex: none; display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 15px 0 13px; font-size: 17px; font-weight: 600; border: 2px solid var(--line); border-radius: 22px; }
+.milestones .then .sign { width: 20px; height: 20px; }
+.milestones [aria-current] .then { color: var(--on-open); background: var(--open); border-color: var(--on-open); }
+.milestones .to-come { padding: 16px 0 4px; font-size: 16px; line-height: 1.3; color: var(--ink-soft); }
+:root:is([lang="kn"], [lang="hi"]) .milestones .which { font-size: 15px; line-height: 1.42; }
+:root:is([lang="kn"], [lang="hi"]) .milestones .which b { font-size: 18px; }
+:root:is([lang="kn"], [lang="hi"]) .milestones .then { font-size: 15.5px; }
+@media (max-width: 345px) {
+  .milestones li button { gap: 8px; }
+  .milestones .then { padding: 0 11px 0 9px; gap: 5px; font-size: 15.5px; }
+  :root:is([lang="kn"], [lang="hi"]) .milestones .then { font-size: 14px; }
+}

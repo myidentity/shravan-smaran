@@ -76,6 +76,13 @@ const SMALLER = ["", "", "smaller", "small", "smallest"]; // by what has had roo
 /** The last two lines she had come to, in the book's own words: never one after her place. Where both have no room her own stands alone, and then in smaller letters. */
 const lastLines = ({ night, line }, level) => (level === 0 ? [line - 1, line] : [line]).filter(night.has).map((n) => html`<p class="own-words ${SMALLER[level]}" data-key="${n}">${night.text(n)}</p>`);
 
+/** The one she is in, by its name. Where an earlier one is hers too the name is a press, which leads to all of them (`milestones.js`). */
+function itsName(reader, say) {
+  const name = nightOf(reader, say);
+  if (reader.rows.length === 1) return html`<b>${name}</b>`;
+  return html`<button type="button" class="its-name-leads" data-press="milestones" aria-label="${name}. ${say.back("label.nights")}"><b><u>${name}</u></b>${draw("sign", "next")}</button>`;
+}
+
 export function again(reader, say, app) {
   const other = reader.way === "eye" ? ["listen_on", "read_to_me"] : ["read", "read_myself"];
   const key = `again ${reader.language} ${reader.line} ${innerWidth} ${innerHeight}`, level = levelOf(key);
@@ -86,7 +93,7 @@ export function again(reader, say, app) {
     wall: html`${lean(draw("reader", "waves"), "left:26px;--wide:min(146px, 19dvh);--tilt:-3deg")}
       ${book(say, app, "--wide:112px;right:44px")}
       <h1 data-key="were">${say("where_were_we")}</h1>${lastLines(reader, level)}
-      <p class="meta" data-key="meta"><b>${nightOf(reader, say)}</b>${isDark(reader) ? seeking(say) : html`<span data-key="left">${minutesLeft(reader, say)}</span>`}</p>
+      <p class="meta" data-key="meta">${itsName(reader, say)}${isDark(reader) ? seeking(say) : html`<span data-key="left">${minutesLeft(reader, say)}</span>`}</p>
       ${notice(reader, say, { dark: false })}
       ${foot(
         pair(button({ press: other[0], word: say(other[1]) }), button({ press: "restart", word: say("from_beginning"), kind: "quiet" })),

@@ -21,18 +21,18 @@ const sign = (name) => draw("sign", name);
 /** How it goes on for her: it is read to her, or she reads on. */
 const on = ({ way }, say) => (way === "eye" ? { sign: "book", word: say.letters("read_on") } : { sign: "play", word: say("and_then") });
 
-/** What the moon of a night does: "And then?" or "Read on" goes on where she stopped, and has the light of the place one is in; "Once more" begins anew; "Begin" stands on the main press, and
+/** What the press of a night does, on its moon here and in its row of the plain list (`../alone/screens/milestones.js`): "And then?" or "Read on" goes on where she stopped, and has the light of the place one is in; "Once more" begins anew; "Begin" stands on the main press, and
  * the moon does the same. `value`: the night's number, where it is not the one she has open. Minutes stand only where something of the night is still to be heard for the first time. */
-function pressOf(row, reader, say) {
+export function pressOf(row, reader, say) {
   const stage = reader.stageOf(row), isOpen = row === reader.open;
   const said = (word) => html`<span class="word-on">${word}</span>`;
   const { word: onward, sign: its } = on(reader, say);
   const goesOn = html`<span class="does goes-on">${its === "book" && sign(its)}${said(onward)}${its === "play" && sign(its)}</span>`;
-  const how = { value: isOpen ? null : row.number, stage };
+  const how = { value: isOpen ? null : row.number, stage, sign: its };
   if (stage === "not_begun") return { ...how, press: "go_on", word: say.back("begin"), does: null, time: minutesOf(row, stage, say) };
   if (stage === "inside") return { ...how, press: "go_on", word: onward, does: goesOn, time: minutesOf(row, stage, say) };
   if (isOpen && reader.isInside) return { ...how, press: "go_on", word: onward, does: goesOn };
-  return { ...how, press: "restart", word: say.back("once_more"), does: html`<span class="does">${sign("again")}${said(say.back("once_more"))}</span>` };
+  return { ...how, press: "restart", sign: "again", word: say.back("once_more"), does: html`<span class="does">${sign("again")}${said(say.back("once_more"))}</span>` };
 }
 
 /** A night that is here is ONE press: its moon, and on the foot of the moon what the press does. */
@@ -45,12 +45,20 @@ function aNight(row, reader, say) {
     stage === "finished" && html`<i class="was-read">${sign("done")}</i>`}${does}</button><b>${moonName(say, row.number)}</b><span class="part">${part}</span>${time && html`<span class="time">${time}</span>`}</li>`;
 }
 
-/** The one after them is no press, and a book that is over has none. That it is not here is said in one sentence under all of them where nothing else waits (`ofTheRest`). While the server has not heard yet that the last one is finished, nobody knows whether there is another. */
-function toCome({ rows, rests }, say) {
+/** The one after them, and what is said of it: null where a book is over. That it is not here is said in one sentence under all of them where nothing else waits (`ofTheRest`). While the server has not heard yet that the last one is finished, nobody knows whether there is another. */
+export function whatIsToCome({ rows, rests }, say) {
   if (rests === "over") return null;
   const { number, stage } = rows.at(-1);
   const isKnown = rows.length > 1 || stage === "finished";
-  return html`<li data-key="${number + 1}" class="to-come"><i class="its-moon">${moonToCome()}</i><b aria-label="${nightName(say, number + 1)}">${moonName(say, number + 1)}</b><span class="${rows.length === 1 && "part"}">${isKnown && !rests && say.back("not_here_yet")}</span></li>`;
+  return { number: number + 1, says: isKnown && !rests && say.back("not_here_yet") };
+}
+
+/** It is no press. */
+function toCome(reader, say) {
+  const later = whatIsToCome(reader, say);
+  if (!later) return null;
+  const { number, says } = later;
+  return html`<li data-key="${number}" class="to-come"><i class="its-moon">${moonToCome()}</i><b aria-label="${nightName(say, number)}">${moonName(say, number)}</b><span class="${reader.rows.length === 1 && "part"}">${says}</span></li>`;
 }
 
 const nights = (reader, say) =>

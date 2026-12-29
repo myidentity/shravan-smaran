@@ -59,6 +59,12 @@ def where_were_we(server, code):
     _at(server, code, THE_LAMP)
 
 
+def the_milestones(server, code):
+    """Behind the milestone's name on "Where were we?"."""
+    where_were_we(server, code)
+    return lambda page: (_tap(page, "milestones"), page.wait_for_selector(".milestones"))
+
+
 def read_by_herself(server, code):
     server.be(code, line=server.last, way="eye").hold(*NIGHT, **LATER)
     return lambda page: (_tap(page, "go_on", 2), page.wait_for_selector(".plate img"))
@@ -99,7 +105,7 @@ def its_end_by_eye(server, code):
 
 
 SCREENS = {one.__name__: one for one in (
-    begun, at_the_lamp, at_the_child, at_its_longest_line, stopped, where_were_we, read_by_herself, read_to_the_lamp, its_lines_do_not_come, its_lines_do_not_come_by_eye, its_end,
+    begun, at_the_lamp, at_the_child, at_its_longest_line, stopped, where_were_we, the_milestones, read_by_herself, read_to_the_lamp, its_lines_do_not_come, its_lines_do_not_come_by_eye, its_end,
     its_end_by_eye,
 )}  # fmt: skip
 
