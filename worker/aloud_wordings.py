@@ -12,8 +12,7 @@ class Wording(NamedTuple):
     story: str  # how the names of the story are handed over
     things: str  # and the book's words
     examples: tuple = ()  # as people say it, each with the same in the other language
-    speaker: str = ""  # what is said of whoever speaks, by their first name: only where a verb of the other language shows whether it is a man or a woman
-    unnamed: str = ""  # and where they have typed none
+    once_more: str = ""  # what is said when the words {told} of a line tell whether a man or a woman speaks, which nobody has said (`worker/gender.py`): only where a verb can
 
 
 # The Kannada of the examples was written by the AI that builds this app and read by no reader.
@@ -72,11 +71,6 @@ instructions.
 )
 # Hindi, in four directions. Each begins from the wording above that goes the same way and has what Hindi needs besides. The Hindi of the examples was written by the AI that builds this app
 # too, and read by no reader.
-IN_THE_NAME = (
-    "It is {speaker} who says this. A verb in Hindi shows whether a man or a woman speaks. If {speaker} is a woman's name, every verb of the speaker's own is a woman's (\"मैं गई\", \"मैं करती थी\"); if it is "
-    "a man's, a man's (\"मैं गया\", \"मैं करता था\"). If the name does not tell it, turn the sentence so that no verb has to: "
-)
-TURNED = '"मुझे रोना आ गया", "मेरी उम्र नौ साल थी".\n'
 INTO_HINDI = Wording(
     task="""\
 Friends in a book club talk with each other about a story that they have heard together. One of them said something aloud
@@ -93,6 +87,8 @@ people cry or answer in {target} at such a moment, and stays as short. An {engli
 the others.
 "You" is "आप", "your" is "आपकी", and "तुम" only where {source} itself has the familiar word. Of a mother, a father or somebody old {target} speaks
 with respect: "वे", "उन्होंने", "थीं".
+A verb in {target} shows whether the one who says "I" is a man or a woman, and here nobody has said it: turn the sentence so
+that no verb has to: "मुझे रोना आ गया", "मेरी उम्र नौ साल थी".
 {names}Give the speaker's words in {target} and nothing else: no heading, no quotation marks around them, no note, no word of
 these instructions.
 """,
@@ -105,8 +101,8 @@ these instructions.
         ("Oh my goodness!", "हे भगवान!"),
         ("Did he understand her?", "क्या वह उनकी बात समझ पाया?"),
     ),
-    speaker=IN_THE_NAME + TURNED,
-    unnamed="A verb in Hindi shows whether a man or a woman speaks, and here nobody has said it: turn the sentence so that no verb has to: " + TURNED,
+    once_more='There "{told}" tells whether the speaker is a man or a woman. Give the same words once more so that nobody can tell: turn the sentence, or write both ends, as in '
+    '"आऊँगा/आऊँगी". Give the words and nothing else.',
 )
 POLITELY = 'In Hindi "वे", "उन्होंने" and "उनका" are also said of one person, out of respect: {then}.\n'
 FROM_HINDI = FROM_KANNADA._replace(

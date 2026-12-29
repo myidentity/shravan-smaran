@@ -19,8 +19,18 @@ FROM = [("hi", "en"), ("hi", "kn")]
 OF_HINDI = [*INTO, *FROM]
 
 
-def task(source, target, speaker="", said="x"):
-    return " ".join(asked_to_put_across(said, source, target, NAMES, FRIENDS, speaker=speaker)[0]["content"].split())
+def task(source, target, said="x"):
+    return " ".join(asked_to_put_across(said, source, target, NAMES, FRIENDS)[0]["content"].split())
+
+
+def line(folder, sarvam, said, *pair):
+    async def whole():
+        requests = Requests(sarvam, purse_in(folder))
+        came = await put_across(said, *pair, NAMES, FRIENDS, now() + 6.0, requests)
+        await requests.end()
+        return came
+
+    return play(whole())
 
 
 # Which pairs make a line.
@@ -29,19 +39,12 @@ def task(source, target, speaker="", said="x"):
 @pytest.mark.parametrize("pair", [("hi", "te"), ("mr", "en"), ("en", "ta")])
 def test_a_pair_without_a_wording_makes_no_line_and_asks_nobody(tmp_path, pair):
     sarvam = Sarvam(writings=[written("वह गया।")])
-
-    async def whole():
-        requests = Requests(sarvam, purse_in(tmp_path))
-        came = await put_across("She left.", *pair, NAMES, FRIENDS, now() + 6.0, requests)
-        await requests.end()
-        return came
-
-    assert pair not in WORDINGS and play(whole()) is None and sarvam.asked_to_write == []
+    assert pair not in WORDINGS and line(tmp_path, sarvam, "She left.", *pair) is None and sarvam.asked_to_write == []
 
 
 def test_whatever_may_be_switched_on_has_a_wording_of_its_own():
-    """The other way round it need not be so: one whose measure had a grave fault has its wording and is offered to nobody."""
-    assert {tuple(one.split("-")) for one in DIRECTIONS} <= set(WORDINGS) and set(Limits().directions()) <= set(WORDINGS)
+    """The other way round it is not so: from Hindi a name of the story was lost in the measure, so nobody can switch that on."""
+    assert {tuple(one.split("-")) for one in DIRECTIONS} == set(WORDINGS) - set(FROM) and set(Limits().directions()) == {("en", "kn"), ("kn", "en")}
 
 
 # What the model is asked.
@@ -63,16 +66,9 @@ def test_it_stays_the_speakers_own_as_in_the_two_that_were_there_before(pair):
     assert all(LANGUAGES[code].name in said for code in pair) and "{" not in said
 
 
-@pytest.mark.parametrize("pair", INTO)
-def test_into_hindi_the_model_is_told_who_speaks_for_a_verb_shows_a_man_or_a_woman(pair):
-    assert "It is Arjun who says this." in task(*pair, speaker="Arjun") and "turn the sentence" in task(*pair, speaker="Arjun")
-    without = task(*pair, speaker=" ")
-    assert "who says this" not in without and "nobody has said it: turn the sentence" in without
-
-
-@pytest.mark.parametrize("pair", [*FROM, ("en", "kn"), ("kn", "en")])
-def test_and_into_no_other_language(pair):
-    assert task(*pair, speaker="Arjun") == task(*pair)
+@pytest.mark.parametrize("pair", WORDINGS)
+def test_only_into_hindi_it_is_told_that_nobody_has_said_whether_a_man_or_a_woman_speaks(pair):
+    assert ("turn the sentence so that no verb has to" in task(*pair)) is (pair in INTO) is bool(WORDINGS[pair].once_more)
 
 
 @pytest.mark.parametrize("pair", FROM)
@@ -118,3 +114,38 @@ def test_a_line_that_came_right_passes(pair, said, came):
 def test_what_is_wrong_with_a_line(pair, said, came, fault):
     assert fault_of(came, said, *pair, NAMES, FRIENDS) == fault
 
+
+# Whether a man or a woman speaks.
+
+HID, AS_A_WOMAN, AS_A_MAN, TURNED = "I used to hide.", "मैं छिप जाया करती थी।", "मैं छिप जाता था।", "मुझे छिपने की आदत थी।"
+
+
+@pytest.mark.parametrize("first", [AS_A_WOMAN, AS_A_MAN])
+def test_a_line_that_makes_up_who_speaks_is_asked_for_once_more_and_told_what_told_it(tmp_path, first):
+    sarvam = Sarvam(writings=[written(first), written(TURNED)])
+    assert line(tmp_path, sarvam, HID, "en", "hi") == TURNED
+    once, again = (request["messages"] for request in sarvam.asked_to_write)
+    assert again[: len(once)] == once and again[len(once)] == {"role": "assistant", "content": first} and first.rstrip("।") in again[-1]["content"] and "nobody can tell" in again[-1]["content"]
+
+
+def test_and_where_it_does_so_again_there_is_no_line(tmp_path):
+    assert line(tmp_path, Sarvam(writings=[written(AS_A_WOMAN), written(AS_A_MAN)]), HID, "en", "hi") is None
+
+
+def test_after_another_fault_the_same_is_asked_again_as_ever(tmp_path):
+    sarvam = Sarvam(writings=[written("I hid."), written(TURNED)])
+    assert line(tmp_path, sarvam, HID, "en", "hi") == TURNED and sarvam.asked_to_write[0]["messages"] == sarvam.asked_to_write[1]["messages"]
+
+
+@pytest.mark.parametrize(("pair", "said", "came"), [
+    (("kn", "hi"), "ನಾನು ಚಿಕ್ಕವಳಿದ್ದಾಗ ಓಡಿದೆ.", "जब मैं छोटी थी, तब दौड़ी।"),  # she has said it
+    (("en", "hi"), "She used to hide.", "वह छिप जाया करती थी।"),
+    (("en", "hi"), "I will come.", "मैं आऊँगा/आऊँगी।"),
+    (("hi", "en"), AS_A_WOMAN, HID),
+])  # fmt: skip
+def test_what_makes_up_nothing_passes_at_once(pair, said, came):
+    assert fault_of(came, said, *pair, NAMES, FRIENDS) is None
+
+
+def test_that_she_was_there_is_not_that_a_woman_speaks():
+    assert fault_of(AS_A_WOMAN, "ಅವಳಿದ್ದಾಗ ನಾನು ಅಡಗ್ತಿದ್ದೆ.", "kn", "hi", NAMES, FRIENDS) is not None
