@@ -27,6 +27,7 @@ says to the page and to the store: [server/MESSAGES.md](../server/MESSAGES.md).
 | `rests.py` | which line of the book stands under an answer in writing |
 | `ahead.py` | where the book tells what somebody asks for too early: the lines after hers are looked through, and a place comes back, never a word of what stands there |
 | `into_language.py` | puts an answer that was proved in English into the reader's language, with the book's names and words |
+| `names_kept.py` | of an answer that was put into Hindi, and of no other: whether two names of one person still stand side by side, and a name without a row in the names file as the book has it; else it is refused |
 | `written.py`, `in_writing.py` | a question in writing, from the page to its answer in the store |
 | `talk_in_writing.py` | a question that is asked aloud by somebody who reads the text herself: answered in writing |
 | `letters.py`, `letter.py` | a letter of somebody in a club, put into another reader's language: the way there and code's look at what came; what the model is asked. In the server's process too |

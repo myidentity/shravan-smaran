@@ -39,10 +39,10 @@ def ask(tmp_path, made_night):
     """One question in Hindi, aloud or in writing; gives the judge's Answer."""
     db = club_in(tmp_path)
 
-    def one(sarvam, question="वह कहाँ है?", way="ear", line=7, ahead=False):
+    def one(sarvam, question="वह कहाँ है?", way="ear", line=7, ahead=False, only_the_book_in=(), language="hi"):
         notebook = notebook_of(db, ANNA)
-        judge = Judge(sarvam, purse_in(tmp_path), made_night, notebook)
-        pressed = notebook.ask(press(db, ANNA, line=line, language="hi", way=way))
+        judge = Judge(sarvam, purse_in(tmp_path), made_night, notebook, only_the_book_in)
+        pressed = notebook.ask(press(db, ANNA, line=line, language=language, way=way))
 
         async def walk():
             answer = await judge.answer(pressed, question, ahead=ahead)
@@ -95,6 +95,18 @@ def test_in_writing_it_is_proved_in_english_and_put_into_hindi_with_the_books_li
     assert (answer.kind, answer.text, answer.proved) == ("answer", HINDI, ENGLISH)
     told = sarvam.asked_to_write[1]["messages"]
     assert "from English into Hindi" in told[0]["content"] and "Shyam = श्याम" in told[0]["content"] and told[1:3] == [{"role": "user", "content": HI["from_english"]["examples"][0][0]}, {"role": "assistant", "content": HI["from_english"]["examples"][0][1]}]
+
+
+def test_in_one_book_alone_the_book_may_answer_with_its_own_line_and_in_the_others_as_before(ask):
+    """A name that a model changes in one book's answers takes nothing from the others, nor from whoever reads that book in another language."""
+
+    def told(only, language="hi", way="eye"):
+        answer = ask(Sarvam(checks=[looks(), proof()], writings=[written(ENGLISH), written(HINDI)]), way=way, only_the_book_in=only, language=language)
+        return answer.kind, answer.text, answer.rests_on and answer.rests_on.line
+
+    assert told(("hi:shyamchi_aai",)) == told(("hi",)) == ("line", "", 5)
+    assert told(("hi:koti_chennaya",)) == told(("kn:shyamchi_aai",)) == told(()) == ("answer", HINDI, None)
+    assert told(("hi:shyamchi_aai",), language="en") == ("answer", ENGLISH, None)
 
 
 @pytest.mark.parametrize("wrong", ["वह उसे चटाई के नीचे छिपाता है।", "श्याम ने मेरी माँ की चटाई के नीचे छिपाया।", "Shyam ने उसे छिपाया।", "ಶ್ಯಾಮ್ ಬಚ್ಚಿಟ್ಟ.", "उत्तर: श्याम ने उसे छिपाया।"])
