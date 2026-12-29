@@ -22,7 +22,7 @@ EVERYDAY_MARATHI = frozenset(
 )
 
 # Lines whose words are the same in both languages, so that they look only re-spelled and are not: (language, line).
-REALLY_SO = frozenset({("kn", 1), ("te", 1), ("kn", 216), ("te", 216)})
+REALLY_SO = frozenset({("kn", 1), ("te", 1), ("kn", 216), ("te", 216), ("hi", 445)})  # 445 is a verse in Hindi, as the book has it
 
 SHORT_VOWELS = str.maketrans("ऎऒॆॊ", "एओेो")
 AS_TAMIL_WRITES = str.maketrans("खगघछजझठडढथदधफबभशषणळऴऱ", "कककचचचटटटतततपपपससनललर")
