@@ -195,6 +195,7 @@ says the same.
 | `--db` | Always the same for both: where the store lies |
 | `--port` | The server only (8810): when another program has that port. Then change the Caddyfile too |
 | `--behind-a-proxy` | The server only, and always when a proxy of yours stands in front; never without one, for then anybody can write where they come from |
+| `--help-site` | The server only: (none) the address of a site that says how the app is used, like `https://example.org/help/`. Then every screen on which the app rests leads to its part of it, `#listen` say, in a folder for each language but English (`kn/`, `hi/`). Without it nothing of help stands on any page. Taking the option away takes the way away: a page that lies open has it until it is loaded anew |
 | `--rupees-a-day` | (40) What a day may cost you, everybody together |
 | `--rupees-a-person` | (8) When one person who reads alone should be able to ask more, or less |
 | `--rupees-an-address` | (20) The same for one address: higher where many read behind one, in a school say |
