@@ -260,7 +260,7 @@ class About:
 def _with_any_ending(name):
     """How a name of a book or of a writer is found: its last word, without the sign that falls away before an ending."""
     if any("\u0900" <= letter <= "\u097f" for letter in name):
-        return freely(name.split()[-1].removesuffix("\u094d"))
+        return freely(name.removesuffix("\u094d"))  # the whole of it: one writer of two names is not two
     return name.split()[-1].removesuffix("\u0ccd")
 
 

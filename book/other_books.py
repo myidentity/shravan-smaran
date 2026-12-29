@@ -157,8 +157,9 @@ def spelled(language, key=FIRST.key):
 
 def _found_by(theirs, language):
     """Its last word, with any ending, and with or without the joiner that a model may leave out."""
-    last = stem(theirs.split()[-1], language)
-    return freely(last) if language == HINDI else re.sub("[\u200b-\u200d]", "[\u200b-\u200d]?", last)
+    if language == HINDI:
+        return freely(theirs)  # the whole of it: its case word stands apart, and one writer of two names is not two
+    return re.sub("[\u200b-\u200d]", "[\u200b-\u200d]?", stem(theirs.split()[-1], language))
 
 
 def without_their_names(text, language, key=FIRST.key):
