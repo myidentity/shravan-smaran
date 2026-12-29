@@ -162,7 +162,7 @@ class WrittenAnswers:
         that stands under no answer. One side of a card of what somebody asked is `<word of the card>/front` or `/back`. Raises
         `worker.voice.VoiceFailed`, or `worker.asking.OutOfMoney`."""
         card, _, side = word.partition("/")
-        found = read_aloud(self._db, self._night, card, side) if side else answer_at(self._db, word)
+        found = read_aloud(self._db, self._night, card, side, self._limits.only_the_book()) if side else answer_at(self._db, word)
         if found is None:
             return None
         person, text, language = found

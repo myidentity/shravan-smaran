@@ -895,6 +895,8 @@ Whoever has not finished is told no word of a card.
   nothing new.
 - **What she asked** becomes a card when it was answered (`answer`, or `line`): never `not_told`, `not_known`, `not_heard`, `held` or `no_check`, never what was asked in a discussion, nor what asks for the shelf of books. The same words
   asked twice of one book in one language, but for spaces, marks and capitals, are one card, with the newer answer. It first comes on the day after she asked and after she finished, whichever is later.
+- Where an answer in writing is the book's own line alone (`--only-the-book-in`), so is such a card in that language and book: `answer` is empty, also where the answer was written before the option was set, and there is no card where no line
+  stood under it. Nothing is deleted: without the option the card has its words again. The cards of a night are part of the book, and the option does not touch them.
 - **An answer that was given aloud was not proved.** After the night is finished her question is asked once more, in the way of a question in writing: written and proved in English, then
   put into her language. The card shows that answer. It is asked once for good (`questions.again`): refused or failed means no card. At most five a day a person, behind every question in
   writing that waits, and paid like one.

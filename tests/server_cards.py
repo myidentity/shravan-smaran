@@ -39,16 +39,17 @@ class AskedAgain(MadeWritten):
 
 
 class MadeCards:
-    """People of one store with `Cards`. Somebody reads alone, or is in a club that they have to themselves; `alone` says which."""
+    """People of one store with `Cards`. Somebody reads alone, or is in a club that they have to themselves; `alone` says which. `only_the_book`: as `Limits.only_the_book` gives it."""
 
-    def __init__(self, folder, night, alone=True):
+    def __init__(self, folder, night, alone=True, only_the_book=()):
+        self.only_the_book = only_the_book
         self.path, self.night, self.alone, self.clock, self.written = folder / "club.db", night, alone, Clock(FRIDAY), AskedAgain()
         self._open()
         self.her = self.somebody()
 
     def _open(self):
         self.store = Store(self.path)
-        self.cards = Cards(self.store, self.night, self.clock, Own(self.store.db, self.night), self.written)
+        self.cards = Cards(self.store, self.night, self.clock, Own(self.store.db, self.night, self.only_the_book), self.written)
 
     def again(self):
         """The same file, opened by a server that has just been started."""

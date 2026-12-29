@@ -38,7 +38,7 @@ def create_app(*, night, db_path, calls, written, times=Times(), page=PAGE, cloc
     stand-in. `page`: the folder of the page's files. `limits`: how much may be used up. `keeper`: a `server.keeper.Keeper`, or None where there is no keeper's page."""
     app = web.Application()
     store = app[STORE] = Store(db_path)
-    cards = Cards(store, night, clock, Own(store.db, night), written)
+    cards = Cards(store, night, clock, Own(store.db, night, limits.only_the_book()), written)
     offered = Offered(night, limits)
     moves = ClubMoves(store, night, clock, times.count, times.invitation, offered)
     road = paid_by_name(getattr(written, "letters", None), store)  # a stand-in for the answers in writing may have none
