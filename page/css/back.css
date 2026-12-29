@@ -78,7 +78,6 @@
   .times button { min-height: 48px; }
   .of-the-rest, :root:is([lang="kn"], [lang="hi"]) .of-the-rest { font-size: 15px; line-height: 1.36; }
   .asks .answer.of-rest, :root:is([lang="kn"], [lang="hi"]) .asks .answer.of-rest { font-size: 16px; line-height: 1.4; }
-  .home:has(.of-the-rest) .nights li:not(.to-come) .part { display: none; } /* what is said under them has three rows and more */
   .home .wall:has(.under) { padding-top: 14px; }
   .home .wall > .under { padding-block: 12px 10px; }
   .home .to-the-next { min-height: 56px; }
