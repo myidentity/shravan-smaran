@@ -1,9 +1,9 @@
 """Two people of a club that writes, on two pretend phones, with the real Sarvam: it costs a few paise and takes about two minutes.
 
-    python -m tests.two_letters --limit RUPEES --yes
+    python -m tests.two_letters --limit RUPEES --yes [--other hi]
 
 It starts the app itself, on a new store. One, who reads in English, starts a club in the third way on the page and copies the invitation; the other opens it and
-reads in Kannada. Both finish the night by eye. The first writes; the other reads it in her language with the writer's own words under it, and writes back; the
+reads in Kannada, or with `--other hi` in Hindi. Both finish the night by eye. The first writes; the other reads it in her language with the writer's own words under it, and writes back; the
 first reads that in hers. It measures "Send" to the letter standing on her own page, and to its standing on the other phone in that reader's language, and what a
 letter cost. **It prints no word of a letter, and deletes its store.** Without `--yes` it says what it would do.
 """
@@ -27,16 +27,17 @@ from tests.starting_walk import Phone, takes_a_name
 PORT = 8813
 ASHA, MEERA = "Asha", "Meera"
 HERS = "My grandmother walked round the tree too. I never asked her why."
-THEIRS = "ನನಗೂ ನಾಚಿಕೆ ಆಗುತ್ತಿತ್ತು. ಆದರೆ ಅಮ್ಮ ಹೇಳಿದರೆ ಹೋಗುತ್ತಿದ್ದೆ."
-KANNADA, LATIN = re.compile(r"[\u0c80-\u0cff]"), re.compile(r"[A-Za-z]")
+THEIRS = {"kn": "ನನಗೂ ನಾಚಿಕೆ ಆಗುತ್ತಿತ್ತು. ಆದರೆ ಅಮ್ಮ ಹೇಳಿದರೆ ಹೋಗುತ್ತಿದ್ದೆ.", "hi": "मुझे भी शर्म आती थी। पर माँ कहतीं तो मैं चली जाती।"}
+LETTERS, LATIN = {"kn": re.compile(r"[\u0c80-\u0cff]"), "hi": re.compile(r"[\u0900-\u097f]")}, re.compile(r"[A-Za-z]")
+WITH = {"kn": "en,kn", "hi": "en,kn,hi"}  # the languages that the app is started with
 ANSWER, STANDS, A_LETTER = 500, 2000, 0.01  # the goals: milliseconds from "Send" to her own page, to the other phone in her language; rupees a letter
 MOST = 240  # seconds: a run ends itself
 
 
 class Two:
-    def __init__(self, browser, night, address):
-        self.night, self.address, self.found = night, address, Noted()
-        self.asha, self.meera = (Phone(browser, code, [ASHA, MEERA, HERS, THEIRS]) for code in ("en", "kn"))
+    def __init__(self, browser, night, address, other="kn"):
+        self.night, self.address, self.found, self.other = night, address, Noted(), other
+        self.asha, self.meera = (Phone(browser, code, [ASHA, MEERA, HERS, THEIRS[other]]) for code in ("en", other))
 
     def go(self):
         invitation = self.she_starts_it()
@@ -72,7 +73,8 @@ class Two:
         """From the club's page to her own book, the text screen by screen to the last line, and from the night's end back to the club."""
         page, last = phone.page, self.night.last
         phone.press("read_on")
-        phone.press("begin", "eye")
+        phone.is_in_the_book()  # it is read to her at once
+        phone.press("read")
         phone.wait_until(lambda: seen(page), 8, "the text is there")
         page.wait_for_timeout(1300)  # each screen stands still for its second, the first one too: else she is looking ahead, and nothing counts as read
         while seen(page)[-1] < last:
@@ -98,23 +100,23 @@ class Two:
         self.found.note("the first letter on the other phone, in her language, after Send (ms, she opened them herself)", f"{1000 * (time.monotonic() - sent):.0f}")
         reads, own = first.locator(".reads").inner_text(), first.locator(".as-written .own").inner_text()
         assert own == HERS, "the writer's own words stand under it as she wrote them"
-        assert KANNADA.search(reads) and reads != own, "and over them the letter in her language"
-        self.found.note("the first letter in Kannada: letters, and Latin letters among them", f"{len(reads)}, {len(LATIN.findall(reads))}")
+        assert LETTERS[self.other].search(reads) and reads != own, "and over them the letter in her language"
+        self.found.note("the first letter in the other language: letters, and Latin letters among them", f"{len(reads)}, {len(LATIN.findall(reads))}")
 
     def meera_reads_and_writes_back(self):
         asha, meera = self.asha, self.meera
         meera.press("write", 1)  # under the letters
         meera.page.locator("#letter").wait_for(timeout=8000)
-        meera.page.fill("#letter", THEIRS)
+        meera.page.fill("#letter", THEIRS[self.other])
         sent = time.monotonic()
         meera.press("letter_send")
         meera.page.locator(".letter.is-hers").wait_for(timeout=8000)
         self.measured("Send to her letter standing on her own page", time.monotonic() - sent - 0.85, ANSWER)
-        hers = asha.page.locator(".letter", has=asha.page.locator(".as-written .own", has_text=THEIRS))
+        hers = asha.page.locator(".letter", has=asha.page.locator(".as-written .own", has_text=THEIRS[self.other]))
         hers.wait_for(timeout=25_000)
         self.measured("Send to its standing on the other phone in that reader's language", time.monotonic() - sent - 0.85, STANDS)
         reads = hers.locator(".reads").inner_text()
-        assert LATIN.search(reads) and not KANNADA.search(reads), "in English over her own words"
+        assert LATIN.search(reads) and not LETTERS[self.other].search(reads), "in English over her own words"
         self.found.note("the letter back in English: letters", len(reads))
         assert asha.errors == [] and meera.errors == [], "no fault on either page"
 
@@ -133,6 +135,7 @@ def _letters_paid(mark):
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m tests.two_letters", description=__doc__.splitlines()[0])
     parser.add_argument("--limit", type=float, required=True, help="the rupees the ledger may reach")
+    parser.add_argument("--other", choices=THEIRS, default="kn", help="the language in which the other one reads")
     parser.add_argument("--yes", action="store_true", help="really do it: it uses Sarvam's rupees")
     args = parser.parse_args(argv)
     if not args.yes:
@@ -151,10 +154,10 @@ def _run(args):
     mark = len(LEDGER.read_text(encoding="utf-8").splitlines()) if LEDGER.exists() else 0
     store = None
     try:
-        with the_app("letters", PORT, args.limit) as db, sync_playwright() as playwright:
+        with the_app("letters", PORT, args.limit, languages_of_clubs=WITH[args.other]) as db, sync_playwright() as playwright:
             store = db
             browser = playwright.chromium.launch()
-            two = Two(browser, Night(), f"http://127.0.0.1:{PORT}")
+            two = Two(browser, Night(offered=WITH[args.other].split(",")), f"http://127.0.0.1:{PORT}", args.other)
             try:
                 two.go()
                 time.sleep(1.5)  # the ledger's last rows
