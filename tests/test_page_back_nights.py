@@ -12,6 +12,7 @@ from tests.page_back_screens import LATER
 from tests.page_browser import wait_for
 from tests.page_cards_server import NIGHT, NIGHT_TWO
 from tests.page_letters_end_screens import of_a_club
+from tests.phone import words_in
 
 pytestmark = pytest.mark.browser
 CLUBS = pytest.mark.parametrize("club", [None, "together", "apart", "letters"])
@@ -62,7 +63,7 @@ def test_each_night_says_how_far_she_is_and_what_its_press_does(alone, opens, cl
     assert page.locator(".main").all_inner_texts() == [main]
     is_all = main == "Share what you kept"  # nothing that is here waits: then it is said in one sentence under the moons
     assert "Where were we?" not in everything(page) and ("is not here yet" in page.locator(".nights li:last-child").inner_text()) == (not is_all)
-    assert page.locator(".wall .of-the-rest").all_inner_texts() == (["The book goes on. Its next milestone is not here yet."] if is_all else [])
+    assert page.locator(".wall .of-the-rest").all_inner_texts() == ([words_in("en")["back"]["goes_on"]] if is_all else [])
 
 
 @pytest.mark.parametrize("way", ["ear", "eye"])

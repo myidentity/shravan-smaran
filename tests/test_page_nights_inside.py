@@ -11,6 +11,7 @@ from tests.page_alone_paper import signs
 from tests.page_browser import settle, until, wait_for
 from tests.page_cards_browser import AN_IPHONE
 from tests.page_cards_server import NIGHT
+from tests.page_goes_on_screens import the_end
 from tests.page_server import PLAIN, PLAIN_IN_TWO, a_night, the_night_after
 
 pytestmark = pytest.mark.browser
@@ -75,7 +76,7 @@ def test_after_the_end_of_night_one_its_last_picture_does_not_come_again_under_t
     """She hears One to its end and begins Two in the same visit: nothing fades from the one into the other."""
     short(alone, 8).be(line=alone.last, finished=False).hold(*NIGHT, **LATER)
     page = opens(wait="[data-press=go_on]", script=WATCH)
-    tap(page, "go_on")
+    the_end(page, "ear")
     page.wait_for_selector(".phone.the-end .pic")
     tap(page, "leave")
     page.wait_for_selector(".phone.home")
@@ -101,20 +102,24 @@ def test_by_eye_each_picture_of_two_stands_right_after_its_own_line(alone, opens
 
 
 @pytest.mark.parametrize("way", ["ear", "eye"])
-def test_the_last_line_of_night_one_never_runs_on_into_two(alone, opens, way):  # noqa: F811
-    short(alone, 8 if way == "ear" else 30).be(line=alone.last - 1, way=way)
+def test_nothing_of_two_is_fetched_or_stands_there_before_one_is_finished_and_then_it_goes_on(alone, opens, way):  # noqa: F811
+    short(alone, 8).be(line=alone.last - 3, way=way)
     first, _ = two(alone)
-    page = opens()
+    page = opens(size=(320, 568))
+    page.context.route("**/night/2/*.json", lambda route: (finished.append(alone.you["furthest"] >= alone.last), route.continue_()))
+    finished = []
     tap(page, "go_on")
-    page.wait_for_selector(".phone.the-end" if way == "ear" else ".at-the-last-line")
-    page.wait_for_timeout(1500)
-    if way == "eye":
-        page.evaluate("document.querySelector('.page').scrollTop = 1e6")
-        page.wait_for_timeout(STILL)
-        assert page.locator(f'[data-line="{first}"]').count() == 0
+    page.wait_for_selector(".sheet .now, .page [data-line]")
     said = everything(page)
-    assert "You reached Milestone One." in said and PLAIN_IN_TWO["en"] not in said and CALLED["en"] not in said
-    assert alone.you["line"] <= alone.last == alone.you["furthest"] and {number for number, _ in alone.nights_asked} == {1}
+    assert finished == [] and PLAIN_IN_TWO["en"] not in said and CALLED["en"] not in said and page.locator(f'[data-line="{first}"]').count() == 0
+    if way == "eye":
+        page.wait_for_timeout(STILL)
+        page.evaluate("document.querySelector('.page').scrollTop = 1e6")
+    page.wait_for_selector(".goes-over", timeout=15000)
+    assert set(finished) == {True} and "You reached Milestone One." in everything(page) and CALLED["en"] in everything(page)
+    if way == "eye":
+        scroll_to(page, first)
+    wait_for(page, lambda: alone.you["line"] >= first, 12)
 
 
 def test_the_phones_own_controls_say_what_the_part_is_called_and_do_what_the_page_does(alone, opens):  # noqa: F811

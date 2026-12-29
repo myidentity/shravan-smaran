@@ -67,7 +67,7 @@ def test_where_night_two_is_not_here_everything_is_as_with_one_night(alone, open
     alone.read(a_night(), None)
     finished_one(alone)
     page = opens(wait=".phone.home")
-    assert rows(page) == [["One, The banyan tree", "restart", None], ["Two", None, None]] and "Its next milestone is not here yet." in page.locator(".wall").inner_text()
+    assert rows(page) == [["One, The banyan tree", "restart", None], ["Two", None, None]] and "This is as far as the book goes here, for now." in page.locator(".wall").inner_text()
     assert page.locator("button.main").inner_text() == "Share what you kept" and not page.locator('[data-press="go_on"]').count()
 
 
@@ -116,7 +116,7 @@ def test_who_has_finished_both_reads_so_and_may_hear_each_once_more(alone, opens
         [f"Two, {CALLED['en']}", "restart", None],
         ["Three", None, None],
     ]
-    assert page.locator("button.main").inner_text() == "Share what you kept" and "Its next milestone is not here yet." in page.locator(".wall").inner_text()
+    assert page.locator("button.main").inner_text() == "Share what you kept" and "This is as far as the book goes here, for now." in page.locator(".wall").inner_text()
     tap(page, "restart", 1)
     wait_for(page, lambda: alone.you["place"] == "reading")
     assert alone.said("restart")[0]["night"] == 1 and alone.book.nights[0].first <= alone.you["line"] < first and alone.you["furthest"] == last

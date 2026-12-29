@@ -34,11 +34,12 @@ export function comesNext(reader, say) {
   return say.back("comes_next", { what, minutes: minutesOf(row, reader.stageOf(row), say) });
 }
 
-/** Where one milestone goes over into the next: that she has reached the one, what the next is called, and how long it is. No press stands there. `stage`: how far she is in the next, where it opens at
+/** Where one milestone goes over into the next: that she has reached the one, what the next is called, and how long it is. No press stands there but the one to her club's letters, where it writes. `stage`: how far she is in the next, where it opens at
  * her place and not at its beginning. */
 export function goesOver(row, next, reader, say, stage = null) {
   const about = [partName({ open: next, language: reader.language }, say), minutesOf(next, stage, say)].filter(Boolean).join(" · ");
-  return html`<section class="goes-over" data-key="over ${next.number}"><p class="reached">${reachedIt(row, reader, say)}</p><h2>${moonName(say, next.number)}</h2><p class="its-name">${about}</p></section>`;
+  const letters = toTheLetters(reader.cards, say, { number: row.number, kind: "plain" });
+  return html`<section class="goes-over" data-key="over ${next.number}"><p class="reached">${reachedIt(row, reader, say)}</p>${letters}<h2>${moonName(say, next.number)}</h2><p class="its-name">${about}</p></section>`;
 }
 
 /** "You reached Milestone One. Three cards wait under Cards.": every milestone has three, and they wait from the moment at which she has first come to its end until she has turned them. */

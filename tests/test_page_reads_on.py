@@ -10,6 +10,7 @@ from tests.page_alone_browser import STILL, alone, browser, everything, has, ope
 from tests.page_browser import wait_for
 from tests.page_cards_server import NIGHT
 from tests.page_hindi import foreign
+from tests.page_letters_end_screens import of_a_club
 
 pytestmark = pytest.mark.browser
 CODES = pytest.mark.parametrize("code", ["en", "kn", "hi"])
@@ -170,3 +171,77 @@ def test_loaded_anew_in_the_middle_of_two_she_is_where_she_was_and_one_does_not_
     page.wait_for_timeout(STILL)
     assert seen(page)[0] == here["line"] and lines(page)[0] == FIRST_OF_TWO and page.locator(".goes-over").count() == 0
     assert alone.you["furthest"] == max(here["furthest"], seen(page)[-1]) and json.dumps(alone.you["book"]) == '"shyamchi_aai"'
+
+
+# Without a line, and where something is slow
+
+
+def test_what_she_reads_while_the_line_is_dead_is_told_in_its_order_when_it_is_back(alone, opens):  # noqa: F811
+    """The line is cut as she goes over: the milestone is opened first, then the views of it are told, each of them, and nothing has to be said to have been read."""
+    page = near_the_end(alone, opens)
+    comes_to_the_end_of_one(page, alone)
+    page.evaluate(CUT, FIRST_OF_TWO)
+    page.wait_for_timeout(STILL + 300)
+    assert alone.you["furthest"] == LAST
+    alone.drop(stay_away=True)
+    for line in (FIRST_OF_TWO, FIRST_OF_TWO + 2, FIRST_OF_TWO + 4, FIRST_OF_TWO + 6):
+        scroll_to(page, line)
+        page.wait_for_timeout(STILL + 200)
+    shown = seen(page)
+    assert alone.you["furthest"] == LAST and not has(page, "read_far")
+    alone.open = True
+    wait_for(page, lambda: alone.you["furthest"] == shown[-1], 15)
+    page.wait_for_timeout(600)
+    assert alone.you["line"] == shown[0] and alone.you["place"] == "text" and not has(page, "read_far") and page.locator(".goes-over").count() == 1
+    order = [one["t"] + str(one.get("night", "")) for one in alone.heard if one["t"] == "go_on" or (one["t"] == "view" and one["last"] >= FIRST_OF_TWO)]
+    assert order[:2] == ["go_on", "go_on2"] and set(order[2:]) == {"view"}
+
+
+def test_where_the_line_dies_before_ones_last_line_two_comes_as_soon_as_it_is_back(alone, opens):  # noqa: F811
+    page = near_the_end(alone, opens)
+    alone.drop(stay_away=True)
+    page.evaluate("document.querySelector('.page').scrollTo(0, 1e6)")
+    page.wait_for_timeout(STILL + 300)
+    page.wait_for_timeout(1500)
+    assert max(lines(page)) == LAST and page.locator(".goes-over").count() == 0
+    alone.open = True
+    page.wait_for_selector(".goes-over", timeout=15000)
+    assert alone.you["furthest"] >= LAST and page.locator(".wall h1").count() == 0
+
+
+def test_where_its_lines_do_not_come_the_end_stands_there_with_the_press_that_goes_on(alone, opens):  # noqa: F811
+    page = near_the_end(alone, opens)
+    page.context.route("**/night/2/*.json", lambda route: route.fulfill(status=503))
+    page.evaluate("document.querySelector('.page').scrollTo(0, 1e6)")
+    page.wait_for_selector(".wall .main[data-press=go_on][data-value='2']", timeout=9000)
+    assert "Next: Two, The lighthouse." in " ".join(everything(page).split()) and page.locator(".goes-over").count() == 0
+    page.context.unroute("**/night/2/*.json")
+    page.wait_for_selector(".goes-over", timeout=9000)
+    assert page.locator(".wall h1").count() == 0
+
+
+# A club that writes
+
+
+@pytest.mark.parametrize(("wrote", "word"), [(False, "Write to them"), (True, "See what they wrote")])
+@pytest.mark.parametrize("way", ["ear", "eye"])
+def test_where_her_club_writes_one_plain_press_leads_to_the_letters_after_one_and_the_page_goes_on(alone, opens, way, wrote, word):  # noqa: F811
+    the_book(alone)
+    alone.be(line=LAST - (way == "eye"), way=way, finished=False)
+    page = opens(script=of_a_club(wrote=wrote))
+    tap(page, "go_on")
+    page.wait_for_selector(".goes-over [data-press=to_letters]", timeout=15000)
+    assert page.locator("[data-press=to_letters]").evaluate_all("all => all.map((one) => [one.className, one.innerText.trim(), one.dataset.value ?? null])") == [["plain", word, None]]
+    if way == "eye":
+        scroll_to(page, FIRST_OF_TWO)
+        page.wait_for_timeout(STILL + 300)
+    wait_for(page, lambda: alone.you["line"] >= FIRST_OF_TWO, 9)
+    if way == "ear":
+        return
+    scroll_to(page, LAST)
+    assert page.locator("[data-press=to_letters]").get_attribute("data-value") is None, "it is of the letters after One, also when she has gone over into Two"
+    gone_to = []
+    page.on("framenavigated", lambda frame: gone_to.append(frame.url.removeprefix(alone.address)))
+    with page.expect_navigation():
+        tap(page, "to_letters")
+    assert gone_to[0] == "/c/abc#letters"

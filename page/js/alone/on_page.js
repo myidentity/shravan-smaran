@@ -32,7 +32,7 @@ export const nextOnThePage = (reader) => onThePage(reader).find(({ row }) => row
  * wrong: then the end stands there, with the press that goes on. */
 export function isMoreComing(reader) {
   const { follows, server, nights, language, books } = reader, next = after(reader);
-  if (!next) return follows === null && !server.isDark;
+  if (!next) return follows === null && server.greeted && !server.isDark;
   return !linesOf(next, reader) && !nights.isLate(language, next.number, books.open);
 }
 

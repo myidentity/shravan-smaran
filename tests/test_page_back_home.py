@@ -17,7 +17,7 @@ PRESSES = "all => all.map((one) => one.dataset.press)"
 BOOKS = pytest.mark.parametrize("second", [None, True], ids=["one_night", "two"])
 CLUBS = pytest.mark.parametrize("club", [None, "together", "apart", "letters"])
 ONE_A_DAY = "One a day: when suits you?"
-AFTER_THE_BOOK = ("You reached Milestone One.", "Milestone Two", "The book goes on.", ONE_A_DAY, "Once more", "Share what you kept")
+AFTER_THE_BOOK = ("You reached Milestone One.", "Milestone Two", "This is as far as the book goes here, for now.", ONE_A_DAY, "Once more", "Share what you kept")
 
 
 def of_the_club(club):
@@ -140,8 +140,7 @@ def test_once_more_is_by_ear_or_by_eye_as_she_last_had_it_and_what_she_left_goes
     assert line <= alone.you["line"] <= line + 1 and len(alone.said("restart")) == 1
 
 
-@BOOKS
-@pytest.mark.parametrize("way", ["ear", "eye"])
+@pytest.mark.parametrize(("way", "second"), [("ear", None), ("ear", True), ("eye", None)], ids=["ear-one_night", "ear-two", "eye-one_night"])  # by eye she reads on into the second one
 def test_when_she_has_come_to_the_end_again_it_can_be_begun_once_more(alone, opens, way, second):  # noqa: F811
     """Also before the server has said so: the line is dead while she reads."""
     alone.read(page_alone_screens.a_book(), second)
@@ -150,6 +149,10 @@ def test_when_she_has_come_to_the_end_again_it_can_be_begun_once_more(alone, ope
     assert one_can(page, "go_on")
     alone.drop(stay_away=True)
     tap(page, "go_on")
+    if second:  # it would go on into the second one: she stops it at the end
+        page.wait_for_selector(".the-turn", timeout=15000)
+        page.wait_for_timeout(850)
+        page.locator("button[data-press=pause]").click()
     page.wait_for_selector(".page" if way == "eye" else ".phone.the-end")
     page.wait_for_timeout(1300)
     tap(page, "leave")

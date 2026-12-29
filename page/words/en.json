@@ -559,7 +559,7 @@
  "back": {
   "finished": "You reached {night}.",
   "begin": "Begin",
-  "goes_on": "The book goes on. Its next milestone is not here yet.",
+  "goes_on": "This is as far as the book goes here, for now. In the hackathon’s five days and budget we made two milestones of each book. The rest is still to come.",
   "is_over": "This is the end of the book.",
   "go_on_to": "Go on to {night}",
   "comes_next": "Next: {what}. {minutes}.",

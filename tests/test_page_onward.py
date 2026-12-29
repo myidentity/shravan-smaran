@@ -1,5 +1,5 @@
-"""The book goes on after a milestone: at its end the main press leads into the next one that is here, at once and in the way she was reading, and on her first screen the same press stands over everything
-that is asked of her there. In every language that the app offers, for every book by the same rule; and where no later one is here, nothing of it."""
+"""The press that goes on into the next milestone. It stands at an end out of which the book does not go on by itself: by ear where she has stopped it there, by eye where the lines of the next one do not
+come. And on her first screen it stands over everything that is asked of her there. In every language that the app offers, for every book by the same rule; and where no later one is here, nothing of it."""
 
 import pytest
 
@@ -11,7 +11,7 @@ from tests.page_cards_server import NIGHT, NIGHT_TWO
 from tests.page_goes_on_screens import stands, the_end
 from tests.page_hindi import foreign
 from tests.page_letters_end_screens import of_a_club
-from tests.page_second_book import CALLED_LATER, FIRST_BOOK, SECOND_BOOK
+from tests.page_second_book import FIRST_BOOK, SECOND_BOOK
 from tests.page_server import FIRST
 from tests.phone import words_in
 
@@ -22,6 +22,7 @@ BOOKS = pytest.mark.parametrize("book", [FIRST_BOOK, SECOND_BOOK])
 SIZES = pytest.mark.parametrize("size", [(390, 844), (390, 664), (360, 640), (320, 568)], ids=lambda size: f"{size[0]}x{size[1]}")
 PRESSES = "all => all.map((one) => one.dataset.press)"
 LATER = {"due": 3}
+LINES_OF_TWO = "**/night/2/*.json"
 FEW = 8  # lines of the second book's milestones here
 GO_ON = {"en": "Go on to Milestone Two", "kn": "ಮೈಲಿಗಲ್ಲು 2ಕ್ಕೆ ಮುಂದುವರಿಯಿರಿ", "hi": "पड़ाव दो की ओर चलिए"}
 NEXT = {"en": "Next: Two, {part}. {minutes}.", "kn": "ಮುಂದೆ: ಮೈಲಿಗಲ್ಲು 2, {part}. {minutes}.", "hi": "आगे: पड़ाव दो, {part}। {minutes}।"}
@@ -48,20 +49,28 @@ def wall(page):
 
 
 def at_the_end_of_one(alone, opens, code="en", way="ear", cards=LATER, size=(390, 844), script=None, **her):  # noqa: F811
-    """The book itself: she stands at the last line of Milestone One, and goes on to its end."""
+    """The book itself: she stands at the last line of Milestone One, and goes on to its end. By ear she stops it there; by eye the lines of Two do not come."""
     alone.speaks(code)
     the_book(alone)
     alone.be(code, **{"line": LAST, "way": way, "finished": False, **her})
     if cards is not None:
         alone.hold(*NIGHT, **cards)
     page = opens(locale=f"{code}-IN", size=size, script=script)
-    the_end(page, way)
-    page.wait_for_selector(".wall h1, .the-end")
+    if way == "eye":
+        page.context.route(LINES_OF_TWO, lambda route: route.fulfill(status=503))
+        the_end(page, way)
+    else:
+        tap(page, "go_on")
+        page.wait_for_selector(".the-turn", timeout=15000)
+        page.wait_for_timeout(850)
+        page.locator("button[data-press=pause]").click()
+    page.wait_for_selector(".wall [data-value='2']")
     return page
 
 
 def presses(page):
     page.wait_for_timeout(850)
+    page.context.unroute(LINES_OF_TWO)
     page.locator(".wall .main").click()
 
 
@@ -97,23 +106,7 @@ def test_pressed_two_opens_at_once_in_the_way_she_was_reading(alone, opens, code
     is_read_or_heard(page, alone, way, TWO.first)
     assert page.evaluate("homes") == 0 and alone.said("leave") == [] and alone.said("restart") == []
     assert [(one["night"], one["way"]) for one in alone.said("go_on")[1:]] == [(2, way)]
-
-
-@CODES
-@WAYS
-@pytest.mark.parametrize("cards", [LATER, {}], ids=["no_card_today", "cards_today"])
-def test_so_does_the_end_of_another_book(alone, opens, code, way, cards):  # noqa: F811
-    alone.speaks(code)
-    _, two = stands(alone, SECOND_BOOK, code, way, two=True, at=0, finished=False, cards=cards, lines=FEW)
-    page = opens(locale=f"{code}-IN")
-    the_end(page, way)
-    page.wait_for_selector(".wall [data-press=go_on]")
-    assert main(page) == [[GO_ON[code], "go_on", "2"]] and "shelf" not in wall(page) and "leave" not in wall(page)
-    assert NEXT[code].split("{")[0] + CALLED_LATER[code] in said(page) and foreign(everything(page), code) == []
-    page.evaluate(WATCHES)
-    presses(page)
-    is_read_or_heard(page, alone, way, two.first)
-    assert page.evaluate("homes") == 0 and alone.you["book"] == SECOND_BOOK
+    assert way == "ear" or page.locator(".goes-over").count() == 0
 
 
 def test_by_eye_her_cards_are_a_plain_press_over_it(alone, opens):  # noqa: F811
@@ -130,6 +123,7 @@ def test_where_her_club_writes_its_letters_stay_the_main_press_and_the_way_on_st
     assert [press for _, press, _ in main(page)] == ["to_letters"] and page.locator(".wall .plain[data-press=go_on][data-value='2']").inner_text() == GO_ON["en"]
     assert page.locator(".wall .plain[data-press=cards]").count() == (way == "eye" and cards == {})
     tap(page, "go_on", 2)
+    page.context.unroute(LINES_OF_TWO)
     is_read_or_heard(page, alone, way, TWO.first)
 
 
@@ -165,7 +159,7 @@ def test_at_the_end_of_the_newest_one_no_press_goes_on(alone, opens, way, book):
     page = opens()
     the_end(page, way)
     page.wait_for_selector(".wall [data-press=shelf]")
-    assert not has(page, "go_on") and main(page) == [["The whole shelf", "shelf", None]] and "The book goes on. Its next milestone is not here yet." in said(page)
+    assert not has(page, "go_on") and main(page) == [["The whole shelf", "shelf", None]] and "This is as far as the book goes here, for now." in said(page)
     assert "Go on to" not in said(page) and "Next:" not in said(page)
 
 
@@ -180,7 +174,8 @@ def test_who_has_jumped_to_the_last_line_is_led_nowhere_before_it_counts(alone, 
     page.wait_for_selector("[data-press=read_far]")
     assert "Go on to" not in said(page) and "Next:" not in said(page) and "The lighthouse" not in said(page)
     tap(page, "read_far")
-    page.wait_for_selector(".wall .main[data-press=go_on][data-value='2']")
+    page.wait_for_selector(".goes-over")
+    assert "The lighthouse" in said(page)
 
 
 # Her first screen

@@ -40,7 +40,7 @@ def near(alone, opens):  # noqa: F811
     """She reads by eye, and all but the last line has stood before her. `from_`: or she is somewhere else."""
 
     def go(size=PHONE, script=of_a_club(), code="en", from_=None, cards=False, higher=False):
-        alone.read(a_book())
+        alone.read(a_book(), None)  # nothing after Milestone One is here: else there is no end
         alone.be(code, line=alone.last - 14 if from_ is None else from_, way="eye", finished=False)
         if cards:
             alone.hold(*NIGHT)

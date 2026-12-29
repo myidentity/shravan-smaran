@@ -1,5 +1,5 @@
 """From the first part of The Hungry Stones into its second, through the real page, the real server and the real Svaram, with the book's own texts, cards and pictures, a made-up sound and a made-up Sarvam: she
-takes the book from the shelf, finishes the first part, turns its cards, goes on to the second, asks what it has told and what comes later, comes to its end, turns its cards, reads that the book goes on and goes to the whole
+takes the book from the shelf, finishes the first part, goes on into the second by itself, asks what it has told and what comes later, comes to its end, turns its cards, reads that the book goes on and goes to the whole
 shelf. By ear in English and by eye in Kannada, every step pressed and the page never loaded again."""
 
 import re
@@ -42,7 +42,7 @@ def opens(tmp_path, browser, monkeypatch):  # noqa: F811
     there[0].__exit__(None, None, None)
 
 
-def is_hers(app, page, book):
+def is_hers(app, page, book, *names):
     """What `app.is_hers` looks for, in all words but the book's own: in line 10095 a gong strikes, and in Kannada that is the word for an hour, which no screen of the app may say."""
 
     def but_the_books(page):
@@ -52,7 +52,7 @@ def is_hers(app, page, book):
         return words
 
     with patch("tests.test_walk_alone.everything", but_the_books):
-        app.is_hers(page)
+        app.is_hers(page, *names)
 
 
 def heard_of_two(app, page, code, two):
@@ -81,34 +81,20 @@ def test_from_the_first_part_into_the_second_to_its_end_and_to_the_shelf(opens, 
     tap(page, "begin", way)
     wait_for(page, lambda: app.her and app.in_the_second() and app.in_the_second()[1] >= ONES_FIRST)
     app.is_hers(page)
-    if way == "ear":
-        wait_for(page, lambda: app.her["place"] == "ended", seconds=30)
-    else:
+    assert heard_of_two(app, page, code, two) == []
+    if way == "eye":
         page.wait_for_selector(".page [data-line]")
         page.wait_for_timeout(STILL)
         scroll_to(page, ONES_LAST)  # she knows this part: she goes to its end and says that she has read so far
         tap(page, "read_far")
-        wait_for(page, lambda: app.in_the_second()[1] == ONES_LAST)
-        tap(page, "cards")
-    assert app.in_the_second()[1] == ONES_LAST and heard_of_two(app, page, code, two) == []
-    hand = Hand(page, code, book)
-    hand.sees(hand.words["finished_night"].format(night=words["alone"]["nights"][0]))
-    for card in one.cards():
-        hand.turns_the_nights(card, 3, REMEMBERED)
-    app.is_hers(page)
 
-    # The second part waits: the end leads on into it and says nothing of what is not here; and so does her first screen.
-    onward = words["back"]["go_on_to"].format(night=words["alone"]["nights"][1])
-    wait_for(page, lambda: page.locator(".wall .main").all_inner_texts() == [onward])  # the end stands there again behind the cards
-    assert words["back"]["goes_on"] not in everything(page) and page.locator(".phone.home").count() == 0
-    tap(page, "leave")
-    page.wait_for_selector(".phone.home")
-    assert page.locator(".home h1").inner_text() == words["back"]["finished"].format(night=words["alone"]["nights"][0]) and called()[code] in page.locator(".nights").inner_text()
-    assert page.locator(".main").inner_text() == onward and heard_of_two(app, page, code, two) == [], "she has not opened it"
-    page.wait_for_timeout(1300)
-    page.locator(".main").click()
-    wait_for(page, lambda: app.in_the_second()[1] >= TWOS_FIRST)
+    # The second part is here: the book goes on into it by itself, and says nothing of what is not here.
+    page.wait_for_selector(".goes-over", timeout=30000)
+    said = " ".join(everything(page).split())
+    assert words["back"]["finished"].format(night=words["alone"]["nights"][0]) in said and called()[code] in said and words["back"]["goes_on"] not in said and page.locator(".phone.home").count() == 0
+    is_hers(app, page, book, words["back"]["cards_wait"])  # it is her cards that wait, and nobody else
     if way == "ear":
+        wait_for(page, lambda: app.in_the_second()[1] >= TWOS_FIRST)
         wait_for(page, lambda: app.in_the_second()[0] >= TWOS_FIRST + 7, seconds=15)
         tap(page, "pause")
         wait_for(page, lambda: app.her["place"] == "paused")
@@ -116,7 +102,7 @@ def test_from_the_first_part_into_the_second_to_its_end_and_to_the_shelf(opens, 
         reads_down_to(page, TWOS_FIRST + 7)
         wait_for(page, lambda: app.in_the_second()[1] >= TWOS_FIRST + 7)
     here = app.in_the_second()[1]
-    assert all(f"/book/{KEY}/picture/night-02/" in address for address in pictures(page)) and app.her["book"] == NUMBER
+    assert (all if way == "ear" else any)(f"/book/{KEY}/picture/night-02/" in address for address in pictures(page)) and app.her["book"] == NUMBER
     is_hers(app, page, book)
 
     # What it has told, and what comes later.
@@ -142,10 +128,11 @@ def test_from_the_first_part_into_the_second_to_its_end_and_to_the_shelf(opens, 
         reads_down_to(page, TWOS_LAST)
         wait_for(page, lambda: app.in_the_second()[1] == TWOS_LAST)
         tap(page, "cards")
+    hand = Hand(page, code, book)
     hand.sees(hand.words["finished_night"].format(night=words["alone"]["nights"][1]))
     for card in two.cards():
         hand.turns_the_nights(card, 3, REMEMBERED)
-    assert not any(hand.shows(card.question[code]) for card in one.cards()), "those of the first part wait for their own days"
+    assert not any(hand.shows(card.question[code]) for card in one.cards()), "those of the first part wait under Cards"
     is_hers(app, page, book)
 
     # The book goes on, but what comes next is not here: the end says so, and so does the first screen, which asks no more when the book suits her. Then the whole shelf.
@@ -158,6 +145,11 @@ def test_from_the_first_part_into_the_second_to_its_end_and_to_the_shelf(opens, 
     assert app.in_the_second()[1] == TWOS_LAST and app.in_the_first() == (FIRST, FIRST - 1), "she has never begun the first book"
     page.locator("#app").get_by_text(words["back"]["goes_on"]).first.wait_for()
     assert page.locator("[data-press=suits]").count() == 0 and page.locator(".main").count() == 1
+    tap(page, "cards")
+    for card in one.cards():
+        hand.turns_the_nights(card, 3, REMEMBERED)
+    tap(page, "book")
+    page.wait_for_selector(".phone.home")
     tap(page, "shelf")
     page.wait_for_selector(".books li")
     assert page.locator(f'[data-value="{KEY}"] .lamp-on.read').count() == 1 and loaded == []

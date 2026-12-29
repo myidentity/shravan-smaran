@@ -126,7 +126,7 @@ def two_long_points_of_the_night(server, code):
 
 
 def the_end_by_eye(server, code):
-    server.read(a_book())
+    server.read(a_book(), None)  # Milestone One alone: where Two is here the book goes on, and there is no end
     server.be(code, line=FIRST + 59, way="eye", finished=False).hold(*NIGHT, new=True)
 
     def go(page):

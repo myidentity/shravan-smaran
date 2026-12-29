@@ -1,5 +1,5 @@
 """The third book from its beginning to the end of its second milestone, through the real page, the real server and the real Svaram, with a made-up Sarvam: from the shelf into the book, the first milestone
-to its end and its cards, from there on into the second, a question that it has told and one that it tells later, its end, its cards, that the book goes on, and the shelf. By ear in English and by eye in Kannada, every step
+to its end, from there into the second by itself, a question that it has told and one that it tells later, its end, its cards, that this is as far as it goes here, the cards of the first, and the shelf. By ear in English and by eye in Kannada, every step
 pressed and the page never loaded again."""
 
 import pytest
@@ -62,27 +62,24 @@ def test_from_the_shelf_to_the_end_of_the_second_milestone(opens, code, way):  #
         told = everything(page) + "".join(app.frames)
         return [line for line in its.values() if len(line) > 12 and line in told] + [name for name in [called(2)[code]] if name in told]
 
-    # The shelf, the book, its first milestone to the end, and its three cards.
+    # The shelf, the book, its first milestone to the end.
     tap(page, "shelf")
     page.wait_for_selector(".books li")
     tap(page, "open_book", KEY)
     page.wait_for_selector("[data-press=begin]")
     tap(page, "begin", way)
-    to_the_end_of(app, page, way, THIRDS_LAST)
-    turns_its_cards(app, page, code, one, words)
-    assert app.in_the_third()[1] == THIRDS_LAST, "it does not run on by itself"
-    assert not [line for line in its.values() if len(line) > 12 and line in everything(page)]
+    wait_for(page, lambda: app.her and app.in_the_third()[1] >= THIRDS_FIRST)
+    assert of_the_second() == []
+    if way == "eye":
+        reads_down_to(page, THIRDS_LAST)
+    page.wait_for_selector(".goes-over", timeout=60000)
 
-    # The end leads on into the second, and not away from the book.
-    onward = back["go_on_to"].format(night=words["alone"]["nights"][1])
-    wait_for(page, lambda: page.locator(".wall .main").all_inner_texts() == [onward])
-    said = everything(page)
-    assert words["alone"]["the_end"][0].format(night=words["alone"]["nights"][0]) in said and called(2)[code] in said and back["goes_on"] not in said and page.locator(".phone.home").count() == 0
-    fetched = page.evaluate("performance.getEntriesByType('resource').map((one) => one.name)")
-    assert of_the_second() == [called(2)[code]] and not [name for name in fetched if "/night/2/" in name or "/night-02/" in name], "she has not opened it"
-    page.wait_for_timeout(1300)
-    page.locator(".main").click()
-    wait_for(page, lambda: app.in_the_third()[1] >= TWOS_FIRST)
+    # From there it goes on into the second by itself, and not away from the book.
+    said = " ".join(everything(page).split())
+    assert back["finished"].format(night=words["alone"]["nights"][0]) in said and back["cards_wait"] in said and called(2)[code] in said and back["goes_on"] not in said
+    if way == "ear":
+        wait_for(page, lambda: app.in_the_third()[1] >= TWOS_FIRST)
+    assert page.locator(".phone.home").count() == 0
     if way == "ear":
         page.wait_for_selector(".pic.in img")
         wait_for(page, lambda: app.in_the_third()[0] >= STOPS_AT, seconds=20)
@@ -92,7 +89,7 @@ def test_from_the_shelf_to_the_end_of_the_second_milestone(opens, code, way):  #
         reads_down_to(page, STOPS_AT)
         wait_for(page, lambda: app.in_the_third()[1] >= STOPS_AT)
     _, keys = pictures_on(page)
-    assert keys and all(f"/book/{KEY}/picture/night-02/" in key for key in keys)
+    assert keys and (all if way == "ear" else any)(f"/book/{KEY}/picture/night-02/" in key for key in keys)  # by eye those of the first stand above
 
     # What it has told, asked by the two names that are the book's name too; and what it tells later.
     app.typed.line = 20106
@@ -113,10 +110,14 @@ def test_from_the_shelf_to_the_end_of_the_second_milestone(opens, code, way):  #
     turns_its_cards(app, page, code, two, words)
     assert words["alone"]["the_end"][0].format(night=words["alone"]["nights"][1]) in everything(page) or way == "eye"
     if page.locator(".phone.home").count() == 0:
-        assert back["goes_on"] in everything(page) and page.locator(".wall .main").get_attribute("data-press") == "shelf"
+        assert back["goes_on"] in everything(page) and page.locator(".wall .main").get_attribute("data-press") == "cards", "those of the first milestone wait"
         tap(page, "leave")
     page.wait_for_selector(".phone.home")
     assert page.locator(".wall .of-the-rest").inner_text() == back["goes_on"], "a third one is not here yet"
+    tap(page, "cards")
+    turns_its_cards(app, page, code, one, words)  # those of the first have waited
+    tap(page, "book")
+    page.wait_for_selector(".phone.home")
     assert page.locator(".phone h1").inner_text() == back["finished"].format(night=words["alone"]["nights"][1])
 
     # The whole shelf.

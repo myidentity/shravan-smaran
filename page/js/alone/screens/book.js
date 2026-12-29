@@ -59,13 +59,13 @@ export function between(reader, say) {
 /** After the last line: its picture stays, and the words stand where the sentence stood. The last press leads on (`onward.js`). */
 export function ended(reader, say) {
   const [over, here] = say("the_end", { night: nightOf(reader, say) });
-  const { main, beside } = onward(reader, say), share = shareKept(reader, say);
+  const { main, beside } = onward(reader, say), share = shareKept(reader, say), rest = ofTheRest(reader.follows, say);
   const question = ask(say, { lit: false, kind: main ? "plain" : "main" });
   const [last, ...before] = [main ?? question, ...(share ? beside : main ? [question, ...beside] : [])];
   return paper({
     kind: "the-end",
     row: html`${back(say, "leave")}${voiceOf("stands")}`,
-    field: html`${field(html`<h1 class="headline" data-key="over">${over}</h1><p class="answer" data-key="here">${ofTheRest(reader.follows, say) ?? comesNext(reader, say) ?? here}</p>`, "asks")}${moment(reader, say)}`,
+    field: html`${field(html`<h1 class="headline" data-key="over">${over}</h1><p class="answer ${rest && "of-rest"}" data-key="here">${rest ?? comesNext(reader, say) ?? here}</p>`, "asks")}${moment(reader, say)}`,
     wall: html`${notice(reader, say)}${foot(
       pair(button({ press: "read", word: say("read_myself") }), button({ press: "restart", word: say("from_beginning"), kind: "quiet" })),
       share && main && pair(share, question),

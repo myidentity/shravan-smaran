@@ -117,10 +117,10 @@ def test_before_the_server_has_said_whether_a_later_one_is_here_the_end_is_as_it
     tap(page, "go_on")
     page.wait_for_selector(".phone.the-end" if way == "ear" else ".at-the-last-line", timeout=15000)
     page.wait_for_timeout(1300)
-    assert "The book goes on." not in said(page) and "The book is still here." in said(page)
+    assert "This is as far as the book goes here, for now." not in said(page) and "The book is still here." in said(page)
     assert ("shelf" in wall(page)) == (book == SECOND_BOOK)
     alone.open = True
-    wait_for(page, lambda: "The book goes on." in said(page), 15)
+    wait_for(page, lambda: "This is as far as the book goes here, for now." in said(page), 15)
 
 
 @pytest.mark.parametrize("cards", [LATER, None], ids=["with_cards", "without_a_card"])
@@ -134,7 +134,7 @@ def test_nor_does_her_first_screen_say_it_before_that(alone, opens, cards):  # n
     page.wait_for_selector(".phone.the-end", timeout=15000)
     tap(page, "leave")
     page.wait_for_selector(".phone.home")
-    assert "The book goes on." not in said(page) and page.locator("[data-press=suits]").count() == 4 and "is not here yet" not in said(page)
+    assert "This is as far as the book goes here, for now." not in said(page) and page.locator("[data-press=suits]").count() == 4 and "is not here yet" not in said(page)
     assert main(page) == (["share_kept"] if cards else [])
 
 
@@ -147,23 +147,24 @@ def test_nor_does_her_first_screen_say_it_before_that(alone, opens, cards):  # n
 def test_the_end_of_another_book_leads_to_its_own_next_milestone_and_not_away(alone, opens, code, way, cards):  # noqa: F811
     one, two = stands(alone, SECOND_BOOK, code, way, two=True, at=0, finished=False, cards=cards)
     page, words = opens(locale=f"{code}-IN"), words_in(code)
-    the_end(page, way)
-    onward = words["back"]["go_on_to"].format(night=words["alone"]["nights"][1])
-    wait_for(page, lambda: page.locator(".wall .main").all_inner_texts() == [onward])
+    tap(page, "go_on")
+    page.wait_for_selector(".goes-over", timeout=15000)
+    assert words["alone"]["moons"][1] in page.locator(".goes-over").inner_text() and CALLED_LATER[code] in page.locator(".goes-over").inner_text()
     assert words["back"]["goes_on"] not in said(page) and "shelf" not in wall(page)
-    page.wait_for_timeout(850)
-    assert alone.you["line"] == one.last and alone.you["book"] == SECOND_BOOK, "it does not run on by itself"
-    page.locator(".wall .main").click()
-    wait_for(page, lambda: alone.you["line"] == two.first and alone.you["book"] == SECOND_BOOK)
+    if way == "ear":
+        wait_for(page, lambda: alone.you["place"] == "reading" and alone.you["line"] >= two.first)
+    else:
+        assert page.locator(".page [data-line]").evaluate_all("all => all.map((one) => Number(one.dataset.line))") == list(range(one.first, two.last + 1))
+    assert alone.you["book"] == SECOND_BOOK and page.locator(".phone.home").count() == 0
 
 
 @WAYS
 def test_nor_does_that_of_milestone_one_of_the_first_book_where_two_is_here(alone, opens, way):  # noqa: F811
     stands(alone, FIRST_BOOK, way=way, two=True, at=0, finished=False)
     page = opens()
-    the_end(page, way)
-    wait_for(page, lambda: main(page) == ["go_on"])
-    assert "Next: Two" in said(page) and "goes on" not in said(page) and "shelf" not in wall(page)
+    tap(page, "go_on")
+    page.wait_for_selector(".goes-over", timeout=15000)
+    assert "as far as the book goes" not in said(page) and "shelf" not in wall(page)
 
 
 # Her first screen
@@ -241,16 +242,16 @@ def test_what_is_known_of_one_book_is_not_said_of_another(alone, opens):  # noqa
     _, second = stands(alone, FIRST_BOOK), alone.books_here()[SECOND_BOOK].nights[-1]
     alone.been(SECOND_BOOK, second.last, finished=True)
     page = opens(wait=".phone.home")
-    assert "The book goes on." in said(page)
+    assert "This is as far as the book goes here, for now." in said(page)
     alone.goes_on = False
     tap(page, "shelf")
     tap(page, "open_book", SECOND_BOOK)
     wait_for(page, lambda: "This is the end of the book." in said(page))
-    assert "goes on" not in said(page)
+    assert "as far as the book goes" not in said(page)
     alone.deaf = True
     tap(page, "shelf")
     tap(page, "open_book", FIRST_BOOK)
-    wait_for(page, lambda: "The book goes on." in said(page))
+    wait_for(page, lambda: "This is as far as the book goes here, for now." in said(page))
     assert "end of the book" not in said(page)
 
 

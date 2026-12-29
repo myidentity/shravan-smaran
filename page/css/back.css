@@ -59,8 +59,11 @@
 .times .chosen { flex: none; width: 28px; height: 28px; margin: 0 -2px 0 -4px; border-radius: 50%; display: grid; place-items: center; background: var(--open); color: var(--on-open); box-shadow: inset 0 0 0 2px var(--on-open); }
 .times .chosen .sign { width: 18px; height: 18px; stroke-width: 3; }
 :root:is([lang="kn"], [lang="hi"]) .times button { gap: 7px; font-size: 16px; }
-.of-the-rest { font-size: 18px; line-height: 1.34; text-wrap: balance; }
-:root:is([lang="kn"], [lang="hi"]) .of-the-rest { font-size: 17px; line-height: 1.46; }
+/* that it is as far as the book goes here, and why: three sentences */
+.of-the-rest { font-size: 16.5px; line-height: 1.36; text-wrap: pretty; }
+.asks .answer.of-rest { font-size: 18px; line-height: 1.36; text-wrap: pretty; }
+:root:is([lang="kn"], [lang="hi"]) .of-the-rest { font-size: 15.5px; line-height: 1.46; }
+:root:is([lang="kn"], [lang="hi"]) .asks .answer.of-rest { font-size: 17px; line-height: 1.46; }
 .waits { margin-top: 10px; font-size: 16px; color: var(--ink-soft); }
 
 @media (max-height: 740px) {
@@ -73,6 +76,9 @@
   .nights li { font-size: 16px; line-height: 1.25; }
   .times { margin-top: 8px; }
   .times button { min-height: 48px; }
+  .of-the-rest, :root:is([lang="kn"], [lang="hi"]) .of-the-rest { font-size: 15px; line-height: 1.36; }
+  .asks .answer.of-rest, :root:is([lang="kn"], [lang="hi"]) .asks .answer.of-rest { font-size: 16px; line-height: 1.4; }
+  .home:has(.of-the-rest) .nights li:not(.to-come) .part { display: none; } /* what is said under them has three rows and more */
   .home .wall:has(.under) { padding-top: 14px; }
   .home .wall > .under { padding-block: 12px 10px; }
   .home .to-the-next { min-height: 56px; }

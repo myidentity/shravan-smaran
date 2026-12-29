@@ -44,14 +44,14 @@ export function opensThem(club, comes, { letters, write }) {
 // ---- at "/"
 
 /** The press to the letters at a night's end, for whoever's phone is in a club that writes; null for everybody else, and at the end of another book than the first: a club has that one.
- * `night()`: which night it is that has ended. */
-export function toTheLetters({ clubLight, night }, say) {
+ * `night()`: which night it is that has ended; `number`: another one, on whose end she looks. */
+export function toTheLetters({ clubLight, night }, say, { number = night(), kind = "main" } = {}) {
   if (say.of) return null;
   const link = clubHere();
   const kept = link === null ? null : keepFor(link);
   if (kept?.get("way") !== "letters") return null;
-  const number = night(), theirs = clubLight || hadWritten(kept, number);
-  return button({ press: "to_letters", value: number > 1 ? number : null, sign: theirs ? "next" : "pen", word: say.letters(theirs ? "see_theirs" : "write"), kind: "main", last: theirs });
+  const theirs = clubLight || hadWritten(kept, number);
+  return button({ press: "to_letters", value: number > 1 ? number : null, sign: theirs ? "next" : "pen", word: say.letters(theirs ? "see_theirs" : "write"), kind, last: theirs });
 }
 
 /** `night`: the number of a later one than the first. */

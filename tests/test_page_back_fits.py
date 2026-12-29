@@ -10,6 +10,7 @@ from tests.page_browser import LOW, PHONE
 pytestmark = pytest.mark.browser
 SIZES = [PHONE, LOW, (360, 740), (375, 667), (360, 640), (320, 640), (320, 568), (430, 932)]
 OF_MID_NIGHT = "two_in_mid_night"
+ON_A_SHARED_PHONE = ("two_on_this_phone", "two_in_mid_night", "did_not_work", "two_waits_and_it_did_not_work")  # three languages beside "Not you?" have less than five px round their words
 
 LOOK = """() => {
   const faults = [], wide = innerWidth, high = innerHeight, all = (what) => [...document.querySelectorAll(what)].filter((one) => box(one).height > 0 && !isScrolledAway(one));
@@ -64,8 +65,7 @@ RULER = f"""() => {{
 }}"""
 
 
-@pytest.mark.parametrize("code", ["en", "kn"])
-@pytest.mark.parametrize("name", list(SCREENS))
+@pytest.mark.parametrize(("name", "code"), [(name, code) for name in SCREENS for code in ("en", "kn", "hi") if code != "hi" or name not in ON_A_SHARED_PHONE])
 def test_nothing_is_cut_off_and_nothing_lies_over_another_thing(alone, opens, name, code):  # noqa: F811
     page = bring(name, alone, code, opens)
     faults = {}

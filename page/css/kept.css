@@ -114,6 +114,7 @@
 
 /* where the hours stand too, a low phone has no room for what each part is called: how much of it is left matters more */
 @media (max-height: 740px) { .home:has(.times):has(.with-others) .nights li:not(.to-come) .part { display: none; } }
+@media (max-height: 655px) { .home:has(.of-the-rest) > .wall > .with-others { display: none; } } /* what is said there has more rows, and Club stands at the foot */
 @media (max-height: 650px) { .home:has(.times) > .wall > .with-others { margin: 4px 0 -12px; } .home:has(.times):has(.with-others) .times { margin-top: 5px; } }
 /* on the lowest the promise comes first, and what the book is stands on its sheet */
 @media (max-height: 620px) { .rosy:has([data-press="begin"]) :is(.about, .name i) { display: none; } }

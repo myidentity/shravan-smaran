@@ -1,6 +1,6 @@
 """From one night into the next, through the real page, the real server and the real Svaram, with a made-up Sarvam: she finishes Night One, finds Night Two in the row of nights, goes on to it, asks one thing
 that only Night Two tells and one that only a later night tells, finishes it, turns its cards, looks at the picture of what she kept, and reads that she has finished Night Two. By ear in English and by eye in
-Kannada, every step pressed and the page never loaded again. And from the last line of the one straight into the other."""
+Kannada, every step pressed and the page never loaded again. And from the last line of the one into the other, which goes on by itself."""
 
 import json
 
@@ -11,6 +11,7 @@ from tests.made_night import CALLED, FIRST, LAST, LINES, LINES_OF_TWO, TWO_FIRST
 from tests.page_alone_browser import everything, scroll_to, seen, tap
 from tests.page_browser import browser, until, wait_for  # noqa: F401
 from tests.phone import words_in
+from tests.test_page_reads_on import CUT
 from tests.test_walk_alone import ANSWER, Alone, Sarvams
 from tests.test_walk_cards import AtNoon
 from tests.worker_stand_ins import looks, proof, same, stands_on
@@ -70,15 +71,21 @@ def reads_on_to(page, last):
 
 
 def finishes_one(app, page, way):
+    """And stays there: by ear she stops the book in the quiet moment, by eye the last line stands low on her screen."""
     tap(page, "begin", way)
     if way == "ear":
-        wait_for(page, lambda: app.her and app.her["place"] == "ended", seconds=20)
-        page.locator("#app").get_by_text(app.night.cards()[0].question[app.code]).first.wait_for()
+        page.wait_for_selector(".the-turn", timeout=20000)
         page.wait_for_timeout(850)  # a button that has just come takes no press at first
-        page.get_by_role("button", name=words_in(app.code)["alone"]["label"]["back"]).click()
-    else:
-        reads_on_to(page, LAST)
-        wait_for(page, lambda: app.her["furthest"] == LAST)
+        page.locator("button[data-press=pause]").click()
+        page.wait_for_selector(".the-end")
+        return
+    page.wait_for_selector(".page [data-line]")
+    page.wait_for_timeout(1300)
+    for line in range(seen(page)[-1], LAST + 1, 2):
+        page.evaluate(CUT, min(line + 1, LAST))
+        page.evaluate("document.querySelector('.page').scrollBy(0, 9)")
+        page.wait_for_timeout(1300)
+    wait_for(page, lambda: app.her["furthest"] == LAST)
 
 
 def asks_in_writing(page, words):
@@ -105,8 +112,6 @@ def test_from_the_end_of_night_one_to_the_end_of_night_two(opens, code, way):
     assert [one.inner_text() for one in page.locator(".nights b").all()] == words["alone"]["moons"] and CALLED[code] in row
     assert app.her["furthest"] == LAST and page.locator(".main").inner_text() == words["back"]["go_on_to"].format(night=two)
     app.is_hers(page)
-    fetched = page.evaluate("performance.getEntriesByType('resource').map((one) => one.name)")
-    assert not [name for name in fetched if "/2/" in name], "she has not opened it"
 
     # On to it, and one question that only Night Two tells.
     before = everything_given(app.typed)
@@ -177,32 +182,28 @@ WATCHES = """() => { window.homes = 0; new MutationObserver(() => { homes += Boo
 
 @pytest.mark.parametrize(("code", "way"), [("en", "ear"), ("kn", "eye"), ("kn", "ear"), ("en", "eye")])
 def test_from_the_last_line_of_one_straight_into_two_and_all_six_cards_are_hers(opens, code, way):
-    """One press at the end, and the next one is heard or read, with no first screen between. The server has One as finished before that: its cards are made, and wait. Five a day is for those that come back:
-    three of Night One, left where they are, and three of Night Two."""
+    """No press at the end: the next one is heard, or stands under the text, with no first screen between. The server has One as finished before that: its cards are made, and wait. Five a day is for those that
+    come back: three of Night One, left where they are, and three of Night Two."""
     app = opens(code)
     page, words, (one, two, _) = app.open(), words_in(code), NIGHTS[code]
     loaded = []
     page.on("domcontentloaded", lambda page: loaded.append(page.url))
-    finishes_one(app, page, way)
+    if way == "ear":
+        tap(page, "begin", way)
+        page.wait_for_selector(".the-turn", timeout=20000)
+    else:
+        finishes_one(app, page, way)
+        page.wait_for_selector(".goes-over")
     page.evaluate(WATCHES)
-    onward = words["back"]["go_on_to"].format(night=two)
-    page.wait_for_selector(".wall .main[data-press=go_on][data-value='2']")
     said = " ".join(everything(page).split())
-    assert page.locator(".wall .main").inner_text() == onward and words["alone"]["the_end"][0].format(night=one) in said and CALLED[code] in said
-    assert words["alone"]["the_end"][1] not in said and words["back"]["goes_on"] not in said and app.her["furthest"] == LAST
-    app.is_hers(page)
-    fetched = page.evaluate("performance.getEntriesByType('resource').map((one) => one.name)")
-    assert not [name for name in fetched if "/2/" in name], "she has not opened it"
+    assert words["back"]["finished"].format(night=one) in said and words["alone"]["moons"][1] in said and CALLED[code] in said and words["back"]["goes_on"] not in said and app.her["furthest"] == LAST
+    app.is_hers(page, words["back"]["cards_wait"])  # it is her cards that wait, and nobody else
 
-    page.wait_for_timeout(850)
-    page.locator(".wall .main").click()
     if way == "ear":
         wait_for(page, lambda: app.her["line"] >= TWO_FIRST and app.her["place"] == "reading")
         until(page, "!book().paused")
     else:
-        page.wait_for_selector(f".page [data-line='{TWO_FIRST}']")
-        page.wait_for_timeout(1300)
-        assert seen(page)[0] == TWO_FIRST
+        scroll_to(page, TWO_FIRST)
         wait_for(page, lambda: app.her["furthest"] >= TWO_FIRST)
     assert page.evaluate("homes") == 0, "no first screen between"
 
