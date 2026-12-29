@@ -3,7 +3,7 @@
 
 import { html } from "../html.js";
 
-const LETTERS = { kn: "Kannada", "und-Deva": "Devanagari", ta: "Tamil", te: "Telugu", bn: "Bengali", gu: "Gujarati" };
+const LETTERS = { kn: "Kannada", hi: "Devanagari", ta: "Tamil", te: "Telugu", bn: "Bengali", gu: "Gujarati" };
 const SCRIPTS = Object.entries(LETTERS).map(([language, script]) => [language, new RegExp(`\\p{Script=${script}}`, "u")]);
 const OTHERWISE = "en";
 

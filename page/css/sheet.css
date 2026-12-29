@@ -20,7 +20,7 @@
 .sheet .lock { width: 32px; height: 32px; }
 .sheet .lock .sign { width: 18px; height: 18px; }
 .sheet .crown .where { font: 400 18px/1.2 var(--booktype); color: var(--ink-soft); margin-left: auto; }
-:root[lang="kn"] .sheet .crown .where { font-size: 17px; font-weight: 400; }
+:root:is([lang="kn"], [lang="hi"]) .sheet .crown .where { font-size: 17px; font-weight: 400; }
 .sheet .choice { margin-left: auto; gap: 0; }
 .sheet .choice button { border: 0; border-radius: 0; padding: 0 10px; font-size: 16.5px; font-weight: 500; gap: 6px; color: var(--ink-soft); }
 .sheet .choice [aria-pressed="true"] { background: none; color: var(--ink); font-weight: 650; }
@@ -51,8 +51,8 @@
 .sheet .words { z-index: 1; display: flex; justify-content: flex-start; gap: 11px; padding: 8px var(--side) 0 27px; }
 .sheet .words p { font-size: 20px; line-height: 1.34; color: var(--ink-soft); }
 .sheet .words .now { font-size: calc(var(--now-size) * var(--letters, 1)); line-height: 1.24; color: var(--ink); }
-:root[lang="kn"] .sheet .words p { font-size: 19px; line-height: 1.5; }
-:root[lang="kn"] .sheet .words .now { font-size: calc(var(--now-size) * var(--letters, 1)); line-height: 1.46; }
+:root:is([lang="kn"], [lang="hi"]) .sheet .words p { font-size: 19px; line-height: 1.5; }
+:root:is([lang="kn"], [lang="hi"]) .sheet .words .now { font-size: calc(var(--now-size) * var(--letters, 1)); line-height: 1.46; }
 .sheet .words.fits-3 { --letters: 0.88; }
 .sheet .words.fits-4 { --letters: 0.77; }
 .sheet .words:is(.fits-2, .fits-3, .fits-4) { padding: 8px var(--side) 0 27px; }
@@ -79,7 +79,7 @@
 .sheet .along { height: 5px; }
 .sheet .along::after { box-sizing: border-box; width: 20px; height: 20px; margin: -10px; }
 .sheet .meta { margin-top: 11px; font-size: 15px; line-height: 1.25; }
-:root[lang="kn"] .sheet .meta { margin-top: 14px; } /* its letters stand high in their line */
+:root:is([lang="kn"], [lang="hi"]) .sheet .meta { margin-top: 14px; } /* its letters stand high in their line */
 .sheet .notice { margin-top: 8px; font-size: 16px; }
 .sheet .foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .sheet .foot .pair { display: contents; }
@@ -91,7 +91,7 @@
 .sheet .foot .hold { flex: 0 0 50px; padding: 0; }
 .sheet .foot .big { min-height: 64px; font-size: 21px; }
 .sheet .wall > .foot:first-child { margin-top: 0; }
-:root[lang="kn"] .sheet .foot button { font-size: 15.5px; }
+:root:is([lang="kn"], [lang="hi"]) .sheet .foot button { font-size: 15.5px; }
 
 /* ---- a question, where the sentence stood. What the book says has its own letters (--booktype); she and Svaram have the others ---- */
 .asks { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 0; padding: 8px var(--side) 0 27px; }
@@ -114,11 +114,11 @@
 .asks .book { min-height: 0; margin: 12px 3px 6px 0; }
 .asks .rests .cover { width: 46px; }
 .asks h1.headline { font: 400 30px/1.2 var(--booktype); }
-:root[lang="kn"] .asks h1.headline { font-size: 26px; line-height: 1.42; }
+:root:is([lang="kn"], [lang="hi"]) .asks h1.headline { font-size: 26px; line-height: 1.42; }
 .asks .headline + .answer { margin-top: 8px; font-size: 20px; font-weight: 400; }
 .asks .of-no { width: 44px; height: 44px; margin: 0 0 8px -4px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); border: 2px solid var(--ink); }
-:root[lang="kn"] .asks .spoken { font-size: 26px; line-height: 1.44; }
-:root[lang="kn"] .asks .spoken.long { font-size: 20px; line-height: 1.5; }
+:root:is([lang="kn"], [lang="hi"]) .asks .spoken { font-size: 26px; line-height: 1.44; }
+:root:is([lang="kn"], [lang="hi"]) .asks .spoken.long { font-size: 20px; line-height: 1.5; }
 
 /* she speaks: the microphone large in the middle, a picture and no press. Its place and its size are those of the phone alone, so that it stands still when it is lit and when her words come */
 .speaks { --size: clamp(76px, 14dvh, 116px); display: flex; flex-direction: column; align-items: center; min-height: 0; margin-right: calc(27px - var(--side)); padding-top: clamp(12px, 7.2dvh, 60px); text-align: center; }
@@ -172,8 +172,8 @@
 .face::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--paper-low); }
 .face .person { position: absolute; left: -18%; top: -3%; width: 133%; height: auto; clip-path: inset(0 14% 34% 13.6% round 0 0 38% 38%); }
 .face .of-figure { position: absolute; right: -4px; bottom: -2px; width: 14px; height: 14px; }
-:root[lang="kn"] .who li { font-size: 14px; gap: 5px; }
-:root[lang="kn"] .who .face { width: 34px; }
+:root:is([lang="kn"], [lang="hi"]) .who li { font-size: 14px; gap: 5px; }
+:root:is([lang="kn"], [lang="hi"]) .who .face { width: 34px; }
 .who.of-many { justify-content: center; gap: 2px; }
 .who.of-many li { flex: 0 1 40px; min-width: 0; }
 .who.of-many .face { width: 100%; }
@@ -198,11 +198,11 @@
 .sheet .asks-you .progress { margin-top: 32px; }
 .sheet .asks-you .progress.crowded-bar { margin-top: 45px; }
 .sheet .asks-you .foot { margin-top: 18px; }
-:root[lang="kn"] .sheet .asks-you h1 { font-size: 20px; line-height: 1.44; }
+:root:is([lang="kn"], [lang="hi"]) .sheet .asks-you h1 { font-size: 20px; line-height: 1.44; }
 
 @media (max-height: 740px) {
   :root .sheet { --now-size: 31px; }
-  :root[lang="kn"] .sheet { --now-size: 27px; }
+  :root:is([lang="kn"], [lang="hi"]) .sheet { --now-size: 27px; }
   .sheet .crown { height: 50px; padding-top: 2px; }
   .sheet .words, .sheet .words:is(.fits-2, .fits-3, .fits-4), .asks { padding-top: 4px; }
   .sheet .words { gap: 8px; }
@@ -234,7 +234,7 @@
   .sheet .foot button:not(.hold) > .sign { display: none; }
   .sheet .talks button { padding: 0 4px; font-size: 14px; }
   .who:not(.of-2, .of-3, .of-many) { --names: calc((100vw - 214px) / 3); gap: 3px; }
-  .who .face, :root[lang="kn"] .who .face { width: 30px; }
+  .who .face, :root:is([lang="kn"], [lang="hi"]) .who .face { width: 30px; }
   .asks .by { font-size: 16.5px; gap: 8px; }
   .asks .speaks h1.headline { font-size: 27px; }
 }
@@ -250,4 +250,4 @@
   main.sheet .field .speaks .large-mic.open-now { box-shadow: 0 0 0 5px var(--sheet), 0 0 0 12px var(--open); }
 }
 /* a club's name of two rows of Kannada has room beside Back on a low phone too */
-:root[lang="kn"] .sheet .crown .where { line-height: 1.34; }
+:root:is([lang="kn"], [lang="hi"]) .sheet .crown .where { line-height: 1.34; }

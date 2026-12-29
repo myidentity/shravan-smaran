@@ -105,6 +105,7 @@ SCREENS = {one.__name__: one for one in (
 
 
 def bring(name, server, code, opens, **phone):
+    server.speaks(code)
     the_book(server)
     then = SCREENS[name](server, code)
     page = opens(locale=f"{code}-IN", **phone)

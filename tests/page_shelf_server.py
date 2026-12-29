@@ -7,7 +7,7 @@ from aiohttp import web
 
 from book.shelf import load_shelf
 
-CODES = ("en", "kn")
+CODES = ("en", "kn", "hi")
 MOST_LETTERS = 300
 MOST_BYTES = 1_000_000  # of one recording
 SHELF = ("ask_shelf", "hear_shelf")

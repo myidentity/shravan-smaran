@@ -6,7 +6,7 @@ import { Line } from "./alone/line.js";
 import { Call } from "./call.js";
 import { Cards } from "./cards/model.js";
 import { InStep } from "./in_step.js";
-import { phoneLanguage } from "./languages.js";
+import { inOrder, offered, phoneLanguage } from "./languages.js";
 import { Letters } from "./letters/model.js";
 import { Microphone } from "./mic.js";
 import { Nights } from "./night.js";
@@ -15,7 +15,6 @@ import { Book } from "./sound.js";
 import { Discussion } from "./together/talk/model.js";
 
 const TROUBLE_STAYS = 8000;
-const READY = ["en", "kn"]; // until the server has said which
 
 export class Club extends InStep {
   constructor({ address, link, page, inviter, kept, draw }) {
@@ -118,7 +117,7 @@ export class Club extends InStep {
   }
 
   get languages() {
-    return this.state?.languages.ready ?? READY;
+    return this.state ? inOrder(this.state.languages.ready) : offered();
   }
 
   /** The language this page is shown in: on the way in the one pressed for, or the phone's. */

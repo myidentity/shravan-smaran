@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 
 from tests.page_browser import live, settle
+from tests.page_hindi import OF_PICTURES
 from tests.page_together_screens import CLUB, LONG_NAME
 from tests.page_writing_browser import FINISHED, WritingServer, keyboard, reader, to_the_field
 from tests.page_writing_browser import YOU as HER
@@ -110,6 +111,7 @@ SCREENS = {name: value for name, value in list(globals().items()) if name.starts
 
 def bring(name, club, code, phone, **more):
     """The page of a phone that shows this screen."""
+    club.speaks(code)
     club.name = CLUB[code]
     then = SCREENS[name](club, code)
     page = phone(locale=f"{code}-IN", wait="main", **more)
@@ -127,7 +129,7 @@ def pictures(folder, wanted):
     with sync_playwright() as play:
         browser = play.chromium.launch()
         for name in [name for name in SCREENS if not wanted or any(part == f"={name}" or part in name for part in wanted)]:
-            for code in ("en", "kn"):
+            for code in OF_PICTURES:
                 for look, high in (("light", 844), ("dark", 844), ("light", 664), ("dark", 664)):
                     _picture(browser, folder, name, code, look, high)
         browser.close()

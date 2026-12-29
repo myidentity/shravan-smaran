@@ -1,4 +1,4 @@
-"""Every screen of somebody who reads alone, in both languages: one language, none of the words that are for others, everything on
+"""Every screen of somebody who reads alone, in every language: one language, none of the words that are for others, everything on
 the screen, every press large enough, on a high phone and on a low one. Each group of screens is a test of its own."""
 
 import re
@@ -12,13 +12,14 @@ from tests.page_alone_presses import PAPER, WITH_CARDS
 from tests.page_alone_screens import SCREENS, TYPED, bring
 from tests.page_browser import LOW, PHONE, SMALL
 from tests.page_cards_screens import SCREENS as OF_THE_CARDS
+from tests.page_hindi import LANGUAGES, foreign
 from tests.phone import words_in
 
 pytestmark = pytest.mark.browser
 
-KANNADA, LATIN = re.compile("[\u0c80-\u0cff]"), re.compile("[A-Za-z]")
 NOT_FOR_HER = r"lines?|rooms?|links?|pass|passed|clubs?|wait|waiting|tonight|hours?|invited?|prices?|rupees?|consent|agree"
 NOT_FOR_HER_KN = "ಸಾಲು|ಕ್ಲಬ್|ಕಾಯ|ಲಿಂಕ್|ಗಂಟೆ|ರೂಪಾಯಿ|ಒಪ್ಪಿಗೆ|ಬೇರೆಯವರು|ಕರೆದಿದ್ದಾರೆ"
+NOT_FOR_HER_HI = "पंक्ति|लाइन|क्लब|इंतज़ार|लिंक|घंट|रुपय|सहमति|दूसरों|बुलाया"
 
 FITS = """() => {
   const faults = [], wide = innerWidth, high = innerHeight;
@@ -57,16 +58,16 @@ KEYBOARD = "() => { const open = document.documentElement.style; if (open.getPro
 PRESSES = "[...document.querySelectorAll('button[data-press]')].map((one) => one.dataset.press).join(' ')"
 
 
-CODES = pytest.mark.parametrize("code", ["en", "kn"])
+CODES = pytest.mark.parametrize("code", LANGUAGES)
 
 
 def look(name, code, alone, opens):
     page = bring(name, alone, code, opens, size=PHONE)
-    said = but_for_the_third_place(everything(page), code).replace(TYPED[code], "").replace("English", "").replace("ಕನ್ನಡ", "").replace("Allow", "")
-    said = said.replace(words_in(code)["back"]["waits"], "")  # it is the book that waits, for nobody has to
-    assert {"en": KANNADA, "kn": LATIN}[code].search(said) is None, said
+    said = but_for_the_third_place(everything(page), code)
+    said = said.replace(words_in(code)["back"]["waits"], "").replace(TYPED[code], "")  # it is the book that waits, for nobody has to
+    assert foreign(said, code, "Allow") == [], said
     assert not re.search(rf"\b({NOT_FOR_HER})\b", said, re.IGNORECASE), said
-    assert not re.search(NOT_FOR_HER_KN, said), said
+    assert not re.search(NOT_FOR_HER_KN, said) and not re.search(NOT_FOR_HER_HI, said), said
     assert page.evaluate("document.documentElement.lang") == code
     measure(page, name)
     for wide, high in (LOW, SMALL) if name in PAPER else (LOW,):

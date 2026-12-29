@@ -59,7 +59,7 @@ class EveningServer(TalkServer):
         return web.Response(text="<!doctype html><title>her own book</title>", content_type="text/html")
 
     async def _first(self, _):
-        return web.FileResponse(PAGE / "club.html")
+        return self.a_page("club.html")
 
     async def _evening(self, request):
         if self.file_fails:
@@ -86,7 +86,7 @@ class EveningServer(TalkServer):
 
     async def _push(self):
         if self.you is None or self.you["place"] == "door":
-            await self._send({"t": "visit", "languages": ["en", "kn"], **self.visit})
+            await self._send({"t": "visit", **self.visit, "languages": sorted(self.languages)})
         else:
             await self._send(self.state())
 

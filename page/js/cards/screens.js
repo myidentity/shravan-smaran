@@ -13,7 +13,7 @@ import { away, done, noneYet, notToday } from "./resting.js";
 
 const FEW_DAYS = 7;
 /** Letters from which a card of what she asked is set smaller, and smaller still, on its two sides. A Kannada letter is often two or three of them. */
-const LONG = { en: { front: [70, 150], back: [260, 450] }, kn: { front: [60, 130], back: [230, 400] } };
+const LONG = { en: { front: [70, 150], back: [260, 450] }, kn: { front: [60, 130], back: [230, 400] }, hi: { front: [60, 130], back: [230, 400] } };
 const SIZES = ["", "long", "long corner", "longest corner"]; // in the end the picture gives way too, into the corner
 const OF_THE_NIGHT = ["", "tight"]; // there the words are never so many (`book/cards.py`, LONGEST)
 

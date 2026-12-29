@@ -52,7 +52,7 @@
   .crown.told-first { padding-top: 12px; }
   .told-first .voice { display: none; } /* the lamps would hang over their heads */
   .led { --seat: 88px; } /* the two rows more of her page: the figures give them */
-  :root[lang="kn"] .led { --seat: 80px; }
+  :root:is([lang="kn"], [lang="hi"]) .led { --seat: 80px; }
   .led.crowd-of-it .told-first .promise-box p { display: none; } /* no room for it: the page is hers */
   .led.crowd-of-it .everybody { gap: 4px; }
   .led.crowd-of-it .face { width: 38px; }

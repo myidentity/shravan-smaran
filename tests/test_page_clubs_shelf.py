@@ -49,7 +49,7 @@ def test_a_name_and_a_sentence_stand_as_they_were_written_each_with_the_mark_of_
     clubs.stands([row("w-1", "ಅಪ್ಪಂದಿರ ಬಳಗ", about="We are 3 — ಅಪ್ಪಂದಿರು, ಮತ್ತು all of us read."), row("w-2", "आई", about="12."), row("w-3", "Each in theirs", about=BOTH), *THE_APPS])
     page = opens(code)
     first, second, own = (page.locator(f'.its-club[data-value="{one}"] .word-on > .own') for one in ("w-1", "w-2", "w-3"))
-    assert first.evaluate_all(MARKS) == [["kn", "ಅಪ್ಪಂದಿರ ಬಳಗ"], ["kn", "We are 3 — ಅಪ್ಪಂದಿರು, ಮತ್ತು all of us read."]] and second.evaluate_all(MARKS) == [["und-Deva", "आई"], ["en", "12."]]
+    assert first.evaluate_all(MARKS) == [["kn", "ಅಪ್ಪಂದಿರ ಬಳಗ"], ["kn", "We are 3 — ಅಪ್ಪಂದಿರು, ಮತ್ತು all of us read."]] and second.evaluate_all(MARKS) == [["hi", "आई"], ["en", "12."]]
     assert page.locator('.its-club[data-value="w-1"] .own .own').evaluate_all(MARKS) == [["en", "We are 3 —"], ["kn", " ಅಪ್ಪಂದಿರು, ಮತ್ತು"], ["en", " all of us read."]]
     assert own.last.evaluate("one => one.lang") == "kn" and own.first.evaluate("one => one.lang") == "en"
     assert own.last.inner_text() == BOTH, "both halves are seen, whatever language the page is in"

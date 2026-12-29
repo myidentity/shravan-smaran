@@ -9,8 +9,8 @@ button { user-select: none; -webkit-user-select: none; -webkit-tap-highlight-col
 .main[aria-disabled="true"] { opacity: 0.6; }
 .right { display: flex; align-items: center; }
 
-/* Anek's Kannada letters stand high in their line */
-:root[lang="kn"] .word-on { position: relative; top: 2px; }
+/* the Kannada letters of Anek stand high in their line, and its Devanagari ones */
+:root:is([lang="kn"], [lang="hi"]) .word-on { position: relative; top: 2px; }
 
 @media (prefers-color-scheme: dark) {
   .along::after { border-color: var(--paper); }
@@ -58,7 +58,7 @@ button { user-select: none; -webkit-user-select: none; -webkit-tap-highlight-col
 textarea.ask { display: block; resize: none; overflow-y: auto; }
 /* small beside a field: that the phone gave no microphone */
 .no-mic { margin-top: 10px; font-size: 16px; line-height: 1.34; font-weight: 500; color: var(--ink-soft); text-wrap: pretty; }
-:root[lang="kn"] .no-mic { font-size: 15px; line-height: 1.5; }
+:root:is([lang="kn"], [lang="hi"]) .no-mic { font-size: 15px; line-height: 1.5; }
 
 /* ---- the text ---- */
 .page { overflow-anchor: none; } /* her line is held by the page itself (eyes.js) */
