@@ -65,10 +65,12 @@ def where_from(book, language):
     return {"comes_from": book.comes_from[language]} if book.comes_from else {}
 
 
-def can_be_read(night):
-    """{the id of a book: how many of its nights are here}, of those alone of whose first part everything is here in every language that can be chosen. An id is the
-    book's key in the table of the books (`book/books.py`). `night`: the `book.reading.Night` that everybody holds, which knows of the others."""
-    return {one.book.key: len(one.nights) for one in night.books if not one.nights[0].missing(night.ready())}
+def can_be_read(night, language=None):
+    """{the id of a book: how many of its nights are here}, of those alone of whose first part everything is here in every language that all books are in. An id is the
+    book's key in the table of the books (`book/books.py`). `night`: the `book.reading.Night` that everybody holds, which knows of the others. `language`: for whoever reads this one, of
+    which more may be asked (`Night.for_reader`)."""
+    there = night.for_reader(language)
+    return {one.book.key: len(one.nights) for one in there.books if not one.nights[0].missing(there.whole_in())}
 
 
 @lru_cache

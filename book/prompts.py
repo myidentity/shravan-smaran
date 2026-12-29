@@ -150,6 +150,13 @@ WORDS_FOR_ENGLISH = {
 }
 
 
+# Whom one says तू, तुम or आप to, and of whom one speaks with respect: Marathi and English do not say it as Hindi must.
+HINDI = (
+    " In Hindi Shyam speaks of his mother, and of his aunt, with respect (थीं, उन्होंने, उनका). He calls her माँ and says तुम to her. "
+    "She says तू to him, never तुम, and calls him बेटा where a word of tenderness is wanted. What he says has a man's or a boy's verbs, what she says a woman's. "
+    "Take the words that people use today, not the Marathi ones, and end a sentence with ।."
+)
+
 NOT_PLAIN = "A line that is not one plain, whole sentence is wrong: say it anew as a storyteller would.\n"
 
 
@@ -166,12 +173,14 @@ class Told:
 
 
 TOLD = {
-    FIRST.key: Told(THE_STORY, OF_THE_NIGHT, MARATHI_TO_MIND, WORDS_FOR_ENGLISH, NOT_PLAIN),
+    FIRST.key: Told(THE_STORY, OF_THE_NIGHT, MARATHI_TO_MIND, WORDS_FOR_ENGLISH, NOT_PLAIN, {"hi": HINDI}),
     "hungry_stones": Told(
         prompts_stones.THE_STORY, prompts_stones.OF_THE_NIGHT, prompts_stones.BENGALI_TO_MIND, prompts_stones.WORDS_FOR_ENGLISH, prompts_stones.NOT_PLAIN,
         in_language={"hi": prompts_stones.FOR_HINDI},
     ),  # fmt: skip
-    "koti_chennaya": Told(prompts_koti.THE_STORY, prompts_koti.OF_THE_NIGHT, prompts_koti.KANNADA_TO_MIND, prompts_koti.WORDS_FOR_ENGLISH, prompts_koti.NOT_PLAIN),
+    "koti_chennaya": Told(
+        prompts_koti.THE_STORY, prompts_koti.OF_THE_NIGHT, prompts_koti.KANNADA_TO_MIND, prompts_koti.WORDS_FOR_ENGLISH, prompts_koti.NOT_PLAIN, prompts_koti.IN_LANGUAGE
+    ),
 }
 
 

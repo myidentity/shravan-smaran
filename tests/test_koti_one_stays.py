@@ -1,7 +1,9 @@
 """Nothing of the third book's first milestone changed when the second came: its lines in both languages, its times, its cards, who speaks and who is who, its pictures, and the pages it was cut from,
-byte for byte, but for one word on one card that was put right later. What is the whole book's gained rows and lost none: `test_koti_pages.py`, `test_koti_names.py`, `test_koti_two_voices.py`."""
+byte for byte, but for one word on one card that was put right later. Hindi came after both, in files of its own and in rows beside the others: these are taken away here, and what is left is what it was. What is the whole book's gained rows and lost none: `test_koti_pages.py`, `test_koti_names.py`, `test_koti_two_voices.py`."""
 
 import hashlib
+import json
+import re
 
 from book.books import BOOKS
 from book.cards import load_cards
@@ -12,15 +14,25 @@ THE_BALLALA = {"ಬಲ್ಲಾಳನು ದೇಯಿಯನ್ನು ಏಕೆ �
 AS_THEY_WERE = "3fb515ad84df7b9267e794b6305d35df7faf51e3d4a8ee9ddae4e7b357367db1"  # of the name and the SHA-256 of each file
 
 
+HINDI_BESIDE = re.compile(rb',\n\s*"hi": [^\n]*(?=\n)')  # the last row of its place, on one line
+NOT_MADE = {"text": False, "sound": False, "minutes": None}
+
+
 def files_of_the_first():
     typed = [f"source/typed/{name}.wikitext" for name in (*range(10, 15), "title")]
     pages = [f"source/page_{number:03d}.json" for number in range(1, 6)]
-    return sorted([*typed, *pages, *(str(path.relative_to(FOLDER)) for path in (*FOLDER.glob("night-01.*"), *(FOLDER / "pictures" / "night-01").iterdir()))])
+    return sorted([*typed, *pages, *(str(path.relative_to(FOLDER)) for path in (*FOLDER.glob("night-01.*"), *(FOLDER / "pictures" / "night-01").iterdir()) if ".hi." not in path.name)])
 
 
 def as_it_was(name):
-    """The bytes of a file, with the two texts of that card as they were made."""
+    """The bytes of a file without its Hindi, and with the two texts of that card as they were made."""
     text = (FOLDER / name).read_bytes()
+    if name.endswith(".made.json"):
+        said = json.loads(text)
+        said["languages"]["hi"]["parts"]["1"] = NOT_MADE
+        return (json.dumps(said, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
+    if name.endswith(".json") and "/" not in name:
+        text = HINDI_BESIDE.sub(b"", text)
     if name == CARDS:
         for now, before in THE_BALLALA.items():
             assert text.count(f'"{now}"'.encode()) == 1, now

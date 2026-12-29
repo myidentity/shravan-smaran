@@ -35,6 +35,10 @@ class Evening:
     def turn(self, number):
         return next((turn for turn in self.turns if turn.number == number), None)
 
+    def speaks(self, language):
+        """Whether every turn has words in this language: a reader of one in which it has not finds no open evening, and it stays as it is for all others."""
+        return all(turn.said.get(language, "").strip() for turn in self.turns)
+
 
 def evening_file(part, folder=FOLDER):
     return Path(folder) / f"{NIGHT}.part-{part}.evening.json"
@@ -46,7 +50,8 @@ def turn_sound(sounds, language, number):
 
 
 def load_evening(path, first, last, languages=()):
-    """The file of a part that goes from line `first` to `last`, or None where there is none. A wrong one is refused."""
+    """The file of a part that goes from line `first` to `last`, or None where there is none. A wrong one is refused, and one that has no words in one of `languages`:
+    those that it must have. Of any other language ask `Evening.speaks`."""
     path = Path(path)
     if not path.exists():
         return None

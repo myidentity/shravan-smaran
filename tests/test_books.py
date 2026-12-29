@@ -51,13 +51,16 @@ def test_a_row_may_have_a_number_of_five_digits_and_no_more():
 # The first book is as it was
 
 
+AS_BEFORE = [code for code in find_names.SCRIPTS if code != "hi"]
+
+
 def every_prompt():
-    """Everything the model is told for the first book: each batch of both nights, in every language."""
+    """Everything the model is told for the first book: each batch of both nights, in every language but Hindi, which has words of its own since Night Two is in it."""
     for number in night.NIGHTS:
         marathi = night.lines_in("mr", night=number)
         for some in rows.batches(marathi):
             given = rows.as_rows(marathi, some)
-            for code in find_names.SCRIPTS:
+            for code in AS_BEFORE:
                 names = names_in(some, marathi, names_for(code))
                 yield prompts.translate_task(code, some, names, given, from_english=code != "en", night=number)
                 yield prompts.translate_request(given, "" if code == "en" else "1\tx", "around", {some[0]: "wrong"})
@@ -65,14 +68,14 @@ def every_prompt():
                 yield prompts.second_read_task(code, names, given, doubted=True, night=number)
                 yield prompts.second_read_request(given, "1\tx", given, code, "around", {})
     yield find_names.find_task()
-    yield from (find_names.spell_task(code, [1, 2]) for code in find_names.SCRIPTS)
+    yield from (find_names.spell_task(code, [1, 2]) for code in AS_BEFORE)
 
 
 def test_what_the_model_is_told_for_the_first_book_is_to_the_letter_what_it_was():
-    """All 1,198 of them, hashed when there was no second book."""
+    """All 1,027 of them, hashed before Hindi had words of its own; with the Hindi ones, 1,198 had been hashed when there was no second book, and were the same."""
     told = list(every_prompt())
-    assert len(told) == 1198
-    assert hashlib.sha256("\0".join(told).encode("utf-8")).hexdigest() == "418290c738a3d7a9a6309de446756ffe9c4dce51b6cc05767f63e6d3e452d5bf"
+    assert len(told) == 1027
+    assert hashlib.sha256("\0".join(told).encode("utf-8")).hexdigest() == "365dc224771307408e85cf89b31f2da8ab6f9b0b26dd8498248ba6bf20efdb10"
 
 
 def test_whoever_names_no_book_means_the_first():

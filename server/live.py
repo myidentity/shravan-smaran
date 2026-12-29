@@ -22,6 +22,7 @@ from server.her_call import HerCalls
 from server.leaving import Leaving
 from server.letters import Letters
 from server.letters_kept import LettersKept
+from server.limits import CLUBS, EVENINGS
 from server.messages import CARD_MOVES, DISCUSSION_MOVES, DOOR_MOVES, LETTER_MOVES, MOVES, MOVES_ALONE, WITHOUT_ANSWER, understood
 from server.minutes import Minutes
 from server.moves import READING_PLACES, Full, Refused
@@ -70,7 +71,6 @@ class Times:
 class Live(WhosePage, Watching):
     def __init__(self, store, moves, cards, calls, clock, times, limits, written, letter_road=None):
         self.store, self.moves, self.cards, self.calls, self.clock, self.times = store, moves, cards, calls, clock, times
-        self.languages = {"ready": moves.ready, "not_yet": moves.not_yet}
         self.silent_in = limits.only_when_asked()
         self.pages, self.made = set(), None  # `made`: the word of the page's files (made.py), which whoever starts the server gives
         self.page_of = {}  # person: their one page
@@ -91,8 +91,8 @@ class Live(WhosePage, Watching):
             comes_by=self.comes_by, club_light=lambda person: self.letters.kept.light(person),
         )
         self.guard = getattr(written, "guard", None)  # a stand-in for the answers in writing may have none: then nothing passes
-        self.letters = Letters(self, LettersKept(store, moves.night, clock, limits.letters_a_person), letter_road)
-        evenings = Evenings(store, moves.night, clock, times.count, cards, allowance, written.a_visit_is_left)
+        self.letters = Letters(self, LettersKept(store, moves.night, clock, limits.letters_a_person, moves.offered.in_(CLUBS)), letter_road)
+        evenings = Evenings(store, moves.night, clock, times.count, cards, allowance, written.a_visit_is_left, moves.offered.in_(EVENINGS))
         self.open_evening = OpenEvening(self, evenings, addresses, self._later, self._ask_livekit)
         self.starting, self.club_page, self.club_shelf = Starting(self, addresses), ClubPage(self), ClubShelf(self, addresses)
         self.stirs = {}  # club: a word that changes when somebody in its room stirs
@@ -310,14 +310,14 @@ class Live(WhosePage, Watching):
         club, people, now = self.store.club(club), self.store.people(club), self.clock()
         enough, spent = self.minutes.are_over(club.id), self.is_spent(club)
         self._keep_time(club)
-        here = self.have_a_page()
+        here, languages = self.have_a_page(), {"ready": self.moves.offered.at(club), "not_yet": self.moves.not_yet}
         for page in [page for page in self.pages if page.club == club.id]:
             ask = self.store.newest_ask(page.person) if page.person else None
             stirred = self.stirs.get(club.id)
             cards = self.cards.summary(page.person) if page.person else NONE
             talk = self.talks.shown(people, page.person, here, enough)
             state = state_for(
-                club, people, page.person, self.left_out, self.languages, ask and ask.number, stirred, talk, enough, cards,
+                club, people, page.person, self.left_out, languages, ask and ask.number, stirred, talk, enough, cards,
                 self.silent_in, spent, now, self.moves.night,
             )
             if way_of(club) == EVENING:

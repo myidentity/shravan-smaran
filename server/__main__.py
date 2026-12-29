@@ -12,6 +12,7 @@ from functools import partial
 
 from aiohttp import web
 
+from book.languages import EVERYWHERE, LANGUAGES
 from book.night import NIGHTS
 from book.reading import Night
 from book.sarvam import KEY_NAME, Plain, run_plainly, tell
@@ -67,10 +68,28 @@ def _say_which_nights(night):
     here = [str(one.number) for one in night.nights]
     tell(f"The nights that are here: {' and '.join(here)}.")
     if after := next((number for number in NIGHTS if number > len(here)), None):
-        tell(f"Night {after} {_is_not_here(night.in_the_making(after).missing(night.ready()))}")
+        tell(f"Night {after} {_is_not_here(night.in_the_making(after).missing(night.whole_in()))}")
     for book in night.beside:
-        gone = book.nights[0].missing(night.ready())
+        gone = book.nights[0].missing(night.whole_in())
         tell(f"The book {book.book.key} {_is_not_here(gone) if gone else f'is here too: {len(book.nights)} of its nights.'}")
+
+
+def _say_what_is_beside(night):
+    """The same of each language that is offered beside those that everything is in: what lacks something in it is missed by its readers alone."""
+    for code in night.offered:
+        if code in EVERYWHERE:
+            continue
+        name = LANGUAGES[code].name
+        if code not in night.ready():
+            tell(f"{name} is offered, and nobody can choose it: Night 1 {_is_not_here(night.in_the_making(1).missing([code]))}")
+            continue
+        for book in night.books:
+            theirs = next((one for one in night.for_reader(code).books if one.book is book.book), None)
+            if theirs is None or len(theirs.nights) < len(book.nights):
+                after = 1 if theirs is None else len(theirs.nights) + 1
+                tell(f"In {name} night {after} of the book {book.book.key} {_is_not_here(book.in_the_making(after).missing([code]))}")
+            else:
+                tell(f"In {name} the book {book.book.key} is here too: {len(theirs.nights)} of its nights.")
 
 
 def _is_not_here(gone):
@@ -79,6 +98,7 @@ def _is_not_here(gone):
 
 def _serve(args, env, night, times, written_answers, clock):
     calls, limit, limits = Calls(livekit(env), agent_name(env)), _rupees(args.limit), limits_of(args)
+    night = night or Night(offered=limits.offered())
     _must_have_sarvams_key(env)
     word = keepers_word(env)
     night.pictures()  # a table that is wrong is said here, and not to the first reader
@@ -86,6 +106,7 @@ def _serve(args, env, night, times, written_answers, clock):
     make_written = partial(written_answers, env, db_path=args.db, night=night, limit=limit, limits=limits, clock=clock)
     make_keeper = partial(keepers_page, word, key=env[KEY_NAME].strip(), night=night, limit=limit, limits=limits, clock=clock, behind_a_proxy=args.behind_a_proxy)
     _say_which_nights(night)
+    _say_what_is_beside(night)
     tell("The keeper's page is here, for whoever has its word." if word else "There is no keeper's page: KEEPERS_WORD is not set.")
     try:
         web.run_app(
@@ -105,7 +126,7 @@ def main(argv=None, env=None, night=None, times=Times(), written_answers=written
     args = _arguments(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s: %(message)s")
     env = os.environ if env is None else env
-    return run_plainly(lambda: _serve(args, env, night or Night(), times, written_answers, clock))
+    return run_plainly(lambda: _serve(args, env, night, times, written_answers, clock))
 
 
 if __name__ == "__main__":

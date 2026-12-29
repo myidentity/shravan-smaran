@@ -3,6 +3,7 @@
     python -m worker.open_evening                               (sends nothing: says what it costs at most)
     python -m worker.open_evening --limit RUPEES --yes          (the words in the other languages, and the check: sends, and costs)
     python -m worker.open_evening --sounds --limit RUPEES --yes (their voices: sends, and costs)
+    python -m worker.open_evening --into hi ...                 (any of the three for this one language alone, which nobody can choose yet: nothing of the others is touched)
 
 The English is written by hand into the file beside the book (`book/evening.py`) and read against the lines. The first run puts it into the other languages, on
 the road of a card; a turn that has its words is left as it is. Then each turn goes through the check that the talk uses (`worker/discussion/facts.py`), as it will
@@ -20,6 +21,7 @@ from pathlib import Path
 from sarvamai import AsyncSarvamAI
 
 from book.evening import evening_file, turn_sound
+from book.languages import LANGUAGES
 from book.ledger import DATA, LEDGER
 from book.prices import rupees, speech_cost
 from book.reading import Night
@@ -44,20 +46,20 @@ def _arguments(argv):
     parser.add_argument("--limit", help="rupees: nothing is sent once the ledger's sum would pass them")
     parser.add_argument("--yes", action="store_true", help="really send it (this costs); without it nothing is sent")
     parser.add_argument("--sounds", action="store_true", help="make their voices; the words must have been checked before")
+    parser.add_argument("--into", choices=[code for code in LANGUAGES if code != "en"], help="this language alone, whether it can be chosen yet or not")
     parser.add_argument("--only", type=int, help="check only the turn of this number")
     parser.add_argument("--times", type=int, default=TIMES, help=f"how often each turn is checked in each language ({TIMES})")
     return parser.parse_args(argv)
 
 
-async def _words(night, told, file, client, purse, only, times):
-    languages = [code for code in night.ready() if code != "en"]
+async def _words(night, told, file, client, purse, languages, only, times):
     for row in told["turns"]:
         for language in languages:
             if language not in row["said"]:
                 row["said"][language] = await into_the_others(row["said"]["en"], language, night, client, purse, tell)
                 file.write_text(json.dumps(told, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    turns = [turn for turn in Night(night.folder, night.sounds, night.part).evening().turns if only in (None, turn.number)]
-    rows = await how_often(turns, night, client, purse, times)
+    turns = [turn for turn in Night(night.folder, night.sounds, night.part, night.words).evening().turns if only in (None, turn.number)]
+    rows = await how_often(turns, languages, night, client, purse, times)
     for row in rows:
         lines = ", ".join(str(line) for line in row["settled_by"]) or "none"
         tell(f"Turn {row['turn']} in {row['language']}: put right {row['put_right']} of {row['times']} times, by line {lines}; {row['failed']} failed.")
@@ -66,13 +68,13 @@ async def _words(night, told, file, client, purse, only, times):
 
 def _run(args, env, night, make_client, data):
     file = evening_file(night.part, night.folder)
-    told = json.loads(file.read_text(encoding="utf-8"))
+    told, languages = json.loads(file.read_text(encoding="utf-8")), [args.into] if args.into else night.ready()
     if args.sounds:
-        waiting = [(t, code) for t in night.evening().turns for code in night.ready() if not turn_sound(night.sounds, code, t.number).exists()]
+        waiting = [(t, code) for t in night.evening().turns for code in languages if not turn_sound(night.sounds, code, t.number).exists()]
         tell(f"{len(waiting)} sounds, which cost {rupees(speech_cost(sum(len(turn.said[code]) for turn, code in waiting)))}.")
     else:
         tell(f"Each turn goes through the check {args.times} times in each language: about "
-             f"{rupees(A_CHECK * args.times * (1 if args.only else len(told['turns'])) * len(night.ready()))}.")
+             f"{rupees(A_CHECK * args.times * (1 if args.only else len(told['turns'])) * len(languages))}.")
     if not args.yes:
         tell(NOTHING_WAS_SENT)
         return
@@ -84,7 +86,7 @@ def _run(args, env, night, make_client, data):
         client = make_client(env)
         if args.sounds:
             return await say_them(waiting, night, told, file, client, purse)
-        return await _words(night, told, file, client, purse, args.only, args.times)
+        return await _words(night, told, file, client, purse, languages, args.only, args.times)
 
     try:
         came = asyncio.run(work())
