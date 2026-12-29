@@ -10,3 +10,15 @@
 .sheet .crown .to-help + .right { margin-left: auto; }
 .tabs .to-help { display: inline-flex; align-items: center; font-family: var(--text); white-space: nowrap; }
 @media (max-width: 359px) { .tabs:has(.to-help) .says-so { right: -5px; } } /* five places: the light keeps off the sign that it belongs to */
+
+/* What somebody asks who is lost at this moment: one quiet line behind the sentence that it is about, with the room of a finger around it. */
+.lost { position: relative; z-index: 2; flex: none; align-self: flex-start; margin: 2px 0 0; font: 400 16px/1.3 var(--text); color: inherit; text-align: start; }
+.lost a { display: inline-block; padding: 11px 6px 11px 0; color: inherit; touch-action: manipulation; }
+.lost u { text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.lost a:focus-visible { outline: 3px solid var(--fig); border-radius: 8px; }
+.wall > .lost { color: var(--ink-soft); }
+.wall > .lost:is(.new_here, .take_back) { align-self: auto; text-align: center; font-size: 15.5px; }
+.wall > .lost.new_here { margin: 0 0 -8px; }
+.promise-box > .lost { margin-top: 0; margin-bottom: -10px; }
+.of-the-rest + .lost, .read-when + .lost { margin: -4px 0; }
+@media (max-height: 700px) { .lost:not(.how_allow, .why_not, .what_now, .why_over) { display: none; } } /* no room: the way to the help stands there all the same */

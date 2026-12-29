@@ -56,3 +56,15 @@ export function helpedBy(club) {
   if (screen === clubPage) return club.state.club.kind === "letters" ? "letters" : "club";
   return HELP.get(screen);
 }
+
+/** What somebody may ask at this moment who does not know their way, as in `../alone/view.js`. */
+export function lostAt(club) {
+  switch (pick(club)) {
+    case guest: return "what_is_this";
+    case noSuchClub: case full: return "no_club";
+    case noMicrophone: return "how_allow";
+    case here: case alone: return club.state.over ? "nobody_came" : "nobody";
+    case writing: return "take_back";
+    default: return null;
+  }
+}

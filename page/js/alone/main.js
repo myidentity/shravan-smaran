@@ -27,7 +27,7 @@ import { fetchPlates } from "./plates.js";
 import { PRESSES } from "./presses.js";
 import { partName } from "./screens/frame.js";
 import { runsOn } from "./screens/question.js";
-import { helpedBy, screen } from "./view.js";
+import { helpedBy, lostAt, screen } from "./view.js";
 
 const LOOK = 250; // milliseconds between two looks at the clock
 const app = document.getElementById("app");
@@ -73,7 +73,7 @@ function draw() {
   document.documentElement.lang = code;
   document.title = words("app");
   const focused = document.activeElement;
-  fit(() => put(app, screen(reader, say, words("app")), (button) => appeared(button, running || first), (wanted) => leadsToHelp(wanted, helpedBy(reader), code, words)));
+  fit(() => put(app, screen(reader, say, words("app")), (button) => appeared(button, running || first), (wanted) => leadsToHelp(wanted, { part: helpedBy(reader), ask: lostAt(reader) }, code, words)));
   clear(app);
   runsOn(app);
   colourBar(app);

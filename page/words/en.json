@@ -276,7 +276,23 @@
  },
  "help": {
   "word": "Help",
-  "label": "Help, on a page of its own"
+  "label": "Help, on a page of its own",
+  "asks": {
+   "new_here": "New here? See how it works",
+   "what_milestone": "What is a milestone?",
+   "why_not": "Why not?",
+   "how_allow": "How do I allow it?",
+   "what_now": "What can I do now?",
+   "no_club": "What can I do now?",
+   "nobody_came": "What can I do now?",
+   "why_over": "Why is that?",
+   "which_books": "Which books can I open?",
+   "what_cards": "What are the cards for?",
+   "which_way": "Which one suits us?",
+   "what_is_this": "What is this?",
+   "nobody": "What if nobody comes?",
+   "take_back": "Can I take it back?"
+  }
  },
  "cards": {
   "read_it": "Read it to me",

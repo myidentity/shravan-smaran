@@ -32,7 +32,7 @@ STANDS = """() => {
   const inTheFoot = [...document.querySelectorAll(".tabs :is(.word-on, .says-so)")].map(box);
   const top = document.elementFromPoint((mine[0] + mine[2]) / 2, (mine[1] + mine[3]) / 2);
   const said = { mine, meets, isOnTop: link.contains(top), cut: Boolean(word && word.scrollWidth > word.clientWidth + 1), wide: document.documentElement.scrollWidth, high: innerHeight,
-    href: link.href, target: link.target, rel: link.rel, label: link.getAttribute("aria-label"), word: word?.innerText ?? null, isAtTheFoot: Boolean(link.closest(".tabs")), many: document.querySelectorAll("a").length, with: parts(), touch: inTheFoot.some((one, k) => inTheFoot.slice(k + 1).some((other) => over(one, other))) };
+    href: link.href, target: link.target, rel: link.rel, label: link.getAttribute("aria-label"), word: word?.innerText ?? null, isAtTheFoot: Boolean(link.closest(".tabs")), many: document.querySelectorAll("a:not(.lost a)").length, with: parts(), touch: inTheFoot.some((one, k) => inTheFoot.slice(k + 1).some((other) => over(one, other))) };
   link.style.display = "none";
   said.without = parts();
   link.style.display = "";

@@ -19,7 +19,7 @@ import { hasWords, loadWords, speaker } from "../words.js";
 import { Evening } from "./model.js";
 import { PRESSES } from "./presses.js";
 import { CLUBS_CAN_BE_STARTED } from "./starts.js";
-import { helpedBy, screen } from "./view.js";
+import { helpedBy, lostAt, screen } from "./view.js";
 
 const LOOK = 250; // milliseconds between two looks at the clock
 const app = document.getElementById("app");
@@ -59,7 +59,7 @@ function draw() {
   document.documentElement.lang = code;
   document.title = words("app");
   const focused = document.activeElement;
-  fit(() => put(app, screen(evening, say, words("app")), (button) => appeared(button, running || first || evening.busy !== null), (wanted) => leadsToHelp(wanted, helpedBy(evening), code, words)));
+  fit(() => put(app, screen(evening, say, words("app")), (button) => appeared(button, running || first || evening.busy !== null), (wanted) => leadsToHelp(wanted, { part: helpedBy(evening), ask: lostAt(evening) }, code, words)));
   clear(app);
   colourBar(app);
   pictures.ready(evening.night, evening.state ? evening.line : evening.night?.last);

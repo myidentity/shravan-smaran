@@ -31,3 +31,10 @@ export function helpedBy(evening) {
   const screen = pick(evening);
   return screen === awaited ? null : [aClubOfHerOwn, theClubs].includes(screen) ? "club" : "evening";
 }
+
+/** What somebody may ask at this moment who does not know their way, as in `../alone/view.js`. */
+export function lostAt(evening) {
+  const screen = pick(evening);
+  if (screen === aClubOfHerOwn) return evening.starting.step === "how" ? "which_way" : null;
+  return screen === theClubs && evening.clubs.phase === "refused" ? "how_allow" : null;
+}

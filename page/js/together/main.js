@@ -23,7 +23,7 @@ import { meets } from "./hour.js";
 import { PRESSES } from "./presses.js";
 import { measuresTheLine } from "./talk/across.js";
 import { keepsTheField } from "./talk/field.js";
-import { helpedBy, screen } from "./view.js";
+import { helpedBy, lostAt, screen } from "./view.js";
 
 const BLOCKS = ["together", "club_page"]; // of the words
 const LOOK = 250; // milliseconds between two looks at the clock
@@ -92,7 +92,7 @@ function draw() {
   const focused = document.activeElement;
   const still = holdsStill(app);
   fit(() => {
-    put(app, screen(club, say, words("app")), (button) => appeared(button, running || first || club.busy !== null), (wanted) => leadsToHelp(wanted, helpedBy(club), code, words));
+    put(app, screen(club, say, words("app")), (button) => appeared(button, running || first || club.busy !== null), (wanted) => leadsToHelp(wanted, { part: helpedBy(club), ask: lostAt(club) }, code, words));
     measuresTheLine(app);
   });
   still(club);

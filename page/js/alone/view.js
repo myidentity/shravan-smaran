@@ -6,6 +6,7 @@ import { html } from "../html.js";
 import { screen as ofACard } from "../cards/screens.js";
 import { screen as ofWhatSheKept } from "../kept/screens.js";
 import { screen as ofTheShelf } from "../shelf/screens.js";
+import { isNotYet } from "./not_yet.js";
 import { draw } from "./parts.js";
 import { between, ended, listening, stopped } from "./screens/book.js";
 import { allOfIt, piece } from "./screens/aside.js";
@@ -54,4 +55,22 @@ export function helpedBy(reader) {
   const screen = pick(reader);
   if (screen === awaited) return reader.books.hasTurned ? "trouble" : null; // the foot stands there already
   return screen === typing ? (reader.question.noMic ? "microphone" : "ask") : HELP.get(screen);
+}
+
+/** What came of an asking of the shelf, by its `phase`. */
+const OF_THE_SHELF = { refused: "how_allow", nothing: "which_books", enough: "why_over" };
+
+/** What somebody may ask at this moment who does not know their way (`ASKS` in `../help.js`), or null: whoever is here for the first time, whom the microphone, the book or the day has said no, and at the end of a milestone. */
+export function lostAt(reader) {
+  const { question, shelf, cards } = reader;
+  switch (pick(reader)) {
+    case first: return reader.you || reader.books.open ? null : "new_here";
+    case typing: return question.noMic && "how_allow";
+    case over: return question.words === "over_calls" ? "what_now" : "why_over";
+    case answered: case asked: return isNotYet(reader) ? "why_not" : null;
+    case ended: case text: return "what_milestone"; // where the book goes no further here
+    case ofTheShelf: return shelf.one ? "which_books" : shelf.missed ? "what_now" : OF_THE_SHELF[shelf.phase] ?? null;
+    case itsCards: return cards.told && !cards.told.finished ? "what_cards" : null;
+    default: return null;
+  }
 }
