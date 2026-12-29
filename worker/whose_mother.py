@@ -9,7 +9,8 @@ from book.hindi import ENDS, BEGINS, alone, freely
 KANNADA = "\u0c80-\u0cff"
 HINDI = "\u0900-\u0963\u0970-\u097f"
 MOTHER_IN_HINDI = "(?:माँ|अम्माँ|अम्मा|अम्मी|मम्मी|मम्मा|माता|माई)(?:[ -]?जी)?(?:[ -](?:पिता|बाप)(?:[ -]?जी)?)?"
-OWN_OF_MINE_OR_YOURS = "(?:मैं|मैंने|हम|हमने|तू|तूने|तुम|तुमने|आप|आपने) (?:अपनी|अपने)"  # "his own mother" is said with the same word, of whoever does it
+# "His own mother" is said with the same word as "my own", so whoever does it must stand before it: "मैं उस दिन अपनी माँ के साथ था", and nobody else in between.
+OWN_OF_MINE_OR_YOURS = f"(?:मैं|मैंने|हम|हमने|तू|तूने|तुम|तुमने|आप|आपने) (?:(?!(?:कि|वह|वे|उसने|उन्होंने|श्याम|है|हैं|हूँ|हो)(?![{HINDI}]))[{HINDI}]+ ){{0,3}}(?:अपनी|अपने)"
 # Mine, yours or ours; then at most one word more, which is nobody's name; then any usual word for a mother.
 WORDS = {
     "en": re.compile(
