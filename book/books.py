@@ -153,7 +153,7 @@ BOOKS = {
             original="kn",
             line=20001,
             nights={1: OneNight(1, parts={1: KOTI.lines}, read=1, taken=KOTI), 2: OneNight(2, parts={1: KOTI_TWO.lines}, read=1, taken=KOTI_TWO)},
-            into=("en",),
+            into=("en", "hi"),
             at_once=11,
             apart="koti_chennaya",
             scanned=Scanned(

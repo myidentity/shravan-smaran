@@ -3,7 +3,8 @@
   "kind": "place",
   "spelled": {
    "kn": "ತುಳು",
-   "en": "Tulu"
+   "en": "Tulu",
+   "hi": "तुलु"
   },
   "stands_as": [
    "ತುಳು"
@@ -13,7 +14,8 @@
   "kind": "person",
   "spelled": {
    "kn": "ಬಂಗ",
-   "en": "Banga"
+   "en": "Banga",
+   "hi": "बंग"
   },
   "stands_as": [
    "ಬಂಗರು"
@@ -23,7 +25,8 @@
   "kind": "person",
   "spelled": {
    "kn": "ಚೌಟ",
-   "en": "Chauta"
+   "en": "Chauta",
+   "hi": "चौट"
   },
   "stands_as": [
    "ಚೌಟರು"
@@ -33,7 +36,8 @@
   "kind": "person",
   "spelled": {
    "kn": "ಆಜಿಲ",
-   "en": "Ajila"
+   "en": "Ajila",
+   "hi": "आजिल"
   },
   "stands_as": [
    "ಆಜಿಲ"
@@ -43,7 +47,8 @@
   "kind": "person",
   "spelled": {
    "kn": "ಸಾವಂತ",
-   "en": "Savanta"
+   "en": "Savanta",
+   "hi": "सावंत"
   },
   "stands_as": [
    "ಸಾವಂತರು"
@@ -53,7 +58,8 @@
   "kind": "office",
   "spelled": {
    "kn": "ಬಲ್ಲಾಳ",
-   "en": "Ballala"
+   "en": "Ballala",
+   "hi": "बल्लाल"
   },
   "stands_as": [
    "ಬಲ್ಲಾಳ"
@@ -63,7 +69,8 @@
   "kind": "place",
   "spelled": {
    "kn": "ಉಪ್ಪಿನಂಗಡಿ",
-   "en": "Uppinangadi"
+   "en": "Uppinangadi",
+   "hi": "उप्पिनंगडी"
   },
   "stands_as": [
    "ಉಪ್ಪಿನಂಗಡಿ"
@@ -73,7 +80,8 @@
   "kind": "place",
   "spelled": {
    "kn": "ಪಡುಮಲೆ",
-   "en": "Padumale"
+   "en": "Padumale",
+   "hi": "पडुमले"
   },
   "stands_as": [
    "ಪಡುಮಲೆ"
@@ -83,7 +91,8 @@
   "kind": "place",
   "spelled": {
    "kn": "ಪಂಜ",
-   "en": "Panja"
+   "en": "Panja",
+   "hi": "पंज"
   },
   "stands_as": [
    "ಪಂಜದಲ್ಲಿ"
@@ -93,7 +102,8 @@
   "kind": "place",
   "spelled": {
    "kn": "ಎಣ್ಮೂರು",
-   "en": "Enmuru"
+   "en": "Enmuru",
+   "hi": "एनमूरु"
   },
   "stands_as": [
    "ಎಣ್ಮೂರಲ್ಲಿ"
@@ -103,7 +113,8 @@
   "kind": "person",
   "spelled": {
    "kn": "ಪೆರುಮಾಳು",
-   "en": "Perumalu"
+   "en": "Perumalu",
+   "hi": "पेरुमालु"
   },
   "stands_as": [
    "ಪೆರುಮಾಳು"
@@ -113,7 +124,8 @@
   "kind": "person",
   "spelled": {
    "kn": "ಬೊಮ್ಮಯ್ಯ",
-   "en": "Bommaya"
+   "en": "Bommaya",
+   "hi": "बोम्मय्या"
   },
   "stands_as": [
    "ಬೊಮ್ಮಯ"
@@ -123,7 +135,8 @@
   "kind": "person",
   "spelled": {
    "kn": "ಅಮ್ಮಣ್ಣ",
-   "en": "Ammanna"
+   "en": "Ammanna",
+   "hi": "अम्मण्ण"
   },
   "stands_as": [
    "ಅಮ್ಮಣ್ಣ"
@@ -133,7 +146,8 @@
   "kind": "person",
   "spelled": {
    "kn": "ಸಾಯಿನ",
-   "en": "Sayina"
+   "en": "Sayina",
+   "hi": "सायिन"
   },
   "stands_as": [
    "ಸಾಯಿನ"
@@ -143,7 +157,8 @@
   "kind": "community",
   "spelled": {
    "kn": "ಬೈದ್ಯ",
-   "en": "Baidya"
+   "en": "Baidya",
+   "hi": "बैद्य"
   },
   "stands_as": [
    "ಬೈದ್ಯ"
@@ -153,7 +168,8 @@
   "kind": "person",
   "spelled": {
    "kn": "ದೇಯಿ",
-   "en": "Deyi"
+   "en": "Deyi",
+   "hi": "देई"
   },
   "stands_as": [
    "ದೇಯಿ"
@@ -163,7 +179,8 @@
   "kind": "community",
   "spelled": {
    "kn": "ಬೈದಿತಿ",
-   "en": "Baiditi"
+   "en": "Baiditi",
+   "hi": "बैदिति"
   },
   "stands_as": [
    "ಬೈದಿತಿ"
@@ -173,7 +190,8 @@
   "kind": "person",
   "spelled": {
    "kn": "ಕಾಂತಣ್ಣ",
-   "en": "Kanthanna"
+   "en": "Kanthanna",
+   "hi": "कान्तण्ण"
   },
   "stands_as": [
    "ಕಾಂತಣ್ಣ"
@@ -183,7 +201,8 @@
   "kind": "person",
   "spelled": {
    "kn": "ಮಲ್ಲಯ",
-   "en": "Mallaya"
+   "en": "Mallaya",
+   "hi": "मल्लय"
   },
   "stands_as": [
    "ಮಲ್ಲಯ"
@@ -193,7 +212,8 @@
   "kind": "office",
   "spelled": {
    "kn": "ಬುದ್ಧಿವಂತ",
-   "en": "Buddhivanta"
+   "en": "Buddhivanta",
+   "hi": "बुद्धिवंत"
   },
   "stands_as": [
    "ಬುದ್ಧಿವಂತ"
@@ -203,7 +223,8 @@
   "kind": "person",
   "spelled": {
    "kn": "ಕಿನ್ನಿದಾರು",
-   "en": "Kinnidaru"
+   "en": "Kinnidaru",
+   "hi": "किन्निदारु"
   },
   "stands_as": [
    "ಕಿನ್ನಿದಾರು"
@@ -213,7 +234,8 @@
   "kind": "person",
   "spelled": {
    "kn": "ಪಯ್ಯ",
-   "en": "Payya"
+   "en": "Payya",
+   "hi": "पय्य"
   },
   "stands_as": [
    "ಪಯ್ಯ"
@@ -223,7 +245,8 @@
   "kind": "custom",
   "spelled": {
    "kn": "ಕಂಬುಳ",
-   "en": "Kambula"
+   "en": "Kambula",
+   "hi": "कंबुला"
   },
   "stands_as": [
    "ಕಂಬುಳ"
@@ -233,7 +256,8 @@
   "kind": "community",
   "spelled": {
    "kn": "ಬಿಲ್ಲವ",
-   "en": "Billava"
+   "en": "Billava",
+   "hi": "बिल्लव"
   },
   "stands_as": [
    "ಬಿಲ್ಲರ"
@@ -243,7 +267,8 @@
   "kind": "god",
   "spelled": {
    "kn": "ಕೋಟೇಶ್ವರ",
-   "en": "Koteshwara"
+   "en": "Koteshwara",
+   "hi": "कोटेश्वर"
   },
   "stands_as": [
    "ಕೋಟೇಶ್ವರ"
@@ -253,7 +278,8 @@
   "kind": "person",
   "spelled": {
    "kn": "ಕೋಟಿ",
-   "en": "Koti"
+   "en": "Koti",
+   "hi": "कोटि"
   },
   "stands_as": [
    "ಕೋಟಿ"
@@ -263,7 +289,8 @@
   "kind": "god",
   "spelled": {
    "kn": "ಚೆನ್ನಿಗ",
-   "en": "Chenniga"
+   "en": "Chenniga",
+   "hi": "चेन्निग"
   },
   "stands_as": [
    "ಚೆನ್ನಿಗ"
@@ -273,7 +300,8 @@
   "kind": "person",
   "spelled": {
    "kn": "ಚೆನ್ನಯ",
-   "en": "Chennaya"
+   "en": "Chennaya",
+   "hi": "चेन्नय"
   },
   "stands_as": [
    "ಚೆನ್ನಯ"
@@ -283,7 +311,8 @@
   "kind": "community",
   "spelled": {
    "kn": "ಒಕ್ಕಲಿಗ",
-   "en": "Okkaliga"
+   "en": "Okkaliga",
+   "hi": "ओक्कलिग"
   },
   "stands_as": [
    "ಒಕ್ಕಲಿಗ"
@@ -293,7 +322,8 @@
   "kind": "place",
   "spelled": {
    "kn": "ಅನಿಲಜೆ",
-   "en": "Anilaje"
+   "en": "Anilaje",
+   "hi": "अनिलजे"
   },
   "stands_as": [
    "ಅನಿಲಜೆ"
@@ -303,7 +333,8 @@
   "kind": "place",
   "spelled": {
    "kn": "ಏರಜೆ",
-   "en": "Eraje"
+   "en": "Eraje",
+   "hi": "एरजे"
   },
   "stands_as": [
    "ಏರಜೆ"
