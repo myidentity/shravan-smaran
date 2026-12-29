@@ -7,7 +7,8 @@ import re
 
 from book.books import FIRST
 from book.languages import LANGUAGES
-from book.names import load_names, names_file, spelling_pattern
+from book.hindi import HINDI, finds
+from book.names import load_names, names_file
 from book.other_books import without_their_names
 from worker.checks import yes_or_no
 from worker.of_a_book import takes_for_ours
@@ -17,6 +18,7 @@ log = logging.getLogger(__name__)
 
 TRIES = 2
 SAME = 0.5
+EVERYDAY = {HINDI: ("धर्म", "मांग", "ज्येष्ठ")}  # names of the first book that are everyday words too ("religion", "a demand", "the eldest"): whether one stands there says nothing of a name
 
 PUT_INTO = """\
 You translate from English into {language}. You get an answer about a story; give the same in {language}, in plain words as
@@ -68,11 +70,15 @@ def _fault_of(text, english, language, given, book):
         return "a heading"
     if takes_for_ours(text, language, book):
         return "whose they are"
-    if set(names_in_it(text, language, book)) != set(names_in_it(english, "en", book)):
+    if not _same_names(names_in_it(text, language, book), names_in_it(english, "en", book), language):
         return "names"
     if not all(re.search(as_it_stands, text) for _, _, as_it_stands in _words_in(english, given)):
         return "a word of the book"
     return None
+
+
+def _same_names(there, in_english, language):
+    return {name for name in there if name.spelled[language] not in EVERYDAY.get(language, ())} == {name for name in in_english if name.spelled[language] not in EVERYDAY.get(language, ())}
 
 
 def _words_in(english, given):
@@ -85,7 +91,7 @@ def names_in_it(text, language, book=FIRST):
     """The names of this book in it. The longest is looked for first, so that Bhaurao is no Bhau, and Bhau beside him is one. A writer of the shelf is nobody of the story."""
     found, text = [], without_their_names(text, language, book.key)
     for name in sorted(load_names(names_file(book)), key=lambda one: -len(one.spelled[language])):
-        pattern = spelling_pattern(name, language)
+        pattern = finds(name, language)
         if pattern.search(text):
             found.append(name)
             text = pattern.sub(" ", text)

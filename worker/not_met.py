@@ -4,7 +4,7 @@ her, and an answer in which one of them stands all the same is not said to her: 
 
 from functools import lru_cache
 
-from book.names import spelling_pattern
+from book.hindi import finds
 
 
 def not_met(night, line):
@@ -30,8 +30,8 @@ def named_too_early(night, line, text, language, said=""):
     """A name in this text that somebody at this line has not met, as it stands there, or None. `said`: what they have said and were told already, in whichever
     language and letters: a name that they brought themselves tells them nothing new."""
     for name in not_met(night, line):
-        found = spelling_pattern(name, language).search(text)
-        if found and not any(spelling_pattern(name, code).search(said) for code in name.spelled):
+        found = finds(name, language).search(text)
+        if found and not any(finds(name, code).search(said) for code in name.spelled):
             return found[0]
     return None
 
@@ -39,6 +39,6 @@ def named_too_early(night, line, text, language, said=""):
 def names_a_stranger(night, line, text, language):
     """Whether it names a person whom somebody at this line has not met, whoever brought the name: of a later night, or of another book."""
     others = (book for book in night.books if book is not night.book_at(line))
-    return any(name.kind == "person" and spelling_pattern(name, language).search(text) for name in not_met(night, line)) or any(
+    return any(name.kind == "person" and finds(name, language).search(text) for name in not_met(night, line)) or any(
         book.names_somebody(text, language, book.nights[-1].last) for book in others
     )

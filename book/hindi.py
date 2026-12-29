@@ -23,6 +23,12 @@ def freely(words):
     return re.sub("[\u0901\u0902]", ANY_NASAL, words)
 
 
+def one_spelling(text):
+    """The text with each word in one of its spellings: for comparing whole texts, not for showing."""
+    text = unicodedata.normalize("NFC", text).replace(NUKTA, "").replace("\u0901", "\u0902")
+    return re.sub("[ङञणनम]\u094d(?=[क-भ])", "\u0902", text)
+
+
 def alone(words):
     """The same, where each stands as a word of its own."""
     return f"{BEGINS}(?:{freely(words)}){ENDS}"

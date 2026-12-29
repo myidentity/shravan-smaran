@@ -4,7 +4,7 @@ import pytest
 
 from tests.made_night import LINES, WHO
 from tests.worker_stand_ins import ANNA, BINA, CHITRA, club_in, notebook_of, press
-from worker.told import HOW_RELATED, told_to
+from worker.told import HOW_RELATED, HOW_RELATED_IN_HINDI, told_to
 
 SECRET = "zibbledorf"
 
@@ -60,6 +60,15 @@ def test_a_question_how_two_are_related_is_not_taken_word_for_word(db, made_nigh
         assert told(db, made_night, BINA, question, way=way).to_write[0]["content"].endswith(HOW_RELATED)
     for question in ("ಅವಳು ಯಾರು?", "Who is she?", "ಶ್ಯಾಮನಿಗೆ ದೊಡ್ಡವನಾದ ಮೇಲೆ ಏನಾಗಬೇಕು ಅಂತ ಆಸೆ?", "ಅವನಿಗೆ ಏನಾಗುತ್ತದೆ?"):
         assert "ಏನಾಗಬೇಕು" not in told(db, made_night, BINA, question, way=way).to_write[0]["content"], question
+
+
+@pytest.mark.parametrize("way", ["ear", "eye"])
+def test_nor_is_one_in_hindi(db, made_night, way):
+    """"देयी उनकी क्या लगती है?" says "what does she seem of theirs?"; "उसे क्या लगता है?" does ask what somebody thinks."""
+    for question in ("वह श्याम की क्या लगती है?", "वह श्याम का कौन लगता है", "भिका इस घर के क्या लगते थे?"):
+        assert told(db, made_night, BINA, question, way=way).to_write[0]["content"].endswith(HOW_RELATED_IN_HINDI), question
+    for question in ("श्याम को क्या लगता है?", "वह कौन है?", "उसे कैसा लगता है?", "माँ की बात उसे क्यों बुरी लगती है?"):
+        assert "लगना" not in told(db, made_night, BINA, question, way=way).to_write[0]["content"], question
 
 
 def test_a_question_with_braces_in_it_is_passed_on_as_it_is(db, made_night):
