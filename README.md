@@ -103,7 +103,7 @@ words herself finds them in the text, like plates in a book.
   Then letters: a few of the book's words did harm in them, and "Oh, poor thing!" came as "what a sin!". They are given those words no more ([letters](#letters)).
 - **29 December:** Hindi, for whoever reads alone. Both milestones of "Shyam's Mother" are read in it, the mother and the boy in voices of their own; it is asked in Hindi, aloud and in writing, and answers in Hindi; its cards, the shelf and every word of these screens are in it too. An option switches it on, and without it the app is
   as it was. Then the two other books in Hindi, and clubs that write: between Hindi and English letters are read in one's own language, between Hindi and Kannada they stay in their writer's words. "The Hungry Stones" was asked three questions in Hindi about what comes later in its second part and told one of them, so in Hindi it answers with its own line only.
-  What is in Hindi, what is not, and how well: [Hindi](#hindi).
+  Then clubs that meet and the open evening in Hindi: what others say in English or Kannada is read in Hindi, and what is said in Hindi is heard alone. What is in Hindi, what is not, and how well: [Hindi](#hindi).
 
 ## Run it
 
@@ -209,8 +209,8 @@ It never tells what comes later in the book. It never says of a book that is not
 
 ## Hindi
 
-`run.py start --languages en,kn,hi` offers Hindi beside English and Kannada to whoever reads alone, and a phone that is set to Hindi begins in it. Without that option nobody is offered it, and none of its files is looked at. With `--languages-of-clubs en,kn,hi` it is also spoken in the clubs that write and on the shelf of clubs.
-Two more options hold back what did not come well enough when it was measured ([below](#how-well-hindi-goes)): `--only-the-book-in hi:hungry_stones --only-typed-in hi:koti_chennaya,hi:hungry_stones`. The sound is made as for the others: `book.record --lang hi`, with `--part 2` for Milestone One and `--night 2 --part 1` for Two
+`run.py start --languages en,kn,hi` offers Hindi beside English and Kannada to whoever reads alone, and a phone that is set to Hindi begins in it. Without that option nobody is offered it, and none of its files is looked at. With `--languages-of-clubs en,kn,hi` it is also spoken in the clubs that write and on the shelf of clubs, with `--languages-of-talks en,kn,hi` in the clubs that meet, and with `--languages-of-evenings en,kn,hi` at the open evening.
+More options hold back what did not come well enough when it was measured ([below](#how-well-hindi-goes)): `--only-the-book-in hi:hungry_stones --only-typed-in hi:koti_chennaya,hi:hungry_stones --only-when-asked-in hi`; and `--put-across kn-en,en-kn,en-hi,kn-hi` says between which languages the words of a talk are put across. The sound is made as for the others: `book.record --lang hi`, with `--part 2` for Milestone One and `--night 2 --part 1` for Two
 (about Rs 21 for "Shyam's Mother"; with `--book` the others), and `worker.smaran.night --into hi --sounds`, once a night, for the voices of the cards (about Rs 3).
 
 **English and Kannada are everywhere; Hindi is asked of by itself.** A milestone, a book or a card that lacks something in Hindi is not there for whoever reads Hindi, and stays as it is for all others.
@@ -225,7 +225,8 @@ Two more options hold back what did not come well enough when it was measured ([
 | The shelf: its 21 books, and asking it | yes |
 | A club that writes; letters | yes: between Hindi and English each reads the other's letter in their own language, with the writer's own words under it. **Between Hindi and Kannada no letter is made:** it stands in its writer's words, and the writer is told so |
 | The shelf of clubs, asking it, starting a club that writes | yes; what somebody wrote of their own club stays as they wrote it |
-| A club that meets, talks, the open evening | no: a reader of Hindi sees no press that leads there, and at such a club's own address the page speaks English or Kannada |
+| A club that meets | yes: the book is read to you in Hindi, Svaram answers in it, and what others say in English or Kannada stands on your page in Hindi with their own words under it. **What is said in Hindi stands on nobody's page:** the others hear it, and read nothing. Svaram puts right nobody who speaks Hindi, unless it is asked |
+| The open evening | yes, whole: what the three who are played say is in Hindi too, and said in Hindi |
 
 **No reader of Hindi has read a line of it, and nobody has listened to it from beginning to end.** `sarvam-105b` put the books into Hindi, the first from the Marathi and the English, the second from the Bengali and the English, the third from the Kannada and the English, and read them again; the AI that writes this code read every line against both and put these right by hand:
 51 of the 103 lines of Milestone One and 41 of the 109 of Milestone Two of ["Shyam's Mother"](book/shyamchi_aai/README.md), 31 of 52 and 24 of 48 of ["The Hungry Stones"](book/hungry_stones/README.md), 54 of 88 and 28 of 64 of ["Koti Chennaya"](book/koti_chennaya/README.md); each book's page says which and why.
@@ -251,6 +252,11 @@ and the other said that the book does not tell why Sayina Baidya does not give t
 **Letters** (`python -m tests.letters`): twenty-four were put across each way. From English into Hindi one came with another meaning, from Hindi into English two. From Hindi into Kannada two did and from Kannada into Hindi three, and among these were faults that may not be: "Have you read it to the end?" became "Have I read it to the end?", and the ten rounds of the tree became seven. So no letter is made between the two.
 The shelf of clubs, asked ten times, brought clubs that can suit each time, but the sentence that a model gave as its reason was thrown out by code in 6 of 13, and then the club's own sentence stands there, in the language it was written in. The guard stopped all eight bad lines of thirteen, and one good one of five: "मीरा, आपकी चिट्ठी पढ़कर मैंने तुरंत माँ को फ़ोन किया।" ("Meera, when I read your letter I rang my mother at once").
 The shelf of books, asked ten times, brought the right book each time, and nothing for the two that nothing here suits.
+
+**A talk** (`python -m tests.aloud --hindi`): twenty lines, said by made voices, were heard by Sarvam's ear and put across each way. Into Hindi, 2 of 20 from English and 1 of 20 from Kannada said something else: "Same!" became "वही।" ("That very one."), "She hit him when he said no." became "जब उसने मना किया, तब उसने उसे मार दिया।", which can be read as "killed him", and in a Kannada line the ear had lost the mother who was angry.
+In two more a man was made of a woman or a woman of a man; since then code asks once more for a line that tells one where the speaker's words do not. Asked again after that, on the same lines, the same three said something else, and 3 of 40 were not shown. Out of Hindi 2 of 20 went wrong into English and 4 of 20 into Kannada, and in both the ear took the name श्याम (Shyam) for शाम, the evening: "Shyam had to go round the tree only ten times" stood there as "In the evening, just 10 rounds around the tree".
+A name of the story may not be lost, so no line is put across out of Hindi.
+Of twenty remarks in Hindi (`python -m tests.facts --hindi`) fourteen were harmless and Svaram would have put one of them right, a memory of somebody's own childhood; of six wrong facts it knew four. So it puts nobody right who speaks Hindi, unless it is asked.
 
 **Aloud** only five questions have been asked in Hindi, all about "Shyam's Mother" and all by a made voice. One was asked by itself, was heard word for word and answered rightly, 2.1 seconds after its last word.
 The others belong to two days of one reader, gone through once with the real LiveKit and Sarvam on a browser driven by a script (`python -m tests.alone_day --language hi`): listening, asking, reading, the cards, the day after, and on into Milestone Two. Every word was heard as it was said, and three of the four were answered rightly, each within three seconds.
