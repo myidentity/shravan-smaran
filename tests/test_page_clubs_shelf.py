@@ -38,7 +38,7 @@ def test_the_clubs_stand_in_the_servers_order_those_first_in_which_her_language_
 def test_a_board_says_its_name_what_it_is_for_its_way_its_languages_its_milestone_and_who_started_it_and_nothing_else(clubs, opens):  # noqa: F811
     page = opens("en")
     said = {one.get_attribute("data-value"): (one.inner_text().replace("\n", "|"), one.get_attribute("aria-label")) for one in page.locator(".its-club").all()}
-    assert said[OWN][0] == "Each in their own language|Write in yours. Everybody reads it in theirs.|Apart, and we write|English and KannadaMilestone One|Started by Shravan Smaran"
+    assert said[OWN][0] == "Each in their own language|Write in yours. Others read it in theirs, except between Hindi and Kannada.|Apart, and we write|English and KannadaMilestone One|Started by Shravan Smaran"
     assert said[SUNDAY] == ("Sunday readers|Together|EnglishMilestone One", "Sunday readers. Together. English. Milestone One")
     assert said["w-longest"][1] == f"{clubs.visit['shelf']['clubs'][0]['name']}. For who reads on the way home, tired, and wants to talk about it on the weekend. Apart, then we talk. English and Kannada. Milestone Two"
 

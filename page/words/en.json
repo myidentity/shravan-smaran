@@ -645,7 +645,7 @@
    "slow": {"name": "Slow readers", "about": "No hurry. A few lines to each other when a milestone is reached."},
    "kannada": {"name": "Kannada readers", "about": "We read in Kannada, and write in Kannada."},
    "mothers": {"name": "Mothers and children", "about": "For whoever thinks of their own mother while reading."},
-   "each": {"name": "Each in their own language", "about": "Write in yours. Everybody reads it in theirs."}
+   "each": {"name": "Each in their own language", "about": "Write in yours. Others read it in theirs, except between Hindi and Kannada."}
   },
   "suits": "What kind of club would suit you?",
   "ask": "Look for a club",
