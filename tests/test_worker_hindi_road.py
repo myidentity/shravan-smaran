@@ -1,7 +1,6 @@
 """The whole way of a question in Hindi, aloud and in writing: what the models are given, what is said, and that nothing which comes later is told on the way."""
 
 import json
-from types import SimpleNamespace
 
 import aiohttp
 import pytest
@@ -10,7 +9,7 @@ from book.about import About, about_at
 from book.books import BOOKS, FIRST
 from book.names import load_names, names_file
 from book.night import lines_of_the_book
-from book.reading import WORDS
+from book.reading import WORDS, Night
 from tests.made_night import LAST, LINES, TWO_FIRST
 from tests.never_told import told_of_another, told_too_early
 from tests.stand_in import written
@@ -112,9 +111,9 @@ def test_whoever_asks_for_what_comes_later_is_told_where_and_nothing_else(ask, w
     assert told(stands_on({5: 0.01}, none=0.99)) == ("held", HI["held_nowhere"], None)
 
 
-def test_a_book_of_the_shelf_that_is_not_here_is_said_not_to_be(ask):
+def test_a_book_of_the_shelf_that_is_not_here_is_said_not_to_be():
     """The words are the app's own, and the look at what an answer promises or denies does not take them for either."""
-    about = about_at(SimpleNamespace(of=lambda line: SimpleNamespace(number=1), book_at=lambda line: SimpleNamespace(book=FIRST, nights=[1], about=About(FIRST.folder, WORDS)), book=FIRST, books=(), ready=lambda: ["en"]), 5)
+    about = about_at(Night(), 300)
     said = about.instead("क्या गोदान यहाँ पढ़ी जा सकती है?", "hi")
     assert said == HI["on_the_shelf"].format(book="गोदान") and not about.is_wrong_about_the_shelf("क्या गोदान यहाँ पढ़ी जा सकती है?", said)
 
@@ -124,11 +123,10 @@ def test_a_book_of_the_shelf_that_is_not_here_is_said_not_to_be(ask):
 
 @KEYS
 def test_nothing_that_is_told_later_stands_on_the_sheet_with_the_names_in_hindi(key):
-    before = BOOKS[key].nights[1].number if hasattr(BOOKS[key].nights[1], "number") else 1
     for begun in (1, 2):
         sheet = About(BOOKS[key].folder, WORDS).of_the_book(key, BOOKS[key].goes_on).with_nights(2, begun).text(("en", "hi"))
         first = min(lines_of_the_book("en", book=BOOKS[key]))
-        assert told_too_early(sheet, first - 1) == [] and "In Hindi the book is called “" in sheet and "{" not in sheet, before
+        assert told_too_early(sheet, first - 1) == [] and "In Hindi the book is called “" in sheet and "{" not in sheet
         if key != FIRST.key:
             assert told_of_another(sheet, first) == []
 

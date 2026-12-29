@@ -29,13 +29,14 @@ from tests.rig import HOME, Noted, another_day, open_rooms, the_app
 PORT = 8834
 ILL = 257  # "Malaria had been clinging to her constantly": what she asks about has been read by then
 TREE = 258  # "one must make 108 rounds of the banyan tree"
-SAYS = {"en": ("ill-en", "banyan-en", "better-en"), "kn": ("ill-kn", "bayo-kn", "ill-kn")}  # by ear, by ear, by eye
+SAYS = {"en": ("ill-en", "banyan-en", "better-en"), "kn": ("ill-kn", "bayo-kn", "ill-kn"), "hi": ("ill-hi", "banyan-hi", "ill-hi")}  # by ear, by ear, by eye
 TYPES = {
     "en": ("How many times does one have to go round the tree?", "What is his mother ill with?", "Who called Shyam?"),
     "kn": ("ಮರವನ್ನು ಎಷ್ಟು ಸಲ ಸುತ್ತಬೇಕು?", "ಅವನ ತಾಯಿಗೆ ಏನು ಕಾಯಿಲೆ?", "ಶ್ಯಾಮನನ್ನು ಯಾರು ಕರೆದರು?"),
+    "hi": ("पेड़ के कितने चक्कर लगाने होते हैं?", "उसकी माँ को क्या बीमारी है?", "श्याम को किसने बुलाया?"),
 }
-IN_TWO = {"en": "wedding-en", "kn": "wedding-kn"}  # what she asks aloud in Night Two
-SPOKEN = {"wedding-en": "Where is the wedding to take place?", "wedding-kn": "ಮದುವೆ ಎಲ್ಲಿ ನಡೆಯಬೇಕಾಗಿತ್ತು?"}
+IN_TWO = {"en": "wedding-en", "kn": "wedding-kn", "hi": "wedding-hi"}  # what she asks aloud in Night Two
+SPOKEN = {"wedding-en": "Where is the wedding to take place?", "wedding-kn": "ಮದುವೆ ಎಲ್ಲಿ ನಡೆಯಬೇಕಾಗಿತ್ತು?", "ill-hi": "उसकी माँ को क्या बीमारी है?", "banyan-hi": "बरगद का पेड़ क्या होता है?", "wedding-hi": "शादी कहाँ होनी थी?"}
 WEDDING = 360  # "We all had to go from Palgad to Ratnagiri": the line before it says where the wedding is
 ABOUT, AT_MOST = 3, 5  # rupees: a day and the next without Night Two cost 1.77 and 2.27; a question aloud costs 0.4 with everything that belongs to it, and is written twice at most
 LAST_ONES = 10  # so many sentences before the end she begins to listen again
