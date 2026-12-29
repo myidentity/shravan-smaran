@@ -198,6 +198,11 @@ def _dark(club, page):
     page.wait_for_selector(".seeking")
 
 
+def counting_alone(club, code):  # whoever is the first in the room need not wait for anybody
+    here_alone(club, code)
+    club.count = {"by": 2, "left_ms": 2900}
+
+
 def counting_two(club, code):
     here_two(club, code)
     club.count = {"by": 1, "left_ms": 2900}

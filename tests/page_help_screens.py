@@ -34,7 +34,7 @@ LANDS = {
     "together": {
         "door": "invited", "door_with_a_name": "invited", "no_such_club": "invited", "club_is_full": "invited", "door_of_the_inviter": "club", "here_alone": "alone",
         "book_two": "listen", "book_long_names_and_guests": "listen", "stopped_with_friends": "listen", "asking_no_microphone": "microphone", "the_end_with_friends": "milestone",
-        "here_four": None, "here_four_who_talk": None, "counting_two": None, "door_typing": None, "asking_does_not_work": "trouble", "answered": None, "asking": None, "thinking": None, "here_no_microphone": None,
+        "here_four": None, "here_four_who_talk": None, "counting_alone": None, "counting_two": None, "door_typing": None, "asking_does_not_work": "trouble", "answered": None, "asking": None, "thinking": None, "here_no_microphone": None,
     },
     "club": {"together": "club", "alone_in_it": "club", "no_day_who_started_it": "club", "meera_cannot_get_in": "club", "apart_alone": "alone", "apart_talk": None, "apart_talk_no_svaram": None},
     "club_nights": {"reads_night_two": "club", "alone_in_the_room_may_begin": "alone", "she_writes_after_two": "letters", "they_wait_for_her_words": "letters"},

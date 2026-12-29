@@ -74,7 +74,7 @@ GROUPS = {
     "who_is_here": ("here_alone", "here_two", "here_three", "here_four", "here_five", "here_eight", "here_twelve"),
     "who_speaks": ("here_four_who_talk", "here_twelve_who_talk", "here_long_names_and_guests", "here_when_asked", "here_phone_asks", "here_no_microphone"),
     "who_is_here_later": ("here_in_the_middle_of_the_book", "here_after_a_talk", "here_talked_enough", "here_no_connection"),
-    "the_count": ("counting_two", "counting_four", "counting_twelve"),
+    "the_count": ("counting_alone", "counting_two", "counting_four", "counting_twelve"),
     "the_book": ("book_alone", "book_two", "book_four", "book_five", "book_twelve", "book_long_names_and_guests"),
     "the_book_and_what_happens": ("book_at_a_long_line", "book_nobody_to_talk_with", "book_talked_enough", "book_held_back", "book_no_connection"),
     "the_book_and_an_invitation": ("book_with_an_invitation", "book_at_a_long_line_with_an_invitation", "stopped_with_an_invitation"),

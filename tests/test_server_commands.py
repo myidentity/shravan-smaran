@@ -11,6 +11,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 
 import pytest
+from aiohttp import ClientSession
 
 from server.__main__ import main as start
 from server.app import LIVE
@@ -168,6 +169,16 @@ async def test_who_reads_alone_is_where_she_was_after_a_kill_and_the_log_holds_n
     assert f"person {one.number}: asking" in log and "Traceback" not in log
     private = [one.secret, own_pass["token"], SECRET, KEY, "Ravindra", "198.51", "203.0", "mat"]
     assert [word for word in private if word in log] == []
+
+
+@pytest.mark.parametrize("option", [(), ("--help-site", "https://help.example/reader/")])
+async def test_only_whoever_starts_it_with_the_address_of_a_help_has_pages_that_lead_to_one(tmp_path, made_night, option):
+    port = free_port()
+    async with program(tmp_path, made_night, port, more=("--limit", "1", *option)), ClientSession() as http:
+        await answers(port)
+        for path in ("/", "/club", "/c/nobody-has-this-one"):
+            async with http.get(f"http://127.0.0.1:{port}{path}") as page:
+                assert re.findall(r'data-help="([^"]*)"', await page.text()) == list(option[1:])
 
 
 @pytest.mark.parametrize("missing", ["LIVEKIT_URL", "LIVEKIT_API_SECRET", "AGENT_NAME", "SARVAM_API_KEY"])
