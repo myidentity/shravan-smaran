@@ -12,6 +12,7 @@ from tests.page_hindi import foreign
 from tests.page_second_book import FIRST_BOOK
 from tests.phone import words_in
 from tests.test_page_reads_on import FIRST_OF_TWO, NAME, REACHED
+from tests.test_page_typed_only import MICROPHONE
 
 pytestmark = pytest.mark.browser
 CODES = pytest.mark.parametrize("code", ["en", "kn", "hi"])
@@ -129,3 +130,14 @@ def test_where_nobody_can_say_what_comes_the_end_stands_there(alone, opens):  # 
     page.wait_for_selector(".wall .main[data-press=go_on]", timeout=15000)
     page.wait_for_timeout(2600)
     assert alone.you["furthest"] == LAST and ("go_on", 2) not in presses(alone)
+
+
+def test_in_a_book_that_is_asked_in_writing_only_the_press_opens_the_field_here_too(alone, opens):  # noqa: F811
+    alone.typed_only = {("hi", FIRST_BOOK)}
+    page = hears_the_last_line(alone, opens, "hi")
+    assert page.evaluate(MICROPHONE) == 0
+    page.wait_for_timeout(850)
+    page.locator("button[data-press=ask]").click()
+    page.wait_for_selector("textarea.ask")
+    page.wait_for_timeout(2600)
+    assert page.locator("textarea.ask").count() == 1 and alone.you["furthest"] == LAST and alone.said("ask") == []

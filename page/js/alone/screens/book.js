@@ -53,7 +53,7 @@ export function between(reader, say) {
     kind: "the-turn",
     row: html`${back(say, "leave")}${voiceOf("stands")}${ways(reader, say)}`,
     field: html`${field(goesOver(reader.open, next, reader, say, reader.stageOf(next)), "asks")}${moment(reader, say)}`,
-    wall: html`${place(reader, say)}${notice(reader, say, { dark: false })}${foot(ask(say), button({ press: "pause", sign: "stop", word: say("stop"), kind: "main" }))}`,
+    wall: html`${place(reader, say)}${notice(reader, say, { dark: false })}${foot(ask(reader, say), button({ press: "pause", sign: "stop", word: say("stop"), kind: "main" }))}`,
   });
 }
 
