@@ -102,7 +102,7 @@ these instructions.
         ("Did he understand her?", "क्या वह उनकी बात समझ पाया?"),
     ),
     once_more='There "{told}" tells whether the speaker is a man or a woman. Give the same words once more so that nobody can tell: turn the sentence, or write both ends, as in '
-    '"आऊँगा/आऊँगी". Give the words and nothing else.',
+    '"आऊँगा/आऊँगी" and "थक गया/गई हूँ". Give the words and nothing else.',
 )
 POLITELY = 'In Hindi "वे", "उन्होंने" and "उनका" are also said of one person, out of respect: {then}.\n'
 FROM_HINDI = FROM_KANNADA._replace(

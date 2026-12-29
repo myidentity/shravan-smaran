@@ -35,6 +35,7 @@ SAME = 0.5
 TIMES_AS_LONG, LETTERS_MORE = 2, 40  # what comes may be so much longer than what was said
 MADE_UP = "it makes up whether a man or a woman speaks"
 SAYS_WHO = re.compile(r"(?<![ಅಇ])ವ[ಳನ](?:ಿದ್ದ|ಾಗ|ಾದ)")  # "ಚಿಕ್ಕವಳಿದ್ದಾಗ": in Kannada a noun can say it, though no verb does with "I"
+BOTH_WHOLE = re.compile(r"(?:\S+\s+){1,2}(हूँ|हूं)\s*/\s*(?:\S+\s+){1,2}\1")  # "गया हूँ/गई हूँ": both ends stand there with the word that follows them, and nothing is told
 A_RUN = 6  # so many words of the task in a row, and the model has given its instruction back
 
 FRIENDS = "First names of the friends in this talk: {friends}. Where one of them is named, write the name as it stands here, letter for letter, whatever the language.\n"
@@ -120,7 +121,7 @@ def fault_of(line, said, source, target, names, friends):
 
 def _makes_up_who_speaks(line, said, source, target):
     """The words of the line that tell whether a man or a woman speaks, where the speaker's own do not, or None."""
-    return man_or_woman(line) if WORDINGS[source, target].once_more and not (source == "kn" and SAYS_WHO.search(said)) else None
+    return man_or_woman(BOTH_WHOLE.sub("", line)) if WORDINGS[source, target].once_more and not (source == "kn" and SAYS_WHO.search(said)) else None
 
 
 def _longest(said):
