@@ -362,7 +362,8 @@ text round, goes; the ends are trimmed. It is counted in code points, as Python 
 ### Into her language
 
 A letter is sent when it stands in the store: no "Send" waits for a language. At the sending it is asked for in every language that somebody else of the club with a browser reads in (not the
-writer's, at most those of `Night.ready()`); another is asked for when somebody first opens the letters in it. Whoever made the asking pays: at "Send" the writer and her club, later that reader and the club.
+writer's, at most those of `Night.ready()`); another is asked for when somebody first opens the letters in it. **Only for a pair of languages that stands on the list `PAIRS` of `worker/letter.py`, whose letters were
+measured:** for any other nothing is asked, `comes` is false, and the letter stands there in its writer's own words; none goes through a third language. Whoever made the asking pays: at "Send" the writer and her club, later that reader and the club.
 
 - The road is `worker/letters.py`, in the server's process, in the line of requests of the questions in writing, letters one a second at most. It is given the letter, the names of the story that stand
   in it and the first names of the club that stand in it (`worker/letter.py`), and nothing else of the club: no line of the book, no other letter, no question.

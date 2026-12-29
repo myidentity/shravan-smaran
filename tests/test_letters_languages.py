@@ -71,6 +71,24 @@ async def test_her_own_letter_stands_as_she_wrote_it_whatever_she_reads_in_now(t
         assert only(await club.opens(asha)) == (WORDS, None, False) and club.road.asked == []
 
 
+# For which pairs
+
+
+async def test_for_a_pair_that_is_not_on_the_list_nothing_is_asked_for_and_the_writers_own_words_stand(tmp_path, made_night, monkeypatch):
+    """Neither at the sending nor when it is opened, and it does not say that anything is coming. The other way round, which is on the list, goes as ever."""
+    monkeypatch.setattr("worker.letter.PAIRS", (("kn", "en"),))
+    async with writing(tmp_path, made_night) as club:
+        asha, _, nikhil = await club.three()
+        await club.writes(asha, WORDS)
+        assert only(await club.opens(nikhil)) == (WORDS, None, False)
+        await quiet()
+        assert club.road.asked == [] and club.rows("letter_words") == []
+        await club.writes(nikhil, "ನಮಸ್ಕಾರ")
+        await quiet()
+        assert club.road.pairs() == [("ನಮಸ್ಕಾರ", "en")]
+        assert words(await club.opens(asha)) == [WORDS, in_language("ನಮಸ್ಕಾರ", "en")]
+
+
 # Until it has come
 
 
