@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#1b0a23">
+<title>Shravan Smaran: a book that reads with your family</title>
+<meta name="description" content="An app that reads aloud to each of you, in English, Hindi or Kannada, and answers when you ask. Open it on your phone, watch the film, and find help here.">
+<meta property="og:title" content="Shravan Smaran: a book that reads with your family">
+<meta property="og:description" content="An app that reads aloud to each of you, in English, Hindi or Kannada, and answers when you ask.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://myidentity.github.io/shravan-smaran/">
+<meta property="og:image" content="https://myidentity.github.io/shravan-smaran/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/svaram.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Anek+Latin:wght@400..700&family=Anek+Kannada:wght@400..700&family=Anek+Devanagari:wght@400..700&family=Tiro+Kannada&family=Tiro+Devanagari+Hindi&family=Tiro+Devanagari+Marathi&family=Tiro+Tamil&family=Tiro+Telugu&family=Tiro+Bangla&family=Noto+Serif+Gujarati&family=Anek+Tamil:wght@600&family=Anek+Telugu:wght@600&family=Anek+Bangla:wght@600&family=Anek+Gujarati:wght@600&family=Noto+Serif+Malayalam&family=Tiro+Gurmukhi&family=Noto+Serif+Oriya&family=Anek+Malayalam:wght@600&family=Anek+Gurmukhi:wght@600&family=Anek+Odia:wght@600&display=swap">
+<link rel="stylesheet" href="bar.css?v=292325">
+<link rel="stylesheet" href="style.css?v=292325">
+<script>document.documentElement.classList.add("js")</script>
+<script src="films.js?v=292325"></script>
+</head>
+<body>
+
+<header class="bar"><div>
+  <a class="name" href="#top">Shravan Smaran</a>
+  <nav class="places" aria-label="Shravan Smaran"><a href="#watch">Watch</a><a href="#questions">Questions</a><a href="help/">Help</a></nav>
+  <a class="go small" href="https://entry.34-100-172-44.sslip.io">Open the app</a>
+</div></header>
+
+<main id="top">
+
+<section class="hero" aria-label="Shravan Smaran">
+  <div class="half" id="she"><img src="img/ajji-joy.webp" alt="Sharada, a grandmother with grey hair and glasses, holds her phone and laughs. It is night, a lamp is lit."><p class="line" lang="kn">ಈ ವ್ರತದಲ್ಲಿ ಮೂರು ದಿನಗಳ ಕಾಲ ಆ ವಟವೃಕ್ಷಕ್ಕೆ 108 ಪ್ರದಕ್ಷಿಣೆಗಳನ್ನು ಹಾಕಬೇಕಾಗುತ್ತದೆ.</p>
+    <button class="hear" type="button" data-voice="kn"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8 5.5 18.500 12 8 18.500z"/><path class="stop" d="M7 7h10v10H7z"/></svg><span><b>Sharada, 66</b>hears it in Kannada</span></button></div>
+  <div class="half" id="he"><img src="img/arjun-ring.webp" alt="Arjun, her grandson, sits on his bed in another city and smiles at his phone. It is the same night."><p class="line" lang="en">In this vow, one must make 108 rounds of the banyan tree for three days.</p>
+    <button class="hear" type="button" data-voice="en"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8 5.5 18.500 12 8 18.500z"/><path class="stop" d="M7 7h10v10H7z"/></svg><span><b>Arjun, 20</b>hears it in English</span></button></div>
+  <i class="seam" aria-hidden="true"></i>
+  <div class="canopy" aria-hidden="true"><canvas class="lamps"></canvas><div class="edge"></div></div>
+  <div class="words">
+    <div><h1>A book that reads with&nbsp;your&nbsp;family.</h1>
+      <p>An app that reads aloud to each of you, in English, Hindi or Kannada, and answers when you ask.</p>
+      <div class="row"><a class="go" href="#watch" data-film="short"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5 18.500 12 8 18.500z"/></svg>Watch the film</a><a class="go hollow" href="https://entry.34-100-172-44.sslip.io">Open the app</a><a class="go plain" href="help/">How to use it</a></div></div>
+    <a class="code" href="https://entry.34-100-172-44.sslip.io"><img src="img/qr-app.svg" alt="QR code that opens the app"><span>Scan to open it on&nbsp;your&nbsp;phone</span></a>
+  </div>
+</section>
+
+<section class="watch" id="watch"><div class="wrap">
+  <h2>Watch the film</h2>
+  <div class="screen" id="screen"></div>
+  <p class="elsewhere"><a id="elsewhere" href="https://www.youtube.com/playlist?list=PLaVYeXbU-rK4">Not playing? Watch it on YouTube</a></p>
+  <div class="films" id="films"></div>
+</div></section>
+
+<section class="ways" id="ways">
+  <div class="wrap"><h2>What you can do with&nbsp;it</h2></div>
+  <div class="reel" id="reel" tabindex="0" aria-label="Pictures of what you can do with it">
+    <article data-at="0"><div class="scene" style="--x:38%"><img class="art" loading="lazy" src="img/ajji-joy.webp" alt="Sharada listens at home"><i class="who" style="--l:8%;--t:22%;--ml:5%;--mt:5%">Sharada, 66<small>Arjun’s grandmother</small></i><div class="ph" style="--l:70%;--ml:58%"><img loading="lazy" src="img/ph-together-kn.webp" alt="Her phone: the book in Kannada"></div><div class="ph back" style="--l:88%;--ml:83%"><img loading="lazy" src="img/ph-together-en.webp" alt="His phone: the same moment in English"></div></div>
+      <h3>Listen together, each in your own language</h3><p>One book, one moment, two cities. Stop and talk: what she says in Kannada, he reads in English.</p></article>
+    <article data-at="117"><div class="scene" style="--x:66%"><img class="art" loading="lazy" src="img/e3-laughs.webp" alt="Arjun laughs at his desk, late at night"><i class="who" style="--l:84%;--t:26%;--ml:66%;--mt:6%">Arjun, 20</i><div class="ph" style="--l:20%"><img loading="lazy" src="img/ph-ends.webp" alt="The phone. He asks how it ends, and the book answers: We haven’t come to that yet."></div></div>
+      <h3>Stop and ask the book</h3><p>Lost the thread? Ask it aloud. Ask how it ends, and it keeps the secret.</p></article>
+    <article data-at="183"><div class="scene" style="--x:50%"><img class="art" loading="lazy" src="img/e7-look.webp" alt="Sharada and Arjun sit on a swing and look at one phone"><i class="who" style="--l:12%;--t:26%;--ml:4%;--mt:14%">Sharada, 66</i><i class="who" style="--l:41%;--t:7%;--ml:34%;--mt:4%">Arjun, 20</i><div class="ph" style="--l:87%;--ml:82%"><img loading="lazy" src="img/ph-scan.webp" alt="The phone: a line in Kannada, and under it the page as it was printed in 1924"></div></div>
+      <h3>Hear a book from a scanned PDF</h3><p>Her childhood book was printed in 1924. The app read it from a scan of its old pages.</p></article>
+    <article data-at="261"><div class="scene four" style="--x:50%"><img class="art" loading="lazy" src="img/e5-nisha-laughs.webp" alt="Nisha laughs"><img class="art" loading="lazy" src="img/e5-joel-caught.webp" alt="Joel is caught out"><img class="art" loading="lazy" src="img/e5-kabir-laughs.webp" alt="Kabir laughs"><img class="art" loading="lazy" src="img/e5-arjun-laughs.webp" alt="Arjun laughs"><i class="who" style="--l:3%;--t:40%">Nisha, 20</i><i class="who" style="--r:3%;--t:40%">Joel, 21</i><i class="who" style="--l:3%;--t:90%">Kabir, 20</i><i class="who" style="--r:3%;--t:90%">Arjun, 20</i><div class="ph" style="--l:50%;--ml:50%"><img loading="lazy" src="img/ph-club.webp" alt="The phone: somebody had a fact wrong, and the book has it this way: My mother was ill with malaria"></div></div>
+      <h3>Join a book club that reads to you</h3><p>Nobody has to prepare. It reads to all of you, then listens as you talk. If somebody has the story wrong, it can read out the book’s own line.</p></article>
+    <article data-at="350"><div class="scene" style="--x:36%"><img class="art" loading="lazy" src="img/e2-kavya-laughs.webp" alt="Kavya laughs on her sofa, snow at the window"><i class="who" style="--l:55%;--t:14%;--ml:38%;--mt:5%">Kavya, 22<small>Arjun’s sister, in Toronto</small></i><div class="ph" style="--l:87%;--ml:82%"><img loading="lazy" src="img/ph-letters.webp" alt="The phone: letters from Arjun, Kavya and their aunt"></div></div>
+      <h3>Read apart, write to each other</h3><p>Never free at the same hour? Read when you can, and leave each other a few lines.</p></article>
+    <article data-at="432"><div class="scene" style="--x:40%"><img class="art" loading="lazy" src="img/e4-listen.webp" alt="Three friends lean over one phone while lightning strikes outside"><i class="who" style="--l:4%;--t:22%;--ml:4%;--mt:16%">Nisha, 20</i><i class="who" style="--l:31%;--t:14%;--ml:31%;--mt:8%">Joel, 21</i><i class="who" style="--l:52%;--t:80%;--ml:66%;--mt:12%">Arjun, 20</i><div class="ph" style="--l:81%;--h:128%;--c:72%;--ml:76%;--mh:76%;--mc:86%"><img loading="lazy" src="img/ph-found.webp" alt="The phone: asked for a love story with a ghost in it, the shelf brings The Hungry Stones"></div></div>
+      <h3>Find a book by your mood</h3><p>“A love story with a ghost in it.” Say what you feel like, and a book comes forward, with the reason.</p></article>
+    <article data-at="507"><div class="scene" style="--x:70%"><img class="art" loading="lazy" src="img/e6-bus.webp" alt="Arjun looks at his phone at a bus stop"><i class="who" style="--l:85%;--t:24%;--ml:66%;--mt:5%">Arjun, 20</i><div class="ph" style="--l:20%"><img loading="lazy" src="img/ph-card.webp" alt="The phone: a small card with a question from the book and its answer"></div></div>
+      <h3>Remember what you read</h3><p>Small cards bring the story back the next day, and in the weeks after.</p></article>
+  </div>
+  <div class="wrap turn"><button type="button" class="arrow" data-turn="-1" aria-label="The one before"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button><div class="dots" id="dots"></div><button type="button" class="arrow" data-turn="1" aria-label="The next one"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+</section>
+
+<section class="open" id="open"><div class="wrap">
+  <h2>Open it on your&nbsp;phone</h2>
+  <p class="lead">Nothing to install, and no account. A laptop works too.</p>
+  <div class="tongue" role="group" aria-label="Show the app in"><button type="button" data-tongue="en" aria-pressed="true">English</button><button type="button" data-tongue="hi" aria-pressed="false" lang="hi">हिन्दी</button><button type="button" data-tongue="kn" aria-pressed="false" lang="kn">ಕನ್ನಡ</button></div>
+  <ol class="steps">
+    <li><div class="card"><img src="img/qr-app.svg" alt="QR code that opens the app"></div><a class="go ink" href="https://entry.34-100-172-44.sslip.io">Open the app</a><h3>Scan</h3><p>Point your phone’s camera at the code.</p></li>
+    <li><div class="ph still"><img id="t-home" src="img/ph-home-en.webp" alt="The first screen of the app"></div><h3>Choose</h3><p>Pick your language, then “Read it to me”.</p></li>
+    <li><div class="ph still"><img id="t-listen" src="img/ph-listen-en.webp" alt="The book is being read, over a watercolour"></div><h3>Listen</h3><p>The book reads to you. Press “Read” to read it yourself.</p></li>
+    <li><div class="ph still"><img id="t-answer" src="img/ph-answer.webp" alt="A question was asked, and the book answers"></div><h3>Ask</h3><p>Press “Ask the book”, and speak. Or type.</p></li>
+  </ol>
+  <p class="more"><a href="help/">New to it? See how, in seven small stories</a></p>
+  <h3 class="then">Then try this</h3>
+  <ul class="tries">
+    <li><b>Ask how it ends</b>It will not give it away.</li>
+    <li><b>Say your mood</b>Press “Shelf” and ask for a love story with a ghost in it.</li>
+    <li><b>Read with somebody</b>Press “Club”, start one of your own, and send the invitation to a second phone. Choose another language there.</li>
+    <li><b>Nobody around?</b>Press “Club”, then “Join now”. Three readers keep you company. The app plays them, and says so.</li>
+  </ul>
+</div></section>
+
+<section class="books" id="books"><div class="wrap">
+  <h2>Three books to begin&nbsp;with</h2>
+  <p class="lead">You can read the opening of each. Eighteen more stand on the app’s shelf, not open yet.</p>
+  <div class="shelf">
+    <article><img loading="lazy" src="img/cover-shyam.webp" alt="Cover of Shyam’s Mother"><h3>Shyam’s Mother</h3><p class="by">Sane Guruji, written in Marathi</p><p>A boy and his mother, in a village in India. About 15 minutes.</p></article>
+    <article><img loading="lazy" src="img/cover-stones.webp" alt="Cover of The Hungry Stones"><h3>The Hungry Stones</h3><p class="by">Rabindranath Tagore, written in Bengali</p><p>A tax collector moves alone into an old white palace that everybody else avoids. About 15 minutes.</p></article>
+    <article><img loading="lazy" src="img/cover-koti.webp" alt="Cover of Koti Chennaya"><h3>Koti Chennaya</h3><p class="by">Panje Mangesh Rao, written in Kannada</p><p>An old story of the Tulu country, read from a scan of its printing of 1924. About 18 minutes.</p></article>
+  </div>
+</div></section>
+
+<section class="tongues" id="languages"><div class="wrap">
+  <h2>One line, in eleven&nbsp;languages</h2>
+  <p class="lead">Press a page and hear it. The app opens in the first three today.</p>
+  <ul class="leaves" id="leaves"><!-- eight -->
+    <li class="live"><button type="button" class="leaf" data-l="en" aria-label="Hear it in English"><span class="said" lang="en">In this vow, one must make 108 rounds of the banyan tree for three days.</span><i class="press"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8 5.5 18.500 12 8 18.500z"/><path class="stop" d="M7 7h10v10H7z"/></svg></i></button><b lang="en">English</b></li>
+    <li class="live"><button type="button" class="leaf" data-l="hi" aria-label="Hear it in Hindi"><span class="said" lang="hi">इस व्रत में तीन दिनों तक बरगद के पेड़ की 108 परिक्रमाएँ करनी होती हैं।</span><i class="press"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8 5.5 18.500 12 8 18.500z"/><path class="stop" d="M7 7h10v10H7z"/></svg></i></button><b lang="hi">हिन्दी</b><small>Hindi</small></li>
+    <li class="live"><button type="button" class="leaf" data-l="kn" aria-label="Hear it in Kannada"><span class="said" lang="kn">ಈ ವ್ರತದಲ್ಲಿ ಮೂರು ದಿನಗಳ ಕಾಲ ಆ ವಟವೃಕ್ಷಕ್ಕೆ 108 ಪ್ರದಕ್ಷಿಣೆಗಳನ್ನು ಹಾಕಬೇಕಾಗುತ್ತದೆ.</span><i class="press"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8 5.5 18.500 12 8 18.500z"/><path class="stop" d="M7 7h10v10H7z"/></svg></i></button><b lang="kn">ಕನ್ನಡ</b><small>Kannada</small></li>
+    <li><button type="button" class="leaf" data-l="mr" aria-label="Hear it in Marathi"><span class="said" lang="mr">या व्रतात तीन दिवस वडाला १०८ प्रदक्षिणा घालावयाच्या असतात.</span><i class="press"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8 5.5 18.500 12 8 18.500z"/><path class="stop" d="M7 7h10v10H7z"/></svg></i></button><b lang="mr">मराठी</b><small>Marathi, the original</small></li>
+    <li><button type="button" class="leaf" data-l="ta" aria-label="Hear it in Tamil"><span class="said" lang="ta">இந்த விரதத்தில் மூன்று நாட்களுக்கு ஆலமரத்தைச் சுற்றி 108 முறை சுற்றி வர வேண்டும்.</span><i class="press"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8 5.5 18.500 12 8 18.500z"/><path class="stop" d="M7 7h10v10H7z"/></svg></i></button><b lang="ta">தமிழ்</b><small>Tamil</small></li>
+    <li><button type="button" class="leaf" data-l="te" aria-label="Hear it in Telugu"><span class="said" lang="te">ఈ వ్రతంలో మూడు రోజుల పాటు మర్రిచెట్టు చుట్టూ 108 ప్రదక్షిణలు చేయాలి.</span><i class="press"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8 5.5 18.500 12 8 18.500z"/><path class="stop" d="M7 7h10v10H7z"/></svg></i></button><b lang="te">తెలుగు</b><small>Telugu</small></li>
+    <li><button type="button" class="leaf" data-l="bn" aria-label="Hear it in Bengali"><span class="said" lang="bn">এই ব্রতে তিন দিন ধরে বটগাছের ১০৮ বার প্রদক্ষিণ করতে হয়।</span><i class="press"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8 5.5 18.500 12 8 18.500z"/><path class="stop" d="M7 7h10v10H7z"/></svg></i></button><b lang="bn">বাংলা</b><small>Bengali</small></li>
+    <li><button type="button" class="leaf" data-l="gu" aria-label="Hear it in Gujarati"><span class="said" lang="gu">આ વ્રતમાં ત્રણ દિવસ સુધી વડના ઝાડની ૧૦૮ પ્રદક્ષિણા કરવાની હોય છે.</span><i class="press"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8 5.5 18.500 12 8 18.500z"/><path class="stop" d="M7 7h10v10H7z"/></svg></i></button><b lang="gu">ગુજરાતી</b><small>Gujarati</small></li>
+    <li><button type="button" class="leaf" data-l="ml" aria-label="Hear it in Malayalam"><span class="said" lang="ml">ഈ വ്രതത്തിൽ മൂന്ന് ദിവസം ആൽമരത്തിന് ചുറ്റും 108 പ്രാവശ്യം വലം വെക്കണം.</span><i class="press"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8 5.5 18.500 12 8 18.500z"/><path class="stop" d="M7 7h10v10H7z"/></svg></i></button><b lang="ml">മലയാളം</b><small>Malayalam</small></li>
+    <li><button type="button" class="leaf" data-l="pa" aria-label="Hear it in Punjabi"><span class="said" lang="pa">ਇਸ ਵਰਤ ਵਿੱਚ ਤਿੰਨ ਦਿਨ ਬੋਹੜ ਦੇ ਦਰੱਖਤ ਦੇ 108 ਚੱਕਰ ਲਗਾਉਣੇ ਹੁੰਦੇ ਹਨ।</span><i class="press"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8 5.5 18.500 12 8 18.500z"/><path class="stop" d="M7 7h10v10H7z"/></svg></i></button><b lang="pa">ਪੰਜਾਬੀ</b><small>Punjabi</small></li>
+    <li><button type="button" class="leaf" data-l="or" aria-label="Hear it in Odia"><span class="said" lang="or">ଏହି ବ୍ରତରେ ତିନି ଦିନ ବରଗଛକୁ ୧୦୮ ଥର ପରିକ୍ରମା କରିବାକୁ ହୋଇଥାଏ।</span><i class="press"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8 5.5 18.500 12 8 18.500z"/><path class="stop" d="M7 7h10v10H7z"/></svg></i></button><b lang="or">ଓଡ଼ିଆ</b><small>Odia</small></li>
+    <li class="note"><p>These are all the languages Sarvam’s voice speaks, and the design takes every one.</p><p>In five days and on a small budget we carried three the whole way, with the opening of each book, to show the idea.</p></li>
+    <!-- /eight --></ul>
+</div></section>
+
+<section class="made" id="code"><div class="wrap">
+  <h2>Made with Sarvam</h2>
+  <dl>
+    <div><dt>Bulbul</dt><dd>reads every line aloud, each character in a voice of their own</dd></div>
+    <div><dt>Saaras</dt><dd>hears your question, your wish, your talk</dd></div>
+    <div><dt>Sarvam 105B</dt><dd>puts the book, your letters and your talk into your language, and writes the answers</dd></div>
+    <div><dt>Prism</dt><dd>checks each answer against the book’s own lines</dd></div>
+    <div><dt>Document AI</dt><dd>read our 1924 book from a scan of its pages</dd></div>
+    <div><dt>Token Factory</dt><dd>runs Sarvam 105B, Prism and the search by mood</dd></div>
+  </dl>
+  <div class="git">
+    <a class="code" href="https://github.com/myidentity/shravan-smaran"><img loading="lazy" src="img/qr-code.svg" alt="QR code that opens the code on GitHub"><span class="to">The code on GitHub</span></a>
+    <div><h3>Run it on your own computer</h3><p>You need Python 3.11, FFmpeg, a Sarvam key, and a LiveKit project for the live voice.</p>
+      <pre tabindex="0"><code>git clone https://github.com/myidentity/shravan-smaran
+cd shravan-smaran
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt</code></pre>
+      <p><a href="https://github.com/myidentity/shravan-smaran#run-it">The README has every step from there</a>, and says plainly what does not work yet.</p></div>
+  </div>
+</div></section>
+
+<section class="ask" id="questions"><div class="wrap narrow">
+  <h2>Questions</h2>
+  <details><summary>What does the name mean?</summary><p>Shravan means listen. Smaran means remember.</p></details>
+  <details><summary>Which languages does it speak?</summary><p>English, Hindi and Kannada today, and in a club each of you can choose a different one. It is designed for all the languages Sarvam’s voice speaks, eleven so far. For the hackathon we had five days and a small budget, so we took three languages and the opening of each book to show the idea. Hear <a href="#languages">one line in all eleven</a>.</p></details>
+  <details><summary>Can we read together on different phones?</summary><p>Yes, that is what it was made for. Start a club, send the invitation, and each of you opens it on your own phone, wherever you are. Up to twelve can join.</p></details>
+  <details><summary>Will it spoil the ending?</summary><p>It is built not to. It answers from the part you have read. Ask for more, and it says you have not come to that yet.</p></details>
+  <details><summary>Can an answer be wrong?</summary><p>Yes. It is an AI. Under a written answer stands the book’s own sentence, so you can see for yourself. In a club it notices fewer than half of the mistakes people make about the story.</p></details>
+  <details><summary>Who translated the books?</summary><p>Sarvam 105B did, from the languages they were written in: Marathi, Bengali and Kannada.</p></details>
+  <details><summary>Does it need my microphone?</summary><p>Only when you ask aloud or talk in a club. You can always type a question instead.</p></details>
+  <details><summary>What happens to what I say?</summary><p>No sound is kept. Your question goes to Sarvam to be understood and answered, and is kept as text so that it can come back to you as a card. What you say in a club’s talk is heard by the others, goes to Sarvam too, and is kept as text so that the app knows what the talk is about.</p></details>
+  <details><summary>Can I add a book of my own?</summary><p>Yes, if you run the app yourself. Give it a scanned PDF, and Sarvam’s Document AI reads the pages. That is how we got the text of Koti Chennaya, printed in 1924. We then prepared it like the other books: its lines, its translation, its voices. In the live app this page is locked, because of copyright and to limit the use of Sarvam’s API.</p></details>
+</div></section>
+
+<section class="help" id="help"><div class="wrap">
+  <h2>Something not working?</h2>
+  <div class="fixes">
+    <div><h3>It cannot hear you</h3><p>Allow the microphone for the page in your browser’s settings. Or press “Type instead”.</p></div>
+    <div><h3>No more answers today</h3><p>There is a daily limit, shared by everybody. The book still reads to you, and answers again from five in the morning, India time.</p></div>
+    <div><h3>Your place is gone</h3><p>It is kept in the browser you read in. Open the app there again, not in another one.</p></div>
+    <div><h3>A friend cannot get in</h3><p>Send them the invitation once more. They open it and tap their own name.</p></div>
+  </div>
+  <p class="more"><a href="help/">All the help, screen by screen</a> <a href="help/hi/" lang="hi">हिन्दी में मदद</a> <a href="help/kn/" lang="kn">ಕನ್ನಡದಲ್ಲಿ ಸಹಾಯ</a></p>
+  <div class="reach">
+    <a class="code" href="https://github.com/myidentity/shravan-smaran/issues"><img loading="lazy" src="img/qr-help.svg" alt="QR code that opens the list of problems on GitHub"><span><b class="to">Report a problem</b>on GitHub</span></a>
+    <a class="code" href="https://www.linkedin.com/in/rajeshanneswamy/"><img loading="lazy" src="img/qr-hello.svg" alt="QR code that opens Rajesh Anneswamy on LinkedIn"><span><b class="to">Write to Rajesh</b>on LinkedIn</span></a>
+  </div>
+</div></section>
+
+<section class="end">
+  <img class="art" loading="lazy" src="img/e6-tells.webp" alt="At a wedding, under a tree hung with lamps, Arjun tells his small cousin Tara a story">
+  <div><h2>This New Year, read&nbsp;more. And&nbsp;remember.</h2><a class="go" href="https://entry.34-100-172-44.sslip.io">Open the app</a></div>
+</section>
+</main>
+
+<footer><div class="wrap"><p>Made by Rajesh Anneswamy for the Sarvam Year-End Hackathon, December 2026. The people in these pictures are invented, and were drawn by an AI. The app’s voices are made by Sarvam’s Bulbul.</p></div></footer>
+
+<audio id="v-kn" src="snd/line-kn.m4a" preload="none"></audio><audio id="v-en" src="snd/line-en.m4a" preload="none"></audio>
+<script src="app.js?v=292325"></script>
+</body>
+</html>

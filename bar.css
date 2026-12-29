@@ -1,0 +1,17 @@
+/* THE TOOLBAR, fixed for good (his word of 29 December: "i dont want to loose the previous toolbar"): the name, Watch, Questions, Help, [the help's three languages], Open the app. The same on both pages, at the same place, at every size, and nothing in it ever comes or goes. web/tools/bar_check.py fails when something is missing. */
+:root { --bar: 60px; }
+.bar { position: fixed; inset: 0 0 auto; z-index: 50; color: #fff8ec; background: #45184f; }
+.bar > div { max-width: 1240px; min-height: 60px; margin: auto; padding: 0 clamp(20px, 5vw, 64px); display: flex; align-items: center; gap: 0 44px; }
+.name { font: 400 21px/1 "Young Serif", serif; color: inherit; text-decoration: none; white-space: nowrap; }
+.bar nav { display: flex; gap: 28px; font: 500 17px/1.5 "Anek Latin", "Anek Kannada", "Anek Devanagari", sans-serif; white-space: nowrap; }
+.bar nav a { color: inherit; padding: 8px 0; text-decoration: none; text-decoration-thickness: 2px; text-underline-offset: .3em; } .bar nav a:hover, .bar nav [aria-current] { text-decoration-line: underline; text-decoration-color: #ffc94d; }
+.bar .tongues { margin-left: auto; gap: 20px; } .bar .go { margin-left: auto; } .bar .tongues + .go { margin-left: -12px; }
+
+.go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 0 28px; border: 0; border-radius: 99px; background: #ffc94d; color: #2b1033; font: 650 19px/1 "Anek Latin", "Anek Kannada", "Anek Devanagari", sans-serif; text-decoration: none; white-space: nowrap; transition: transform .3s cubic-bezier(.22, .8, .24, 1); }
+.go:hover { transform: scale(1.03); } .go:active { transform: scale(.98); } .go:has(svg) { padding-left: 20px; }
+.go.small { min-height: 40px; padding: 0 20px; font-size: 16px; }
+@media (max-width: 899px) { /* two rows: the name and the button; the places and the languages */
+  :root { --bar: 102px; } .bar > div { flex-wrap: wrap; align-content: center; min-height: 102px; padding: 0 clamp(16px, 5vw, 64px); gap: 0 16px; } .name { flex: 1 0 calc(100% - 190px); } .bar .go.small, .bar .tongues + .go { order: 1; margin: 0; } .bar nav { order: 2; gap: 22px; } .bar .places { flex: 1; } .bar .tongues { gap: 16px; margin: 0; } .bar nav a { padding: 7px 0 9px; }
+}
+@media (max-width: 430px) { .bar nav { font-size: 16px; gap: 16px; } .bar .tongues { gap: 11px; font-size: 15px; } }
+@media (max-width: 385px) { .name { font-size: 18px; } .bar nav { gap: 11px; font-size: 14.500px; } .bar .tongues { gap: 8px; font-size: 14px; } .bar .places + .tongues { flex: none; } }
