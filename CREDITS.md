@@ -11,7 +11,7 @@
   of its first two parts comes from [Bengali Wikisource](https://bn.wikisource.org/wiki/গল্প-দশক/ক্ষুধিত_পাষাণ), revision 1624859, and the pages 173 to 196
   of that printing (their revisions stand in `book/hungry_stones/source/pages.json`), under
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); by the pages' histories the work of Atudu, Shahriar Kabir Pavel, Mohaguru and
-  Bodhisattwa. Seven lines of the first part and eleven of the second, in English and in Kannada, were put right by the AI that wrote this code, not by Sarvam's model.
+  Bodhisattwa. Seven lines of the first part and eleven of the second, in English and in Kannada, and in Hindi 31 and 24, were put right by the AI that wrote this code, not by Sarvam's model.
 - ***Koti Chennaya*** by **Panje Mangesh Rao** (1874 to 1937), printed in Kannada in 1924 by the Balasahitya Mandala. The text and the pictures of its first two parts come from the scan of that printing in the
   [Internet Archive](https://archive.org/details/dli.osmania.3186), item `dli.osmania.3186`, which came there from the Osmania University Digital Library. The item names no rights; Wikimedia Commons marks
   [the file made from it](https://commons.wikimedia.org/wiki/File:ಕೋಟಿ_ಚೆನ್ನಯ-ಪಂಜೆ_ಮಂಗೇಶರಾವ್.pdf) "Public domain". It was read by Sarvam's Document AI and put right in 26 places. To hold the reading against them, the same nine pages lie in
