@@ -121,3 +121,11 @@ def test_a_turn_without_words_in_a_language_that_can_be_chosen_is_refused(tmp_pa
     (tmp_path / "it.json").write_text(json.dumps({"from": 11, "turns": [{"who": "Leela", "said": {"en": "A."}}]}))
     with pytest.raises(Plain, match="no words in kn"):
         load_evening(tmp_path / "it.json", 4, 13, ("en", "kn"))
+
+
+@pytest.mark.parametrize("hindi, speaks", [([None, None], False), (["क.", None], False), (["क.", " "], False), (["क.", "ख."], True)])
+def test_a_language_that_comes_to_it_is_asked_by_itself_and_takes_the_evening_from_nobody(tmp_path, hindi, speaks):
+    turns = [{"who": "Leela", "said": {"en": "A.", "kn": "ಅ."} | ({"hi": words} if words else {})} for words in hindi]
+    (tmp_path / "it.json").write_text(json.dumps({"from": 11, "turns": turns}))
+    evening = load_evening(tmp_path / "it.json", 4, 13, ("en", "kn"))
+    assert evening.speaks("en") and evening.speaks("kn") and evening.speaks("hi") is speaks
