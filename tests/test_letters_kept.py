@@ -74,6 +74,22 @@ def test_it_is_her_pages_language_unless_only_letters_of_another_script_stand_th
     assert language_of(words, hers, READY) == language
 
 
+@pytest.mark.parametrize(
+    ("words", "hers", "language"),
+    [
+        ("मुझे भी शर्म आती थी।", "hi", "hi"), ("मुझे भी शर्म आती थी।", "en", "hi"), ("Mujhe bhi rona aa gaya", "hi", "hi"), ("Mujhe bhi rona aa gaya", "en", "en"), ("Shyam की माँ", "en", "hi"), ("ಅಮ್ಮ", "hi", "kn"),
+        ("मला पण रडू आलं. माझी आई अशीच होती.", "en", "mr"), ("मला पण रडू आलं.", "hi", "mr"), ("हे पुस्तक छान आहे", "kn", "mr"), ("श्यामची आई", "hi", "hi"), ("माँ कहती थीं, मला सांग, और मैं हँसता था।", "hi", "hi"), ("ಹೌದು, छान आहे", "kn", "kn"),
+    ],
+)  # fmt: skip
+def test_hindi_is_known_by_its_letters_and_from_marathi_that_has_the_same_by_its_words(words, hers, language):
+    """In Latin letters people type every language: there the page decides. A letter in Marathi is put into nothing, so it stands there as it was written, and never as one in Hindi."""
+    assert language_of(words, hers, ("en", "hi", "kn")) == language
+
+
+def test_without_hindi_no_letter_is_in_hindi_or_marathi():
+    assert {language_of(words, "en", ("en", "kn")) for words in ("मेरी माँ", "हे पुस्तक छान आहे")} == {"en"}
+
+
 # The numbers
 
 

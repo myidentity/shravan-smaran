@@ -12,9 +12,10 @@ from pathlib import Path
 from book.about import About
 from book.books import BOOKS, FIRST, number_at
 from book.cut import name_of
+from book.hindi import finds
 from book.languages import EVERYWHERE, LANGUAGES
 from book.ledger import DATA
-from book.names import LETTERS, spelling_pattern
+from book.names import LETTERS
 from book.one_night import OneNight
 
 SOUNDS = FIRST.kept_in(DATA, "sound", 1)
@@ -166,7 +167,7 @@ class Night(OneNight):
         """Whether a text in this language names somebody of the story as far as this line; without one, of Night One. A name inside another word is nobody: "Ram" stands in "ramp"."""
         people = self.people if line is None else self.people_up_to(line)
         ends = r"(?![a-z])" if language == "en" else ""  # elsewhere an ending goes on in the same word
-        return any(re.search(rf"(?<![{LETTERS}])(?:{spelling_pattern(name, language).pattern}){ends}", text, re.IGNORECASE) for name in people)
+        return any(re.search(rf"(?<![{LETTERS}])(?:{finds(name, language).pattern}){ends}", text, re.IGNORECASE) for name in people)
 
     def key_terms(self, language, line=None):
         """The names that stand in the night of this line, spelled in this language: what the ear must listen for. Behind them the other people of the nights that somebody at

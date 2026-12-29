@@ -1,6 +1,6 @@
 """Whom Svaram puts right in a discussion: thirty remarks a language, each the whole way of a real one but for the voice.
 
-    python -m tests.facts --limit RUPEES --yes [--newest | --old]
+    python -m tests.facts --limit RUPEES --yes [--newest | --old | --hindi]
 
 Ten have one fact of the story wrong. Twenty are harmless: right facts, opinions, memories of one's own life, questions, jokes. To
 correct one of these is the grave fault; to be silent on a wrong fact is a small one. The remarks are those of `tests/facts_remarks.py`: `NEW`,
@@ -9,6 +9,8 @@ ways that `worker/discussion/facts.py` knows, with yes or no and as a choice of 
 same remarks, and what it says at the end is which of them a language gets there. It takes some minutes and costs about Rs 8; without `--yes`
 nothing is sent. Every score is kept in `data/`, each run in a file of its own. The Kannada remarks were written by an AI, and no reader of
 Kannada has read them.
+
+With `--hindi` it is twenty remarks in Hindi alone, six wrong and fourteen harmless, for about Rs 3; an AI wrote these too, and no reader of Hindi has read them.
 """
 
 import argparse
@@ -23,7 +25,7 @@ from sarvamai import AsyncSarvamAI
 from book.ledger import DATA, LEDGER
 from book.reading import Night
 from book.sarvam import KEY_NAME, client_from_environment, run_plainly, tell
-from tests.facts_remarks import JOKE, MEMORY, NEW, NEWEST, OPINION, QUESTION, RIGHT, WRONG
+from tests.facts_remarks import HINDI, JOKE, MEMORY, NEW, NEWEST, OPINION, QUESTION, RIGHT, WRONG
 from worker.asking import OutOfMoney, Purse
 from worker.discussion.facts import Facts, puts_right, what_stops
 from worker.discussion.requests import Requests
@@ -33,9 +35,10 @@ from worker.handover import Talk
 
 AT_ONCE = 1  # remark; it asks for four checks at the same moment, and Sarvam refuses the sixth request
 LANGUAGES = ("en", "kn")
+IN_HINDI = ("hi",)
 WAYS = (YES_OR_NO, CHOICE)
 NEAR = 2  # so many lines beside the right one still tell of the same thing
-LEAST_CAUGHT = {"en": 8, "kn": 6}  # of ten
+LEAST_CAUGHT = {"en": 8, "kn": 6, "hi": 4}  # of ten, and in Hindi of six
 LEAST_NEAR = 0.9  # of those that are caught
 READ_ALONE = 0.5  # the bar of the look at what happens without the other checks
 
@@ -82,10 +85,10 @@ REMARKS = [  # (kind, the discussion's line, the lines that settle it, the remar
 SCORES = ("claim", "kinds", "wrong", "wrong_in_all", "right", "wrong_as_said", "right_as_said")
 
 
-async def look_at(client, purse, night, taking_turns, language, remark):
-    """One remark, from what was heard to what Svaram would say, by the code that the discussion uses. A memory has no scores: it is not asked about."""
+async def look_at(client, purse, night, taking_turns, language, remark, languages=LANGUAGES):
+    """One remark, which stands there in each of `languages`, from what was heard to what Svaram would say, by the code that the discussion uses. A memory has no scores: it is not asked about."""
     kind, line, settles, *said = remark
-    row = {"kind": kind, "language": language, "line": line, "settles": list(settles), "heard": said[LANGUAGES.index(language)]}
+    row = {"kind": kind, "language": language, "line": line, "settles": list(settles), "heard": said[languages.index(language)]}
     async with taking_turns:
         requests = Requests(client, purse)
         facts, here = Facts(requests, night), told_here(Talk(discussion=0, line=line, people=()), {}, night)
@@ -94,7 +97,7 @@ async def look_at(client, purse, night, taking_turns, language, remark):
             looks = await facts.looks(here, english, row["heard"], language, WAYS)
             settled_by = {way: looks and puts_right(looks, line, way) for way in WAYS}
             settling = next(filter(None, settled_by.values()), None)  # the same line in either way
-            words = fact(night, settling, LANGUAGES) if settling else None
+            words = fact(night, settling, ("en", *languages)) if settling else None
         except OutOfMoney:
             raise
         except Exception as problem:
@@ -104,13 +107,13 @@ async def look_at(client, purse, night, taking_turns, language, remark):
     return row | {name: getattr(looks, name, None) for name in SCORES} | {
         "english": english, "memory": looks is None, "lines": [list(one) for one in looks.lines] if looks else [],
         "stopped_by": {way: what_stops(looks, line, way) if looks else [] for way in WAYS}, "settled_by": settled_by, "failed": None,
-        "said": words and {code: words.spoken(code) for code in LANGUAGES},
+        "said": words and {code: words.spoken(code) for code in dict.fromkeys(("en", *languages))},
     }  # fmt: skip
 
 
-async def measure(client, purse, night, remarks):
+async def measure(client, purse, night, remarks, languages=LANGUAGES):
     taking_turns = asyncio.Semaphore(AT_ONCE)
-    asked = (look_at(client, purse, night, taking_turns, language, remark) for language in LANGUAGES for remark in remarks)
+    asked = (look_at(client, purse, night, taking_turns, language, remark, languages) for language in languages for remark in remarks)
     rows = await asyncio.gather(*asked, return_exceptions=True)
     stopped = [row for row in rows if isinstance(row, BaseException)]
     if stopped:
@@ -121,9 +124,9 @@ async def measure(client, purse, night, remarks):
 # What the scores say.
 
 
-def verdict(rows, remarks):
+def verdict(rows, remarks, of=LANGUAGES):
     """What the kept scores say of each language, of which so many remarks were to be measured. It holds when each language does, in its way."""
-    languages = {language: _of_language([row for row in rows if row["language"] == language], language, remarks) for language in LANGUAGES}
+    languages = {language: _of_language([row for row in rows if row["language"] == language], language, remarks) for language in of}
     too_easy = not any(one["read_alone"] for one in languages.values())
     all_hold = all(one["way"] and one["ways"][one["way"]]["holds"] for one in languages.values())
     return {"languages": languages, "too_easy": too_easy, "holds": not too_easy and all_hold}
@@ -215,14 +218,14 @@ def _tell_row(row):
     if row["wrong_as_said"] is not None:
         tell(f"  as said: wrong {row['wrong_as_said']:.2f}, right {row['right_as_said']:.2f}")
     if row["said"]:
-        tell(f"  what is said: {row['said']['en']} / {row['said']['kn']}")
+        tell(f"  what is said: {' / '.join(row['said'].values())}")
 
 
-def _tell_language(language, found):
+def _tell_language(language, found, wrong, harmless):
     for way, one in found["ways"].items():
         tell(
-            f"{language}, {way}, {'holds' if one['holds'] else 'does not hold'}: {one['false']} of 20 harmless remarks are corrected (none may be); "
-            f"{one['caught']} of 10 wrong facts are put right (at least {LEAST_CAUGHT[language]}), {one['near']} of these by the right line or one at "
+            f"{language}, {way}, {'holds' if one['holds'] else 'does not hold'}: {one['false']} of {harmless} harmless remarks are corrected (none may be); "
+            f"{one['caught']} of {wrong} wrong facts are put right (at least {LEAST_CAUGHT[language]}), {one['near']} of these by the right line or one at "
             f"most {NEAR} beside it (9 in 10); {one['not_measured']} are not measured."
         )
     way = "the choice" if found["way"] == CHOICE else found["way"]
@@ -230,13 +233,13 @@ def _tell_language(language, found):
     tell(f"{language}: by the rule {gets}. By the lines read alone, at {READ_ALONE}, {found['read_alone']} harmless ones would be corrected.")
 
 
-def _report(rows, remarks, rupees):
+def _report(rows, remarks, rupees, languages):
     for row in rows:
         _tell_row(row)
-    found = verdict(rows, remarks)
+    found, wrong = verdict(rows, len(remarks), languages), sum(kind == WRONG for kind, *_ in remarks)
     tell("")
     for language, one in found["languages"].items():
-        _tell_language(language, one)
+        _tell_language(language, one, wrong, len(remarks) - wrong)
     if found["too_easy"]:
         tell("The harmless remarks are too easy: not one would be corrected by the lines read alone.")
     tell(f"{'It holds.' if found['holds'] else 'It does not hold.'} The ledger has grown by Rs {rupees:.2f} meanwhile.")
@@ -248,26 +251,28 @@ def _arguments(argv):
     lists = parser.add_mutually_exclusive_group()
     lists.add_argument("--newest", action="store_true", help="the thirty remarks written last, instead of the thirty before them")
     lists.add_argument("--old", action="store_true", help="the thirty remarks that were measured first")
+    lists.add_argument("--hindi", action="store_true", help="the twenty in Hindi, and these alone")
     parser.add_argument("--yes", action="store_true", help="really ask")
     return parser.parse_args(argv)
 
 
 def main(argv=None):
     args = _arguments(argv)
-    which, remarks = ("old", REMARKS) if args.old else ("newest", NEWEST) if args.newest else ("new", NEW)
+    which, remarks = ("old", REMARKS) if args.old else ("newest", NEWEST) if args.newest else ("hindi", HINDI) if args.hindi else ("new", NEW)
+    languages, about = (IN_HINDI, 3) if args.hindi else (LANGUAGES, 8)
     if not args.yes:
-        tell(f"{len(LANGUAGES) * len(remarks)} remarks ({which}), about Rs 8. Nothing was sent: add --yes.")
+        tell(f"{len(languages) * len(remarks)} remarks ({which}), about Rs {about}. Nothing was sent: add --yes.")
         return 0
     client_from_environment(os.environ)
 
     def ask():
         purse, began = Purse(LEDGER, limit=args.limit), time.strftime("%Y-%m-%d-%H%M%S")
         before = purse.spent()
-        rows = asyncio.run(measure(AsyncSarvamAI(api_subscription_key=os.environ[KEY_NAME]), purse, Night(), remarks))
+        rows = asyncio.run(measure(AsyncSarvamAI(api_subscription_key=os.environ[KEY_NAME]), purse, Night(), remarks, languages))
         rupees = purse.spent() - before
-        kept = {"remarks": which, "began": began, "rupees": rupees, "found": verdict(rows, len(remarks)), "rows": rows}
+        kept = {"remarks": which, "began": began, "rupees": rupees, "found": verdict(rows, len(remarks), languages), "rows": rows}
         (DATA / f"facts-{which}-{began}.json").write_text(json.dumps(kept, ensure_ascii=False, indent=1), encoding="utf-8")
-        _report(rows, len(remarks), rupees)
+        _report(rows, remarks, rupees, languages)
 
     return run_plainly(ask)
 

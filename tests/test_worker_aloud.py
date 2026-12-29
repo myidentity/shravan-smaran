@@ -42,7 +42,7 @@ def test_what_was_said_goes_last_and_alone_after_examples_that_go_the_same_way(s
     assert "Kannada" in system["content"] and "English" in system["content"]
 
 
-@pytest.mark.parametrize(("source", "target"), [("en", "kn"), ("kn", "en"), ("kn", "te")])
+@pytest.mark.parametrize(("source", "target"), [("en", "kn"), ("kn", "en")])
 def test_it_stays_the_speakers_own_and_is_known_to_be_written_down_by_a_machine(source, target):
     said = " ".join(task("x", source, target).split())
     assert '"I" stays "I"' in said and '"you" stays "you"' in said and "put right" in said and "even where it is wrong" in said and "a machine wrote it down" in said

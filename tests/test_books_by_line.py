@@ -30,7 +30,7 @@ def test_the_lines_up_to_one_begin_with_its_own_book_and_no_line_of_the_other_is
     assert two_books.up_to(10002, "en") == {n: SECOND_LINES["en"][n] for n in (10001, 10002)}
     assert two_books.up_to(10006, "kn") == SECOND_LINES["kn"] and two_books.up_to(10000, "en") == {}
     assert max(two_books.up_to(TWO_LAST, "en")) == TWO_LAST and min(two_books.up_to(TWO_LAST, "en")) == 1
-    assert two_books.up_to(10001, "hi") == {10001: SECOND_LINES["en"][10001]}, "where a language has no text it stands in English"
+    assert two_books.up_to(10001, "ta") == {10001: SECOND_LINES["en"][10001]}, "where a language has no text it stands in English"
 
 
 def test_a_line_that_no_translation_has_stands_as_it_was_written_in_its_own_books_language(tmp_path):

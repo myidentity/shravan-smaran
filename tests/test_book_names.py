@@ -25,10 +25,19 @@ NEW = {  # and the lines of Night Two in which each stands
 
 
 def test_the_names_of_night_one_are_spelled_as_they_were_to_the_letter():
+    """In every language but Hindi, whose names stand below."""
     rows = json.loads(NAMES_FILE.read_text(encoding="utf-8"))[:OF_NIGHT_ONE]
+    for row in rows:
+        del row["spelled"]["hi"]
     assert hashlib.sha256(json.dumps(rows, ensure_ascii=False).encode("utf-8")).hexdigest() == (
-        "5f4d45d62ebb06a1b12e48043e7b29a31c47810b5d73a2cd0b6b86a4abd2f72b"
+        "1c7ecd8d15bb3940bb044e4b1fbd95bd31daa717829481a53dda82211d5710d3"
     )
+
+
+def test_hindi_writes_the_names_as_marathi_does_but_for_three():
+    """Hindi has no letter ऱ, and writes these places in its own way."""
+    other = {name.spelled["mr"]: name.spelled["hi"] for name in NAMES if name.spelled["hi"] != name.spelled["mr"]}
+    assert other == {"कोकण": "कोंकण", "नागपूर": "नागपुर", "वऱ्हाड": "वर्हाड"}
 
 
 def test_night_two_brings_eight_names_and_each_stands_in_its_lines():
@@ -43,7 +52,7 @@ def test_no_new_name_stands_in_a_line_of_night_one():
 
 
 @pytest.mark.parametrize("night", NIGHTS)
-@pytest.mark.parametrize("language", ["en", "kn"])
+@pytest.mark.parametrize("language", ["en", "kn", "hi"])
 def test_a_new_name_is_seen_in_a_line_only_where_the_marathi_has_it(language, night):
     """Answers and letters are searched for all names: one that were also the beginning of an everyday word would be seen where nobody named it."""
     marathi = lines_in("mr", night=night)
