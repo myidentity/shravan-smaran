@@ -88,7 +88,7 @@ def _unknown_of(about, question, later, language):
 
 
 class Judge:
-    """`only_the_book_in`: languages in which an answer in writing is the book's own line, and nothing that a model wrote."""
+    """`only_the_book_in`: languages in which an answer in writing is the book's own line, and nothing that a model wrote; "hi:koti_chennaya" says it of one book alone."""
 
     def __init__(self, client, purse, night, notebook, only_the_book_in=()):
         self._client, self._purse, self._night, self._notebook = client, purse, night, notebook
@@ -140,7 +140,7 @@ class Judge:
 
     async def _for_the_reader(self, told, ask, answer):
         """What is shown of an answer that was proved: the English, the same in the reader's language, or only the book's line."""
-        only_the_book, english = ask.language in self._only_the_book_in, answer.text
+        only_the_book, english = bool({ask.language, f"{ask.language}:{told.book.key}"} & set(self._only_the_book_in)), answer.text
         about = about_at(self._found_by(ask), ask.line)
         ready = about.instead(told.question, ask.language) if answer.by_the_sheet else None
         if ready and english == about.instead(told.question, ENGLISH):

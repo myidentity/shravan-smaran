@@ -6,7 +6,8 @@ what somebody says aloud in a talk is put onto the others' pages.
 
 from dataclasses import dataclass, fields
 
-from book.languages import BESIDE, EVERYWHERE
+from book.books import BOOKS
+from book.languages import BESIDE, EVERYWHERE, LANGUAGES
 from book.sarvam import Plain
 
 DIRECTIONS = ("kn-en", "en-kn", "en-hi", "kn-hi")  # from which language into which: those that were measured (`tests/aloud.py`) and had no grave fault. From Hindi there is none
@@ -64,7 +65,7 @@ class Limits:
         return tuple(code for code in _codes(getattr(self, f"languages_of_{place}")) if code in self.offered())
 
     def only_the_book(self):
-        """The codes of these languages."""
+        """The codes of these languages, and "code:book" where it holds for one book alone."""
         return _codes(self.only_the_book_in)
 
     def only_when_asked(self):
@@ -110,7 +111,7 @@ WHAT = {
     "rupees_for_shelf_an_address": "the same for one address",
     "rupees_for_shelf": "the same for everybody; it is a part of the rupees of the day, and stops before those that are kept for asking in writing",
     "rupees_for_scans": "rupees at Sarvam that reading scans may cost in a day, on the keeper's page alone; they are no part of the rupees of the day",
-    "only_the_book_in": "languages, like kn or kn,mr, in which an answer in writing is the book's own line and nothing that a model wrote",
+    "only_the_book_in": "languages, like kn or kn,mr, in which an answer in writing is the book's own line and nothing that a model wrote; of one book alone: hi:koti_chennaya",
     "only_when_asked_in": "languages in which Svaram puts nobody right by itself in a talk: what is said in them is written down and not checked",
     "languages": "languages that may be chosen: en,kn or en,kn,hi. One that is offered beside en and kn is there only where every file of it is, and takes nothing from the others",
     "languages_of_clubs": "the same in a club that writes, and on the shelf of clubs; none that --languages does not have",
@@ -131,11 +132,18 @@ def limits_of(args):
     limits = Limits(**{field.name: getattr(args, field.name) for field in fields(Limits)})
     if wrong := next((one for one in _codes(limits.put_across) if one not in DIRECTIONS), None):
         raise Plain(f"--put-across takes {', '.join(DIRECTIONS)}, with a comma between them, or nothing: “{wrong}” is none of these.")
+    if wrong := next((one for one in _codes(limits.only_the_book_in) if ":" in one and not _is_of_a_book(one)), None):
+        raise Plain(f"--only-the-book-in takes a language, or a language and one of the books {', '.join(BOOKS)}, like hi:koti_chennaya: “{wrong}” is neither.")
     for name in ("languages", *(f"languages_of_{place}" for place in PLACES)):
         codes = _codes(getattr(limits, name))
         if len(set(codes)) != len(codes) or not set(EVERYWHERE) <= set(codes) <= {*EVERYWHERE, *BESIDE}:
             raise Plain(f"{_option(name)} takes {' and '.join(EVERYWHERE)}, always both, and beside them {' or '.join(BESIDE)}, with a comma between them.")
     return limits
+
+
+def _is_of_a_book(one):
+    code, _, book = one.partition(":")
+    return code in LANGUAGES and book in BOOKS
 
 
 def as_options(limits):

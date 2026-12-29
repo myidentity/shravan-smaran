@@ -693,7 +693,7 @@ In `answer`, for a question by eye, stand two things more, `book` and `sound`, a
 - `tells_at`: beside a `held` that names a place, and beside nothing else: the number of that line, for the page to say how many minutes it is from where she is. It is not kept: an answer that is told once more from the
   store, after a line that died, comes without it, and says everything but the minutes.
   What is proved is then put into the reader's language: with the book's names, and only if a second look says that both say the same; else the book's line alone (`line`), or
-  `no_check`. With `--only-the-book-in kn` an answer in Kannada is the book's line alone, and nothing that a model wrote.
+  `no_check`. With `--only-the-book-in kn` an answer in Kannada is the book's line alone, and nothing that a model wrote; with `hi:koti_chennaya` one in Hindi about that book.
 - `book`: the line of the book it rests on, in her language, copied from the book by code, never one after `asks.line` nor one before the first that the app reads; or null.
 - `sound`: the word for `/said/<word>`, or null: only a real answer has one.
 - **A pause** (`people.stop`) holds the questions and answers that a model is given with the next one. By ear it is, as in a club, one stop of the book. By eye it ends with

@@ -28,6 +28,14 @@ def test_every_number_has_an_option_that_another_program_understands():
 
 def test_the_languages_in_which_only_the_book_answers():
     assert Limits().only_the_book() == () and parsed(["--only-the-book-in", "kn,mr"]).only_the_book() == ("kn", "mr")
+    assert parsed(["--only-the-book-in", "kn,hi:koti_chennaya"]).only_the_book() == ("kn", "hi:koti_chennaya")
+
+
+@pytest.mark.parametrize("wrong", ["hi:koti", "hi:", "hindi:koti_chennaya", "koti_chennaya:hi"])
+def test_a_book_that_there_is_not_is_refused_and_not_passed_over(wrong):
+    """Else an answer would go on being shown in the one book in which it must not be."""
+    with pytest.raises(Plain, match="is neither"):
+        parsed(["--only-the-book-in", wrong])
 
 
 def test_the_languages_in_which_svaram_puts_nobody_right_by_itself():
