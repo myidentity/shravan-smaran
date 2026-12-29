@@ -77,7 +77,7 @@ def test_the_line_lies_at_a_third_of_the_window_in_a_second(text, alone, size, o
 
 
 def test_from_there_on_screen_by_screen_the_end_is_the_end(text, alone):  # noqa: F811
-    page = text(lines=80, cards=NIGHT)
+    page = text(lines=80, cards=NIGHT, two=None)
     goes_by(page, *SLOWLY, times=24)
     for _ in range(40):
         page.wait_for_timeout(STILL)
