@@ -6,12 +6,13 @@ from tests.back_key import back_key
 from tests.page_alone_browser import alone, browser, everything, has, opens, tap  # noqa: F401
 from tests.page_alone_texts import a_book
 from tests.page_browser import wait_for
+from tests.page_hindi import FOREIGN
 from tests.page_printed import COMES_FROM, printed
 from tests.page_second_book import FIRST_BOOK, ROW, SECOND_BOOK
 from tests.page_second_browser import covers, presses
 from tests.page_second_screens import made_up
 from tests.page_shelf_screens import to_the_shelf
-from tests.test_page_alone_walk_through import FITS, KANNADA, LATIN
+from tests.test_page_alone_walk_through import FITS
 from tests.test_page_second_opening import STANDS
 
 pytestmark = pytest.mark.browser
@@ -44,7 +45,7 @@ def test_one_line_says_the_printing_and_opens_all_of_it(alone, opens, code):  # 
     tap(page, "comes_from")
     page.wait_for_selector(".whence")
     assert page.locator(".whence h1").inner_text() == ROW.name[code] and page.locator(".whence .about").all_inner_texts() == COMES_FROM[code]["says"]
-    assert covers(page) == ["second"] and presses(page) == "put_away put_away" and not {"en": KANNADA, "kn": LATIN}[code].search(everything(page))
+    assert covers(page) == ["second"] and presses(page) == "put_away put_away" and not FOREIGN[code].search(everything(page))
     for out in (lambda: tap(page, "put_away"), lambda: (page.wait_for_timeout(850), page.locator(".whence .main").click()), lambda: back_key(page)):
         if not page.locator(".whence").count():
             tap(page, "comes_from")

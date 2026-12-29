@@ -7,11 +7,11 @@ from tests.back_key import COUNTS, back_key
 from tests.page_alone_browser import alone, browser, has, heard_of, opens, tap  # noqa: F401
 from tests.page_alone_texts import a_book
 from tests.page_browser import until, wait_for
+from tests.page_hindi import FOREIGN
 from tests.page_printed import printed
 from tests.page_second_book import FIRST_BOOK, SECOND_BOOK
 from tests.page_second_screens import INSIDE, MANY, START, made_up
 from tests.phone import words_in
-from tests.test_page_alone_walk_through import KANNADA, LATIN
 
 pytestmark = pytest.mark.browser
 CODES = pytest.mark.parametrize("code", ["en", "kn"])
@@ -127,7 +127,7 @@ def test_it_opens_as_wide_as_it_was_made_and_is_moved_by_the_finger(alone, opens
     after = page.evaluate(OPENED)["at"]
     assert after[0] == 200 and after[1] > 0, after
     said = page.locator(".piece").evaluate("one => one.innerText + one.getAttribute('aria-label') + one.querySelector('.round').getAttribute('aria-label') + one.querySelector('img').alt")
-    assert not {"en": KANNADA, "kn": LATIN}[code].search(said) and words_in(code)["alone"]["old_page"] in said
+    assert not FOREIGN[code].search(said) and words_in(code)["alone"]["old_page"] in said
 
 
 def test_it_begins_where_the_paragraph_ends_which_is_what_was_seen_small(alone, opens):  # noqa: F811
