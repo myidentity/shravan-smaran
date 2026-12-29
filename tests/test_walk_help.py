@@ -18,9 +18,9 @@ IN = {"en": "", "kn": "kn/"}
 HOST, GUEST = "Asha", "Meera"
 
 
-def helped(page):
-    """The page of the help behind the one way that stands on this screen: pressed, looked at and closed again."""
-    link = page.locator("a.to-help")
+def helped(page, by="a.to-help"):
+    """The page of the help behind the one way that stands on this screen, or behind the question that stands there: pressed, looked at and closed again."""
+    link = page.locator(by)
     link.wait_for()
     with page.expect_popup() as came:
         link.click()
@@ -42,6 +42,7 @@ def alone(request, tmp_path, one_night, browser):  # noqa: F811
         app.running.help_site = HELP
         app.running.start()
         answers_for_the_help(app.context)
+        app.context.add_init_script("window.phoneSaysNo = () => (navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('no', 'NotAllowedError'); })")
         yield app
 
 
@@ -49,6 +50,8 @@ def test_who_is_read_to_finds_her_place_as_it_was(alone):
     page, folder = alone.open(), IN[alone.code]
     page.evaluate("window.isTheSame = true")
     assert helped(page) == f"{folder}#start" and alone.her is None, "to look at the help makes nobody"
+    page.set_viewport_size({"width": 390, "height": 844})
+    assert helped(page, ".lost a") == f"{folder}#start"
     tap(page, "begin", "ear")
     wait_for(page, lambda: alone.her and alone.her["line"] >= FIRST + 2)
     assert page.evaluate("!book().paused")
@@ -64,6 +67,13 @@ def test_who_is_read_to_finds_her_place_as_it_was(alone):
     tap(page, "read")
     page.locator(".page").wait_for()
     assert helped(page) == f"{folder}#read" and alone.her["place"] == "text"
+    page.evaluate("void phoneSaysNo()")
+    tap(page, "ask")
+    page.locator(".no-mic").wait_for()
+    assert helped(page, ".lost a") == f"{folder}#microphone" and page.locator("textarea").count() == 1, "the field waits behind it"
+    tap(page, "back")
+    page.locator(".page").wait_for()
+    assert page.locator(".lost").count() == 0
     tap(page, "leave")
     for press, part in ((None, "lost"), ("shelf", "shelf"), ("cards", "cards"), ("book", "lost")):
         if press:
@@ -94,7 +104,7 @@ def test_a_club_of_two_is_helped_until_they_are_together_and_never_in_a_talk(two
     app, host, guest = two
     host.open(f"{app.address}/club")
     host.tap("start_own")
-    assert helped(host.page) == "#club"
+    assert helped(host.page) == "#club" and helped(host.page, ".lost a") == "#club"
     host.tap("next")
     host.press("add_name")
     host.page.wait_for_timeout(850)
@@ -116,14 +126,14 @@ def test_a_club_of_two_is_helped_until_they_are_together_and_never_in_a_talk(two
 
     guest.open(invitation)
     guest.page.locator('button[data-press="i_am"]').first.wait_for()
-    assert helped(guest.page) == "kn/#invited"
+    assert helped(guest.page) == helped(guest.page, ".lost a") == "kn/#invited"
     guest.page.reload()  # `takes_a_name` opens the invitation itself
     takes_a_name(guest, invitation, GUEST, HOST)
     assert helped(guest.page) == "kn/#club"
 
     host.tap("come_in")
     host.wait_until(lambda: host.place() == "room", why="alone in the room")
-    assert helped(host.page) == "#alone"
+    assert helped(host.page) == helped(host.page, ".lost a") == "#alone"
     guest.tap("come_in")
     guest.wait_until(lambda: guest.place() == "room" and ways(host, guest) == [0, 0], why="the others may be heard: no way leads away")
     host.tap("start_book")

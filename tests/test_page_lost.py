@@ -32,7 +32,7 @@ STANDS = """() => {
   const over = (a, b) => Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > 1 && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > 1;
   if (getComputedStyle(line).display === "none") return { hidden: true };
   const mine = box(said), meets = [], main = document.querySelector("#app > main"), walk = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
-  while (walk.nextNode()) if (walk.currentNode.data.trim() && !line.contains(walk.currentNode)) {
+  while (walk.nextNode()) if (walk.currentNode.data.trim() && !line.contains(walk.currentNode) && !walk.currentNode.parentElement.closest(".page")) { // the text runs on behind the panel
     const range = document.createRange(); range.selectNodeContents(walk.currentNode);
     if ([...range.getClientRects()].some((one) => over(mine, [one.left, one.top, one.right, one.bottom]))) meets.push(walk.currentNode.data);
   }

@@ -19,6 +19,7 @@
 .wall > .lost { color: var(--ink-soft); }
 .wall > .lost:is(.new_here, .take_back) { align-self: auto; text-align: center; font-size: 15.5px; }
 .wall > .lost.new_here { margin: 0 0 -8px; }
+.wall > .with-others + .lost { margin-top: 9px; } /* a finger that means the one does not meet the other */
 .promise-box > .lost { margin-top: 0; margin-bottom: -10px; }
 .of-the-rest + .lost, .read-when + .lost { margin: -4px 0; }
 @media (max-height: 700px) { .lost:not(.how_allow, .why_not, .what_now, .why_over) { display: none; } } /* no room: the way to the help stands there all the same */

@@ -14,7 +14,7 @@ const ASKS = {
   what_milestone: ["milestone", ".of-rest, .of-the-rest"],
   why_not: ["ask", ".told > :is(.answer, .beside-it)"],
   how_allow: ["microphone", ".no-mic"],
-  what_now: ["trouble", ".asks .answer, .told-you"],
+  what_now: ["trouble", ".asks .answer, .told-you, .told-you ~ .choice"], // behind the press that tries again
   why_over: ["trouble", ".asks .answer, .told-you"],
   which_books: ["shelf", ".told-you, .of-whom"],
   what_cards: ["cards", ".promise-box > p"],

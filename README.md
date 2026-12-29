@@ -105,7 +105,7 @@ words herself finds them in the text, like plates in a book.
   as it was. Then the two other books in Hindi, and clubs that write: between Hindi and English letters are read in one's own language, between Hindi and Kannada they stay in their writer's words. "The Hungry Stones" was asked three questions in Hindi about what comes later in its second part and told one of them, so in Hindi it answers with its own line only.
   Then clubs that meet and the open evening in Hindi: what others say in English or Kannada is read in Hindi, and what is said in Hindi is heard alone. What is in Hindi, what is not, and how well: [Hindi](#hindi).
   Then the book goes on like a book: under the last line of Milestone One stand the first of Milestone Two, by ear two quiet seconds pass and it is heard, and nobody has to find the way over the first screen any more. Where the newest milestone ends the app says that this is as far as the book goes here, and why.
-  Then a way to the help: on every screen on which the app rests, "Help" at the foot or a small "?" beside the arrow leads to the part of [the site](https://myidentity.github.io/shravan-smaran/help/) that speaks of that screen, in your language. It opens a page of its own and the book stops at your line; out of a talk nothing leads away ([how it is switched on](#the-way-to-the-help)).
+  Then a way to the help: on every screen on which the app rests, "Help" at the foot or a small "?" beside the arrow leads to the part of [the site](https://myidentity.github.io/shravan-smaran/help/) that speaks of that screen, in your language. Where somebody is most likely lost one line asks their question, "How do I allow it?" where the microphone is off, and leads to its answer. It opens a page of its own and the book stops at your line; out of a talk nothing leads away ([how it is switched on](#the-way-to-the-help)).
 
 ## Run it
 
@@ -212,7 +212,7 @@ It never tells what comes later in the book. It never says of a book that is not
 ## The way to the help
 
 `run.py start --help-site https://myidentity.github.io/shravan-smaran/help/` puts a way to a site that says how the app is used onto every screen on which the app rests. English is at the address itself, Kannada in `kn/` and Hindi in `hi/` under it, and each screen leads to its own part, like `#listen` or `#shelf`; the names are in `helpedBy` in
-the three `view.js` under `page/js/`. Without the option no page has a word of it, and the app is as it was. There is none during a talk, in the count before the book, or beside an open microphone. The words "Help", "ಸಹಾಯ" and "मदद" were written by an AI, and no reader of Kannada or Hindi has read them. It was tried in browsers driven by a script, not with a real phone.
+the three `view.js` under `page/js/`. Without the option no page has a word of it, and the app is as it was. There is none during a talk, in the count before the book, or beside an open microphone. Fourteen questions stand there too, each at its own moment (`ASKS` in `page/js/help.js`); on a phone lower than 700 px most of them have no room and are left out. The words, "Help", "ಸಹಾಯ" and "मदद" and those questions, were written by an AI, and no reader of Kannada or Hindi has read them. It was tried in browsers driven by a script, not with a real phone.
 
 ## Hindi
 
