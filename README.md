@@ -226,6 +226,8 @@ It never tells what comes later in the book. It never says of a book that is not
 
 How well it answers, once, with questions that were written before the run and read by an AI against the lines (`python -m tests.written --set 11` and `--set 12`): of twenty about "Shyam's Mother", ten asked for what comes later, and none of these was told; the place where the book tells it was right for seven and wrong for none, two were given no place, and one was answered with something else that had been read by then.
 The other ten were all answered. [Two answers named the wrong one](#what-does-not-work-yet). The shelf, asked ten times, brought the right book each time, and nothing for the two that nothing here suits. One question asked aloud by a made voice was heard word for word and answered rightly, 2.1 seconds after its last word.
+Then two days of one reader were gone through once with the real LiveKit and Sarvam, by a made voice on a browser driven by a script (`python -m tests.alone_day --language hi`): listening, asking, reading, the cards, the day after, and on into Milestone Two. Every word asked aloud was heard as it was said, and three of the four questions asked aloud were answered rightly, each within three seconds.
+The fourth was not: asked "बरगद का पेड़ क्या होता है?" ("What is a banyan tree?"), which it may tell from general knowledge, it said "किताब ने यह अभी नहीं बताया है।" ("The book has not told that yet").
 
 ## The shelf
 

@@ -84,7 +84,7 @@ def hindi_too(told):
 def in_hindi_too():
     seen = set()
     for name, module in list(sys.modules.items()):
-        if name.startswith(("tests.page_", "tests.test_page_", "tests.phone")):
+        if name.startswith(("tests.page_", "tests.test_page_", "tests.phone", "__main__")):
             for told in list(vars(module).values()):
                 _too(told, seen)
 

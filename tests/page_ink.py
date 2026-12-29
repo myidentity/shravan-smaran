@@ -23,9 +23,11 @@ CUT = """() => {
     for (const { box, words } of rows.values()) {
       const { fontBoundingBoxAscent: ascent, actualBoundingBoxAscent: over, actualBoundingBoxDescent: under } = pen.measureText(words), foot = box.top + ascent;
       for (const one of clips) {
-        const { top, bottom } = one.getBoundingClientRect(), moved = one.scrollTop > 0;
+        const shown = one.getBoundingClientRect(), moved = one.scrollTop > 0, how = getComputedStyle(one), counts = how.webkitLineClamp !== "none";
+        const top = shown.top, bottom = shown.bottom - parseFloat(how.clipPath.match(/^inset\\(0px 0px ([\\d.]+)px/)?.[1] ?? 0);
+        if (counts && foot > bottom && foot - over < bottom - 0.6) faults.add(`${one.className} shows ${(bottom - foot + over).toFixed(1)} of a row that is not to be seen: ${words.trim().slice(0, 30)}`);
         if (foot < top || foot > bottom) continue; // it is out of sight, whole
-        const isLast = one.scrollHeight <= one.clientHeight + 1;
+        const isLast = counts || one.scrollHeight <= one.clientHeight + 1;
         if ((!moved && foot - over < top - 0.6) || (isLast && foot + under > bottom + 0.6)) faults.add(`${one.className || one.tagName} cuts ${(top - foot + over).toFixed(1)} over, ${(foot + under - bottom).toFixed(1)} under: ${words.trim().slice(0, 30)}`);
       }
     }
