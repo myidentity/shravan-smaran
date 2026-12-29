@@ -79,7 +79,7 @@ def test_book_leads_back_to_the_first_screen(alone, opens):
 @pytest.mark.parametrize("press", ["book", "not_today"])
 def test_book_leads_back_to_the_text_from_which_she_came(alone, opens, press):
     """The cards that came back stand there with the foot; behind them is the end of the text, not the first screen."""
-    alone.read(a_night(lines=60))
+    alone.read(a_night(lines=60), None)  # nothing after Milestone One is here: else the text has no end
     alone.be("en", line=FIRST + 50, way="eye", furthest=FIRST + 59, finished=False).hold(OWN, NIGHT[0])
     page = opens()
     tap(page, "go_on")

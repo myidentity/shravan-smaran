@@ -59,7 +59,7 @@ def test_from_the_other_side_of_a_card_at_the_nights_end_step_by_step_with_no_to
     then(page)
     tap(page, "show")
     page.wait_for_selector(".keep.turned")
-    for there in (".keep:not(.turned)", "[data-press=restart]", "[data-press=suits]"):
+    for there in (".keep:not(.turned)", ".the-end [data-press=restart]", ".phone.home"):
         back_key(page)
         page.wait_for_selector(there)
     assert page.evaluate("untouched") == [] and is_left_by_the_next(page)

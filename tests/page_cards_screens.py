@@ -77,7 +77,7 @@ def the_book_again_and_nothing_has_come(server, code):
 
 
 def tonight(server, code, cards=NIGHT):
-    server.read(a_night(lines=8, seconds_a_line=0.4))
+    server.read(a_night(lines=8, seconds_a_line=0.4), None)  # nothing after Milestone One is here: else the book goes on, and the cards wait under Cards
     server.be(code, line=FIRST + 7, furthest=FIRST + 6).gives = cards
     return lambda page: (_tap(page, "go_on"), _wait(page, ".keep"))
 

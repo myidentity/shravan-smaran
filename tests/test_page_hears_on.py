@@ -24,6 +24,10 @@ WATCHES = """(() => {
 })();"""
 
 
+AT_ONCE = 1700  # milliseconds: less than the quiet between two of them
+WHEN_IT_IS_OVER = "() => { window.over = null; lastPlayed.addEventListener('ended', () => (window.over ??= performance.now()), { capture: true }); }"
+
+
 def hears_the_last_line(alone, opens, code="en", size=(390, 844), **her):  # noqa: F811
     alone.speaks(code)
     the_book(alone)
@@ -115,7 +119,9 @@ def test_after_the_newest_one_nothing_goes_on_and_her_cards_come(alone, opens, o
     alone.be(line=two.last, furthest=two.last - 1, finished=False)
     page = opens(script=WATCHES)
     tap(page, "go_on")
+    page.evaluate(WHEN_IT_IS_OVER)
     page.wait_for_selector(".keep", timeout=9000)
+    assert page.evaluate("performance.now() - over") < AT_ONCE, "her cards wait for no quiet, where nothing goes on"
     assert "Milestone Two" in everything(page) and page.locator(".the-turn").count() == 0
     page.wait_for_timeout(2600)
     assert alone.you["place"] == "ended" and presses(alone)[-1] == ("ended", None)
