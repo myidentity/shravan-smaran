@@ -2,6 +2,7 @@
 
 import json
 import re
+import unicodedata
 
 import pytest
 
@@ -52,6 +53,7 @@ FIRST = BOOKS["shyamchi_aai"]
 def test_every_line_passes_the_checks_of_the_book_and_holds_no_number_or_letter_that_is_not_its_own(night, part):
     lines = part_in("hi", part, night=night)
     assert {number: said for number, line in lines.items() if (said := fault(number, line))} == {}
+    assert [number for number, line in lines.items() if unicodedata.normalize("NFC", line) != line] == [], "ड़ and ज़ are written in one way, or a search for a word finds half of it"
     assert [number for number, line in lines.items() if re.search(r"[A-Za-z\tळऱॲ]", line) or str(number) in line] == []
 
 

@@ -22,7 +22,7 @@ BY_HAND = {
 AS_SARVAM_LEFT_IT = {  # all of Night One that there is in that language, after the last paid pass
     "en": "0543130c0bf127a651ad84c322b331df8701189eb67396e2959512741efe5633",
     "kn": "57759e9c40874642ba770b90949eddbecce16a963a2f0c24faf2dff218adf818",
-    "hi": "d867b94d1ce07f1fbd700f09d67c9bb2aa40cf0becad679a46c97048022d4344",
+    "hi": "b7db92d29fd41f693aad64644f80396ea1207253e94ada1070a86adc7890ea16",  # but that ड़ in line 259 is two letters, as in all the others
 }
 THE_MARATHI = "1f34f54c5a0f820f07184f1213fc50be9aa0cdaa5186c03da4795f9ceb867433"
 LASTED = {  # how long each line from 252 on had lasted, the silence after it with it, in hundredths of a second, before these lines were said anew
