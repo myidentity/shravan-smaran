@@ -59,7 +59,7 @@
   "hears_you": "I’m listening",
   "done": "Done",
   "type_instead": "Type instead",
-  "hold": {"word": "Hold to speak", "label": "Hold to speak. With a keyboard, press once to speak and once more when you have asked", "let_go": "Let go when you have asked", "head": "Hold the button and ask", "hears_you": "I’m listening", "keep": "Keep the button held down while you speak", "not_heard": "I did not hear that. Hold, and say it again."},
+  "hold": {"word": "Hold to speak", "label": "Hold to speak. With a keyboard, press once to speak and once more when you have asked", "let_go": "Let go when done", "head": "Hold the button and ask", "hears_you": "I’m listening", "keep": "Keep the button held down while you speak", "not_heard": "I did not hear that. Hold, and say it again."},
   "hold_long": "That is as long as one question can be. The microphone is closed.",
   "speak_question": "Speak your question",
   "speak_instead": "Speak instead",

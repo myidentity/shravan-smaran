@@ -230,3 +230,57 @@ def test_not_a_word_heard_leads_back_to_the_press(alone, opens, way):  # noqa: F
     svaram(page, alone, t="nothing")
     says(page, "en", "hold.not_heard")
     assert open_mics(page) == 0 and page.locator(HELD).count() == 1
+
+
+# ---- a finger, as the browser makes one: its touches, not a mouse's
+
+
+class Finger:
+    def __init__(self, page):
+        self.sends = page.context.new_cdp_session(page)
+        box = page.locator(HELD).bounding_box()
+        self.at = {"x": box["x"] + box["width"] / 2, "y": box["y"] + box["height"] / 2}
+
+    def does(self, what, *points):
+        self.sends.send("Input.dispatchTouchEvent", {"type": what, "touchPoints": list(points)})
+
+    def lands(self):
+        self.does("touchStart", {**self.at, "id": 1})
+
+
+WAYS_OFF = {
+    "lifted": lambda finger: finger.does("touchEnd"),
+    "taken by the phone": lambda finger: finger.does("touchCancel"),
+    "slid off": lambda finger: finger.does("touchMove", {"x": 60, "y": 150, "id": 1}),
+    "joined by a second": lambda finger: finger.does("touchStart", {**finger.at, "id": 1}, {"x": 60, "y": 150, "id": 2}),
+}
+
+
+@pytest.mark.parametrize("way", ["ear", "eye"])
+@pytest.mark.parametrize("how", WAYS_OFF)
+def test_a_touch_holds_for_as_long_as_it_rests_and_not_longer(alone, opens, how, way):  # noqa: F811
+    page = reads(alone, opens, way)
+    tap(page, "ask")
+    page.wait_for_selector(HELD)
+    finger = Finger(page)
+    finger.lands()
+    page.wait_for_selector(".large-mic.open-now")
+    in_the_call(page, alone)
+    page.wait_for_timeout(1500)  # longer than a phone waits before it takes a resting finger for a long press
+    assert page.evaluate(SOUND) == 1 and page.locator(".is-held").count() == 1 and page.evaluate("getSelection().toString()") == ""
+    WAYS_OFF[how](finger)
+    until(page, f"{SOUND} === 0")
+    wait_for(page, lambda: told(page) == [alone.asks])
+    assert len(alone.said("ask")) == 1
+
+
+def test_a_short_touch_says_to_hold(alone, opens):  # noqa: F811
+    page = reads(alone, opens)
+    tap(page, "ask")
+    page.wait_for_selector(HELD)
+    finger = Finger(page)
+    finger.lands()
+    finger.does("touchEnd")
+    says(page, "en", "hold.keep")
+    page.wait_for_timeout(500)
+    assert open_mics(page) == 0 and page.locator(HELD).get_attribute("aria-pressed") == "false"

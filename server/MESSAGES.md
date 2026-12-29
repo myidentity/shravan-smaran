@@ -660,12 +660,12 @@ this moment; `"people"`: too many new people from there in this minute; `"people
 
 ### Her call
 
-It is open only while she asks aloud. The worker is sent, and a pass given, at `ask`, never at `begin` or `go_on`. The server closes the room when she goes from `asking` to
-anywhere but `paused`, and at the latest a minute after her microphone closed. By eye one press is one question: the page closes the microphone at
-`thinking`, sends `pause` when the answer is there, and the server closes the room.
+It is open only while she asks aloud. The worker is sent, and a pass given, at `ask`, never at `begin` or `go_on`. `ask` is sent when she holds the press, not at "Ask the book", which only leads to it. The server closes the room when she goes from `asking` to
+anywhere but `paused`, and at the latest a minute after her microphone closed. One hold is one question: the page closes the microphone at
+`thinking` and sends `pause` when the answer is there. By eye the server closes the room then; by ear it stays for as long as Svaram may still be saying the answer (`paused`).
 
-"Ask the book" is this `ask` by eye as by ear, also of somebody who then types instead: her page sends `pause`, the row in `asks` stays without a question, and by eye the server closes the room at once.
-"I have read this far", pressed while she is listened to, is told as `pause`, `read_far` and a new `ask`, in this order: `read_far` is taken from `text` alone, and `asks.line` is read at the press.
+A hold that is too short, or that the phone's own question about the microphone has ended, has sent `ask` too: her page sends `pause`, and the row in `asks` stays without a question. Whoever types instead has sent none.
+"I have read this far" is told as `read_far` before she holds the press: it is taken from `text` alone, and `asks.line` is read at the hold.
 
 In `answer`, for a question by eye, stand two things more, `book` and `sound`, as in `written`, and `kind` may be `line` too; it is not said aloud.
 
@@ -742,7 +742,8 @@ seconds, for the same line begins at another second in each language's sound.
   whether a call is used.
 - **The own room:** the server sends the worker there by its name when the reading starts, with the metadata `{"person": 2}`,
   and closes the room when she leaves the reading.
-- Every press on "Ask a question" publishes a NEW microphone track named `ask-<number>`, with LiveKit's pre-connect buffer where the
+- Whoever reads alone holds a press while she speaks (`page/js/hold.js`), and every hold is a press of its own: it sends `ask` and publishes a NEW microphone track named `held-<number>`. When she lets go her page makes the track silent at that very
+  moment, tells `done`, and closes it at `thinking` or `nothing`. Between two holds there is no track. In a club every press on "Ask for me" publishes one named `ask-<number>`, which stays open. Both with LiveKit's pre-connect buffer where the
   browser records `audio/webm;codecs=opus`. Closing the microphone unpublishes and stops it. The worker opens Sarvam's ear when such a
   track comes and ends it when it goes. It takes only a track of the person it was sent for, whose row in `asks` is that person's.
 
@@ -785,14 +786,14 @@ question; both are random.
 
 | Page to worker | With it | When |
 |---|---|---|
-| `done` | `ask` | "Done": the question ends now |
+| `done` | `ask` | "Done", or she has let go of the press that is held: the question ends now. With a held press it is told only after `ear` has said that the ear is open: before that nobody would hear it |
 | `again` | `q` | "Again" under an answer: say it once more |
 | `retry` | `q` | "Again" after ten seconds without an answer: ask the same question once more |
 | `hush` | | she goes on with the book, or leaves: Svaram is silent, the ear closes, and nothing more is answered |
 
-- A question ends with `done` or after 1.5 quiet seconds. It is all she said since the microphone opened or since the last answer.
+- A question ends with `done` or after 1.5 quiet seconds; on a track named `held-<number>` with `done` alone, for while her finger rests she may think as long as she likes. It is all she said since the microphone opened or since the last answer.
 - While Svaram speaks, a word of hers (not Svaram's own coming back through the loudspeaker) stops it.
-- The microphone stays open for a further question on the same `ask`, with the same line.
+- In a club the microphone stays open for a further question on the same `ask`, with the same line. Whoever reads alone holds the press again, which is a new `ask`.
 - Closing the microphone does not end a question that is complete: Svaram still answers it. Half a question is let go.
 - What she says while Svaram thinks belongs to the same question: `heard` comes with all of it, then `thinking` with a new `q`.
 - `retry` brings `thinking` with the same `q`; `again` brings `answer` and `spoken` once more. If the voice fails, `failed` follows

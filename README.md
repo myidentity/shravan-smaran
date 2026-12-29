@@ -24,7 +24,7 @@ by eye, with your people. **Remember it:** you asked it your own questions, you 
 These three are the heart of the app. **All three work: the first for somebody who reads alone and in a club, the second and the third with the faults that are
 [named below](#what-does-not-work-yet).**
 
-1. **Stop and ask.** Stop the book and ask it, aloud or in writing, one question after another, in private. The press opens the microphone, and to type is a press beside it; where your phone gives no microphone, the field stands there at once, and so it does in Hindi for the second and the third book, which are asked in writing ([why](#how-well-hindi-goes)). It answers from the story as far as you
+1. **Stop and ask.** Stop the book and ask it, aloud or in writing, one question after another, in private. You hold a press while you speak and let go when you have asked, so that nobody else in the room is heard, and to type is a press beside it; where your phone gives no microphone, the field stands there at once, and so it does in Hindi for the second and the third book, which are asked in writing ([why](#how-well-hindi-goes)). It answers from the story as far as you
    have come, and under an answer in writing stands the sentence of the book it rests on.
 2. **A club with no homework.** People you know, by an invitation you send yourself. Nobody prepares anything. People bring a memory or an opinion. When someone has a
    fact of the story wrong, Svaram is to put it right for everyone, with the book's own line, and otherwise stay quiet
@@ -106,6 +106,7 @@ words herself finds them in the text, like plates in a book.
   Then clubs that meet and the open evening in Hindi: what others say in English or Kannada is read in Hindi, and what is said in Hindi is heard alone. What is in Hindi, what is not, and how well: [Hindi](#hindi).
   Then the book goes on like a book: under the last line of Milestone One stand the first of Milestone Two, by ear two quiet seconds pass and it is heard, and nobody has to find the way over the first screen any more. Where the newest milestone ends the app says that this is as far as the book goes here, and why.
   Then a way to the help: on every screen on which the app rests, "Help" at the foot or a small "?" beside the arrow leads to the part of [the site](https://myidentity.github.io/shravan-smaran/help/) that speaks of that screen, in your language. Where somebody is most likely lost one line asks their question, "How do I allow it?" where the microphone is off, and leads to its answer. It opens a page of its own and the book stops at your line; out of a talk nothing leads away ([how it is switched on](#the-way-to-the-help)).
+  Then holding to speak: in a room with other people or a television the open microphone took every voice for a question. Whoever reads alone now holds the press while they speak and lets go when they have asked; between two holds no microphone is open. In a club and at the open evening it is as it was.
 
 ## Run it
 
@@ -369,7 +370,7 @@ until somebody else comes, and the club's page says so. A club in which nobody i
 
 ### Without a microphone
 
-On a train, or where a browser was told no, one can still ask. By yourself, in a club's talk and at the open evening the field stands there at once where the phone gives no microphone, with one small sentence that says why; and while Svaram listens, "Type instead" stands beside "Done".
+On a train, or where a browser was told no, one can still ask. By yourself, in a club's talk and at the open evening the field stands there at once where the phone gives no microphone, with one small sentence that says why; and "Type instead" stands beside the press that is held, or beside "Done" where one is with others.
 **What you type in a talk goes to Svaram alone:** not to the other phones, and not through the app's server. The others see that you ask, and hear and read the answer, as with a question asked aloud; the same checks look at it, and the talk's own rupees pay for it. Your words stay in the field until Svaram has taken them.
 Kannada that is typed on an English screen is understood, and answered in English, the screen's language. A remark cannot be typed: nobody but Svaram would read it.
 
@@ -577,7 +578,7 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
 - Where you stopped is kept for the browser you read in. Another phone begins anew. When the book suits you, which cards stand on your picture and the name on it are kept in that browser only.
 - **No real phone's way of sharing, and no real messenger, has been tried with the picture.** Where a phone's sheet takes no file, only the words are sent, and the picture can be kept.
 - The phone's own back key does what the arrow on the screen does, and leaves the app only from a screen without one. That was tried in a browser on a computer, not with a real phone's key.
-- **No real phone and no real voice has been tried**, only browsers with a made-up microphone.
+- **No real phone and no real voice has been tried**, only browsers with a made-up microphone. That goes for the press that is held while one speaks too: how a real finger and a real phone take it is not known yet.
 - **An answer can be wrong.** What is asked in writing is answered in English first and checked against the lines; only what passes is put into your
   language, and else you get its first sentence, or the book's own line. Inside Milestone One (`python -m tests.written --set 1`) it answered six of seven
   questions a language about what had been read, and told nothing of three about what comes later when it was asked for that. **One answer in each language was not right,** to the same question, why Shyam cries: the English one told six lines too early what his mother would ask of him, the

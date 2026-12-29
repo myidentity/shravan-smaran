@@ -23,7 +23,7 @@ from book.languages import BESIDE, EVERYWHERE
 from book.reading import Night
 from book.sarvam import run_plainly, tell
 from tests.hand import FORGOT, REMEMBERED, Hand
-from tests.page_alone_browser import scroll_to, seen
+from tests.page_alone_browser import hold, let_go, scroll_to, seen
 from tests.phone import Phone, words_in
 from tests.rig import HOME, Noted, another_day, open_rooms, the_app
 
@@ -296,8 +296,12 @@ class Day:
         return self.phone.page.locator(what).first.inner_text().strip()
 
     def says(self, voice):
+        """With her finger on the press for as long as she speaks."""
+        hold(self.phone.page)
         self.until(lambda: self.phone.open_microphones() == 1, 6, "her microphone is open")
-        return self.phone.say(voice)
+        said = self.phone.say(voice)
+        let_go(self.phone.page)
+        return said
 
     def is_at(self, line):
         start, at = self.night.of(line).starts(self.language)[line], self.phone.book()["at"]

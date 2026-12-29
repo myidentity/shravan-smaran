@@ -3,7 +3,7 @@ drawing must not take away: the height of what she types, the foot of an answer 
 
 import pytest
 
-from tests.page_alone_browser import alone, browser, opens, tap  # noqa: F401
+from tests.page_alone_browser import alone, browser, hold, opens, tap  # noqa: F401
 from tests.page_alone_paper import signs
 from tests.page_browser import until
 from tests.page_server import FIRST, a_night, a_sound
@@ -31,6 +31,9 @@ def test_from_the_book_to_an_answer_each_step_has_its_own(heard, alone):
     assert signs(heard) == []
     heard.evaluate("phone.answer = 'wait'")
     tap(heard, "ask")
+    heard.wait_for_selector("[data-hold]")
+    assert signs(heard) == []
+    hold(heard, opens=False)
     heard.wait_for_selector("text=Press “Allow”")
     assert signs(heard) == [], "nobody hears her yet, and nothing says so"
     heard.evaluate("phone.decide()")
@@ -39,7 +42,7 @@ def test_from_the_book_to_an_answer_each_step_has_its_own(heard, alone):
     until(heard, "window.call?.room")
     svaram(heard, alone, t="thinking", q=7, text="Who?")
     heard.wait_for_selector("text=The book is thinking")
-    assert signs(heard) == ["thinks"] and heard.locator(".crown .mic").count() == 1, "and that her microphone is open still"
+    assert signs(heard) == ["thinks"] and heard.locator(".crown .mic").count() == 0, "no microphone is open any more"
     svaram(heard, alone, t="answer", q=7, text="He.", kind="answer")
     heard.wait_for_selector("text=The book answers")
     assert signs(heard) == ["heard"], "as long as it is said"

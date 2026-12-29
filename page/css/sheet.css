@@ -271,7 +271,8 @@
 .sheet .foot .holds { flex: 1 0 100%; min-height: 72px; gap: 10px; font-size: 20px; font-weight: 600; background: var(--press); color: var(--on-press); touch-action: none; }
 .sheet .foot .holds .lit { width: 40px; height: 40px; }
 .sheet .foot .holds .lit .sign { width: 24px; height: 24px; }
-.sheet .foot .holds.is-held { background: var(--open); color: var(--on-open); transform: none; box-shadow: inset 0 0 0 5px var(--on-open); }
+.sheet .foot .holds.is-held { background: var(--open); color: var(--on-open); box-shadow: inset 0 0 0 5px var(--on-open); }
 .sheet .foot .holds.is-held .lit { background: var(--on-open); color: var(--open); }
+.sheet .foot .holds:active { transform: none; } /* it does not move under the finger that rests on it */
 .holds * { pointer-events: none; } /* the finger rests on the press itself: what is drawn in it changes meanwhile */
 .sheet:has(.holds), .holds { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } /* a finger that rests brings no menu of the phone's and marks no words */

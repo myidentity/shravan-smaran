@@ -12,7 +12,7 @@ import pytest
 from server.live import Times
 from tests.made_call import LIBRARY, running
 from tests.made_night import FIRST, LAST, LINES
-from tests.page_alone_browser import asks_aloud, but_for_the_third_place, everything, hold, let_go, scroll_to, seen, tap
+from tests.page_alone_browser import HELD, asks_aloud, but_for_the_third_place, everything, hold, let_go, scroll_to, seen, tap
 from tests.page_browser import FONTS, _font, browser, until, wait_for  # noqa: F401
 from tests.phone import of_night, words_in
 from tests.stand_in import written
@@ -130,6 +130,10 @@ class Alone:
         with sqlite3.connect(self.folder / "club.db") as db:
             return [line for (line,) in db.execute("SELECT line FROM asks ORDER BY id")]
 
+    def questions(self):
+        with sqlite3.connect(self.folder / "club.db") as db:
+            return [text for (text,) in db.execute("SELECT heard FROM questions ORDER BY id")]
+
     def spent(self):
         """Every row of the ledger: what costs something stands there."""
         return (self.folder / "ledger.jsonl").read_text() if (self.folder / "ledger.jsonl").exists() else ""
@@ -181,18 +185,20 @@ def test_by_ear_to_the_last_line_with_a_question_aloud(alone):
     let_go(page)
     assert ANSWER[alone.code] in answered(page)
     alone.is_hers(page)
-    asked, spent = alone.asked_up_to(), alone.spent()
+    asked, spent = alone.questions(), alone.spent()
+    assert len(asked) == 1
     for _ in range(3):  # the room she sits in
         assert page.evaluate("text => madeCall.say(text)", "And who has eaten all the mangoes?") == 0, "no microphone is open between two holds"
         page.wait_for_timeout(700)
-    assert ANSWER[alone.code] in answered(page) and alone.asked_up_to() == asked and alone.spent() == spent, "it is no question, is in no store and costs nothing"
+    assert ANSWER[alone.code] in answered(page) and alone.questions() == asked and alone.spent() == spent and len(alone.asked_up_to()) == 1, "it is no question, is in no store and costs nothing"
     hold(page)
     until(page, "document.querySelector('.open-now')")
     page.evaluate("text => madeCall.say(text)", SAID)
     page.wait_for_timeout(2500)
-    assert page.locator(".is-held").count() == 1 and len(alone.asked_up_to()) == len(asked), "she may think as long as her finger rests"
+    assert page.locator(".is-held").count() == 1 and alone.questions() == asked, "she may think as long as her finger rests"
     let_go(page)
-    wait_for(page, lambda: len(alone.asked_up_to()) == len(asked) + 1)
+    wait_for(page, lambda: len(alone.questions()) == 2)
+    page.locator(HELD).wait_for()
     assert ANSWER[alone.code] in answered(page)
     tap(page, "go_on")
     wait_for(page, lambda: alone.her["place"] == "reading")
