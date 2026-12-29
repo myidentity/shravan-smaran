@@ -43,9 +43,9 @@
    "name": "Hindi",
    "parts": {
     "1": {
-     "text": false,
-     "sound": false,
-     "minutes": null
+     "text": true,
+     "sound": true,
+     "minutes": 7.3
     }
    }
   },

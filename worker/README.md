@@ -54,17 +54,22 @@ says to the page and to the store: [server/MESSAGES.md](../server/MESSAGES.md).
 | `handover.py` | what was said in a discussion, in English; kept for the cards of a talk, which do not exist yet |
 | `smaran/` | the cards of a night, below |
 
+By which words code knows that an answer speaks of "my mother", of the book itself or of a milestone that is still to come stands for each language in the files above. In Hindi one word has several right spellings and
+its case word stands apart, so there it is looked for as a whole word, in each of them: `book/hindi.py`. What Svaram finds of the books is what the reader's language has of them (`Night.for_reader`): of a milestone that is
+not in Hindi yet nobody who reads Hindi is told that it is here.
+
 The cards of a night, in `smaran/`. Their numbers go on from one night to the next. All but `own.py` is one command, `python -m worker.smaran.night`, which is run once for a part of the book, with `--night 2` for the second night and `--book` for another book; nobody who
 uses the app makes a card, and nothing in it takes a person or a store:
 
 | File | What for |
 |---|---|
-| `night.py` | the command: what it costs, the one file it leaves in the book's folder, and with `--sounds` the voice of the cards that are given |
+| `night.py` | the command: what it costs, the one file it leaves in the book's folder, and with `--sounds` the voice of the cards that are given, with `--into` beside it in that language alone |
 | `making.py` | from the part's lines to the cards that stand: the order of all that follows, how long a text may be, and asking for more |
 | `given.py`, `texts.py` | what the model gets that writes them, and the one that checks: the part's lines, who is who, and nobody |
 | `written.py` | the cards as they are written, in English, in a shape that code believes nothing of |
 | `proved.py` | the check of a card: its quote, its title, each point, and whether what is left answers the question |
 | `languages.py` | puts what is proved into the other languages; what fails in one is in none |
+| `one_more.py` | with `--into hi`: one language more for the cards that are given, by the same road, and nothing else of them changes; what does not come right or has no room is told, and waits for a hand |
 | `titles.py` | with `--titles`: a card that fell by nothing but its title goes on from the record of its making with another one, through every check again |
 | `sentence.py` | which sentence of the book stands under a card: chosen by a check, copied by its number |
 | `read_back.py`, `shown.py`, `record.py` | the other languages back in English by a machine, what is shown on the terminal, what is kept in `data/` |

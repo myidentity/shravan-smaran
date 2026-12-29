@@ -125,9 +125,17 @@ def test_another_name_for_a_voice_makes_its_lines_anew(run, book):
     assert run("--yes") == [(VOICE, "Ratan went"), ("another", "to"), (BOY, "Kolkata."), ("another", TEXT[10003])]
 
 
-def test_a_language_without_pieces_has_the_voices_of_the_whole_lines(run):
+def test_a_language_that_lacks_the_pieces_of_a_cut_line_is_refused_before_anything_is_paid_for(run, book, tmp_path, capsys):
+    """Or the storyteller would read what the mother and the boy say in it, and nobody would be told."""
+    assert record.main(["--book", KEY, "--lang", "kn", "--part", "1", "--yes"], env={}, make_client=None, data=tmp_path / "data") == 1
+    said = capsys.readouterr().err
+    assert "line 10001" in said and "Kannada" in said and "Traceback" not in said
+
+
+def test_a_language_with_its_pieces_has_the_voices_of_the_whole_lines_too(run, book):
+    change(book, _10001=ROWS["10001"] | {"kn": [["mother", KANNADA[10001]]]})
     asked = run("--yes", language="kn")
-    assert asked == [({10003: MOTHER, 10005: BOY}.get(number, VOICE), line) for number, line in KANNADA.items()]
+    assert asked == [({10001: MOTHER, 10003: MOTHER, 10005: BOY}.get(number, VOICE), line) for number, line in KANNADA.items()]
 
 
 def test_the_starts_are_the_lengths_added_up_and_end_where_the_file_ends(run, book, tmp_path):

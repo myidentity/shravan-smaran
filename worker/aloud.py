@@ -11,17 +11,18 @@ counts, and again in a third: about one line in seven says something else.
 import asyncio
 import logging
 import re
-from typing import NamedTuple
 
 from book.languages import LANGUAGES
 from book.names import JOINERS, load_names
 from worker.alarm import now
+from worker.aloud_wordings import WORDINGS
 from worker.asking import NotTaken, OutOfMoney
 from worker.checks import yes_or_no
 from worker.discussion.names import IN_THE_STORY
-from worker.letter import ENGLISH, words_in_it
-from worker.letters import BYTES_A_LETTER, as_a_word, names_of_the_story, script_of, scripts_in
+from worker.letter import words_in_it
+from worker.letters import BYTES_A_LETTER, script_of, scripts_in
 from worker.not_met import not_met
+from worker.story_names import ENGLISH, as_a_word, names_of_the_story
 
 log = logging.getLogger(__name__)
 
@@ -34,73 +35,6 @@ TIMES_AS_LONG, LETTERS_MORE = 2, 40  # what comes may be so much longer than wha
 A_RUN = 6  # so many words of the task in a row, and the model has given its instruction back
 
 FRIENDS = "First names of the friends in this talk: {friends}. Where one of them is named, write the name as it stands here, letter for letter, whatever the language.\n"
-
-
-class Wording(NamedTuple):
-    """What the model that writes is asked in one direction, as it was measured: a word of it changed, and it is another one."""
-
-    task: str
-    story: str  # how the names of the story are handed over
-    things: str  # and the book's words
-    examples: tuple = ()  # as people say it, each with the same in the other language
-
-
-# The Kannada of the examples was written by the AI that builds this app and read by no reader.
-INTO_KANNADA = Wording(
-    task="""\
-Friends in a book club talk with each other about a story that they have heard together. One of them said something aloud
-in {source}, and a machine wrote it down. You put it into {target} for a friend who hears her voice and does not know
-{source}: her own words, as she herself would say them to her friends in {target}, plain and as short as they were.
-
-They stay hers: "I" stays "I", "my mother" stays "my mother", "we" stays "we", "you" stays "you". Never tell about the
-speaker as "he" or "she". Where she does not say whose mother she means, do not say it either: "the mother".
-Who does it to whom stays the same: who hears, sees, asks or calls, and who is heard, seen, asked or called.
-All of it and no more: every person, thing, place and number that she names stands in it, nothing is added, nothing put right
-even where it is wrong about the story, nothing softened or made more polite. A question stays a question: do not answer it.
-Write whole and right sentences of spoken {target}, never word for word. A cry, or an answer of one or two words, becomes what
-people cry or answer in {target} at such a moment, and stays as short. An {english} word in the middle of it is a word like
-the others.
-{names}Give her words in {target} and nothing else: no heading, no quotation marks around them, no note, no word of these
-instructions.
-""",
-    story="People and places of the story are written so, letter for letter: {spelled}. The machine may have misheard one of these; then write it as it is written here. "
-    "Guess at nothing else.\n",
-    things="In the book these are the same: {spelled}. Write them so where she means just that.\n",
-    examples=(
-        ("Yeah, me too.", "ಹೌದು, ನನಗೂ ಹಾಗೇ."),
-        ("My father used to sing that when we were small.", "ನಾವು ಚಿಕ್ಕವರಿದ್ದಾಗ ನನ್ನ ಅಪ್ಪ ಅದನ್ನ ಹಾಡ್ತಿದ್ರು."),
-        ("Did you hear how the mother asked him?", "ತಾಯಿ ಅವನನ್ನ ಹೇಗೆ ಕೇಳಿದಳು ಅಂತ ನೀವು ಕೇಳಿದ್ರಾ?"),
-        ("Oh my goodness!", "ಅಯ್ಯೋ ದೇವರೇ!"),
-        ("Did he understand her?", "ಅವನಿಗೆ ಅವಳ ಮಾತು ಅರ್ಥ ಆಯ್ತಾ?"),
-    ),
-)
-# From Kannada into English three wordings were measured, and together they changed 17 of 120 lines. This one, the first, changed the smallest share, 3 of 30, and is taken for that: of
-# lines by which it was not chosen it may well change more. The one above changed 5 of 30, a third one 9 of 60.
-FROM_KANNADA = Wording(
-    task="""\
-Friends in a book club talk with each other about a story that they have heard together. One of them said something aloud
-in {source}, and a machine wrote it down. You put it into {target} for a friend who hears her voice and does not know
-{source}: her own words, as she herself would say them to her friends in {target}, plain and as short as they were.
-
-They stay hers: "I" stays "I", "my mother" stays "my mother", "we" stays "we", "you" stays "you". Never tell about the
-speaker as "he" or "she". Where she does not say whose mother she means, do not say it either: "the mother".
-All of it and no more: nothing added, nothing left out, every number as she said it, nothing put right even where it is
-wrong about the story, nothing softened or made more polite. A question stays a question: do not answer it. One or two
-words stay one or two words. An {english} word in the middle of it is a word like the others.
-{names}Give her words in {target} and nothing else: no heading, no quotation marks around them, no note, no word of these
-instructions.
-""",
-    story="People and places of the story are written so: {spelled}. The machine may have misheard one of these; then write it as it is written here. "
-    "Guess at nothing else.\n",
-    things="These words are the book's: {spelled}.\n",
-    examples=(
-        ("ಹೌದು, ನನಗೂ ಹಾಗೇ.", "Yeah, me too."),
-        ("ನಾವು ಚಿಕ್ಕವರಿದ್ದಾಗ ನನ್ನ ಅಪ್ಪ ಅದನ್ನ ಹಾಡ್ತಿದ್ರು.", "My father used to sing that when we were small."),
-        ("ತಾಯಿ ಅವನನ್ನ ಹೇಗೆ ಕೇಳಿದಳು ಅಂತ ನೀವು ಕೇಳಿದ್ರಾ?", "Did you hear how the mother asked him?"),
-    ),
-)
-WORDINGS = {("en", "kn"): INTO_KANNADA, ("kn", "en"): FROM_KANNADA}
-NOT_MEASURED = INTO_KANNADA._replace(examples=())  # any other direction: no line of one is to be shown before it is measured
 SAYS_THE_SAME = (
     'Somebody said in {source}: "{said}" Another person reads this in {target}: "{line}" Does the {target} say the same as the {source}: the same '
     'people, each doing the same, "I" and "my" where she says it of herself, the same number, the same yes or no, with nothing more and nothing less?'
@@ -117,13 +51,14 @@ def names_met(night, line):
     return [name for name in load_names() if name.kind in IN_THE_STORY and name not in later]
 
 
-def asked_to_put_across(said, source, target, names, friends, words=()):
+def asked_to_put_across(said, source, target, names, friends, words=(), speaker=""):
     """The messages for the model that writes. `names`: the story's, as `names_met` gives them; `friends`: the first names of the club's people as each was typed;
-    `words`: what `letter.words_given` gives."""
+    `words`: what `letter.words_given` gives; `speaker`: the one of `friends` who said it, for a language in which a verb shows whether that is a man or a woman."""
     if source == target:
         raise ValueError("what was said is put into another language than its own")
     into = LANGUAGES[target].name
-    told, wording = _names_told(source, target, names, friends), _wording(source, target)
+    told, wording = _names_told(source, target, names, friends), WORDINGS[source, target]
+    told += wording.speaker.format(speaker=speaker.strip()) if speaker.strip() else wording.unnamed
     if spelled := words_in_it(said, source, words):
         told += wording.things.format(spelled=", ".join(spelled))
     task = wording.task.format(source=LANGUAGES[source].name, target=into, english=LANGUAGES[ENGLISH].name, names=told)
@@ -133,13 +68,9 @@ def asked_to_put_across(said, source, target, names, friends, words=()):
     return [*messages, {"role": "user", "content": said}]
 
 
-def _wording(source, target):
-    return WORDINGS.get((source, target), NOT_MEASURED)
-
-
 def _names_told(source, target, names, friends):
     theirs = [friend.strip() for friend in friends if friend.strip()]
-    story = _wording(source, target).story.format(spelled=", ".join(f"{name.spelled[source]} = {name.spelled[target]}" for name in names)) if names else ""
+    story = WORDINGS[source, target].story.format(spelled=", ".join(f"{name.spelled[source]} = {name.spelled[target]}" for name in names)) if names else ""
     return story + (FRIENDS.format(friends=", ".join(theirs)) if theirs else "")
 
 
@@ -167,7 +98,7 @@ def fault_of(line, said, source, target, names, friends):
         return "another script"
     if script_of(source) in hers and (script_of(target) not in theirs or " ".join(line.split()) == " ".join(said.split())):
         return "not put into it"
-    if _gives_back(line, _wording(source, target).task):
+    if _gives_back(line, WORDINGS[source, target].task):
         return "the task"
     there = names_of_the_story(said, {source, ENGLISH}).intersection(names)
     if not there <= names_of_the_story(line, {target}):
@@ -206,11 +137,13 @@ def _plain(text):
 # The tries, and the time.
 
 
-async def put_across(said, source, target, names, friends, until, requests, words=(), checked=False):
+async def put_across(said, source, target, names, friends, until, requests, words=(), checked=False, speaker=""):
     """What was said in the language `source`, in the language `target`; or None if it did not come right in two requests, not by `until` (by the loop's clock), or
-    cannot be paid. `names`, `friends`, `words`: see `asked_to_put_across`. `requests`: a `worker.discussion.requests.Requests`. `checked`: a second model
+    cannot be paid, and where the pair has no wording: then nothing is asked. `names`, `friends`, `words`, `speaker`: see `asked_to_put_across`. `requests`: a `worker.discussion.requests.Requests`. `checked`: a second model
     must find that both say the same; only the measure asks for that. Raises nothing for what goes wrong."""
-    asked, most_out = asked_to_put_across(said, source, target, names, friends, words), BYTES_A_LETTER * _longest(said)
+    if (source, target) not in WORDINGS:
+        return None
+    asked, most_out = asked_to_put_across(said, source, target, names, friends, words, speaker), BYTES_A_LETTER * _longest(said)
 
     async def one_try():
         line = await requests.line(asked, most_out, SILENT)

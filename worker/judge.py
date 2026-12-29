@@ -112,15 +112,15 @@ class Judge:
     async def _ahead(self, told, ask, kind):
         """What is said where the lines after hers were looked through: in which milestone the book tells it, or that it stands in nothing that is here; None where nobody can say. What the book "has not told yet"
         stays so unless a place was found. "This milestone" is the one that she has open now."""
-        place = await where_told(told, ask, self._night, lambda state, asked: self._begin(self._check(state, asked), CHECK_SILENT))
+        place = await where_told(told, ask, self._found_by(ask), lambda state, asked: self._begin(self._check(state, asked), CHECK_SILENT))
         if place is None or (place == NOWHERE and kind != HELD):
             return None
         words = self._sentences(ask.language)
         if place == NOWHERE:
             return Answer(HELD, words["held_nowhere"])
-        if place.night == self._night.of(self._notebook.stands_at(ask)).number:
+        if place.night == self._found_by(ask).of(self._notebook.stands_at(ask)).number:
             return Answer(HELD, words["held_here"], tells_at=place.line)
-        return Answer(HELD, words["held_in"].format(night=milestone(self._night, ask.language, place.night)), tells_at=place.line)
+        return Answer(HELD, words["held_in"].format(night=milestone(self._found_by(ask), ask.language, place.night)), tells_at=place.line)
 
     async def line_under(self, ask, question, answer):
         """The line of the book (a `worker.rests.RestsOn`) that stands under a real answer in writing, or None. `answer`: as it was
@@ -129,7 +129,11 @@ class Judge:
 
     def _told(self, ask, question):
         """In writing the models are given everything in English, whatever the reader's language."""
-        return told_to(replace(ask, language=ENGLISH) if ask.in_writing else ask, question, self._night, self._notebook)
+        return told_to(replace(ask, language=ENGLISH) if ask.in_writing else ask, question, self._found_by(ask), self._notebook)
+
+    def _found_by(self, ask):
+        """The books as they are here in the language of this press: what is not in Hindi yet is for its reader as if nobody had heard of it (`Night.for_reader`)."""
+        return self._night.for_reader(ask.language)
 
     def _sentences(self, language):
         return sentences(self._night, language, self._notebook.reads_alone())
@@ -137,7 +141,7 @@ class Judge:
     async def _for_the_reader(self, told, ask, answer):
         """What is shown of an answer that was proved: the English, the same in the reader's language, or only the book's line."""
         only_the_book, english = ask.language in self._only_the_book_in, answer.text
-        about = about_at(self._night, ask.line)
+        about = about_at(self._found_by(ask), ask.line)
         ready = about.instead(told.question, ask.language) if answer.by_the_sheet else None
         if ready and english == about.instead(told.question, ENGLISH):
             return replace(answer, text=ready, proved=english)
@@ -172,10 +176,10 @@ class Judge:
     async def _line(self, told, ask, answer=None):
         """The line under this answer; without one, the line that answers the question itself. Only one that the book has in her language: nobody is shown a line in another."""
         found = await rests_on(told, answer, ask, lambda state, asked: self._begin(self._check(state, asked), CHECK_SILENT))
-        return found if found and self._night.line(ask.language, found.line) else None
+        return found if found and self._found_by(ask).line(ask.language, found.line) else None
 
     async def _decided(self, told, ask, checking, writing):
-        language, words, about = told.code, self._sentences(told.code), about_at(self._night, ask.line)
+        language, words, about = told.code, self._sentences(told.code), about_at(self._found_by(ask), ask.line)
         try:
             looks = await asyncio.shield(checking)
             later = looks["later"].noul
@@ -210,7 +214,7 @@ class Judge:
         """The text; or, where it makes somebody of the book ours or names what she has not met, what comes when it is asked for once more. None if that is no better."""
 
         def amiss(text):
-            return takes_for_ours(text, told.code, told.book), named_too_early(self._night, ask.line, text, told.code, told.said_before)
+            return takes_for_ours(text, told.code, told.book), named_too_early(self._found_by(ask), ask.line, text, told.code, told.said_before)
 
         ours, early = amiss(text)
         if not (ours or early):
@@ -220,10 +224,10 @@ class Judge:
 
     def _needs_no_proof(self, kind, ask, text, language):
         """Of somebody who comes only in a later night, or in another book, the lines must tell it, whatever she asked: what a model knows of them from elsewhere is the story to come."""
-        if names_a_stranger(self._night, ask.line, text, language):
+        if names_a_stranger(self._found_by(ask), ask.line, text, language):
             return False
         if kind == THE_WORLD:
-            return not (self._night.names_somebody(text, language, ask.line) or (ask.in_writing and SAYS_OF_THE_BOOK.search(text)))
+            return not (self._found_by(ask).names_somebody(text, language, ask.line) or (ask.in_writing and SAYS_OF_THE_BOOK.search(text)))
         return kind == ANSWER and not ask.in_writing
 
     async def _by_the_sheet(self, told, text, about):
@@ -249,7 +253,7 @@ class Judge:
     async def _in_general(self, told, ask, text):
         """What a word or a custom is, asked for once more without the book; None where that still says something of the book, or of anybody in it."""
         text = await self._that_may_be_said(told, ask, await asyncio.shield(self._begin_to_write(told.in_general(text))))
-        if not text or not can_be_spoken(text, told.code) or about_at(self._night, ask.line).is_spoken_of(text, told.code):
+        if not text or not can_be_spoken(text, told.code) or about_at(self._found_by(ask), ask.line).is_spoken_of(text, told.code):
             return None
         return text if self._needs_no_proof(THE_WORLD, ask, text, told.code) else None
 

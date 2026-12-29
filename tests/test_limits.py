@@ -6,8 +6,8 @@ from dataclasses import astuple, fields, replace
 import pytest
 
 from book.sarvam import Plain
-from server.limits import WHAT, Limits, add_limits, as_options, limits_of
-from worker.aloud import WORDINGS
+from server.limits import DIRECTIONS, WHAT, Limits, add_limits, as_options, limits_of
+from worker.aloud_wordings import WORDINGS
 
 
 def parsed(options):
@@ -36,8 +36,9 @@ def test_the_languages_in_which_svaram_puts_nobody_right_by_itself():
 
 
 def test_the_directions_in_which_what_is_said_aloud_is_put_onto_the_others_pages():
-    """Both that were measured unless somebody says otherwise; with nothing there it is switched off."""
-    assert Limits().put_across == "kn-en,en-kn" and set(parsed([]).directions()) == {("kn", "en"), ("en", "kn")} == set(WORDINGS)
+    """Those that were measured and had no grave fault, unless somebody says otherwise; with nothing there it is switched off. One that has a wording and is not among them can be switched on by nobody."""
+    assert Limits().put_across == ",".join(DIRECTIONS) and [f"{one}-{into}" for one, into in parsed([]).directions()] == list(DIRECTIONS)
+    assert DIRECTIONS == ("kn-en", "en-kn") and set(parsed([]).directions()) <= set(WORDINGS)
     assert parsed(["--put-across", "en-kn"]).directions() == (("en", "kn"),) and parsed(["--put-across="]).directions() == parsed(["--put-across", ""]).directions() == ()
 
 

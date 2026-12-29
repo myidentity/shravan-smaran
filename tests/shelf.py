@@ -1,12 +1,12 @@
-"""Asking the shelf, measured with the real models: which books come to the forty-two requests of `shelf_requests.py`, and what stands under them.
+"""Asking the shelf, measured with the real models: which books come to the requests of `shelf_requests.py`, twenty-one in English, as many in Kannada and ten in Hindi, and what stands under them.
 
-    python -m tests.shelf --limit RUPEES --yes --only near|one|whole [--lang kn]
+    python -m tests.shelf --limit RUPEES --yes --only near|one|whole [--lang kn|hi]
     python -m tests.shelf --limit RUPEES --yes --only heard --lang en RECORDING ...
     python -m tests.shelf --limit RUPEES --yes --clubs [--lang kn]
 
-- `--only near`: for the ten requests that one named book suits, whether that book is among the five that lie nearest: for the request as it is, and for the Kannada one put into English first.
+- `--only near`: for the ten requests that one named book suits, whether that book is among the five that lie nearest: for the request as it is, and for one in another language put into English first.
 - `--only one`: one asking, with what each of its requests cost and how long it took. `--text "..."` asks something of your own.
-- `--only whole`: all forty-two, and beside what came the bars that were set before any was tried.
+- `--only whole`: all of them, and beside what came the bars that were set before any was tried. Hindi has none: its ten are asked once, and what came is counted.
 - `--only heard`: recordings (`.webm`, `.m4a`, `.ogg`), and the words that come of each.
 - `--clubs`: the shelf of clubs in its place (`shelf_of_clubs.py`): ten requests a language, and its own bars.
 
@@ -35,7 +35,7 @@ from book.shelf import load_shelf
 from book.vectors import Vectors, load_vectors
 from tests.shelf_of_clubs import measure_clubs
 from tests.shelf_of_clubs import what_it_costs as what_the_clubs_cost
-from tests.shelf_requests import NOTHING, ONE, REQUESTS, SOME
+from tests.shelf_requests import NOTHING, ONE, SOME, requests_in
 from worker.asking import NotTaken, Purse
 from worker.shelf import example_first, nearest_here
 from worker.shelf_ear import KINDS, LONGEST_SPOKEN, written_down
@@ -46,9 +46,10 @@ AS_IT_IS, IN_ENGLISH = "as it is", "put into English"
 AT_ONCE = 2  # askings, each with one request under way. With four at once Sarvam refused four of forty, twice each
 ONCE_MORE_AFTER = 5.0  # seconds: one that Sarvam did not take is asked anew, so that all come; only the second time is counted
 A_REQUEST_TAKES, A_TRANSLATION_TAKES = 60, (200, 40)  # tokens, reckoned
-AN_ASKING_TAKES = {"en": 0.010, "kn": 0.015}  # rupees, measured
+AN_ASKING_TAKES = {"en": 0.010, "kn": 0.015, "hi": 0.015}  # rupees, measured; for Hindi taken to be as for Kannada
 HOME = DATA / "rig"
-LANGUAGES = ("en", "kn")
+LANGUAGES = ("en", "kn", "hi")
+WITH_BARS = ("en", "kn")  # and these are asked where no language is named
 EXAMPLES = 3  # the first requests are those that stand under the field
 
 # The bars, set before any request was tried.
@@ -133,8 +134,7 @@ def report_near(rows):
 
 async def measure_near(kit, languages, keep):
     vectors = load_vectors(load_shelf())
-    one_book = [row for row in REQUESTS if row[0] == ONE]
-    jobs = [partial(_near, kit, vectors, code, way, ids[0], {"en": english, "kn": kannada}[code]) for code, way in ways_of(languages) for _, ids, english, kannada in one_book]
+    jobs = [partial(_near, kit, vectors, code, way, ids[0], text) for code, way in ways_of(languages) for kind, ids, text in requests_in(code) if kind == ONE]
     rows = await _side_by_side(jobs)
     keep(rows)
     report_near(rows)
@@ -206,6 +206,10 @@ def report_steps(rows):
 
 def report_bars(rows, languages):
     for language in languages:
+        if language not in WITH_BARS:
+            mine = [row for row in rows if row["language"] == language]
+            tell(f"{language}: {sum(map(is_right, mine))} of {len(mine)} are right; the middle of the times {statistics.median(row['ms'] for row in mine)} ms")
+            continue
         for wanted, came, enough in bars(rows, language):
             tell(f"{'' if enough else 'BELOW  '}{language}: {wanted}: {came}")
     thrown = sum(len(row["thrown_out"]) for row in rows)
@@ -226,8 +230,8 @@ async def measure_whole(kit, languages, keep):
     shelf = load_shelf()
     vectors = load_vectors(shelf)
     jobs = [
-        partial(_asked, kit, shelf, vectors, language, {"en": english, "kn": kannada}[language], kind, ids, place)
-        for language in languages for place, (kind, ids, english, kannada) in enumerate(REQUESTS)
+        partial(_asked, kit, shelf, vectors, language, text, kind, ids, place)
+        for language in languages for place, (kind, ids, text) in enumerate(requests_in(language))
     ]  # fmt: skip
     rows = await _side_by_side(jobs)
     keep(rows)
@@ -261,7 +265,7 @@ def what_it_costs(only, languages, files=()):
         return len(files) * len(languages) * hearing_cost(LONGEST_SPOKEN)
     if only == NEAR:
         return near_costs(languages)
-    return sum(AN_ASKING_TAKES[language] for language in languages) * (len(REQUESTS) if only == WHOLE else 1)
+    return sum(AN_ASKING_TAKES[language] * (len(requests_in(language)) if only == WHOLE else 1) for language in languages)
 
 
 def main(argv=None):
@@ -271,13 +275,13 @@ def main(argv=None):
     what = parser.add_mutually_exclusive_group(required=True)
     what.add_argument("--only", choices=(NEAR, ONE, WHOLE, HEARD))
     what.add_argument("--clubs", action="store_const", const=CLUBS, dest="only", help="the shelf of clubs")
-    parser.add_argument("--lang", choices=LANGUAGES, help="one language alone; both if left out")
+    parser.add_argument("--lang", choices=LANGUAGES, help="one language alone; English and Kannada if left out")
     parser.add_argument("--text", help="with --only one: what is asked, in place of the first example")
     parser.add_argument("files", nargs="*", type=Path, help="with --only heard: the recordings")
     args = parser.parse_args(argv)
     if bool(args.files) != (args.only == HEARD):
         parser.error("--only heard takes recordings, and nothing else does")
-    languages = (args.lang,) if args.lang else LANGUAGES
+    languages = (args.lang,) if args.lang else WITH_BARS
     if not args.yes:
         if args.only == CLUBS:
             tell("About Rs {:.2f}, at the very most Rs {:.2f}. Nothing was sent: add --yes.".format(*what_the_clubs_cost(languages)))

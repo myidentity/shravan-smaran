@@ -57,7 +57,7 @@ class WrittenAnswers:
         self._turns = Turns(limits.requests_at_once)
         # The road of letters into other languages. It stands here because it shares this line of requests, and there is one of it: it counts its own seconds.
         self.letters = LetterRoad(client, self._turns, self._spending, night)
-        self.shelf = way and Asking(client, way, self._turns, self._spending, limits.typed_in_turn, here=can_be_read(night))  # it too shares the line, and nothing else of this
+        self.shelf = way and Asking(client, way, self._turns, self._spending, limits.typed_in_turn, here={code: can_be_read(night, code) for code in night.ready()})  # it too shares the line, and nothing else of this
         self.clubs = way and ClubsAsked(client, way, self._turns, self._spending, limits.typed_in_turn)
         self.guard = Guard(client, self._turns, self._spending)  # so does this
         self._under_way = {}  # {the number of its press: _Question}

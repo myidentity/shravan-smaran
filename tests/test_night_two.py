@@ -17,8 +17,8 @@ from tests.stand_in import StandIn, written
 
 NUMBERS = numbers_of(1, night=2)
 MARATHI = lines_in("mr", night=2)
-MADE_IN = ("en", "kn")
-MEASURED = {"en": 531, "kn": 603}  # seconds of the part, since each who speaks in it has a voice: 8 minutes 51, and 10 minutes 3
+MADE_IN = ("en", "kn", "hi")
+MEASURED = {"en": 531, "kn": 603, "hi": 542}  # seconds of the part, since each who speaks in it has a voice: 8 minutes 51, 10 minutes 3, and 9 minutes 2
 
 
 @pytest.mark.parametrize("language", MADE_IN)
@@ -63,22 +63,32 @@ def test_what_the_second_read_changed_stands_in_the_text(language):
     assert rows and [number for number, was, now, *_ in rows if was == now] == [] and all(lines[number] == now for number, now in last.items())
 
 
-BY_HAND = [379, 400, 406, 415, 452, 460]  # the six Kannada lines that no paid pass put right
-AS_SARVAM_LEFT_IT = "d2fd6e82314e658047179c1cd3ca629ace5e6764fafe43b89fc75dfb557bbe40"  # the whole Kannada text after the last paid pass
+BY_HAND = {  # the lines that no paid pass put right
+    "kn": [379, 400, 406, 415, 452, 460],
+    "hi": [355, 357, 359, 367, 371, 372, 375, 379, 383, 384, 390, 391, 392, 393, 394, 397, 398, 400, 406, 407, 408, 411, 413, 414, 416, 417, 418, 422, 424, 428, 430]
+    + [438, 440, 443, 445, 449, 455, 456, 458, 460, 463],
+}
+AS_SARVAM_LEFT_IT = {  # the whole text after the last paid pass
+    "kn": "d2fd6e82314e658047179c1cd3ca629ace5e6764fafe43b89fc75dfb557bbe40",
+    "hi": "e115f54eabf879046e155d86a86f1824361fa755ce9ffd24da9340d622c9658d",
+}
 
 
-def test_six_kannada_lines_and_no_seventh_were_put_right_by_hand():
+@pytest.mark.parametrize("language", BY_HAND)
+def test_these_lines_and_no_other_were_put_right_by_hand(language):
     """Taken back, they give the text to the letter as Sarvam's model left it."""
-    by_hand = {number: (was, now) for number, was, now, *by in put_right("kn") if by and by[0].startswith("hand")}
-    lines = lines_in("kn", night=2)
+    by_hand = {number: (was, now) for number, was, now, *by in put_right(language) if by and by[0].startswith("hand")}
+    lines = lines_in(language, night=2)
     before = "".join(f"{number}\t{by_hand[number][0] if number in by_hand else line}\n" for number, line in lines.items())
-    assert sorted(by_hand) == BY_HAND and all(lines[number] == now != was for number, (was, now) in by_hand.items())
-    assert hashlib.sha256(before.encode("utf-8")).hexdigest() == AS_SARVAM_LEFT_IT
+    assert sorted(by_hand) == BY_HAND[language] and all(lines[number] == now != was for number, (was, now) in by_hand.items())
+    assert hashlib.sha256(before.encode("utf-8")).hexdigest() == AS_SARVAM_LEFT_IT[language]
     assert not [row for row in put_right("en") if len(row) > 3], "in English none was"
 
 
-def test_a_line_put_right_by_hand_passes_every_check_of_the_book():
-    assert [fault_in(number, lines_in("kn", night=2)[number], "kn", MARATHI, names_for("kn")) for number in BY_HAND] == [None] * 6
+@pytest.mark.parametrize("language", BY_HAND)
+def test_a_line_put_right_by_hand_passes_every_check_of_the_book(language):
+    lines = lines_in(language, night=2)
+    assert [fault_in(number, lines[number], language, MARATHI, names_for(language)) for number in BY_HAND[language]] == [None] * len(BY_HAND[language])
 
 
 def test_who_is_who_names_only_whom_the_part_names():
@@ -169,7 +179,7 @@ def test_three_cards_are_given_from_number_eleven_on_each_on_a_line_of_the_part_
     given = [card for card in made if not card.dropped]
     assert [card.number for card in given] == [11, 18, 17] and all(355 <= card.line <= 463 for card in made)
     assert min(card.number for card in made) == 11 and len({card.drawing for card in given}) == 3
-    assert not {card.line for card in given} & set(BY_HAND), "no card rests on a line that was put right by hand"
+    assert not {card.line for card in given} & set(BY_HAND["kn"]), "no card rests on a line that was put right by hand"
 
 
 def test_no_number_of_a_card_is_in_two_nights():

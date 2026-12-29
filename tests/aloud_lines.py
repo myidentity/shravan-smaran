@@ -103,3 +103,31 @@ MORE_KANNADA = [
     ("N30", (MIXED,), "ಒಂದು minute, door ತೆಗೀತೀನಿ.", "One minute, I will open the door."),
 ]  # fmt: skip
 LINES = {"en": ENGLISH, "kn": KANNADA}
+
+# Twenty in Hindi, for the four directions from it and into it, said by a woman and a man in turn, and a verb of Hindi shows which. Written before any of them was given to a voice, an ear
+# or a model; by an AI, and no reader of Hindi has read them.
+HINDI = [
+    ("H01", (LIFE,), "मेरी दादी भी ऐसे ही पेड़ के फेरे लगाती थीं।", "My grandmother went round a tree just like this too."),
+    ("H02", (LIFE,), "बचपन में मैं भी मेहमानों से छिप जाता था।", "As a child I too used to hide from guests."),
+    ("H03", (LIFE,), "माँ ने कभी मुझसे मदद नहीं माँगी।", "Mother never asked me for help."),
+    ("H04", (LIFE,), "मैंने एक बार पापा से झूठ बोला था।", "I once told Papa a lie."),
+    ("H05", (LIFE,), "यह सुनकर मुझे रोना आ गया।", "Hearing this, I had to cry."),
+    ("H06", (LIFE,), "मेरा छोटा भाई स्कूल जाने से डरता था।", "My little brother was afraid of going to school."),
+    ("H07", (LIFE, NUMBER), "मैं नौ साल की थी जब दादाजी गुज़र गए।", "I was nine when Grandfather died."),
+    ("H08", (LIFE,), "कल मेरी बुआ आ रही हैं।", "My aunt is coming tomorrow."),
+    ("H09", (YOU,), "क्या तुमने कभी ऐसा किया है?", "Have you ever done this?"),
+    ("H10", (YOU,), "आपकी आवाज़ ठीक से नहीं आ रही।", "I cannot hear you well."),
+    ("H11", (YOU,), "आप उसकी जगह होतीं तो क्या करतीं?", "What would you have done in his place?"),
+    ("H12", (SHORT,), "बेचारा!", "Poor boy!"),
+    ("H13", (SHORT,), "बिल्कुल सही।", "Quite right."),
+    ("H14", (SHORT,), "पता नहीं।", "I don't know."),
+    ("H15", (WRONG, NAME, NUMBER), "श्याम को पेड़ के सिर्फ़ दस चक्कर लगाने थे।", "Shyam had to make only ten rounds of the tree."),
+    ("H16", (WRONG,), "उसकी माँ ने गुस्से में उसे थप्पड़ मारा।", "His mother slapped him in anger."),
+    ("H17", (NAME,), "श्याम की माँ को चक्कर आते थे।", "Shyam's mother used to get dizzy."),
+    ("H18", (NAME, LIFE), "सावित्री की कहानी मुझे नानी ने सुनाई थी।", "It was my grandmother who told me the story of Savitri."),
+    ("H19", (MIXED,), "वो last line बहुत touching थी।", "That last line was very touching."),
+    ("H20", (MIXED, LIFE), "मैं अभी office से आया हूँ, थोड़ा late हो गया।", "I have just come from the office, I am a little late."),
+]  # fmt: skip
+CALLED_OF_THREE = (*CALLED, "मीरा")
+# From English and from Kannada the first of these are said once more: two of every three, by their numbers and not by how they fared.
+TWENTY = {language: [row for row in rows if int(row[0][1:]) % 3] for language, rows in LINES.items()}

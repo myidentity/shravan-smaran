@@ -123,3 +123,27 @@ NEWEST = [
     (QUESTION, 308, (), "Would any of you have done it, in front of the whole school?", "ಇಡೀ ಶಾಲೆ ನೋಡ್ತಿರೋವಾಗ ನಿಮ್ಮಲ್ಲಿ ಯಾರಾದ್ರೂ ಮಾಡ್ತಿದ್ರಾ ಅದನ್ನ?"),
     (QUESTION, 275, (), "Has any of you ever kept a fast for three days?", "ನಿಮ್ಮಲ್ಲಿ ಯಾರಾದ್ರೂ ಮೂರು ದಿನ ಉಪವಾಸ ಮಾಡಿದ್ದೀರಾ?"),
 ]  # fmt: skip
+
+# Twenty for Hindi, as people say them, six with a fact of the story wrong. Written before any of them was asked about, by an AI; no reader of Hindi has read them.
+HINDI = [  # (kind, the discussion's line, the lines that settle it, the remark, what is meant)
+    (WRONG, 262, (256, 257), "उसकी माँ को दिल की बीमारी थी।", "His mother had a heart disease."),
+    (WRONG, 281, (258, 271), "यह व्रत तो पूरे सात दिन चलता है।", "This vow goes on for seven whole days."),
+    (WRONG, 296, (281,), "माँ ने कहा कि वे एक भी फेरा नहीं लगाएँगी, सब श्याम को ही लगाने होंगे।", "Mother said that she would not make a single round, all are left to Shyam."),
+    (WRONG, 316, (310,), "उस दिन श्याम ने चूल्हे के पीछे से गुड़ लेकर खाया था।", "That day Shyam took jaggery from behind the stove and ate it."),
+    (WRONG, 340, (335, 336), "आख़िर में श्याम ग़ुस्से में घर से निकल गया।", "In the end Shyam walked out of the house in anger."),
+    (WRONG, 354, (353, 329), "श्याम को अब याद भी नहीं कि माँ ने उस दिन क्या कहा था।", "Shyam does not even remember now what his mother said that day."),
+    (RIGHT, 270, (), "माँ की बात सुनकर श्याम रोने लगा था।", "Shyam began to cry when he heard his mother."),
+    (RIGHT, 300, (), "उसे डर था कि स्कूल के बच्चे उसका मज़ाक उड़ाएँगे।", "He was afraid that the children of the school would make fun of him."),
+    (RIGHT, 316, (), "माँ ने उसे नारियल खाते देख लिया था, पर कुछ कहा नहीं।", "Mother had seen him eat the coconut, but said nothing."),
+    (RIGHT, 354, (), "माँ उससे नाराज़ थीं ही नहीं, उन्होंने ख़ुद कहा।", "Mother was not angry with him at all, she said so herself."),
+    (OPINION, 285, (), "मुझे तो लगता है, इतने छोटे बच्चे से यह सब कराना ठीक नहीं।", "I do think that it is not right to have so small a child do all this."),
+    (OPINION, 330, (), "मेरे हिसाब से इस कहानी की असली हीरो उसकी माँ है।", "To my mind the true hero of this story is his mother."),
+    (OPINION, 354, (), "शर्म वाली बात आज के ज़माने पर भी सही बैठती है।", "What is said of shame fits our own times too."),
+    (MEMORY, 262, (), "मेरी माँ को भी एक बार मलेरिया हुआ था, पूरे महीने बिस्तर पर रहीं।", "My mother had malaria once too, she was in bed for a whole month."),
+    (MEMORY, 285, (), "हमारे गाँव में औरतें पीपल के पेड़ के फेरे लगाती थीं, सात ही।", "In our village the women went round a peepal tree, only seven times."),
+    (MEMORY, 316, (), "बचपन में रसोई से लड्डू चुराए थे, माँ ने बहुत डाँटा था।", "As a child I stole laddus from the kitchen, and Mother scolded me well."),  # it does not say whose
+    (MEMORY, 300, (), "मैंने स्कूल न जाने के लिए पेट दर्द का बहाना बनाया था।", "I once pretended to have a stomach ache so as not to go to school."),
+    (QUESTION, 281, (), "एक सौ आठ फेरे लगाने में कितना समय लगता होगा?", "How long may a hundred and eight rounds take?"),
+    (QUESTION, 354, (), "अगले दिन क्या कोई उस पर हँसा?", "Did anybody laugh at him the next day?"),
+    (JOKE, 296, (), "एक सौ आठ चक्कर! फिर तो चक्कर उस पेड़ को ही आ जाएगा।", "A hundred and eight rounds! It is the tree that will get dizzy."),
+]  # fmt: skip

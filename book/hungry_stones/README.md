@@ -1,10 +1,10 @@
 # The Hungry Stones: its first two parts
 
 *Kshudhita Pashan* ("The Hungry Stones") is a story by Rabindranath Tagore, written in Bengali in 1895. Its first two parts are here as numbered lines in Bengali,
-English and Kannada, with the second at which each line starts in the sound. The app calls the first "The white palace" and the second "The great hall".
+English, Kannada and Hindi, with the second at which each line starts in the sound. The app calls the first "The white palace" and the second "The great hall".
 
-**The Bengali is the story's own text. The English and the Kannada are translations made by AI and read again by AI. No reader of Bengali or of Kannada has
-checked them, and there are mistakes in them. The voice is made by AI too.**
+**The Bengali is the story's own text. The English, the Kannada and the Hindi are translations made by AI and read again by AI. No reader of Bengali, of Kannada or of Hindi
+has checked them, and there are mistakes in them. The voice is made by AI too.**
 
 | File | What it is |
 |---|---|
@@ -12,9 +12,9 @@ checked them, and there are mistakes in them. The voice is made by AI too.**
 | `night-01.bn.tsv` | the Bengali of the first part, numbered 10001 to 10052. **Frozen**: everything else points at these numbers |
 | `night-02.bn.tsv` | the Bengali of the second part, numbered 10053 to 10100. Frozen too |
 | `names.bn.tsv` | the nine names in the first part, looked over against the text; the second has two of them and no new one |
-| `names.json` | each name spelled in Bengali, English and Kannada |
+| `names.json` | each name spelled in Bengali, English, Kannada and Hindi |
 | `about.txt` | what Svaram knows of the book itself, its writer and this app, and all that it knows of them (`book/about.py`); nothing of what happens in the story after its first part, whichever parts are here |
-| `night-01.en.tsv`, `night-01.kn.tsv` | the lines in English and in Kannada, with the same numbers |
+| `night-01.en.tsv`, `night-01.kn.tsv`, `night-01.hi.tsv` | the lines in English, in Kannada and in Hindi, with the same numbers |
 | `night-01.<language>.second-read.tsv` | the lines that were put right: as they were, as they are, and by whom where it was not Sarvam's model |
 | `night-01.<language>.part-1.times.json` | the second at which each line starts in the part's sound file |
 | `night-01.part-1.speaks.json` | who speaks each line, for the sound; a line that is not in it is the storyteller's |
@@ -60,9 +60,9 @@ the lines stand as they are printed, and the translations say Shusta.
 .venv/bin/python -m book.fetch --book hungry_stones                      # free: the pages from Wikisource, in one request
 .venv/bin/python -m book.cut --book hungry_stones                        # free: the numbered lines
 .venv/bin/python -m book.find_names --book hungry_stones --find          # the names a model sees, to look over
-.venv/bin/python -m book.find_names --book hungry_stones --spell         # the names of names.bn.tsv in English and Kannada
-.venv/bin/python -m book.text --book hungry_stones --lang en --part 1    # English first; the Kannada leans on it
-.venv/bin/python -m book.text --book hungry_stones --lang kn --part 1
+.venv/bin/python -m book.find_names --book hungry_stones --spell         # the names of names.bn.tsv in each language that they lack
+.venv/bin/python -m book.text --book hungry_stones --lang en --part 1    # English first; the others lean on it
+.venv/bin/python -m book.text --book hungry_stones --lang kn --part 1    # and with --lang hi the Hindi
 .venv/bin/python -m book.record --book hungry_stones --lang kn --part 1  # one recording a line, joined into one .m4a in data/
 .venv/bin/python -m book.ear --book hungry_stones --lang kn --part 1     # hears every other line at the second it should start
 ```
@@ -72,23 +72,26 @@ With `--night 2` each does the same for the second part. The last six cost, and 
 
 ## Who speaks, and in which voice
 
-Two people say "I" here, and each has a voice of his own, the same in both languages: the lines up to 10019 are read by the storyteller of every book (`aparna_en_companion`), and from 10020 on the stranger tells his story himself, 33 lines
+Two people say "I" here, and each has a voice of his own, the same in every language: the lines up to 10019 are read by the storyteller of every book (`aparna_en_companion`), and from 10020 on the stranger tells his story himself, 33 lines
 (`rustom_en_suspense`, a man's voice that Sarvam made for suspense). Nobody else is quoted word for word. Four men's voices were tried on three lines each. Code measured how high the two are (`book/pitch.py`); three semitones were asked for: 8.6 lie between them
 in English and 8.5 in Kannada on those three lines, 9.2 and 7.4 on all lines of the part. The machine's ear then heard each of the 33 new lines from beginning to end: 33 say their words in English and 32 in Kannada; in 10047 it wrote as two words what the line
 has as one. **No person had heard the two voices side by side before they were put in.** In the second part every line is the stranger's, in the same voice, and the machine's ear heard each from beginning to end: 48 of 48 say their words in English, 48 of 48 in Kannada.
 
+**In Hindi the two were not tried on three lines beforehand:** they were measured on what was recorded. On all lines of the first part 9.9 semitones lie between them. Of the stranger's 33 lines there every second one
+was heard from beginning to end: 17 of 17 say their words.
+
 ## What the machine's ear found
 
-The first part lasts 7 minutes 3 seconds in English and 8 minutes 3 in Kannada, the second 7 minutes 31 and 7 minutes 49. What follows is of the first recording, in one voice; the storyteller's lines are still the same, and code has found every line of the new files at its second.
+The first part lasts 7 minutes 3 seconds in English, 8 minutes 3 in Kannada and 7 minutes 18 in Hindi, the second 7 minutes 31 and 7 minutes 49. What follows is, for English and Kannada, of the first recording, in one voice; the storyteller's lines are still the same, and code has found every line of the new files at its second.
 Every odd-numbered line was listened to for four seconds from the second where it
-should start. A start matches when 0.7 or more of the words heard are words said there: **26 of 26 matched in English, 26 of 26 in Kannada.** The even lines among
+should start. A start matches when 0.7 or more of the words heard are words said there: **26 of 26 matched in English, 26 of 26 in Kannada, 26 of 26 in Hindi.** In English and in Kannada the even lines among
 those put right by hand and the last line were heard too, and matched. With the English cut one line late on purpose, 0 of 20 did, so the check does see a wrong
 start. It says nothing about whether a translation is right, and no person has listened.
 
 ## What was put right by hand
 
-**Seven lines were still wrong after the paid passes and were put right by hand, by the AI that wrote this code and not by Sarvam's model. No reader of Bengali
-or of Kannada has read them.**
+**Seven lines were still wrong after the paid passes and were put right by hand, by the AI that wrote this code and not by Sarvam's model. No reader of Bengali,
+of Kannada or of Hindi has read them.**
 
 | Line | Language | What had been wrong | What it says now |
 |---|---|---|---|
@@ -116,10 +119,47 @@ In the second part it was eleven lines, three in English and eight in Kannada, e
 | 10095 | Kannada | the crystal drops sounded like a "cradle" | they tinkle |
 | 10099 | Kannada | a Bengali word at its head that is none in Kannada | without it |
 
+**The Hindi needed more of it.** The second read, which puts the English and the Kannada right, made some right lines of the Hindi wrong. In the first part 31 of the 52 lines were put right by
+the same AI, after the first text and one second read and without a further paid pass. Most changes are a word or a form; how each line was stands in `night-01.hi.second-read.tsv`:
+
+| Line | Language | What had been wrong | What it says now |
+|---|---|---|---|
+| 10001 | Hindi | the gentleman was "babuji", as one calls a father; the kinsman without respect | a gentleman; with respect |
+| 10002 | Hindi | a Muslim of the West | of the north of India |
+| 10005 | Hindi | a wrong gender: the Russians "so far" | the right one |
+| 10006 | Hindi | the "swadeshi" kings, a word of a later movement | the native kings |
+| 10007 | Hindi | right, and nobody would follow it at first hearing | the same, in the order in which one says it |
+| 10009 | Hindi | Persian "dohas", which are Hindi verses | Persian couplets |
+| 10010 | Hindi | that they had no right to science; without respect for him | that they knew nothing of it; with respect |
+| 10013 | Hindi | the kinsman without respect | with it |
+| 10014 | Hindi | the stranger without respect; he had understood "stealthily" | with respect; in his own mind |
+| 10018 | Hindi | a wrong form of "that extraordinary person" | the right one |
+| 10019 | Hindi | "my sleep did not come", which is no Hindi | he did not sleep any more |
+| 10022 | Hindi | "the place of Barich is lovely" | Barich is a lovely place |
+| 10024 | Hindi | no dwelling "close to each other" | none anywhere near |
+| 10028 | Hindi | a pond; a learned word for the hair let down; a wrong gender of the ghazals | the pool of the hall; the plain word; the right one |
+| 10029 | Hindi | the fountain does not "play", as only Bengali says; white feet | it does not run; fair feet |
+| 10030 | Hindi | "suffering from living alone and without woman", hard to follow | stricken by loneliness, with no woman beside him |
+| 10032 | Hindi | **that he himself never passed the night there** | that he must never pass the night there |
+| 10033 | Hindi | he evaded the matter with a smile | he laughed it off |
+| 10034 | Hindi | the servants used to work until evening, as if it were told of the past | they will, and will not stay at night |
+| 10035 | Hindi | "all right", with two stops | so be it, the solemn old word that Hindi has too |
+| 10036 | Hindi | "such a bad ill fame" | the house had such a bad name |
+| 10037 | Hindi | a wrong gender; one single arrival | the right one; in the first days |
+| 10038 | Hindi | "as much as I could do" | as far as it could be |
+| 10041 | Hindi | the stomach of somebody else | the house's own |
+| 10043 | Hindi | a dim market | a slack one |
+| 10044 | Hindi | he sat beneath the steps | on the lowest step |
+| 10045 | Hindi | the sand in the light of midday, on "the other side" | in the late light, on the other bank |
+| 10046 | Hindi | the pebbles beneath the steps | at the foot of the steps, on this bank |
+| 10048 | Hindi | a sentence that does not hold together | the scent rose, and kept the still sky heavy |
+| 10050 | Hindi | the place lies between hills | the hills stand between |
+| 10051 | Hindi | three verbs in a row over which one stumbles | he thought of a ride, and was about to get up |
+
 A test finds one more in either part. Whoever makes a text anew (`book.text --anew`) loses them. **Bengali has no capitals, and in two English lines of the second part, 10094 and 10098, the model had written a small letter where
 a sentence begins, or "i" for "I": there code set the letter and changed no word** (`with_its_capitals` in `book/text.py`).
 
-Five spellings of names were chosen by hand too: Barich and Swachchhatoya in English, Kolkata, Mahmud and the Nizam in Kannada. And so were the meanings of
+Eleven spellings of names were chosen by hand too: Barich and Swachchhatoya in English, Kolkata, Mahmud and the Nizam in Kannada, and Kolkata, Junagadh, Hyderabad, Barich, Mahmud and Karim Khan in Hindi. And so were the meanings of
 some old or rare words, which the model is told for the English (`book/prompts_stones.py`), and nine words that Kannada writes the same in every line, two for the first part, the
 palace and the duty on cotton, and seven for the second: the hall, the hat, the cart, the crickets, the veranda, the crane, and the river where the printing has its name wrong (`FIXED_WORDS` in `book/names.py`).
 
