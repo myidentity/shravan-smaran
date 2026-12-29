@@ -101,7 +101,7 @@ def test_points_that_have_no_room_together_are_told_and_the_card_waits(run):
 def test_without_yes_it_says_so_and_sends_nothing(run):
     before = run.file.read_bytes()
     code, said = run(*INTO, env={})
-    assert code == 0 and "at most Rs 1.00" in said and "Nothing was sent." in said and run.models.requests == 0 and run.file.read_bytes() == before
+    assert code == 0 and "about Rs 0.30" in said and "Nothing was sent." in said and run.models.requests == 0 and run.file.read_bytes() == before
 
 
 def test_a_sentence_of_the_book_that_has_no_room_is_told_before_anything_is_sent(run):
