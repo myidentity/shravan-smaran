@@ -10,6 +10,7 @@ IN_THE_STORY = ("person", "god", "place")  # kinds in the names file
 MISHEARD = {"sham": "Shyam", "siam": "Shyam", "shyama": "Shyam", "bhawrao": "Bhaurao"}
 SHORT = 4  # letters: a name as short as this has everyday words beside it ("Ram": "ran")
 SHORTEST = 3
+OF_NO_EVENING = re.compile(r"(?<![\w\u0900-\u097f])शाम(?=\s+(?:ने|की (?:माँ|मां|अम्मा|मम्मी|माता)|के (?:पिता|पिताजी|पापा|बाबूजी))(?![\w\u0900-\u097f]))")
 A_WORD = re.compile(r"[A-Za-z]+")
 AN_ARTICLE = re.compile(r"\b(?:a|an|the)\s+$", re.IGNORECASE)
 A_BEGINNING = re.compile(r"(?:^|[.!?:]\s*|[\"“])$")
@@ -41,6 +42,11 @@ def put_names_right(text, names, everyday=frozenset(), leave=()):
         return near[0] if len(near) == 1 else word
 
     return A_WORD.sub(right, text)
+
+
+def sure_names(heard, language):
+    """What the ear wrote in Hindi, with "शाम", the evening, as "श्याम" where it can be nothing else: an evening has no mother and does nothing. "शाम को" may be either, and stays."""
+    return OF_NO_EVENING.sub("श्याम", heard) if language == "hi" else heard
 
 
 def _is_near(word, name, before):

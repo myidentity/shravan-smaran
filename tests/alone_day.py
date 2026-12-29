@@ -19,7 +19,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from book.languages import EVERYWHERE
+from book.languages import BESIDE, EVERYWHERE
 from book.reading import Night
 from book.sarvam import run_plainly, tell
 from tests.hand import FORGOT, REMEMBERED, Hand
@@ -341,13 +341,12 @@ def main(argv=None):
 
 def _day(args):
     name = f"alone-{args.language}"
-    offered = EVERYWHERE if args.language in EVERYWHERE else (*EVERYWHERE, args.language)
-    with the_app(name, PORT, args.limit, offered) as db, sync_playwright() as playwright:
+    with the_app(name, PORT, args.limit) as db, sync_playwright() as playwright:
         browser = playwright.chromium.launch(args=["--autoplay-policy=document-user-activation-required"])
-        day = Day(browser, args.language, args.voices, Night(offered=offered).for_reader(args.language), db)
+        day = Day(browser, args.language, args.voices, Night(offered=(*EVERYWHERE, *BESIDE)).for_reader(args.language), db)
         try:
             day.go(f"http://127.0.0.1:{PORT}/")
-            another_day(db, PORT, args.limit, 1, offered)
+            another_day(db, PORT, args.limit, days=1)
             day.the_day_after()
             day.goes_on_into_night_two()
         except Exception:

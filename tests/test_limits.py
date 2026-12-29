@@ -6,8 +6,8 @@ from dataclasses import astuple, fields, replace
 import pytest
 
 from book.sarvam import Plain
-from server.limits import WHAT, Limits, add_limits, as_options, limits_of
-from worker.aloud import WORDINGS
+from server.limits import DIRECTIONS, WHAT, Limits, add_limits, as_options, limits_of
+from worker.aloud_wordings import WORDINGS
 
 
 def parsed(options):
@@ -36,8 +36,9 @@ def test_the_languages_in_which_svaram_puts_nobody_right_by_itself():
 
 
 def test_the_directions_in_which_what_is_said_aloud_is_put_onto_the_others_pages():
-    """Both that were measured unless somebody says otherwise; with nothing there it is switched off."""
-    assert Limits().put_across == "kn-en,en-kn" and set(parsed([]).directions()) == {("kn", "en"), ("en", "kn")} == set(WORDINGS)
+    """Between English and Kannada unless somebody says otherwise, into Hindi where it is named; with nothing there it is switched off. From Hindi it can be switched on by nobody."""
+    assert Limits().put_across == "kn-en,en-kn" and set(parsed([]).directions()) == {("kn", "en"), ("en", "kn")}
+    assert DIRECTIONS == ("kn-en", "en-kn", "en-hi", "kn-hi") and set(parsed(["--put-across", ",".join(DIRECTIONS)]).directions()) == {tuple(one.split("-")) for one in DIRECTIONS} < set(WORDINGS)
     assert parsed(["--put-across", "en-kn"]).directions() == (("en", "kn"),) and parsed(["--put-across="]).directions() == parsed(["--put-across", ""]).directions() == ()
 
 
@@ -56,7 +57,7 @@ def test_what_leaves_out_english_or_kannada_or_names_another_is_refused_in_one_p
     assert option in str(refused.value) and "hi" in str(refused.value) and "\n" not in str(refused.value)
 
 
-@pytest.mark.parametrize("given", ["kn", "kn,en", "kn-te", "en-en", "en-kn;kn-en", "off"])
+@pytest.mark.parametrize("given", ["kn", "kn,en", "kn-te", "hi-en", "kn-en,hi-kn", "en-en", "en-kn;kn-en", "off"])
 def test_what_is_no_direction_that_was_measured_is_refused_in_one_plain_sentence(given):
     with pytest.raises(Plain) as refused:
         parsed(["--put-across", given])

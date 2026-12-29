@@ -9,7 +9,7 @@ import pytest
 
 from book.books import FIRST
 from book.languages import LANGUAGES, foreign_letter
-from worker.gender import man_or_woman
+from worker.gender import man_or_woman, with_both_ends
 from worker.letter import EXAMPLES, NOT_TOLD, asked_to_put_a_letter, once_more, words_given, words_in_it
 from worker.letters import TELLS, fault_of
 
@@ -145,7 +145,7 @@ def test_what_the_writer_says_of_herself_in_hindi_is_hers_to_say():
 
 @pytest.mark.parametrize("text", [
     "मैं रोई।", "मैं बहुत रोया", "मैं कल आऊँगी!", "कल पढ़ूंगा।", "मैं रोज़ पढ़ती हूँ।", "मैं पढ़ रहा हूं", "जब मैं छोटी थी, तब माँ गाती थीं।", "मैं नहीं कर सकता।", "मैं भी पेड़ के चक्कर लगाती थी।", "मैं वहाँ गया था और माँ भी।",
-    "माँ की याद आई और मैं रो पड़ी 😢", "मैं थकी हूँ।", "मैं पढ़ते-पढ़ते सो गई", "मैं तो डर गया, आप?",
+    "माँ की याद आई और मैं रो पड़ी 😢", "मैं थकी हूँ।", "मैं पढ़ते-पढ़ते सो गई", "मैं तो डर गया, आप?", "मैं 62 का हूँ/हूँ और मैंने इसे पढ़ा।", "मैं पुणे की हूँ",
 ])  # fmt: skip
 def test_a_sentence_that_says_whether_the_writer_is_a_man_or_a_woman_is_seen(text):
     assert man_or_woman(text)
@@ -157,6 +157,20 @@ def test_a_sentence_that_says_whether_the_writer_is_a_man_or_a_woman_is_seen(tex
 ])  # fmt: skip
 def test_one_that_does_not_is_not(text):
     assert man_or_woman(text) is None
+
+
+@pytest.mark.parametrize(("came", "both"), [
+    ("सुबह से सिर घूम रहा है, कल पढ़ूँगा।", "सुबह से सिर घूम रहा है, कल पढ़ूँगा/पढ़ूँगी।"), ("मैं रोज़ पढ़ती हूँ।", "मैं रोज़ पढ़ता/पढ़ती हूँ।"), ("मैं कल जा रही हूँ, रविवार को आऊंगी", "मैं कल जा रहा/रही हूँ, रविवार को आऊंगा/आऊंगी"),
+    ("मैं 62 का हूँ/हूँ।", "मैं 62 का/की हूँ।"), ("कल आऊँगा/आऊँगी।", "कल आऊँगा/आऊँगी।"), ("मैं रोई।", "मैं रोई।"), ("माँ आएँगी।", "माँ आएँगी।"),
+])  # fmt: skip
+def test_where_only_the_end_of_a_verb_tells_it_code_writes_both(came, both):
+    assert with_both_ends(came) == both
+
+
+def test_a_heading_over_it_is_no_part_of_a_letter():
+    """ "Hello! Here is a small message for you:" stood over one."""
+    assert fault_of("Hello! Here is a small message for you:\n\nI liked it.", "मुझे अच्छा लगा।", "hi", "en", ()) == "a heading"
+    assert fault_of("I liked it.\nYou?", "मुझे अच्छा लगा।\nआपको?", "hi", "en", ()) is None
 
 
 def test_who_was_made_a_man_or_a_woman_is_put_once_more_with_that_said_and_any_other_fault_as_before():
