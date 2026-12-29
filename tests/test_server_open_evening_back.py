@@ -234,10 +234,11 @@ def uses(server, club, minutes):
         db.execute("INSERT INTO minutes (day, club, used) VALUES (?, ?, ?)", (day_of(time.time()), club, minutes))
 
 
-async def test_a_third_evening_of_one_day_is_not_begun(tmp_path, made_night):
+async def test_a_third_evening_of_one_day_is_begun_and_a_fourth(tmp_path, made_night):
+    """Two a day were all once, and whoever came again was told that the evening is over. How often somebody comes is not counted any more."""
     async with running(tmp_path, made_night) as server:
         page = await visitor(server)
-        for _ in range(2):
+        for _ in range(4):
             await page.talks()
             await page.press("leave")
-        assert page.state["over"] is True and (await page.press("join_now", code="en"))["why"] == "evening"
+            assert page.state["over"] is False
