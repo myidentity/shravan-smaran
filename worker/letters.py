@@ -10,9 +10,11 @@ from types import SimpleNamespace
 from typing import NamedTuple
 
 from book.languages import LANGUAGES
-from book.names import JOINERS, LETTERS, load_names, spelling_pattern
+from book.names import JOINERS, load_names
 from worker.asking import NotTaken, OutOfMoney
-from worker.letter import ENGLISH, LETTER, asked_to_put_a_letter, is_put, words_given
+from worker.gender import man_or_woman
+from worker.letter import ENGLISH, HINDI, LETTER, NOT_TOLD, asked_to_put_a_letter, is_put, once_more, words_given
+from worker.story_names import as_a_word, names_of_the_story, names_that_may_stand_in
 from worker.writer import NotWhole, write
 
 log = logging.getLogger(__name__)
@@ -23,9 +25,8 @@ APART = 1.0  # seconds from one request for a letter to the next: Sarvam answere
 AT_ONCE = 2  # letters under way: when Sarvam is silent, the other places stay free for questions
 TIMES_AS_LONG, LETTERS_MORE = 2, 40  # what comes may be so much longer than the letter
 BYTES_A_LETTER = 3  # of an Indian script. No token is less than a byte, so with as many tokens nothing is cut off that the look would let pass
-# In the names file these are also words of every day in some language ("मांग" is a demand): with an ending they are not taken for a name.
-ALSO_WORDS = ("office", "community")
-WORDS_OF_THE_TASK = [" ".join(line.split()) for line in LETTER.splitlines() if len(line) > 30 and "{" not in line]
+WORDS_OF_THE_TASK = [" ".join(line.split()) for line in (LETTER + NOT_TOLD).splitlines() if len(line) > 30 and "{" not in line]
+TELLS = "it tells whether the writer is a man or a woman"
 
 
 class Put(NamedTuple):
@@ -63,17 +64,18 @@ class LetterRoad:
         if not is_put(source, target):
             raise ValueError("no letter is made for this pair")
         messages = asked_to_put_a_letter(words, source, target, words_given(self._night, source, target), standing_in(friends, words))
-        purse, most_out = self._spending.letters_purse(payer), BYTES_A_LETTER * _longest(words)
+        purse, most_out, asked = self._spending.letters_purse(payer), BYTES_A_LETTER * _longest(words), messages
         async with self._places:
             turn = self._turns.next(places=1)
             try:
                 await turn.comes(None)
                 for _ in range(ASKED):
-                    came = await self._written(purse, messages, most_out)
+                    came = await self._written(purse, asked, most_out)
                     fault = fault_of(came, words, source, target, friends)
                     if fault is None:
                         return Put(came, tried=True, spent=False)
                     log.info("a letter did not come right into %s: %s", target, fault)
+                    asked = once_more(messages, came, man_or_woman(came)) if fault == TELLS else messages
             finally:
                 turn.end()
         return Put(None, tried=True, spent=False)
@@ -112,10 +114,12 @@ def fault_of(result, sent, source, target, names):
     if any(line in " ".join(result.split()) for line in WORDS_OF_THE_TASK):
         return "the task"
     spellings = {source, target, ENGLISH}  # people write a name in Latin letters in any language
-    if not names_of_the_story(sent, spellings) <= _loosely(result, spellings) or not names_of_the_story(result, spellings) <= _loosely(sent, spellings):
+    if not names_of_the_story(sent, spellings) <= names_that_may_stand_in(result, spellings) or not names_of_the_story(result, spellings) <= names_that_may_stand_in(sent, spellings):
         return "names"
     if len(result) > _longest(sent):
         return "too long"
+    if target == HINDI and source != HINDI and man_or_woman(result):
+        return TELLS
     return None
 
 
@@ -142,30 +146,3 @@ def _has_words(sent, source, target, names):
         for language in {source, target, ENGLISH}:
             rest = re.sub(as_a_word(name.spelled[language]), " ", rest, flags=re.IGNORECASE)
     return bool(scripts_in(rest))
-
-
-def as_a_word(name):
-    """The name where it begins a word. In Latin letters it ends there too, or before an 's; an Indian language puts an ending on it."""
-    name = JOINERS.sub("", name.strip())
-    ends = rf"(?![{LETTERS}])" if name.isascii() else ""
-    return rf"(?<![{LETTERS}]){re.escape(name)}{ends}"
-
-
-def names_of_the_story(text, languages):
-    """The names that surely stand in it: Ram is not in "ramble", nor in the Kannada word for comfort. The longest is looked for first."""
-    text, found = JOINERS.sub("", text), set()
-    for name in sorted(load_names(), key=lambda one: -len(one.spelled[ENGLISH])):
-        for language in languages:
-            whole = language == ENGLISH or name.kind in ALSO_WORDS
-            ends = rf"(?:['’]?s)?(?![{LETTERS}])" if whole else ""
-            pattern = re.compile(rf"(?<![{LETTERS}])(?:{spelling_pattern(name, language).pattern}){ends}", re.IGNORECASE)
-            text, times = pattern.subn(" ", text)
-            if times:
-                found.add(name)
-    return found
-
-
-def _loosely(text, languages):
-    """The names that may stand in it, also as a part of a word: a name is not missed because of its ending, nor Ram beside the Ramayana."""
-    text = JOINERS.sub("", text)
-    return {name for name in load_names() if any(spelling_pattern(name, language).search(text) for language in languages)}
