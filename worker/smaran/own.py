@@ -3,6 +3,8 @@ a `Notebook`, which takes one person. The server hands the words on to that pers
 
 An answer in writing was proved before it was shown. One that was given aloud was not: such a question is asked once more, through the
 very function that answers a typed one, and its card shows the answer that comes then.
+
+Where an answer in writing is only the book's own line (`Limits.only_the_book`), so is every card, also of an answer that was written before that was set.
 """
 
 import asyncio
@@ -15,6 +17,7 @@ from dataclasses import dataclass, replace
 from book.about import about_at
 from book.books import number_at
 from book.cards import SIDES
+from server.limits import holds_for
 from server.smaran.days import today as day_of
 from worker.asking import OutOfMoney
 from worker.judge import ANSWER, LINE
@@ -42,10 +45,10 @@ class OwnCard:
 
 
 class Own:
-    """The cards that can be made of the questions in `db`."""
+    """The cards that can be made of the questions in `db`. `only_the_book`: as `Limits.only_the_book` gives it."""
 
-    def __init__(self, db, night):
-        self._db, self._night = db, night
+    def __init__(self, db, night, only_the_book=()):
+        self._db, self._night, self._only_the_book = db, night, only_the_book
 
     def cards(self, person, today):
         """Those of one person, in the order in which they were first asked. The same words twice are one card."""
@@ -79,7 +82,7 @@ class Own:
         return [one for one in Notebook(self._db, person).for_cards() if not about_at(self._night, one.asked_at).is_of_the_shelf(one.question)]
 
     def _on_card(self, one):
-        return _on_card(one, self._night)
+        return _on_card(one, self._night, self._only_the_book)
 
     def _card(self, ones, today):
         shown = next((one for one in reversed(ones) if day_of(one.pressed_at) < today), ones[-1])
@@ -171,13 +174,15 @@ async def _answered(judge, ask, words):
     return answer.kind, answer.text, line and line.line
 
 
-def _on_card(one, night):
+def _on_card(one, night, only_the_book):
     """(the answer, the number of the book's line) that its card shows, or None if it has none: what was said aloud is never shown. A line before the part
-    is not shown either, for nobody has read it in the app; where it was the whole answer, there is no card."""
+    is not shown either, for nobody has read it in the app; where it was the whole answer, there is no card. Nor is there one without a line in a book and a language in which no word of a model is shown."""
     if one.aloud and one.again not in (ANSWER, LINE):
         return None
     answer, line = (one.again_text, one.again_line) if one.aloud else (one.answer, one.line)
     line = line if line is None or line >= night.book_at(line).first else None
+    if holds_for(only_the_book, one.language, night.book_at(one.asked_at).book.key):
+        answer = ""
     return (answer, line) if answer or line is not None else None
 
 
@@ -187,7 +192,7 @@ def _words(one):
     return number_at(one.asked_at), one.language, "".join(letter for letter in plain if unicodedata.category(letter)[0] in "LMN") or plain
 
 
-def read_aloud(db, night, word, side):
+def read_aloud(db, night, word, side, only_the_book=()):
     """(whose it is, the words, their language) of one side of the card at `/said/<word>/<side>`, or None."""
     found = card_at(db, word) if side in SIDES else None
     if found is None:
@@ -196,5 +201,7 @@ def read_aloud(db, night, word, side):
     one = next(one for one in Notebook(db, person).for_cards() if one.number == number)
     if side == "front":
         return person, one.question, one.language
-    answer, line = _on_card(one, night)
+    if (shown := _on_card(one, night, only_the_book)) is None:
+        return None
+    answer, line = shown
     return person, " ".join(text for text in (answer, night.line(one.language, line)) if text), one.language

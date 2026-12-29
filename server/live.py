@@ -88,7 +88,7 @@ class Live(WhosePage, Watching):
         self.alone = Readers(
             store=store, moves=AloneMoves(store, moves.night, clock), cards=cards, calls=calls, her_calls=self.her_calls, rooms=rooms,
             allowance=allowance, addresses=addresses, written=written, ask_livekit=self._ask_livekit,
-            comes_by=self.comes_by, club_light=lambda person: self.letters.kept.light(person),
+            comes_by=self.comes_by, club_light=lambda person: self.letters.kept.light(person), only_typed=limits.only_typed(),
         )
         self.guard = getattr(written, "guard", None)  # a stand-in for the answers in writing may have none: then nothing passes
         self.letters = Letters(self, LettersKept(store, moves.night, clock, limits.letters_a_person, moves.offered.in_(CLUBS)), letter_road)

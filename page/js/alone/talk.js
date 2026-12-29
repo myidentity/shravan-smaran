@@ -4,7 +4,7 @@
 import { Call } from "../call.js";
 import { Microphone } from "../mic.js";
 import { Rest } from "../rest.js";
-import { NO, aloud, field, heard, no } from "./question.js";
+import { NO, aloud, field, heard, isTypedOnly, no } from "./question.js";
 
 export class Talk {
   constructor(reader) {
@@ -59,8 +59,10 @@ export class Talk {
     reader.bring();
   }
 
-  /** What stands there when she cannot be heard, for `words`, or for a reason that nobody knows. By eye it is always the field, with what she had typed; by ear it is said, and the field is a press away. */
+  /** What stands there when she cannot be heard, for `words`, or for a reason that nobody knows. By eye it is always the field, with what she had typed; by ear it is said, and the field is a press away. Where the book is asked in
+   * writing only, and the press was quicker than the server's word of it, it is the field alone. */
   instead(words) {
+    if (isTypedOnly(this.reader) && words !== NO.all) return field(this.typed);
     if (this.reader.way === "eye" && words !== NO.all) return field(this.typed, words ?? "did_not_work");
     return words ? no(words) : null;
   }

@@ -8,6 +8,7 @@ import logging
 import sqlite3
 
 from server.alone import NotNow
+from server.limits import holds_for
 from server.messages import CARD_MOVES, KEPT, MOVES_ALONE, SHELF_MOVES, WITHOUT_ANSWER, is_word
 from server.moves import Refused
 from server.nights import told as told_of_nights
@@ -28,12 +29,12 @@ ASKS = ("asking", "paused")  # her call may be open in these; in the second for 
 
 class Readers:
     """`ask_livekit(what, club, person)` begins something that takes its time. `written`: a `worker.written.WrittenAnswers`. `comes_by(road, person)`: they
-    have opened a page of this road, so one of the other road is theirs no more. `club_light(person)`: whether somebody of her club has written since she had its page."""
+    have opened a page of this road, so one of the other road is theirs no more. `club_light(person)`: whether somebody of her club has written since she had its page. `only_typed`: as `Limits.only_typed` gives it."""
 
-    def __init__(self, *, store, moves, cards, calls, her_calls, rooms, allowance, addresses, written, ask_livekit, comes_by, club_light):
+    def __init__(self, *, store, moves, cards, calls, her_calls, rooms, allowance, addresses, written, ask_livekit, comes_by, club_light, only_typed):
         self.store, self.moves, self.cards, self.calls, self.her_calls, self.rooms = store, moves, cards, calls, her_calls, rooms
         self.allowance, self.addresses, self.written, self.ask_livekit = allowance, addresses, written, ask_livekit
-        self.comes_by, self.club_light = comes_by, club_light
+        self.comes_by, self.club_light, self.only_typed = comes_by, club_light, only_typed
         self.shelf = ShelfRoad(getattr(written, "shelf", None), moves.ready)  # a stand-in for the answers in writing may have none
         self.page_of = {}  # person: their one page
 
@@ -183,17 +184,29 @@ class Readers:
 
     # Asking aloud
 
-    def _must_have_a_call(self, her, page):
-        if over := self._over(her, page):
+    def _must_be_asked_aloud(self, her, page):
+        """`her`: her row with her place in the book she has open. One that is asked in writing only is refused as `calls`: her page knows it by `typed_only`, and one from before gives her the field."""
+        over = self._over(her, page)
+        if over != "all" and self._is_typed_only(her):
+            raise NotNow("calls")
+        if over:
             raise NotNow(over)
+
+    def _is_typed_only(self, her):
+        return holds_for(self.only_typed, her.language, self._open_book(her).book.key)
+
+    def _open_book(self, her):
+        return self.moves.places.books_of(her).book_at(her.line)
+
+    def _must_have_a_call(self, her, page):
+        self._must_be_asked_aloud(her, page)
         self.allowance.must_have_a_call_for(her.id, self.her_calls.open_now())
 
     def _pass(self, page, room):
-        her = self.store.person(page.person)
+        her = self.moves.her(page.person)
         if room != "own" or her.place != "asking" or not self.her_calls.is_awake(her.id):
             raise Refused("no call is hers now")
-        if over := self._over(her, page):
-            raise NotNow(over)
+        self._must_be_asked_aloud(her, page)
         self.rooms.may_open(her.id)
         name, token = self.calls.make_pass(self.store.home_of(her.id).link, her.id, own=True)
         return {"t": "pass", "room": room, "name": name, "url": self.calls.url, "token": token}
@@ -253,9 +266,9 @@ class Readers:
         ask = self.store.newest_ask(her.id) if her and her.place == "asking" else None
         cards = self.cards.summary(her.id) if her else NONE
         finished = her is not None and self.moves.has_finished(her)
-        book = her and self.moves.places.books_of(her).book_at(her.line)
+        book = her and self._open_book(her)
         nights, books = (told_of_nights(book, her), self.moves.places.stages(her.id)) if her else ([], [])
-        reader = reader_for(her, book and book.book.key, finished, nights, book and book.book.goes_on, books, ask and ask.number, self.moves.ready, her and self._over(her, page), cards, her is not None and self.club_light(her.id))
+        reader = reader_for(her, book and book.book.key, finished, nights, book and book.book.goes_on, books, ask and ask.number, self.moves.ready, her and self._over(her, page), cards, her is not None and self.club_light(her.id), her is not None and self._is_typed_only(her))
         if pressed or reader != page.shows:
             page.shows = reader
             page.tell(**reader)

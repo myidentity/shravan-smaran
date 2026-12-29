@@ -24,6 +24,7 @@ class AloneServer(HasShelf, HasBooks, StandInServer):
     def __init__(self, folder, night=None):
         self.why = {}  # {"ask": "talk"}: this press is refused, and why
         self.over = None
+        self.typed_only = set()  # {(language, the `id` of a book)}: asked in writing only
         self._begin_shelf()
         self._begin_books()
         self.goes_on = True  # whether the open book has more than what is here of it
@@ -81,10 +82,14 @@ class AloneServer(HasShelf, HasBooks, StandInServer):
 
     def state(self):
         nights = told(self.open_book, SimpleNamespace(**self.you)) if self.you else []
-        return {"t": "reader", "languages": sorted(self.languages), "you": self.you, "books": self._stages(), "nights": nights, "goes_on": self.goes_on if self.you else None, "over": self.over, "cards": self.summary(), "club_light": self.club_light}
+        you = self.you and {**self.you, **({"typed_only": True} if self._is_typed_only() else {})}
+        return {"t": "reader", "languages": sorted(self.languages), "you": you, "books": self._stages(), "nights": nights, "goes_on": self.goes_on if self.you else None, "over": self.over, "cards": self.summary(), "club_light": self.club_light}
+
+    def _is_typed_only(self):
+        return (self.you["language"], self.you["book"]) in self.typed_only
 
     async def _take(self, message):
-        why = self.why.get(message["t"])
+        why = self.why.get(message["t"]) or ("calls" if message["t"] == "ask" and self.you and self._is_typed_only() else None)
         if why and not self.deaf:
             self.heard.append(message)
             await self._send({"t": "sorry", "n": message["n"], "why": why})

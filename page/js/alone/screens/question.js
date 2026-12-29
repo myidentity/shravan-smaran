@@ -7,7 +7,7 @@ import { html } from "../../html.js";
 import { small } from "../../shelf/covers.js";
 import { besideIt, isNotYet, leadsOn } from "../not_yet.js";
 import { draw } from "../parts.js";
-import { LETTERS } from "../question.js";
+import { LETTERS, isTypedOnly } from "../question.js";
 import { back, button, field, foot, lock, noMic, notice, outOfIt } from "./frame.js";
 import { moment, paper, voiceOf } from "./sheet.js";
 import { besideReadFar } from "./text.js";
@@ -51,13 +51,14 @@ export function listens(reader, say) {
 }
 
 /** She types, on the paper itself. The question stays there until the server has taken it. Beside the press that sends it stands the way to speaking; where the phone has given no microphone that is said small under her
- * words, and in that place it can be asked for once more. */
+ * words, and in that place it can be asked for once more. In a book that is asked in writing only nothing stands in that place, and nothing is said of speaking. */
 export function typing(reader, say) {
-  const { question, over } = reader;
+  const { question } = reader;
+  const speaks = !isTypedOnly(reader), over = speaks && reader.over;
   const sends = question.phase === "sending";
   const more = sends && Date.now() - question.since > SLOW ? "searching" : question.note;
   const send = button({ press: "send", sign: "send", word: say("send"), kind: "main", off: sends });
-  const aloud = !over && !sends && (question.noMic ? button({ press: "speak", sign: "again", word: say("again"), kind: "quiet once-more" })
+  const aloud = speaks && !over && !sends && (question.noMic ? button({ press: "speak", sign: "again", word: say("again"), kind: "quiet once-more" })
     : button({ press: "speak", sign: "mic", word: say("speak_instead"), lit: true }));
   return sheet(reader, say, {
     voice: "stands",

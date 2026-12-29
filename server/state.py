@@ -38,9 +38,9 @@ def state_for(club, people, person, left_out, languages, ask, stirred, talk, eno
     }
 
 
-def reader_for(person, book, finished, nights, goes_on, books, ask, languages, over, cards, club_light):
+def reader_for(person, book, finished, nights, goes_on, books, ask, languages, over, cards, club_light, typed_only=False):
     """`person`: her row with her place in the book she has open (`places.py`), or None while nobody has begun here. `book`: the `id` of that book; `books`: how far she is in each. `finished`: she has finished the night she has open, and has not begun it anew. `nights`: those she may open (`nights.py`); `goes_on`: whether that book does after the last of its nights that are here. `over`: what is used up for today. `cards`: as
-    in `state_for`. `club_light`: somebody else of her club has written, and she has not had its page since."""
+    in `state_for`. `club_light`: somebody else of her club has written, and she has not had its page since. `typed_only`: that book is asked in writing only in her language; of any other nothing is said."""
     you = person and {
         "language": person.language,
         "way": person.way,
@@ -50,6 +50,7 @@ def reader_for(person, book, finished, nights, goes_on, books, ask, languages, o
         "furthest": person.furthest,
         "finished": finished,
         "ask": ask,
+        **({"typed_only": True} if typed_only else {}),
     }
     return {"t": "reader", "languages": languages, "you": you, "books": books, "nights": nights, "goes_on": goes_on, "over": over, "cards": cards, "club_light": club_light}
 
