@@ -41,7 +41,7 @@ from worker.smaran.titles import fallen_by_their_title
 from worker.smaran.voices import say_them, to_be_said
 
 MOST_FOR_THE_CARDS = 4.0  # rupees: the making stops by itself before it passes them, whatever `--limit` says
-MOST_FOR_ONE_MORE = 1.0  # and before this, where three cards are put into one language more
+A_CARD_INTO_ONE_MORE = 0.10  # rupees, measured on three cards
 NOTHING_WAS_SENT = "Nothing was sent. Add --limit RUPEES and --yes to send it."
 
 
@@ -153,12 +153,12 @@ class Command:
             return
         must_have_its_lines(self._night, language, todo)
         numbers = listed([card.number for card in todo])
-        tell(f"Card{'s' if len(todo) > 1 else ''} {numbers} into {name}, text by text, and read back: at most Rs {MOST_FOR_ONE_MORE:.2f} ({self._spent()}).")
+        tell(f"Card{'s' if len(todo) > 1 else ''} {numbers} into {name}, text by text, and read back: about Rs {len(todo) * A_CARD_INTO_ONE_MORE:.2f} ({self._spent()}).")
         if not self._args.yes:
             tell(NOTHING_WAS_SENT)
             return
         limit, client, record = limit_of(self._args.limit), self._make_client(self._env), Record()
-        purse = Purse(self._ledger, limit=min(limit, Ledger(self._ledger).spent() + MOST_FOR_ONE_MORE))
+        purse = Purse(self._ledger, limit=limit)
         more = OneMore(self._night, language, record.client(client), purse, record)
 
         async def make():

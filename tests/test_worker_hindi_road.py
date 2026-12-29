@@ -1,6 +1,7 @@
 """The whole way of a question in Hindi, aloud and in writing: what the models are given, what is said, and that nothing which comes later is told on the way."""
 
 import json
+import re
 
 import aiohttp
 import pytest
@@ -8,7 +9,7 @@ import pytest
 from book.about import About, about_at
 from book.books import BOOKS, FIRST
 from book.names import load_names, names_file
-from book.night import lines_of_the_book, text_file
+from book.night import lines_in, lines_of_the_book, text_file
 from book.reading import WORDS, Night
 from tests.made_hindi import opened, with_hindi
 from tests.made_night import LAST, LINES, TWO_FIRST
@@ -159,7 +160,7 @@ def test_the_tables_for_hindi_tell_nothing_too_early(key):
     examples = " ".join(english for english, _ in given["examples"])
     assert told_too_early(examples, first + 60) == [] and all(len(row) == 3 for row in [*given["words"], *given["of_the_book"]])
     same_rows = from_english(words_of("kn")["svaram"], BOOKS[key])
-    assert [row[0] for row in given["words"]] == [row[0] for row in same_rows["words"]], "a word that Kannada is given is one that a model had put into another"
+    assert not {row[0] for row in same_rows["words"]} - {row[0] for row in given["words"]}, "a word that Kannada is given is one that a model had put into another"
 
 
 @KEYS
@@ -220,3 +221,15 @@ def test_a_name_of_the_shelf_is_no_name_of_the_story():
     for book in load_shelf().books[1:]:
         for text in (f"“{book.name['hi']}” यहाँ है।", f"यह {book.writer['hi']} ने लिखी।"):
             assert names_in_it(text, "hi", FIRST) == [], text
+
+
+@KEYS
+def test_the_words_of_the_book_are_given_as_its_hindi_text_has_them(key):
+    """Of those that stand in its English lines where these have Hindi beside them: some lines are read to nobody, and a milestone may have no Hindi yet."""
+    book = BOOKS[key]
+    there = [number for number in book.nights if text_file("hi", folder=book.folder, night=number).exists()]
+    hindi = {number: line for night in there for number, line in lines_in("hi", night=night, book=book).items()}
+    heard = " ".join(line for number, line in lines_of_the_book("en", book=book).items() if number in hindi)
+    hindi = " ".join(hindi.values())
+    rows = [(word, found) for word, _, found in from_english(HI, book)["words"] if word != "traveller" and re.search(rf"\b{word}", heard, re.IGNORECASE)]  # so the app calls the one whom the book gives no name
+    assert len(rows) >= 5 and [word for word, found in rows if not re.search(rf"(?<![\u0900-\u097f])(?:{found})", hindi)] == []

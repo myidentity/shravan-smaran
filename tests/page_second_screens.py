@@ -19,6 +19,7 @@ from tests.page_alone_presses import BOOK
 from tests.page_alone_texts import HELD, a_book
 from tests.page_browser import settle
 from tests.page_cards_server import OF_THE_SECOND
+from tests.page_hindi import hindi_too
 from tests.page_second_book import AT, FIRST_BOOK, SECOND_BOOK, a_night_of_the_second
 from tests.page_server import a_sound
 from tests.page_shelf_screens import MOOD, books, says, to_the_shelf
@@ -32,13 +33,13 @@ OF_THIS_BOOK = {"en": "Why does nobody live in the palace?", "kn": "ಅರಮನ
 def the_book_itself(server):
     """Its part as it is read: the lines, the name and the pictures. The sound is made up."""
     book = BOOKS[SECOND_BOOK]
-    texts = {code: lines_in(code, book=book) for code in ("en", "kn")}
+    texts = {code: lines_in(code, book=book) for code in ("en", "kn", "hi")}
     table = load_pictures(pictures_file(1, book.folder), START, START + MANY - 1)
-    called = json.loads(called_file(book.folder, 1).read_text(encoding="utf-8"))
+    called = hindi_too(json.loads(called_file(book.folder, 1).read_text(encoding="utf-8")))
     pictures = {way: {str(line): f"{AT}/picture/{table.folder}/{name}.webp" for line, name in rows.items()} for way, rows in (("by_ear", table.by_ear), ("plates", table.plates))}
     parts = a_night_of_the_second(lines=MANY, seconds_a_line=A_LINE, texts=texts)
     server.read_second({code: {**part, "called": called[code], "pictures": pictures} for code, part in parts.items()}, a_sound)
-    server.its_cards = _its_cards(book, texts) or OF_THE_SECOND
+    server.its_cards = hindi_too(_its_cards(book, texts)) or OF_THE_SECOND
     there = server.folder / "second" / "pictures" / table.folder
     if not there.exists():
         there.symlink_to(book.folder / "pictures" / table.folder)
@@ -48,7 +49,7 @@ def _its_cards(book, texts):
     """The cards of the part as the server tells them, where they have been made."""
     cards = [card for card in load_cards(cards_file(1, book.folder)) if not card.dropped]
     return [{"number": 5510238890 + k, "from": "night", "book": SECOND_BOOK, "drawing": card.drawing, "question": card.question, "title": card.title, "points": card.points,
-             "quote": {code: texts[code][card.line] for code in texts}} for k, card in enumerate(cards)]  # fmt: skip
+             "quote": {code: texts[code][card.line] for code in texts if texts[code]}} for k, card in enumerate(cards)]  # fmt: skip
 
 
 def made_up(server):
@@ -248,6 +249,7 @@ SCREENS = {**OF_THE_BOOK, **OF_BOTH}
 
 def bring(name, server, code, opens, itself=True, **phone):
     """The page of a phone that shows this screen. `itself`: of the book itself."""
+    server.speaks(code)
     server.read(a_book())
     (the_book_itself if itself else made_up)(server)
     then = SCREENS[name](server, code)

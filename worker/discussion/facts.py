@@ -8,7 +8,7 @@ from dataclasses import dataclass, replace
 
 from worker.asking import OutOfMoney
 from worker.discussion.memory import is_a_memory
-from worker.discussion.names import everyday_words, put_names_right, story_names
+from worker.discussion.names import everyday_words, put_names_right, story_names, sure_names
 from worker.discussion.requests import all_of
 from worker.discussion.told import A_FACT, BEFORE, CHOICE, CLAIM, KIND, LINE, NO_LINE, YES_OR_NO
 from worker.not_met import not_met
@@ -91,7 +91,7 @@ class Facts:
         return put_names_right(heard, self._names(here), self._everyday_words(here), people)
 
     async def _english_of(self, here, heard, language):
-        asked = here.into_english(heard, language)
+        asked = here.into_english(sure_names(heard, language), language)
         for _ in range(2):
             english = await self.requests.write(asked, silent=ENGLISH_SILENT)
             if can_be_spoken(english, "en") and not _repeats(english, asked[-1]["content"]):

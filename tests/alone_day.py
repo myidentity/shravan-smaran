@@ -19,6 +19,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+from book.languages import BESIDE, EVERYWHERE
 from book.reading import Night
 from book.sarvam import run_plainly, tell
 from tests.hand import FORGOT, REMEMBERED, Hand
@@ -342,7 +343,7 @@ def _day(args):
     name = f"alone-{args.language}"
     with the_app(name, PORT, args.limit) as db, sync_playwright() as playwright:
         browser = playwright.chromium.launch(args=["--autoplay-policy=document-user-activation-required"])
-        day = Day(browser, args.language, args.voices, Night(), db)
+        day = Day(browser, args.language, args.voices, Night(offered=(*EVERYWHERE, *BESIDE)).for_reader(args.language), db)
         try:
             day.go(f"http://127.0.0.1:{PORT}/")
             another_day(db, PORT, args.limit, days=1)

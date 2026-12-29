@@ -79,7 +79,7 @@ const cover = () => svg('0 0 84 112', coverart(), 'cover', 'preserveAspectRatio=
 const standing = (one, two, by) => svg('0 0 128 168', `<path d="M8 4h114a4 4 0 0 1 4 4v152a4 4 0 0 1-4 4H8z" fill="var(--leaf-edge)"/><path d="M122.500 8v152M119.500 8v152" stroke="var(--leaf)" stroke-width="1.500"/>
     <clipPath id="boards"><rect width="118" height="164" rx="5"/></clipPath><g clip-path="url(#boards)"><rect width="118" height="164" fill="var(--cover)"/>
     <g transform="translate(-1 -6) scale(1.430)">${coverart([63, 20])}</g><rect width="9" height="164" fill="#2B1033" opacity=".2"/></g>
-    <text class="title" x="18" y="26">${one}</text><text class="title" x="18" y="${root.lang === 'kn' ? 49 : 47}">${two}</text><text class="author" x="18" y="155">${by}</text>`);
+    <text class="title" x="18" y="26">${one}</text><text class="title" x="18" y="${root.lang === 'en' ? 47 : 49}">${two}</text><text class="author" x="18" y="155">${by}</text>`);
 
 // the reader. Eyes: "closed"; mouth: "speaks"; arms: "chin" on a hand, "waves", "nohands"; "phones" on the ears; "back": in a second
 // row, behind the wall

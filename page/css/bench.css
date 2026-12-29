@@ -111,9 +111,10 @@
 :root[data-look="light"] { color-scheme: light; }
 :root[data-look="dark"] { color-scheme: dark; }
 
-:root[lang="kn"] {
-  --head: "Noto Serif Kannada", serif;
-  --text: "Anek Kannada", "Anek Latin", sans-serif;
+/* Kannada and Hindi have signs over and under their letters, and larger letters at the same size. */
+:root[lang="kn"] { --head: "Noto Serif Kannada", serif; --text: "Anek Kannada", "Anek Latin", sans-serif; }
+:root[lang="hi"] { --head: "Noto Serif Devanagari", "Noto Serif Kannada", serif; --booktype: "Tiro Devanagari Hindi", "Tiro Kannada", serif; --text: "Anek Devanagari", "Anek Latin", "Anek Kannada", sans-serif; }
+:root:is([lang="kn"], [lang="hi"]) {
   --head-weight: 700;
   --head-line: 1.46;
   --promise-size: 33px;
@@ -127,12 +128,12 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-:root[lang="en"] [lang="kn"]:not(.own), :root[lang="kn"] [lang="en"]:not(.own) { display: none; }
+:root[lang="en"] :is([lang="kn"], [lang="hi"]):not(.own), :root[lang="kn"] :is([lang="en"], [lang="hi"]):not(.own), :root[lang="hi"] :is([lang="en"], [lang="kn"]):not(.own) { display: none; }
 [data-part] { display: contents; }
 ul, ol { list-style: none; }
 
 body { font: 400 17px/1.35 var(--text); color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; }
-:root[lang="kn"] body { line-height: 1.5; }
+:root:is([lang="kn"], [lang="hi"]) body { line-height: 1.5; }
 
 /* ---- the phone: the tree, a field, the wall. Only the book's page scrolls ---- */
 .phone {
@@ -173,7 +174,7 @@ h1 { font: var(--head-weight) var(--head-size) / var(--head-line) var(--head); l
 .leaves { position: absolute; right: 0; bottom: 0; width: 390px; height: 100%; z-index: 1; fill: var(--tree-far); pointer-events: none; }
 .name { font: 400 21px/1.18 var(--head); }
 .name i { font: 400 16px/1 var(--text); margin-left: 3px; }
-:root[lang="kn"] .name { font-weight: 700; font-size: 20px; line-height: 1.42; }
+:root:is([lang="kn"], [lang="hi"]) .name { font-weight: 700; font-size: 20px; line-height: 1.42; }
 
 /* ---- the voice: roots with lamps, hung from the edge; .still when it is quiet ---- */
 .voice { position: absolute; left: 0; top: calc(100% - var(--drawn, 0px)); width: 100%; height: auto; overflow: visible; pointer-events: none; z-index: -1; }
@@ -234,8 +235,8 @@ button:focus-visible { outline: 3px solid var(--fig); outline-offset: 3px; }
 .typing { display: flex; align-items: center; gap: 10px; }
 .ask:focus { outline: 3px solid var(--open); outline-offset: 2px; }
 .ask::placeholder { color: var(--ink-soft); opacity: 1; }
-/* Anek's Kannada letters stand high in their line */
-:root[lang="kn"] button > [lang="kn"] { position: relative; top: 2px; }
+/* the Kannada letters of Anek stand high in their line, and its Devanagari ones */
+:root:is([lang="kn"], [lang="hi"]) button > :is([lang="kn"], [lang="hi"]) { position: relative; top: 2px; }
 
 /* ---- a choice of two: a lamp hangs from the chosen one ---- */
 .choice { display: flex; gap: 8px; }
@@ -265,7 +266,7 @@ button:focus-visible { outline: 3px solid var(--fig); outline-offset: 3px; }
 .stands svg { display: block; width: 100%; overflow: visible; }
 .title { font: var(--head-weight) 19px var(--head); fill: var(--on-cover); }
 .author { font: 600 16px var(--text); fill: var(--on-cover); }
-:root[lang="kn"] .title { font-size: 18px; }
+:root:is([lang="kn"], [lang="hi"]) .title { font-size: 18px; }
 .book { position: relative; display: flex; align-items: stretch; min-height: 116px; filter: drop-shadow(0 5px 0 rgb(43 16 51 / 0.16)); }
 .cover { width: 84px; flex: none; height: auto; display: block; border-radius: 7px 0 0 7px; background: var(--cover); }
 .leaf {
@@ -279,7 +280,7 @@ button:focus-visible { outline: 3px solid var(--fig); outline-offset: 3px; }
   box-shadow: inset -3px -3px 0 var(--leaf-edge);
 }
 .leaf p { font: 400 var(--book-size) / 1.32 var(--booktype); text-wrap: pretty; }
-:root[lang="kn"] .leaf p { line-height: 1.52; }
+:root:is([lang="kn"], [lang="hi"]) .leaf p { line-height: 1.52; }
 .ribbon { position: absolute; right: 16px; top: -6px; width: 20px; height: 54px; background: var(--ribbon); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
 
 /* ---- the view under the tree: sun, hill, trunk ---- */
@@ -292,11 +293,11 @@ button:focus-visible { outline: 3px solid var(--fig); outline-offset: 3px; }
 /* ---- the words, as they are being said ---- */
 .words { display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 56px var(--side) 0; }
 .words p { font: 400 21px/1.36 var(--booktype); color: var(--on-field-soft); text-wrap: pretty; }
-:root[lang="kn"] .words p { font-size: 20px; line-height: 1.56; }
+:root:is([lang="kn"], [lang="hi"]) .words p { font-size: 20px; line-height: 1.56; }
 :root[lang] .words .now { font-size: var(--now-size); line-height: var(--now-line); color: var(--on-field); }
 .now span { border-radius: 8px; padding: 0.04em 0.16em; margin: 0 -0.16em; transition: background-color 0.15s, color 0.15s; }
 /* the under-letters of Kannada hang low: the mark goes down with them */
-:root[lang="kn"] .now span { padding-bottom: 0.24em; }
+:root:is([lang="kn"], [lang="hi"]) .now span { padding-bottom: 0.24em; }
 .now .word { background: var(--open); color: var(--on-open); }
 
 /* ---- a page of the book ---- */
@@ -313,10 +314,10 @@ button:focus-visible { outline: 3px solid var(--fig); outline-offset: 3px; }
 .rests .cover { width: 50px; }
 .rests .leaf { padding: 11px 14px 12px 16px; background: linear-gradient(90deg, rgb(43 16 51 / 0.14), transparent 10px) var(--leaf); }
 .rests .leaf p { font-size: 20px; line-height: 1.3; }
-:root[lang="kn"] .rests .leaf p { line-height: 1.5; }
+:root:is([lang="kn"], [lang="hi"]) .rests .leaf p { line-height: 1.5; }
 .own-words { font: 400 var(--book-size) / 1.4 var(--booktype); text-wrap: pretty; }
 .own-words + .own-words { margin-top: 0.4em; }
-:root[lang="kn"] .own-words { line-height: 1.55; }
+:root:is([lang="kn"], [lang="hi"]) .own-words { line-height: 1.55; }
 .own-words.smaller { font-size: calc(var(--book-size) * 0.9); } /* fits.js */
 .own-words.small { font-size: calc(var(--book-size) * 0.8); }
 .own-words.smallest { font-size: calc(var(--book-size) * 0.72); }
@@ -361,7 +362,7 @@ h1 + .answer, h1 + .own-words { margin-top: 6px; }
 /* ---- a small phone: drawings give way, words and presses stay ---- */
 @media (max-height: 740px) {
   :root { --drawn: 14px; --rise: -8px; --promise-size: 34px; --head-size: 27px; --now-size: 27px; --answer-size: 22px; --book-line: 1.42; }
-  :root[lang="kn"] { --promise-size: 27px; --head-size: 24px; --now-size: 24px; --answer-size: 20px; --answer-line: 1.46; --book-line: 1.58; }
+  :root:is([lang="kn"], [lang="hi"]) { --promise-size: 27px; --head-size: 24px; --now-size: 24px; --answer-size: 20px; --answer-line: 1.46; --book-line: 1.58; }
   .wall { padding-top: 16px; padding-bottom: 16px; }
   .foot { gap: 8px; margin-top: 12px; }
   .tall { display: none; }
@@ -415,7 +416,7 @@ h1 + .answer, h1 + .own-words { margin-top: 6px; }
 }
 
 .crown .where { font: 400 21px/1.2 var(--head); text-align: right; padding-right: 4px; text-wrap: balance; }
-:root[lang="kn"] .crown .where { font-weight: 700; font-size: 19px; line-height: 1.42; }
+:root:is([lang="kn"], [lang="hi"]) .crown .where { font-weight: 700; font-size: 19px; line-height: 1.42; }
 
 /* ---- the bench: friends lean on the wall side by side, each name under its face; "You" keeps the left seat.
    A second row stands behind the wall, in the field, between the shoulders of the first ---- */
@@ -427,14 +428,14 @@ h1 + .answer, h1 + .own-words { margin-top: 6px; }
 .second-row { position: absolute; left: 8px; right: 8px; bottom: 0; display: flex; }
 .second-row span { position: relative; flex: 1 1 0; }
 .second-row .person { bottom: 0; margin-bottom: -10px; }
-:root[lang="kn"] .bench li { line-height: 1.45; }
+:root:is([lang="kn"], [lang="hi"]) .bench li { line-height: 1.45; }
 
 /* 2-01, who is here */
 .gather .crown h1 { font-size: 36px; }
-:root[lang="kn"] .gather .crown h1 { font-size: 30px; }
+:root:is([lang="kn"], [lang="hi"]) .gather .crown h1 { font-size: 30px; }
 .knows { display: flex; align-items: center; gap: 12px; margin-top: 16px; font-size: 18px; line-height: 1.3; text-wrap: pretty; }
 .knows .svaram { width: 44px; height: 45px; }
-:root[lang="kn"] .knows { font-size: 17px; line-height: 1.5; }
+:root:is([lang="kn"], [lang="hi"]) .knows { font-size: 17px; line-height: 1.5; }
 
 /* 2-02, the book for everybody */
 /* the roots and the faces give way by and by as the phone gets shorter, the words never */
@@ -456,7 +457,7 @@ h1 + .answer, h1 + .own-words { margin-top: 6px; }
 .hung .cover { width: 62px; }
 .hung .leaf { padding: 16px 12px 17px 18px; }
 .hung .leaf p { font-size: 23px; }
-:root[lang="kn"] .hung .leaf p { font-size: 21px; }
+:root:is([lang="kn"], [lang="hi"]) .hung .leaf p { font-size: 21px; }
 mark { background: var(--open); color: var(--on-open); border-radius: 6px; padding: 0.02em 0.14em; margin: 0 -0.14em; }
 .talk .bench b { display: flex; align-items: center; justify-content: center; gap: 5px; height: 28px; font-size: 16px; }
 .talk .bench .lit, .talk .bench .off { width: 26px; height: 26px; margin: 0; flex: none; display: grid; place-items: center; }
@@ -477,7 +478,7 @@ mark { background: var(--open); color: var(--on-open); border-radius: 6px; paddi
   .board .answer { font-size: 20px; }
   .hung .cover { width: 48px; }
   .hung .leaf { padding: 11px 10px 12px 16px; }
-  .hung .leaf p, :root[lang="kn"] .hung .leaf p { font-size: 20px; }
+  .hung .leaf p, :root:is([lang="kn"], [lang="hi"]) .hung .leaf p { font-size: 20px; }
 }
 
 /* ---- a narrow phone ---- */
@@ -489,10 +490,10 @@ mark { background: var(--open); color: var(--on-open); border-radius: 6px; paddi
 @media (max-height: 740px) {
   :root { --seat: 108px; }
   .gather .crown h1 { font-size: 30px; }
-  :root[lang="kn"] .gather .crown h1 { font-size: 25px; }
+  :root:is([lang="kn"], [lang="hi"]) .gather .crown h1 { font-size: 25px; }
   .knows { margin-top: 12px; }
   .evening { --short: max(0px, 664px - 100dvh); --drawn: calc(42px + var(--short)); }
-  :root[lang="kn"] .evening { --drawn: calc(54px + var(--short)); }
+  :root:is([lang="kn"], [lang="hi"]) .evening { --drawn: calc(54px + var(--short)); }
   .listening { --seat: calc(78px - var(--short) * 0.4); }
   .with-friends { justify-content: flex-end; padding: 44px var(--side) calc(86px - var(--short) * 0.4); gap: calc(12px - var(--short) * 0.25); }
 }

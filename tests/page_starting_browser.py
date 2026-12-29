@@ -23,7 +23,7 @@ class StartingServer(TogetherServer):
         app.router.add_get("/page/js/guard.js", self._guard)
 
     async def _where_clubs_are_started(self, _):
-        return web.FileResponse(PAGE / "club.html")
+        return self.a_page("club.html")
 
     async def _guard(self, _):
         """A button that has just come takes a press at once: these tests press many, one after the other. The walks have the real one."""
@@ -32,7 +32,7 @@ class StartingServer(TogetherServer):
         return web.Response(text=text.replace("MOMENT = 800", "MOMENT = 0"), content_type="text/javascript")
 
     async def _push(self):
-        await self._send(self.visit)
+        await self._send({**self.visit, "languages": sorted(self.languages)})
 
     def _on_start_club(self, message):
         self.becomes = [{"t": "who", "secret": "s3cret"}] * ("secret" not in self.said("hello")[-1]) + [{"t": "started", "link": STARTED}]

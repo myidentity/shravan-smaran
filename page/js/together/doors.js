@@ -9,6 +9,6 @@ export const mayInvite = (club) => club.you.inviter && club.state.club.door !== 
 /** Whether somebody else is in the club: then the invitation has done what it was for, and stands there as one quiet line. */
 export const somebodyCame = ({ people }) => people.some((one) => one.in);
 
-const KANNADA = /[\u0c80-\u0cff]/;
+const KANNADA = /[\u0c80-\u0cff]/, DEVANAGARI = /[\u0900-\u0963\u0966-\u097f]/;
 /** In which letters somebody has written this: what a starter wrote stays as written, whatever the page's own language is. */
-export const writtenIn = (words) => (KANNADA.test(words) ? "kn" : "en");
+export const writtenIn = (words) => (KANNADA.test(words) ? "kn" : DEVANAGARI.test(words) ? "hi" : "en");

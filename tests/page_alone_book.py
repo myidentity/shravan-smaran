@@ -1,12 +1,13 @@
 """The book itself on the pretend phone: the lines of both nights that are read, the tables of their pictures and the files, what Night Two is called, and a made-up sound."""
 
 from book.reading import Night
+from tests.page_hindi import hindi_too
 from tests.page_server import FIRST, a_night, the_night_after
 
 BOOK = Night()
 ONE, TWO = BOOK.in_the_making(1), BOOK.in_the_making(2)
 LAST = ONE.last
-LINES = {code: BOOK.lines(code) for code in ("en", "kn")}
+LINES = {code: BOOK.lines(code) for code in ("en", "kn", "hi")}
 A_LINE = 3.6  # seconds: about as long as one of them takes in the book's own sound
 
 
@@ -19,7 +20,7 @@ def the_book(server, seconds_a_line=A_LINE):
 
 
 def called_as_in_the_book(server):
-    server.book.numbered(2).called = TWO.called
+    server.book.numbered(2).called = hindi_too(dict(TWO.called))
 
 
 def _with_its_pictures(server, night, parts):

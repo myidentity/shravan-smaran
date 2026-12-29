@@ -7,6 +7,7 @@ from playwright.sync_api import sync_playwright
 
 from tests import page_alone_browser as kit
 from tests.page_alone_server import AloneServer
+from tests.page_hindi import OF_PICTURES
 
 
 def photograph(folder, wanted, screens, bring):
@@ -15,7 +16,7 @@ def photograph(folder, wanted, screens, bring):
     with sync_playwright() as play:
         browser = play.chromium.launch(args=["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"])
         for name in [name for name in screens if not wanted or any(part == f"={name}" or part in name for part in wanted)]:
-            for code in ("en", "kn"):
+            for code in OF_PICTURES:
                 for look, high in (("light", 844), ("dark", 844), ("light", 664), ("dark", 664)):
                     _one(browser, folder, name, code, look, high, bring)
         browser.close()

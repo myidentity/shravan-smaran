@@ -78,6 +78,7 @@ SCREENS = {
 
 
 def bring(name, server, code, opens, **phone):
+    server.speaks(code)
     then = SCREENS[name](server, code)
     page = opens(locale=f"{code}-IN", **phone)
     settle(page)

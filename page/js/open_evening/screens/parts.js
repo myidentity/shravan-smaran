@@ -10,7 +10,7 @@ export const nameOf = (say, number) => say.evening("names")[number - 1];
 
 /** A sentence, and what follows it. */
 export function halves(text) {
-  const end = text.search(/[.!?]\s/) + 1;
+  const end = text.search(/[.!?।]\s/) + 1;
   return end ? [text.slice(0, end), text.slice(end).trim()] : [text, ""];
 }
 

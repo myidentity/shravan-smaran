@@ -11,19 +11,20 @@ from tests.made_night import starts_in
 from tests.made_pictures import files_in, table_for
 from tests.made_second import LATER_IN_SECOND, SECOND_CALLED, SECOND_FIRST, colours_in
 
+CODES = ("en", "kn", "hi")
 FIRST_BOOK, SECOND_BOOK = "shyamchi_aai", "hungry_stones"
-PLAIN = {"en": "He heard a step on the empty stair.", "kn": "ಖಾಲಿ ಮೆಟ್ಟಿಲ ಮೇಲೆ ಹೆಜ್ಜೆಯ ಸದ್ದು."}
+PLAIN = {"en": "He heard a step on the empty stair.", "kn": "ಖಾಲಿ ಮೆಟ್ಟಿಲ ಮೇಲೆ ಹೆಜ್ಜೆಯ ಸದ್ದು.", "hi": "सूनी सीढ़ी पर उसे क़दमों की आहट सुनाई दी।"}
 AT = f"/book/{SECOND_BOOK}"
 ROW = next(book for book in load_shelf().books if book.id == SECOND_BOOK)
 
 
-CALLED_LATER = {"en": "The long hall", "kn": "ಉದ್ದದ ಕೋಣೆ"}
+CALLED_LATER = {"en": "The long hall", "kn": "ಉದ್ದದ ಕೋಣೆ", "hi": "लंबा दालान"}
 
 
 def a_night_of_the_second(lines=20, seconds_a_line=1.0, texts=None, seconds=None, number=1, first=SECOND_FIRST, called=SECOND_CALLED):
-    """Its first part, in two languages, as `/book/hungry_stones/night/1/<language>.json` gives it; or the later one that is called so, with its number and its first line."""
+    """Its first part, in three languages, as `/book/hungry_stones/night/1/<language>.json` gives it; or the later one that is called so, with its number and its first line."""
     texts, last = texts or {}, first + lines - 1
-    begins = {code: starts_in(code, lines, seconds_a_line, LATER_IN_SECOND) for code in ("en", "kn")}
+    begins = {code: starts_in(code, lines, seconds_a_line, LATER_IN_SECOND) for code in CODES}
     more = (seconds or begins["en"][-1]) - begins["en"][-1]
     table = table_for(first, last, number)
     pictures = {way: {str(line): f"{AT}/picture/{table['folder']}/{name}.webp" for line, name in table[way]} for way in ("by_ear", "plates")}
@@ -33,7 +34,7 @@ def a_night_of_the_second(lines=20, seconds_a_line=1.0, texts=None, seconds=None
             "sound": f"{AT}/sound/{number}/{code}.m4a", "lines": {str(n): texts.get(code, {}).get(n, PLAIN[code]) for n in range(first, last + 1)},
             "starts": {str(first + k): second for k, second in enumerate(begins[code][:-1])}, "pictures": pictures,
         }
-        for code in ("en", "kn")
+        for code in CODES
     }  # fmt: skip
 
 

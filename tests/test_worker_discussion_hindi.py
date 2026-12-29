@@ -6,12 +6,14 @@ import asyncio
 import pytest
 
 from book.languages import LANGUAGES
+from server.limits import DIRECTIONS
 from tests.made_night import LINES
 from tests.worker_discussion_sarvam import HARMLESS, HID, WRONG, Sarvam
 from tests.worker_discussion_scene import run  # noqa: F401 (a fixture)
 from tests.worker_stand_ins import ANNA, BINA, CHITRA
 from worker.aloud_wordings import WORDINGS
 from worker.discussion import across
+from worker.discussion.names import sure_names
 from worker.told import sentences
 
 ALL = tuple(WORDINGS)
@@ -48,18 +50,11 @@ def test_what_one_says_stands_on_the_page_of_each_of_the_others_in_theirs(run, s
 
 
 @pytest.mark.parametrize("speaker", READS)
-def test_only_a_line_into_hindi_is_told_by_name_who_speaks(run, speaker):  # noqa: F811
-    asked = [one["messages"] for one in run(says(speaker), sarvam=Sarvam(**HARMLESS), across=ALL, **OF_THREE).sarvam.asked("line")]
-    told = {name: "A verb in Hindi shows whether" in one[0]["content"] for one in asked for name in ("English", "Kannada", "Hindi") if f"You put it into {name}" in one[0]["content"]}
-    assert told == {LANGUAGES[code].name: code == "hi" for person, code in READS.items() if person != speaker}
-    if speaker == BINA:
-        assert "It is Bina who says this." in next(one[0]["content"] for one in asked if "into Hindi" in one[0]["content"])
-
-
-@pytest.mark.parametrize("speaker", READS)
 def test_where_a_pair_is_switched_off_there_is_no_line_and_none_comes_by_a_third_language(run, speaker):  # noqa: F811
-    scene = run(says(speaker), sarvam=Sarvam(**HARMLESS), across=(("en", "kn"), ("kn", "en")), **OF_THREE)
-    assert [line.to for line in scene.of("put_across")] == {ANNA: [[BINA]], BINA: [[ANNA]], CHITRA: []}[speaker]
+    """As it is with every direction that may be named: what is said in Hindi stands on nobody's page."""
+    pairs = tuple(tuple(one.split("-")) for one in DIRECTIONS)
+    scene = run(says(speaker), sarvam=Sarvam(**HARMLESS), across=pairs, **OF_THREE)
+    assert sorted(line.to for line in scene.of("put_across")) == {ANNA: [[BINA], [CHITRA]], BINA: [[ANNA], [CHITRA]], CHITRA: []}[speaker]
     assert len(scene.sarvam.asked("line")) == len(scene.of("put_across"))
 
 
@@ -83,3 +78,12 @@ def test_a_question_typed_in_devanagari_is_hindi_where_hindi_can_be_read(run, mo
 
     (asked,) = run(walk, sarvam=Sarvam(english={"चाबी कहाँ है?": "Where is the key?"})).sarvam.asked("english")
     assert f"in {name}" in asked["messages"][0]["content"]
+
+
+@pytest.mark.parametrize(("heard", "told"), [
+    ("शाम की माँ बीमार थीं।", "श्याम की माँ बीमार थीं।"), ("तब शाम ने ना कहा।", "तब श्याम ने ना कहा।"), ("शाम के पिता कहाँ थे?", "श्याम के पिता कहाँ थे?"),
+    ("शाम को पेड़ के दस चक्कर लगाने थे।", None), ("शाम की चाय के बाद पढ़ेंगे।", None), ("हर शाम की तरह।", None), ("शाम के बाद मिलेंगे।", None), ("घनशाम ने कहा।", None),
+])  # fmt: skip
+def test_an_evening_that_has_a_mother_or_does_something_is_shyam_and_any_other_stays(heard, told):
+    """The ear writes the one for the other."""
+    assert sure_names(heard, "hi") == (told or heard) and sure_names(heard, "mr") == heard
