@@ -32,7 +32,7 @@ STANDS = """() => {
   const inTheFoot = [...document.querySelectorAll(".tabs :is(.word-on, .says-so)")].map(box);
   const top = document.elementFromPoint((mine[0] + mine[2]) / 2, (mine[1] + mine[3]) / 2);
   const said = { mine, meets, isOnTop: link.contains(top), cut: Boolean(word && word.scrollWidth > word.clientWidth + 1), wide: document.documentElement.scrollWidth, high: innerHeight,
-    href: link.href, target: link.target, rel: link.rel, label: link.getAttribute("aria-label"), word: word?.innerText ?? null, isAtTheFoot: Boolean(link.closest(".tabs")), many: document.querySelectorAll("a").length, with: parts(), touch: inTheFoot.some((one, k) => inTheFoot.slice(k + 1).some((other) => over(one, other))) };
+    href: link.href, target: link.target, rel: link.rel, label: link.getAttribute("aria-label"), word: word?.innerText ?? null, isAtTheFoot: Boolean(link.closest(".tabs")), beside: link.closest(".tabs") ? null : box(link.previousElementSibling)[2], many: document.querySelectorAll("a").length, with: parts(), touch: inTheFoot.some((one, k) => inTheFoot.slice(k + 1).some((other) => over(one, other))) };
   link.style.display = "none";
   said.without = parts();
   link.style.display = "";
@@ -51,6 +51,7 @@ def test_where_the_app_rests_one_way_leads_to_the_part_that_speaks_of_this_scree
         left, top, right, bottom = link["mine"]
         assert right - left >= 44 and bottom - top >= 44 and 0 <= left and right <= size[0] and 0 <= top and bottom <= link["high"]
         assert link["meets"] == [] and link["isOnTop"] and not link["cut"] and link["wide"] == size[0]
+        assert link["isAtTheFoot"] or -8 <= left - link["beside"] <= 12, "and elsewhere close behind the arrow or the app's name"
         assert not link["touch"], "no word at the foot lies on another"
         its, before = [dict(zip(parts[::2], parts[1::2], strict=True)) for parts in (link["with"], link["without"])]
         lower = its["crown"][3] - before["crown"][3]

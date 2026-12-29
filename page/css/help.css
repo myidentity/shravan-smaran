@@ -6,7 +6,7 @@
 .crown .to-help .sign { width: 26px; height: 26px; stroke-width: 1.8; }
 .crown .name + .to-help { margin-left: -6px; }
 .name:has(+ .to-help) i { display: none; } /* at a door what each word of the name means gives it the room */
-.sheet .crown .to-help { margin-right: 0; color: var(--ink-soft); }
-.sheet .crown .to-help + .right { margin-left: auto; }
+.sheet .crown .to-help { color: var(--ink-soft); }
+.sheet .crown .to-help:has(+ .voice-of) { margin-right: 0; } /* the voice keeps its place beside the arrow */
 .tabs .to-help { display: inline-flex; align-items: center; font-family: var(--text); white-space: nowrap; }
 @media (max-width: 359px) { .tabs:has(.to-help) .says-so { right: -5px; } } /* five places: the light keeps off the sign that it belongs to */
