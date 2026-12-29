@@ -215,6 +215,9 @@ They were made in the same way with `--night 2`, their numbers going on after th
 six cards that stood by every check, of 48; two other cards were asked for other titles, and none held. Three of the six were dropped in the reading, because they say one feeling twice or stop short of what the line tells. No word was changed by hand. The machine that puts the Kannada
 back into English doubted the title of 10009 and the question and the title of 10008; the AI that wrote this code read them, found the same said, a little stiffly, and kept them. No person has read them.
 
+In Hindi (`--night 2 --into hi`) two of the eleven texts did not come, the titles of 10008 and 10009, and seven more were put right by hand by that AI: it is women who bathe there, the matter is "हास्यास्पद" the next morning, laughable and not enjoyable,
+he wears a hat as the lines have it, and some were stiff. No reader of Hindi has read them.
+
 ## The sheet of facts
 
 Each sentence of `about.txt` rests on a page that was opened on 26 December 2026, none on what a model remembers: the writer's dates and the prize on
