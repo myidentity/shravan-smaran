@@ -1,7 +1,8 @@
 {
  "20102": {
   "en": [["teller", "Buddhivanta's children said,"], ["minister_children", "‘You must pay rent for the playing ground,’"], ["teller", "and Chennaya wrangled and wrangled,"], ["chennaya", "‘Before the game nobody agreed that there would be rent for the playing ground,’"], ["teller", "and they went to their own homes."]],
-  "kn": [["minister_children", "'ಕಳದ ಬಾಡಿಗೆ ಕೊಡಬೇಕು'"], ["teller", "ಎಂದು ಬುದ್ಧಿವಂತನ ಮಕ್ಕಳು"], ["chennaya", "'ಕಳದ ಬಾಡಿಗೆ ಉಂಟೆಂದು ಆಟದ ಮೊದಲು ಕಟ್ಟು ಮಾಡಿಲ್ಲ'"], ["teller", "ಎಂದು ಚೆನ್ನಯನು ಕಚ್ಚಾಡಿ ಕಚ್ಚಾಡಿ, ತಮ್ಮ ತಮ್ಮ ಮನೆಗಳಿಗೆ ಹೊರಟು ಹೋದರು."]]
+  "kn": [["minister_children", "'ಕಳದ ಬಾಡಿಗೆ ಕೊಡಬೇಕು'"], ["teller", "ಎಂದು ಬುದ್ಧಿವಂತನ ಮಕ್ಕಳು"], ["chennaya", "'ಕಳದ ಬಾಡಿಗೆ ಉಂಟೆಂದು ಆಟದ ಮೊದಲು ಕಟ್ಟು ಮಾಡಿಲ್ಲ'"], ["teller", "ಎಂದು ಚೆನ್ನಯನು ಕಚ್ಚಾಡಿ ಕಚ್ಚಾಡಿ, ತಮ್ಮ ತಮ್ಮ ಮನೆಗಳಿಗೆ ಹೊರಟು ಹೋದರು."]],
+  "hi": [["teller", "बुद्धिवंत के बच्चों ने कहा,"], ["minister_children", "‘मैदान का किराया देना होगा,’"], ["teller", "और चेन्नय ने कहा,"], ["chennaya", "‘खेल से पहले किसी ने यह तय नहीं किया था कि मैदान का किराया देना होगा,’"], ["teller", "और झगड़ते-झगड़ते वे अपने-अपने घर चले गए।"]]
  },
  "20107": "koti",
  "20108": "koti",
@@ -10,56 +11,68 @@
  "20115": "chief",
  "20116": {
   "en": [["chief", "In the property the lower Kambula field goes to Buddhivanta, the upper Kambula to the Billavas”"], ["teller", "thus he decided,"]],
-  "kn": [["chief", "ಆಸ್ತಿಯಲ್ಲಿ ಕೆಳಗಿನ ಕಂಬುಳದ ಗದ್ದೆಯು ಬುದ್ಧಿವಂತನಿಗೆ, ಮೇಲಿನ ಕಂಬುಳವು ಬಿಲ್ಲವರಿಗೆ”"], ["teller", "ಎಂದು ತೀರ್ಮಾನಮಾಡಿ,"]]
+  "kn": [["chief", "ಆಸ್ತಿಯಲ್ಲಿ ಕೆಳಗಿನ ಕಂಬುಳದ ಗದ್ದೆಯು ಬುದ್ಧಿವಂತನಿಗೆ, ಮೇಲಿನ ಕಂಬುಳವು ಬಿಲ್ಲವರಿಗೆ”"], ["teller", "ಎಂದು ತೀರ್ಮಾನಮಾಡಿ,"]],
+  "hi": [["chief", "ज़मीन में निचला कंबुला खेत बुद्धिवंत को मिलेगा, और ऊपर वाला कंबुला बिल्लवों को,”"], ["teller", "यह फ़ैसला करके,"]]
  },
  "20117": {
   "en": [["teller", "marked out the boundary,"], ["chief", "“when the Billavas plough the Kambula they must give Buddhivanta one gift”"], ["teller", "thus he made it a rule."]],
-  "kn": [["teller", "ಗಡಿ ಬಿಡಿಸಿಕೊಟ್ಟು,"], ["chief", "“ಕಂಬುಳವನ್ನು ಗೋರುವಾಗ ಬಿಲ್ಲವರು ಬುದ್ಧಿವಂತನಿಗೆ ಒಂದು ಕಾಣಿಕ ಕೊಡಬೇಕು”"], ["teller", "ಎಂದು ಕಟ್ಟುಮಾಡಿದನು."]]
+  "kn": [["teller", "ಗಡಿ ಬಿಡಿಸಿಕೊಟ್ಟು,"], ["chief", "“ಕಂಬುಳವನ್ನು ಗೋರುವಾಗ ಬಿಲ್ಲವರು ಬುದ್ಧಿವಂತನಿಗೆ ಒಂದು ಕಾಣಿಕ ಕೊಡಬೇಕು”"], ["teller", "ಎಂದು ಕಟ್ಟುಮಾಡಿದನು."]],
+  "hi": [["teller", "उसने सीमा तय की, और"], ["chief", "“कंबुला की जुताई करते समय बिल्लव बुद्धिवंत को एक भेंट देंगे,”"], ["teller", "यह नियम बना दिया।"]]
  },
  "20124": {
   "en": [["teller", "Seeing Buddhivanta going, Koti came out from their house—"], ["koti", "“Sir!"]],
-  "kn": [["teller", "ಬುದ್ಧಿವಂತನು ಹೋಗುವುದನ್ನು ಕಂಡು, ಕೋಟಿಯು ತಮ್ಮ ಮನೆಯಿಂದ ಹೊರಕ್ಕೆ ಬಂದು—"], ["koti", "“ಅಯ್ಯಾ !"]]
+  "kn": [["teller", "ಬುದ್ಧಿವಂತನು ಹೋಗುವುದನ್ನು ಕಂಡು, ಕೋಟಿಯು ತಮ್ಮ ಮನೆಯಿಂದ ಹೊರಕ್ಕೆ ಬಂದು—"], ["koti", "“ಅಯ್ಯಾ !"]],
+  "hi": [["teller", "बुद्धिवंत को जाते देख, कोटि अपने घर से बाहर आया—"], ["koti", "“साहब!"]]
  },
  "20125": {
   "en": [["koti", "Ask for the auspicious day for our Kambula too,”"], ["teller", "he said, and they gave a coconut as an offering to the astrologer's god."]],
-  "kn": [["koti", "ನಮ್ಮ ಕಂಬುಳಕ್ಕೂ ಮುಹೂರ್ತ ಕೇಳಿಬಿಡಿ”"], ["teller", "ಎಂದು ಹೇಳಿ, ಜೋಯಿಸನ ದೇವರಿಗೆ ಕಾಣಿಕೆಯಾಗಿ ತೆಂಗಿನ ಕಾಯನ್ನು ಕೊಟ್ಟರು."]]
+  "kn": [["koti", "ನಮ್ಮ ಕಂಬುಳಕ್ಕೂ ಮುಹೂರ್ತ ಕೇಳಿಬಿಡಿ”"], ["teller", "ಎಂದು ಹೇಳಿ, ಜೋಯಿಸನ ದೇವರಿಗೆ ಕಾಣಿಕೆಯಾಗಿ ತೆಂಗಿನ ಕಾಯನ್ನು ಕೊಟ್ಟರು."]],
+  "hi": [["koti", "हमारे कंबुला के लिए भी शुभ दिन पूछ लीजिए,”"], ["teller", "उसने कहा, और उन्होंने ज्योतिषी के देवता को भेंट के रूप में एक नारियल दिया।"]]
  },
  "20127": {
   "en": [["teller", "he went to the astrologer; on his way back, he lied, saying,"], ["minister", "“The auspicious day for our Kambula is this Tuesday, and for your Kambula next Tuesday is the lucky day.”"]],
-  "kn": [["teller", "ಜೋಯಿಸನಿದ್ದಲ್ಲಿಗೆ ಹೋದನು; ಮರಳಿ ಬರುವಾಗ"], ["minister", "“ನಮ್ಮ ಕಂಬುಳಕ್ಕೆ ಈ ಮಂಗಳವಾರ ಮುಹೂರ್ತ, ನಿಮ್ಮ ಕಂಬುಳಕ್ಕೆ ಮುಂದಿನ ಮಂಗಳವಾರ ಕೂಡಿಬರುತ್ತದಂತೆ”"], ["teller", "ಎಂದು ಸುಳ್ಳೇ ಹೇಳಿದನು."]]
+  "kn": [["teller", "ಜೋಯಿಸನಿದ್ದಲ್ಲಿಗೆ ಹೋದನು; ಮರಳಿ ಬರುವಾಗ"], ["minister", "“ನಮ್ಮ ಕಂಬುಳಕ್ಕೆ ಈ ಮಂಗಳವಾರ ಮುಹೂರ್ತ, ನಿಮ್ಮ ಕಂಬುಳಕ್ಕೆ ಮುಂದಿನ ಮಂಗಳವಾರ ಕೂಡಿಬರುತ್ತದಂತೆ”"], ["teller", "ಎಂದು ಸುಳ್ಳೇ ಹೇಳಿದನು."]],
+  "hi": [["teller", "वह ज्योतिषी के पास गया; लौटते समय उसने झूठ बोलते हुए कहा,"], ["minister", "“हमारे कंबुला के लिए यह मंगलवार शुभ है, और तुम्हारे कंबुला के लिए अगला मंगलवार।”"]]
  },
  "20128": {
   "en": [["teller", "But Chennaya could not help doubting Buddhivanta's words,"], ["chennaya", "“Buddhivanta's Kambula is this coming Tuesday!"]],
-  "kn": [["teller", "ಆದರೆ ಚೆನ್ನಯನಿಗೆ ಬುದ್ಧಿವಂತನ ಮಾತಿನಲ್ಲಿ ಸಂಶಯ ಬಾರದೆ ಹೋಗಲಿಲ್ಲ,"], ["chennaya", "“ಬುದ್ಧಿವಂತನ ಕಂಬುಳ ನಾಡದು ಮಂಗಳವಾರವಷ್ಟೆ !"]]
+  "kn": [["teller", "ಆದರೆ ಚೆನ್ನಯನಿಗೆ ಬುದ್ಧಿವಂತನ ಮಾತಿನಲ್ಲಿ ಸಂಶಯ ಬಾರದೆ ಹೋಗಲಿಲ್ಲ,"], ["chennaya", "“ಬುದ್ಧಿವಂತನ ಕಂಬುಳ ನಾಡದು ಮಂಗಳವಾರವಷ್ಟೆ !"]],
+  "hi": [["teller", "लेकिन चेन्नय को बुद्धिवंत की बातों पर संदेह हुआ,"], ["chennaya", "“बुद्धिवंत का कंबुला इसी आने वाले मंगलवार को है!"]]
  },
  "20129": "chennaya",
  "20130": {
   "en": [["chennaya", "We must plough on the very day Buddhivanta ploughs; we must sow on the very day he sows”"], ["teller", "thus he resolved in his heart,"]],
-  "kn": [["chennaya", "ಬುದ್ಧಿವಂತನು ಗೋರುವ ದಿನವೇ ನಾವು ಗೋರಬೇಕು; ಅವನು ಬಿತ್ತುವ ದಿನವೇ ನಾವು ಬಿತ್ತಬೇಕು”"], ["teller", "ಎಂದು ಅವನು ಅಂತರಂಗದಲ್ಲಿ ನಿಶ್ಚಯಿಸಿಕೊಂಡು,"]]
+  "kn": [["chennaya", "ಬುದ್ಧಿವಂತನು ಗೋರುವ ದಿನವೇ ನಾವು ಗೋರಬೇಕು; ಅವನು ಬಿತ್ತುವ ದಿನವೇ ನಾವು ಬಿತ್ತಬೇಕು”"], ["teller", "ಎಂದು ಅವನು ಅಂತರಂಗದಲ್ಲಿ ನಿಶ್ಚಯಿಸಿಕೊಂಡು,"]],
+  "hi": [["chennaya", "बुद्धिवंत जिस दिन खेत जोतेगा उसी दिन हम जोतेंगे; वह जिस दिन बीज बोएगा उसी दिन हम बोएंगे”"], ["teller", "यह उसने मन ही मन निश्चय किया,"]]
  },
  "20131": {
   "en": [["teller", "taking out the rice seed that lay in the loft and putting it in water to soak, he went from house to house"], ["chennaya", "“For the Kambula tomorrow, men are wanted, oxen are wanted."]],
-  "kn": [["teller", "ಅಟ್ಟದಲ್ಲಿದ್ದ ಬತ್ತದ ಬೀಜವನ್ನು ತೆಗೆದು, ನೀರಿನಲ್ಲಿ ನನೆಹಾಕಿ, ಮನೆ ಮನೆಗೆ ಹೋಗಿ"], ["chennaya", "“ಕಂಬುಳಕ್ಕೆ ನಾಳೆ ಆಳುಬೇಕು, ಎತ್ತುಬೇಕು."]]
+  "kn": [["teller", "ಅಟ್ಟದಲ್ಲಿದ್ದ ಬತ್ತದ ಬೀಜವನ್ನು ತೆಗೆದು, ನೀರಿನಲ್ಲಿ ನನೆಹಾಕಿ, ಮನೆ ಮನೆಗೆ ಹೋಗಿ"], ["chennaya", "“ಕಂಬುಳಕ್ಕೆ ನಾಳೆ ಆಳುಬೇಕು, ಎತ್ತುಬೇಕು."]],
+  "hi": [["teller", "ऊपर अटारी में रखा धान का बीज निकालकर उसने पानी में भिगोया, और घर-घर जाकर कहा,"], ["chennaya", "“कल कंबुला के लिए आदमी चाहिए, बैल चाहिए।"]]
  },
  "20132": "chennaya",
  "20133": {
   "en": [["chennaya", "Those who have two oxen should drive both to our field if they wish, otherwise to his field”"], ["teller", "thus he proclaimed."]],
-  "kn": [["chennaya", "ಎರಡೆತ್ತು ಇದ್ದವರು ಮನಸ್ಸಿದ್ದರೆ ಎರಡನ್ನೂ ನಮ್ಮ ಗದ್ದೆಗೆ ಅಟ್ಟಬೇಕು, ಇಲ್ಲದಿದ್ದರೆ ಅವನ ಗದ್ದೆಗೆ ಅಟ್ಟಬೇಕು”"], ["teller", "ಎಂಬುದಾಗಿ ಸಾರಿದನು."]]
+  "kn": [["chennaya", "ಎರಡೆತ್ತು ಇದ್ದವರು ಮನಸ್ಸಿದ್ದರೆ ಎರಡನ್ನೂ ನಮ್ಮ ಗದ್ದೆಗೆ ಅಟ್ಟಬೇಕು, ಇಲ್ಲದಿದ್ದರೆ ಅವನ ಗದ್ದೆಗೆ ಅಟ್ಟಬೇಕು”"], ["teller", "ಎಂಬುದಾಗಿ ಸಾರಿದನು."]],
+  "hi": [["chennaya", "जिनके पास दो बैल हैं, वे मन हो तो दोनों को हमारे खेत में हाँक दें, नहीं तो उसके खेत में,”"], ["teller", "यह बात उसने सबको सुना दी।"]]
  },
  "20134": {
   "en": [["teller", "Hearing this, Buddhivanta grew a little hot,"], ["minister", "“Has tomorrow turned out to be the lucky day for your Kambula too?"]],
-  "kn": [["teller", "ಇದನ್ನು ಕೇಳಿ ಬುದ್ಧಿವಂತನು ಸ್ವಲ್ಪ ಬಿಸಿಯಾಗಿ,"], ["minister", "“ನಿಮ್ಮ ಕಂಬುಳಕ್ಕೂ ನಾಳೆಯ ದಿನವೇ ಕೂಡಿಬಂತೇ?"]]
+  "kn": [["teller", "ಇದನ್ನು ಕೇಳಿ ಬುದ್ಧಿವಂತನು ಸ್ವಲ್ಪ ಬಿಸಿಯಾಗಿ,"], ["minister", "“ನಿಮ್ಮ ಕಂಬುಳಕ್ಕೂ ನಾಳೆಯ ದಿನವೇ ಕೂಡಿಬಂತೇ?"]],
+  "hi": [["teller", "यह सुनकर बुद्धिवंत थोड़ा गर्म हो गया,"], ["minister", "“क्या कल का दिन तुम्हारे कंबुला के लिए भी शुभ दिन बनकर आ गया है?"]]
  },
  "20135": "minister",
  "20136": "minister",
  "20137": "minister",
  "20138": {
   "en": [["minister", "By the time the women of the house come to fetch water, the oxen must come and stop in our field”"], ["teller", "saying this with angry eyes, he returned to his house."]],
-  "kn": [["minister", "ಮನೆಯ ಹೆಂಗಸರು ನೀರಿಗೆ ಬರುವಷ್ಟರಲ್ಲಿ ನಮ್ಮ ಗದ್ದೆಯಲ್ಲಿ ಎತ್ತು ಬಂದು ನಿಲ್ಲಬೇಕು”"], ["teller", "ಎಂದು ಕಣ್ಣು ಕೆರಳಿಸಿ ಹೇಳಿ, ತನ್ನ ಮನೆಗೆ ಹಿಂತಿರುಗಿದನು."]]
+  "kn": [["minister", "ಮನೆಯ ಹೆಂಗಸರು ನೀರಿಗೆ ಬರುವಷ್ಟರಲ್ಲಿ ನಮ್ಮ ಗದ್ದೆಯಲ್ಲಿ ಎತ್ತು ಬಂದು ನಿಲ್ಲಬೇಕು”"], ["teller", "ಎಂದು ಕಣ್ಣು ಕೆರಳಿಸಿ ಹೇಳಿ, ತನ್ನ ಮನೆಗೆ ಹಿಂತಿರುಗಿದನು."]],
+  "hi": [["minister", "घर की औरतों के पानी भरने आने तक, बैल आकर हमारे खेत में खड़े हो जाने चाहिए,”"], ["teller", "उसने आँखें लाल करके कहा, और अपने घर लौट गया।"]]
  },
  "20144": {
   "en": [["teller", "Seeing Buddhivanta beating the oxen in anger like this Koti and Chennaya"], ["koti", "“Sir!"]],
-  "kn": [["teller", "ಹೀಗೆ ಬುದ್ಧಿವಂತನು ಸಿಟ್ಟಿನಿಂದ ಎತ್ತುಗಳನ್ನು ಬಡಿಯುವುದನ್ನು ಕಂಡು ಕೋಟಿ ಚೆನ್ನಯರು"], ["koti", "“ಅಯ್ಯಾ!"]]
+  "kn": [["teller", "ಹೀಗೆ ಬುದ್ಧಿವಂತನು ಸಿಟ್ಟಿನಿಂದ ಎತ್ತುಗಳನ್ನು ಬಡಿಯುವುದನ್ನು ಕಂಡು ಕೋಟಿ ಚೆನ್ನಯರು"], ["koti", "“ಅಯ್ಯಾ!"]],
+  "hi": [["teller", "इस तरह बुद्धिवंत को गुस्से में बैलों को पीटते देख, कोटि और चेन्नय ने कहा,"], ["koti", "“साहब!"]]
  },
  "20145": "koti",
  "20146": "koti"
