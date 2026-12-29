@@ -147,3 +147,14 @@
 @media (max-width: 386px) {
   .row:has([data-press="language"]:nth-child(3)) .name i { display: none; }
 }
+/* and "Not you?" between them, on a phone that two read on */
+@media (max-width: 480px) {
+  .row:has(.not-you):has([data-press="language"]:nth-child(3)) { gap: 6px; }
+  .row:has(.not-you) .choice:has([data-press="language"]:nth-child(3)) { gap: 4px; }
+  .row:has(.not-you) .choice [data-press="language"]:is(:nth-child(3), :has(~ :nth-child(3))) { min-width: 48px; padding: 0 5px; font-size: 15px; }
+}
+@media (max-width: 345px) {
+  .row:has(.not-you):has([data-press="language"]:nth-child(3)) { gap: 4px; }
+  .row:has(.not-you):has([data-press="language"]:nth-child(3)) .name { font-size: 17px; }
+  .row:has(.not-you) .choice [data-press="language"]:is(:nth-child(3), :has(~ :nth-child(3))) { padding: 0 2px; font-size: 14.5px; }
+}
