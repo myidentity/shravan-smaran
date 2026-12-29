@@ -60,9 +60,15 @@ export function ways(reader, say) {
 }
 
 export const lean = (how, style, kind = "") => html`<div class="lean ${kind}" style="${style}" data-key="lean">${how}</div>`;
+/** What the first book is called, on the two rows of its cover. */
+export function onTwoRows(name) {
+  const [one, ...two] = name.split(" ");
+  return [one, two.join(" ")];
+}
+
 /** The open book, standing. `say.of`: the `id` of another one than the first. */
 export const book = (say, app, style) => html`<div class="stands" style="${style}" role="img" aria-label="${say("label.cover")}" data-key="stands">${
-  say.of ? standing(say.of, { title: say("book"), writer: say("writer"), language: document.documentElement.lang }) : draw("standing", ...say("book").split(" "), say("writer"))}</div>`;
+  say.of ? standing(say.of, { title: say("book"), writer: say("writer"), language: document.documentElement.lang }) : draw("standing", ...onTwoRows(say("book")), say("writer"))}</div>`;
 
 const at = ({ night, line }) => (night ? Math.round((100 * night.start(line ?? night.first)) / night.seconds) : 0);
 export const share = (reader) => at(reader) / 100;

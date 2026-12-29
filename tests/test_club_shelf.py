@@ -10,7 +10,8 @@ from server.names import clean_about, clean_name
 from server.ours import OURS
 from server.store import Store
 from server.ways import way_of
-from tests.made_night import FIRST, LAST
+from tests.made_hindi import opened, with_hindi
+from tests.made_night import FIRST, LAST, night_in
 from tests.server_club_shelf import ABOUT, Shelf, running
 
 A_ROW = {"id", "name", "kind", "languages", "night", "about", "ours", "empty"}
@@ -127,6 +128,20 @@ async def test_a_club_of_ours_has_the_languages_it_was_made_for_until_somebody_r
     club = next(shelf.store.club(one.id) for one in shelf.store.all("SELECT id FROM clubs WHERE language = 'en,kn'"))
     shelf.joins(club, "Zubeida", code="kn")
     assert {row["name"]: row["languages"] for row in await shelf.on_it()}[club.name] == ["kn"]
+
+
+async def test_where_hindi_is_let_in_the_club_of_every_language_has_it_too_and_its_examples_stand_there(tmp_path):
+    book = night_in(tmp_path)
+    async with running(tmp_path, opened(book, with_hindi(tmp_path, book)), languages="en,kn,hi", languages_of_clubs="en,kn,hi") as server:
+        shelf = Shelf(server)
+        shelf.ours()
+        rows = {row["ours"]: row["languages"] for row in await shelf.on_it()}
+        assert rows == {"slow": ["en"], "kannada": ["kn"], "mothers": ["en"], "each": ["en", "hi", "kn"]}, "no club was made anew for it"
+        examples = (await shelf.visit()).state["shelf"]["examples"]
+        assert {code: len(some) for code, some in examples.items()} == {"en": 3, "hi": 3, "kn": 3}
+        club = shelf.opens("रविवार के पाठक", about="कोई जल्दी नहीं।", code="hi")
+        row = (await shelf.on_it())[0]
+        assert (row["name"], row["about"], row["languages"]) == ("रविवार के पाठक", "कोई जल्दी नहीं।", ["hi"]) and shelf.store.club(club.id).name == "रविवार के पाठक"
 
 
 async def is_empty(shelf):
@@ -277,5 +292,5 @@ def test_the_command_still_wants_an_inviter_and_a_club_for_one_by_invitation(tmp
 def test_what_the_apps_own_say_passes_as_it_is_and_each_example_is_of_one(made_night):
     for own in OURS:
         assert clean_name(own.name) == own.name and clean_about(own.about) == own.about
-        assert set(own.languages) <= {"en", "kn"} and (own.asked is None or set(own.asked) == {"en", "kn"})
+        assert set(own.languages) <= {"en", "kn"} and (own.asked is None or set(own.asked) == {"en", "kn", "hi"})
     assert len(OURS) == 4 and sum(own.asked is not None for own in OURS) == 3

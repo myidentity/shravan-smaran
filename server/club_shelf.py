@@ -10,7 +10,7 @@ from server.doors import OURS
 from server.limits import CLUBS
 from server.moves import Refused
 from server.ours import OURS as THE_APPS_OWN
-from server.ours import word_of
+from server.ours import own_of, word_of
 from server.readers import _must_be_typed as must_be_typed
 from server.settings import own_room
 from server.ways import way_of
@@ -56,8 +56,11 @@ class ClubShelf:
         }
 
     def _languages(self, club, there):
+        let_in, own = self._moves.offered.in_(CLUBS), own_of(club)
+        if not there and own and own.of_every_language:
+            return list(let_in)
         read = {one.language for one in there} if there else set((club.language or "").split(","))
-        return [code for code in self._moves.offered.in_(CLUBS) if code in read]
+        return [code for code in let_in if code in read]
 
     def _night(self, there):
         """The first that not everybody in it has finished, by their furthest lines; the last one where all of it is behind everybody."""

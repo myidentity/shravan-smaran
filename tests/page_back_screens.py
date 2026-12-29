@@ -196,6 +196,7 @@ NOT_BEGUN = ("not_begun_and_in_a_club",)
 
 
 def bring(name, server, code, opens, **phone):
+    server.speaks(code)
     server.read(a_book(), a_second() if name in OF_TWO else None)
     if name in OF_TWO:
         called_as_in_the_book(server)  # what the book calls it is what has to have room

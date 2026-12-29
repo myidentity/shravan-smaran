@@ -182,6 +182,12 @@ There will be other mistakes that nobody has seen: no reader of Kannada has read
 441, 447 and 459; and in English 369 to 371 (one boat, where the Marathi has several), 383, 432 and 452 ("the aunt" for "my aunt").
 Of its cards, the question of card 18 has a slip of grammar in Kannada ("ಮಗುವಿನ ಮೊದಲೆ"); it too stands as the model gave it.
 
+### The cards in Hindi
+
+The six cards that are given were put into Hindi when they stood in English and Kannada (`worker.smaran.night --into hi`, which changes nothing else of a card): a model wrote each of the 22 texts, a check held it against the English, and a machine put
+it back into English. Two did not come, the questions of cards 9 and 11. The AI that wrote this code read all of them against the Hindi lines and put 13 right by hand, those two among them: the rounds that Shyam does are his mother's, and not his; it is her words that melt his
+heart, where the model had written her love; she speaks of God's eyes, and with respect; and some were stiff. No reader of Hindi has read them.
+
 ## Licence
 
 The text comes from [Marathi Wikibooks](https://mr.wikibooks.org/wiki/श्यामची_आई) under

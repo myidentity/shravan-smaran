@@ -22,6 +22,7 @@ from tests.made_pictures import files_in, table_for
 from tests.page_call import STAND_IN
 from tests.page_cards_server import HasCards
 from tests.page_club_nights import IN_THE_BOOK, HasNights
+from tests.page_hindi import first_tag, in_hindi_too
 
 PAGE = Path(__file__).parent.parent / "page"
 LINK = "k7Qm2x"
@@ -29,12 +30,13 @@ FIRST = 252
 MAY_TALK = ("room", "reading", "paused")  # where a discussion shows
 
 
-PLAIN = {"en": "Shyam looked for the key.", "kn": "ಶ್ಯಾಮ ಕೀಲಿಯನ್ನು ಹುಡುಕಿದ."}
-PLAIN_IN_TWO = {"en": "Bhika rowed towards the lamp.", "kn": "ಭಿಕಾ ದೀಪದ ಕಡೆಗೆ ದೋಣಿ ನಡೆಸಿದ."}
+CODES = ("en", "kn", "hi")  # whatever is offered (`speaks`), a night has all of them
+PLAIN = {"en": "Shyam looked for the key.", "kn": "ಶ್ಯಾಮ ಕೀಲಿಯನ್ನು ಹುಡುಕಿದ.", "hi": "श्याम ने चाबी ढूँढी।"}
+PLAIN_IN_TWO = {"en": "Bhika rowed towards the lamp.", "kn": "ಭಿಕಾ ದೀಪದ ಕಡೆಗೆ ದೋಣಿ ನಡೆಸಿದ.", "hi": "भिका ने दीये की ओर नाव खेई।"}
 
 
 def a_night(lines=30, seconds_a_line=1.0, texts=None, seconds=None):
-    """The part of a night in two languages: every line takes the same time, but for the first in Kannada. `seconds`: how long the English is."""
+    """The part of a night in three languages: every line takes the same time, but for the first in Kannada. `seconds`: how long the English is."""
     return _one(1, FIRST, lines, seconds_a_line, texts or {}, seconds)
 
 
@@ -46,7 +48,7 @@ def the_night_after(night, lines=20, seconds_a_line=1.0, texts=None, seconds=Non
 def _one(number, first, lines, seconds_a_line, texts, seconds):
     last = first + lines - 1
     later, plain, at = (LATER, PLAIN, "") if number == 1 else (LATER_IN_TWO, PLAIN_IN_TWO, f"{number}/")
-    begins = {code: starts_in(code, lines, seconds_a_line, later) for code in ("en", "kn")}
+    begins = {code: starts_in(code, lines, seconds_a_line, later) for code in CODES}
     more = (seconds or begins["en"][-1]) - begins["en"][-1]
     table = table_for(first, last, number)
     pictures = {way: {str(line): f"/picture/{table['folder']}/{name}.webp" for line, name in table[way]} for way in ("by_ear", "plates")}
@@ -61,7 +63,7 @@ def _one(number, first, lines, seconds_a_line, texts, seconds):
             "starts": {str(first + k): second for k, second in enumerate(begins[code][:-1])},
             "pictures": pictures,
         }
-        for code in ("en", "kn")
+        for code in CODES
     }
 
 
@@ -99,6 +101,7 @@ def a_sound(seconds):
     return held.getvalue()
 
 
+NOT_OF_BOTH = ("mr", "hi", "ta", "te", "bn", "gu")
 LIVING_KEY = "only-his"  # of who started the club, in the address; any other opens nothing
 
 
@@ -108,6 +111,7 @@ def somebody(id, name, colour, place="room", line=FIRST, inviter=False, language
 
 class StandInServer(HasCards, HasNights):
     def __init__(self, folder, night=None):
+        self.languages, self.let_in = ("en", "kn"), ("en", "kn")  # what may be chosen, and what is spoken in the clubs, the talks and the open evening too
         self._begin_cards()
         self._begin_nights()
         self.card_sound_bytes = a_sound(0.4)
@@ -210,7 +214,7 @@ class StandInServer(HasCards, HasNights):
         self.loop.run_forever()
 
     async def _start(self):
-        app = web.Application()
+        app = web.Application(middlewares=[self._only_what_is_offered])
         self._more_addresses(app)
         self._card_addresses(app)
         app.router.add_get("/ws", self._socket)
@@ -229,11 +233,18 @@ class StandInServer(HasCards, HasNights):
         await site.start()
         self.address = f"http://127.0.0.1:{site._server.sockets[0].getsockname()[1]}"
 
+    @web.middleware
+    async def _only_what_is_offered(self, request, handler):
+        """As in the server: whatever is fetched in a language that is not offered is not there, whether it has a file or none."""
+        if request.match_info.get("language", self.languages[0]) not in self.languages:
+            raise web.HTTPNotFound
+        return await handler(request)
+
     def _more_addresses(self, app):
         """For a stand-in that has more to serve than a club."""
 
     async def _page(self, _):
-        return web.FileResponse(PAGE / "together.html")
+        return self.a_page("together.html")
 
     def _which(self, request):
         """As in the server: Night One's address has no number."""
@@ -286,6 +297,21 @@ class StandInServer(HasCards, HasNights):
         self.sockets.discard(socket)
         return socket
 
+    def speaks(self, code, everywhere=True):
+        """What is offered beside English and Kannada; `everywhere`: also in the clubs, the talks and the open evening."""
+        if code not in self.languages:
+            self.languages = (*self.languages, code)
+            in_hindi_too()
+        if everywhere:
+            self.let_in = self.languages
+
+    def a_page(self, name):
+        """As the server hands it out: what may be chosen stands in its first tag. With English and Kannada alone the page does without."""
+        if self.languages == ("en", "kn"):
+            return web.FileResponse(PAGE / name)
+        page = (PAGE / name).read_text(encoding="utf-8").replace('<html lang="en">', first_tag(self.languages, self.let_in), 1)
+        return web.Response(text=page, content_type="text/html")
+
     async def _drop(self):
         for socket in list(self.sockets):
             await socket.close()
@@ -302,7 +328,7 @@ class StandInServer(HasCards, HasNights):
         here = [person for person in self.people if person["place"] == "room"]
         return {
             "t": "state",
-            "languages": {"ready": ["en", "kn"], "not_yet": ["mr", "hi", "ta", "te", "bn", "gu"]},
+            "languages": {"ready": sorted(self.languages), "not_yet": [code for code in NOT_OF_BOTH if code not in self.languages]},
             "club": {"name": self.name, "kind": self.kind, "hour": self.hour, "inviter": self._told_inviter(), "door": self.way_in, "about": self.about, "ours": self._which_of_ours()},
             "you": self.you and {**self.you, "line": self._her_line()},
             "inside": bool(here),

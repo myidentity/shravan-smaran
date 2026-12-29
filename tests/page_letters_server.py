@@ -120,7 +120,7 @@ class LettersServer(TogetherServer):
         app.router.add_get("/", self._her_book)
 
     async def _her_book(self, _):
-        return web.FileResponse(PAGE / "alone.html")
+        return self.a_page("alone.html")
 
 
 @pytest.fixture

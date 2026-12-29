@@ -9,6 +9,7 @@ import tempfile
 from pathlib import Path
 
 from tests.page_club_screens import HOUR, NOW, TWELVE, of_the_club
+from tests.page_hindi import OF_PICTURES
 from tests.page_open_club_server import ABOUT, OpenClubServer
 from tests.page_browser import settle
 from tests.page_server import LINK, a_night
@@ -298,6 +299,7 @@ def path_of(name):
 
 def bring(name, club, code, phone, **more):
     """The page of a phone that shows this screen. `phone` opens `path_of(name)` of the server `server_for(name)`."""
+    club.speaks(code)
     club.read(a_night(seconds=350))
     then = SCREENS[name](club, code)
     page = phone(locale=f"{code}-IN", wait="main", **more)
@@ -316,7 +318,7 @@ def pictures(folder, wanted):
     with sync_playwright() as play:
         browser = play.chromium.launch(args=["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"])
         for name in [name for name in SCREENS if not wanted or any(part == f"={name}" or part in name for part in wanted)]:
-            for code in ("en", "kn"):
+            for code in OF_PICTURES:
                 for look, high in (("light", 844), ("dark", 844), ("light", 664), ("dark", 664)):
                     _picture(browser, folder, name, code, look, high)
         browser.close()

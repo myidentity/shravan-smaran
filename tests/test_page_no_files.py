@@ -4,7 +4,6 @@ page can draw itself the sentence is gone. And where the files are there and the
 import re
 
 import pytest
-from aiohttp import web
 
 from tests.page_browser import PHONE, browser, live, until, wait_for  # noqa: F401
 from tests.page_club_screens import stands
@@ -13,7 +12,7 @@ from tests.page_starting_browser import StartingServer
 from tests.phone import words_in
 
 WAITS = 6000  # milliseconds
-SAYS = {"en": ("No connection just now.", "Try again"), "kn": ("ಈಗ ಸಂಪರ್ಕ ಇಲ್ಲ.", "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ")}
+SAYS = {"en": ("No connection just now.", "Try again"), "kn": ("ಈಗ ಸಂಪರ್ಕ ಇಲ್ಲ.", "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ"), "hi": ("अभी कनेक्शन नहीं है।", "फिर कोशिश कीजिए")}
 ADDRESSES = {"alone.html": "/", "club.html": "/club", "together.html": f"/c/{LINK}"}
 BLOCK = re.compile(r"<!-- When the files.*?<!-- the files -->|<section id=\"no-files\".*?</section>", re.DOTALL)
 FONTS = re.compile(r"https://fonts\.")
@@ -36,7 +35,7 @@ class Server(StartingServer):
         app.router.add_get("/", self._her_book)
 
     async def _her_book(self, _):
-        return web.FileResponse(PAGE / "alone.html")
+        return self.a_page("alone.html")
 
 
 @pytest.fixture
@@ -77,8 +76,9 @@ def shown(page):
 
 @pytest.mark.browser
 @everywhere
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", ["en", "kn", "hi"])
 def test_without_the_programs_it_says_so_in_one_language_and_the_press_asks_again(server, opens, address, code):
+    server.speaks(code)
     page = opens(address, lost="**/page/js/**", code=code)
     page.wait_for_timeout(WAITS - 2500)
     assert shown(page) == [], "not at once: they may only be slow"
@@ -91,6 +91,13 @@ def test_without_the_programs_it_says_so_in_one_language_and_the_press_asks_agai
     page.locator("#no-files button").click()
     page.wait_for_selector("main.phone")
     assert page.locator("#no-files").count() == 0 and page.problems == []
+
+
+@pytest.mark.browser
+def test_a_phone_in_a_language_that_is_not_offered_is_told_so_in_english(opens):
+    page = opens("/", lost="**/page/js/**", code="hi")
+    page.wait_for_selector("#no-files button", timeout=WAITS + 2000)
+    assert shown(page) == list(SAYS["en"])
 
 
 @pytest.mark.browser

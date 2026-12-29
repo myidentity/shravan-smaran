@@ -1,10 +1,14 @@
 """The cards of a night: a file beside its texts, the same for everybody who has finished it."""
 
 import json
+import re
 
 import pytest
 
+from book.books import BOOKS
 from book.cards import DRAWINGS, GIVEN, LONGEST, TOGETHER, Card, cards_file, load_cards, sound_file, write_cards
+from book.hindi import finds
+from book.languages import LANGUAGES, foreign_letter
 from book.reading import Night
 from tests.made_cards import CARDS, cards_in
 from tests.made_night import FIRST, LAST, PART
@@ -76,3 +80,22 @@ def test_the_cards_of_the_book_itself_stand_in_every_language_and_have_room():
         assert has_room(card, {code: THE_BOOK.lines(code)[card.line] for code in ("en", "kn")})
     given = [card for card in load_cards(path) if not card.dropped][:GIVEN]
     assert len({card.drawing for card in given}) == len(given), "no two have the same drawing"
+
+
+@pytest.mark.parametrize(("key", "number"), [(book.key, number) for book in BOOKS.values() for number in book.nights])
+def test_the_cards_that_are_given_stand_in_hindi_too_in_its_own_letters_and_have_room(key, number):
+    """Of a dropped card nothing was put into Hindi: nobody is given it."""
+    book = BOOKS[key]
+    night = Night(book=book, beside=()).in_the_making(number)
+    given = night.cards()
+    assert len(given) == GIVEN and all(card.stands_in("hi") for card in given)
+    for card in given:
+        assert has_room(card, {"hi": night.lines("hi")[card.line]}), card.number
+        for text in (card.question, card.title, *card.points):
+            assert foreign_letter(text["hi"], LANGUAGES["hi"]) is None and not re.search("[A-Za-z०-९]", text["hi"]) and text["hi"] == text["hi"].strip(), text["hi"]
+        assert card.question["hi"].endswith("?") and all(point["hi"].endswith("।") for point in card.points) and not card.title["hi"].endswith("।")
+    names = [name for name in night.all_names() if "hi" in name.spelled]
+    for card in given:  # who is named in English is named in Hindi, but for the chief, who is called what the book calls him there
+        for text in (card.question, card.title, *card.points):
+            english = {name.spelled["en"] for name in names if finds(name, "en").search(text["en"])}
+            assert english <= {name.spelled["en"] for name in names if finds(name, "hi").search(text["hi"])}, text["en"]

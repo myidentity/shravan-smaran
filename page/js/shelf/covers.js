@@ -30,18 +30,19 @@ export const small = (id) => (another(id) && has(id) ? html([svg("0 0 84 112", a
 const ROOM = 95; // from the left edge of the title to where the boards end, on a book of 128 by 168
 const LEFT = 16;
 /** The widest letters that a title of one row, two and three may have, and how far apart its rows stand. */
-const TITLE = { en: { most: [22, 19, 15.5], apart: 1.12 }, kn: { most: [20, 18, 14.5], apart: 1.3 } };
-const WRITER = { en: { most: [15.5, 14], apart: 1.06 }, kn: { most: [14.5, 13], apart: 1.24 } };
+const TITLE = { en: { most: [22, 19, 15.5], apart: 1.12 }, kn: { most: [20, 18, 14.5], apart: 1.3 }, hi: { most: [20, 18, 14.5], apart: 1.3 } };
+const WRITER = { en: { most: [15.5, 14], apart: 1.06 }, kn: { most: [14.5, 13], apart: 1.24 }, hi: { most: [14.5, 13], apart: 1.24 } };
 /** A name that would have to be very small on one row stands on two, cut where its two halves meet. */
-const HALVES = { Bhadrambhadra: ["Bhadram", "bhadra"], Kanyasulkam: ["Kanya", "sulkam"], Panchatantra: ["Pancha", "tantra"], Saraswatichandra: ["Saraswati", "chandra"] };
+const HALVES = { Bhadrambhadra: ["Bhadram", "bhadra"], Kanyasulkam: ["Kanya", "sulkam"], Panchatantra: ["Pancha", "tantra"], Saraswatichandra: ["Saraswati", "chandra"], कन्याशुल्कम्: ["कन्या", "शुल्कम्"], सरस्वतीचंद्र: ["सरस्वती", "चंद्र"], भद्रंभद्र: ["भद्रं", "भद्र"] };
 
-// How wide a letter is, in hundredths of its size: Young Serif and Noto Serif Kannada, the wider of the two pairs of letters in which a title and a writer are set. So a cover is drawn
+// How wide a letter is, in hundredths of its size: Young Serif, Noto Serif Kannada and Noto Serif Devanagari, the wider of the two pairs of letters in which a title and a writer are set. So a cover is drawn
 // at once and stays as it is, also while the letters are still on their way.
 const pairs = (text) => Object.fromEntries(text.split(" ").map((one) => [one[0], Number(one.slice(1))]));
 const WIDE = {
   ...pairs("a62 b61 c51 d62 e52 f40 g53 h68 i35 j30 k63 l35 m104 n68 o57 p63 q63 r53 s54 t41 u66 v60 w93 x60 y58 z54 '22 ’32 .31 ,32 -40"),
   ...pairs("A79 B72 C75 D79 E76 F69 G77 H90 I41 J53 K80 L70 M104 N89 O82 P70 Q82 R80 S72 T79 U81 V78 W121 X85 Y79 Z75"),
   ...pairs("ಅ88 ಆ87 ಇ75 ಈ93 ಉ125 ಊ162 ಎ79 ಏ79 ಐ81 ಒ79 ಓ79 ಔ87 ಕ61 ಖ84 ಗ65 ಘ92 ಙ79 ಚ82 ಛ82 ಜ79 ಝ132 ಞ99 ಟ79 ಠ67 ಡ78 ಢ78 ಣ86 ತ62 ಥ78 ದ78 ಧ78 ನ74 ಪ80 ಫ80 ಬ81 ಭ81 ಮ113 ಯ129 ರ66 ಲ76 ವ80 ಶ68 ಷ81 ಸ74 ಹ82 ಳ72"),
+  ...pairs("क74 ख76 ग56 घ58 ङ59 च62 छ65 ज70 झ73 ञ71 ट48 ठ54 ड54 ढ53 ण74 त57 थ63 द50 ध61 न55 प54 फ77 ब53 भ69 म59 य60 र41 ल71 व52 श69 ष55 स69 ह50 ळ74 अ73 आ100 इ49 ई49 उ51 ऊ71 ऋ86 ए56 ऐ56 ओ100 औ100 ा27 ि27 ी27 ु0 ू0 ृ0 े0 ै0 ो27 ौ27 ं0 ँ0 ः27 ़0"),
   ...pairs("ಾ45 ಿ2 ೀ45 ು35 ೂ71 ೃ11 ೆ2 ೇ45 ೈ10 ೊ71 ೋ116 ೌ45 ಂ60 ್35 \u200c0 \u200d0"),
 };
 const WORTH = 1.08; // so much larger do the letters have to become for one row more
@@ -49,8 +50,16 @@ const SPACE = 25, UNKNOWN = 90, UNDER = 11, AFTER_R = 58; // hundredths: a lette
 const wide = (row) => [...row].reduce((sum, letter, k, all) => {
   if (letter === " ") return sum + SPACE;
   if (letter === "್" && !" \u200c".includes(all[k + 1] ?? " ")) return sum; // it only joins the two
+  if (letter === "्") return sum - cutOff(all[k - 1], all[k + 1]);
+  if (letter === "र" && all[k - 1] === "्") return sum; // it hangs under the one before it
   return sum + (all[k - 1] !== "್" ? WIDE[letter] ?? UNKNOWN : all[k - 2] === "ರ" ? AFTER_R : UNDER);
 }, 0) / 100;
+
+/** Hindi writes what is joined side by side: of the first letter its stem is left out, and an R stands over the next one. */
+function cutOff(before, after = " ") {
+  if (after === " " || after === "र") return 0;
+  return WIDE[before] * (before === "र" ? 1 : 0.38);
+}
 
 /** Every way to set these words on so many rows. */
 function ways(words, rows) {

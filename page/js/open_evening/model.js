@@ -3,7 +3,7 @@
 
 import { Club } from "../club.js";
 import { Clubs } from "../clubs/model.js";
-import { phoneLanguage } from "../languages.js";
+import { inOrder, phoneLanguage } from "../languages.js";
 import { Starting } from "../starting/model.js";
 import { Turns } from "./turns.js";
 
@@ -35,7 +35,7 @@ export class Evening extends Club {
   // Reading the model
 
   get languages() {
-    return this.state?.languages.ready ?? this.visit?.languages ?? super.languages;
+    return !this.state && this.visit ? inOrder(this.visit.languages) : super.languages;
   }
 
   /** The visit's own; before it the one she reads in at `/`, or the phone's. */

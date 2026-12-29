@@ -207,11 +207,16 @@ lines are short enough to stand on a card in every language, so the writer is to
 their title; they went on from its record with a title asked for anew (`--titles RECORD`), through every check again: these are the three, on lines 10033, 10034 and 10052. No word of them was changed by hand. The AI that
 wrote this code read them against the Bengali, and no person has. The second had a title at first that said the half which is not the point, "They work until evening time"; it was asked for another one, and has it since the next morning.
 
+In Hindi they were added afterwards (`--into hi`, which changes nothing else of a card): of the twelve texts two titles had no room, and these and two questions were put right by hand by that AI: the clerk is "मुंशी" in the lines, and one was stiff. No reader of Hindi has read them.
+
 ## The three cards of the second part
 
 They were made in the same way with `--night 2`, their numbers going on after those of the first: 10005, 10008 and 10009, on lines 10060, 10077 and 10080. Sixteen of the 48 lines are short enough to stand on a card. Three makings gave
 six cards that stood by every check, of 48; two other cards were asked for other titles, and none held. Three of the six were dropped in the reading, because they say one feeling twice or stop short of what the line tells. No word was changed by hand. The machine that puts the Kannada
 back into English doubted the title of 10009 and the question and the title of 10008; the AI that wrote this code read them, found the same said, a little stiffly, and kept them. No person has read them.
+
+In Hindi (`--night 2 --into hi`) two of the eleven texts did not come, the titles of 10008 and 10009, and seven more were put right by hand by that AI: it is women who bathe there, the matter is "हास्यास्पद" the next morning, laughable and not enjoyable,
+he wears a hat as the lines have it, and some were stiff. No reader of Hindi has read them.
 
 ## The sheet of facts
 
