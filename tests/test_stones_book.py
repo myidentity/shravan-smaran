@@ -208,6 +208,6 @@ def test_a_danda_that_came_over_from_the_bengali_is_the_full_stop_of_the_languag
 
 def test_the_hindi_ends_a_sentence_with_its_own_stop_where_the_bengali_does():
     """The model wrote two of them behind one line."""
-    for night in (1,):
+    for night in (1, 2):
         bengali, hindi = (lines_in(language, night=night, book=BOOK) for language in ("bn", "hi"))
         assert hindi and [number for number, line in hindi.items() if "." in line or "।।" in line or bengali[number].endswith("।") > line.endswith("।")] == []

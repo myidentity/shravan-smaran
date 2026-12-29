@@ -156,11 +156,41 @@ the same AI, after the first text and one second read and without a further paid
 | 10050 | Hindi | the place lies between hills | the hills stand between |
 | 10051 | Hindi | three verbs in a row over which one stumbles | he thought of a ride, and was about to get up |
 
+In the second part it was 24 of the 48 lines. **There the model never came to an end over seven lines, 10067 to 10073:** its second read changed more than half of them each time, so it was stopped, and what stands there is
+its last first text, read against the Bengali by the same AI and put right by it in four of the seven. How each line was stands in `night-02.hi.second-read.tsv`:
+
+| Line | Language | What had been wrong | What it says now |
+|---|---|---|---|
+| 10053 | Hindi | he "agreed with" the trick of the senses | he took it for one, and had hardly sat down again |
+| 10055 | Hindi | three learned words for "clearly", one upon the other | as clearly as if he saw it |
+| 10056 | Hindi | "a group women", which is no Hindi | a group of merry women |
+| 10060 | Hindi | they were invisible "beside" him | to him, and he to them |
+| 10061 | Hindi | the bangles without their tinkling, and arms that are spread out | tinkling bangles, arms that move |
+| 10062 | Hindi | "fists of drops like a fist of pearls" | drops like handfuls of pearls |
+| 10066 | Hindi | a curtain that is old by two hundred and fifty years | a curtain of two hundred and fifty years |
+| 10067 | Hindi | he looked behind the curtain | he only would like to |
+| 10068 | Hindi | a full stop in the middle of the sentence; the wind made the water "winding" | a comma; the water curls while one looks |
+| 10071 | Hindi | they laughed so loudly that there was no sound; "took a dip" | loud laughter without a sound; they leaped in |
+| 10073 | Hindi | two stops, one behind the other | one |
+| 10074 | Hindi | two Bengali words: "the destructive" without a noun, and "to fell the head" | the ruinous goddess, come to be the end of him |
+| 10075 | Hindi | the diseases come and "press" | they come and take hold of one |
+| 10076 | Hindi | a wrong gender; a feast cooked in ghee | the right one; a dinner |
+| 10080 | Hindi | it does not say that something pulls | something began to pull him |
+| 10085 | Hindi | a sentence that does not hold together | three rows of pillars hold up the roof |
+| 10086 | Hindi | **"your" emptiness: the Bengali word for "its own" is the Hindi word for "your"** | its own |
+| 10089 | Hindi | "everybody fled which way" | who fled which way |
+| 10092 | Hindi | "the head cream of the lost remains" | the last scent of the paste for the hair and of attar, left from days long gone |
+| 10094 | Hindi | a full stop in the middle of the sentence | a comma |
+| 10095 | Hindi | three Bengali words in Hindi letters | the gong strikes the hour, shehnai from the gatehouse, the drops of the chandelier tinkle |
+| 10096 | Hindi | the "dead people's" world, and a wrong form of "around me" | the world of the dead; the right one |
+| 10097 | Hindi | an "untouched, unavailable matter" | a thing that can be neither touched nor reached |
+| 10098 | Hindi | "so-and-so" four times in a row | twice |
+
 A test finds one more in either part. Whoever makes a text anew (`book.text --anew`) loses them. **Bengali has no capitals, and in two English lines of the second part, 10094 and 10098, the model had written a small letter where
 a sentence begins, or "i" for "I": there code set the letter and changed no word** (`with_its_capitals` in `book/text.py`).
 
 Eleven spellings of names were chosen by hand too: Barich and Swachchhatoya in English, Kolkata, Mahmud and the Nizam in Kannada, and Kolkata, Junagadh, Hyderabad, Barich, Mahmud and Karim Khan in Hindi. And so were the meanings of
-some old or rare words, which the model is told for the English (`book/prompts_stones.py`), and nine words that Kannada writes the same in every line, two for the first part, the
+some old or rare words, which the model is told for the English (`book/prompts_stones.py`), and the words that Hindi and Kannada write the same in every line. In Hindi they are the palace, the duty, cotton, the hall, the hat, the cart, the crickets and the river where the printing has its name wrong. In Kannada they are nine, two for the first part, the
 palace and the duty on cotton, and seven for the second: the hall, the hat, the cart, the crickets, the veranda, the crane, and the river where the printing has its name wrong (`FIXED_WORDS` in `book/names.py`).
 
 There will be other mistakes that nobody has seen. The AI doubts these lines and left them as they are: in Kannada 10009 (the stranger is spoken of without
