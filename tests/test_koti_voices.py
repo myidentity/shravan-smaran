@@ -15,7 +15,7 @@ from worker.open_evening.voices import VOICES as OF_THE_EVENING
 
 BOOK = BOOKS["koti_chennaya"]
 VOICES = load_voices(BOOK)
-LANGUAGES = ("en", "kn")
+LANGUAGES = ("en", "kn", "hi")
 TEXTS = {language: lines_in(language, book=BOOK) for language in LANGUAGES}
 SPEAKS = load_speaks(speaks_file(1, BOOK.folder), numbers_of(1, book=BOOK), VOICES, TEXTS)
 LINES_OF = {"chief": 19, "deyi": 12, "second_visitor": 4, "minister": 4, "first_visitor": 3, "lady": 2, "third_visitor": 1}
@@ -36,6 +36,14 @@ def test_in_every_line_somebody_reads_every_letter_in_the_order_of_the_line(lang
     read = voices_of(BOOK, 1, 1, language, TEXTS[language])
     assert all("".join("".join(words for _, words in pieces).split()) == "".join(TEXTS[language][number].split()) for number, pieces in read.items())
     assert set(voice for pieces in read.values() for voice, _ in pieces) == {VOICES[who] for who in (TELLER, *LINES_OF)}, "nobody of the second milestone reads here"
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_a_line_that_is_cut_has_its_pieces_in_every_language(language):
+    """Without them the storyteller reads the whole line, the chief's words too, and nothing says so."""
+    cut = [number for number, row in SPEAKS.items() if not isinstance(row, str)]
+    assert len(cut) == 25 and [number for number in cut if language not in SPEAKS[number]] == []
+    assert [number for number in cut if [who for who, _ in SPEAKS[number][language] if who != TELLER] != [who for who, _ in SPEAKS[number]["kn"] if who != TELLER]] == []
 
 
 def test_the_minister_shouts_four_lines_and_deyi_answers_him():
