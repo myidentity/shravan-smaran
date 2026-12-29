@@ -19,9 +19,10 @@ from worker.aloud_wordings import WORDINGS
 from worker.asking import NotTaken, OutOfMoney
 from worker.checks import yes_or_no
 from worker.discussion.names import IN_THE_STORY
-from worker.letter import ENGLISH, words_in_it
-from worker.letters import BYTES_A_LETTER, as_a_word, names_of_the_story, script_of, scripts_in
+from worker.letter import words_in_it
+from worker.letters import BYTES_A_LETTER, script_of, scripts_in
 from worker.not_met import not_met
+from worker.story_names import ENGLISH, as_a_word, names_of_the_story
 
 log = logging.getLogger(__name__)
 
@@ -31,7 +32,6 @@ SILENT = 2.0  # seconds after which a request counts as failed, so that there is
 TOO_MANY = 0.6  # seconds to wait where Sarvam said that too many came at once
 SAME = 0.5
 TIMES_AS_LONG, LETTERS_MORE = 2, 40  # what comes may be so much longer than what was said
-ALSO_SAID = {"hi": ("धर्म",)}  # names of the story that people of this language say every day and mean no person: what is right, or somebody's faith
 A_RUN = 6  # so many words of the task in a row, and the model has given its instruction back
 
 FRIENDS = "First names of the friends in this talk: {friends}. Where one of them is named, write the name as it stands here, letter for letter, whatever the language.\n"
@@ -100,7 +100,7 @@ def fault_of(line, said, source, target, names, friends):
         return "not put into it"
     if _gives_back(line, WORDINGS[source, target].task):
         return "the task"
-    there = {name for name in names_of_the_story(said, {source, ENGLISH}).intersection(names) if name.spelled[source] not in ALSO_SAID.get(source, ())}
+    there = names_of_the_story(said, {source, ENGLISH}).intersection(names)
     if not there <= names_of_the_story(line, {target}):
         return "names"
     if len(line) > _longest(said):
