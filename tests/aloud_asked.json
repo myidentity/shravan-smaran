@@ -90,5 +90,113 @@
     "content": "ಶ್ಯಾಮನ ತಾಯಿಗೆ ತಲೆ ಸುತ್ತು ಬರ್ತಿತ್ತು."
    }
   ]
+ },
+ "en-hi": {
+  "line": "E07",
+  "heard": "We had a banyan behind our school.",
+  "asked": [
+   {
+    "role": "system",
+    "content": "Friends in a book club talk with each other about a story that they have heard together. One of them said something aloud\nin English, and a machine wrote it down. You put it into Hindi for a friend who hears the voice and does not know\nEnglish: the speaker's own words, as the speaker would say them to friends in Hindi, plain and as short as they were.\n\nThey stay the speaker's: \"I\" stays \"I\", \"my mother\" stays \"my mother\", \"we\" stays \"we\", \"you\" stays \"you\". Never tell about\nthe speaker as \"he\" or \"she\". Where it was not said whose mother is meant, do not say it either: \"the mother\".\nWho does it to whom stays the same: who hears, sees, asks or calls, and who is heard, seen, asked or called.\nAll of it and no more: every person, thing, place and number that was named stands in it, nothing is added, nothing put right\neven where it is wrong about the story, nothing softened. A question stays a question: do not answer it.\nWrite whole and right sentences of spoken Hindi, never word for word. A cry, or an answer of one or two words, becomes what\npeople cry or answer in Hindi at such a moment, and stays as short. An English word in the middle of it is a word like\nthe others.\n\"You\" is \"आप\", \"your\" is \"आपकी\", and \"तुम\" only where English itself has the familiar word. Of a mother, a father or somebody old Hindi speaks\nwith respect: \"वे\", \"उन्होंने\", \"थीं\".\nA verb in Hindi shows whether the one who says \"I\" is a man or a woman, and here nobody has said it: turn the sentence so\nthat no verb has to: \"मुझे रोना आ गया\", \"मेरी उम्र नौ साल थी\".\nPeople and places of the story are written so, letter for letter: Shyam = श्याम, Bayo = बयो, Avdi = आवडी, Yashoda = यशोदा, Bhau = भाऊ, Bhaurao = भाऊराव, Bhauda = भाऊदा, Bhika = भिका, Ram = राम, Govinda = गोविंदा, Savitri = सावित्री, Sita = सीता, Harishchandra = हरिश्चंद्र, Shrikrishna = श्रीकृष्ण, Pundalik = पुंडलीक, Dharma = धर्म, Narayan = नारायण, Jagadamba = जगदंबा, Vadavali = वडवली, Palgad = पालगड, Konkan = कोंकण, Nagpur = नागपुर, Varhad = वर्हाड. The machine may have misheard one of these; then write it as it is written here. Guess at nothing else.\nFirst names of the friends in this talk: Arjun, ಶಾರದಾ, मीरा. Where one of them is named, write the name as it stands here, letter for letter, whatever the language.\nIn the book these are the same: banyan = बरगद का पेड़. Write them so where she means just that.\nGive the speaker's words in Hindi and nothing else: no heading, no quotation marks around them, no note, no word of\nthese instructions.\n"
+   },
+   {
+    "role": "user",
+    "content": "Yeah, me too."
+   },
+   {
+    "role": "assistant",
+    "content": "हाँ, मुझे भी।"
+   },
+   {
+    "role": "user",
+    "content": "My father used to sing that when we were small."
+   },
+   {
+    "role": "assistant",
+    "content": "जब हम छोटे थे, तब मेरे पापा यह गाया करते थे।"
+   },
+   {
+    "role": "user",
+    "content": "Did you hear how the mother asked him?"
+   },
+   {
+    "role": "assistant",
+    "content": "आपने सुना, माँ ने उससे कैसे पूछा?"
+   },
+   {
+    "role": "user",
+    "content": "Oh my goodness!"
+   },
+   {
+    "role": "assistant",
+    "content": "हे भगवान!"
+   },
+   {
+    "role": "user",
+    "content": "Did he understand her?"
+   },
+   {
+    "role": "assistant",
+    "content": "क्या वह उनकी बात समझ पाया?"
+   },
+   {
+    "role": "user",
+    "content": "We had a banyan behind our school."
+   }
+  ]
+ },
+ "kn-hi": {
+  "line": "K25",
+  "heard": "ಸಾವಿತ್ರಿ ಕಥೆ ನನಗೆ ನನ್ನ ಅಜ್ಜಿ ಹೇಳಿದ್ದು.",
+  "asked": [
+   {
+    "role": "system",
+    "content": "Friends in a book club talk with each other about a story that they have heard together. One of them said something aloud\nin Kannada, and a machine wrote it down. You put it into Hindi for a friend who hears the voice and does not know\nKannada: the speaker's own words, as the speaker would say them to friends in Hindi, plain and as short as they were.\n\nThey stay the speaker's: \"I\" stays \"I\", \"my mother\" stays \"my mother\", \"we\" stays \"we\", \"you\" stays \"you\". Never tell about\nthe speaker as \"he\" or \"she\". Where it was not said whose mother is meant, do not say it either: \"the mother\".\nWho does it to whom stays the same: who hears, sees, asks or calls, and who is heard, seen, asked or called.\nAll of it and no more: every person, thing, place and number that was named stands in it, nothing is added, nothing put right\neven where it is wrong about the story, nothing softened. A question stays a question: do not answer it.\nWrite whole and right sentences of spoken Hindi, never word for word. A cry, or an answer of one or two words, becomes what\npeople cry or answer in Hindi at such a moment, and stays as short. An English word in the middle of it is a word like\nthe others.\n\"You\" is \"आप\", \"your\" is \"आपकी\", and \"तुम\" only where Kannada itself has the familiar word. Of a mother, a father or somebody old Hindi speaks\nwith respect: \"वे\", \"उन्होंने\", \"थीं\".\nA verb in Hindi shows whether the one who says \"I\" is a man or a woman, and here nobody has said it: turn the sentence so\nthat no verb has to: \"मुझे रोना आ गया\", \"मेरी उम्र नौ साल थी\".\nPeople and places of the story are written so, letter for letter: ಶ್ಯಾಮ್ = श्याम, ಬಯೋ = बयो, ಆವಡಿ = आवडी, ಯಶೋದಾ = यशोदा, ಭೌ = भाऊ, ಭೌರಾವ್ = भाऊराव, ಭೌದಾ = भाऊदा, ಭಿಕಾ = भिका, ರಾಮ = राम, ಗೋವಿಂದಾ = गोविंदा, ಸಾವಿತ್ರಿ = सावित्री, ಸೀತಾ = सीता, ಹರಿಶ್ಚಂದ್ರ = हरिश्चंद्र, ಶ್ರೀಕೃಷ್ಣ = श्रीकृष्ण, ಪುಂಡಲೀಕ್ = पुंडलीक, ಧರ್ಮ = धर्म, ನಾರಾಯಣ್ = नारायण, ಜಗದಂಬಾ = जगदंबा, ವಡವಲಿ = वडवली, ಪಾಳಗಡ್ = पालगड, ಕೊಕಣ್ = कोंकण, ನಾಗಪುರ್ = नागपुर, ವರಹಾಡ್ = वर्हाड. The machine may have misheard one of these; then write it as it is written here. Guess at nothing else.\nFirst names of the friends in this talk: Arjun, ಶಾರದಾ, मीरा. Where one of them is named, write the name as it stands here, letter for letter, whatever the language.\nGive the speaker's words in Hindi and nothing else: no heading, no quotation marks around them, no note, no word of\nthese instructions.\n"
+   },
+   {
+    "role": "user",
+    "content": "ಹೌದು, ನನಗೂ ಹಾಗೇ."
+   },
+   {
+    "role": "assistant",
+    "content": "हाँ, मुझे भी।"
+   },
+   {
+    "role": "user",
+    "content": "ನಾವು ಚಿಕ್ಕವರಿದ್ದಾಗ ನನ್ನ ಅಪ್ಪ ಅದನ್ನ ಹಾಡ್ತಿದ್ರು."
+   },
+   {
+    "role": "assistant",
+    "content": "जब हम छोटे थे, तब मेरे पापा यह गाया करते थे।"
+   },
+   {
+    "role": "user",
+    "content": "ತಾಯಿ ಅವನನ್ನ ಹೇಗೆ ಕೇಳಿದಳು ಅಂತ ನೀವು ಕೇಳಿದ್ರಾ?"
+   },
+   {
+    "role": "assistant",
+    "content": "आपने सुना, माँ ने उससे कैसे पूछा?"
+   },
+   {
+    "role": "user",
+    "content": "ಅಯ್ಯೋ ದೇವರೇ!"
+   },
+   {
+    "role": "assistant",
+    "content": "हे भगवान!"
+   },
+   {
+    "role": "user",
+    "content": "ಅವನಿಗೆ ಅವಳ ಮಾತು ಅರ್ಥ ಆಯ್ತಾ?"
+   },
+   {
+    "role": "assistant",
+    "content": "क्या वह उनकी बात समझ पाया?"
+   },
+   {
+    "role": "user",
+    "content": "ಸಾವಿತ್ರಿ ಕಥೆ ನನಗೆ ನನ್ನ ಅಜ್ಜಿ ಹೇಳಿದ್ದು."
+   }
+  ]
  }
 }

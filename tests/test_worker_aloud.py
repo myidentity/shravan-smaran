@@ -12,7 +12,7 @@ import pytest
 from book.names import load_names
 from book.reading import Night
 from tests.aloud import ALL, LINE
-from tests.aloud_lines import CALLED
+from tests.aloud_lines import CALLED, CALLED_OF_THREE
 from tests.stand_in import refused, written
 from tests.worker_stand_ins import Sarvam, now, play, purse_in, same, spend_everything
 from worker.aloud import asked_to_put_across, asked_whether_same, fault_of, names_met, put_across
@@ -48,12 +48,12 @@ def test_it_stays_the_speakers_own_and_is_known_to_be_written_down_by_a_machine(
     assert '"I" stays "I"' in said and '"you" stays "you"' in said and "put right" in said and "even where it is wrong" in said and "a machine wrote it down" in said
 
 
-@pytest.mark.parametrize(("source", "target"), [("en", "kn"), ("kn", "en")])
-def test_it_is_letter_for_letter_the_request_that_was_measured(source, target):
-    """`aloud_asked.json` holds one request of each direction as the measure sent it (`tests/aloud.py`): of the second run into Kannada, of the first into English. Whoever
-    changes a word of either measures it anew, and only then puts the new one there."""
-    sent, night = json.loads((Path(__file__).parent / "aloud_asked.json").read_text(encoding="utf-8"))[source], Night()
-    asked = asked_to_put_across(sent["heard"], source, target, names_met(night, LINE), CALLED, words_given(night, source, target))
+@pytest.mark.parametrize(("source", "target", "of", "friends"), [("en", "kn", "en", CALLED), ("kn", "en", "kn", CALLED), ("en", "hi", "en-hi", CALLED_OF_THREE), ("kn", "hi", "kn-hi", CALLED_OF_THREE)])
+def test_it_is_letter_for_letter_the_request_that_was_measured(source, target, of, friends):
+    """`aloud_asked.json` holds one request of each direction as the measure sent it (`tests/aloud.py`): of the second run into Kannada, of the first into English, and into Hindi of the
+    one after the mend. Whoever changes a word of one measures it anew, and only then puts the new one there."""
+    sent, night = json.loads((Path(__file__).parent / "aloud_asked.json").read_text(encoding="utf-8"))[of], Night()
+    asked = asked_to_put_across(sent["heard"], source, target, names_met(night, LINE), friends, words_given(night, source, target))
     assert asked == sent["asked"]
 
 
