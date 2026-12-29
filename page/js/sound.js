@@ -5,6 +5,8 @@ import { quietFor, wake } from "./silence.js";
 const STILL = 1000; // nothing has moved by then: the phone holds the sound back
 const LOOK = 100;
 const MOVED = 0.03; // seconds of sound
+const BEFORE = 1; // seconds before her line: from there the sound comes to it by itself
+const AFTER = 5; // seconds after its beginning in which it is still that line that has begun to sound
 
 export class Book {
   /** `moved()` while it is spoken, `ended()` after the last line, `heldBack(yes)` when the phone refuses to play. */
@@ -69,8 +71,9 @@ export class Book {
     this.start();
   }
 
-  /** A second try, in a tap. */
+  /** A second try, in a tap. A phone that had loaded nothing before her finger has forgotten where the sound was sent: so it is sent there again. */
   start() {
+    this.seek();
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.playing && !this.moving && this.heldBack(true), STILL);
     clearInterval(this.watch);
@@ -104,10 +107,12 @@ export class Book {
   look() {
     if (!this.playing || this.audio.paused) return;
     const now = this.audio.currentTime;
-    if (!this.moving && now > this.from + MOVED && now < this.from + 5) {
+    if (!this.moving && now > this.from + MOVED && now < this.from + AFTER) {
       this.moving = true;
       this.heldBack(false);
     }
+    // It sounds, but from quite another place than it was sent to. Not for a little: a phone that lands a hair before her line each time would never come to it
+    if (!this.moving && (now < this.from - BEFORE || now >= this.from + AFTER)) this.seek();
     if (!this.moving) return;
     if (this.once !== null && now >= this.night.end(this.once) - MOVED) this.stop();
     this.moved();
