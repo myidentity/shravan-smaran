@@ -7,6 +7,7 @@ from tests.page_browser import live
 from tests.page_evening_browser import browser, evening, into_the_talk, opens, press, says, settle, tap, told, until, wait_for, word  # noqa: F401
 from tests.page_evening_screens import a_fact
 from tests.page_evening_server import THE_EVENING
+from tests.page_hindi import LANGUAGES
 from tests.page_server import a_sound
 
 pytestmark = pytest.mark.browser
@@ -21,7 +22,7 @@ def is_over(page, number):
     until(page, f"call.told.some(({{ t, number }}) => t === 'turn_over' && number === {number})")
 
 
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 def test_a_turn_is_played_with_its_words_and_the_worker_is_told_when_it_began_and_was_over(evening, opens, code):  # noqa: F811
     page = into_the_talk(evening, opens, code)
     says(page, "turn", number=1)

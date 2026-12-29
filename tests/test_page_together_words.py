@@ -1,18 +1,19 @@
-"""Every word that the evening's pages ask for is there, in both languages; and what is used up is said in the same words to somebody alone and to a club."""
+"""Every word that the evening's pages ask for is there, in every language; and what is used up is said in the same words to somebody alone and to a club."""
 
 import re
 
 import pytest
 
+from tests.page_hindi import LANGUAGES
 from tests.page_server import FIRST, PAGE
 from tests.page_together_browser import browser, club, friends, live, phone, press, until, wait_for, words  # noqa: F401
 from tests.phone import words_in
 
 pytestmark = pytest.mark.browser
-ENOUGH = {"en": "That is all the talking for today.", "kn": "ಇವತ್ತಿನ ಮಾತಿನ ಸಮಯ ಮುಗಿಯಿತು."}
+ENOUGH = {"en": "That is all the talking for today.", "kn": "ಇವತ್ತಿನ ಮಾತಿನ ಸಮಯ ಮುಗಿಯಿತು.", "hi": "आज की बातचीत का समय पूरा हुआ।"}
 
 
-def test_every_word_the_pages_ask_for_is_there_in_both_languages():
+def test_every_word_the_pages_ask_for_is_there_in_every_language():
     asked, of_starting = set(), set()
     for file in (PAGE / "js" / "together").rglob("*.js"):
         text = file.read_text(encoding="utf-8")
@@ -21,7 +22,7 @@ def test_every_word_the_pages_ask_for_is_there_in_both_languages():
         for either in re.findall(r"\bsay\(([^()]*\?[^()]*)\)", text):  # say(on ? "this" : "that")
             asked |= set(re.findall(r'"([\w.]{4,})"', either))
     assert len(asked) > 50
-    for language in ("en", "kn"):
+    for language in LANGUAGES:
         both = words_in(language)
 
         def there(key, block):
@@ -35,13 +36,16 @@ def test_every_word_the_pages_ask_for_is_there_in_both_languages():
 
 
 def test_the_used_up_day_is_said_in_the_same_words_alone_and_in_a_club():
+    """In Hindi each is told of what they did: somebody alone that the time for asking aloud is over, a club that the time of its talk is."""
     for code, sentence in ENOUGH.items():
-        assert words_in(code)["alone"]["over_talk"][0] == sentence and words_in(code)["together"]["enough"].startswith(sentence)
+        alone = "आज बोलकर पूछने का समय पूरा हुआ।" if code == "hi" else sentence
+        assert words_in(code)["alone"]["over_talk"][0] == alone and words_in(code)["together"]["enough"].startswith(sentence)
 
 
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 @pytest.mark.parametrize("place", ["room", "paused", "reading", "ended"])
 def test_the_used_up_day_is_said_on_every_screen_and_none_offers_a_microphone(club, phone, code, place):
+    club.speaks(code)
     club.be(code, "paused" if place == "reading" else place, "Amma", line=FIRST + 2).people = friends(3)
     club.enough = True
     page = phone(locale=f"{code}-IN")

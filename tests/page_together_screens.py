@@ -15,10 +15,10 @@ from tests.page_server import FIRST, a_night
 from tests.page_together_browser import TogetherServer, friend, friends
 from tests.phone import words_in
 
-CLUB = {"en": "Sunday readers", "kn": "ಭಾನುವಾರದ ಓದುಗರು"}
+CLUB = {"en": "Sunday readers", "kn": "ಭಾನುವಾರದ ಓದುಗರು", "hi": "रविवार के पाठक"}
 YOU = "Amma"
 LONG_NAME = "Venkatalakshmi Subramaniam Iyengar"
-LONGEST_CLUB = {"en": "The Sunday morning readers of our street", "kn": "ನಮ್ಮ ಬೀದಿಯ ಭಾನುವಾರ ಬೆಳಗಿನ ಓದುಗರ ಬಳಗ"}
+LONGEST_CLUB = {"en": "The Sunday morning readers of our street", "kn": "ನಮ್ಮ ಬೀದಿಯ ಭಾನುವಾರ ಬೆಳಗಿನ ಓದುಗರ ಬಳಗ", "hi": "हमारी गली के रविवार सुबह वाले पाठक"}
 TALK = {"number": 8812734551, "line": LINE, "by": 1, "open_ms": 0, "invited_ms": 30_000}
 FIVE = [(0, 2), (2, 2), (3, -3), (4, 12), (5, 0)]
 
@@ -421,6 +421,7 @@ def bring(name, club, code, phone, screens=SCREENS, **more):
     club.speaks(code)
     club.read(a_book())
     club.name = CLUB[code]
+    club.speaks_up = code != "hi"  # a reader of Hindi is told that Svaram answers when it is asked, and nothing more (`server/state.py`)
     then = screens[name](club, code)
     page = phone(locale=f"{code}-IN", wait="main", secret=club.secret, **more)
     page.wait_for_selector("main:not(.awaited)")

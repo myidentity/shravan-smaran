@@ -13,11 +13,11 @@ from tests.page_alone_screens import ALOUD_ANSWER, a_book
 from tests.page_browser import settle
 from tests.page_hindi import OF_PICTURES
 from tests.page_talk_browser import Phones, into_the_talk, svaram, text
-from tests.page_talk_screens import a_fact, says
+from tests.page_talk_screens import a_fact, in_two, says
 from tests.page_talk_server import ME, TalkServer
 
 RAJESH, MEERA, KAVYA = 1, 3, 5
-OTHER = {"en": "kn", "kn": "en"}
+OTHER = {"en": "kn", "kn": "en", "hi": "en"}  # for a page in Hindi it may be Kannada too: FROM_KANNADA
 CAPTION, TOLD = ".across", ".put-across [role=status]"  # what is seen, and what is read out
 WHO = "[data-key=who-svaram]"
 SIZES = ((390, 844), (390, 664), (360, 640), (320, 568))
@@ -26,11 +26,13 @@ SIZES = ((390, 844), (390, 664), (360, 640), (320, 568))
 SHORT = {
     "en": ("My mother used to say just this too.", "ನನ್ನ ಅಮ್ಮನೂ ಹೀಗೇ ಹೇಳುತ್ತಿದ್ದರು."),
     "kn": ("ಶ್ಯಾಮ ಅದನ್ನು ಅಮ್ಮನಿಂದ ಯಾಕೆ ಮುಚ್ಚಿಟ್ಟ?", "Why did Shyam hide it from her?"),
+    "hi": ("श्याम ने यह बात माँ से क्यों छिपाई?", "Why did Shyam hide it from her?"),
 }
-NEXT = {"en": ("Same with us!", "ನಮ್ಮಲ್ಲೂ ಹಾಗೇ!"), "kn": ("ನಮ್ಮ ಮನೆಯಲ್ಲೂ ಹಾಗೇ!", "Same with us!")}
+NEXT = {"en": ("Same with us!", "ನಮ್ಮಲ್ಲೂ ಹಾಗೇ!"), "kn": ("ನಮ್ಮ ಮನೆಯಲ್ಲೂ ಹಾಗೇ!", "Same with us!"), "hi": ("हमारे यहाँ भी ऐसा ही है!", "Same with us!")}
 MIDDLE = {
     "en": ("My grandmother went round a tree like that too, and we laughed at her.", "ನನ್ನ ಅಜ್ಜಿಯೂ ಅಂಥ ಮರ ಸುತ್ತುತ್ತಿದ್ದರು, ನಾವು ಅವರನ್ನು ನೋಡಿ ನಗುತ್ತಿದ್ದೆವು."),
     "kn": ("ನನ್ನ ಅಜ್ಜಿಯೂ ಅಂಥ ಮರ ಸುತ್ತುತ್ತಿದ್ದರು, ನಾವು ಅವರನ್ನು ನೋಡಿ ನಗುತ್ತಿದ್ದೆವು.", "My grandmother went round a tree like that too, and we laughed at her."),
+    "hi": ("मेरी दादी भी ऐसे ही पेड़ की परिक्रमा करती थीं, और हम उन्हें देखकर हँसते थे।", "My grandmother went round a tree like that too, and we laughed at her."),
 }
 LONG = {
     "en": (
@@ -41,7 +43,12 @@ LONG = {
         "ನಾನು ಚಿಕ್ಕವನಿದ್ದಾಗ ನಮ್ಮ ಮನೆಯ ಹಿಂದೆಯೂ ಒಂದು ಆಲದ ಮರ ಇತ್ತು, ಅಜ್ಜಿ ಪ್ರತಿ ವರ್ಷ ದಾರ ಹಿಡಿದು ಅದನ್ನು ಸುತ್ತುತ್ತಿದ್ದರು, ಗೆಳೆಯರು ನೋಡಿದರೆ ನನಗೆ ಯಾವಾಗಲೂ ನಾಚಿಕೆಯಾಗುತ್ತಿತ್ತು.",
         "When I was small we had a banyan tree behind our house too, and my grandmother went round it with a thread every year, and I was always ashamed when my friends saw us there.",
     ),
+    "hi": (
+        "जब मैं छोटी थी, तब हमारे घर के पीछे भी बरगद का एक पेड़ था, और दादी हर साल धागा लेकर उसकी परिक्रमा करती थीं, और जब मेरी सहेलियाँ हमें वहाँ देख लेतीं, तो मुझे हमेशा शर्म आती थी।",
+        "When I was small we had a banyan tree behind our house too, and my grandmother went round it with a thread every year, and I was always ashamed when my friends saw us there.",
+    ),
 }
+FROM_KANNADA = {"hi": ("मेरी माँ भी बिल्कुल यही कहती थीं।", "ನನ್ನ ಅಮ್ಮನೂ ಹೀಗೇ ಹೇಳುತ್ತಿದ್ದರು.")}
 LONGEST = {code: tuple(" ".join([part] * 3) for part in LONG[code]) for code in LONG}  # somebody who speaks for half a minute without a pause
 
 
@@ -109,8 +116,7 @@ def with_a_fact(server, opens, code):
 
 def with_an_answer(server, opens, code):
     page = of_two(server, opens, code)
-    first, more = ALOUD_ANSWER[code].split(". ", 1)
-    says(page, "answer", [f"{first}.", more])
+    says(page, "answer", in_two(ALOUD_ANSWER[code]))
     return page
 
 

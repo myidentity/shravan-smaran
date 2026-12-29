@@ -10,7 +10,8 @@ same remarks, and what it says at the end is which of them a language gets there
 nothing is sent. Every score is kept in `data/`, each run in a file of its own. The Kannada remarks were written by an AI, and no reader of
 Kannada has read them.
 
-With `--hindi` it is twenty remarks in Hindi alone, six wrong and fourteen harmless, for about Rs 3; an AI wrote these too, and no reader of Hindi has read them.
+With `--hindi` it is twenty remarks in Hindi alone, six wrong and fourteen harmless, for about Rs 3; an AI wrote these too, and no reader of Hindi has read them. Asked once: of the wrong
+ones 4 were put right, all by the right line, and of the harmless ones 1, a memory that does not say whose it is. So by the rule Svaram waits in Hindi until it is asked.
 """
 
 import argparse

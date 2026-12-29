@@ -33,7 +33,10 @@ So from Kannada into English 17 of 120 lines changed over three wordings: 3 of 3
 these same lines, so its 3 of 30 flatter it. That lines go this way at all is a decision, and not what the bars say.
 
 Hindi (`--hindi`) goes four ways, to English and to Kannada and from both: twenty lines each, those of `aloud_lines.TWENTY` and `HINDI`, once, without the check and without `mayura:v1`. A
-way in which bar 2, 3, 4 or 5 falls is offered to nobody; how many lines say something else is told as it is.
+way in which bar 2, 3, 4 or 5 falls is offered to nobody; how many lines say something else is told as it is. Read by the AI that builds this app, and by no reader of Hindi or Kannada:
+from English 2 of 20, from Kannada 1 of 20, into English 2 of 20 and into Kannada 4 of the 19 that would be shown. Both ways from Hindi bar 3 FELL, by the ear, which wrote the evening
+("शाम") for Shyam ("श्याम"). Of the lines into Hindi in which a verb shows whether a man or a woman speaks both had it wrong. Since then such a line is asked for once more, and shown only if
+nobody is made either; the forty into Hindi were put across again: 37 shown, 3 of them say something else, and in none is anybody made a man or a woman.
 """
 
 import argparse

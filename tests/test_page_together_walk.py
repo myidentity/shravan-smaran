@@ -1,10 +1,9 @@
 """One evening of a club from its address to the last line and back to the door, with the presses of every screen, and nothing loaded anew in between. On
 the way no letter of another language is seen or read out, and Rajesh, who made the club, does what others do."""
 
-import re
-
 import pytest
 
+from tests.page_hindi import LANGUAGES, foreign
 from tests.page_server import FIRST, a_night
 from tests.page_texts import ANSWER, QUESTION
 from tests.page_together_browser import browser, club, friend, friends, live, phone, press, until, wait_for, words  # noqa: F401
@@ -13,10 +12,11 @@ from tests.page_together_paper import is_paper, on_paper
 
 pytestmark = pytest.mark.browser
 LISTENS = "button[data-press=done]:not([aria-disabled])"  # the microphone is open
-OTHER = {"en": "[\u0c80-\u0cff]", "kn": "[A-Za-z]"}
 
 
 class Walk:
+    own = ()  # what stands there as somebody said it, in another language
+
     def __init__(self, page, club, code):
         self.page, self.club, self.code = page, club, code
 
@@ -28,8 +28,8 @@ class Walk:
         self.look(screen)
 
     def look(self, screen=None):
-        said = re.sub(r"Rajesh|Amma|Our family book club|Allow|English|ಕನ್ನಡ(?=\n|$)", "", words(self.page))
-        assert re.search(OTHER[self.code], said) is None, said
+        said = words(self.page)
+        assert foreign(said, self.code, *self.own, "Rajesh", "Amma", "Our family book club", "Allow") == [], said
         assert (on_paper(self.page, screen, self.code) if is_paper(self.page, screen) else self.page.evaluate(FITS, False)) == []
 
     def svaram(self, screen, **message):
@@ -40,8 +40,9 @@ class Walk:
         return self.page.evaluate("phone.tracks.every((track) => track.readyState === 'ended')")
 
 
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 def test_an_evening(club, phone, code):
+    club.speaks(code)
     club.read(a_night(6, 1.5))
     club.people, club.count_ms = friends(1), 1500
     page = phone(locale=f"{code}-IN")

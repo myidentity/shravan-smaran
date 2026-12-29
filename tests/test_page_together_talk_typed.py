@@ -7,6 +7,7 @@ import pytest
 
 from tests.page_alone_browser import has, tap
 from tests.page_browser import until, wait_for
+from tests.page_hindi import LANGUAGES
 from tests.page_talk_browser import browser, club, into_the_talk, is_open, opens, svaram, text, told  # noqa: F401
 from tests.page_talk_server import ME
 from tests.phone import words_in
@@ -52,7 +53,7 @@ def in_the_field(page):
 
 
 @pytest.mark.parametrize("press", ["ask_svaram", "talk"])
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 def test_the_field_stands_there_at_once_and_no_headline_over_it(club, opens, code, press):  # noqa: F811
     page = no_microphone(into_the_talk(club, opens, code), press)
     words = words_in(code)

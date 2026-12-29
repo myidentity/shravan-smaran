@@ -88,6 +88,7 @@ def test_from_hindi_it_is_told_that_many_may_be_one_out_of_respect(pair):
         (("en", "hi"), "Yes.", "हाँ।"),
         (("kn", "hi"), "ಶ್ಯಾಮನ ತಾಯಿಗೆ ಹುಷಾರಿರಲಿಲ್ಲ.", "श्याम की माँ बीमार थीं।"),
         (("hi", "kn"), "श्याम की माँ बीमार थीं।", "ಶ್ಯಾಮನ ತಾಯಿಗೆ ಹುಷಾರಿರಲಿಲ್ಲ."),
+        (("en", "hi"), "I was 9 when my grandfather died.", "जब मेरे दादाजी का निधन हुआ, तब मेरी उम्र नौ साल थी।"),  # five of its words stand in the task too, and are no instruction given back
         (("hi", "en"), "श्याम, भाऊ!", "Shyam, Bhau!"),
         (("hi", "en"), "मुझे बहुत आराम मिला।", "I felt much better."),  # Ram stands in it, and is nobody
         (("hi", "en"), "यही हमारा धर्म है।", "This is what is right for us."),  # and so does Dharma

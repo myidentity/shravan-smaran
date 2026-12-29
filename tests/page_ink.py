@@ -34,3 +34,8 @@ CUT = """() => {
   }
   return [...faults];
 }"""
+
+
+def cut_signs(page):
+    """What is cut off on this screen, but for what is only read out: nobody sees that."""
+    return [one for one in page.evaluate(CUT) if not one.startswith("read-out ")]
