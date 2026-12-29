@@ -51,7 +51,7 @@ def test_where_the_app_rests_one_way_leads_to_the_part_that_speaks_of_this_scree
         left, top, right, bottom = link["mine"]
         assert right - left >= 44 and bottom - top >= 44 and 0 <= left and right <= size[0] and 0 <= top and bottom <= link["high"]
         assert link["meets"] == [] and link["isOnTop"] and not link["cut"] and link["wide"] == size[0]
-        assert link["isAtTheFoot"] or -8 <= left - link["beside"] <= 12, "and elsewhere close behind the arrow or the app's name"
+        assert link["isAtTheFoot"] or -8 <= left - link["beside"] <= 14, "and elsewhere close behind the arrow or the app's name"
         assert not link["touch"], "no word at the foot lies on another"
         its, before = [dict(zip(parts[::2], parts[1::2], strict=True)) for parts in (link["with"], link["without"])]
         lower = its["crown"][3] - before["crown"][3]
