@@ -60,6 +60,15 @@ async def test_all_twenty_are_asked_as_the_app_asks_and_all_that_came_is_kept(tm
     assert "BELOW  en: where nothing suits no club comes, 2 of 2: 0" in said and "Slow readers: They write without hurry." in said and "NOT NAMED" in said
 
 
+async def test_hindi_is_asked_by_itself_and_counted_without_bars_with_the_club_of_every_language_in_it(tmp_path, capsys):
+    assert rows_that_stand_there(["hi"])["club_10"]["languages"] == ["en", "kn", "hi"] and rows_that_stand_there()["club_10"]["languages"] == ["en", "kn"]
+    kept = []
+    await measure_clubs(Kit(AtTheClubs("Slow readers"), Wire({"query: ": beside(*FIVE)}).way(), purse_in(tmp_path)), ("hi",), _side_by_side, Watched, kept.extend)
+    assert len(kept) == 10 and all(row["language"] == "hi" for row in kept)
+    said = capsys.readouterr().err
+    assert f"hi: {sum(map(is_right, kept))} of 10 are right" in said and 3 <= sum(map(is_right, kept)) < 10 and "BELOW" not in said
+
+
 def _all_near(of):
     """Slow readers and Sunday readers lie near every request."""
 

@@ -75,7 +75,7 @@ def test_what_is_not_clear_does_not_pass(run, name):
     assert run(lambda desk: desk.look(), checks=[saw(**{name: 0.5})])[0] == NOT
 
 
-@pytest.mark.parametrize("words", ["Late readers, 99887 76655", "ತಡವಾಗಿ ಓದುವವರು ೯೯೮೮೭೭೬೬೫೫", "readers dot com"])
+@pytest.mark.parametrize("words", ["देर रात के पाठक, ९९८८७७६६५५", "पाठक डॉट कॉम", "Late readers, 99887 76655", "ತಡವಾಗಿ ಓದುವವರು ೯೯೮೮೭೭೬೬೫೫", "readers dot com"])
 def test_what_code_sees_goes_to_no_model(run, words):
     for texts in ((words,), (words, "For whoever reads late."), ("Late readers", words)):
         came, desk = run(lambda desk: desk.look(*texts))
@@ -233,6 +233,9 @@ def state_of(desk):
         ("ಇಲ್ಲಿ ಆರಾಮವಾಗಿ ಓದಿ", []),
         ("A ramble on Sunday", []),
         ("Meera, your letter made me ring my mother.", []),
+        ("श्याम यहाँ ग़लत लगता है।", ["Shyam"]),
+        ("साने गुरुजी ने इसे जेल में लिखा था।", ["Sane Guruji"]),
+        ("यह मेरा धर्म है, आराम से पढ़िए।", []),
     ],
 )
 def test_the_model_is_told_which_names_are_of_the_story_or_of_a_writer_of_the_shelf(run, words, known):
@@ -245,3 +248,5 @@ def test_the_model_is_told_which_names_are_of_the_story_or_of_a_writer_of_the_sh
 def test_a_name_of_the_story_makes_no_private_person_with_that_name_pass(run):
     came, desk = run(lambda desk: desk.look("Ram Deshpande owes everybody money"), checks=[saw(full_name=0.9)])
     assert came == NOT and state_of(desk)["known_names"] == ["Ram (ರಾಮ)"]
+    came, desk = run(lambda desk: desk.look("राम देशपांडे पर सबका पैसा बाकी है"), checks=[saw(full_name=0.9)])
+    assert came == NOT and state_of(desk)["known_names"] == ["Ram (राम)"]

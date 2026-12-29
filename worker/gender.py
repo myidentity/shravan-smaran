@@ -7,16 +7,17 @@ import re
 LETTER = "\u0900-\u0963\u0971-\u097f"  # without the full stop and the figures
 A_WORD_ENDS = rf"(?![{LETTER}])"
 TWICE_THE_SAME = re.compile(rf"([{LETTER}]+)\s*/\s*\1{A_WORD_ENDS}")  # "हूँ/हूँ"
-BOTH = re.compile(rf"[{LETTER}]+\s*/\s*[{LETTER}]+")  # "आऊँगा/आऊँगी": both ends stand there, and nothing is told
+AND_IS = r"\s+(?:हूँ|हूं|था|थी)"
+BOTH = re.compile(rf"[{LETTER}]+{AND_IS}\s*/\s*[{LETTER}]+{AND_IS}{A_WORD_ENDS}|[{LETTER}]+\s*/\s*[{LETTER}]+")  # "आऊँगा/आऊँगी", "बैठा था/बैठी थी": both ends stand there, and nothing is told
 OF_I_ALONE = re.compile(
     rf"[{LETTER}]*(?:ूँ|ूं|ऊँ|ऊं)(?:गा|गी){A_WORD_ENDS}"  # I shall
     rf"|[{LETTER}]*(?:ता|ती|रहा|रही|गया|गई|गयी|आया|आई|आयी|चुका|चुकी|पाया|पाई|वाला|वाली|हुआ|हुई|थका|थकी|अकेला|अकेली|बड़ा|बड़ी|छोटा|छोटी|बूढ़ा|बूढ़ी|अच्छा|अच्छी|का|की)\s+(?:नहीं\s+)?(?:हूँ|हूं){A_WORD_ENDS}"  # I am
 )
-A_PART_ENDS = re.compile(rf"[^{LETTER}\w\s\-/]+|\n|(?<![{LETTER}])(?:और|लेकिन|मगर|कि|(?<!मैं )तो|क्योंकि|जब|तब|इसलिए){A_WORD_ENDS}")
+A_PART_ENDS = re.compile(rf"[^{LETTER}\w\s\-/]+|\n|(?<![{LETTER}])(?:और|लेकिन|मगर|कि|क्योंकि|इसलिए|(?<!मैं )(?:तो|जब|तब)){A_WORD_ENDS}")
 I_DID = re.compile(rf"(?<![{LETTER}])मैं(?=\s)(.*)", re.DOTALL)  # not "मैंने": after that the verb goes with what was done
 DID = re.compile(
     rf"(?<![{LETTER}])(?:था|थी|गया|गई|गयी|आया|आई|आयी|हुआ|हुई|रोया|रोई|पाया|पाई|सका|सकी|रहा|रही|चुका|चुकी|लगा|लगी|पड़ा|पड़ी|बैठा|बैठी|उठा|उठी|निकला|निकली|चला|चली|पहुँचा|पहुँची|पहुंचा|पहुंची"
-    rf"|भूला|भूली|बोला|बोली|हँसा|हँसी|हंसा|हंसी|सोया|सोई|रुका|रुकी|लौटा|लौटी|डरा|डरी|घूमा|घूमी|समझा|समझी|भागा|भागी|जागा|जागी|गिरा|गिरी|मिला|मिली|पला|पली|लाया|लाई){A_WORD_ENDS}"
+    rf"|भूला|भूली|बोला|बोली|हँसा|हँसी|हंसा|हंसी|सोया|सोई|रुका|रुकी|लौटा|लौटी|डरा|डरी|घूमा|घूमी|समझा|समझी|भागा|भागी|दौड़ा|दौड़ी|जागा|जागी|गिरा|गिरी|मिला|मिली|पला|पली|लाया|लाई){A_WORD_ENDS}"
     rf"|[{LETTER}]+(?:ता|ती)\s*$"  # "मैं नहीं जानती", at its end
 )
 
