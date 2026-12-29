@@ -7,6 +7,7 @@ import pytest
 from tests import page_letters_screens
 from tests.page_browser import LOW, PHONE
 from tests.page_club_screens import FOUR, TWELVE, of_the_club, stands
+from tests.page_hindi import LANGUAGES
 from tests.page_letters_screens import MOTHER, SHY, TREE, at_the_page, closed, theirs
 from tests.page_letters_server import club  # noqa: F401
 from tests.page_server import LINK
@@ -227,7 +228,7 @@ BEHIND = """() => {
 
 
 @pytest.mark.parametrize("size", [PHONE, LOW], ids=["phone", "low"])
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 @pytest.mark.parametrize("name", list(page_letters_screens.SCREENS))
 def test_whose_letter_it_is_can_be_read_under_it(club, phone, name, code, size):  # noqa: F811
     page = bring(name, club, code, phone, page_letters_screens.SCREENS, size=size)

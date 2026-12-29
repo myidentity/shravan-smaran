@@ -2,9 +2,11 @@
 
 import pytest
 
+from tests.page_hindi import LANGUAGES, speaks_the_language_of_each_test
 from tests.page_writing_browser import FIELD, YOU, browser, club, keyboard, live, phone, press, reader, settle, to_the_field, until, wait_for, words, writes, wrote  # noqa: F401
 
 pytestmark = pytest.mark.browser
+in_its_language = speaks_the_language_of_each_test("club")
 HERS = "My grandmother walked round the tree too."
 HEART, FLAG, FAMILY = "\u2764\ufe0f", "\U0001f1ee\U0001f1f3", "\U0001f468\u200d\U0001f469\u200d\U0001f467"
 NOT_SENT, ALL_TODAY = "It was not sent. Your words are still here.", "That is all for today."
@@ -385,7 +387,7 @@ def test_who_has_used_up_the_day_is_told_so_before_she_types_and_asked_anew_when
 # The keyboard
 
 
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 @pytest.mark.parametrize("state", ["empty", "full", "lost"])
 def test_with_the_keyboard_open_on_a_low_phone_field_sentence_and_send_are_in_view(club, writes, code, state):
     club.be(code, name=YOU, line=281)

@@ -1,4 +1,4 @@
-"""Every screen on which a letter is written, in both languages, on a high phone and on low ones, in the light and in the dark, with the keyboard and without: the field, the sentence
+"""Every screen on which a letter is written, in every language, on a high phone and on low ones, in the light and in the dark, with the keyboard and without: the field, the sentence
 and "Send" are in view, nothing is cut off or covered, and it is one language, without a number and without a word of how it works."""
 
 import re
@@ -6,6 +6,7 @@ import re
 import pytest
 
 from tests.page_browser import LOW, PHONE, SMALL, browser, opener  # noqa: F401
+from tests.page_hindi import LANGUAGES, foreign
 from tests.page_together_fits import FITS, everything
 from tests.page_together_screens import LONG_NAME
 from tests.page_writing_browser import YOU, WritingServer, keyboard
@@ -14,7 +15,6 @@ from tests.test_words_letters import NOT_OF_LETTERS
 from tests.test_words_together import NEVER
 
 pytestmark = pytest.mark.browser
-KANNADA, LATIN = re.compile("[\u0c80-\u0cff]"), re.compile("[A-Za-z]")
 FIELD = """() => {
   const field = document.getElementById("letter").getBoundingClientRect(), wall = document.querySelector(".wall").getBoundingClientRect(), leaf = document.querySelector(".letter").getBoundingClientRect();
   const crown = document.querySelector(".crown .row").getBoundingClientRect(), said = document.querySelector(".read-by"), faults = [];
@@ -26,7 +26,7 @@ FIELD = """() => {
 }"""
 
 
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 @pytest.mark.parametrize("name", SCREENS)
 def test_a_screen_fits_every_phone_and_speaks_one_language(browser, tmp_path, name, code):  # noqa: F811
     club, opened = WritingServer(tmp_path), []
@@ -53,6 +53,6 @@ def _speaks(page, code):
     said = " ".join(piece for piece in everything(page) if SHORT[code][:20] not in piece)
     for name in (LONG_NAME, LONG_NAME[::-1], YOU, *NAMES):
         said = said.replace(name, "")
-    assert {"en": KANNADA, "kn": LATIN}[code].search(said) is None, said
+    assert foreign(said, code) == [], said
     assert not re.search(r"\d", said.replace("ಮೈಲಿಗಲ್ಲು 1", "")), said
-    assert not set(re.findall(r"[\w\u0c80-\u0cff]+", said.casefold())) & set(f"{NEVER[code]} {NOT_OF_LETTERS}".split()), said
+    assert not set(re.findall(r"[\w\u0900-\u097f\u0c80-\u0cff]+", said.casefold())) & set(f"{NEVER[code]} {NOT_OF_LETTERS}".split()), said

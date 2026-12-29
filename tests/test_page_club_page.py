@@ -6,6 +6,7 @@ import pytest
 
 from tests.page_browser import LOW
 from tests.page_club_screens import FOUR, HOUR, NOW, SCREENS, TONIGHT, TWELVE, WAITS, of_the_club, stands, who_started_it
+from tests.page_hindi import LANGUAGES
 from tests.page_server import FIRST, LINK, a_night
 from tests.page_together_browser import browser, club, live, phone, press, until, wait_for, words  # noqa: F401
 from tests.page_together_screens import bring
@@ -264,7 +265,7 @@ def test_the_press_to_her_own_book_says_what_it_does_for_who_has_not_begun(club,
     assert page.locator("[data-press=read_on]").all_inner_texts() == ([says] if says else [])
 
 
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 def test_who_started_it_and_has_not_begun_sees_everybody_on_a_low_phone_too(club, phone, code):
     """Two presses in one row, or the figures would go."""
     page = bring("apart_not_begun_who_started_it", club, code, phone, SCREENS, size=LOW)

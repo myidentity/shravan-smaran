@@ -4,11 +4,15 @@ Kannada finds there what they have always found."""
 import pytest
 
 from tests.page_alone_browser import everything
-from tests.page_browser import settle
+from tests.page_browser import opener, settle
 from tests.page_clubs_browser import browser, clubs, names, opens, opens_the_sheet, says, tap, word  # noqa: F401
 from tests.page_clubs_screens import longest
 from tests.page_clubs_server import A_SUNDAY, LINK, OWN, SUNDAY, THE_APPS
 from tests.page_hindi import foreign
+from tests.page_letters_screens import MOTHER, SHY, _open, at_the_page, theirs
+from tests.page_letters_server import LettersServer
+from tests.page_together_browser import NAMES
+from tests.page_together_screens import bring as of_a_club
 
 pytestmark = pytest.mark.browser
 MEETS = ["together", "apart"]
@@ -108,3 +112,28 @@ def test_a_club_that_writes_opens_from_the_shelf(only_who_write, opens):  # noqa
     page.wait_for_url(f"**/c/{LINK}")
 
 
+
+
+# A letter between two languages for which the app makes none
+
+
+def a_letter_in_kannada(club, code):
+    at_the_page(club, code)
+    theirs(club, 2, SHY, code)
+    club.has(0, MOTHER["kn"], "kn")  # as the server tells it: neither put into hers, nor on its way
+    return _open
+
+
+def test_a_letter_in_kannada_stands_there_in_the_writers_own_words_and_nothing_promises_it_in_hindi(browser, tmp_path):  # noqa: F811
+    server, opened = LettersServer(tmp_path), []
+    try:
+        page = of_a_club("a_letter_in_kannada", server, "hi", opener(browser, server, opened), {"a_letter_in_kannada": a_letter_in_kannada})
+        letter = page.locator(".letter", has_text=MOTHER["kn"])
+        assert letter.locator(".own").inner_text() == MOTHER["kn"] and letter.locator(".own").get_attribute("lang") == "kn" and letter.locator(".own").is_visible()
+        said = letter.inner_text()
+        assert word("hi", "as_written", "letters", name="Rajesh") in said and word("hi", "in_language.hi", "letters") not in said
+        assert foreign(everything(page), "hi", MOTHER["kn"], SHY["en"], *NAMES) == []
+    finally:
+        for context in opened:
+            context.close()
+        server.stop()

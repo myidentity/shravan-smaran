@@ -3,13 +3,15 @@ anybody may find"."""
 
 import pytest
 
+from tests.page_hindi import LANGUAGES, speaks_the_language_of_each_test
 from tests.page_starting_browser import STARTED, browser, club, live, press, starts, until, words  # noqa: F401
 from tests.page_starting_screens import _keyboard
 from tests.phone import words_in
 from tests.test_page_starting import add, plank, ready, wanted
 
 pytestmark = pytest.mark.browser
-CODES = pytest.mark.parametrize("code", ["en", "kn"])
+CODES = pytest.mark.parametrize("code", LANGUAGES)
+in_its_language = speaks_the_language_of_each_test("club")
 KNIT = "Hear the book, and knit."
 
 

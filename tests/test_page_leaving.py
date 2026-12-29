@@ -29,6 +29,7 @@ def on_its_page(club, phone):  # noqa: F811
     """A phone on which she has come into the club, on its page."""
 
     def opened(kind="apart", code="en", **how):
+        club.speaks(code)
         stands(club, code, kind=kind, hour=None)
         page = phone(wait="main.our-club", locale=f"{code}-IN", **how)
         page.evaluate("(kept) => Object.entries(kept).forEach(([place, held]) => localStorage.setItem(`club:${place}`, JSON.stringify(held)))", HELD)

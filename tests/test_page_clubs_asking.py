@@ -7,11 +7,13 @@ from tests.back_key import COUNTS, back_key, is_left_by_the_next
 from tests.page_browser import wait_for
 from tests.page_clubs_browser import browser, clubs, names, opens, says, shown, tap, word  # noqa: F401
 from tests.page_clubs_screens import reasons
+from tests.page_hindi import LANGUAGES, speaks_the_language_of_each_test
 from tests.page_clubs_server import KANNADA, MOTHERS, OWN, SLOW, SUNDAY, THE_APPS, found
 from tests.test_page_shelf_asking import told
 from tests.test_page_shelf_spoken import LISTENS, is_shut, speaks
 
 pytestmark = pytest.mark.browser
+in_its_language = speaks_the_language_of_each_test("clubs")
 WISH = "Somebody to write to"
 
 
@@ -34,7 +36,7 @@ def ticking(clubs, opens):  # noqa: F811
     return page
 
 
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 @pytest.mark.parametrize("number", [1, 2, 3])
 def test_an_example_is_asked_by_one_press_in_her_language_and_stands_in_the_field(clubs, opens, number, code):  # noqa: F811
     page = opens(code)

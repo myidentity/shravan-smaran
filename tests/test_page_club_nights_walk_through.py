@@ -1,17 +1,18 @@
-"""Every state of the club's page where there are two nights, in both languages, on a high phone, a low one and two small ones, in the light and in the dark: nothing is cut off or covered, of the
+"""Every state of the club's page where there are two nights, in every language, on a high phone, a low one and two small ones, in the light and in the dark: nothing is cut off or covered, of the
 letters in the tree neither, one language, and no word that is not one of the page's words."""
 
 import pytest
 
 from tests.page_browser import LOW, PHONE, SMALL
 from tests.page_club_nights_screens import SCREENS
+from tests.page_hindi import foreign
 from tests.page_letters_screens import OTHER, SAID, TYPED
 from tests.page_letters_server import club  # noqa: F401
 from tests.page_together_browser import browser, phone  # noqa: F401
 from tests.page_together_fits import FITS, everything, strange
 from tests.page_together_screens import bring
 from tests.test_page_letters_walk_through import CUT, LISTED
-from tests.test_page_together_walk_through import CODES, KANNADA, LATIN, NARROW, group, typed_in
+from tests.test_page_together_walk_through import CODES, NARROW, group, typed_in
 
 pytestmark = pytest.mark.browser
 
@@ -56,7 +57,7 @@ def look(name, code, club, phone):  # noqa: F811
     said = " ".join(piece for piece in pieces if piece not in mine)
     for one in sorted(TYPED, key=len, reverse=True):
         said = said.replace(one, "")
-    assert {"en": KANNADA, "kn": LATIN}[code].search(said) is None, said
+    assert foreign(said, code) == [], said
     reads = page.locator(".letters").count() > 0
     for size, dark in ((PHONE, "light"), (LOW, "dark"), (NARROW, "light"), (SMALL, "dark")):
         page.emulate_media(color_scheme=dark)

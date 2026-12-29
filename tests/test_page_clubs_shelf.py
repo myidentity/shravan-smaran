@@ -7,10 +7,12 @@ from playwright.sync_api import Error
 from tests.page_browser import settle, wait_for
 from tests.page_clubs_browser import browser, clubs, names, opens, opens_the_sheet, says, tap, word  # noqa: F401
 from tests.page_clubs_server import A_SUNDAY, KANNADA, OWN, SLOW, SUNDAY, THE_APPS, row
+from tests.page_hindi import LANGUAGES, speaks_the_language_of_each_test
 from tests.page_evening_screens import HER_CLUB, holds
 from tests.test_page_shelf_asking import told
 
 pytestmark = pytest.mark.browser
+in_its_language = speaks_the_language_of_each_test("clubs")
 PLACE = "document.querySelector('.rolls').scrollTop"
 MARKS = "all => all.map((one) => [one.getAttribute('lang'), one.textContent])"
 
@@ -27,7 +29,7 @@ def test_from_the_top_the_question_the_field_the_examples_the_evening_the_clubs_
     assert page.locator(".at-foot [data-press=start_a_club]").is_visible()
 
 
-@pytest.mark.parametrize(("code", "order"), [("en", ["w-longest", SUNDAY, SLOW, "w-mothers", OWN, KANNADA]), ("kn", ["w-longest", KANNADA, OWN, SUNDAY, SLOW, "w-mothers"])])
+@pytest.mark.parametrize(("code", "order"), [("en", ["w-longest", SUNDAY, SLOW, "w-mothers", OWN, KANNADA]), ("kn", ["w-longest", KANNADA, OWN, SUNDAY, SLOW, "w-mothers"]), ("hi", ["w-longest", SUNDAY, SLOW, KANNADA, "w-mothers", OWN])])
 def test_the_clubs_stand_in_the_servers_order_those_first_in_which_her_language_is_read(clubs, opens, code, order):  # noqa: F811
     page = opens(code)
     assert page.locator(".its-club").evaluate_all("all => all.map((one) => one.dataset.value)") == order
@@ -44,7 +46,7 @@ def test_a_board_says_its_name_what_it_is_for_its_way_its_languages_its_mileston
 BOTH = "Write in yours. ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲೇ ಬರೆಯಿರಿ."  # as somebody may write who starts a club
 
 
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 def test_a_name_and_a_sentence_stand_as_they_were_written_each_with_the_mark_of_its_letters(clubs, opens, code):  # noqa: F811
     clubs.stands([row("w-1", "ಅಪ್ಪಂದಿರ ಬಳಗ", about="We are 3 — ಅಪ್ಪಂದಿರು, ಮತ್ತು all of us read."), row("w-2", "आई", about="12."), row("w-3", "Each in theirs", about=BOTH), *THE_APPS])
     page = opens(code)

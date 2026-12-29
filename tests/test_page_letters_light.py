@@ -8,6 +8,7 @@ from tests.page_alone_paper import ON_PAPER
 from tests.page_alone_screens import bring
 from tests.page_browser import LOW, PHONE, SMALL, until
 from tests.page_cards_server import NIGHT
+from tests.page_hindi import LANGUAGES
 from tests.page_letters_end_screens import of_a_club
 from tests.page_server import FIRST
 
@@ -134,7 +135,7 @@ def test_by_eye_the_last_line_before_her_leads_there_too(alone, opens, cards):  
     assert on_the_wall(page) == (["share_kept", "ask", "cards"] if cards else ["ask"]) + ["to_letters"]
 
 
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 @pytest.mark.parametrize("name", ["the_end_by_ear", "the_end_they_have_written", "the_end_nobody_has", "the_end_by_eye", "the_end_come_to_by_eye", "jumped_to_the_end"])
 def test_the_end_on_the_books_sheet_fits_with_one_press_more(alone, opens, name, code):  # noqa: F811
     page = page_letters_end_screens.bring(name, alone, code, opens)

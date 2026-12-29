@@ -1,8 +1,6 @@
 """The clubs of the app's own, wherever one is shown: with the name and the sentence that the app has for it in the language that the page is in, and with no letter of another script. What somebody wrote
 who started a club stays as it was written."""
 
-import re
-
 import pytest
 
 from server.ours import OURS
@@ -10,13 +8,14 @@ from tests.page_clubs_browser import clubs, opens, opens_the_sheet, says, shown,
 from tests.page_clubs_server import SUNDAY, THE_APPS
 from tests.page_evening_browser import browser  # noqa: F401
 from tests.page_evening_screens import holds
+from tests.page_hindi import FOREIGN, LANGUAGES, foreign, speaks_the_language_of_each_test
 from tests.page_open_club_server import club  # noqa: F401
 from tests.page_together_browser import phone, press, words  # noqa: F401
 from tests.phone import words_in
 
-CODES = pytest.mark.parametrize("code", ["en", "kn"])
+CODES = pytest.mark.parametrize("code", LANGUAGES)
+in_its_language, there_too = speaks_the_language_of_each_test("club"), speaks_the_language_of_each_test("clubs")
 EACH = pytest.mark.parametrize("own", OURS, ids=[own.word for own in OURS])
-THE_OTHER_SCRIPT = {"en": re.compile("[ಀ-೿]"), "kn": re.compile("[A-Za-z]")}
 
 
 def said_of(code, own):
@@ -24,7 +23,7 @@ def said_of(code, own):
 
 
 def test_the_app_has_a_name_and_a_sentence_for_each_in_each_language_and_in_that_one_alone():
-    for code, other in THE_OTHER_SCRIPT.items():
+    for code, other in FOREIGN.items():
         ours = words_in(code)["clubs"]["ours"]
         assert list(ours) == [own.word for own in OURS] and all(set(one) == {"name", "about"} for one in ours.values())
         assert not [text for one in ours.values() for text in one.values() if other.search(text)]
@@ -39,10 +38,10 @@ def test_on_the_shelf_and_on_its_sheet_each_speaks_the_language_of_the_page(club
         board = page.locator(f'.its-club[data-value="{row["id"]}"]')
         name, about = said_of(code, own)
         assert board.locator(".club-name").inner_text() == name and board.locator(".its-words").inner_text() == about
-        assert not THE_OTHER_SCRIPT[code].search(board.inner_text() + board.get_attribute("aria-label"))
+        assert not FOREIGN[code].search(board.inner_text() + board.get_attribute("aria-label"))
         opens_the_sheet(page, row["id"])
         assert page.locator(".plank .club-name").inner_text() == name and page.locator(".wall > .its-words").inner_text() == about
-        assert not THE_OTHER_SCRIPT[code].search(page.locator(".one-club").inner_text().replace("Sane Guruji", "").replace("Shyam’s Mother", ""))
+        assert not FOREIGN[code].search(page.locator(".one-club").inner_text().replace("Sane Guruji", "").replace("Shyam’s Mother", ""))
         page.wait_for_timeout(850)
         page.locator("button.round").click()
         page.wait_for_selector(".the-evening")
@@ -68,7 +67,7 @@ def test_so_does_its_door(club, phone, code, own):  # noqa: F811
     page = phone(locale=f"{code}-IN", wait="main.open-door")
     crown = page.locator(".promise-box").inner_text().split("\n")
     assert [line for line in crown if line.strip()] == [*said_of(code, own), word(code, "by_us")]
-    assert not THE_OTHER_SCRIPT[code].search(page.locator("main.open-door").inner_text().replace("English", "").replace("ಕನ್ನಡ", "", 1 if code == "en" else 0))
+    assert foreign(page.locator("main.open-door").inner_text(), code) == []
 
 
 @pytest.mark.browser

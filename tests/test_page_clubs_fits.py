@@ -1,14 +1,14 @@
-"""Every screen of the shelf of clubs on four sizes of a phone, in both languages: nothing is cut off, nothing stands over another thing, each press is large enough, the app's own words are in one language
+"""Every screen of the shelf of clubs on four sizes of a phone, in every language: nothing is cut off, nothing stands over another thing, each press is large enough, the app's own words are in one language
 and none of them is a word that must not stand there. Measured from outside of the page's own code."""
 
 import re
 
 import pytest
 
-from tests.club_phone import KANNADA, LATIN
 from tests.page_browser import settle
 from tests.page_clubs_browser import browser, clubs, opens, word  # noqa: F401
 from tests.page_clubs_screens import ASKING, NOT_ALONG, SCREENS, SHEETS, bring
+from tests.page_hindi import LANGUAGES, foreign
 from tests.page_server import PAGE
 from tests.page_together_fits import everything
 from tests.test_page_clubs_words import forbidden
@@ -74,7 +74,7 @@ TO_THE_END = """() => { const rolls = document.querySelector('.rolls'); if (roll
 THEIR_OWN = """() => [...document.querySelectorAll(".own")].flatMap((one) => [one, ...one.children].map((part) => part.textContent.trim()))"""  # what somebody wrote who started a club
 
 
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 @pytest.mark.parametrize("name", SCREENS)
 def test_it_fits_on_every_phone_in_one_language_and_says_nothing_that_it_must_not(clubs, opens, name, code):  # noqa: F811
     page = bring(name, clubs, opens, code)
@@ -93,8 +93,7 @@ def test_it_fits_on_every_phone_in_one_language_and_says_nothing_that_it_must_no
     assert wrong == {}, wrong
     theirs = {club[part] for club in clubs.visit["shelf"]["clubs"] for part in ("name", "about") if club[part]} | set(page.evaluate(THEIR_OWN))
     pieces = [_without(piece, theirs) for piece in everything(page)]
-    foreign = [piece for piece in pieces if (LATIN if code == "kn" else KANNADA).search(piece.replace("“Allow”", ""))]  # what stands on the phone's own button
-    assert foreign == [] and {one: forbidden(one, code) for one in pieces if forbidden(one, code)} == {}
+    assert [piece for piece in pieces if foreign(piece, code, "“Allow”")] == [] and {one: forbidden(one, code) for one in pieces if forbidden(one, code)} == {}
     assert not [one for one in pieces if re.search(r"\d", re.sub(r"\bಮೈಲಿಗಲ್ಲು \d\b", "", one))], "no number stands there but that of a milestone"
 
 
@@ -125,7 +124,7 @@ def test_each_of_them_has_the_arrow_and_one_press_in_words(clubs, opens, name): 
 
 
 @pytest.mark.parametrize("name", [name for name in SCREENS if name not in SHEETS and name not in NOT_ALONG])
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 def test_wherever_one_of_the_three_is_seen_it_says_that_the_app_plays_them(clubs, opens, name, code):  # noqa: F811
     page = bring(name, clubs, opens, code)
     row = page.locator(".the-evening")

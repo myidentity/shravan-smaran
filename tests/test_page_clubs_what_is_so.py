@@ -3,6 +3,7 @@
 import pytest
 
 from tests.page_club_screens import FOUR, TONIGHT, WAITS, apart, apart_talk, letter, letter_not_copied, of_the_club, stands
+from tests.page_hindi import LANGUAGES, speaks_the_language_of_each_test
 from tests.page_letters_screens import at_the_page
 from tests.page_server import FIRST
 from tests.page_together_browser import browser, club, friend, phone, wait_for, words  # noqa: F401
@@ -11,6 +12,7 @@ from tests.phone import words_in
 from tests.test_page_club_page import tap
 
 pytestmark = pytest.mark.browser
+in_its_language = speaks_the_language_of_each_test("club")
 WHO, CODES = "[data-key=who-svaram]", pytest.mark.parametrize("code", ["en", "kn"])
 
 
@@ -54,7 +56,7 @@ def test_in_the_room_it_is_called_the_books_helper(club, phone, code, speaks_up)
 # The invitation
 
 
-@CODES
+@pytest.mark.parametrize("code", LANGUAGES)
 def test_when_the_phone_did_not_copy_it_the_way_on_says_what_she_did(club, phone, code):  # noqa: F811
     page = there(club, phone, letter_not_copied, code)
     starting = words_in(code)["starting"]
@@ -63,7 +65,7 @@ def test_when_the_phone_did_not_copy_it_the_way_on_says_what_she_did(club, phone
     page.wait_for_selector(".how-far")
 
 
-@CODES
+@pytest.mark.parametrize("code", LANGUAGES)
 def test_before_anything_was_copied_nothing_says_that_it_was(club, phone, code):  # noqa: F811
     page = there(club, phone, letter, code)
     assert page.locator(".foot button").all_inner_texts() == [words_in(code)["together"]["not_now"], words_in(code)["starting"]["copy"]]
@@ -118,7 +120,7 @@ def test_whoever_comes_first_is_told_the_hour_too_where_one_is_set(club, phone, 
 # Who reads what is written there
 
 
-@CODES
+@pytest.mark.parametrize("code", LANGUAGES)
 @pytest.mark.parametrize("door", ["invited", "open", "off", "shut", "ours"])
 def test_only_in_a_club_by_invitation_it_is_said_that_its_people_alone_read_it(club, phone, code, door):  # noqa: F811
     at_the_page(club, code, people=FOUR, mine="not_begun")

@@ -9,9 +9,11 @@ from tests.page_browser import settle, wait_for
 from tests.page_clubs_browser import browser, clubs, opens, opens_the_sheet, says, tap, word  # noqa: F401
 from tests.page_clubs_screens import REASONS, reasons
 from tests.page_clubs_server import KANNADA, LONGEST, MOTHERS, OWN, SLOW, SUNDAY, THE_APPS
+from tests.page_hindi import LANGUAGES, speaks_the_language_of_each_test
 
 pytestmark = pytest.mark.browser
-CODES = pytest.mark.parametrize("code", ["en", "kn"])
+CODES = pytest.mark.parametrize("code", LANGUAGES)
+in_its_language = speaks_the_language_of_each_test("clubs")
 
 
 def boards(page):
@@ -23,7 +25,7 @@ def boards(page):
 def test_a_board_says_so_where_nobody_is_and_nothing_where_somebody_is(clubs, opens, code):  # noqa: F811
     nobody, _ = word(code, "empty")
     said = boards(opens(code))
-    assert {one: (nobody in shown, nobody.rstrip(".") in read_out) for one, (shown, read_out) in said.items()} == {
+    assert {one: (nobody in shown, nobody.rstrip(".।") in read_out) for one, (shown, read_out) in said.items()} == {
         **dict.fromkeys((SLOW, KANNADA, MOTHERS), (True, True)), **dict.fromkeys((LONGEST, SUNDAY, OWN), (False, False)),
     }  # fmt: skip
 
@@ -35,7 +37,7 @@ def test_so_does_one_that_was_asked_for(clubs, opens, code):  # noqa: F811
     says(page, "somebody")
     page.wait_for_selector(".three-of-them")
     said, (nobody, _) = boards(page), word(code, "empty")
-    assert REASONS[code][SLOW] in said[SLOW][0] and nobody in said[SLOW][0] and nobody.rstrip(".") in said[SLOW][1] and nobody not in said[OWN][0]
+    assert REASONS[code][SLOW] in said[SLOW][0] and nobody in said[SLOW][0] and nobody.rstrip(".।") in said[SLOW][1] and nobody not in said[OWN][0]
 
 
 @CODES
@@ -69,4 +71,4 @@ def test_an_open_sheet_goes_along(clubs, opens, code):  # noqa: F811
 def test_the_words_hold_no_number_and_are_true_also_where_everybody_has_left(code):
     """"Nobody is here yet" would not be: what those wrote who have left stands there still."""
     said = " ".join(word(code, "empty"))
-    assert not re.search(r"\d|\b(?:yet|first|one|two|no readers|0)\b|ಇನ್ನೂ|ಮೊದಲ", said) and len(word(code, "empty")) == 2
+    assert not re.search(r"\d|\b(?:yet|first|one|two|no readers|0)\b|ಇನ್ನೂ|ಮೊದಲ|अभी तक|पहल", said) and len(word(code, "empty")) == 2

@@ -9,9 +9,11 @@ from tests.page_browser import LOW, settle, wait_for
 from tests.page_clubs_browser import browser, clubs, names, opens, opens_the_sheet, says, shown, tap, word  # noqa: F401
 from tests.page_clubs_screens import REASONS, reasons
 from tests.page_clubs_server import A_SUNDAY, KANNADA, LINK, LONGEST, MOTHERS, OWN, SLOW, SUNDAY, THE_APPS, row
+from tests.page_hindi import LANGUAGES, speaks_the_language_of_each_test
 from tests.page_evening_screens import holds
 
 pytestmark = pytest.mark.browser
+in_its_language = speaks_the_language_of_each_test("clubs")
 PLACE = "document.querySelector('.rolls').scrollTop"
 WAYS = {"arrow": "button.round", "words": ".wall [data-press=back_to_clubs]"}
 
@@ -30,7 +32,7 @@ def on_the_sheet(clubs, opens, club, code="en", **how):  # noqa: F811
     return page
 
 
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 @pytest.mark.parametrize(("club", "kind"), [(SUNDAY, "together"), (LONGEST, "apart"), (SLOW, "letters")])
 def test_it_says_what_the_board_said_what_one_will_meet_and_that_anybody_may_read_there(clubs, opens, code, club, kind):  # noqa: F811
     page = on_the_sheet(clubs, opens, club, code)
@@ -166,7 +168,7 @@ def test_one_that_was_found_and_has_gone_is_no_answer_any_more(clubs, opens):  #
     assert page.locator(".three-of-them").count() == 0 and len(names(page)) == 4
 
 
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 def test_after_ten_a_day_that_is_all_for_today_and_the_press_leads_back(clubs, opens, code):  # noqa: F811
     clubs.whys["come_along"] = "day"
     page = on_the_sheet(clubs, opens, SUNDAY, code)

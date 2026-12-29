@@ -92,7 +92,7 @@ def strange(pieces, code, typed):
     def is_known(piece):
         if piece in typed or piece.isdigit() or any(one.fullmatch(piece) for one in known):
             return True
-        parts = re.split(r"(?<=[.:;,]) |\u2060", piece)
+        parts = re.split(r"(?<=[.:;,।]) |\u2060", piece)
         return len(parts) > 1 and all(is_known(part.strip(" ,.:;")) for part in parts)
 
     return [piece for piece in (one.replace("\u00a0", " ") for one in pieces) if not is_known(piece)]

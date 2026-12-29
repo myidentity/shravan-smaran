@@ -3,12 +3,14 @@
 import pytest
 
 from tests.page_club_screens import of_the_club
+from tests.page_hindi import LANGUAGES, speaks_the_language_of_each_test
 from tests.page_open_club_server import club  # noqa: F401
 from tests.page_together_browser import browser, live, phone, press, until, words  # noqa: F401
 from tests.phone import words_in
 
 pytestmark = pytest.mark.browser
-CODES = pytest.mark.parametrize("code", ["en", "kn"])
+CODES = pytest.mark.parametrize("code", LANGUAGES)
+in_its_language = speaks_the_language_of_each_test("club")
 WAYS = pytest.mark.parametrize("kind", ["together", "apart", "letters"])
 NIKHIL = 3  # `of_the_club(2)`, the second of the others
 

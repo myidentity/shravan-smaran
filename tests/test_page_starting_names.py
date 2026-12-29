@@ -5,6 +5,7 @@ import re
 import pytest
 
 from tests.page_browser import LOW, PHONE, opener
+from tests.page_hindi import LANGUAGES, speaks_the_language_of_each_test
 from tests.page_starting_browser import StartingServer, browser, club, press, starts, wait_for  # noqa: F401
 from tests.page_starting_screens import FRIENDS, bring, path_of
 from tests.page_together_screens import LONG_NAME
@@ -12,7 +13,8 @@ from tests.test_page_starting_walk_through import FITS_HERE, NARROW
 from tests.test_words_alone import words_of
 
 pytestmark = pytest.mark.browser
-WORDS = {"en": ("Add", "Done", "Who comes along?", "Send the invitation"), "kn": ("ಸೇರಿಸಿ", "ಆಯಿತು", "ಜೊತೆಗೆ ಯಾರು ಬರುತ್ತಾರೆ?", "ಆಹ್ವಾನ ಕಳುಹಿಸಿ")}
+in_its_language = speaks_the_language_of_each_test("club")
+WORDS = {"en": ("Add", "Done", "Who comes along?", "Send the invitation"), "kn": ("ಸೇರಿಸಿ", "ಆಯಿತು", "ಜೊತೆಗೆ ಯಾರು ಬರುತ್ತಾರೆ?", "ಆಹ್ವಾನ ಕಳುಹಿಸಿ"), "hi": ("जोड़िए", "हो गया", "साथ में कौन आएगा?", "न्योता भेजिए")}
 ROW = """() => {
   const row = document.querySelector(".already"), box = (one) => one.getBoundingClientRect(), shows = (one) => box(one).width > 0;
   const names = [...row.querySelectorAll(".its-name")].filter(shows), all = [...row.children].filter(shows);
@@ -54,7 +56,7 @@ def who_comes(page):
 
 
 @pytest.mark.parametrize("how", ["the press", "the keyboard's key"])
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 def test_three_names_done_and_the_invitation_goes_out_to_the_three(club, starts, code, how):  # noqa: F811
     add, done, who, send = WORDS[code]
     page = adding(starts, code)
@@ -126,7 +128,7 @@ def test_who_was_added_stands_there_by_name_the_newest_last(club, starts):  # no
 
 
 @pytest.mark.parametrize("size", [PHONE, LOW, NARROW], ids=["high", "low", "narrow"])
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 def test_the_row_holds_the_newest_and_counts_the_others(club, starts, code, size):  # noqa: F811
     so_many = words_of(code)["letters"]["so_many"]
     more = words_of(code)["starting"]["and_more"]
@@ -148,7 +150,7 @@ def test_the_row_holds_the_newest_and_counts_the_others(club, starts, code, size
 
 
 @pytest.mark.parametrize("many", [1, 2, 10])
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 def test_long_names_end_in_dots_and_stay_in_the_row(club, starts, code, many):  # noqa: F811
     page = starts(locale=f"{code}-IN", size=NARROW)
     press(page, "next")
@@ -161,7 +163,7 @@ def test_long_names_end_in_dots_and_stay_in_the_row(club, starts, code, many):  
 
 
 @pytest.mark.parametrize("size", [PHONE, LOW, NARROW], ids=["high", "low", "narrow"])
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 @pytest.mark.parametrize("name", ["start_one_added_with_the_keyboard", "start_a_fourth_with_the_keyboard", "start_ten_added_with_the_keyboard"])
 def test_with_the_keyboard_open_the_field_and_the_press_stay_whole(browser, tmp_path, name, code, size):  # noqa: F811
     server, opened = StartingServer(tmp_path), []
