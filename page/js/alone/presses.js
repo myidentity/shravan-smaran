@@ -8,7 +8,7 @@ import { PRESSES as OF_WHAT_SHE_KEPT } from "../kept/presses.js";
 import { PRESSES as OF_THE_SHELF } from "../shelf/presses.js";
 import { goToTheLetters } from "../letters/read/her_book.js";
 import { PRESSES as OF_WHAT_STANDS_OVER } from "./aside.js";
-import { done, field, isTypedOnly, no, onceMore } from "./question.js";
+import { field, isTypedOnly, no, onceMore, ready } from "./question.js";
 
 export const PRESSES = {
   ...OF_THE_CARDS,
@@ -100,13 +100,11 @@ export const PRESSES = {
   read: (reader) => goOn(reader, "eye"),
   listen_on: (reader) => goOn(reader, "ear"),
 
-  /** While she is listened to she asks anew: how far a question may be told is read once, at its press, and the server takes this one from the text alone. */
   read_far(reader) {
     if (!reader.ahead) return; // she has gone back meanwhile, and what stands there has counted
-    const isAsking = reader.place === "asking";
-    if (isAsking) reader.talk.stop();
+    if (reader.place === "asking") reader.talk.leave(ready()); // the server takes it from the text alone, and reads at the next hold how far a question may be told
     reader.hasReadThisFar();
-    if (isAsking) reader.talk.start();
+    reader.draw();
   },
 
   // A question
@@ -117,14 +115,17 @@ export const PRESSES = {
     return PRESSES.speak(reader);
   },
 
-  /** When talking is used up it opens no microphone: by eye the field stands there, with that over it. Nor does it in a book that is asked in writing only: there the field stands by ear too. */
+  /** To the press that is held while she speaks (`hold`); this one opens no microphone. When talking is used up: by eye the field stands there, with that over it. Nor does it in a book that is asked in writing only: there the field stands by ear too. */
   speak(reader) {
     if (isTypedOnly(reader)) return writes(reader);
-    if (reader.over !== "talk") return void reader.talk.start();
+    if (reader.over !== "talk") return void reader.talk.comes();
     if (reader.way === "eye") return PRESSES.type(reader);
     if (reader.place === "reading") reader.pause();
     reader.change({ question: no("over_talk") });
   },
+
+  /** As long as it lasts she is heard; `../hold.js` says when her finger has gone (`Talk.letGo`). */
+  hold: (reader) => void reader.talk.start(),
 
   type(reader) {
     reader.said.stop();
@@ -138,12 +139,6 @@ export const PRESSES = {
     if (reader.question.text.trim()) reader.write(reader.question);
   },
 
-  done(reader) {
-    const { question, talk } = reader;
-    if (question.ask) talk.call.tell({ t: "done", ask: question.ask });
-    reader.change({ question: { ...question, ...done(question, Date.now()) } });
-  },
-
   /** No answer for long: the same question once more. */
   retry(reader) {
     const { question, talk } = reader;
@@ -153,7 +148,6 @@ export const PRESSES = {
   },
 
   hear_it: (reader) => reader.said.play(reader.question.sound),
-  mic_off: (reader) => reader.talk.silence(),
 
   /** Out of a question, without going on: the stopped book, or the text. */
   back(reader) {

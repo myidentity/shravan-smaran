@@ -4,7 +4,7 @@ last moment, and under every step of a question. How it comes, fades and is fetc
 import pytest
 
 from tests.made_pictures import IN, ROWS
-from tests.page_alone_browser import STILL, alone, browser, has, opens, scroll_to, tap  # noqa: F401
+from tests.page_alone_browser import STILL, alone, asks_aloud, browser, has, opens, scroll_to, tap  # noqa: F401
 from tests.page_browser import until, wait_for
 from tests.page_server import FIRST, a_night
 
@@ -88,8 +88,7 @@ def test_under_every_step_of_a_question_stands_that_of_her_line(alone, book):
     tap(page, "go_on")
     shows(page, FIRST + 2)
     page.evaluate(EVER)
-    tap(page, "ask")
-    page.wait_for_selector(".open-now")
+    asks_aloud(page)
     shows(page, FIRST + 2)
     until(page, "window.call?.room")
     page.evaluate("message => call.svaram(message)", {"ask": alone.asks, "t": "thinking", "q": 7, "text": "Who?"})
@@ -98,6 +97,7 @@ def test_under_every_step_of_a_question_stands_that_of_her_line(alone, book):
     page.evaluate("message => call.svaram(message)", {"ask": alone.asks, "t": "answer", "q": 7, "text": "He.", "kind": "held"})
     page.wait_for_selector("text=He.")
     shows(page, FIRST + 2)
+    page.mouse.up()
     tap(page, "back")
     page.wait_for_selector("text=Your place is kept.")
     tap(page, "ask")
@@ -117,7 +117,7 @@ def test_a_question_from_the_text_has_the_picture_of_the_line_she_stands_at(alon
     scroll_to(page, FIRST + 5)
     page.wait_for_timeout(STILL)
     tap(page, "ask")
-    page.wait_for_selector(".open-now")
+    page.wait_for_selector("[data-hold]")
     line = alone.you["line"]
     assert line == FIRST + 5 and alone.you["furthest"] > FIRST + 7
     shows(page, line)
@@ -136,7 +136,7 @@ def test_one_that_cannot_be_had_leaves_the_paper_and_every_word_and_press(alone,
     tap(page, "go_on")
     if name in ("asking", "answer"):
         tap(page, "ask")
-        page.wait_for_selector("text=I’m listening")
+        page.wait_for_selector("[data-hold]")
     if name == "answer":
         tap(page, "type")
         page.locator("textarea").fill("Who?")
@@ -150,5 +150,5 @@ def test_one_that_cannot_be_had_leaves_the_paper_and_every_word_and_press(alone,
     page.wait_for_timeout(200)
     assert page.locator(".pic, #app img").count() == 0 and page.locator(".moment").count() == 1
     assert page.evaluate("getComputedStyle(document.querySelector('.moment'), '::after').content") == "none", "nor its tint on the bare paper"
-    assert has(page, {"asking": "done", "answer": "hear_it", "stopped": "go_on", "the end": "ask"}[name])
+    assert has(page, {"asking": "hold", "answer": "hear_it", "stopped": "go_on", "the end": "ask"}[name])
     wait_for(page, lambda: alone.you["line"] >= FIRST + 2)

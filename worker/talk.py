@@ -1,4 +1,4 @@
-"""One press on "Ask a question": from her first word, over as many questions as she likes, until her microphone closes.
+"""One press on "Ask a question": from her first word, over as many questions as she likes, until her microphone closes. A press that is held is one question, and it ends when she lets go.
 
 No LiveKit and no Sarvam in here. The ear tells what it hears, the page what is pressed, two alarms when it was quiet
 for long enough; `tell` hands a message to the page. Whatever is told stands in the store before.
@@ -35,6 +35,7 @@ class Talk:
         self._work = None  # the task that thinks and speaks
         self._closing = None
         self._deaf = False  # the ear is closed
+        self.is_held = False  # a finger rests on the press: until it lets go, which "Done" says, no silence ends her question
         self._stretch = None  # when her running or last stretch of speech began
         self._stretch_had_words = False
         self._she_is_quiet = asyncio.Event()
@@ -112,12 +113,15 @@ class Talk:
             self._wait_for_more()
 
     def _wait_for_more(self):
-        """The question ends when she has been quiet for long enough, counted from her last word."""
+        """The question ends when she has been quiet for long enough, counted from her last word; while she holds the press she may think as long as she likes."""
+        if self.is_held:
+            return
         self._ends.set(max(AT_LEAST, self._quiet_since + QUIET_ENDS_THE_QUESTION - now()))
 
     # What the page tells.
 
     def done(self):
+        self.is_held = False
         if self._deaf or self._phase != LISTENING:
             return
         self._closes.set(QUIET_CLOSES_THE_EAR)

@@ -11,7 +11,7 @@ from tests.made_call import LIBRARY, running
 from tests.made_hindi import opened, with_hindi
 from tests.made_night import LINES
 from tests.made_second import KEY, SECOND_FIRST, SECOND_LINES, two_books_in
-from tests.page_alone_browser import everything, tap
+from tests.page_alone_browser import asks_aloud, everything, tap
 from tests.page_browser import FONTS, _font, browser, until, wait_for  # noqa: F401
 from tests.page_hindi import foreign
 from tests.page_shelf_screens import to_the_shelf
@@ -26,7 +26,7 @@ pytestmark = pytest.mark.browser
 LIMITS = Limits(languages="en,kn,hi", only_typed_in=f"hi:{KEY}", only_the_book_in=f"hi:{KEY}")
 RESTS_ON = SECOND_FIRST + 1
 ASKED, ASKED_TOO = "वह कहाँ रहता था?", "और अकेला क्यों?"
-LISTENS = "button[data-press=done]:not([aria-disabled])"
+LISTENS = ".holds.is-held"
 
 
 class Phone:
@@ -119,7 +119,7 @@ def test_from_the_first_screen_to_the_card_of_the_next_day_and_into_the_book_tha
     tap(page, "open_book", "shyamchi_aai")
     tap(page, "begin", "ear")
     wait_for(page, lambda: any(LINES["hi"][line] in everything(page) for line in (5, 6)))
-    tap(page, "ask")
+    asks_aloud(page)
     page.wait_for_selector(LISTENS)
     until(page, "window.madeCall?.rooms.size === 1")
     assert len(phone.running.call.svarams) == 1, "Svaram was sent"

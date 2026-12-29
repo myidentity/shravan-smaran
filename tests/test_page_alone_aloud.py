@@ -2,7 +2,7 @@
 
 import pytest
 
-from tests.page_alone_browser import alone, browser, has, heard_of, opens, tap  # noqa: F401
+from tests.page_alone_browser import HELD, alone, asks_aloud, browser, has, heard_of, hold, let_go, opens, tap  # noqa: F401
 from tests.page_browser import until, wait_for
 from tests.page_server import FIRST
 from tests.phone import words_in
@@ -24,7 +24,7 @@ def in_the_call(page, server):
     until(page, "window.call?.room")
     page.evaluate("call.join('svaram')")
     until(page, "call.published.length > 0")
-    assert page.evaluate("call.published.at(-1).name") == f"ask-{server.asks}"
+    assert page.evaluate("call.published.at(-1).name") == f"held-{server.asks}"
 
 
 @pytest.fixture
@@ -33,7 +33,7 @@ def by_ear(alone, opens):
     page = opens()
     tap(page, "go_on")
     until(page, "!book().paused && book().currentTime > 3.1")
-    tap(page, "ask")
+    asks_aloud(page)
     in_the_call(page, alone)
     return page
 
@@ -43,15 +43,15 @@ def by_eye(alone, opens):
     alone.be(line=FIRST + 3, way="eye")
     page = opens()
     tap(page, "go_on")
-    tap(page, "ask")
+    asks_aloud(page)
     in_the_call(page, alone)
     return page
 
 
-def test_the_press_silences_the_book_and_opens_the_microphone_in_that_tap(by_ear, alone):
+def test_the_press_silences_the_book_and_the_hold_opens_the_microphone_at_once(by_ear, alone):
     assert by_ear.evaluate("book().paused")
-    assert by_ear.evaluate("phone.asked.map((one) => one.tap)") == [True]
-    line = alone.said("ask")[0]["line"]
+    assert by_ear.evaluate("phone.asked.length") == 1
+    line = alone.said("pause")[0]["line"]
     assert line >= FIRST + 3 and alone.you["furthest"] == line
     by_ear.wait_for_selector("text=I’m listening")
 
@@ -73,22 +73,13 @@ def test_by_ear_she_is_answered_and_may_ask_on(by_ear, alone):
     by_ear.wait_for_selector("text=The book is thinking")
     svaram(by_ear, alone, **ANSWER)
     by_ear.wait_for_selector("text=He was ill.")
-    assert open_mics(by_ear) == 1 and has(by_ear, "mic_off")  # still open, and it says so
+    assert open_mics(by_ear) == 0 and not has(by_ear, "mic_off")
+    wait_for(by_ear, lambda: alone.you["place"] == "paused")
+    by_ear.mouse.up()
+    hold(by_ear)  # and something else
+    wait_for(by_ear, lambda: len(alone.said("ask")) == 2 and alone.you["place"] == "asking")
     svaram(by_ear, alone, t="heard", text="And his father?")
     by_ear.wait_for_selector("h1:text('And his father?')")
-    assert len(alone.said("ask")) == 1
-
-
-def test_the_microphone_closed_under_an_answer_leaves_the_answer(by_ear, alone):
-    svaram(by_ear, alone, t="thinking", q=7, text="Who was ill?")
-    svaram(by_ear, alone, **ANSWER)
-    tap(by_ear, "mic_off")
-    assert open_mics(by_ear) == 0
-    wait_for(by_ear, lambda: alone.you["place"] == "paused")
-    by_ear.wait_for_selector("text=He was ill.")
-    tap(by_ear, "speak")  # and something else
-    wait_for(by_ear, lambda: len(alone.said("ask")) == 2 and alone.you["place"] == "asking")
-    until(by_ear, "phone.tracks.at(-1).readyState === 'live'")
 
 
 def test_a_call_that_is_refused_after_the_press_says_why(alone, opens):
@@ -96,7 +87,7 @@ def test_a_call_that_is_refused_after_the_press_says_why(alone, opens):
     alone.why = {"pass": "calls"}
     page = opens()
     tap(page, "go_on")
-    tap(page, "ask")
+    asks_aloud(page, opens=False)
     page.wait_for_selector("text=Talking does not work right now.")
     until(page, "phone.tracks.every((track) => track.readyState === 'ended')")
     wait_for(page, lambda: alone.you["place"] == "paused")
@@ -144,11 +135,12 @@ def test_the_books_own_line_can_be_the_whole_answer(by_eye, alone):
 
 
 def test_nothing_heard_lets_her_say_it_again(by_eye, alone):
-    tap(by_eye, "done")
-    assert by_eye.evaluate("call.told.at(-1).t") == "done"
+    svaram(by_eye, alone, t="ear", open=True)
+    let_go(by_eye)
+    wait_for(by_eye, lambda: by_eye.evaluate("call.told.at(-1)?.t") == "done")
     svaram(by_eye, alone, t="nothing")
-    by_eye.wait_for_selector("text=I did not hear that. Say it again.")
-    assert open_mics(by_eye) == 1
+    by_eye.wait_for_selector("text=I did not hear that. Hold, and say it again.")
+    assert open_mics(by_eye) == 0 and by_eye.locator(HELD).count() == 1
 
 
 @pytest.mark.parametrize("code", ["en", "kn"])
@@ -158,7 +150,7 @@ def test_where_the_phone_says_no_the_field_stands_there_at_once(alone, opens, co
     page = opens()
     page.evaluate("answer => (phone.answer = answer)", answer)
     tap(page, "go_on")
-    tap(page, "ask")
+    asks_aloud(page, opens=False)
     page.wait_for_selector(".asks textarea")
     until(page, "document.activeElement.nodeName === 'TEXTAREA'")
     wait_for(page, lambda: alone.you["place"] == "paused")
@@ -176,6 +168,7 @@ def test_what_she_had_typed_before_she_tried_to_speak_stands_in_the_field_again(
     page.locator("textarea").fill("Why does she")
     page.evaluate("phone.answer = 'no'")
     tap(page, "speak")
+    hold(page, opens=False)
     page.wait_for_selector(".no-mic")
     assert page.locator("textarea").input_value() == "Why does she"
 
@@ -185,12 +178,14 @@ def test_again_beside_the_field_asks_the_phone_once_more(alone, opens):
     page = opens()
     page.evaluate("phone.answer = 'no'")
     tap(page, "go_on")
-    tap(page, "ask")
+    asks_aloud(page, opens=False)
     page.wait_for_selector(".no-mic")
     page.evaluate("phone.answer = 'yes'")
+    page.mouse.up()
     tap(page, "speak")
+    hold(page)
     page.wait_for_selector("text=I’m listening")
-    assert open_mics(page) == 1 and [one["tap"] for one in page.evaluate("phone.asked")] == [True, True]
+    assert open_mics(page) == 1 and page.evaluate("phone.asked.length") == 2
 
 
 def test_a_phone_that_asks_first_says_what_to_press(alone, opens):
@@ -198,13 +193,18 @@ def test_a_phone_that_asks_first_says_what_to_press(alone, opens):
     page = opens()
     page.evaluate("phone.answer = 'wait'")
     tap(page, "go_on")
-    tap(page, "ask")
+    asks_aloud(page, opens=False)
     page.wait_for_selector("text=Press “Allow”")
     page.evaluate("phone.decide()")
     page.wait_for_selector("text=I’m listening")
 
 
-def test_typing_instead_closes_the_microphone(by_ear, alone):
+def test_typing_instead_after_a_hold_that_was_too_short(alone, opens):
+    alone.be(line=FIRST + 3)
+    by_ear = opens()
+    tap(by_ear, "go_on")
+    tap(by_ear, "ask")
+    by_ear.locator(HELD).click()
     tap(by_ear, "type")
     by_ear.wait_for_selector("textarea")
     assert open_mics(by_ear) == 0
@@ -212,6 +212,8 @@ def test_typing_instead_closes_the_microphone(by_ear, alone):
 
 
 def test_back_out_of_a_question_is_the_stopped_book(by_ear, alone):
+    svaram(by_ear, alone, t="nothing")
+    by_ear.mouse.up()
     tap(by_ear, "back")
     by_ear.wait_for_selector("text=Your place is kept.")
     assert open_mics(by_ear) == 0

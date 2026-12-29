@@ -2,7 +2,7 @@
 
 import pytest
 
-from tests.page_alone_browser import STILL, alone, browser, has, opens, scroll_to, seen, tap  # noqa: F401
+from tests.page_alone_browser import STILL, alone, asks_aloud, browser, has, hold, opens, scroll_to, seen, tap  # noqa: F401
 from tests.page_browser import LOW, PHONE, until, wait_for
 from tests.page_server import FIRST, a_night
 from tests.phone import words_in
@@ -14,7 +14,7 @@ CODES = pytest.mark.parametrize("code", ["en", "kn"])
 LOOKS = pytest.mark.parametrize("look", ["light", "dark"])
 WAYS = pytest.mark.parametrize("way", ["eye", "ear"])
 SIZES = [PHONE, LOW, (360, 640), (320, 568)]
-LISTENS = "button[data-press=done]:not([aria-disabled])"  # her microphone is open
+LISTENS = "main:has(.large-mic.open-now) .holds.is-held"  # her microphone is open
 COLOUR = "getComputedStyle(document.querySelector('.large-mic')).backgroundColor"
 STANDS = """() => {
   const box = (what) => { const one = document.querySelector(what)?.getBoundingClientRect(); return one && { left: one.left, right: one.right, top: one.top, bottom: one.bottom, width: one.width, height: one.height }; };
@@ -58,11 +58,11 @@ def has_the_field(page, alone, note=None):  # noqa: F811
 
 
 @CODES
-def test_by_eye_too_the_press_opens_the_microphone_in_that_very_tap(alone, opens, code):  # noqa: F811
+def test_by_eye_too_the_hold_opens_the_microphone(alone, opens, code):  # noqa: F811
     page = reads(alone, opens, code=code)
-    tap(page, "ask")
+    asks_aloud(page)
     page.wait_for_selector(LISTENS)
-    assert page.evaluate("phone.asked.map((one) => one.tap)") == [True] and page.locator("textarea").count() == 0
+    assert page.evaluate("phone.asked.length") == 1 and page.locator("textarea").count() == 0
     in_the_call(page, alone)
     assert len(alone.said("ask")) == 1 and alone.you["place"] == "asking" and alone.you["way"] == "eye"
 
@@ -76,12 +76,12 @@ def test_by_eye_too_the_press_opens_the_microphone_in_that_very_tap(alone, opens
 def test_until_the_microphone_is_open_nothing_says_that_anybody_hears_her(alone, opens, code, look, way):  # noqa: F811
     page = reads(alone, opens, way, code, look=look)
     page.evaluate("phone.answer = 'wait'")
-    tap(page, "ask")
+    asks_aloud(page, opens=False)
     page.wait_for_selector(".large-mic")
     page.get_by_text(says(code, "press_allow")).wait_for()
     unlit = page.evaluate(COLOUR)
     assert page.locator(".open-now").count() == 0 and page.locator(".speaks h1").count() == 0
-    assert page.locator("button[data-press=done]").count() == 1 and page.locator(LISTENS).count() == 0, "there is nothing yet that could be done with"
+    assert page.locator(LISTENS).count() == 0
     assert says(code, "hears_you") not in on_screen(page) and says(code, "speak_question") not in on_screen(page)
     page.evaluate("phone.decide()")
     page.wait_for_selector(LISTENS)
@@ -94,7 +94,7 @@ def test_until_the_microphone_is_open_nothing_says_that_anybody_hears_her(alone,
 @WAYS
 def test_the_microphone_is_large_in_the_middle_and_no_press(alone, opens, code, way):  # noqa: F811
     page = reads(alone, opens, way, code)
-    tap(page, "ask")
+    asks_aloud(page)
     page.wait_for_selector(LISTENS)
     at = page.evaluate(STANDS)
     assert 108 <= at["mic"]["width"] <= 124 and at["mic"]["width"] == at["mic"]["height"] and not at["isPress"]
@@ -112,7 +112,7 @@ def test_it_all_has_room_on_every_phone(alone, opens, code, ahead, heard):  # no
         page.wait_for_timeout(STILL)
         scroll_to(page, FIRST + 70)
         page.wait_for_selector("button[data-press=read_far]")
-    tap(page, "ask")
+    asks_aloud(page)
     in_the_call(page, alone)
     word = {"en": "grandmother ", "kn": "ಅಜ್ಜಿಯವರು "}[code]
     if heard:
@@ -134,11 +134,15 @@ def test_it_all_has_room_on_every_phone(alone, opens, code, ahead, heard):  # no
 @CODES
 def test_her_words_take_the_place_of_the_headline_and_the_microphone_stays(alone, opens, code):  # noqa: F811
     page = reads(alone, opens, code=code)
-    tap(page, "ask")
+    asks_aloud(page)
     in_the_call(page, alone)
     svaram(page, alone, t="nothing")
-    page.get_by_text(says(code, "not_heard_you")).wait_for()
-    assert page.locator(".speaks h1").all_inner_texts() == [says(code, "not_heard_you")] and page.locator(".large-mic.open-now").count() == 1
+    page.get_by_text(says(code, "hold.not_heard")).wait_for()
+    assert page.locator(".speaks h1").all_inner_texts() == [says(code, "hold.not_heard")] and page.locator(".large-mic.open-now").count() == 0
+    page.mouse.up()
+    hold(page)
+    wait_for(page, lambda: len(alone.said("ask")) == 2)
+    in_the_call(page, alone)
     svaram(page, alone, t="heard", text="Who was ill")
     page.wait_for_selector("h1:text('Who was ill')")
     assert page.locator(".speaks h1").count() == 1 and page.locator(".large-mic.open-now").count() == 1
@@ -153,12 +157,9 @@ def test_her_words_take_the_place_of_the_headline_and_the_microphone_stays(alone
 def test_to_speak_instead_stands_beside_the_field_in_words_and_each_leads_to_the_other(alone, opens, code, way):  # noqa: F811
     page = reads(alone, opens, way, code)
     tap(page, "ask")
-    page.wait_for_selector(LISTENS)
     tap(page, "type")
     page.wait_for_selector("textarea.ask")
-    until(page, "phone.tracks.every((track) => track.readyState === 'ended')")
     wait_for(page, lambda: alone.you["place"] == {"eye": "text", "ear": "paused"}[way])
-    until(page, "!window.call?.room")
     speaks = page.locator("button[data-press=speak]")
     assert speaks.inner_text().strip() == says(code, "speak_instead") and speaks.locator(".lit").count() == 1
     for wide, high in SIZES:
@@ -167,8 +168,8 @@ def test_to_speak_instead_stands_beside_the_field_in_words_and_each_leads_to_the
         assert abs(one["y"] - two["y"]) < 1 and one["x"] + one["width"] <= two["x"], "in one row with the press that sends"
         assert speaks.evaluate("(one) => one.scrollWidth <= one.clientWidth + 1")
     tap(page, "speak")
-    page.wait_for_selector(LISTENS)
-    assert open_mics(page) == 1 and len(alone.said("ask")) == 2 and page.locator("textarea").count() == 0
+    page.wait_for_selector("[data-hold]")
+    assert page.evaluate("phone.asked") == [] and alone.said("ask") == [] and page.locator("textarea").count() == 0
     tap(page, "type")
     page.wait_for_selector("textarea.ask")
 
@@ -177,22 +178,26 @@ def test_to_speak_instead_stands_beside_the_field_in_words_and_each_leads_to_the
 @pytest.mark.parametrize("how", ["aloud", "typed"])
 def test_something_else_is_asked_in_the_way_in_which_she_asked(alone, opens, way, how):  # noqa: F811
     page = reads(alone, opens, way)
-    tap(page, "ask")
-    in_the_call(page, alone)
     if how == "typed":
+        tap(page, "ask")
         tap(page, "type")
         page.locator("textarea").fill("Who?")
         tap(page, "send")
         page.wait_for_selector("text=She has malaria.")
     else:
+        asks_aloud(page)
+        in_the_call(page, alone)
+        page.wait_for_timeout(400)
+        page.mouse.up()
         svaram(page, alone, t="thinking", q=7, text="Who was ill?")
         svaram(page, alone, **ANSWER, **({"book": "Shyam looked for the key.", "sound": None} if way == "eye" else {}))
         page.wait_for_selector("text=He was ill.")
     page.wait_for_timeout(850)
-    page.get_by_role("button", name="Ask something else").click()
-    page.wait_for_selector(LISTENS if how == "aloud" else "textarea.ask")
+    if how == "typed" or way == "eye":
+        page.get_by_role("button", name="Ask something else").click()
+    page.wait_for_selector("[data-hold]" if how == "aloud" else "textarea.ask")
     assert page.locator("textarea").count() == (how == "typed")
-    assert len(alone.said("ask")) == (2 if how == "aloud" else 1)
+    assert len(alone.said("ask")) == (1 if how == "aloud" else 0), "and nothing hears her before she holds the press"
 
 
 def test_by_eye_the_press_under_an_answer_to_what_she_said_leads_back_to_her_line(alone, opens):  # noqa: F811
@@ -202,11 +207,12 @@ def test_by_eye_the_press_under_an_answer_to_what_she_said_leads_back_to_her_lin
     scroll_to(page, FIRST + 7)
     page.wait_for_timeout(STILL)
     stood, line = seen(page)[0], alone.you["line"]
-    tap(page, "ask")
+    asks_aloud(page)
     in_the_call(page, alone)
     svaram(page, alone, t="thinking", q=7, text="Who was ill?")
     svaram(page, alone, **ANSWER, book="Shyam looked for the key.", sound=None)
     page.wait_for_selector("text=He was ill.")
+    page.mouse.up()
     tap(page, "go_on")
     page.wait_for_selector("button[data-press=ask]")
     assert seen(page)[0] == stood == line == FIRST + 7 and alone.said("go_on")[-1]["way"] == "eye"
@@ -217,7 +223,7 @@ def test_by_eye_the_press_under_an_answer_to_what_she_said_leads_back_to_her_lin
 
 @CODES
 def test_i_have_read_this_far_stands_there_quietly_and_counts_for_what_she_then_asks(alone, opens, code):  # noqa: F811
-    """How far a question may be told is read once, at the press, and the server takes the other one from the text alone: so she is out of the question for that moment, and asks anew."""
+    """How far a question may be told is read once, at the hold, and the server takes the other one from the text alone."""
     alone.read(a_night(lines=100))
     page = reads(alone, opens, code=code)
     page.wait_for_timeout(STILL)
@@ -226,15 +232,17 @@ def test_i_have_read_this_far_stands_there_quietly_and_counts_for_what_she_then_
     page.wait_for_selector("button[data-press=read_far]")
     lines = seen(page)
     tap(page, "ask")
-    in_the_call(page, alone)
+    page.wait_for_selector("[data-hold]")
     assert page.locator("button[data-press=read_far]").get_attribute("class") == "quiet" and alone.you["furthest"] == before
     tap(page, "read_far")
     wait_for(page, lambda: alone.you["furthest"] == lines[-1] and alone.you["line"] == lines[0])
-    wait_for(page, lambda: len(alone.said("ask")) == 2 and alone.you["place"] == "asking")
-    until(page, f"call.published.at(-1)?.name === 'ask-{alone.asks}' || (call.room && !call.room.remoteParticipants.size && (call.join('svaram'), false))")
-    page.wait_for_selector(LISTENS)
-    assert [one["t"] for one in alone.heard if one["t"] in ("ask", "pause", "read_far")] == ["ask", "pause", "read_far", "ask"]
-    assert open_mics(page) == 1 and not has(page, "read_far") and all(one["tap"] for one in page.evaluate("phone.asked"))
+    assert not has(page, "read_far")
+    hold(page)
+    wait_for(page, lambda: alone.said("ask") and alone.you["place"] == "asking")
+    in_the_call(page, alone)
+    assert [one["t"] for one in alone.heard if one["t"] in ("ask", "pause", "read_far")] == ["read_far", "ask"]
+    svaram(page, alone, t="nothing")
+    page.mouse.up()
     tap(page, "back")
     page.wait_for_selector(".page")
     assert not has(page, "read_far")
@@ -249,7 +257,7 @@ def test_by_eye_too_a_phone_that_gives_no_microphone_has_the_field_at_once_with_
     """By ear: `test_page_alone_aloud.py`."""
     page = reads(alone, opens, code=code)
     page.evaluate("answer => (phone.answer = answer)", answer)
-    tap(page, "ask")
+    asks_aloud(page, opens=False)
     has_the_field(page, alone)
     assert page.locator(".no-mic").inner_text() == says(code, f"no_mic.{why}")
     assert page.locator("button[data-press=speak]").inner_text().strip() == says(code, "again"), "no press says that she can speak"
@@ -270,7 +278,7 @@ def test_by_eye_talking_that_is_used_up_leaves_the_field_with_its_notice(alone, 
 def test_by_eye_a_call_that_is_refused_leaves_the_field_with_its_notice(alone, opens, code, press, why, note):  # noqa: F811
     alone.why = {press: why}
     page = reads(alone, opens, code=code)
-    tap(page, "ask")
+    asks_aloud(page, opens=False)
     has_the_field(page, alone, says(code, note))
     page.locator("textarea").fill("Who?")
     tap(page, "send")
@@ -281,7 +289,7 @@ def test_by_eye_a_call_that_is_refused_leaves_the_field_with_its_notice(alone, o
 def test_by_eye_a_press_that_no_server_hears_leaves_the_field(alone, opens):  # noqa: F811
     page = reads(alone, opens)
     alone.silent = {"ask"}
-    tap(page, "ask")
+    asks_aloud(page, opens=False)
     page.wait_for_selector("textarea.ask", timeout=6000)
     has_the_field(page, alone, says("en", "did_not_work"))
 
@@ -299,7 +307,7 @@ def test_by_eye_without_a_connection_she_is_not_asked_to_speak(alone, opens):  #
 
 def test_by_eye_a_call_that_breaks_before_a_word_leaves_the_field(alone, opens):  # noqa: F811
     page = reads(alone, opens)
-    tap(page, "ask")
+    asks_aloud(page)
     in_the_call(page, alone)
     page.evaluate("call.breaks()")
     has_the_field(page, alone, says("en", "did_not_work"))
@@ -308,11 +316,11 @@ def test_by_eye_a_call_that_breaks_before_a_word_leaves_the_field(alone, opens):
 def test_what_she_had_typed_is_there_again_where_the_call_is_refused(alone, opens):  # noqa: F811
     page = reads(alone, opens)
     tap(page, "ask")
-    page.wait_for_selector(LISTENS)
     tap(page, "type")
     page.locator("textarea").fill("Why does she")
     alone.why = {"ask": "calls"}
     tap(page, "speak")
+    hold(page, opens=False)
     page.wait_for_selector(".notice:not(:empty)")
     has_the_field(page, alone, says("en", "over_calls"))
     assert page.locator("textarea").input_value() == "Why does she"
@@ -323,7 +331,7 @@ def test_by_eye_no_more_questions_at_all_is_said_and_the_text_is_a_press_away(al
     """Then neither can be had: a field would only take a question that nobody answers."""
     alone.over, alone.why = ("all", {}) if known else (None, {"ask": "all"})
     page = reads(alone, opens)
-    tap(page, "ask")
+    tap(page, "ask") if known else asks_aloud(page, opens=False)
     page.wait_for_selector("text=No more questions today.")
     assert page.locator("textarea").count() == 0 and page.evaluate("phone.asked.length") == (0 if known else 1)
     if not known:

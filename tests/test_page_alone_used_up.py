@@ -2,7 +2,7 @@
 
 import pytest
 
-from tests.page_alone_browser import alone, browser, has, heard_of, opens, tap  # noqa: F401
+from tests.page_alone_browser import alone, asks_aloud, browser, has, heard_of, opens, tap  # noqa: F401
 from tests.page_browser import until, wait_for
 from tests.page_server import FIRST
 
@@ -34,7 +34,7 @@ def test_a_refused_call_says_why_and_the_microphone_is_off(alone, opens, why, se
     alone.why = {"ask": why}
     page = opens()
     tap(page, "go_on")
-    tap(page, "ask")
+    asks_aloud(page, opens=False)
     page.wait_for_selector(f"text={sentence}")
     until(page, "phone.tracks.every((track) => track.readyState === 'ended')")
     wait_for(page, lambda: alone.you["place"] == "paused")
@@ -48,9 +48,12 @@ def test_no_more_questions_never_stops_the_book(alone, opens):
     tap(page, "go_on")
     reads(page)
     alone.why = {"ask": "all"}  # the page does not know it yet
-    tap(page, "ask")
-    page.wait_for_selector("text=No more questions today. The book reads on, and tomorrow you can ask again.")
-    until(page, "!book().paused")
+    asks_aloud(page, opens=False)
+    page.wait_for_selector("text=No more questions today.")
+    page.wait_for_selector("text=The book reads on, and tomorrow you can ask again.")
+    page.mouse.up()
+    tap(page, "go_on")
+    reads(page)
     alone.tell_state(over="all")
     tap(page, "ask")
     page.wait_for_selector("text=No more questions today.")
@@ -92,7 +95,7 @@ def test_talking_that_ends_in_mid_question_leaves_her_words_in_the_field(alone, 
     alone.be(line=FIRST + 2)
     page = opens()
     tap(page, "go_on")
-    tap(page, "ask")
+    asks_aloud(page)
     until(page, "window.call?.published.length > 0")
     page.evaluate("ask => call.svaram({ t: 'heard', ask, text: 'What is his mother' })", alone.asks)
     page.wait_for_selector("h1:text('What is his mother')")

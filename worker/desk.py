@@ -10,7 +10,8 @@ log = logging.getLogger(__name__)
 
 NOBODY_CAME = 60.0  # seconds
 SHE_IS_GONE = 120.0
-A_PRESS = re.compile(r"ask-(\d{1,15})")
+A_PRESS = re.compile(r"(?:ask|held)-(\d{1,15})")
+HELD = "held-"  # so a track is called whose microphone is open only while a finger rests on the press
 
 
 class Desk:
@@ -44,6 +45,7 @@ class Desk:
             return None
         self._end_talk()
         self._talk = self._open_talk(ask)
+        self._talk.is_held = track.startswith(HELD)
         log.info("person %s: press %s is heard", self._person, ask.number)
         return self._talk
 

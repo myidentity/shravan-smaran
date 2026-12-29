@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-from tests.page_alone_browser import alone, browser, has, opens, tap  # noqa: F401
+from tests.page_alone_browser import asks_aloud, alone, browser, has, opens, tap  # noqa: F401
 from tests.page_browser import until, wait_for
 from tests.page_server import FIRST, a_night
 
@@ -23,7 +23,7 @@ def typing(alone, opens):
 
 
 def to_the_field(page):
-    """The press opens the microphone, and beside it stands the field."""
+    """The press leads to the one that is held while she speaks, and beside it stands the way to the field."""
     tap(page, "ask")
     tap(page, "type")
     page.wait_for_selector("textarea")
@@ -42,7 +42,7 @@ def test_it_is_asked_answered_and_said_on_a_press(typing, alone):
     assert sent["text"] == "What is his mother ill with?" and isinstance(sent["q"], int)
     assert typing.locator(".rests").inner_text() == "Shyam looked for the key."
     assert typing.locator(".quoted").inner_text() == "“What is his mother ill with?”"
-    assert len(alone.said("ask")) == 1 and len(alone.said("pass")) <= 1, "to type opens no call: the one that the press on the way here had opened"
+    assert alone.said("ask") == [] == alone.said("pass"), "to type opens no call"
     assert typing.evaluate("!window.call?.room && phone.tracks.every((track) => track.readyState === 'ended')"), "is closed"
     assert typing.evaluate("sounds.filter((sound) => !sound.paused).length") == 0
     typing.evaluate("sounds.forEach((sound) => (sound.before = sound.src))")
@@ -193,7 +193,8 @@ def test_it_works_without_the_calls_library(alone, opens):
     tap(page, "go_on")
     until(page, "!book().paused")
     page.evaluate("phone.answer = 'no'")
-    tap(page, "ask")
+    asks_aloud(page, opens=False)
+    page.mouse.up()
     ask(page, "Who?")
     page.wait_for_selector("text=She has malaria.")
     assert re.search("The book answers", page.locator("#app").inner_text())

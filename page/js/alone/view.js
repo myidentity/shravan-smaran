@@ -53,6 +53,7 @@ const HELP = new Map([
 export function helpedBy(reader) {
   if (hears(reader.talk.mic)) return null; // that of the shelf closes at the press
   const screen = pick(reader);
+  if (screen === listens) return reader.question.waits ? "ask" : null; // while she holds the press nothing leads away
   if (screen === awaited) return reader.books.hasTurned ? "trouble" : null; // the foot stands there already
   return screen === typing ? (reader.question.noMic ? "microphone" : "ask") : HELP.get(screen);
 }

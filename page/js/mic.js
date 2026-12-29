@@ -67,6 +67,11 @@ export class Microphone {
     this.changed();
   }
 
+  /** From this moment on it hears nothing of the room, and the call goes on: what was said before is still on its way in it. */
+  deafen() {
+    if (this.track) this.track.enabled = false;
+  }
+
   close() {
     this.turn++;
     this.track?.stop();

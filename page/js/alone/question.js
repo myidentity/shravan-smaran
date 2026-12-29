@@ -13,6 +13,9 @@ let turns = 0;
 /** `turn` tells one press from the next, before the server has given it a number. */
 export const aloud = () => ({ how: "aloud", turn: ++turns, kind: null, book: null, sound: null, ...newQuestion() });
 
+/** Before she holds the press, and between two holds: no microphone is open and nobody hears anything. `note`: "keep" after a press that was too short, "nothing" where not a word was heard. */
+export const ready = (note = null) => ({ ...aloud(), waits: true, note });
+
 /** What is known after a message of Svaram's. By eye the answer brings the book's line and a sound with it. */
 export function heard(question, message, now) {
   const next = hear(question, message, now);

@@ -5,7 +5,7 @@ import pytest
 from server.club import main as make_club
 from server.live import Times
 from tests.made_call import running
-from tests.page_alone_browser import alone, browser, opens, tap  # noqa: F401
+from tests.page_alone_browser import alone, asks_aloud, browser, opens, tap  # noqa: F401
 from tests.page_browser import opener
 from tests.page_club_screens import stands
 from tests.page_server import FIRST, a_night
@@ -141,7 +141,7 @@ def test_not_while_the_book_sounds_and_then_at_the_next_quiet_moment(her_own):
 def test_not_while_a_question_is_asked_aloud_and_its_microphone_is_open(her_own):
     server, page = her_own
     tap(page, "go_on")
-    tap(page, "ask")
+    asks_aloud(page)
     page.wait_for_function("phone.tracks.some((track) => track.readyState === 'live')")
     assert told(server, page) == 0
 

@@ -105,7 +105,7 @@ def test_the_book_that_stands_still(name, code, alone, opens):
 
 
 @CODES
-@pytest.mark.parametrize("name", ["asking_aloud", "asking_aloud_before_a_word", "not_heard", "phone_asks", "no_microphone", "asking_aloud_ahead"])
+@pytest.mark.parametrize("name", ["about_to_ask", "about_to_ask_ahead", "held_too_short", "asking_aloud", "asking_aloud_before_a_word", "not_heard", "phone_asks", "no_microphone", "asking_aloud_ahead"])
 def test_a_question_aloud(name, code, alone, opens):
     look(name, code, alone, opens)
 

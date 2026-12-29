@@ -294,3 +294,31 @@ def test_words_are_a_sign_of_life_and_a_noise_is_none(run, said, moments):
         await scene.says(said)
 
     assert run(walk).db.execute("SELECT count(heard_at) FROM seen").fetchone()[0] == moments
+
+
+# ---- a press that is held
+
+
+def test_while_she_holds_the_press_no_silence_ends_her_question_and_letting_go_does(run):
+    async def walk(scene):
+        scene.talk.is_held = True
+        await scene.says("Who was")
+        await asyncio.sleep(6)
+        assert scene.of("thinking") == [], "she thinks, with her finger on the press"
+        await scene.says("ill?")
+        await asyncio.sleep(3)
+        assert scene.of("thinking") == []
+        scene.talk.done()
+        await asyncio.sleep(0.1)
+        assert [one.text for one in scene.of("thinking")] == ["Who was ill?"]
+
+    run(walk)
+
+
+def test_a_held_press_that_is_let_go_without_a_word_says_so(run):
+    async def walk(scene):
+        scene.talk.is_held = True
+        scene.talk.done()
+        await asyncio.sleep(2)
+
+    assert run(walk).kinds[-1] == "nothing"

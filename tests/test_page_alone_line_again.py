@@ -2,7 +2,7 @@
 
 import pytest
 
-from tests.page_alone_browser import alone, browser, has, opens, tap  # noqa: F401
+from tests.page_alone_browser import asks_aloud, alone, browser, has, opens, tap  # noqa: F401
 from tests.page_browser import until, wait_for
 from tests.page_server import FIRST
 
@@ -56,7 +56,7 @@ def test_a_call_that_opens_after_she_has_given_up_is_closed_again(alone, opens):
     page = opens()
     tap(page, "go_on")
     alone.silent = {"ask"}
-    tap(page, "ask")
+    asks_aloud(page, opens=False)
     page.wait_for_selector("text=That did not work.", timeout=6000)
     alone.silent = set()
     page.wait_for_timeout(1000)
@@ -84,7 +84,7 @@ def test_a_microphone_that_is_open_when_the_line_dies_does_not_stay_open(alone, 
     alone.be(line=FIRST + 2)
     page = opens()
     tap(page, "go_on")
-    tap(page, "ask")
+    asks_aloud(page)
     until(page, "window.call?.published.length > 0")
     alone.drop(stay_away=True)
     alone.move("paused")

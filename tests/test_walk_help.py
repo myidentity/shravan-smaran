@@ -6,7 +6,7 @@ import pytest
 from server.live import Times
 from tests.made_call import running
 from tests.made_night import FIRST
-from tests.page_alone_browser import tap
+from tests.page_alone_browser import asks_aloud, tap
 from tests.page_browser import browser, wait_for  # noqa: F401
 from tests.starting_walk import Phone, takes_a_name
 from tests.test_walk_alone import Alone
@@ -68,8 +68,9 @@ def test_who_is_read_to_finds_her_place_as_it_was(alone):
     page.locator(".page").wait_for()
     assert helped(page) == f"{folder}#read" and alone.her["place"] == "text"
     page.evaluate("void phoneSaysNo()")
-    tap(page, "ask")
+    asks_aloud(page, opens=False)
     page.locator(".no-mic").wait_for()
+    page.mouse.up()
     assert helped(page, ".lost a") == f"{folder}#microphone" and page.locator("textarea").count() == 1, "the field waits behind it"
     tap(page, "back")
     page.locator(".page").wait_for()

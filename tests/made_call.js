@@ -21,7 +21,7 @@ class LocalAudioTrack {
 }
 
 madeCall.say = (text) => {
-  const open = locals.filter((track) => track.media.readyState === "live");
+  const open = locals.filter((track) => track.media.readyState === "live" && track.media.enabled);
   for (const track of open) {
     if (track.send) track.send({ said: text });
     else track.kept?.push(text);

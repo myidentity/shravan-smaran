@@ -4,7 +4,7 @@ once. The lamps on the covers of the shelf say which books can be read here; the
 import pytest
 
 from tests import page_alone_screens, page_back_screens
-from tests.page_alone_browser import alone, browser, has, opens, tap  # noqa: F401
+from tests.page_alone_browser import asks_aloud, alone, browser, has, opens, tap  # noqa: F401
 from tests.page_browser import until, wait_for
 from tests.page_cards_server import NIGHT
 from tests.page_server import FIRST, a_night
@@ -102,8 +102,9 @@ def test_under_an_answer_after_the_last_line_it_leads_back_to_the_end(alone, ope
     tap(page, "go_on")
     page.wait_for_selector(".phone.the-end")
     page.evaluate("answer => (phone.answer = answer)", "no" if asks == "in writing" else "yes")
-    tap(page, "ask")
+    asks_aloud(page, opens=asks == "aloud")
     if asks == "in writing":
+        page.mouse.up()
         page.locator("textarea").fill("Who?")
         tap(page, "send")
     else:
@@ -113,6 +114,7 @@ def test_under_an_answer_after_the_last_line_it_leads_back_to_the_end(alone, ope
         for one in ({"t": "thinking", "q": 7, "text": "Who?"}, {"t": "answer", "q": 7, "text": "Nobody.", "kind": "answer"}, {"t": "spoken", "q": 7}):
             page.evaluate("message => call.svaram(message)", {"ask": alone.asks, **one})
     page.wait_for_selector(".quoted")
+    page.mouse.up()
     assert page.locator('.wall [data-press="go_on"]').inner_text() == "Back" and signed(page) == []
     tap(page, "go_on")
     page.wait_for_selector(".phone.the-end")

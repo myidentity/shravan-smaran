@@ -83,6 +83,31 @@ def tap(page, name, value=None):
     button.click()
 
 
+HELD = "button[data-hold]"
+
+
+def hold(page, opens=True):
+    """A finger comes to rest on the press that is held while she speaks, and stays there; `opens`: and the phone gives its microphone."""
+    page.locator(HELD).wait_for()
+    box = page.locator(HELD).bounding_box()
+    page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    page.mouse.down()
+    if opens:
+        page.wait_for_selector(".large-mic.open-now")
+
+
+def let_go(page):
+    """After she has spoken: a hold shorter than a blink asks nothing."""
+    page.wait_for_timeout(400)
+    page.mouse.up()
+
+
+def asks_aloud(page, opens=True):
+    """ "Ask the book", and on the screen to which it leads the press that is held."""
+    tap(page, "ask")
+    hold(page, opens)
+
+
 def has(page, name):
     return page.locator(f'button[data-press="{name}"]').count() > 0
 

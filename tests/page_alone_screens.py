@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 from tests.page_alone_book import the_book
-from tests.page_alone_browser import scroll_to
+from tests.page_alone_browser import asks_aloud, scroll_to
 from tests.page_alone_photographs import photograph
 from tests.page_alone_presses import PAPER
 from tests.page_alone_texts import AHEAD, ALOUD, ALOUD_ANSWER, HELD, LINE, TEXTS, TYPED, TYPED_ANSWER, a_book, so_long
@@ -100,7 +100,7 @@ def _aloud(server, code, *messages, way="ear"):
 
     def go(page):
         _tap(page, "go_on")
-        _tap(page, "ask")
+        asks_aloud(page)
         page.wait_for_function("window.call?.room")
         page.evaluate("call.join('svaram')")
         page.wait_for_function("window.call.published.length > 0")
@@ -108,6 +108,17 @@ def _aloud(server, code, *messages, way="ear"):
             page.evaluate("message => call.svaram(message)", {"ask": server.asks, **message})
 
     return go
+
+
+def about_to_ask(server, code):
+    """The screen to which "Ask the book" leads: no microphone is open yet."""
+    server.be(code, line=LINE)
+    return lambda page: (_tap(page, "go_on"), _tap(page, "ask"), page.wait_for_selector("[data-hold]"))
+
+
+def held_too_short(server, code):
+    go = about_to_ask(server, code)
+    return lambda page: (go(page), page.locator("[data-hold]").click(), page.wait_for_timeout(300))
 
 
 def asking_aloud(server, code):
@@ -128,7 +139,7 @@ def phone_asks(server, code):
     def go(page):
         page.evaluate("window.phone.answer = 'wait'")
         _tap(page, "go_on")
-        _tap(page, "ask")
+        asks_aloud(page, opens=False)
         page.wait_for_timeout(500)
 
     return go
@@ -140,7 +151,7 @@ def no_microphone(server, code):
     def go(page):
         page.evaluate("window.phone.answer = 'no'")
         _tap(page, "go_on")
-        _tap(page, "ask")
+        asks_aloud(page, opens=False)
         page.wait_for_selector(".asks textarea")
 
     return go
@@ -263,7 +274,12 @@ def _ahead(server, code, then):
 
 def asking_aloud_ahead(server, code):
     go = reading_ahead(server, code)
-    return lambda page: (go(page), _tap(page, "ask"), page.wait_for_selector(".open-now"))
+    return lambda page: (go(page), asks_aloud(page))
+
+
+def about_to_ask_ahead(server, code):
+    go = reading_ahead(server, code)
+    return lambda page: (go(page), _tap(page, "ask"), page.wait_for_selector("[data-hold]"))
 
 
 def typing_ahead(server, code):
@@ -354,7 +370,7 @@ def talking_is_over(server, code):
 def talking_does_not_work(server, code):
     server.be(code, line=LINE)
     server.why = {"ask": "calls"}
-    return lambda page: (_tap(page, "go_on"), _tap(page, "ask"), page.wait_for_selector(".headline"))
+    return lambda page: (_tap(page, "go_on"), asks_aloud(page, opens=False), page.wait_for_selector(".answer"))
 
 
 def talking_is_over_by_eye(server, code):
@@ -366,7 +382,7 @@ def talking_is_over_by_eye(server, code):
 def talking_does_not_work_by_eye(server, code):
     server.be(code, line=LINE, way="eye")
     server.why = {"ask": "calls"}
-    return lambda page: (_tap(page, "go_on"), _tap(page, "ask"), page.wait_for_selector("textarea"))
+    return lambda page: (_tap(page, "go_on"), asks_aloud(page, opens=False), page.wait_for_selector("textarea"))
 
 
 def no_more_questions(server, code):

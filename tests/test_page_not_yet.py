@@ -3,7 +3,7 @@ is, to whoever listens. And nothing goes on by itself."""
 
 import pytest
 
-from tests.page_alone_browser import alone, browser, has, opens, seen, tap  # noqa: F401
+from tests.page_alone_browser import alone, asks_aloud, browser, has, hold, opens, seen, tap  # noqa: F401
 from tests.page_alone_screens import LINE
 from tests.page_alone_texts import AHEAD, TYPED_ANSWER
 from tests.page_browser import LOW, PHONE, settle, until, wait_for
@@ -281,13 +281,14 @@ def test_where_no_place_is_named_there_are_no_minutes(alone, opens, which):  # n
 
 
 def aloud(alone, page, *messages):  # noqa: F811
-    tap(page, "ask")
+    asks_aloud(page)
     until(page, "window.call?.room")
     page.evaluate("call.join('svaram')")
     until(page, "call.published.length > 0")
     for message in ({"t": "thinking", "q": 7, "text": AHEAD["en"]}, *messages):
         page.evaluate("message => call.svaram(message)", {"ask": alone.asks, "q": 7, **message})
     page.wait_for_selector(".quoted")
+    page.mouse.up()
 
 
 HELD = {"t": "answer", "kind": "held", "text": sentence("en", "held_here"), "tells_at": LINE + 38}
@@ -299,7 +300,7 @@ def test_asked_aloud_it_is_the_same_and_said_once_more_it_stays(alone, opens):  
     tap(page, "go_on")
     aloud(alone, page, HELD)
     assert told(page) == [sentence("en", "held_here"), "About 4 minutes from here."]
-    assert wall(page) == [["speak", "Ask something else"], ["go_on", "Read on"]]
+    assert wall(page) == [["go_on", "Read on"], ["hold", "Hold to speak"]]
     page.evaluate("message => call.svaram(message)", {"ask": alone.asks, "t": "answer", "q": 7, "kind": "held", "text": HELD["text"]})  # "Again": the worker does not send the line a second time
     page.wait_for_timeout(200)
     assert told(page) == [sentence("en", "held_here"), "About 4 minutes from here."]
@@ -309,14 +310,14 @@ def test_asked_aloud_it_is_the_same_and_said_once_more_it_stays(alone, opens):  
 
 
 @pytest.mark.parametrize(("cards", "press"), [({"due": 3}, "shelf"), ({}, "cards")])
-def test_away_from_the_end_her_microphone_closes(alone, opens, cards, press):  # noqa: F811
-    """It is still open under an answer that Svaram says aloud."""
+def test_away_from_the_end_svaram_falls_silent(alone, opens, cards, press):  # noqa: F811
+    """No microphone is open under an answer that Svaram says aloud."""
     stands(alone, FIRST_BOOK, finished=False, cards=cards)
     page = opens()
     the_end(page, "ear")
     aloud(alone, page, {**HELD, "text": sentence("en", "held_nowhere"), "tells_at": None})
     live = "phone.tracks.filter((track) => track.readyState === 'live').length"
-    assert page.evaluate(live) == 1 and main(page)[0] == press
+    assert page.evaluate(live) == 0 and page.locator(f".wall [data-press={press}]").count() == 1
     tap(page, press)
     page.wait_for_timeout(300)
     assert page.evaluate(live) == 0 and alone.you["place"] != "asking" and page.evaluate("call.told.at(-1).t") == "hush"
@@ -335,7 +336,7 @@ def test_by_eye_what_she_said_aloud_is_asked_on_aloud_and_read_on_by_eye(alone, 
     assert wall(page) == [["speak", words["ask_more"]], ["go_on", READ_ON["eye"][code]]] and has_sign(page, "book")
     assert told(page) == [sentence(code, "held_in")] and page.evaluate(live) == 0
     tap(page, "speak")
-    page.wait_for_selector(".large-mic.open-now")
+    hold(page)
     assert page.evaluate(live) == 1 and page.locator("textarea").count() == 0
 
 

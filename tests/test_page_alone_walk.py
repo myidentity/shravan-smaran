@@ -3,7 +3,7 @@ reading, a question from the text, listening again to the end, and once more fro
 
 import pytest
 
-from tests.page_alone_browser import STILL, alone, browser, everything, opens, seen, settle, tap  # noqa: F401
+from tests.page_alone_browser import asks_aloud, STILL, alone, browser, everything, opens, seen, settle, tap  # noqa: F401
 from tests.page_browser import until, wait_for
 from tests.page_server import FIRST, a_night
 
@@ -18,13 +18,14 @@ def test_an_evening_alone(code, alone, opens):
     tap(page, "begin", "ear")
     wait_for(page, lambda: alone.you and alone.you["line"] >= FIRST + 1)
 
-    tap(page, "ask")
+    asks_aloud(page)
     until(page, "window.call?.room")
     page.evaluate("call.join('svaram')")
     until(page, "call.published.length === 1")
     for message in ({"t": "thinking", "q": 7, "text": "?"}, {"t": "answer", "q": 7, "text": "!", "kind": "answer"}):
         page.evaluate("message => call.svaram(message)", {"ask": alone.asks, **message})
     line = alone.you["line"]
+    page.mouse.up()
 
     tap(page, "go_on")
     wait_for(page, lambda: alone.you["place"] == "reading")
@@ -62,5 +63,5 @@ def test_an_evening_alone(code, alone, opens):
     tap(page, "pause")
     tap(page, "enough")
     page.wait_for_selector(".phone.home button[data-press=go_on]")  # she has finished the night once: how far she has come, and on from where she is
-    assert alone.made == 1 and alone.paid == 2 and len(alone.said("ask")) == 3 and len(alone.said("hello")) == 1
+    assert alone.made == 1 and alone.paid == 2 and len(alone.said("ask")) == 1 and len(alone.said("hello")) == 1
     assert "undefined" not in everything(page) and "null" not in everything(page)

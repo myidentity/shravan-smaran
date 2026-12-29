@@ -5,7 +5,7 @@ import re
 
 import pytest
 
-from tests.page_alone_browser import alone, browser, everything, has, opens, tap  # noqa: F401
+from tests.page_alone_browser import alone, asks_aloud, browser, everything, has, opens, tap  # noqa: F401
 from tests.page_alone_texts import a_book
 from tests.page_browser import LOW, until, wait_for
 from tests.page_second_book import FIRST_BOOK, SECOND_BOOK
@@ -131,7 +131,7 @@ def test_a_press_that_was_quicker_than_the_server_leads_to_the_field_and_says_no
 
     alone._take = tells_it_first
     page = reads(alone, opens, way)
-    tap(page, "ask")
+    asks_aloud(page, opens=False)
     page.wait_for_selector("textarea.ask")
     assert page.locator(".notice").inner_text() == "" and not has(page, "speak") and page.locator("h1").count() == 0
     until(page, "phone.tracks.every((track) => track.readyState === 'ended')")
@@ -139,12 +139,12 @@ def test_a_press_that_was_quicker_than_the_server_leads_to_the_field_and_says_no
 
 @WAYS
 @pytest.mark.parametrize(("code", "book"), [("en", SECOND_BOOK), ("kn", SECOND_BOOK), ("en", FIRST_BOOK), ("kn", FIRST_BOOK), ("hi", FIRST_BOOK)])
-def test_in_every_other_book_and_language_the_press_opens_the_microphone_and_one_may_speak_from_the_field(alone, opens, code, book, way):  # noqa: F811
+def test_in_every_other_book_and_language_the_press_leads_to_speaking_and_one_may_speak_from_the_field(alone, opens, code, book, way):  # noqa: F811
     page = reads(alone, opens, way, code=code, book=book, line={FIRST_BOOK: FIRST + 6, SECOND_BOOK: INSIDE}[book])
     assert page.evaluate(MICROPHONE) == 1
     tap(page, "ask")
-    page.wait_for_selector("button[data-press=done]:not([aria-disabled])")
-    assert page.evaluate("phone.asked.map((one) => one.tap)") == [True] and len(alone.said("ask")) == 1
+    page.wait_for_selector("[data-hold]")
+    assert page.evaluate("phone.asked") == [] == alone.said("ask")
     tap(page, "type")
     page.wait_for_selector("textarea.ask")
     assert page.locator("button[data-press=speak]").inner_text() == words_in(code)["alone"]["speak_instead"]
@@ -158,8 +158,7 @@ def test_whoever_turns_to_english_while_there_is_no_line_asks_aloud_as_ever(alon
     alone.deaf = True
     tap(page, "language", "en")
     tap(page, "go_on")
-    tap(page, "ask")
-    page.wait_for_selector("button[data-press=done]:not([aria-disabled])")
+    asks_aloud(page)
     assert len(page.evaluate("phone.asked")) == 1
 
 
@@ -184,6 +183,5 @@ def test_from_the_shelf_through_both_books_without_a_reload_each_is_asked_in_its
     to_the_shelf(page)
     tap(page, "open_book", FIRST_BOOK)
     tap(page, "go_on")
-    tap(page, "ask")
-    page.wait_for_selector("button[data-press=done]:not([aria-disabled])")
+    asks_aloud(page)
     assert len(alone.said("ask")) == 1 and re.search("[A-Za-z\u0c80-\u0cff]", page.locator("#app").inner_text()) is None

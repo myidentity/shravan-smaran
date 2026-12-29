@@ -18,13 +18,13 @@ const isAtItsEnd = (reader) => Boolean(reader.isAfterTheLastLine || (reader.way 
 /** The row of the milestone after the one that she has open, where she may open it. */
 const theNext = ({ rows, open }) => rows[rows.indexOf(open) + 1] ?? null;
 
-/** The main press. At an end it opens the next milestone, or is the end's own where none is here; anywhere else the book goes on from her line, or she goes back to her text. */
-export function leadsOn(reader, say) {
-  const goes = (word, value = null) => button({ press: "go_on", value, word, kind: "main", ...(reader.way === "eye" ? { sign: "book" } : { sign: "play", last: true }) });
+/** The main press, or a plain one where the main one is held (`screens/question.js`). At an end it opens the next milestone, or is the end's own where none is here; anywhere else the book goes on from her line, or she goes back to her text. */
+export function leadsOn(reader, say, kind = "main") {
+  const goes = (word, value = null) => button({ press: "go_on", value, word, kind, ...(reader.way === "eye" ? { sign: "book" } : { sign: "play", last: true }) });
   if (!isAtItsEnd(reader)) return goes(reader.way === "eye" ? say.letters("read_on") : say("not_yet.reads_on"));
   const next = theNext(reader);
   if (next) return goes(say("not_yet.open", { night: nightName(say, next.number) }), next.number);
-  return (reader.rests && onward(reader, say).main) ?? outOfIt(reader, say); // while the server has not said whether another one is here, the way out is what it always was
+  return (reader.rests && onward(reader, say).main) ?? outOfIt(reader, say, kind); // while the server has not said whether another one is here, the way out is what it always was
 }
 
 /** What stands under Svaram's sentence, or null: at an end what is to be said of the rest of the book, else the minutes. */

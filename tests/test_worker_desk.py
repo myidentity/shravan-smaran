@@ -47,7 +47,17 @@ def test_the_track_of_her_own_press_is_heard(room):
     play(walk())
 
 
-@pytest.mark.parametrize("name", ["microphone", "", "ask-", "ask-x", "ask-999", "ask-1 zibbledorf", "ASK-1", None])
+def test_the_name_of_the_track_says_whether_a_finger_holds_the_press(room):
+    async def walk():
+        here = room()
+        for name, held in (("held", True), ("ask", False)):
+            talk = here.desk.microphone_came(f"{name}-{press(room.db, ANNA)}")
+            assert talk is here.talks[-1] and talk.is_held is held
+
+    play(walk())
+
+
+@pytest.mark.parametrize("name", ["microphone", "", "ask-", "held-", "held-x", "ask-x", "ask-999", "ask-1 zibbledorf", "ASK-1", None])
 def test_a_track_with_another_name_is_not_heard_and_only_ids_are_logged(room, caplog, name):
     caplog.set_level(logging.DEBUG, logger="worker")
 

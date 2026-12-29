@@ -5,6 +5,7 @@ import { hearBackKey } from "../back_key.js";
 import { leadsToHelp, stopsForHelp } from "../help.js";
 import { appeared, pressed, tooEarly } from "../guard.js";
 import { colourBar } from "../bar.js";
+import { hearsHolds } from "../hold.js";
 import { put } from "../html.js";
 import { inThisLanguage } from "../clubs/ours.js";
 import { clubHere, keepFor, nameOfHerClub } from "../keep.js";
@@ -149,6 +150,8 @@ function run(button) {
 const layForTheKey = hearBackKey(app, run);
 const shelfStands = keepsShelf(app, reader.shelf, run);
 const pieceStands = keepsPiece(app);
+
+hearsHolds(app, { down: run, up: () => (reader.talk.letGo(), field?.focus({ preventScroll: true })), isDown: () => reader.talk.isHeld });
 
 app.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-press]");
