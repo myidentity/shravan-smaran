@@ -228,7 +228,7 @@ def test_a_card_is_silent_when_the_book_begins_and_the_book_while_a_card_is_read
 
 
 def test_at_the_nights_end_too_it_is_one_press_for_one_side(alone, opens):
-    alone.read(a_night(lines=8, seconds_a_line=0.4))
+    alone.read(a_night(lines=8, seconds_a_line=0.4), None)  # nothing after Milestone One is here
     alone.be("en", line=FIRST + 7, furthest=FIRST + 6).gives = NIGHT
     page = opens(script=AN_IPHONE + LISTENS)
     tap(page, "go_on")
