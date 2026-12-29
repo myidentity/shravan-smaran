@@ -73,7 +73,9 @@ def test_the_list_holds_31_names_and_each_stands_in_the_lines_the_first_28_as_th
     names = listed(list_of(BOOK), BOTH, "kn")
     assert len(names) == 31 and [name.spelled["kn"] for name in names][24:] == ["ಕೋಟೇಶ್ವರ", "ಕೋಟಿ", "ಚೆನ್ನಿಗ", "ಚೆನ್ನಯ", "ಒಕ್ಕಲಿಗ", "ಅನಿಲಜೆ", "ಏರಜೆ"]
     assert [name.spelled["en"] for name in load_names(names_file(BOOK))][28:] == ["Okkaliga", "Anilaje", "Eraje"]
-    before = json.dumps(json.loads(names_file(BOOK).read_text(encoding="utf-8"))[:28], ensure_ascii=False)
+    rows = json.loads(names_file(BOOK).read_text(encoding="utf-8"))[:28]
+    assert all(list(row["spelled"]) == ["kn", "en", "hi"] and row["spelled"].pop("hi") for row in rows)  # Hindi came later, and beside them
+    before = json.dumps(rows, ensure_ascii=False)
     assert hashlib.sha256(before.encode("utf-8")).hexdigest() == THE_FIRST_28
     assert {number for name in names if name.spelled["kn"] == "ಕೋಟಿ" for number in lines_of(name, KANNADA, names)} == {20087}
 
@@ -82,4 +84,4 @@ def test_no_command_puts_the_book_into_its_own_kannada(capsys):
     """Its Kannada is what was printed: nothing translates it, reads it a second time or writes it again."""
     before = frozen_file(1, BOOK).read_bytes()
     assert text.main(["--book", "koti_chennaya", "--lang", "kn", "--part", "1", "--yes", "--limit", "9999"], env={}, make_client=never_called) == 1
-    assert "is put into English only" in capsys.readouterr().err and frozen_file(1, BOOK).read_bytes() == before
+    assert "is put into English and Hindi only" in capsys.readouterr().err and frozen_file(1, BOOK).read_bytes() == before

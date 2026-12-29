@@ -178,7 +178,9 @@ TOLD = {
         prompts_stones.THE_STORY, prompts_stones.OF_THE_NIGHT, prompts_stones.BENGALI_TO_MIND, prompts_stones.WORDS_FOR_ENGLISH, prompts_stones.NOT_PLAIN,
         in_language={"hi": prompts_stones.FOR_HINDI},
     ),  # fmt: skip
-    "koti_chennaya": Told(prompts_koti.THE_STORY, prompts_koti.OF_THE_NIGHT, prompts_koti.KANNADA_TO_MIND, prompts_koti.WORDS_FOR_ENGLISH, prompts_koti.NOT_PLAIN),
+    "koti_chennaya": Told(
+        prompts_koti.THE_STORY, prompts_koti.OF_THE_NIGHT, prompts_koti.KANNADA_TO_MIND, prompts_koti.WORDS_FOR_ENGLISH, prompts_koti.NOT_PLAIN, prompts_koti.IN_LANGUAGE
+    ),
 }
 
 

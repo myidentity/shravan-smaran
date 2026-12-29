@@ -89,6 +89,17 @@ FIXED_WORDS = {
         Name({"bn": "টম্‌টম্‌", "hi": "टमटम"}, ("টম্‌টম্‌",)),  # his cart
         Name({"bn": "ঝিল্লি", "hi": "झींगुर"}, ("ঝিল্লি",)),  # crickets
     ),
+    ("koti_chennaya", "hi"): (
+        Name({"kn": "ದಂಡಿಗೆ", "hi": "पालकी"}, ("ದಂಡಿಗೆ",)),  # the palanquin
+        Name({"kn": "ಬೋವಿ", "hi": "कहार"}, ("ಬೋವಿ",)),  # its bearers
+        Name({"kn": "ಬೀಡು", "hi": "हवेली"}, ("ಬೀಡಿ",), not_in=(20076,)),  # the chief's great house; over line 20076 the model never used it, and it was put in by hand
+        Name({"kn": "ಚಾವಡಿ", "hi": "बैठक"}, ("ಚಾವಡಿ",)),  # the open hall of a house, where guests sit
+        Name({"kn": "ಬೈಲು", "hi": "मैदान"}, ("ಬೈಲ", "ಬೈಲಿ", "ಬೈಲು")),  # the open field: the one to play on, and those of the two villages
+        Name({"kn": "ಜೋಯಿಸ", "hi": "ज्योतिषी"}, ("ಜೋಯಿಸ",)),  # the astrologer
+        Name({"kn": "ಬಲ್ಲಾಯ", "hi": "ओझा"}, ("ಬಲ್ಲಾಯನ ",)),  # the diviner, who is no Ballala
+        Name({"kn": "ಕಾಣಿಕೆ", "hi": "भेंट"}, ("ಕಾಣಿಕ",)),  # the gift, to a god or to the minister
+        Name({"kn": "ಅಯ್ಯಾ", "hi": "साहब"}, ("ಅಯ್ಯಾ",)),  # how the two brothers call the minister
+    ),
 }
 
 
