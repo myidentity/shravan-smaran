@@ -8,7 +8,7 @@ from book.books import BOOKS
 from book.made import made_file, what_is_made
 from book.night import times_file
 
-BOOK, NUMBERS, MADE_IN = BOOKS["hungry_stones"], range(10053, 10101), ("en", "kn")
+BOOK, NUMBERS, MADE_IN = BOOKS["hungry_stones"], range(10053, 10101), ("en", "kn", "hi")
 
 
 @pytest.mark.parametrize("language", MADE_IN)

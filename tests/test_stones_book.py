@@ -13,7 +13,9 @@ from book.ledger import Ledger
 from book.made import made_file, what_is_made
 from book.names import names_for
 from book.night import lines_in, numbers_of, part_in, second_read_file, times_file
+from book.record import voices_of
 from book.rows import as_rows, batches, judge
+from book.say import VOICE
 from tests.stand_in import StandIn, written
 
 BOOK = BOOKS["hungry_stones"]
@@ -122,6 +124,14 @@ def test_the_only_one_who_lives_in_it_under_a_name_is_the_old_clerk():
 
 def test_what_its_part_is_called():
     assert json.loads((BOOK.folder / "night-01.called.json").read_text(encoding="utf-8")) == {"en": "The white palace", "kn": "ಬಿಳಿಯ ಅರಮನೆ", "hi": "सफ़ेद महल"}
+
+
+def test_in_hindi_too_the_stranger_begins_after_the_night_without_sleep():
+    lines = lines_in("hi", book=BOOK)
+    read = voices_of(BOOK, 1, 1, "hi", lines)
+    assert {number: pieces for number, pieces in read.items() if number < 10020} == {number: [(VOICE, lines[number])] for number in range(10001, 10020)}
+    assert {number: pieces for number, pieces in read.items() if number > 10019} == {number: [("rustom_en_suspense", lines[number])] for number in range(10020, 10053)}
+    assert "नींद नहीं आई" in lines[10019] and "जूनागढ़" in lines[10020]
 
 
 # The checks, each on lines of this book that are known to be bad.

@@ -78,13 +78,13 @@ in English and 8.5 in Kannada on those three lines, 9.2 and 7.4 on all lines of 
 has as one. **No person had heard the two voices side by side before they were put in.** In the second part every line is the stranger's, in the same voice, and the machine's ear heard each from beginning to end: 48 of 48 say their words in English, 48 of 48 in Kannada.
 
 **In Hindi the two were not tried on three lines beforehand:** they were measured on what was recorded. On all lines of the first part 9.9 semitones lie between them. Of the stranger's 33 lines there every second one
-was heard from beginning to end: 17 of 17 say their words.
+was heard from beginning to end: 17 of 17 say their words. No line of the second part was heard so in Hindi; the stranger lies 8.8 semitones from the storyteller there.
 
 ## What the machine's ear found
 
-The first part lasts 7 minutes 3 seconds in English, 8 minutes 3 in Kannada and 7 minutes 18 in Hindi, the second 7 minutes 31 and 7 minutes 49. What follows is, for English and Kannada, of the first recording, in one voice; the storyteller's lines are still the same, and code has found every line of the new files at its second.
+The first part lasts 7 minutes 3 seconds in English, 8 minutes 3 in Kannada and 7 minutes 18 in Hindi, the second 7 minutes 31, 7 minutes 49 and 7 minutes 22. What follows is, for English and Kannada, of the first recording, in one voice; the storyteller's lines are still the same, and code has found every line of the new files at its second.
 Every odd-numbered line was listened to for four seconds from the second where it
-should start. A start matches when 0.7 or more of the words heard are words said there: **26 of 26 matched in English, 26 of 26 in Kannada, 26 of 26 in Hindi.** In English and in Kannada the even lines among
+should start. A start matches when 0.7 or more of the words heard are words said there: **26 of 26 matched in English, 26 of 26 in Kannada, 26 of 26 in Hindi.** Of the second part in Hindi only every fourth line was listened for: 12 of 12 matched. In English and in Kannada the even lines among
 those put right by hand and the last line were heard too, and matched. With the English cut one line late on purpose, 0 of 20 did, so the check does see a wrong
 start. It says nothing about whether a translation is right, and no person has listened.
 
@@ -198,7 +198,8 @@ respect here), 10024 and 10046 (the word for the steps to the river also means h
 (the stomach is left out); in English 10002 (it does not say who took him for that), 10010 ("no claim to science", for "no knowledge of it") and 10048 ("the nearer
 hill", for "the hills near by"). In the second part, in English: 10055 (it halts), 10061 and 10062 (stiff), 10064, 10078 ("behind a horse" says what a carriage is), 10083 (the road is "tree-shadow-dense"), 10088 (the hall is a room here), 10089 ("paths", for passages) and
 10095 (it explains the nahabat, which the Bengali only names); in Kannada: 10056, 10061, 10067 (he looks behind the curtain, where he only would like to), 10068 (the close air is damp, and its last words hang loose), 10074 (the goddess is a ruinous woman),
-10078, 10080 (it does not say that something pulls) and 10098.
+10078, 10080 (it does not say that something pulls) and 10098. In Hindi, in the first part: 10009 (the stranger is spoken of without respect, as in the Bengali of this line), 10020 (it ends with a stop where the Bengali
+goes on), 10026 (a learned word for pleasure and luxury) and 10028 (long); in the second: 10058 (long), 10070 and 10081 (stiff) and 10083 (the palace is surrounded by hills, where it lies at their edge).
 
 ## The three cards of the first part
 
