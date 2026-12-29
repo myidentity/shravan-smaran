@@ -214,7 +214,7 @@ class StandInServer(HasCards, HasNights):
         self.loop.run_forever()
 
     async def _start(self):
-        app = web.Application()
+        app = web.Application(middlewares=[self._only_what_is_offered])
         self._more_addresses(app)
         self._card_addresses(app)
         app.router.add_get("/ws", self._socket)
@@ -232,6 +232,13 @@ class StandInServer(HasCards, HasNights):
         site = web.TCPSite(self.runner, "127.0.0.1", 0)
         await site.start()
         self.address = f"http://127.0.0.1:{site._server.sockets[0].getsockname()[1]}"
+
+    @web.middleware
+    async def _only_what_is_offered(self, request, handler):
+        """As in the server: whatever is fetched in a language that is not offered is not there, whether it has a file or none."""
+        if request.match_info.get("language", self.languages[0]) not in self.languages:
+            raise web.HTTPNotFound
+        return await handler(request)
 
     def _more_addresses(self, app):
         """For a stand-in that has more to serve than a club."""
