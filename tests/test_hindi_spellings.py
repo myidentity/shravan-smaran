@@ -69,3 +69,11 @@ def test_every_name_of_every_book_is_found_as_the_book_spells_it():
 def test_a_longer_name_is_no_shorter_one():
     [found] = names_in_it("भाऊराव घर आए।", "hi")
     assert found.spelled["en"] == "Bhaurao"
+
+
+def test_somebody_of_the_story_is_named_by_a_whole_word_in_hindi():
+    from book.reading import Night
+
+    night = Night()  # Ram listens to the story from the first line of Night Two on
+    assert night.names_somebody("श्याम रोया।", "hi", 400) and night.names_somebody("राम ने पूछा।", "hi", 400)
+    assert not night.names_somebody("यह रामायण की कथा है।", "hi", 400) and not night.names_somebody("उसे आराम मिला।", "hi", 400)
