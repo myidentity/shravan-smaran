@@ -3,11 +3,9 @@
 import asyncio
 import logging
 import sqlite3
-from collections import defaultdict
 from contextlib import contextmanager
 from dataclasses import dataclass
 
-from book.day import day_of
 from server.alone import NotNow
 from server.door_moves import DoorMoves
 from server.doors import SHUT
@@ -21,7 +19,6 @@ from worker.guard import NOT, OVER, PASSES
 
 log = logging.getLogger("server")  # numbers, never a name or a link
 
-LOOKS_AN_ADDRESS = 5  # in a day, at the names of clubs that anybody may find
 IN_THIS_ORDER = ("name", "about")  # the two are looked at: `DoorMoves.may_start` gives them so
 
 
@@ -42,7 +39,6 @@ class Starting:
         self._allowance = live.alone.allowance
         self._moves = DoorMoves(live.store, live.moves, self._allowance)
         self._presses = []
-        self._looked, self._day = defaultdict(set), None  # {the mark of an address: the words, as numbers that nobody can read, that were looked at for it today}
 
     def told(self, her):
         """What stands in `visit` beside the evening's: whether clubs are started here, in which one she is already, what day it is. `her`: her own row, or None."""
@@ -91,7 +87,6 @@ class Starting:
             raise NotNow("wait")
         mark = self._addresses.mark(page.address)
         words = self._moves.may_start(page.her, message, mark)
-        self._must_have_a_look_left(mark, words)
         press = _Press(page, page.word)
         self._presses.append(press)
         self._live.runs(self._looks_and_starts(press, message, words, asker_of(self._store, page.her, mark)))
@@ -117,17 +112,6 @@ class Starting:
         """A page says hello anew, on this line or on another. `word`: its own, as it has sent it."""
         for press in self._presses:
             press.is_over = press.is_over or press.word == word
-
-    def _must_have_a_look_left(self, mark, words):
-        """The same words are one look, however often nobody has answered."""
-        if all(self._live.guard.knows((text,)) for text in words if text):
-            return
-        if self._day != (today := day_of(self._clock())):
-            self._looked, self._day = defaultdict(set), today
-        looked, these = self._looked[mark], hash(words)
-        if these not in looked and len(looked) >= LOOKS_AN_ADDRESS:
-            raise NotNow("day")
-        looked.add(these)
 
     # At its door
 

@@ -7,7 +7,7 @@ import pytest
 
 from server.alone import NotNow
 from server.allowance import Allowance
-from server.evenings import EVENINGS_A_PERSON, EVENINGS_AN_ADDRESS, Evenings
+from server.evenings import Evenings
 from server.limits import Limits
 from server.settings import club_room
 from server.smaran.cards import NONE
@@ -157,23 +157,18 @@ def test_what_she_asked_comes_only_when_she_has_finished_herself(made):
 # How many, and what is left
 
 
-def test_one_person_begins_two_in_a_day_and_two_the_next(made):
-    assert (EVENINGS_A_PERSON, EVENINGS_AN_ADDRESS) == (2, 10)
-    for _ in range(EVENINGS_A_PERSON):
+def test_one_person_begins_as_many_in_a_day_as_they_like(made):
+    """There were two a day once: whoever wanted to see it a third time was sent away until the next."""
+    for _ in range(12):
+        assert made.evenings.can_begin()
         made.over(made.join(made.her)[2])
-    with pytest.raises(NotNow) as no:
-        made.join(made.her)
-    assert no.value.why == "evening"
-    made.days_pass(1)
-    assert made.join(made.her)
+    assert len(made.evenings.today()) == 12
 
 
-def test_one_address_begins_ten_whoever_they_are(made):
-    for _ in range(EVENINGS_AN_ADDRESS):
+def test_from_one_address_as_many_are_begun_whoever_they_are(made):
+    for _ in range(12):
         made.over(made.join(made.somebody())[2])
-    with pytest.raises(NotNow):
-        made.join(made.somebody())
-    assert made.join(made.somebody(), mark="another-mark")
+    assert len(made.evenings.today()) == 12
 
 
 def test_a_whole_visit_is_set_aside_and_what_is_not_used_is_given_back(tmp_path, made_night):

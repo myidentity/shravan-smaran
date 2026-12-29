@@ -261,7 +261,7 @@ India, 0 for Monday, and how many half hours of it are over, for the days and ho
 
 | `t` | With it | From | What the server does |
 |---|---|---|---|
-| `start_club` | `n`, `code`, `kind`: `"together"` or `"apart"`, `name`, `her`: `{name, colour}`, `friends`: `[{name, colour}]`, `hour`: `{days, half_hour}` or null | `visit` | makes the club, in one change: she is its inviter, by her own row if she has one; each of `friends` (none to eleven) is a row that waits at the door under its name and figure. Answers with `who`, if she was nobody yet, then `started` with `link`, then `ok`. `sorry` with `why`: `"clubs"` (three a person or ten an address today), `"in_club"`, `"hour"` (it is over meanwhile), `"name"` (her own first name, or the club's, has nothing to see in it) |
+| `start_club` | `n`, `code`, `kind`: `"together"` or `"apart"`, `name`, `her`: `{name, colour}`, `friends`: `[{name, colour}]`, `hour`: `{days, half_hour}` or null | `visit` | makes the club, in one change: she is its inviter, by her own row if she has one; each of `friends` (none to eleven) is a row that waits at the door under its name and figure. Answers with `who`, if she was nobody yet, then `started` with `link`, then `ok`. `sorry` with `why`: `"clubs"` (nobody new can begin from that address now: the top of new people), `"in_club"`, `"hour"` (it is over meanwhile), `"name"` (her own first name, or the club's, has nothing to see in it) |
 | `be` | `n`, `code`, `who`?, `name`?, `colour`?, `own`? | the club's address, from a browser that is nobody there yet | "This is me" at the door. `who`: the number of a name that waits: this browser has it from now on. Without it: somebody else, with `name` and `colour`. `own`: the secret of `/`, only if she has said that it was she who read here: then her own row comes, takes that name and figure, and the row that waited goes. Answers with `who`, unless `own` was given, then `state`. `sorry` with `why`: `"taken"`, `"full"`, `"in_club"` |
 | `set_hour` | `n`, `days`, `half_hour`, or neither for no day | `door`, from who started the club | keeps it, tells everybody |
 | `let_in_again` | `n`, `person` | `door`, from who started the club | frees a name: the row loses its browser and waits at the door again. Place and the night's cards stay; **what that person asked, and the cards of it, are deleted in the same change**, so that nobody who takes the name reads them. So is their place in every other book, and the first one is open |
@@ -425,7 +425,7 @@ A full club stands on the shelf no more, and stands there again when a place is 
 
 | `t` | With it | What the server does |
 |---|---|---|
-| `come_along` | `n`, `club`: its `id` | answers `ok` with `link`, the club's address, and only this does. `sorry` with `why`: `"gone"` (it does not stand there any more, or is full; `clubs` comes before it), `"in_club"`, `"day"` (ten a day from one address, counted in memory) |
+| `come_along` | `n`, `club`: its `id` | answers `ok` with `link`, the club's address, and only this does. `sorry` with `why`: `"gone"` (it does not stand there any more, or is full; `clubs` comes before it), `"in_club"` |
 | `ask_clubs` | `n`, `q`, `code`, `text` | as `ask_shelf` in "Asking the shelf", over the clubs: `ok`, and later `clubs_found`. The rupees and the tops are the same ones: one sum for asking, of books or of clubs |
 | `hear_shelf` | `n`, `code` | as there; the words of the recording go into the field |
 
@@ -440,7 +440,7 @@ A full club stands on the shelf no more, and stands there again when a place is 
 
 `start_club` with `"open": true` and `about` (a sentence, or null), from the same screen. It has no `friends`: nobody waits by name in such a club. **Its name and its sentence pass the guard before anything is written** (`worker/guard.py`): code looks for an address, a mail and a
 telephone number, then a model is asked whether it insults, asks for money, speaks of a body or of love-making, or names somebody in full. `sorry` with `why`: `"words"` (it cannot stand there; `which` says of which it is said, `"name"`, `"about"`, or `"her"`, her own first name), `"wait"` (the guard has not answered; pressed again
-in a minute it may have), `"day"` (five looks a day from one address are over). What has passed once is not looked at again, and neither the name nor the sentence of a club can be changed after its start.
+in a minute it may have), `"day"` (the rupees for it are used up today). What has passed once is not looked at again, and neither the name nor the sentence of a club can be changed after its start.
 
 `set_door` | `n`, `door` | from `door`, by whoever started a club with a `door` of the table | sets it. The one it has already: `ok`.
 
@@ -541,7 +541,7 @@ reached on the way, else null. `finished`: whether her own row, the one of `/`, 
   cards**, if she has none: `Cards.evening_is_over`, the only way to them beside the night's last line.
 - "Hers of today": made since five in the morning in India and not over. Evenings of an earlier day are deleted when the server starts and when a day turns, with their people and what
   was said, unless somebody has a page open in one. Her own row, her cards and the ledger stay.
-- **One person begins two evenings a day at most, one address ten.** Whoever becomes a person by "Join now" counts among the new people of that address.
+- How many evenings a day one person begins, or one address, is not counted: only the minutes and the rupees end them. Whoever becomes a person by "Join now" counts among the new people of that address.
 
 ### What the three say
 

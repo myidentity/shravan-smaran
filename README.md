@@ -173,7 +173,7 @@ words stand on the screen alone.
 To read with people you know, start a club: "Club" at the foot, then "Start a club of your own". You choose how you read ("Together"; "Apart, then we talk": each reads when it suits,
 and you meet to talk; or "Apart, and we write": no need to meet, see [Letters](#letters)), give the club a name, your own first name and the first names of who comes along, and, unless you write, a day and an hour. "Send the invitation" hands one sentence and the club's
 address to the phone's own sheet for sharing; where there is none, the sentence stands there to be copied. Whoever opens the address taps their name and comes in. A club holds twelve people,
-one person can start three a day and one address ten.
+and nobody counts how many you start.
 
 Whoever wants others to find the club chooses "Anybody may find this club" there, and gives no names: see [the shelf of clubs](#the-shelf-of-clubs).
 
@@ -440,7 +440,7 @@ Without `--sounds` Milestone One's cards are there, and cannot be heard. A card 
 
 ### What a day may use up
 
-Anybody who finds the address can ask, so there is a most for everything. A day begins at five in the morning in India (for a card it begins at midnight, also in India, wherever you are). When something is used up, the book still
+Anybody who finds the address can ask, so there is a most for all that costs minutes or rupees. How many evenings somebody begins, how many clubs they start or come along to, is not counted. A day begins at five in the morning in India (for a card it begins at midnight, also in India, wherever you are). When something is used up, the book still
 reads, by ear and by eye. Each number is an option of `run.py start`. What the keeper has read on [their page](#the-keepers-page) is counted apart, 20 rupees a day at most (`--rupees-for-scans`), and takes nothing from the readers:
 
 | What | One person who reads alone | One address | Everybody |

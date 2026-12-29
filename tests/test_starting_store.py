@@ -5,7 +5,7 @@ import pytest
 from server.allowance import Allowance
 from server.alone import NotNow
 from server.discussion_moves import ClubMoves
-from server.door_moves import CLUBS_A_PERSON, CLUBS_AN_ADDRESS, DoorMoves
+from server.door_moves import DoorMoves
 from server.figures import FIGURES
 from server.limits import Limits
 from server.moves import MOST_PEOPLE, PLACE_IS_KEPT, Full, Refused
@@ -148,34 +148,16 @@ def test_the_same_press_that_comes_twice_makes_one_club(made):
     assert (again.id, her.id, secret) == (club.id, made.id, None) and made.everything() == before
 
 
-def test_one_person_starts_three_clubs_a_day(made):
-    assert CLUBS_A_PERSON == 3
-
-    def starts_and_leaves():
-        """There is no way out of a club yet; the number holds all the same."""
-        club, *_ = made.starts(by=made.id, name=f"Club {made.clock()}", mark=f"{made.clock()}")
-        made.store.db.execute("UPDATE people SET club = home, home = NULL WHERE id = ?", (made.id,))
+def test_one_person_starts_as_many_clubs_a_day_as_they_like(made):
+    for number in range(12):
+        club, *_ = made.starts(by=made.id, name=f"Club {number}")
+        assert club.name == f"Club {number}" and club.made_by == made.id
+        made.store.db.execute("UPDATE people SET club = home, home = NULL WHERE id = ?", (made.id,))  # she has left it
         made.clock.now += 1
 
-    for _ in range(CLUBS_A_PERSON):
-        starts_and_leaves()
-    with pytest.raises(NotNow) as no:
-        starts_and_leaves()
-    assert no.value.why == "clubs"
-    made.clock.now += 24 * 3600
-    starts_and_leaves()
 
-
-def test_from_one_address_ten_clubs_are_started_a_day(made):
-    assert CLUBS_AN_ADDRESS == 10
-    for _ in range(CLUBS_AN_ADDRESS):
-        made.starts()
-        made.clock.now += 61
-    before = made.everything()
-    with pytest.raises(NotNow) as no:
-        made.starts()
-    assert no.value.why == "clubs" and made.everything() == before
-    made.starts(mark="another")
+def test_from_one_address_as_many_clubs_are_started(made):
+    assert len({made.starts(mark="there")[0].id for _ in range(12)}) == 12
 
 
 def test_whoever_becomes_somebody_by_it_counts_among_the_new_people_of_that_address(tmp_path, made_night):

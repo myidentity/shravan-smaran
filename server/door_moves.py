@@ -2,7 +2,6 @@
 change, made whole or not at all; all that decides it is looked at inside of it, so that of two who press at once only one can have a name, a figure or the last place.
 """
 
-from book.day import day_of
 from server.alone import NotNow
 from server.doors import SHUT, may_be_found
 from server.figures import figure_for
@@ -13,8 +12,6 @@ from server.names import clean_about, clean_name
 from server.ways import LETTERS, STARTED_ON_THE_PAGE, way_of
 from worker.contact import says_where
 
-CLUBS_A_PERSON = 3  # in a day
-CLUBS_AN_ADDRESS = 10
 THE_SAME_PRESS = 600.0  # seconds within which the same club from the same person is the press before, whose answer was lost
 
 
@@ -51,7 +48,6 @@ class DoorMoves:
             self.store.set_made_by(club, her)
             for friend, figure in friends:
                 self.store.add_at_door(club, friend, figure_for(self.store.people(club), figure), first, named=True)
-            self.store.add_address_club(self.allowance.day(), mark)
         return link, her, secret
 
     def is_made(self, her, wanted):
@@ -86,11 +82,6 @@ class DoorMoves:
     def _must_start_one(self, her, mark):
         if her is not None and self.club_of(self.store.person(her)):
             raise NotNow("in_club")
-        day = self.allowance.day()
-        if her is not None and sum(day_of(club.made_at) == day for club in self.store.started_by(her)) >= CLUBS_A_PERSON:
-            raise NotNow("clubs")
-        if self.store.clubs_from(day, mark) >= CLUBS_AN_ADDRESS:
-            raise NotNow("clubs")
         if her is None:
             try:
                 self.allowance.must_take_somebody_new(mark)

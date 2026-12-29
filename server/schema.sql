@@ -81,8 +81,8 @@ CREATE TABLE IF NOT EXISTS addresses (
   mark    TEXT NOT NULL,
   minutes REAL NOT NULL DEFAULT 0,            -- in calls, Svaram's counted
   people  INTEGER NOT NULL DEFAULT 0,         -- who became a person there
-  evenings INTEGER NOT NULL DEFAULT 0,        -- evenings at the banyan tree that were begun there
-  clubs   INTEGER NOT NULL DEFAULT 0,         -- clubs that were started there
+  evenings INTEGER NOT NULL DEFAULT 0,        -- not counted any more: always 0 for a new row
+  clubs   INTEGER NOT NULL DEFAULT 0,         -- the same
   PRIMARY KEY (day, mark)
 );
 CREATE TABLE IF NOT EXISTS day_key (

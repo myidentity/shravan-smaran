@@ -223,9 +223,6 @@ class Store(Counted):
     def set_made_by(self, club, person):
         self.db.execute("UPDATE clubs SET made_by = ? WHERE id = ?", (person, club))
 
-    def started_by(self, person):
-        return self.all("SELECT * FROM clubs WHERE made_by = ? AND kind <> 'evening'", person)
-
     def add_at_door(self, club, name, figure, first, *, inviter=False, named=False):
         """Somebody new, who has not begun. `named`: a name that waits for whoever it was given to."""
         return self.db.execute(

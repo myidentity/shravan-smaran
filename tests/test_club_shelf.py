@@ -236,16 +236,12 @@ async def test_a_word_that_is_none_leads_nowhere(shelf, word):
     assert (await page.press("come_along", club=word))["t"] == "sorry"
 
 
-async def test_ten_a_day_from_one_address_and_on_the_next_day_again(shelf):
-    shelf.opens("Late readers")
-    now = shelf.live.clock()
-    shelf.live.club_shelf._clock = lambda: now
+async def test_from_one_address_people_come_along_as_often_as_they_like(shelf):
+    club = shelf.opens("Late readers")
     page = await shelf.visit()
     word = page.state["shelf"]["clubs"][0]["id"]
-    assert [(await page.press("come_along", club=word))["t"] for _ in range(10)] == ["ok"] * 10
-    assert await page.press("come_along", club=word) == {"t": "sorry", "n": page.n, "why": "day"}
-    now += 24 * 60 * 60
-    assert (await page.press("come_along", club=word))["t"] == "ok"
+    for _ in range(12):
+        assert await page.press("come_along", club=word) == {"t": "ok", "n": page.n, "link": club.link}
 
 
 async def test_whoever_is_in_a_club_comes_along_to_no_other(shelf):

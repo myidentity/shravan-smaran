@@ -209,31 +209,14 @@ async def test_a_look_is_paid_by_whoever_starts_it_and_by_the_address(shelf):
     assert somebody.room.endswith(f"-{reader.number}") and somebody.room.startswith("entry-")
 
 
-async def test_five_looks_a_day_from_one_address_and_on_the_next_day_again(shelf):
-    now = shelf.live.clock()
-    shelf.live.starting._clock = lambda: now
+async def test_from_one_address_as_many_names_are_looked_at_as_somebody_tries(shelf):
     shelf.guard.answer = NOT
     page = await shelf.visit()
-    assert [(await shelf.starts(page, name=f"Readers {k}"))["why"] for k in range(6)] == ["words"] * 5 + ["day"]
-    assert len(set(shelf.looked_at()) - {ABOUT}) == 5
-    now += 24 * 60 * 60
-    assert (await shelf.starts(page, name="Readers 6"))["why"] == "words"
+    assert [(await shelf.starts(page, name=f"Readers {k}"))["why"] for k in range(12)] == ["words"] * 12
+    assert len(set(shelf.looked_at()) - {ABOUT}) == 12
 
 
-async def test_the_same_words_are_one_look_however_often_nobody_answers(shelf):
+async def test_the_same_words_can_be_sent_again_however_often_nobody_answers(shelf):
     shelf.guard.answer = NO_ANSWER
     page = await shelf.visit()
     assert [(await shelf.starts(page))["why"] for _ in range(7)] == ["wait"] * 7
-
-
-async def test_what_the_guard_knows_already_uses_up_none_of_the_five(shelf):
-    page = await shelf.visit()
-    shelf.guard.answer = NOT
-    shelf.guard.known = {(f"Readers {k}",) for k in range(6)} | {(ABOUT,)}
-    assert [(await shelf.starts(page, name=f"Readers {k}"))["why"] for k in range(6)] == ["words"] * 6
-
-
-async def test_a_name_that_it_knows_with_a_sentence_that_it_does_not_is_one_of_the_five(shelf):
-    page = await shelf.visit()
-    shelf.guard.answer, shelf.guard.known = NOT, {("Late readers",)}
-    assert [(await shelf.starts(page, about=f"For {k}"))["why"] for k in range(6)] == ["words"] * 5 + ["day"]

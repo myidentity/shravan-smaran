@@ -2,9 +2,7 @@
 there but whether anybody does. What is asked goes by the road of the shelf of books (`shelf.py`) to `worker/clubs_asked.py`, and is kept nowhere."""
 
 import secrets
-from collections import Counter
 
-from book.day import day_of
 from server.alone import NotNow
 from server.doors import OURS
 from server.limits import CLUBS
@@ -17,7 +15,6 @@ from server.ways import way_of
 from worker.shelf import FOUND, NONE
 from worker.spending import AtTheShelf
 
-ALONG_AN_ADDRESS = 10  # in a day
 A_WORD = 8  # bytes
 
 
@@ -25,9 +22,8 @@ class ClubShelf:
     """`live`: the `Live` that this belongs to. `addresses`: whence a page comes."""
 
     def __init__(self, live, addresses):
-        self._live, self._store, self._moves, self._clock, self._addresses = live, live.store, live.moves, live.clock, addresses
+        self._live, self._store, self._moves, self._addresses = live, live.store, live.moves, addresses
         self._words = {}  # {the number of a club: the random word by which its row is called}, until the server stops
-        self._along, self._day = Counter(), None  # {the mark of an address: how often it was given an address of a club today}
         self._asking = getattr(live.alone.written, "clubs", None)  # a `worker.clubs_asked.ClubsAsked`; a stand-in for the answers in writing may have none
         self._road = live.alone.shelf.beside(self._asking, self._found)
         if self._asking:
@@ -140,12 +136,4 @@ class ClubShelf:
         if club is None:
             self.tell(page)
             raise NotNow("gone")
-        self._must_be_left(self._addresses.mark(page.address))
         return club.link
-
-    def _must_be_left(self, mark):
-        if self._day != (today := day_of(self._clock())):
-            self._along, self._day = Counter(), today
-        if self._along[mark] >= ALONG_AN_ADDRESS:
-            raise NotNow("day")
-        self._along[mark] += 1

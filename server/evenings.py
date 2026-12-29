@@ -7,8 +7,6 @@ from server.alone import NotNow
 from server.settings import club_room
 from worker.handover import forget_said
 
-EVENINGS_A_PERSON = 2  # in a day
-EVENINGS_AN_ADDRESS = 10
 NONE_NOW = "evening"  # what the page is told, whichever of the reasons it is
 
 
@@ -40,14 +38,11 @@ class Evenings:
         """Whether she has come to the end of Night One herself, at her own book or in a club. `her`: the number of her own row, which no evening moves."""
         return self.store.person(her).furthest >= self.night.nights[0].last
 
-    def can_begin(self, her, mark):
-        """Whether an evening may be begun now. `her`: her own row, or None for nobody yet."""
-        today = self.today()
-        open_ones = [club for club in today if club.over_at is None]
+    def can_begin(self):
+        """Whether an evening may be begun now, by whoever it is and however many they have begun today."""
+        open_ones = [club for club in self.today() if club.over_at is None]
         return (
             self.night.evening() is not None
-            and sum(club.made_by == her for club in today if her is not None) < EVENINGS_A_PERSON
-            and self.store.evenings_from(self.allowance.day(), mark) < EVENINGS_AN_ADDRESS
             and self.allowance.a_visit_is_left(open_ones)
             and self.rupees_are_left([club_room(club.link) for club in open_ones])
         )
@@ -62,7 +57,7 @@ class Evenings:
         with self.store.change():
             if her is None:
                 self.allowance.must_take_somebody_new(mark)
-            if not self.can_begin(her, mark):
+            if not self.can_begin():
                 raise NotNow(NONE_NOW)
             day, now, secret = self.allowance.day(), self.clock(), None
             if her is None:
@@ -75,7 +70,6 @@ class Evenings:
             club, visitor = self.store.add_evening(her, code, first, self.night.last, page, now + self.count_seconds, now)
             self.store.set_seen(visitor, now)
             self.store.set_mark(visitor, mark)
-            self.store.add_address_evening(day, mark)
         if secret:
             self.allowance.somebody_began(mark)
         return her, secret, club, visitor

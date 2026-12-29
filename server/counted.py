@@ -29,14 +29,8 @@ class Counted:
     def add_new_person(self, day, mark):
         self._add_to_address(day, mark, "people", 1)
 
-    def add_address_club(self, day, mark):
-        self._add_to_address(day, mark, "clubs", 1)
-
     def add_address_minutes(self, day, mark, minutes):
         self._add_to_address(day, mark, "minutes", minutes)
-
-    def add_address_evening(self, day, mark):
-        self._add_to_address(day, mark, "evenings", 1)
 
     def _add_to_address(self, day, mark, column, more):
         self.db.execute(
@@ -49,16 +43,6 @@ class Counted:
         """(minutes, new people) that came from there this day."""
         row = self.one("SELECT minutes, people FROM addresses WHERE day = ? AND mark = ?", day, mark)
         return (row.minutes, row.people) if row else (0.0, 0)
-
-    def clubs_from(self, day, mark):
-        """How many clubs were started from there this day."""
-        row = self.one("SELECT clubs FROM addresses WHERE day = ? AND mark = ?", day, mark)
-        return row.clubs if row else 0
-
-    def evenings_from(self, day, mark):
-        """How many open evenings were begun from there this day."""
-        row = self.one("SELECT evenings FROM addresses WHERE day = ? AND mark = ?", day, mark)
-        return row.evenings if row else 0
 
     # The minutes of the calls
 
