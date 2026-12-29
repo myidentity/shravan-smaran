@@ -3,6 +3,11 @@ word, shyness and shame, an aunt, a vow. `python -m tests.letters` puts each int
 
 A road is taken where, of its twenty-four, nobody's "I" is another's, no name of the story is changed, no fact is turned round (one told wrong stays wrong) and no word of the task stands in a letter. How
 many say something else is counted beside that, and told. They are read by the AI that builds this app, which wrote them too; no reader of Hindi or of Kannada has read a line.
+
+What came, on 29 December. From English into Hindi 1 of 24 said something else: "I am 62" made a man of the writer. From Hindi into English 2: "me too" came as "I like it too", and that nobody at home spoke of
+being poor as that nobody does. No zero fell, and both roads were taken. From Hindi into Kannada 2: "have you read it to the end?" came as "have I?", and over one letter stood a sentence of the model's own. From
+Kannada into Hindi 3: ten rounds of the tree came as seven, the mother of the story as the writer's own, and one letter lost its first half. On each of these two a zero fell: no letter is put from the one
+into the other. No name of the story was changed on any road. After that, and not measured again, code writes both ends of a verb by itself, and takes no letter with a heading over it or a part of it gone.
 """
 
 FRIENDS = ("Meera", "Nikhil", "मीरा", "निखिल", "ಮೀರಾ", "ನಿಖಿಲ್")
