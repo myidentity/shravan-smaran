@@ -42,7 +42,7 @@ def rows_in(text):
         last = int(row[1])
         if last in rows:
             faults[last] = "the number was given twice"
-        rows[last] = row[2]
+        rows[last] = re.sub(rf"^{last}\t\s*", "", row[2])  # a model that is asked for a number and a tab sometimes writes both twice
     return rows, faults
 
 
