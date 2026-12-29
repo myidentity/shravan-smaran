@@ -137,10 +137,14 @@ LINES_AT_ONCE = 250  # a choice holds 255 at most
 
 # How two people are related is asked in Kannada with a word that says "what must she become to them?", and was answered so: "She becomes the mother of Koti and Chennaya". Only where it ends the
 # question: "ಏನಾಗಬೇಕು ಅಂತ ಆಸೆ?" does ask what somebody wants to become.
-ASKS_HOW_RELATED = re.compile(r"ಏನಾಗಬೇಕು[\s?.!]*$")
+# Hindi asks it with "लगना", which is "to seem" as well: "उनकी क्या लगती है?" asks who she is to them, "उसे क्या लगता है?" what he thinks.
+ASKS_HOW_RELATED = re.compile(r"ಏನಾಗಬೇಕು[\s?.!]*$|(?:का|की|के)\s+(?:क्या|कौन)\s+लगत(?:ा|ी|े)(?:\s+(?:है|हैं|थी|थीं|था|थे))?[\s?.!।]*$")
 HOW_RELATED = (
     '\n\nIn this question "ಏನಾಗಬೇಕು" asks how the one is related to the other: "What is she to them?" Say what somebody is to the other, as in "She is their mother.", and not what anybody becomes or '
     "has to become."
+)
+HOW_RELATED_IN_HINDI = (
+    '\n\nIn this question "लगना" asks how the one is related to the other: "What is she to them?" Say what somebody is to the other, as in "She is their mother.", and not how anybody seems or looks.'
 )
 
 WITHOUT_IT = (
@@ -235,7 +239,7 @@ def told_to(ask, question, night, notebook):
         others=about.others,
         about=about.text((ask.language,)),
         lines=_lines(night, ask.line, ask.language),
-    ) + about.beside(question, words["language"]) + (HOW_RELATED if ASKS_HOW_RELATED.search(question) else "")
+    ) + about.beside(question, words["language"]) + _how_related(question)
     messages = [{"role": "system", "content": instruction}]
     for earlier, answer, line in exchanges:
         answer = answer or night.up_to(line, ask.language)[line]
@@ -248,6 +252,12 @@ def told_to(ask, question, night, notebook):
         question, messages, state, _questions(question), words["language"], ask.language, who, heard if ask.in_writing else everything,
         SHEET.format(others=about.others, about=about.text()), book, proves,
     )  # fmt: skip
+
+
+def _how_related(question):
+    if not ASKS_HOW_RELATED.search(question):
+        return ""
+    return HOW_RELATED if "ಏನಾಗಬೇಕು" in question else HOW_RELATED_IN_HINDI
 
 
 def _in_writing():
