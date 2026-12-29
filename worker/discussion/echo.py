@@ -3,9 +3,10 @@ its own letters. So where the letters differ the sounds are compared: only the c
 """
 
 import re
+import unicodedata
 from difflib import SequenceMatcher
 
-from book.languages import INDIAN_SCRIPTS
+from book.languages import DANDAS, INDIAN_SCRIPTS
 from worker.echo_guard import what_is_hers
 
 SOUNDS_ALIKE = 0.9  # looked at with typed lines only: echoes were above it, and of the book's own lines next to none
@@ -34,11 +35,12 @@ def what_is_theirs(heard, said):
 
 def is_in_other_letters(text, other, alike=lambda sounds: SOUNDS_ALIKE):
     """Whether `other` holds the very words of `text`, written in the letters of another language. `alike(sounds)`: how much alike so many sounds have to be."""
-    return _is_indian(text) != _is_indian(other) and _sounds_alike(_sounds(text), _sounds(other), alike)
+    return _scripts(text) != _scripts(other) and _sounds_alike(_sounds(text), _sounds(other), alike)
 
 
-def _is_indian(text):
-    return any(ord(letter) in INDIAN_SCRIPTS for letter in text)
+def _scripts(text):
+    """Which of the Indian scripts stand in it: none, where all of it is in Latin letters. Hindi and Kannada are as strange to each other as either is to English."""
+    return {ord(letter) // A_SCRIPT for letter in text if ord(letter) in INDIAN_SCRIPTS and letter not in DANDAS}
 
 
 def _sounds_alike(heard, said, alike):
@@ -51,7 +53,7 @@ def _sounds_alike(heard, said, alike):
 
 
 def _sounds(text):
-    text = SOFT_C.sub("s", text.lower())
+    text = SOFT_C.sub("s", unicodedata.normalize("NFC", text).lower())  # NFC parts a letter of Hindi from the dot under it, so that each stands in the table
     for together, sound in WRITTEN_TOGETHER:
         text = text.replace(together, sound)
     sounds = ""
