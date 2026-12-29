@@ -80,7 +80,7 @@ def test_what_it_has_told_is_not_caught_at_its_end(text):
 def test_its_name_tells_nothing_to_whoever_has_only_finished_the_first_one():
     """It stands beside its moon before it is begun. As part of anything else the ball is closed until it is told."""
     called = json.loads((BOOK.folder / "night-02.called.json").read_text(encoding="utf-8"))
-    assert called == {"en": "The ball game", "kn": "ಚೆಂಡಾಟ"} and told_too_early(called["en"], 20000) == []
+    assert called == {"en": "The ball game", "kn": "ಚೆಂಡಾಟ", "hi": "गेंद का खेल"} and told_too_early(called["en"], 20000) == []
     assert told_too_early("It is about the ball game.", LAST_OF_ONE) == [A_BALL] and told_too_early("The ball game ends in a quarrel.", LAST_OF_ONE) == [A_BALL]
 
 

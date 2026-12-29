@@ -22,7 +22,7 @@ SECONDS_A_LINE = 1.0
 LATER = {"kn": 1.5}  # lines: the Kannada takes so much longer over its first, so each after it begins later than the English one that follows
 TWO, TWO_FIRST, TWO_LAST, TWO_PART = "night-02", 14, 21, 1
 LATER_IN_TWO = {"kn": 2.5}
-UNHEARD = {"en": 2, "mr": 3}  # line 2 has no Kannada, line 3 neither Kannada nor English
+UNHEARD = {"en": 2, "mr": 3}  # line 2 has neither Kannada nor Hindi, line 3 not even English
 
 LINES = {
     "mr": {n: f"ओळ {n} मराठी." for n in range(1, LAST + 1)},
@@ -53,7 +53,19 @@ LINES = {
         12: "ಅದು ಬಾವಿಯನ್ನು ತೆರೆಯುತ್ತದೆ ಎಂದಳು.",
         13: "ಅವರು ನೀರು ಕುಡಿದರು.",
     },
-    "hi": {n: f"पंक्ति {n}." for n in range(1, LAST + 1)},
+    "hi": {
+        1: "घर के पीछे एक कुआँ था।",
+        4: "श्याम को पीतल की एक चाबी मिली।",
+        5: "उसने उसे चटाई के नीचे छिपा दिया।",
+        6: "माँ ने देखा कि चटाई खिसकी हुई है।",
+        7: "उसने कुछ नहीं कहा।",
+        8: "उस रात बारिश हुई।",
+        9: "कुआँ ऊपर तक भर गया।",
+        10: "श्याम ने पूछा, चाबी किस काम की है।",
+        11: "माँ हँस पड़ी।",
+        12: "वह बोली, इससे कुआँ खुलता है।",
+        13: "और उन्होंने पानी पिया।",
+    },
     "te": {n: f"వాక్యం {n}." for n in range(1, LAST + 1)},
 }
 LINES_OF_TWO = {
@@ -78,11 +90,20 @@ LINES_OF_TWO = {
         20: "ಹಾಗೆ ಏಕೆ ಮಾಡಿದೆ ಎಂದು ಶ್ಯಾಮ ಕೇಳಿದ.",
         21: "ಅದು ಅಳುತ್ತಿತ್ತು, ಅದಕ್ಕೆ ಎಂದಳು.",
     },
-    "hi": {n: f"पंक्ति {n}." for n in range(TWO_FIRST, TWO_LAST + 1)},
+    "hi": {
+        14: "अगले साल पहाड़ी पर एक दीया खड़ा था।",
+        15: "साँझ को भिका उन्हें नाव में ले गया।",
+        16: "दीया लाल हुआ, फिर बुझ गया।",
+        17: "नाव में एक बच्चा रोया।",
+        18: "माँ ने उसे गोद में उठा लिया।",
+        19: "बच्चा सो गया।",
+        20: "श्याम ने पूछा, तुमने ऐसा क्यों किया।",
+        21: "माँ बोली, क्योंकि वह रो रहा था।",
+    },
     "te": {n: f"వాక్యం {n}." for n in range(TWO_FIRST, TWO_LAST + 1)},
 }
 WHO_IN_TWO = "Bhika is a boatman."
-CALLED = {"en": "The lamp on the hill", "kn": "ಗುಡ್ಡದ ದೀಪ"}
+CALLED = {"en": "The lamp on the hill", "kn": "ಗುಡ್ಡದ ದೀಪ", "hi": "पहाड़ी का दीया"}
 WITH_SOUND = ("en", "kn", "hi")
 WHO = "Shyam is a boy. Mother is his mother."
 

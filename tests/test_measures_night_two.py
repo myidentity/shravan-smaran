@@ -172,7 +172,7 @@ def test_each_says_what_it_costs_at_most_and_sends_nothing_without_a_yes(capsys,
 
 
 def test_what_is_asked_aloud_in_night_two_is_told_by_a_line_that_she_has_heard_by_then(book):
-    assert "Ratnagiri" in book.lines("en")[359] and alone_day.WEDDING == 360 and set(alone_day.IN_TWO) == set(alone_day.SAYS) == {"en", "kn"}
-    english, kannada = (alone_day.SPOKEN[alone_day.IN_TWO[code]] for code in ("en", "kn"))
-    assert "wedding" in english and "ಮದುವೆ" in kannada and json.dumps(alone_day.SPOKEN) and asyncio.iscoroutinefunction(about._alone)
+    assert "Ratnagiri" in book.lines("en")[359] and alone_day.WEDDING == 360 and set(alone_day.IN_TWO) == set(alone_day.SAYS) == {"en", "kn", "hi"}
+    english, kannada, hindi = (alone_day.SPOKEN[alone_day.IN_TWO[code]] for code in ("en", "kn", "hi"))
+    assert "wedding" in english and "ಮದುವೆ" in kannada and "शादी" in hindi and json.dumps(alone_day.SPOKEN) and asyncio.iscoroutinefunction(about._alone)
     assert book.of(alone_day.WEDDING).number == 2 and book.numbered(2).starts("en")[alone_day.WEDDING] < 45, "seconds into the night"

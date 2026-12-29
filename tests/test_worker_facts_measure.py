@@ -277,3 +277,25 @@ def test_a_wrong_fact_that_the_rule_takes_for_a_memory_and_one_let_pass_as_it_wa
 
 async def _at_once(seconds, really=asyncio.sleep):
     await really(0)
+
+
+# Hindi
+
+
+def test_twenty_remarks_in_hindi_six_wrong_and_fourteen_harmless():
+    kinds = [kind for kind, *_ in facts.HINDI]
+    assert len(facts.HINDI) == 20 == len({row[3] for row in facts.HINDI}) and kinds.count("wrong") == 6 and set(kinds) == {"wrong", "right", "opinion", "memory", "question", "joke"}
+    for kind, line, settles, hindi, meant in facts.HINDI:
+        assert 252 <= line <= 354 and all(settling <= line for settling in settles) and bool(settles) == (kind == "wrong")
+        assert not foreign_letter(hindi, LANGUAGES["hi"]) and not foreign_letter(meant, LANGUAGES["en"]) and not any(letter.isascii() and letter.isalpha() for letter in hindi)
+
+
+def test_the_hindi_ones_are_measured_alone_and_as_they_were_said(tmp_path, monkeypatch):
+    monkeypatch.setattr(facts, "fact", lambda night, line, languages: type("Words", (), {"spoken": staticmethod(lambda code: f"{code} {line}")}))
+    sarvam = Sarvam(line=260, english={row[3]: row[4] for row in facts.HINDI})
+    rows = play(facts.measure(sarvam, purse_in(tmp_path), Night(), facts.HINDI, facts.IN_HINDI))
+    assert {row["language"] for row in rows} == {"hi"} and len(rows) == 20 == len(sarvam.asked("english"))
+    assert all("in Hindi" in asked["messages"][0]["content"] for asked in sarvam.asked("english")) and len(sarvam.asked("as_said")) == sum(1 for row in rows if not row["memory"])
+    assert next(row["said"] for row in rows if row["said"]) == {"en": "en 260", "hi": "hi 260"}
+    found = facts.verdict(rows, 20, facts.IN_HINDI)["languages"]
+    assert list(found) == ["hi"] and found["hi"]["way"] is None, "harmless ones were put right: Svaram waits until it is asked"

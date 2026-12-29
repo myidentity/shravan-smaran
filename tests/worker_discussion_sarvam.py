@@ -8,7 +8,7 @@ from tests.stand_in import refused, written
 from tests.worker_stand_ins import AT_ONCE
 
 HID = "Shyam hid the key in the well."  # what a friend has wrong: it was under the mat, line 5
-ACROSS = {"English": "She put it into English.", "Kannada": "ಅವಳ ಮಾತು ಕನ್ನಡದಲ್ಲಿ."}  # what a line for another's page comes to, where a test says nothing else
+ACROSS = {"English": "She put it into English.", "Kannada": "ಅವಳ ಮಾತು ಕನ್ನಡದಲ್ಲಿ.", "Hindi": "उसकी बात हिन्दी में।"}  # what a line for another's page comes to, where a test says nothing else
 ANSWER = "en\tHe hid it under the mat.\nkn\tಅವನು ಅದನ್ನು ಚಾಪೆಯ ಕೆಳಗೆ ಬಚ್ಚಿಟ್ಟ."
 WRONG = {  # a remark that is put right with line 5
     "claim": 0.9, "read": 0.95, "whole": 0.95, "right": 0.05, "line": 5, "sure": 0.8, "none": 0.05, "before": 0.1,

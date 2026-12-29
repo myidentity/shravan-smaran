@@ -94,8 +94,9 @@ class Across:
             log.info("discussion %s: what was said is put onto no page: less than Rs %s is left", self._record.number, LEFT_FOR_QUESTIONS)
             return
         names, words = names_met(self._night, self._record.line()), words_given(self._night, said.language, into)
-        friends = tuple(self._record.names().values())
-        text = await put_across(said.text, said.language, into, names, friends, said.at + IN_TIME, self._requests, words)
+        friends = self._record.names()
+        speaker = friends.get(said.person) or ""
+        text = await put_across(said.text, said.language, into, names, tuple(friends.values()), said.at + IN_TIME, self._requests, words, speaker=speaker)
         readers = [person for person in readers if person in self._there and self._language_of(person) == into]
         if text and readers:
             self._tell("put_across", readers, person=said.person, language=said.language, text=text, said=said.text)

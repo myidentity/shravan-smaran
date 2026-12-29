@@ -22,8 +22,8 @@ READ_HERE = ("shyamchi_aai", "hungry_stones", "koti_chennaya")
 MEERA = spending.AtTheShelf("entry-x-own-1", "mark-1")
 EXAMPLES = [(one["id"], code, says) for one in SHELF.examples for code, says in one["says"].items() if code in ABOUT_WORDS]  # the languages in which it can be asked
 WROTE = {  # what a model may write of each: of two of them there is much that no sentence may say (`worker/kept_back.py`)
-    "shyamchi_aai": {"en": "To hear with your own mother.", "kn": "ನಿಮ್ಮ ಅಮ್ಮನ ಜೊತೆ ಕೇಳಲು."}, "hungry_stones": {"en": "A ghost story in an old white palace.", "kn": "ಹಳೆಯ ಬಿಳಿ ಅರಮನೆ, ಒಂದು ದೆವ್ವದ ಕಥೆ."},
-    "koti_chennaya": {"en": "An old folk tale about a woman who can heal.", "kn": "ಪಂಜೆ ಮಂಗೇಶರಾವ್ ಬರೆದ ಹಳೆಯ ಜನಪದ ಕಥೆ."},
+    "shyamchi_aai": {"en": "To hear with your own mother.", "kn": "ನಿಮ್ಮ ಅಮ್ಮನ ಜೊತೆ ಕೇಳಲು.", "hi": "अपनी माँ के साथ सुनने के लिए।"}, "hungry_stones": {"en": "A ghost story in an old white palace.", "kn": "ಹಳೆಯ ಬಿಳಿ ಅರಮನೆ, ಒಂದು ದೆವ್ವದ ಕಥೆ.", "hi": "पुराने सफ़ेद महल की एक भूत की कहानी।"},
+    "koti_chennaya": {"en": "An old folk tale about a woman who can heal.", "kn": "ಪಂಜೆ ಮಂಗೇಶರಾವ್ ಬರೆದ ಹಳೆಯ ಜನಪದ ಕಥೆ.", "hi": "पंजे मंगेश राव की लिखी पुरानी लोककथा।"},
 }  # fmt: skip
 RHYME, SONGS = ("alice", "Rhymes and a white rabbit."), ("gitanjali", "Quiet songs full of rain.")
 
@@ -33,7 +33,7 @@ class Desk:
         into = [] if language == "en" else [written("In English")]
         self.sarvam, self.wire = AtTheShelf(writings=[*into, chose(*books)], checks=[sure] if sure else []), Wire({"query: ": beside(*near)})
         self.language, self.told = language, []
-        self.asking = Asking(self.sarvam, self.wire.way(), Turns(5), Spending(purse_in(folder), Limits(), lambda: 1_798_000_000.0), 20, vectors=HERE, here=here)
+        self.asking = Asking(self.sarvam, self.wire.way(), Turns(5), Spending(purse_in(folder), Limits(), lambda: 1_798_000_000.0), 20, vectors=HERE, here={language: here})
 
     def asks(self, text="A rhyme"):
         async def whole():
@@ -103,6 +103,15 @@ def test_where_one_of_them_can_be_read_none_is_named_beside_them(desk, first):
 def test_a_book_that_was_chosen_and_is_not_of_that_kind_counts_as_not_brought(desk):
     told = desk(("shyamchi_aai", "alice"), ("shyamchi_aai", "A boy and his mother."), RHYME, sure=held({"shyamchi_aai": 0.1}, shyamchi_aai=0.9, alice=0.9)).asks()
     assert [one["id"] for one in told["books"]] == ["alice"] and told["near"] == "shyamchi_aai"
+
+
+def test_what_can_be_read_is_asked_of_the_language_of_whoever_asks(desk):
+    """A book that lacks something in Hindi is not here for whoever reads Hindi, and is for the others."""
+    book, _, text = next(one for one in EXAMPLES if one[0] == "koti_chennaya" and one[1] == "hi")
+    asks = desk(("gitanjali", book), SONGS, language="hi")
+    asks.asking._here = {"en": READ_HERE, "hi": ("shyamchi_aai",)}
+    told = asks.asks(text)
+    assert [one["id"] for one in told["books"]] == ["gitanjali"] and told["near"] == "shyamchi_aai"
 
 
 def test_where_nothing_suits_none_is_named(desk):

@@ -7,8 +7,9 @@ import re
 import pytest
 
 from book.night import text_file
+from tests.made_cards import CARDS
 from tests.made_hindi import opened, with_hindi
-from tests.made_night import FIRST, LAST, TWO_FIRST
+from tests.made_night import CALLED, FIRST, LAST, LINES, TWO_FIRST
 from tests.made_second import SECOND_FIRST, two_books_in
 from tests.server_visitor import Visitor
 from tests.server_web import running
@@ -78,7 +79,7 @@ async def test_with_it_somebody_alone_begins_in_it_and_reads_both_milestones_and
         page = await server.reader(way="eye", language="hi")
         assert page.state["languages"] == ALL and page.you["language"] == "hi" and page.numbers == (FIRST, FIRST - 1)
         await page.press("read_far", first=FIRST, last=LAST)
-        assert [night["called"] for night in page.state["nights"]] == [None, "पहाड़ी का दीया"]
+        assert [night["called"] for night in page.state["nights"]] == [None, CALLED["hi"]]
         assert (await page.press("go_on", way="eye", night=2))["t"] == "ok" and page.you["line"] == TWO_FIRST
         assert (await page.press("go_on", way="eye", book=SECOND))["t"] == "ok" and page.you["line"] == SECOND_FIRST
         for address in ("/night/hi.json", "/night/2/hi.json", "/sound/hi.m4a", f"/book/{SECOND}/sound/1/hi.m4a", "/card-sound/hi/1/front.m4a"):
@@ -91,7 +92,7 @@ async def test_the_cards_come_in_it_and_are_the_same_three(tmp_path, books):
         await page.press("read_far", first=FIRST, last=LAST)
         await page.press("cards")
         cards = (await _told(page, "cards"))["cards"]
-        assert [card["question"] for card in cards] == ["पंक्ति 5", "पंक्ति 9", "पंक्ति 12"] and [card["quote"] for card in cards] == ["पंक्ति 5।", "पंक्ति 9।", "पंक्ति 12।"]
+        assert [card["question"] for card in cards] == [CARDS[k]["question"]["hi"] for k in (0, 2, 3)] and [card["quote"] for card in cards] == [LINES["hi"][line] for line in (5, 9, 12)]
         await page.press("leave")
         await page.press("language", code="en")
         assert (await page.press("cards"))["t"] == "ok"
@@ -178,4 +179,4 @@ async def test_what_is_offered_is_said_before_the_line_is_open_and_in_no_other_p
     async with running(tmp_path, books, **ON) as server:
         async with server.http.get(server.address + "/night/hi.json") as answer:
             told = json.loads(await answer.text())
-        assert told["language"] == "hi" and set(told["lines"].values()) == {f"पंक्ति {number}।" for number in range(FIRST, LAST + 1)}
+        assert told["language"] == "hi" and told["lines"] == {str(number): LINES["hi"][number] for number in range(FIRST, LAST + 1)}

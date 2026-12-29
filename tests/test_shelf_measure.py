@@ -125,6 +125,21 @@ async def test_all_forty_two_are_asked_as_the_app_asks_and_all_that_came_is_kept
     assert "BELOW  en: where nothing suits nothing comes, 4 of 4: 0" in said and "\nen: the middle of the times" in said
 
 
+async def test_the_ten_in_hindi_are_counted_and_have_no_bars(tmp_path, capsys):
+    kept, kit = [], kit_in(tmp_path, Wire({"query: ": beside("hungry_stones", "gitanjali", "alice", "godaan", "devdas")}))
+    usual = kit.client._write
+
+    async def write(**request):
+        kit.client.writings[:] = [chose(("hungry_stones", "पुराने महल की कहानी।")) if "response_format" in request else written("In English")]
+        return await usual(**request)
+
+    kit.client.chat.completions = write
+    kit.client.checks[:] = [held(hungry_stones=0.9)] * 10
+    await measure_whole(kit, ("hi",), kept.extend)
+    said = capsys.readouterr().err
+    assert len(kept) == 10 and "hi: 3 of 10 are right" in said and "BELOW" not in said, "the three examples, whose books code puts first"
+
+
 async def test_one_asking_says_what_each_request_cost_and_takes_words_of_ones_own(tmp_path, capsys):
     kept = []
     kit = kit_in(tmp_path, Wire({"query: ": beside("alice")}), [chose(("alice", "A girl in a strange land."))], [held(alice=0.9)])

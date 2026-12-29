@@ -28,6 +28,10 @@ A_DAY = 24 * 60 * 60.0
 HEART_MARK = "\ufe0f"  # it makes an emoji of the sign before it
 NEW_LINES = re.compile("\r\n|[\r\v\f\x1c-\x1e\x85\u2028\u2029]")
 FLAGS = re.compile("(\U0001f3f4[\U000e0030-\U000e007a]{2,6}\U000e007f)")  # a black flag, and in marks that nobody sees whose it is
+HINDI, MARATHI = "hi", "mr"
+ONLY_MARATHI = frozenset("आहे आहेत आहेस आणि मला तुला माझा माझी माझे माझ्या तुझा तुझी तुझे आम्ही आम्हाला तुम्ही तुम्हाला झाला झाली झाले झालं नाहीत नव्हता नव्हती होतं म्हणाली म्हणाला म्हणजे".split())
+ONLY_HINDI = frozenset("है हैं हूँ हूं नहीं मैं मैंने मुझे हमें और था थी थीं थे में".split())
+ENDS_OF_A_WORD = ".,;:!?।॥\"'“”‘’()…-"
 PICTURES = range(0x1F000, 0x1FB00)  # an emoji that is newer than this Python has no kind here yet
 
 
@@ -52,9 +56,16 @@ def _is_seen(character):
 
 def language_of(words, hers, ready):
     """Which language a letter is in: that of her page, unless it has letters of another Indian script that can be chosen and none of her own. Latin letters decide nothing,
-    for people type Kannada in them. Of two such scripts it is the one with more letters."""
+    for people type Kannada in them. Of two such scripts it is the one with more letters. Marathi has Hindi's letters: it is known by its words, also on a page in Hindi."""
     found = {code: _letters_of(words, code) for code in dict.fromkeys((hers, *ready))}
-    return hers if found[hers] or not any(found.values()) else max(found, key=found.get)
+    language = hers if found[hers] or not any(found.values()) else max(found, key=found.get)
+    return MARATHI if language == HINDI and found[HINDI] and _is_marathi(words) else language
+
+
+def _is_marathi(words):
+    """It has a word that only Marathi has, and none that only Hindi has: somebody who writes Hindi may tell what was said in the other."""
+    found = {word.strip(ENDS_OF_A_WORD) for word in words.split()}
+    return bool(found & ONLY_MARATHI) and not found & ONLY_HINDI
 
 
 def _letters_of(words, code):
