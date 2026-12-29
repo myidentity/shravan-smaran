@@ -12,12 +12,12 @@ PAPER = {
     "stopped": f"{BOOK} ask enough go_on",
     "stopped_at_a_long_line": f"{BOOK} ask enough go_on",
     "the_end": "leave read restart ask shelf",
-    # she reads herself; under the text "From the beginning"
-    "reading_myself": f"{BOOK} restart ask",
-    "listened_up_to_here": f"{BOOK} restart ask",
+    # she reads herself; "From the beginning" comes under the text with its end, or where the line is dead: before that the next milestone may come there
+    "reading_myself": f"{BOOK} ask",
+    "listened_up_to_here": f"{BOOK} ask",
     "reading_without_a_connection": f"{BOOK} restart ask",
-    "reading_ahead": f"{BOOK} restart read_far ask",
-    "the_end_of_the_text": f"{BOOK} restart ask shelf",
+    "reading_ahead": f"{BOOK} read_far ask",
+    "the_end_of_the_text": f"{BOOK} restart ask",  # its sheet comes when the last line has stood there for a second
     # a question aloud
     "phone_asks": "back type done",
     "asking_aloud_before_a_word": "back type done",
@@ -38,11 +38,11 @@ PAPER = {
     "typing_ahead": "back speak read_far send",
     "typed_while_listening": "back hear_it type go_on",
     "a_long_answer_while_listening": "back hear_it type go_on",
-    "asked_on_the_page": "back restart hear_it type go_on",
-    "a_long_answer_on_the_page": "back restart hear_it type go_on",
-    "asked_on_the_page_not_yet": "back restart type go_on",
-    "the_books_line_alone": "back restart type go_on",
-    "asked_ahead": "back restart hear_it read_far type go_on",
+    "asked_on_the_page": "back hear_it type go_on",
+    "a_long_answer_on_the_page": "back hear_it type go_on",
+    "asked_on_the_page_not_yet": "back type go_on",
+    "the_books_line_alone": "back type go_on",
+    "asked_ahead": "back hear_it read_far type go_on",
     # it cannot be asked
     "no_microphone": "back speak send",
     "talking_is_over": "back go_on type",
