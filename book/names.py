@@ -52,6 +52,19 @@ FIXED_WORDS = {
         Name({"mr": "बोट", "kn": "ಹಡಗು"}, ("बोट",)),  # the steamer
         Name({"mr": "ओवी", "kn": "ಓವಿ"}, ("ओवी", "ओव्या")),  # the women's verse
     ),
+    # For Hindi too the AI that wrote this code chose them: पड़ाव, which is the boat's own word, is what the app calls a milestone in Hindi.
+    (FIRST.key, "hi"): (
+        Name({"mr": "प्रदक्षिणा", "hi": "परिक्रमा"}, ("प्रदक्षिणा",)),  # a round of something holy
+        Name({"mr": "वड", "hi": "बरगद"}, ("वडाला", "वडावर")),  # the banyan
+        Name({"mr": "आत्या", "hi": "बुआ"}, ("आत्या",)),  # a father's sister
+        Name({"mr": "वन्सं", "hi": "दीदी"}, ("वन्सं",)),  # what his mother calls her
+        Name({"mr": "वन्संच्या", "hi": "ननद"}, ("वन्संच्या",)),  # what she is to his mother: a husband's sister
+        Name({"mr": "पडाव", "hi": "नाव"}, ("पडाव",), not_in=(407,)),  # the rowing boat; in line 407 somebody is seasick
+        Name({"mr": "बोट", "hi": "जहाज़"}, ("बोट",)),  # the steamer
+        Name({"mr": "दीपस्तंभ", "hi": "दीपस्तंभ"}, ("दीपस्तंभ", "दीपगृह")),  # the lighthouse, as the part is called too
+        Name({"mr": "ओवी", "hi": "ओवी"}, ("ओवी",)),  # the women's verse
+        Name({"mr": "ओव्या", "hi": "ओवियाँ"}, ("ओव्या",)),  # and several
+    ),
     ("hungry_stones", "kn"): (
         Name({"bn": "প্রাসাদ", "kn": "ಅರಮನೆ"}, ("প্রাসাদ",)),  # the palace, as the part is called too
         Name({"bn": "মাশুল", "kn": "ಸುಂಕ"}, ("মাশুল",)),  # the duty on cotton
