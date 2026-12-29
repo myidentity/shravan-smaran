@@ -45,6 +45,10 @@ LANGUAGES = {
 }
 
 
+EVERYWHERE = ("en", "kn")  # everything of the app is here in these two: a book or a part that lacks one of them is here for nobody
+BESIDE = ("hi",)  # and these may be offered beside them (`server/limits.py`, `languages`): what lacks one of these is only not here for whoever reads it
+
+
 def foreign_letter(text, language):
     """The first letter of `text` that belongs to another script than the language's own, or None.
 

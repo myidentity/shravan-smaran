@@ -83,6 +83,17 @@ def test_the_words_that_kannada_writes_the_same_stand_in_these_lines():
     }  # fmt: skip
 
 
+def test_the_words_that_hindi_writes_the_same_stand_in_these_lines_of_both_parts():
+    words, where = FIXED_WORDS[("hungry_stones", "hi")], {}
+    for number, line in (ONE | BENGALI).items():
+        for name in found_in(number, line, words):
+            where.setdefault(name.spelled["hi"], []).append(number)
+    assert where == {
+        "महल": [10024, 10026, 10031, 10058, 10083], "महसूल": [10021, 10030, 10074, 10098], "रुई": [10021, 10025, 10074, 10098], "हॉल": [10084, 10086, 10088, 10093, 10100],
+        "शुस्ता": [10068, 10071], "हैट": [10078, 10083, 10099], "टमटम": [10099], "झींगुर": [10065],
+    }  # fmt: skip
+
+
 def test_none_of_the_words_that_are_new_with_it_stands_in_a_line_of_the_first_part():
     """What the model was told for the first part, and what is asked of its text, is what it was: two words."""
     assert {number: [name.spelled["kn"] for name in found_in(number, line, FIXED)] for number, line in ONE.items() if found_in(number, line, FIXED)} == {

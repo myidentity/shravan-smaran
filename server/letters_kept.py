@@ -87,11 +87,12 @@ def _marks_for(nights):
 
 
 class LettersKept:
-    """`book`: the nights that are here. `most_a_day`: letters that one person may send in a day, after whichever night, those taken back counted (`limits.letters_a_person`)."""
+    """`book`: the nights that are here. `most_a_day`: letters that one person may send in a day, after whichever night, those taken back counted (`limits.letters_a_person`).
+    `ready`: the languages in which somebody may be in a club that writes; left out, all that can be chosen."""
 
-    def __init__(self, store, book, clock, most_a_day):
+    def __init__(self, store, book, clock, most_a_day, ready=None):
         self._store, self._book, self._clock, self._most_a_day = store, book, clock, most_a_day
-        self.ready = book.ready()
+        self.ready = book.ready() if ready is None else ready
 
     # The wall
 

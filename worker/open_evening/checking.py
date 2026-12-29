@@ -12,11 +12,11 @@ TIMES = 5
 AT_ONCE = 1  # turns: each asks three things at the same moment, and Sarvam refuses the sixth
 
 
-async def how_often(turns, night, client, purse, times):
+async def how_often(turns, languages, night, client, purse, times):
     """[{turn, language, times, put_right, settled_by: the lines, failed}], one for each turn and language. It is not said which should be which."""
     rows, taking_turns = [], asyncio.Semaphore(AT_ONCE)
     for turn in turns:
-        for language in night.ready():
+        for language in languages:
             looks = await asyncio.gather(*(_look(turn, language, night, client, purse, taking_turns) for _ in range(times)))
             lines = [line for line in looks if type(line) is int]
             rows.append({

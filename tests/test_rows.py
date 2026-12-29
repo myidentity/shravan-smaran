@@ -61,6 +61,10 @@ def test_a_number_given_twice_is_refused():
     assert ask.asked[1][0] == [2]
 
 
+def test_a_number_that_the_model_wrote_twice_in_one_row_is_not_read_aloud():
+    assert rows_in("411\t411\tThe water was lapping.\n412\t412 people came.") == ({411: "The water was lapping.", 412: "412 people came."}, {})
+
+
 def test_words_outside_the_rows_refuse_the_row_before_them():
     ask = answers("1\ta\nand the rest of it\n2\tb", "1\ta and the rest of it")
     assert ask_until_good(ask, [1, 2], no_fault)[1] == "a and the rest of it"

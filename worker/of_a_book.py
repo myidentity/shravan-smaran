@@ -6,7 +6,8 @@ import re
 from dataclasses import dataclass
 
 from book.books import FIRST
-from worker.whose_mother import KANNADA, WORDS
+from book.hindi import BEGINS, ENDS, freely
+from worker.whose_mother import HINDI, KANNADA, WORDS
 
 # The first book: Shyam tells it, and says "my mother".
 
@@ -26,15 +27,34 @@ THEIRS = {
     "en": "kins(?:man|men)|relatives?|cousins?|companions?|servants?|clerk|palace|house|residence|office|job|post|work|chair|horse|chest|room"
     "|cook|carriage|cart|hat|report|hall|salary|dinner|father|breast|body|shoulders?",  # these are the second part's
     "kn": "ಸಂಬಂಧಿ|ಬಂಧು|ಸೇವಕ|ಗುಮಾಸ್ತ|ಅರಮನೆ|ಮನೆ|ಕಚೇರಿ|ಕೆಲಸ|ಕುರ್ಚಿ|ಕುದುರೆ|ಎದೆ|ಕೋಣೆ|ಅಡುಗೆಯವ|ಗಾಡಿ|ಹ್ಯಾಟ್|ವರದಿ|ಸಭಾಂಗಣ|ಸಂಬಳ|ಊಟ|ದೇಹ|ಹೆಗಲ",
+    "hi": "रिश्तेदार|संबंधी|साथी|नौकर|सेवक|मुंशी|क्लर्क|किरानी|महल|घर|मकान|दफ़्तर|कार्यालय|नौकरी|काम(?! (?:आ|की ))|कुर्सी|घोड़ा|घोड़े|छाती|सीना|सीने|कमरा|कमरे"
+    "|रसोइया|रसोइये|रसोइए|बावर्ची|गाड़ी|ताँगा|ताँगे|टोपी|टोप|रिपोर्ट|हॉल|तनख़्वाह|वेतन|खाना|खाने|भोजन|पिता|शरीर|बदन|कंधा|कंधे|कंधों",
 }
 HAPPENED_THERE = f"{HAPPENED}|drove|called|ordered|reached|startled|burst|became"
 # In Kannada what somebody did ends in ದೆ or ತೆ after "I". "It is", "it does", "with", "again" and "story" end so too.
 DID = r"(?:(?<!ಇ)(?<!ತ್ತ)ದೆ|(?<!್)(?<!ಜೊ)(?<!ಕ)(?<!ವಿ)ತೆ)(?:ನು|ವು)?"
+# In Hindi "मैंने" is always followed by what somebody did. After "मैं" it is one of these, and of nobody else who comes in between ("मैं नहीं जानती कि वह कहाँ गया"); after "मुझे" what befell one.
+WENT = (
+    "(?:था|थी|थे|थीं|गया|गयी|गई|गए|गये|आया|आयी|आई|आए|आये|बैठा|बैठी|बैठे|सोया|सोई|सोए|लौटा|लौटी|लौटे|उठा|उठी|उठे|हँसा|हँसी|हँसे|हँस पड़ा|पड़ा|पड़ी|पड़े|पहुँचा|पहुँची|पहुँचे|चला|चली|चले|निकला|निकली|निकले|लगा|लगी|लगे|रुका|रुकी|रुके"
+    "|मिला|मिली|मिले|ठहरा|ठहरी|ठहरे|भागा|भागी|भागे|गिरा|गिरी|गिरे|डरा|डरी|डरे|मुड़ा|मुड़ी|मुड़े|मुस्कुराया|मुस्कुराई|मुस्कराया|चौंका|चौंकी|जीता|जीते|जीती|हारा|हारे|हारी|खेला|खेले|खेली)"
+)
+NOBODY_ELSE = f"(?:(?!{BEGINS}(?:कि|जो|वह|वे|उस|उसे|उसने|उन्हें|उन्होंने|{freely('जहाँ|कहाँ')}|कब|क्यों|कैसे|कौन|क्या){ENDS})[^.?!।,])*?"
+I_DID = rf"{BEGINS}(?:{freely('मैंने|हमने')}{ENDS}|(?:{freely('मैं')}|हम)\s{NOBODY_ELSE}{BEGINS}{freely(WENT)}{ENDS})"
+IT_BEFELL_ME = rf"{BEGINS}(?:मुझे|मुझको|{freely('हमें')}|हमको)\s{NOBODY_ELSE}{BEGINS}(?:{freely(WENT)}|दिया|दी|दिए|हुआ|हुई|हुए){ENDS}"
+MINE_OR_YOURS = "मेरा|मेरे|मेरी|हमारा|हमारे|हमारी|तेरा|तेरे|तेरी|तुम्हारा|तुम्हारे|तुम्हारी|आपका|आपके|आपकी"
+
+
+def _of_mine_in_hindi(theirs):
+    """Whatever of theirs is called mine or yours, with at most one word in between that says how it is."""
+    return rf"{BEGINS}(?:{MINE_OR_YOURS})\s+(?:[{HINDI}]+[ाेी]\s+)?(?:{freely(theirs)}){ENDS}"
+
+
 THEIR_WORDS = {
     "en": re.compile(rf"\b(?:my|your|our)\s+(?:\w+\s+)?(?:{THEIRS['en']})\b|\b(?:I|we)\s+(?:\w+ly\s+|never\s+)?(?:(?:did|could)(?:\s+not|n['’]t)\s+\w+|{HAPPENED_THERE})\b", re.IGNORECASE),
     "kn": re.compile(
         rf"(?<![{KANNADA}])(?:(?:ನನ್ನ|ನಮ್ಮ|ನಿಮ್ಮ|ನಿನ್ನ)\s+(?:[{KANNADA}]+\s+)?(?:{THEIRS['kn']})|ನಾ(?:ನು|ವು)\s[^.?!।]*?{DID}(?![{KANNADA}])|(?:ನನಗೆ|ನಮಗೆ)\s[^.?!।]*?(?:ಲಿಲ್ಲ|ಯಿತು|ತ್ತು)(?![{KANNADA}]))"
     ),
+    "hi": re.compile(f"{_of_mine_in_hindi(THEIRS['hi'])}|{I_DID}|{IT_BEFELL_ME}"),
 }
 
 # The third: a storyteller tells it and never says "I"; whoever speaks in it does, between quotation marks.
@@ -48,11 +68,14 @@ OF_THE_CHIEFS_COUNTRY = {  # the second row of each: what the second milestone b
     "|uncle|ball|ox|oxen|fields?|Kambula|seeds?|coconuts?|astrologer|house|homes?|hands?",
     "kn": "ಮಗಳು|ಗಂಡ|ಹೆಂಡತಿ|ತಾಯಿ|ಅಣ್ಣ|ತಂಗಿ|ಮಕ್ಕಳು|ಮಂತ್ರಿ|ನಾಯಕ|ಅಧಿಕಾರಿ|ಆಳುಗಳು|ದಂಡಿಗೆ|ಪಾದ|ಕಾಲು"
     "|ಮಾವ|ಚೆಂಡ|ಎತ್ತ|ಗದ್ದೆ|ಕಂಬುಳ|ಬೀಜ|ತೆಂಗಿನ|ಜೋಯಿಸ|ಮನೆ|ಕೈ",
+    "hi": "बेटी|बेटियाँ|पति|पत्नी|माँ|माता|भाई|भाइयों|बहन|बहनें|बेटा|बेटे|बेटों|बच्चा|बच्चे|बच्चों|जुड़वाँ|मंत्री|सरदार|मुखिया|नायक|अधिकारी|कहार|कहारों|नौकर|नौकरों|सेवक|सेवकों|पालकी|डोली|पैर|पैरों|पाँव|कोख|गर्भ"
+    "|मामा|चाचा|गेंद|बैल|बैलों|खेत|खेतों|कंबुला|कंबुळा|कंबळ|बीज|नारियल|ज्योतिषी|घर|हाथ|हाथों",
 }
 THEY_DID = f"healed|won|lost|played|ploughed|sowed|sent|beat|{HAPPENED}"
 THE_CHIEFS_WORDS = {
     "en": re.compile(rf"\b(?:my|your|our)\s+(?:\w+\s+)?(?:{OF_THE_CHIEFS_COUNTRY['en']})\b|\b(?:I|we)\s+(?:\w+ly\s+|never\s+)?(?:(?:did|could)(?:\s+not|n['’]t)\s+\w+|{THEY_DID})\b", re.IGNORECASE),
     "kn": re.compile(rf"(?<![{KANNADA}])(?:(?:ನನ್ನ|ನಮ್ಮ|ನಿಮ್ಮ|ನಿನ್ನ)\s+(?:[{KANNADA}]+\s+)?(?:{OF_THE_CHIEFS_COUNTRY['kn']})|ನಾ(?:ನು|ವು)\s[^.?!।]*?{DID}(?![{KANNADA}]))"),
+    "hi": re.compile(f"{_of_mine_in_hindi(OF_THE_CHIEFS_COUNTRY['hi'])}|{I_DID}"),
 }
 IN_QUOTES = re.compile(r"“[^”]*”|\"[^\"]*\"|‘[^’]*’(?!\w)")  # what somebody in the book says, in their own words
 
@@ -102,7 +125,7 @@ and a turn of the story before a feeling: what happens to him, what he does, wha
 
 Each title is a small sentence that says who does what: "The boy hides a key".""",
         says_quotes=True,
-        says_i=((10001, {"en": "The traveller", "kn": "ಪ್ರಯಾಣಿಕ"}), (10020, {"en": "The stranger", "kn": "ಅಪರಿಚಿತ"})),
+        says_i=((10001, {"en": "The traveller", "kn": "ಪ್ರಯಾಣಿಕ", "hi": "यात्री"}), (10020, {"en": "The stranger", "kn": "ಅಪರಿಚಿತ", "hi": "अजनबी"})),
         adds="say something that no line tells, or say of one person what the lines tell of another",
     ),
     "koti_chennaya": OfABook(

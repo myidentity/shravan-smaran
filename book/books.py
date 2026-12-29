@@ -137,7 +137,7 @@ BOOKS = {
                 1: OneNight(1, parts={1: STONES.lines}, read=1, taken=STONES),
                 2: OneNight(2, parts={1: STONES_TWO.lines}, read=1, taken=STONES_TWO),
             },
-            into=("en", "kn"),
+            into=("en", "kn", "hi"),
             at_once=7,
             apart="hungry_stones",
             printed=Printed(
@@ -153,7 +153,7 @@ BOOKS = {
             original="kn",
             line=20001,
             nights={1: OneNight(1, parts={1: KOTI.lines}, read=1, taken=KOTI), 2: OneNight(2, parts={1: KOTI_TWO.lines}, read=1, taken=KOTI_TWO)},
-            into=("en",),
+            into=("en", "hi"),
             at_once=11,
             apart="koti_chennaya",
             scanned=Scanned(

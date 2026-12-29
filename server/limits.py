@@ -1,14 +1,17 @@
 """How much may be used up: every number, and the option that changes it. The server and the worker take the same ones, and
-`run.py` hands them on, so that both count by the same. A few things more that both must know stand here too: in which languages
+`run.py` hands them on, so that both count by the same. A few things more that both must know stand here too: which languages may be chosen, and where; in which languages
 an answer in writing is only the book's own line, in which Svaram speaks in a talk only when it is asked, and from which language into which
 what somebody says aloud in a talk is put onto the others' pages.
 """
 
 from dataclasses import dataclass, fields
 
+from book.languages import BESIDE, EVERYWHERE
 from book.sarvam import Plain
 
 DIRECTIONS = ("kn-en", "en-kn")  # from which language into which: those that were measured (`tests/aloud.py`), and there are no others
+# Where somebody may be with a language that is offered beside those of `EVERYWHERE`, once it is offered at all: in a club that writes and on the shelf of clubs, in a club that meets, at the open evening.
+CLUBS, TALKS, EVENINGS = PLACES = ("clubs", "talks", "evenings")
 
 
 @dataclass(frozen=True)
@@ -46,7 +49,19 @@ class Limits:
     rupees_for_scans: float = 20.0
     only_the_book_in: str = ""
     only_when_asked_in: str = ""  # a language in which one harmless remark is corrected in the measure (`tests/facts.py`) belongs here
+    languages: str = ",".join(EVERYWHERE)
+    languages_of_clubs: str = ",".join(EVERYWHERE)
+    languages_of_talks: str = ",".join(EVERYWHERE)
+    languages_of_evenings: str = ",".join(EVERYWHERE)
     put_across: str = ",".join(DIRECTIONS)  # from Kannada into English too, although that missed its bar (`tests/aloud.py`): a decision
+
+    def offered(self):
+        """The languages that somebody who reads alone may choose, where everything is here in them (`book.reading.Night`)."""
+        return _codes(self.languages)
+
+    def offered_in(self, place):
+        """The same in one of `PLACES`: none that is not offered to whoever reads alone."""
+        return tuple(code for code in _codes(getattr(self, f"languages_of_{place}")) if code in self.offered())
 
     def only_the_book(self):
         """The codes of these languages."""
@@ -97,6 +112,10 @@ WHAT = {
     "rupees_for_scans": "rupees at Sarvam that reading scans may cost in a day, on the keeper's page alone; they are no part of the rupees of the day",
     "only_the_book_in": "languages, like kn or kn,mr, in which an answer in writing is the book's own line and nothing that a model wrote",
     "only_when_asked_in": "languages in which Svaram puts nobody right by itself in a talk: what is said in them is written down and not checked",
+    "languages": "languages that may be chosen: en,kn or en,kn,hi. One that is offered beside en and kn is there only where every file of it is, and takes nothing from the others",
+    "languages_of_clubs": "the same in a club that writes, and on the shelf of clubs; none that --languages does not have",
+    "languages_of_talks": "the same in a club that meets",
+    "languages_of_evenings": "the same at the open evening",
     "put_across": "from which language into which what somebody says aloud in a talk is put, for the pages of those who read that one; empty: it is put onto nobody's page",
 }
 
@@ -112,6 +131,10 @@ def limits_of(args):
     limits = Limits(**{field.name: getattr(args, field.name) for field in fields(Limits)})
     if wrong := next((one for one in _codes(limits.put_across) if one not in DIRECTIONS), None):
         raise Plain(f"--put-across takes {' and '.join(DIRECTIONS)}, with a comma between them, or nothing: “{wrong}” is neither.")
+    for name in ("languages", *(f"languages_of_{place}" for place in PLACES)):
+        codes = _codes(getattr(limits, name))
+        if len(set(codes)) != len(codes) or not set(EVERYWHERE) <= set(codes) <= {*EVERYWHERE, *BESIDE}:
+            raise Plain(f"{_option(name)} takes {' and '.join(EVERYWHERE)}, always both, and beside them {' or '.join(BESIDE)}, with a comma between them.")
     return limits
 
 

@@ -34,6 +34,16 @@ KANNADA_TO_MIND = (
     "stays exactly as rude as it is, no more and no less."
 )
 
+# For one language alone: whom one says तू, तुम or आप to is not in the English, and only half in the Kannada.
+IN_LANGUAGE = {
+    "hi": " The Hindi is that of a village storyteller today: short, everyday words that everybody understands at first hearing, neither learned Sanskrit words nor courtly "
+    "Persian ones, no Kannada word but the names, and no English word in Hindi letters. The storyteller speaks of each single person in the singular, as the Kannada does, of the Ballala too: 'बल्लाल ने कहा', "
+    "'बल्लाल गिर पड़ा', 'देई उठी'; of the two brothers in the plural. The Ballala says तुम to Deyi, whom he calls mother, to his men and to the two brothers; Deyi "
+    "says आप to the Ballala; the brothers say आप to the minister, and he says तुम to them. What Deyi says of herself is said as a woman says it. "
+    "A sentence that is over ends with the danda ।, a question with ?, a cry with !; a row that ends with a comma or a semicolon in the Kannada ends with it in Hindi. "
+    "The English is there for its sense only: it is stiff in places, and the Hindi follows neither its order of words nor its turns, but says the Kannada as one would say it in Hindi."
+}
+
 NOT_PLAIN = "A line over which a listener would stumble is wrong: say it anew as a storyteller would.\n"
 
 # For the English only, as in the first book.
