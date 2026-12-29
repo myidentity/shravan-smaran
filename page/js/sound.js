@@ -6,7 +6,9 @@ const STILL = 1000; // nothing has moved by then: the phone holds the sound back
 const LOOK = 100;
 const MOVED = 0.03; // seconds of sound
 const BEFORE = 1; // seconds before her line: from there the sound comes to it by itself
-const AFTER = 5; // seconds after its beginning in which it is still that line that has begun to sound
+const AFTER = 5; // seconds after its beginning in which it is still that line that has begun to sound; a longer one is it to its end
+const STRAYS = 0.5; // seconds of sound that are heard elsewhere before it is sent to her line again
+const AGAIN = 3; // so often at most, for one beginning or one tap
 
 export class Book {
   /** `moved()` while it is spoken, `ended()` after the last line, `heldBack(yes)` when the phone refuses to play. */
@@ -20,6 +22,9 @@ export class Book {
     this.resting = null; // what is done when the quiet is over that is played now
     this.once = null; // the one line that is said again while the book is paused
     this.from = 0;
+    this.until = 0; // what sounds between these two is her line
+    this.stray = null; // the second at which it was first seen elsewhere, since it was last sent
+    this.again = 0; // how often it has been sent again
     this.audio.addEventListener("loadedmetadata", () => this.seek());
     this.audio.addEventListener("timeupdate", () => this.look());
     this.audio.addEventListener("ended", () => this.end());
@@ -65,17 +70,16 @@ export class Book {
     this.finished = false;
     this.playing = true;
     this.from = this.night.start(line);
+    this.until = Math.max(this.from + AFTER, this.night.end(line));
     if (this.audio.error) this.audio.load();
     this.moving = false;
-    this.seek();
     this.start();
   }
 
   /** A second try, in a tap. A phone that had loaded nothing before her finger has forgotten where the sound was sent: so it is sent there again. */
   start() {
-    this.seek();
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => this.playing && !this.moving && this.heldBack(true), STILL);
+    this.again = 0;
+    this.send();
     clearInterval(this.watch);
     this.watch = setInterval(() => this.look(), LOOK);
     this.audio.play().catch((problem) => {
@@ -88,6 +92,24 @@ export class Book {
     if (this.playing && !this.moving && Math.abs(this.audio.currentTime - this.from) > MOVED) {
       this.audio.currentTime = this.from;
     }
+  }
+
+  /** To her line, and a second later it has to be heard there. */
+  send() {
+    this.stray = null;
+    this.seek();
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.playing && !this.moving && this.heldBack(true), STILL);
+  }
+
+  /** It is quite elsewhere than it was sent to. A phone tells the old second for a while after that, and plays on from there: one that is sent anew at every look never lands. So it is sent again only
+   * when it has gone on there by itself, and not for ever. Not for a little either: a phone that lands a hair before her line each time would never come to it. */
+  strays(now) {
+    if (this.audio.seeking || (now >= this.from - BEFORE && now < this.until)) return void (this.stray = null);
+    this.stray ??= now;
+    if (now - this.stray < STRAYS || this.again >= AGAIN) return;
+    this.again++;
+    this.send();
   }
 
   stop() {
@@ -107,13 +129,11 @@ export class Book {
   look() {
     if (!this.playing || this.audio.paused) return;
     const now = this.audio.currentTime;
-    if (!this.moving && now > this.from + MOVED && now < this.from + AFTER) {
+    if (!this.moving && now > this.from + MOVED && now < this.until) {
       this.moving = true;
       this.heldBack(false);
     }
-    // It sounds, but from quite another place than it was sent to. Not for a little: a phone that lands a hair before her line each time would never come to it
-    if (!this.moving && (now < this.from - BEFORE || now >= this.from + AFTER)) this.seek();
-    if (!this.moving) return;
+    if (!this.moving) return this.strays(now);
     if (this.once !== null && now >= this.night.end(this.once) - MOVED) this.stop();
     this.moved();
   }
