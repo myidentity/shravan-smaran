@@ -168,6 +168,18 @@ def test_a_letter_in_hindi_that_makes_a_man_or_a_woman_of_the_writer_is_asked_fo
     assert second[: len(first)] == first and second[len(first)]["content"] == TOLD and "मैं रोई" in second[-1]["content"] and "आऊँगा/आऊँगी" in second[-1]["content"]
 
 
+def test_where_the_end_of_a_verb_alone_tells_it_nothing_is_asked_again(road, into_hindi):
+    """Asked again, a letter of two sentences came back as its second one."""
+    sarvam = Wire(written("सिर घूम रहा है, कल पढ़ूँगा।"))
+    assert road(sarvam, lambda put, desk: put("I am dizzy, I will read tomorrow.", target="hi")).words == "सिर घूम रहा है, कल पढ़ूँगा/पढ़ूँगी।"
+    assert len(sarvam.sent_at) == 1
+
+
+def test_what_comes_the_second_time_is_the_whole_letter_or_none(road, into_hindi):
+    sarvam = Wire(written("सुबह से सिर घूम रहा था, इसलिए मैं सो गया।"), written("आँख लग गई।"))
+    assert road(sarvam, lambda put, desk: put("I was dizzy since morning, so I fell asleep.", target="hi")) == FAILED and len(sarvam.sent_at) == 2
+
+
 def test_and_if_it_still_does_her_own_words_stand(road, into_hindi):
     sarvam = Wire(written(TOLD), written(TOLD), written(NOT_TOLD))
     assert road(sarvam, lambda put, desk: put("I cried.", target="hi")) == FAILED and len(sarvam.sent_at) == 2

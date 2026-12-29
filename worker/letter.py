@@ -84,8 +84,9 @@ EXAMPLES = {
     ],
 }
 # For which a letter is made: (the language it is in, the reader's). For any other it stands there in its writer's own words, and nothing goes through a third language. A pair comes onto this list
-# only when its letters have been measured.
-PAIRS = (("en", "kn"), ("kn", "en"))
+# only when its letters have been measured (`tests/letters_hindi.py`). Between Hindi and Kannada they were, and it does not stand here: from Kannada ten rounds of the tree became seven, and into it
+# "have you read it?" became "have I?".
+PAIRS = (("en", "kn"), ("kn", "en"), ("en", "hi"), ("hi", "en"))
 
 
 def is_put(source, target):
