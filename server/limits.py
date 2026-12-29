@@ -9,7 +9,7 @@ from dataclasses import dataclass, fields
 from book.languages import BESIDE, EVERYWHERE
 from book.sarvam import Plain
 
-DIRECTIONS = ("kn-en", "en-kn")  # from which language into which: those that were measured (`tests/aloud.py`), and there are no others
+DIRECTIONS = ("kn-en", "en-kn", "en-hi", "kn-hi")  # from which language into which: those that were measured (`tests/aloud.py`) and had no grave fault. From Hindi there is none
 # Where somebody may be with a language that is offered beside those of `EVERYWHERE`, once it is offered at all: in a club that writes and on the shelf of clubs, in a club that meets, at the open evening.
 CLUBS, TALKS, EVENINGS = PLACES = ("clubs", "talks", "evenings")
 
@@ -53,7 +53,7 @@ class Limits:
     languages_of_clubs: str = ",".join(EVERYWHERE)
     languages_of_talks: str = ",".join(EVERYWHERE)
     languages_of_evenings: str = ",".join(EVERYWHERE)
-    put_across: str = ",".join(DIRECTIONS)  # from Kannada into English too, although that missed its bar (`tests/aloud.py`): a decision
+    put_across: str = "kn-en,en-kn"  # from Kannada into English too, although that missed its bar (`tests/aloud.py`): a decision
 
     def offered(self):
         """The languages that somebody who reads alone may choose, where everything is here in them (`book.reading.Night`)."""
@@ -130,7 +130,7 @@ def add_limits(parser):
 def limits_of(args):
     limits = Limits(**{field.name: getattr(args, field.name) for field in fields(Limits)})
     if wrong := next((one for one in _codes(limits.put_across) if one not in DIRECTIONS), None):
-        raise Plain(f"--put-across takes {' and '.join(DIRECTIONS)}, with a comma between them, or nothing: “{wrong}” is neither.")
+        raise Plain(f"--put-across takes {', '.join(DIRECTIONS)}, with a comma between them, or nothing: “{wrong}” is none of these.")
     for name in ("languages", *(f"languages_of_{place}" for place in PLACES)):
         codes = _codes(getattr(limits, name))
         if len(set(codes)) != len(codes) or not set(EVERYWHERE) <= set(codes) <= {*EVERYWHERE, *BESIDE}:
