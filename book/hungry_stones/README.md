@@ -156,7 +156,7 @@ the same AI, after the first text and one second read and without a further paid
 | 10050 | Hindi | the place lies between hills | the hills stand between |
 | 10051 | Hindi | three verbs in a row over which one stumbles | he thought of a ride, and was about to get up |
 
-In the second part it was 24 of the 48 lines. **There the model never came to an end over seven lines, 10067 to 10073:** its second read changed more than half of them each time, so it was stopped, and what stands there is
+In the second part it was 24 of the 48 lines. **There the model never came to an end over seven lines, 10067 to 10073:** three times over its second read changed more than half of them, and they were made anew; it was stopped in the fourth go, and what stands there is
 its last first text, read against the Bengali by the same AI and put right by it in four of the seven. How each line was stands in `night-02.hi.second-read.tsv`:
 
 | Line | Language | What had been wrong | What it says now |
