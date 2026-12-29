@@ -1,11 +1,12 @@
 # Koti Chennaya: its first two parts, from a scan
 
 *Koti Chennaya* is an old story of the Tulu country, on the west coast of India, told in Kannada prose by Panje Mangesh Rao and printed in 1924. Pages 1 to 5 of that printing are here as 88 numbered
-lines in the book's own Kannada, and in English, with the second at which each line starts in the sound. The app calls the part "Deyi’s medicine", after the printer's own running head on page 3.
+lines in the book's own Kannada, in English and in Hindi, with the second at which each line starts in the sound. The app calls the part "Deyi’s medicine", after the printer's own running head on page 3.
 Pages 6 to 9 are 64 lines more, "The ball game": [Milestone Two](#milestone-two-pages-6-to-9) has a section of its own below, and what stands before it is about the first part where it does not say otherwise.
 
-**The Kannada is the book's own. It was read from a scan of the printing by Sarvam's Document AI, and put right in the 26 places named below. The English is a translation made by AI and read again
-by AI. The voices are made by AI. No reader of Kannada has checked the Kannada or the English, nobody has heard the recording from beginning to end, and there will be mistakes in both.**
+**The Kannada is the book's own. It was read from a scan of the printing by Sarvam's Document AI, and put right in the 26 places named below. The English and the Hindi are translations made by AI and read again
+by AI. The voices are made by AI. No reader of Kannada has checked the Kannada or the English, no reader of Hindi has read a line of the Hindi, nobody has heard the recording from beginning to end, and there will be
+mistakes in all three.**
 
 The story and its two brothers are honoured in the Tulu country to this day. What the app says of them is meant with that respect.
 
@@ -15,9 +16,9 @@ The story and its two brothers are honoured in the Tulu country to this day. Wha
 | `source/typed/` | the same nine pages as people typed them on Kannada Wikisource, to hold the reading against; `pages.json` names each page's revision and date |
 | `night-01.scan.json` | the table from which the lines are cut: which blocks are the text, where a word goes on over the end of a line, what was put right and why, and which printed lines stand in no picture |
 | `night-01.kn.tsv` | the Kannada of the part, numbered 20001 to 20088. **Frozen**: everything else points at these numbers, and no command writes it otherwise |
-| `names.kn.tsv`, `names.json` | the 31 names in both parts, looked over against the text, and each in Kannada and English; the last three came with the second |
-| `night-01.en.tsv` | the lines in English, with the same numbers |
-| `night-01.en.second-read.tsv` | the English lines that were put right: as they were, as they are, and by whom where it was not Sarvam's model |
+| `names.kn.tsv`, `names.json` | the 31 names in both parts, looked over against the text, and each in Kannada, English and Hindi; the last three came with the second |
+| `night-01.en.tsv`, `night-01.hi.tsv` | the lines in English and in Hindi, with the same numbers |
+| `night-01.en.second-read.tsv`, `night-01.hi.second-read.tsv` | the lines of each that were put right: as they were, as they are, and by whom where it was not Sarvam's model |
 | `night-01.<language>.part-1.times.json` | the second at which each line starts in the part's sound file |
 | `night-01.part-1.speaks.json`, `voices.json` | who speaks each line, for the sound; which voice each has, and why |
 | `night-01.part-1.pictures.json`, `pictures/` | at which line each picture comes, and the 22 pictures: pieces of the scan |
@@ -94,12 +95,12 @@ Everywhere else only a mark differs: the typed pages leave out marks of speech o
 ```bash
 .venv/bin/python -m book.fetch --book koti_chennaya             # free: the five pages of the reading out of data/scans/, and the typed ones from Wikisource
 .venv/bin/python -m book.cut --book koti_chennaya               # free: the numbered lines, by the table
-.venv/bin/python -m book.find_names --book koti_chennaya --spell   # the names of names.kn.tsv in English
-.venv/bin/python -m book.text --book koti_chennaya --lang en --part 1
-.venv/bin/python -m book.marks --book koti_chennaya --lang en   # free: the marks of speech where the Kannada has them
+.venv/bin/python -m book.find_names --book koti_chennaya --spell   # the names of names.kn.tsv in English and in Hindi, where they have no spelling yet
+.venv/bin/python -m book.text --book koti_chennaya --lang en --part 1      # and then --lang hi, which is made from the Kannada and the English
+.venv/bin/python -m book.marks --book koti_chennaya --lang en   # and --lang hi; free: the marks of speech where the Kannada has them
 .venv/bin/python -m book.scan_pictures --book koti_chennaya     # free: the pictures out of the scan
-.venv/bin/python -m book.record --book koti_chennaya --lang kn --part 1   # and --lang en
-.venv/bin/python -m book.heard --book koti_chennaya --lang kn --part 1    # and --lang en
+.venv/bin/python -m book.record --book koti_chennaya --lang kn --part 1   # and --lang en, --lang hi
+.venv/bin/python -m book.heard --book koti_chennaya --lang kn --part 1    # and --lang en, --lang hi
 .venv/bin/python -m worker.smaran.night --book koti_chennaya    # the three cards, once; then --sounds
 ```
 
@@ -261,6 +262,124 @@ both to the same question, what the chief promised Deyi for her children. The bo
 
 In Kannada two of the book's own lines are true and do not quite answer: 20105 for what the brothers did when the ball was taken (20106 tells it), and 20089 for how Deyi died. And asked in Kannada who wrote the book, it said that it could not look
 just then. "Koti Chennaya" is the book's name and the two brothers' too: a question is taken to be about the book only beside a word that nobody says of the two (`both` in `book/about.py`).
+
+## The Hindi
+
+Both milestones are in Hindi too: "देई की दवा" and "गेंद का खेल". `sarvam-105b` made it from the Kannada and the English together and read it again; the AI that wrote this code then read every line against both. **No reader of Hindi has read a line of it,
+and nobody has heard it from beginning to end.**
+
+It needed more by hand than the English did, 54 lines of 88 and 28 of 64, each named below. The first text leaned on the English and took over its stiffness; and the second read broke lines as well as mending them: it gave line 20055 the words of the line after it, and it
+made of 20081 that Deyi will eat what she has done, where the first text had her answer for it. Lines 20067 to 20077 were made three times and never came through the checks (the second read changed more than half of them each time, or a word was missing), so they were put into Hindi by hand and no line of the model's stands beside them. Where a line of the model's says what the
+Kannada says it stands, stiff or not.
+
+The names: the model spelled the 31 in Devanagari, and five were put right by hand: देई (it had दयि), बैदिति (बइदिति), कोटि (कोटी), चौटा (चौट) and कंबुला (कम्बुळ, with a letter that Hindi has not). Nine words are the same in every line (`FIXED_WORDS` in `book/names.py`): पालकी, the
+palanquin; कहार, its bearers; हवेली, the chief's house; बैठक, its hall; मैदान, the field; ज्योतिषी, the astrologer; ओझा, the diviner; भेंट, the gift; साहब, how the brothers call the minister. Whom one says तुम or आप to is told to the model for Hindi alone (`IN_LANGUAGE` in
+`book/prompts_koti.py`): the chief says तुम to Deyi, whom he calls mother; she says आप to him.
+
+### Its voices and its sound
+
+The same voices as in the other two languages. Asked before anything was recorded, on three lines of each part: the chief lies 11.7 semitones below the storyteller and Deyi 5.5 above her; Koti 7.7 below her, Chennaya 3.6, and 4.1 from each other. Over the lines that are wholly
+theirs, as they were recorded: the chief 12.8 below her in the first part and 13.1 in the second, Deyi 4.3 above, Koti 9.5 below and Chennaya 4.8, the brothers 4.7 from each other, the minister 4.4 and 3.8 below her. Nearer than three semitones to somebody lie
+those who say four lines or fewer, the lady of the house (1.4 above the storyteller, 2.9 below Deyi), the first visitor (2.4 from the minister) and the second (2.9 from the chief), and in the second part Chennaya and the minister, 0.9: in the one place where the one speaks after the other, the line says who it is.
+
+The first part lasts 9 minutes 17 seconds, the second 8 minutes 3. The machine's ear (`saaras:v4`) heard four seconds from every other line's start in the first part, and all 44 stand in their places; in the second it heard twelve, and all twelve do. It heard each line of another voice from beginning to end: 43 of the 45 in the
+first part say their words, and all 25 in the second. The other two end in a cry of one word, "अहा!" (20031) and "उफ़!" (20076): the ear left the first one out and wrote the second "उफ़्फ़", and code finds both in the sound. Lines 20031 and 20064 were said twice, and line 20016 once more after its word was changed. **No person has heard it.**
+
+### Milestone One: what was put right by hand
+
+| Line | As Sarvam's model left it | As it was put right |
+|---|---|---|
+| 20007 | एक दिन, उस पडुमले पेरुमालु बल्लाल ने अपने साथियों के साथ शिकार पर निकलने के लिए प्रस्थान किया, पास के जंगल में घुसा, और एक जंगली सूअर का पीछा करते हुए, | एक दिन पडुमले का वह पेरुमालु बल्लाल अपने साथियों के साथ शिकार पर निकला और पास के जंगल में घुसकर एक जंगली सूअर का पीछा कर रहा था, |
+| 20008 | रास्ते में एक नुकीले कसार्का कांटे ने उसके पैर को छेद दिया, दर्द उसके सिर तक पहुँच गया, और वह वहीं गिर पड़ा। | कि रास्ते में पड़ा जंगली कासर्क का एक नुकीला काँटा उसके पैर में चुभ गया; दर्द सिर तक चढ़ गया, और वह वहीं गिर पड़ा। |
+| 20011 | ठीक यहीं पास, बुदी बोम्मय्या नाम का एक............” | ठीक यहीं पास, बूदी बोम्मय्या नाम का एक............” |
+| 20012 | एम्बी बातें बल्लाल के मुँह से निकलीं या नहीं, इतनी देर में उसकी आँखों के सामने अंधेरा छा गया और वह वहीं गिर पड़ा। | ये शब्द बल्लाल के मुँह से निकले ही थे कि उसकी आँखों के आगे अँधेरा छा गया, और वह वहीं लुढ़क गया। |
+| 20013 | तब उसके नौकर पहाड़ी जंगल में गए, लकड़ियाँ काटकर, उन्हें बाँधकर एक डोली बनाई, और बल्लाल को धीरे से उस पर लिटाकर बुदि बोम्मय्या की बैठक में ले गए और वहाँ उतार दिया। | तब उसके नौकर पहाड़ी जंगल में गए, लकड़ियाँ काटकर, उन्हें बाँधकर एक डोली बनाई, और बल्लाल को धीरे से उस पर लिटाकर बूदी बोम्मय्या की बैठक में ले गए और वहाँ उतार दिया। |
+| 20016 | बोम्मय्या ओझा ने अपनी बलि चढ़ाई; अम्मण्ण बैद्य ने अपनी दवा दी। | ओझा बोम्मय्या ने चढ़ावा चढ़ाया; अम्मण्ण बैद्य ने दवा दी। |
+| 20018 | बल्लाल के लिए दिन-ब-दिन जलन, दर्द, सूजन और लाल मवाद बढ़ता ही गया। | दिन-ब-दिन बल्लाल की जलन, दर्द, सूजन और लाल मवाद बढ़ता ही गया। |
+| 20019 | खाने में स्वाद नहीं, बिस्तर पर नींद नहीं, मन में कोई खुशी नहीं, बल्लाल दर्द से तड़प उठा; वह लकड़ी की तरह सूखकर काँप गया। | खाने में स्वाद नहीं, बिस्तर पर नींद नहीं, मन में कोई खुशी नहीं, बल्लाल दर्द से तड़पता रहा; वह सूखकर तिनका हो गया। |
+| 20020 | आस-पास के सभी लोग पडुमले की हवेली में गए, बल्लाल की हालत देखकर उनके आँखों में आँसू भर आए और वे पीछे हट गए। | आस-पास के गाँवों के सब लोग पडुमले की हवेली में जाते, बल्लाल की हालत देखते, और आँखों में आँसू भरकर लौट जाते। |
+| 20022 | अब उसकी आँखों की रोशनी चली गई, आँखें कुछ नहीं देख पातीं। | अब उम्र के साथ उसकी नज़र चली गई है, आँखों से दिखता नहीं। |
+| 20023 | उसने धीरे से कहा, "ऐसा कहते हैं कि उसकी छोटी बहन देई को भी वह दवा आती है।" | कहते हैं, उसकी छोटी बहन देई को भी वह दवा आती है,” उसने धीरे से कहा। |
+| 20028 | "पति कान्तण्ण बैद्य की मरे तीन महीने नहीं हुए हैं" एक और ने कहा। | “उसके पति कान्तण्ण बैद्य को मरे अभी तीन महीने भी नहीं हुए,” एक और ने कहा। |
+| 20030 | दास तुरंत निकल पड़े। | नौकर तुरंत निकल पड़े। |
+| 20031 | पेरुमालु बल्लाल के कहारों द्वारा सजाकर उसके दरवाजे पर लाई गई पालकी को देखकर देई बैदिति, "अहा!" | पेरुमालु बल्लाल के कहार सजी हुई पालकी लेकर उसके दरवाज़े पर आए हैं, यह देखकर देई बैदिति—“अहा! |
+| 20032 | वह भाग्य आ गया है जिसकी मैंने कभी कामना नहीं की थी," और उसी पहनावे में सात पहाड़ियों पर जाकर सात मुट्ठी पत्ते तोड़े; | बिन माँगा भाग्य आ गया,” ऐसा मन में सोचकर, जो कपड़े पहने थे उन्हीं में, वह सात पहाड़ियों पर गई और सात मुट्ठी पत्ते तोड़ लाई; |
+| 20034 | उसके बाद उसने वह दवा और नारियल पालकी में रखकर प्रस्थान किया। | उसके बाद उसने वह दवा और नारियल पालकी में रखा और चल पड़ी। |
+| 20035 | कहारे पालकी उठाकर लाए। | कहार पालकी उठाकर ले आए। |
+| 20041 | बल्लाल देई के चेहरे को ही देखता रहा, "बैदिति! | बल्लाल देई का चेहरा एकटक देखते हुए बोला, “बैदिति! |
+| 20043 | पहले मैं अपनी माँ के पेट से आया था; आज यह कहा जाए कि मैं तुम्हारे पेट से आया हूँ, माँ! | पहले मैं अपनी माँ की कोख से आया था; आज लोग कहें कि मैं तुम्हारी कोख से आया हूँ, माँ! |
+| 20045 | देई बैदिति तुरंत उठी; उसने अपने लाए हुए दवा के पैकेट को खोला; उसने उस दवा को धोकर हटा दिया जो अम्मण्ण ने पहले लगाई थी; | देई बैदिति तुरंत उठी; उसने अपनी लाई हुई दवा की पोटली खोली; अम्मण्ण ने पहले जो दवा लगाई थी, उसे धोकर हटा दिया; |
+| 20047 | ऐसा करने पर, — बल्लाल के लिए, हर पल, हर दिन से — जो उसकी छाती में था वह कमर तक नीचे चला गया; | ऐसा करने से, — घड़ी-घड़ी, दिन-ब-दिन — बल्लाल की छाती में जो था, वह कमर में उतर आया; |
+| 20051 | उस दिन से बल्लाल और हवेली के लोगों को देई बैदिति पर सम्मान बढ़ गया। | उस दिन से बल्लाल और हवेली के लोगों के मन में देई बैदिति के लिए सम्मान बढ़ गया। |
+| 20054 | फिर, बल्लाल को पहले से बेहतर स्वस्थ देखकर, एक दिन देई बैदिति ने कहा, “बल्लाल! | फिर बल्लाल को पहले से भी ज़्यादा तंदुरुस्त देखकर, एक दिन देई बैदिति ने कहा, “बल्लाल जी! |
+| 20055 | मुझे कुछ देना हो तो उसके लिए अनुमति हो” कहकर उसने हाथ जोड़कर विनती की। | मैं अब घर जाना चाहती हूँ। |
+| 20056 | "अगर मेरे लिए कुछ देना है, तो आदेश दिया जाए," उसने हाथ जोड़कर विनती की। | अगर मुझे कुछ देना हो, तो उसकी आज्ञा दे दीजिए,” उसने हाथ जोड़कर विनती की। |
+| 20059 | मुझे उससे भी एक बात कहनी है" पेरुमालु बल्लाल ने अपनी भौहें उठाते हुए कहा। | उससे भी एक बात पूछनी होगी,” पेरुमालु बल्लाल ने भौहें चढ़ाकर कहा। |
+| 20060 | "क्या ऐसा है? | “ऐसी बात है? |
+| 20061 | जो एक खोई हुई जान को न बचा पाने वाले थे, क्या वे अब केवल अभी चाहिए?” | जब जाती हुई जान बचानी थी, तब जो यहाँ नहीं थे, अब बस उन्हीं की ज़रूरत है?” |
+| 20062 | "ऐसा कहकर," देई ने जवाब दिया और हवेली की बैठक से उठ खड़ी हुई। | देई ने पलटकर यह जवाब दिया, और हवेली की बैठक से उठ खड़ी हुई। |
+| 20063 | तभी हवेली की मालकिन औरत ने कहा, “जीवदान करने पर उन्होंने क्या सम्मान किया?”” | तभी हवेली की मालकिन ने कहा, “जीवनदान के बदले इन्होंने उसे क्या मान दिया? |
+| 20065 | अपनी मन ही मन कही बात सुनकर बल्लाल ने बैठक की ओर पीठ किए जा रही देई को फिर से पुकारा “यहाँ! | अपने आप से कही हुई उसकी यह बात बल्लाल ने सुन ली; बैठक की ओर पीठ करके जा रही देई को उसने फिर बुलवाया, “यह लो! |
+| 20066 | यह ट्रे पकड़ो” यह कहते हुए, उसने उसके हाथ में पान के पत्तों की ट्रे रख दी, “माँ! | यह थाली पकड़ो,” यह कहकर उसने पान की थाली उसके हाथ में दी, “माँ! |
+| 20067 | none | ये कर्णफूल, पंखुड़ी वाली बालियाँ, काँटे वाले झुमके, हरे नग की नथ, यह सब तुम्हारा है; जो देना बाकी है, वह मैं तुम्हारे होने वाले बच्चों को दूँगा,” उसने उसे दिलासा दिया। |
+| 20068 | none | “मेरी बेटी किन्निदारु है—उसके लिए?” |
+| 20069 | none | बैदिति ने पूछा। |
+| 20070 | none | “वह तुम्हारे घर में है क्या?” बल्लाल ने पूछा। |
+| 20071 | none | बैदिति ने कहा, “जब वह सात साल की थी, तभी हमने पंज के पय्य बैद्य से उसका ब्याह कर दिया। |
+| 20072 | none | इस साल अयन संक्रांति पर उसे यहाँ बुलवाना चाहती हूँ,” उसने कहा। |
+| 20073 | none | इस पर बल्लाल ने कहा, “यह रेशमी साड़ी, यह साटन की चोली, यह सोने की चूड़ी उसके लिए,” और कुछ गहने और चीज़ें देकर देई बैदिति को विदा किया। |
+| 20074 | none | हवेली की बैठक से उतरकर आ रही देई को कंबुला के खेत के पास पहुँचते-पहुँचते प्रसव का दर्द शुरू हो गया। |
+| 20075 | none | वह खेत की मेंड़ पर लाल नारियल वाले एक पेड़ से टिककर, दर्द के मारे वहीं खड़ी रह गई। |
+| 20076 | none | इतने में वही मल्लय बुद्धिवंत, जिसके बारे में हम बता चुके हैं, हवेली जाने के लिए उसी रास्ते से आ रहा था; देई को रास्ते के बीच बिना हिले खड़ी देखकर वह बोला, “उफ़! |
+| 20077 | none | बिल्लव औरत? |
+| 20078 | क्या यह खून की चर्बी है? | खून में चर्बी चढ़ी है? |
+| 20079 | क्या यह पैसे का घमंड है?” | या पैसे का घमंड है?” |
+| 20080 | उसने तीखेपन से कहा। | वह कड़ककर बोला। |
+| 20081 | देई ने आह भरते हुए कहा, “अगर मैं घमंड से खड़ी हूँ, तो जो मैंने किया है वही मैं खाऊँगी। | देई ने आह भरते हुए कहा, “अगर मैं यहाँ घमंड से खड़ी हूँ, तो अपना किया मैं आप ही भुगतूँगी। |
+| 20082 | अगर मैं मजबूरी में खड़ी हूँ, तो मेरे बच्चे देखेंगे,” उसने धीरे से जवाब दिया। | अगर मैं तकलीफ़ से खड़ी हूँ, तो मेरे बच्चे देख लेंगे,” उसने धीरे से जवाब दिया। |
+| 20083 | इतने में उसकी डिलीवरी की खबर हवेली तक पहुँची। | इतने में उसका दर्द उठने की खबर हवेली तक पहुँच गई। |
+| 20084 | पेरुमालु बल्लाल ने देई की डिलीवरी के लिए सब कुछ इंतजाम किया। | पेरुमालु बल्लाल ने देई के प्रसव के लिए सारा इंतज़ाम किया। |
+| 20085 | देई ने हवेली के एक कमरे में जुड़वा लड़के को जन्म दिया। | देई ने हवेली के एक कमरे में जुड़वाँ बेटों को जन्म दिया। |
+| 20086 | सुतक के दिन बीत जाने के बाद बच्चों का नामकरण हुआ। | सूतक के दिन बीत जाने के बाद बच्चों का नामकरण हुआ। |
+| 20087 | यह आशीर्वाद देते हुए कि ‘दक्षिण कोटेश्वर देवता के बगल की पत्थर की तरह जियो’, उन्होंने बड़े बच्चे का नाम कोटि रखा, | ‘दक्षिण के कोटेश्वर देव के पास का पत्थर जैसे जीता है, वैसे ही जियो’ यह आशीर्वाद देकर बड़े बच्चे का नाम कोटि रखा गया, |
+| 20088 | यह आशीर्वाद देते हुए कि ‘उत्तर चेन्निग देवता के बगल की पत्थर की तरह जियो’, उन्होंने छोटे बच्चे का नाम चेन्नय रखा; इस तरह दोनों का नाम रखा गया। | और ‘उत्तर के चेन्निग देव के पास का पत्थर जैसे जीता है, वैसे ही जियो’ यह आशीर्वाद देकर छोटे बच्चे का नाम चेन्नय; इस तरह दोनों के नाम रखे गए। |
+
+Doubted, and left as it is: कासर्क, a wild tree, has its Kannada name (20008); the ornaments of 20067 are said by what they look like, for Hindi has no name for each; "अयन संक्रांति" for the day on which the sun turns (20072); "उफ़!" for a cry of scorn (20076).
+
+### Milestone Two: what was put right by hand
+
+| Line | As Sarvam's model left it | As it was put right |
+|---|---|---|
+| 20090 | क्या उसकी स्वाभाविक मृत्यु हुई, या फिर अम्मण्ण बैद्य और मल्लय बुद्धिवंत ने मिलकर उस पर जो जादू किया था, उसी से उसकी जान गई, यह आज तक कोई नहीं जानता। | उसकी स्वाभाविक मृत्यु हुई, या वह उस टोने से मरी जो, लोग कहते हैं, अम्मण्ण बैद्य और मल्लय बुद्धिवंत ने मिलकर करवाया था, यह आज तक कोई नहीं जानता। |
+| 20091 | लेकिन पडुमले के बल्लाल ने उन माँ-बाप के बिना बच्चों को नहीं छोड़ा। | लेकिन पडुमले के उस बल्लाल ने बिना माँ-बाप के उन बच्चों को नहीं छोड़ा। |
+| 20092 | उसने उनके दूर के मामा, सायिन बैद्य नाम के एक बिलव को बुलाया, उन अनाथ बच्चों को उसकी ज़िम्मेदारी सौंप दी, और बच्चों के पालन-पोषण के लिए दूध से भरा एक बर्तन, | उसने उनके दूर के मामा, सायिन बैद्य नाम के एक बिल्लव को बुलाया, उन अनाथ बच्चों को उसे सौंप दिया, और बच्चों के पालन-पोषण के लिए दूध से भरा एक घड़ा, |
+| 20094 | सायिन बैद्य के घर में, कोटि और चेन्नय सायिन बैदिति की देखभाल में बड़े हुए और वयस्क बने। | सायिन बैद्य के घर में कोटि और चेन्नय सायिन बैदिति की देखभाल में पलकर बड़े हुए। |
+| 20100 | बिल्ळवर के बच्चे उस दिन जीत गए; ओक्कलिग के बच्चे हार गए। | उस दिन बिल्लवों के बच्चे जीते थे; ओक्कलिगों के बच्चे हारे थे। |
+| 20102 | बुद्धिवंत के बच्चों ने कहा, 'मैदान का किराया देना होगा,' और चेन्नय ने झकझोर कर कहा, 'खेलने से पहले किसी ने यह तय नहीं किया था कि मैदान का किराया देना होगा,' और वे अपने-अपने घर चले गए। | बुद्धिवंत के बच्चों ने कहा, ‘मैदान का किराया देना होगा,’ और चेन्नय ने कहा, ‘खेल से पहले किसी ने यह तय नहीं किया था कि मैदान का किराया देना होगा,’ और झगड़ते-झगड़ते वे अपने-अपने घर चले गए। |
+| 20103 | गेंद मात्र बैदिति के बच्चों के हाथों में लग गई; बुद्धिवंत के बच्चे खाली हाथ रोते हुए घर गए। | लेकिन गेंद बैदिति के बच्चों के हाथ लग गई; बुद्धिवंत के बच्चे खाली हाथ रोते हुए घर गए। |
+| 20108 | गेंद को अच्छी तरह से रख लेना! | गेंद को अच्छी तरह सँभालकर रखिए! |
+| 20109 | हमारे छोटे हाथों से तुमने जो गेंद छीनी है, उसे हम बड़े हाथों से खींचकर घर लाएंगे—भूलना मत!” | हमारे छोटे हाथों से आपने जो गेंद छीनी है, उसे हम बड़े हाथों से खींचकर घर लाएँगे—भूलिएगा मत!” |
+| 20111 | वहाँ से यहाँ तक बुद्धिवंत के घर वालों और बिलवाओं के घर वालों के बीच मनमुटाव हो गया, झगड़े शुरू हो गए, और अब-तब शिकायत बल्लाल की हवेली में पहुँचती रहती थी। | तब से बुद्धिवंत के घर वालों और बिल्लवों के घर वालों के बीच मनमुटाव हो गया, झगड़े होने लगे, और जब-तब बल्लाल की हवेली में शिकायत पहुँचने लगी। |
+| 20112 | झगड़ा यह हुआ कि इस घर की मुर्गी का चूजा उनके आँगन में आ गया, और झगड़ा यह हुआ कि उस घर का बछड़ा उनके खेत के पास आ गया, | इस घर का चूज़ा उनके आँगन में उड़ आया, इस पर झगड़ा, उस घर का बछड़ा इनके खेत के पास आ गया, इस पर झगड़ा, |
+| 20114 | “यदि तुम दोनों एक ही मैदान और एक ही पड़ोस में रहते हो, तो तुम्हारा झगड़ा और अव्यवस्था हमारे लिए हमेशा और हर समय अपरिहार्य रहेगा। | “तुम दोनों एक ही मैदान में, एक ही पड़ोस में रहोगे, तो तुम्हारी खटपट से हमें कभी छुटकारा नहीं मिलेगा। |
+| 20116 | संपत्ति में निचला कंबुला खेत बुद्धिवंत को, ऊपरी कंबुला बिलवाओं को” इस प्रकार निर्णय करके, | ज़मीन में निचला कंबुला खेत बुद्धिवंत को मिलेगा, और ऊपर वाला कंबुला बिल्लवों को,” यह फ़ैसला करके, |
+| 20117 | सीमा तय की, "जब बिलवा कंबुला की जुताई करें तो उन्हें बुद्धिवंत को एक भेंट देनी होगी" इस प्रकार उसने यह नियम बना दिया। | उसने सीमा तय की, और “कंबुला की जुताई करते समय बिल्लव बुद्धिवंत को एक भेंट देंगे,” यह नियम बना दिया। |
+| 20118 | इस तरह खेतों को बाँटने के बाद, कोटि और चेंनय्या ने अनिलजे के मैदान को छोड़ दिया, एरजे नाम की जगह पर जाकर वहीं बस गए। | इस तरह खेत बँट जाने के बाद कोटि और चेन्नय अनिलजे का मैदान छोड़कर एरजे नाम की जगह चले गए, और वहीं बस गए। |
+| 20119 | हालाँकि कोटि और चेंनय्या दूर चले गए थे, लेकिन मल्लय बुद्धिवंत के मन में सुलगती हुई आग मात्र बुझी नहीं। | कोटि और चेन्नय दूर चले गए थे, फिर भी मल्लय बुद्धिवंत के मन की आग नहीं बुझी। |
+| 20122 | बुद्धिवंत ने कंबुला के लिए शुभ दिन पूछने के लिए अपने घर से निकलकर गाँव के ज्योतिषी के पास जाने लगा। | बुद्धिवंत कंबुला का शुभ दिन पूछने के लिए अपने घर से निकलकर गाँव के ज्योतिषी के पास जा रहा था। |
+| 20124 | बुद्धिवंत को जाते देख, कोटि उनके घर से बाहर आया—“साहब! | बुद्धिवंत को जाते देख, कोटि अपने घर से बाहर आया—“साहब! |
+| 20127 | वह ज्योतिषी के पास गया; लौटते समय उसने झूठ बोलते हुए कहा, “हमारे कंबुला के लिए यह मंगलवार शुभ है, और आपके कंबुला के लिए अगला मंगलवार शुभ दिन है।” | वह ज्योतिषी के पास गया; लौटते समय उसने झूठ बोलते हुए कहा, “हमारे कंबुला के लिए यह मंगलवार शुभ है, और तुम्हारे कंबुला के लिए अगला मंगलवार।” |
+| 20131 | ऊपर अटारी में रखे चावल के बीज निकालकर पानी में भिगोए और घर-घर जाकर बोला "कल कंबुला के लिए आदमी चाहिए, बैल चाहिए। | ऊपर अटारी में रखा धान का बीज निकालकर उसने पानी में भिगोया, और घर-घर जाकर कहा, “कल कंबुला के लिए आदमी चाहिए, बैल चाहिए। |
+| 20133 | "जिनके पास दो बैल हैं, वे अपनी मर्जी से दोनों को हमारे खेत में चलाएं, वरना उसके खेत में चलाएं" इस तरह उसने घोषणा की। | जिनके पास दो बैल हैं, वे मन हो तो दोनों को हमारे खेत में हाँक दें, नहीं तो उसके खेत में,” यह बात उसने सबको सुना दी। |
+| 20137 | प्रभात तारे के उगने और रोशनी फैलने तक, तुम्हारे बैल हमारे खेत में उतर जाने चाहिए। | भोर का तारा निकलने और उजाला फैलने तक, तुम्हारे बैल हमारे खेत में उतर जाने चाहिए। |
+| 20138 | घर की औरतों के पानी भरने आने तक, बैल आकर हमारे खेत में खड़े होने चाहिए" यह कहकर उसने आंखें तानकर अपने घर लौट गया। | घर की औरतों के पानी भरने आने तक, बैल आकर हमारे खेत में खड़े हो जाने चाहिए,” उसने आँखें लाल करके कहा, और अपने घर लौट गया। |
+| 20142 | यह देखकर कि बिलव समुदाय का कंबुला उसके अपने खेत से पहले जुताई का काम पूरा कर चुका है, बुद्धिवंत क्रोध से भर गया; उनके चार बैलों को अपने खेत में उतरते देख, | अपने खेत से पहले बिल्लवों का कंबुला जुत चुका है, यह देखकर बुद्धिवंत आग-बबूला हो गया; अपने खेत में उतरे उनके चार बैलों को देखकर, |
+| 20144 | इस तरह बुद्धिवंत को गुस्से में बैलों को पीटते देख कोटि और चेन्नय “साहब! | इस तरह बुद्धिवंत को गुस्से में बैलों को पीटते देख, कोटि और चेन्नय ने कहा, “साहब! |
+| 20146 | चोट बैल की पीठ पर लगती है, लेकिन दर्द सिर्फ हमारे दिलों में होता है; अगर आप हमसे बदला लेना चाहते हैं, तो क्या आपको वह हम पर नहीं निकालना चाहिए, बजाय इसके कि इसे बेचारे बैलों पर निकालें?” | मार बैल की पीठ पर पड़ती है, लेकिन दर्द हमारे दिल में होता है; अगर आपको हमसे बैर है, तो उसे हम पर निकालिए, बेचारे बैलों पर क्यों निकालते हैं?” |
+| 20149 | खैर, उस दिन के कंबुला का शोरगुल और हलचल वैसे भी खत्म हो गई। | उस दिन के कंबुला की चहल-पहल किसी तरह पूरी हुई। |
+| 20152 | बुद्धिवंत के खेत का बीज पालकी में और बिल्लव के खेत का बीज टोकरी में लाकर, उन्होंने उसे बोया और केले का खंभा खड़ा कर दिया। | बुद्धिवंत के खेत का बीज पालकी में और बिल्लवों के खेत का बीज टोकरी में लाकर, उन्होंने उसे बोया और केले का सजा हुआ खंभा खड़ा कर दिया। |
+
+Doubted or clumsy, and left as the model made them: 20097 ("कोई भेद नहीं रखते हुए"), 20126 (he nods where the Kannada has him grunt a yes), 20140 (what the two rows are that had been ploughed), 20143 (the raised bank from which he jumps is only "where he stood").
 
 ## The sheet of facts
 
