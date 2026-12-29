@@ -102,9 +102,14 @@ def reads_night_one(phone, word):
 
 
 def goes_to_the_letters(phone, word, last):
-    """The night is read to her to its end. Its own cards come first, by themselves."""
-    phone.page.locator("[data-press=back_to_it]").wait_for(timeout=30_000)
-    phone.press("back_to_it")
+    """The night is read to her to its end. After Night One the book would go on by itself, and she stops it there; after the newest one its own cards come first."""
+    if last == LAST:
+        phone.page.locator(".the-turn").wait_for(timeout=30_000)
+        phone.press("pause")
+    else:
+        phone.page.locator("[data-press=back_to_it]").wait_for(timeout=30_000)
+        phone.press("back_to_it")
+    phone.page.locator(".the-end").wait_for()
     assert phone.state()["you"]["furthest"] == last
     press = phone.page.locator("[data-press=to_letters]")
     press.wait_for()
