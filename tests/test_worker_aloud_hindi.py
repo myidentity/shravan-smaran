@@ -141,10 +141,16 @@ def test_after_another_fault_the_same_is_asked_again_as_ever(tmp_path):
     (("kn", "hi"), "ನಾನು ಚಿಕ್ಕವಳಿದ್ದಾಗ ಓಡಿದೆ.", "जब मैं छोटी थी, तब दौड़ी।"),  # she has said it
     (("en", "hi"), "She used to hide.", "वह छिप जाया करती थी।"),
     (("en", "hi"), "I will come.", "मैं आऊँगा/आऊँगी।"),
+    (("en", "hi"), "I'm so tired.", "मैं बहुत थक गया/गई हूँ।"),
+    (("en", "hi"), "I'm coming in a minute.", "मैं एक मिनट में आ रहा हूँ/आ रही हूँ।"),
     (("hi", "en"), AS_A_WOMAN, HID),
 ])  # fmt: skip
 def test_what_makes_up_nothing_passes_at_once(pair, said, came):
     assert fault_of(came, said, *pair, NAMES, FRIENDS) is None
+
+
+def test_both_ends_of_one_word_do_not_excuse_the_next():
+    assert fault_of("मैं थक गया हूँ/गई हूँ, और सो रहा हूँ।", "I'm tired, and I sleep.", "en", "hi", NAMES, FRIENDS) is not None
 
 
 def test_that_she_was_there_is_not_that_a_woman_speaks():
