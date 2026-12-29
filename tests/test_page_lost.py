@@ -39,7 +39,7 @@ STANDS = """() => {
   for (const one of main.querySelectorAll("button")) if (over(box(link), box(one)) && !one.closest(".page")) meets.push(one.dataset.press);
   const [red, green, blue] = getComputedStyle(said).color.match(/[\\d.]+/g).map(Number);
   return { hidden: false, meets, words: said.innerText, href: link.href, target: link.target, rel: link.rel, high: box(link)[3] - box(link)[1], rows: said.getClientRects().length,
-    isOnTop: link.contains(document.elementFromPoint((mine[0] + mine[2]) / 2, (mine[1] + mine[3]) / 2)), light: (red + green + blue) / 3, onTheTree: Boolean(line.closest(".crown")) && !main.matches(".sheet"),
+    isOnTop: link.contains(document.elementFromPoint((mine[0] + mine[2]) / 2, (mine[1] + mine[3]) / 2)), light: (red + green + blue) / 3, lines: [link, ...link.querySelectorAll("*")].filter((one) => getComputedStyle(one).textDecorationLine === "underline").length, onTheTree: Boolean(line.closest(".crown")) && !main.matches(".sheet"),
     inside: mine[0] >= 0 && mine[2] <= innerWidth && mine[1] >= 0 && mine[3] <= innerHeight, wide: document.documentElement.scrollWidth, many: document.querySelectorAll(".lost").length,
     presses: [...main.querySelectorAll(".wall button, .wall .main")].every((one) => box(one)[3] <= innerHeight + 1) };
 }"""
@@ -59,6 +59,7 @@ def test_at_that_moment_one_line_asks_it_and_leads_to_the_answer(browser, tmp_pa
         assert line["href"] == f"{HELP}{IN[code]}#{part}" and line["target"] == "_blank" and line["rel"] == "noopener"
         assert line["meets"] == [] and line["isOnTop"] and line["inside"] and line["presses"] and line["wide"] == size[0]
         assert line["high"] >= 40 and line["rows"] == 1, "a finger finds it, and it is one line"
+        assert line["lines"] == 1, "underlined once"
         assert not line["onTheTree"] or line["light"] > 180, "light on the dark tree"
 
 

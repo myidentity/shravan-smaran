@@ -13,7 +13,7 @@
 
 /* What somebody asks who is lost at this moment: one quiet line behind the sentence that it is about, with the room of a finger around it. */
 .lost { position: relative; z-index: 2; flex: none; align-self: flex-start; margin: 2px 0 0; font: 400 16px/1.3 var(--text); color: inherit; text-align: start; }
-.lost a { display: inline-block; padding: 11px 6px 11px 0; color: inherit; touch-action: manipulation; }
+.lost a { display: inline-block; padding: 11px 6px 11px 0; color: inherit; text-decoration: none; touch-action: manipulation; }
 .lost u { text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .lost a:focus-visible { outline: 3px solid var(--fig); border-radius: 8px; }
 .wall > .lost { color: var(--ink-soft); }
