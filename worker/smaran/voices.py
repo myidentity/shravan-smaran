@@ -31,12 +31,12 @@ class Side:
     path: Path
 
 
-def to_be_said(night):
-    """Every side of the cards that are given that has no sound yet."""
+def to_be_said(night, languages=None):
+    """Every side of the cards that are given that has no sound yet, in these languages; where none are named, in every one that can be chosen."""
     sides = []
     for card in night.cards():
         for side in SIDES:
-            for language in night.ready():
+            for language in languages or night.ready():
                 path = sound_file(night.sounds, language, card.number, side)
                 if not path.exists():
                     text = said_of(card, side, language, night.lines(language)[card.line])

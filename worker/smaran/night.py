@@ -5,6 +5,7 @@
     python -m worker.smaran.night --more --limit RUPEES --yes      (keeps the cards that were not dropped, and makes more until three are given)
     python -m worker.smaran.night --titles RECORD ...              (keeps them too, and goes on with those cards of an earlier making that fell by nothing but their title)
     python -m worker.smaran.night --sounds --limit RUPEES --yes    (makes the sounds of those that are given)
+    python -m worker.smaran.night --into hi --limit RUPEES --yes   (adds one language more to those that are given, and changes nothing else of them; with --sounds its sounds alone)
 
 With `--night 2` each does the same for Night Two, whose cards have the numbers after those of Night One: what somebody has kept is known by the number alone. With `--book` it does it
 for another book, whose cards begin where its lines do, and touches no file of the first.
@@ -31,13 +32,16 @@ from book.prices import rupees, speech_cost
 from book.reading import Night
 from book.sarvam import KEY_NAME, Plain, client_from_environment, run_plainly, tell
 from worker.asking import Purse, limit_of
+from worker.smaran.given import ENGLISH
 from worker.smaran.making import ASKED_AT_MOST, Making
+from worker.smaran.one_more import OneMore, lacking, must_have_its_lines, seen
 from worker.smaran.record import Record
 from worker.smaran.shown import found_by_the_machine, listed, shown, what_went
 from worker.smaran.titles import fallen_by_their_title
 from worker.smaran.voices import say_them, to_be_said
 
 MOST_FOR_THE_CARDS = 4.0  # rupees: the making stops by itself before it passes them, whatever `--limit` says
+MOST_FOR_ONE_MORE = 1.0  # and before this, where three cards are put into one language more
 NOTHING_WAS_SENT = "Nothing was sent. Add --limit RUPEES and --yes to send it."
 
 
@@ -57,7 +61,10 @@ class Command:
         self._file = _file_of(self._night)
 
     def run(self):
-        self._sounds() if self._args.sounds else self._cards()
+        if self._args.sounds:
+            self._sounds()
+        else:
+            self._into(self._args.into) if self._args.into else self._cards()
 
     def _cards(self):
         kept = load_cards(self._file) if self._adds else []
@@ -123,19 +130,57 @@ class Command:
             raise Plain("No card stood, so none were written.")
         return cards, came_back
 
-    def _keep(self, cards):
+    def _keep(self, cards, sounds_go=True):
         """The file is there whole or not at all. When they are made anew the sounds of the cards before go first: under the same numbers they
         would say other words."""
         half = self._file.with_name(f"half-{self._file.name}")
         try:
             write_cards(half, cards)
-            for old in [] if self._adds else self._night.sounds.glob("*/card-*-*.m4a"):
+            for old in [] if self._adds or not sounds_go else self._night.sounds.glob("*/card-*-*.m4a"):
                 old.unlink()
             half.replace(self._file)
         except OSError as problem:
             raise Plain(f"{self._file} could not be written ({type(problem).__name__}).") from None
         finally:
             half.unlink(missing_ok=True)
+
+    def _into(self, language):
+        """Adds this language to the cards that are given. The file is written once, whole, and only their texts in this language are new in it."""
+        cards, name = load_cards(self._file), LANGUAGES[language].name
+        todo = lacking(cards, language)
+        if not todo:
+            tell(f"{'No card is given here' if not _given_of(cards) else f'Every card that is given stands in {name}'}. Nothing was sent.")
+            return
+        must_have_its_lines(self._night, language, todo)
+        numbers = listed([card.number for card in todo])
+        tell(f"Card{'s' if len(todo) > 1 else ''} {numbers} into {name}, text by text, and read back: at most Rs {MOST_FOR_ONE_MORE:.2f} ({self._spent()}).")
+        if not self._args.yes:
+            tell(NOTHING_WAS_SENT)
+            return
+        limit, client, record = limit_of(self._args.limit), self._make_client(self._env), Record()
+        purse = Purse(self._ledger, limit=min(limit, Ledger(self._ledger).spent() + MOST_FOR_ONE_MORE))
+        more = OneMore(self._night, language, record.client(client), purse, record)
+
+        async def make():
+            whole, notes = await more.added(cards, todo)
+            self._keep(whole, sounds_go=False)  # before they are read back: what is paid for is kept
+            stand = [card for card in whole if card.number in notes and card.stands_in(language)]
+            return stand, notes, await more.read_back(stand)
+
+        try:
+            stand, notes, came_back = asyncio.run(make())
+        except TimeoutError:
+            raise Plain("Sarvam did not answer in time.") from None
+        finally:
+            tell(f"What was asked for and every score is kept in {record.write(self._data, self._now())}.")
+        tell("\n".join(["", *shown([seen(card, language) for card in stand], came_back, self._night)]))
+        for number, why in notes.items():
+            for one in why:
+                tell(f"Card {number}: {one}")
+        tell(
+            f"{len(stand)} of {len(todo)} stand in {name}. Read each against the lines and the English. What did not come, or says something else, is put right by hand in {self._file}, in {name} "
+            f"alone, and said so in the README of the book. Then make the sounds with --sounds --into {language}. Done: {self._spent()}."
+        )
 
     def _tell_of(self, cards, came_back, stand):
         tell("\n".join(["", *shown(cards, came_back, self._night)]))
@@ -149,9 +194,12 @@ class Command:
         tell(f"Done: {self._spent()}.")
 
     def _sounds(self):
+        language = self._args.into
+        if behind := language and lacking(load_cards(self._file), language):
+            raise Plain(f"Card {behind[0].number} does not stand in {LANGUAGES[language].name} yet: put it into it first, with --into {language} alone.")
         if not self._night.cards():
             raise Plain("No card is given: make them first, without --sounds, and leave one that is not dropped.")
-        todo = to_be_said(self._night)
+        todo = to_be_said(self._night, (language,) if language else None)
         if not todo:
             tell("Every side of the cards that are given has its sound. Nothing was sent.")
             return
@@ -200,7 +248,11 @@ def _arguments(argv):
     which.add_argument("--more", action="store_true", help="keep the cards that were not dropped, and make more until three are given")
     which.add_argument("--titles", metavar="RECORD", help="keep them too, and go on with the cards of this file of an earlier making that fell by nothing but their title, with another one")
     which.add_argument("--sounds", action="store_true", help="make the sounds of the cards that are given, after they have been read against the lines")
-    return parser.parse_args(argv)
+    parser.add_argument("--into", metavar="CODE", choices=[code for code in LANGUAGES if code != ENGLISH], help="add this language to the cards that are given, and nothing else; with --sounds: its sounds alone")
+    args = parser.parse_args(argv)
+    if args.into and (args.again or args.more or args.titles):
+        parser.error("--into changes no card: it goes alone, or with --sounds")
+    return args
 
 
 def main(argv=None, env=None, make_client=client_from, night=None, data=DATA, now=datetime.now):

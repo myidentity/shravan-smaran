@@ -32,7 +32,7 @@ def _places(card):
 
 
 def _of_the_book(card, night):
-    languages = dict.fromkeys([ENGLISH, *night.ready(), night.book.original])  # each once: a book's own language may be one that can be chosen
+    languages = dict.fromkeys([ENGLISH, *card.question, night.book.original])  # each once: a book's own language may be one that can be chosen
     return ["  the book", *(f"    {code}    {night.lines(code)[card.line]}" for code in languages)]
 
 
