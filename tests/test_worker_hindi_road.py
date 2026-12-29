@@ -9,7 +9,7 @@ import pytest
 from book.about import About, about_at
 from book.books import BOOKS, FIRST
 from book.names import load_names, names_file
-from book.night import lines_of_the_book, text_file
+from book.night import lines_in, lines_of_the_book, text_file
 from book.reading import WORDS, Night
 from tests.made_hindi import opened, with_hindi
 from tests.made_night import LAST, LINES, TWO_FIRST
@@ -225,11 +225,11 @@ def test_a_name_of_the_shelf_is_no_name_of_the_story():
 
 @KEYS
 def test_the_words_of_the_book_are_given_as_its_hindi_text_has_them(key):
-    """Of those that stand in its English lines; a few of them only in lines that are read to nobody, and have no Hindi."""
+    """Of those that stand in its English lines where these have Hindi beside them: some lines are read to nobody, and a milestone may have no Hindi yet."""
     book = BOOKS[key]
-    if not all((book.folder / f"night-0{number}.hi.tsv").exists() for number in book.nights):
-        pytest.skip("its text is not all there in Hindi")
-    hindi, english = " ".join(lines_of_the_book("hi", book=book).values()), lines_of_the_book("en", book=book)
-    heard = " ".join(line for number, line in english.items() if number in lines_of_the_book("hi", book=book))
-    rows = [(word, found) for word, _, found in from_english(HI, book)["words"] if re.search(rf"\b{word}", heard, re.IGNORECASE)]
+    there = [number for number in book.nights if text_file("hi", folder=book.folder, night=number).exists()]
+    hindi = {number: line for night in there for number, line in lines_in("hi", night=night, book=book).items()}
+    heard = " ".join(line for number, line in lines_of_the_book("en", book=book).items() if number in hindi)
+    hindi = " ".join(hindi.values())
+    rows = [(word, found) for word, _, found in from_english(HI, book)["words"] if word != "traveller" and re.search(rf"\b{word}", heard, re.IGNORECASE)]  # so the app calls the one whom the book gives no name
     assert len(rows) >= 5 and [word for word, found in rows if not re.search(rf"(?<![\u0900-\u097f])(?:{found})", hindi)] == []
