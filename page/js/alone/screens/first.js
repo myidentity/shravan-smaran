@@ -9,9 +9,9 @@ import { levelOf } from "../fits.js";
 import { whence } from "./aside.js";
 import { book, button, crown, field, foot, frame, goesOn, isDark, lean, minutesLeft, nightOf, notice, pair, partName, seeking, together } from "./frame.js";
 
-const STAY = { en: 3, kn: 2 }; // words at the end of the promise that a row does not break
+const STAY = { en: 3, kn: 2, hi: 2 }; // words at the end of the promise that a row does not break
 const SHE = "min(164px, 20dvh)", ITS_COVER = "min(122px, 16.5dvh)";
-const ON_A_LOW_PHONE = ["min(164px, calc(32dvh - 106px))", "min(122px, calc(16.6dvh - 18px))"]; // where what the book is has two rows: another book than the first, in Kannada
+const ON_A_LOW_PHONE = ["min(164px, calc(32dvh - 106px))", "min(122px, calc(16.6dvh - 18px))"]; // where what the book is has two rows: another book than the first, in Kannada or in Hindi
 
 /** The app's name on two rows. In English each word has beside it what it means. */
 function name(reader, say, app) {
@@ -41,11 +41,11 @@ export const awaited = (reader, say, app) => frame({
 });
 
 /** Her club by its name, and the way back to it, wherever she is in the book by herself and nothing is being read. Not over another book than the first: a club has that one. */
-export const toHerClub = ({ club }, say) => !say.of && club && html`<button type="button" class="with-others" data-press="to_her_club" data-key="her-club"><u>${say.starting("to_club", { club: club.name })}</u></button>`;
+export const toHerClub = ({ club }, say) => !say.of && club && say.leadsToClubs && html`<button type="button" class="with-others" data-press="to_her_club" data-key="her-club"><u>${say.starting("to_club", { club: club.name })}</u></button>`;
 
 /** For whoever is in no club: that one can read with others, over the place it leads to. Not over another book than the first, which is the one that is read with others. */
 function withOthers(say) {
-  if (say.of || clubHere() !== null) return null;
+  if (say.of || clubHere() !== null || !say.leadsToClubs) return null;
   const [others, come] = say.back("with_others");
   return html`<button type="button" class="with-others" data-press="club" data-key="others"><span><b>${others}</b>&#32;<u>${come}</u></span></button>`;
 }
@@ -53,7 +53,7 @@ function withOthers(say) {
 export function first(reader, say, app) {
   const [ask, answer] = say("promise");
   const promise = html`${draw("leaves")}<div class="promise-box"><h1 class="promise">${ask}<br>${together(answer, STAY[reader.language])}</h1><p>${say("promise_more")}</p></div>`;
-  const [she, its] = say.of && reader.language === "kn" ? ON_A_LOW_PHONE : [SHE, ITS_COVER];
+  const [she, its] = say.of && reader.language !== "en" ? ON_A_LOW_PHONE : [SHE, ITS_COVER];
   return frame({
     kind: say.of ? "rosy of-another" : "rosy",
     crown: crown({ voice: "open", row: top(reader, say, app), more: promise }),

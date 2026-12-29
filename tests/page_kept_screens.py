@@ -205,6 +205,7 @@ SCREENS = {one.__name__: one for one in (
 
 
 def bring(name, server, code, opens, **phone):
+    server.speaks(code)
     script, then = SCREENS[name](server, code)
     page = opens(locale=f"{code}-IN", script=script, wait="[data-press=share_kept]", **phone)
     settle(page)

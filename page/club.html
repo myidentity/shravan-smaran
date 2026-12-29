@@ -22,7 +22,7 @@
 setTimeout(() => {
   const said = document.getElementById("no-files");
   if (!said) return; // the page has drawn itself, and with that it is gone
-  const code = /^kn\b/i.test(navigator.language) ? "kn" : "en";
+  const code = (document.documentElement.dataset.languages ?? "en,kn").split(",").find((one) => navigator.language.toLowerCase().split("-")[0] === one) ?? "en";
   for (const one of said.querySelectorAll(`:not([lang=${code}])`)) one.remove();
   document.documentElement.lang = code;
   said.hidden = false;
@@ -34,7 +34,7 @@ setTimeout(() => {
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Noto+Serif+Kannada:wght@700&family=Tiro+Kannada&family=Anek+Latin:wght@400..700&family=Anek+Kannada:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Noto+Serif+Kannada:wght@700&family=Tiro+Kannada&family=Anek+Latin:wght@400..700&family=Anek+Kannada:wght@400..700&family=Noto+Serif+Devanagari:wght@700&family=Tiro+Devanagari+Hindi&family=Anek+Devanagari:wght@400..700&display=swap">
 <link rel="stylesheet" href="/page/css/bench.css">
 <link rel="stylesheet" href="/page/css/older.css">
 <link rel="stylesheet" href="/page/css/alone.css">
@@ -54,6 +54,7 @@ setTimeout(() => {
 <div id="app"><section id="no-files" data-key="no-files" role="alert" hidden>
 <p lang="en">No connection just now.</p><button type="button" lang="en" onclick="location.reload()">Try again</button>
 <p lang="kn">ಈಗ ಸಂಪರ್ಕ ಇಲ್ಲ.</p><button type="button" lang="kn" onclick="location.reload()">ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ</button>
+<p lang="hi">अभी कनेक्शन नहीं है।</p><button type="button" lang="hi" onclick="location.reload()">फिर कोशिश कीजिए</button>
 </section></div>
 </body>
 </html>

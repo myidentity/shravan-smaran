@@ -20,21 +20,25 @@ const SIZES = {
 };
 const ROWS = { title: 2, quote: 4 }; // at the smallest size, not more
 const LEAST = 10; // between two cards
-/** Kannada letters are larger to the eye at the same size, as on every screen: it begins one step lower. */
-const largest = (language, many) => (language === "kn" ? SIZES[many].slice(1) : SIZES[many]);
+/** Kannada and Hindi letters are larger to the eye at the same size, as on every screen: they begin one step lower. */
+const largest = (language, many) => (language === "en" ? SIZES[many] : SIZES[many].slice(1));
 /** Where the cards have room, from the tree's edge down: over the boy, beside him (the third card), or, when she and he have gone, down to the names. */
 const TOP = 356, OVER_THE_BOY = 1084, BESIDE_THE_BOY = 1296, TO_THE_NAMES = 1466;
 
 const HERS = { from: 56, to: 36, beside: 404, gap: 40 }; // her name: its letters, where it begins beside the woman with the book, and how far from the app's name it ends
-const FEET = { en: { under: 204, app: [1514, 1580], name: 1580 }, kn: { under: 208, app: [1502, 1578], name: 1578 } }; // on which the letters stand
-const HEAD = { en: 86, kn: 76 };
+const FEET = { en: { under: 204, app: [1514, 1580], name: 1580 }, kn: { under: 208, app: [1502, 1578], name: 1578 }, hi: { under: 208, app: [1502, 1578], name: 1578 } }; // on which the letters stand
+const HEAD = { en: 86, kn: 76, hi: 76 };
 /** Another book than the first stands in the tree's crown, beside the headline and its name: she who holds it gives way to long cards. */
 export const COVER = { x: 900, y: 44, wide: 118, high: 149 };
 
-/** The page's own letters. Each has those of the other language behind it: a name may be written in either. */
+/** The page's own letters. Each has those of the other languages behind it: a name may be written in any. */
 const FONTS = {
   en: { head: '400 {}px "Young Serif", "Noto Serif Kannada", serif', book: '400 {}px "Tiro Kannada", serif', text: '400 {}px "Anek Latin", "Anek Kannada", sans-serif', rows: { title: 1.16, quote: 1.28 } },
   kn: { head: '700 {}px "Noto Serif Kannada", serif', book: '400 {}px "Tiro Kannada", serif', text: '400 {}px "Anek Kannada", "Anek Latin", sans-serif', rows: { title: 1.38, quote: 1.46 } },
+  hi: {
+    head: '700 {}px "Noto Serif Devanagari", "Noto Serif Kannada", serif', book: '400 {}px "Tiro Devanagari Hindi", "Tiro Kannada", serif', text: '400 {}px "Anek Devanagari", "Anek Latin", sans-serif',
+    rows: { title: 1.38, quote: 1.46 },
+  },
 };
 export const font = (language, kind, size) => FONTS[language][kind].replace("{}", size);
 

@@ -5,6 +5,7 @@ import { Hour } from "../back/hour.js";
 import { Cards } from "../cards/model.js";
 import { forgetHer, leaveHerClub } from "../keep.js";
 import { Share } from "../kept/model.js";
+import { inOrder, offered } from "../languages.js";
 import { Nights } from "../night.js";
 import { Shelf } from "../shelf/model.js";
 import { Book } from "../sound.js";
@@ -23,7 +24,7 @@ const TRIES = 5;
 export class Reader {
   constructor({ address, page, kept, language, draw }) {
     Object.assign(this, { kept, draw, language });
-    this.languages = ["en", "kn"];
+    this.languages = offered();
     this.you = null; // what the server last said of her
     this.books = new Books(this); // which one is open. `rows`, `line`, `furthest` and `anew` below are of that one
     this.fromClub = false; // a press in her club has led here
@@ -209,7 +210,7 @@ export class Reader {
 
   takeReader({ languages, you, books, nights = [], goes_on: goesOn = null, over, cards, club_light: isLit }) {
     const first = !this.server.greeted, rows = nights.map((row) => ({ ...row, language: you?.language }));
-    Object.assign(this, { languages, you, over, fromClub: false });
+    Object.assign(this, { languages: inOrder(languages), you, over, fromClub: false });
     this.books.take({ books, you, rows, goesOn });
     if (first && this.server.fresh && you && this.place === "door" && this.waiting === 0) this.books.turnTo(you.book); // what she had open last, unless a press of hers is just opening another
     if (you && !this.books.isHere) this.books.goBackTo(you.book);

@@ -6,9 +6,9 @@ import { appeared, pressed, tooEarly } from "../guard.js";
 import { colourBar } from "../bar.js";
 import { put } from "../html.js";
 import { inThisLanguage } from "../clubs/ours.js";
-import { keepFor, nameOfHerClub } from "../keep.js";
+import { clubHere, keepFor, nameOfHerClub } from "../keep.js";
 import { room } from "../keyboard.js";
-import { phoneLanguage } from "../languages.js";
+import { mayGo, offered, phoneLanguage } from "../languages.js";
 import { hearKept } from "../kept/presses.js";
 import { loadsAnew } from "../made.js";
 import { pictures } from "../pictures.js";
@@ -37,7 +37,7 @@ const reader = new Reader({
   address: `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`,
   page: newPage(),
   kept: keepFor("/"),
-  language: phoneLanguage(["en", "kn"]),
+  language: phoneLanguage(offered()),
   draw: () => draw(),
 });
 pictures.changed = () => draw();
@@ -57,6 +57,7 @@ function draw() {
   if (!hasWords(code)) return void loadWords(code).then(draw, () => setTimeout(draw, 1100));
   const words = speaker(code);
   const say = (key, values) => reader.books.word(key, words) ?? words(`alone.${key}`, values);
+  say.leadsToClubs = (clubHere() ? ["clubs", "talks"] : ["clubs", "evenings"]).some((place) => mayGo(place, code)); // where "Club" leads her language must be spoken
   say.of = reader.books.open; // whose words those of the book are: null for the first one
   say.cards = (key, values) => words(`cards.${key}`, values);
   say.letters = (key, values) => words(`letters.${key}`, values);

@@ -63,7 +63,7 @@ class AloneServer(HasShelf, HasBooks, StandInServer):
         self._book_addresses(app)
 
     async def _alone(self, _):
-        return web.FileResponse(PAGE / "alone.html")
+        return self.a_page("alone.html")
 
     async def _said_aloud(self, request):
         self.sounds_asked.append(request.match_info["word"])
@@ -81,7 +81,7 @@ class AloneServer(HasShelf, HasBooks, StandInServer):
 
     def state(self):
         nights = told(self.open_book, SimpleNamespace(**self.you)) if self.you else []
-        return {"t": "reader", "languages": ["en", "kn"], "you": self.you, "books": self._stages(), "nights": nights, "goes_on": self.goes_on if self.you else None, "over": self.over, "cards": self.summary(), "club_light": self.club_light}
+        return {"t": "reader", "languages": sorted(self.languages), "you": self.you, "books": self._stages(), "nights": nights, "goes_on": self.goes_on if self.you else None, "over": self.over, "cards": self.summary(), "club_light": self.club_light}
 
     async def _take(self, message):
         why = self.why.get(message["t"])

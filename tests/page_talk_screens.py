@@ -10,6 +10,7 @@ from pathlib import Path
 from tests.page_alone_browser import tap
 from tests.page_alone_screens import ALOUD_ANSWER, HELD, TEXTS, a_book
 from tests.page_browser import settle, until
+from tests.page_hindi import OF_PICTURES
 from tests.page_server import FIRST
 from tests.page_talk_browser import Phones, into_the_talk, svaram
 from tests.page_talk_server import ME, TalkServer, a_club
@@ -289,6 +290,7 @@ SCREENS = {
 
 def bring(name, server, opens, code, **phone):
     """The page of a phone that shows this screen."""
+    server.speaks(code)
     server.read(a_book())
     page = SCREENS[name](server, lambda code, **more: opens(code, **phone, **more), code)
     settle(page)
@@ -303,7 +305,7 @@ def pictures(folder, wanted):
     with sync_playwright() as play:
         browser = play.chromium.launch(args=["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"])
         for name in [name for name in SCREENS if not wanted or any(part == f"={name}" or part in name for part in wanted)]:
-            for code in ("en", "kn"):
+            for code in OF_PICTURES:
                 for look, high in (("light", 844), ("dark", 844), ("light", 664), ("dark", 664)):
                     _picture(browser, folder, name, code, look, high)
         browser.close()

@@ -31,8 +31,8 @@ export function stopped(club, say) {
   const { state, you } = club;
   const others = inTheBook(club);
   const talk = state.may_discuss && button({ press: "discuss", word: say("stop_and_talk"), kind: "quiet" });
-  // beside the other press the longer word has no room in Kannada
-  const mine = !state.enough && ask(say, say(!others.length || (talk && you.language === "kn") ? "ask" : "ask_for_me"), { lit: false });
+  // beside the other press the longer word has no room in Kannada and in Hindi
+  const mine = !state.enough && ask(say, say(!others.length || (talk && you.language !== "en") ? "ask" : "ask_for_me"), { lit: false });
   return book(club, say, {
     others, voice: "stands", words: (reader, below) => kept(reader, say, below),
     presses: foot(mine && talk ? pair(mine, talk) : mine || talk, andThen(say)),

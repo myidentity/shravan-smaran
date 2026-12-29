@@ -13,7 +13,7 @@
 
 /* ---- what are you in the mood for? ---- */
 .on-shelf .crown h1 { position: relative; z-index: 2; padding: 4px 6px 0; font-size: 23px; }
-:root[lang="kn"] .on-shelf .crown h1 { font-size: 21px; }
+:root:is([lang="kn"], [lang="hi"]) .on-shelf .crown h1 { font-size: 21px; }
 .on-shelf .row h1 { flex: 1; padding: 0 0 0 6px; } /* while she speaks an arrow stands beside it */
 .mood { position: relative; z-index: 2; display: flex; align-items: center; gap: 6px; min-height: 60px; margin-top: 8px; padding: 6px 6px 6px 20px; background: var(--paper); color: var(--ink); border-radius: 30px; }
 .mood textarea { flex: 1; min-width: 0; padding: 0; font: 500 19px/1.26 var(--text); color: inherit; background: none; border: 0; outline: 0; resize: none; caret-color: var(--ink); field-sizing: content; max-height: calc(3 * 1.26em); } /* one row, and as many as three when she writes more */
@@ -21,7 +21,7 @@
 .mood .mic { width: 48px; min-height: 48px; }
 .mood .sends { width: 48px; min-height: 48px; flex: none; background: var(--press); color: var(--on-press); }
 .mood [aria-disabled="true"] { opacity: 0.45; cursor: default; }
-:root[lang="kn"] .mood textarea { font-size: 17px; line-height: 1.42; max-height: calc(3 * 1.42em); }
+:root:is([lang="kn"], [lang="hi"]) .mood textarea { font-size: 17px; line-height: 1.42; max-height: calc(3 * 1.42em); }
 
 .examples { position: relative; z-index: 2; display: grid; justify-items: start; gap: 6px; margin: 10px 0 2px; }
 .examples button { min-height: 48px; padding: 0 16px; font-size: 16px; font-weight: 500; color: var(--on-tree); border: 1.8px solid color-mix(in srgb, var(--on-tree) 46%, var(--tree)); }
@@ -37,8 +37,8 @@
 .its-book .word-on { display: block; margin: 14px -6px 0; }
 .its-book .word-on span { display: block; }
 .its-book .waits-for { color: var(--on-field-soft); font-weight: 400; }
-:root[lang="kn"] .its-book { font-size: 13.500px; line-height: 1.36; }
-:root[lang="kn"] .books .word-on { margin-inline: -2px; font-size: 13.2px; } /* its words are longer: the longest stand on two rows, or they would run into those beside them; "written in Bengali" just fits on one, so that two rows of books are seen whole */
+:root:is([lang="kn"], [lang="hi"]) .its-book { font-size: 13.500px; line-height: 1.36; }
+:root:is([lang="kn"], [lang="hi"]) .books .word-on { margin-inline: -2px; font-size: 13.2px; } /* its words are longer: the longest stand on two rows, or they would run into those beside them; "written in Bengali" just fits on one, so that two rows of books are seen whole */
 
 /* the book that can be read: a root lets a lamp down onto it, as at the foot onto the place one is in */
 .lamp-on { position: absolute; right: -13px; top: -19px; z-index: 1; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; color: var(--on-open); background: var(--open); box-shadow: inset 0 0 0 2px var(--on-open); }
@@ -63,7 +63,7 @@
 /* ---- above what comes of an asking: the arrow and one press in words, her words in the field, one sentence ---- */
 .on-shelf .choice button { min-height: 48px; }
 .told-you { position: relative; z-index: 2; padding: 12px 6px 6px; font: var(--head-weight) 22px/1.24 var(--head); text-wrap: balance; }
-:root[lang="kn"] .told-you { font-size: 19px; line-height: 1.46; }
+:root:is([lang="kn"], [lang="hi"]) .told-you { font-size: 19px; line-height: 1.46; }
 .told-you > span { display: block; }
 .on-shelf .no-mic { position: relative; z-index: 2; margin: 0; padding: 10px 6px 4px; color: inherit; }
 .on-shelf [data-head]:focus { outline: none; } /* she is brought there; it is no press */
@@ -82,7 +82,7 @@
 .stands-there .lamp-on { right: -15px; top: -15px; }
 .its-book .why { flex: 1; min-width: 0; margin: 0; align-self: center; padding: 2px 0 8px; }
 .its-book .reason { margin-bottom: 6px; font-size: 18px; line-height: 1.26; text-wrap: pretty; }
-:root[lang="kn"] .its-book .reason { font-size: 16.500px; line-height: 1.42; }
+:root:is([lang="kn"], [lang="hi"]) .its-book .reason { font-size: 16.500px; line-height: 1.42; }
 .stands-there .how-far { top: auto; bottom: 1px; right: -11px; }
 /* straight into it: the press lies at the end of its row, beside the two lines under the reason, which keep clear of it */
 .three-found:has(.begins) { --straight: 112px; --wide: clamp(84px, calc(84px + (100dvh - 664px) * 0.07), 96px); padding-bottom: 12px; }
@@ -100,7 +100,7 @@
 .one-book .stands { left: 50%; right: auto; --wide: clamp(150px, calc((100dvh - 664px) * 0.4 + 168px), 236px); margin-left: calc(var(--wide) / -2); }
 .one-book .sun { transform-box: fill-box; transform-origin: center; transform: translateY(calc(-26px - (100dvh - 664px) * 0.24)) scale(1.16); }
 .one-book h1 { font-size: 27px; }
-:root[lang="kn"] .one-book h1 { font-size: 24px; }
+:root:is([lang="kn"], [lang="hi"]) .one-book h1 { font-size: 24px; }
 .one-book .about { margin-top: 8px; font-size: 19px; line-height: 1.32; text-wrap: pretty; }
 .of-whom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; margin-top: 10px; font-size: 16px; color: var(--ink-soft); }
 .of-whom b { font-weight: 650; color: var(--ink); }

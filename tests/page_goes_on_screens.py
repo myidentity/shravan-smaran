@@ -87,6 +87,7 @@ SCREENS = {**BY["ear"], **BY["eye"], **HOMES}
 
 
 def bring(name, server, code, opens, **phone):
+    server.speaks(code)
     held, then = SCREENS[name](server, code)
     page = opens(locale=f"{code}-IN", known=False, script=on_this_phone(**held), **phone)
     page.wait_for_selector(".phone.home")

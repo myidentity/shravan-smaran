@@ -2,7 +2,7 @@
 
 import { html } from "../../html.js";
 import { draw } from "../../alone/parts.js";
-import { back, button, isDark, minutesLeft, nightOf, notice, partName, seeking } from "../../alone/screens/frame.js";
+import { back, button, isDark, minutesLeft, nightOf, notice, onTwoRows, partName, seeking } from "../../alone/screens/frame.js";
 import { voiceOf } from "../../alone/screens/sheet.js";
 import { asReader } from "../reader.js";
 
@@ -38,4 +38,4 @@ export const wrongNow = (club, say) => (!club.trouble && club.connection.isDark
 export const enough = (say) => html`<p class="note" role="status" data-key="enough">${say("enough")}</p>`;
 
 export const stands = (say, style) => html`<div class="stands" style="${style}" role="img" aria-label="${say("label.cover")}" data-key="stands">${
-  draw("standing", ...say("book").split(" "), say("writer"))}</div>`;
+  draw("standing", ...onTwoRows(say("book")), say("writer"))}</div>`;

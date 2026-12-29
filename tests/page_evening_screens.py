@@ -11,6 +11,7 @@ from tests.page_alone_texts import TEXTS, a_book
 from tests.page_browser import settle, until
 from tests.page_evening_browser import Phones, into_the_talk, says, tap
 from tests.page_evening_server import FROM, IDS, EveningServer
+from tests.page_hindi import OF_PICTURES
 from tests.page_server import a_sound
 from tests.page_talk_screens import LONGEST, QUESTION, THIS_WAY
 from tests.page_together_screens import LONGEST_CLUB
@@ -336,6 +337,7 @@ SCREENS = {
 
 def bring(name, server, opens, code, **phone):
     """The page of a phone that shows this screen."""
+    server.speaks(code)
     server.read(a_book())
     page = SCREENS[name](server, lambda code, **more: opens(code, **phone, **more), code)
     settle(page)
@@ -350,7 +352,7 @@ def pictures(folder, wanted):
     with sync_playwright() as play:
         browser = play.chromium.launch(args=["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"])
         for name in [name for name in SCREENS if not wanted or any(part == f"={name}" or part in name for part in wanted)]:
-            for code in ("en", "kn"):
+            for code in OF_PICTURES:
                 for look, high in (("light", 844), ("dark", 844), ("light", 664), ("dark", 664)):
                     _picture(browser, folder, name, code, look, high)
         browser.close()

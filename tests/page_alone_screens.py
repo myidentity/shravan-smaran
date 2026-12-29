@@ -392,6 +392,7 @@ SCREENS = {
 
 def bring(name, server, code, opens, screens=SCREENS, itself=False, **phone):
     """The page of a phone that shows this screen. `itself`: of the book itself."""
+    server.speaks(code)
     the_book(server) if itself else server.read(a_book())
     then = screens[name](server, code)
     page = opens(locale=f"{code}-IN", **phone)
