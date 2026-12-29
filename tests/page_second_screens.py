@@ -233,8 +233,8 @@ def found_inside_both(server, code):
 
 
 READING = {
-    "begun_and_its_lines_do_not_come": f"{BOOK} again ask pause", "reading_to_her": f"{BOOK} again ask pause", "at_its_longest_line": f"{BOOK} again ask pause", "stopped": f"{BOOK} ask enough go_on", "by_herself": f"{BOOK} restart ask",
-    "answered": "back restart type go_on", "its_end": "leave read restart share_kept ask shelf", "its_end_by_eye": f"{BOOK} restart share_kept ask shelf",
+    "begun_and_its_lines_do_not_come": f"{BOOK} again ask pause", "reading_to_her": f"{BOOK} again ask pause", "at_its_longest_line": f"{BOOK} again ask pause", "stopped": f"{BOOK} ask enough go_on", "by_herself": f"{BOOK} ask",
+    "answered": "back type go_on", "its_end": "leave read restart share_kept ask shelf", "its_end_by_eye": f"{BOOK} restart share_kept ask shelf",
     "its_end_by_eye_with_cards": f"{BOOK} restart share_kept ask shelf cards",
 }  # fmt: skip
 OF_THE_BOOK = {one.__name__: one for one in (
