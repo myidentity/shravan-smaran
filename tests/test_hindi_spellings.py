@@ -44,13 +44,14 @@ def test_in_english_and_kannada_a_name_is_found_as_it_always_was():
         assert all(finds(one, code) == spelling_pattern(one, code) for code in ("en", "kn"))
 
 
-GIVEN = {"words": [["banyan", "बरगद", "बरगद|वट"]]}
+GIVEN = {"words": [["banyan", "बरगद", "बरगद|वट"], ["rowboat", "नाव", "नाव|नौका"]]}
 
 
 @pytest.mark.parametrize(
     ("english", "hindi", "fault"),
     [
         ("Shyam cried.", "श्याम रोया।", None), ("Shyam cried.", "वह रोया।", "names"), ("She is at rest now.", "वह अब आराम कर रही है।", None), ("She asks him to walk round the banyan.", "वह उससे बरगद के चक्कर लगाने को कहती है।", None),
+        ("She goes to the banyan.", "वह थकावट में जाती है।", "a word of the book"), ("They sat in the rowboat.", "वे तनाव में बैठे।", "a word of the book"), ("They sat in the rowboat.", "वे नाव में बैठे।", None),
         ("She asks him to walk round the banyan.", "वह उससे नीम के चक्कर लगाने को कहती है।", "a word of the book"), ("It is a duty of religion.", "यह धर्म का काम है।", None), ("Shyam cried.", "श्याम रोया, yes.", "letters"), ("Shyam cried.", "ಶ್ಯಾಮ ಅತ್ತ.", "letters"),
         ("Shyam's mother is ill.", "मेरी माँ बीमार है।", "whose they are"),
     ],
@@ -67,6 +68,7 @@ def test_every_name_of_every_book_is_found_as_the_book_spells_it():
 
 
 def test_a_longer_name_is_no_shorter_one():
+    assert names_in_it("उसे आराम मिला। उसने पानी मांगा।", "hi") == []
     [found] = names_in_it("भाऊराव घर आए।", "hi")
     assert found.spelled["en"] == "Bhaurao"
 
