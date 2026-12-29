@@ -84,6 +84,22 @@ def test_each_has_a_voice_of_their_own_and_none_has_svarams(command, made_night)
     assert command("--sounds", "--limit", "5", "--yes") == 0 and command.models.said == [], "what is there is not made again"
 
 
+def test_a_language_is_added_to_what_is_there_by_itself(command, made_night, capsys):
+    """Nothing of the others is asked again or said again."""
+    assert command("--into", "hi", "--limit", "5", "--yes", "--times", "1") == 0
+    told = capsys.readouterr().err
+    assert told.count(" in hi: put right") == told.count("; 0 failed.") == 3 and " in en: " not in told and " in kn: " not in told
+    assert command("--into", "hi", "--sounds", "--limit", "5", "--yes") == 0
+    assert {one["language_code"] for one in command.models.said} == {"hi-IN"} and len(command.models.said) == 3
+    assert turn_sound(made_night.sounds, "hi", 3).exists() and not turn_sound(made_night.sounds, "en", 1).exists()
+
+
+def test_a_language_that_the_app_does_not_know_is_none(command, capsys):
+    with pytest.raises(SystemExit):
+        command("--into", "xx")
+    assert "--into" in capsys.readouterr().err
+
+
 def test_one_that_is_too_long_is_not_kept(command, made_night, capsys):
     assert command("--sounds", "--limit", "5", "--yes", models=Models(seconds=LONGEST + 0.5)) == 1
     assert "needs fewer words" in capsys.readouterr().err and not turn_sound(made_night.sounds, "en", 1).exists()
@@ -92,12 +108,18 @@ def test_one_that_is_too_long_is_not_kept(command, made_night, capsys):
 # The file of the book
 
 
-def test_the_books_file_has_four_turns_with_words_and_seconds_in_both_languages():
+def test_the_books_file_has_four_turns_with_words_and_seconds_in_each_of_its_languages():
     night = Night()
-    evening = load_evening(evening_file(night.part, night.folder), night.first, night.last, ("en", "kn"))
+    evening = load_evening(evening_file(night.part, night.folder), night.first, night.last, ("en", "kn", "hi"))
     assert evening.first == 335 and [turn.who for turn in evening.turns] == [1, 2, 3, 1]
     for turn in evening.turns:
-        assert set(turn.lasts) == {"en", "kn"} and all(1 < seconds <= LONGEST for seconds in turn.lasts.values())
+        assert set(turn.lasts) == {"en", "kn", "hi"} and all(1 < seconds <= LONGEST for seconds in turn.lasts.values())
+
+
+def test_whoever_is_a_woman_speaks_as_one_in_hindi():
+    """A verb of Hindi says it, and the English from which it was made does not: a machine made Leela a man."""
+    own = [turn.said["hi"] for turn in load_evening(evening_file(2), 252, 354, ("hi",)).turns if turn.who == 1]
+    assert "शर्माती थी" in own[0] and "नहीं गई" in own[0] and not any("मैं शर्माता" in said or "नहीं गया" in said for said in own)
 
 
 def test_nothing_says_which_of_them_has_it_wrong():
@@ -121,3 +143,11 @@ def test_a_turn_without_words_in_a_language_that_can_be_chosen_is_refused(tmp_pa
     (tmp_path / "it.json").write_text(json.dumps({"from": 11, "turns": [{"who": "Leela", "said": {"en": "A."}}]}))
     with pytest.raises(Plain, match="no words in kn"):
         load_evening(tmp_path / "it.json", 4, 13, ("en", "kn"))
+
+
+@pytest.mark.parametrize("hindi, speaks", [([None, None], False), (["क.", None], False), (["क.", " "], False), (["क.", "ख."], True)])
+def test_a_language_that_comes_to_it_is_asked_by_itself_and_takes_the_evening_from_nobody(tmp_path, hindi, speaks):
+    turns = [{"who": "Leela", "said": {"en": "A.", "kn": "ಅ."} | ({"hi": words} if words else {})} for words in hindi]
+    (tmp_path / "it.json").write_text(json.dumps({"from": 11, "turns": turns}))
+    evening = load_evening(tmp_path / "it.json", 4, 13, ("en", "kn"))
+    assert evening.speaks("en") and evening.speaks("kn") and evening.speaks("hi") is speaks

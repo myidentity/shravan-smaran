@@ -51,13 +51,16 @@ def test_a_row_may_have_a_number_of_five_digits_and_no_more():
 # The first book is as it was
 
 
+AS_BEFORE = [code for code in find_names.SCRIPTS if code != "hi"]
+
+
 def every_prompt():
-    """Everything the model is told for the first book: each batch of both nights, in every language."""
+    """Everything the model is told for the first book: each batch of both nights, in every language but Hindi, which has words of its own since Night Two is in it."""
     for number in night.NIGHTS:
         marathi = night.lines_in("mr", night=number)
         for some in rows.batches(marathi):
             given = rows.as_rows(marathi, some)
-            for code in find_names.SCRIPTS:
+            for code in AS_BEFORE:
                 names = names_in(some, marathi, names_for(code))
                 yield prompts.translate_task(code, some, names, given, from_english=code != "en", night=number)
                 yield prompts.translate_request(given, "" if code == "en" else "1\tx", "around", {some[0]: "wrong"})
@@ -65,14 +68,14 @@ def every_prompt():
                 yield prompts.second_read_task(code, names, given, doubted=True, night=number)
                 yield prompts.second_read_request(given, "1\tx", given, code, "around", {})
     yield find_names.find_task()
-    yield from (find_names.spell_task(code, [1, 2]) for code in find_names.SCRIPTS)
+    yield from (find_names.spell_task(code, [1, 2]) for code in AS_BEFORE)
 
 
 def test_what_the_model_is_told_for_the_first_book_is_to_the_letter_what_it_was():
-    """All 1,198 of them, hashed when there was no second book."""
+    """All 1,027 of them, hashed before Hindi had words of its own; with the Hindi ones, 1,198 had been hashed when there was no second book, and were the same."""
     told = list(every_prompt())
-    assert len(told) == 1198
-    assert hashlib.sha256("\0".join(told).encode("utf-8")).hexdigest() == "418290c738a3d7a9a6309de446756ffe9c4dce51b6cc05767f63e6d3e452d5bf"
+    assert len(told) == 1027
+    assert hashlib.sha256("\0".join(told).encode("utf-8")).hexdigest() == "365dc224771307408e85cf89b31f2da8ab6f9b0b26dd8498248ba6bf20efdb10"
 
 
 def test_whoever_names_no_book_means_the_first():
@@ -166,8 +169,8 @@ def test_the_text_is_made_from_its_own_lines_with_its_own_words_a_few_at_a_time(
 
 
 def test_it_is_put_into_no_language_in_which_its_names_are_not_spelled(stones, tmp_path, capsys):
-    for code in ("hi", "bn"):
-        assert run(text, "--lang", code, "--part", "1", data=tmp_path) == 1 and "English and Kannada only" in capsys.readouterr().err
+    for code in ("ta", "bn"):
+        assert run(text, "--lang", code, "--part", "1", data=tmp_path) == 1 and "English and Kannada and Hindi only" in capsys.readouterr().err
 
 
 def test_its_names_are_spelled_from_its_own_list_and_kept_apart(stones, tmp_path):
@@ -176,12 +179,13 @@ def test_its_names_are_spelled_from_its_own_list_and_kept_apart(stones, tmp_path
     class Spells(StandIn):
         def _answer(self, **request):
             self.calls.append(request)
-            return written("1\tMashul" if "in English" in request["messages"][0]["content"] else "1\tಮಾಶುಲ್")
+            task = request["messages"][0]["content"]
+            return written("3\tMashul" if "in English" in task else "3\tಮಾಶುಲ್" if "in Kannada" in task else "1\tरतन\n2\tकोलकाता\n3\tमाशुल")
 
     client = Spells([])
     assert run(find_names, "--spell", "--yes", data=tmp_path, client=client) == 0
-    assert len(client.calls) == 2 and all("Bengali book" in call["messages"][0]["content"] and "भाऊ" not in call["messages"][0]["content"] for call in client.calls)
-    assert [name.spelled for name in load_names(names_file(stones))][2] == {"bn": "মাশুল", "en": "Mashul", "kn": "ಮಾಶುಲ್"}
+    assert len(client.calls) == 3 and all("Bengali book" in call["messages"][0]["content"] and "भाऊ" not in call["messages"][0]["content"] for call in client.calls)
+    assert [name.spelled for name in load_names(names_file(stones))][2] == {"bn": "মাশুল", "en": "Mashul", "kn": "ಮಾಶುಲ್", "hi": "माशुल"}
     assert (tmp_path / "names" / "hungry_stones" / "en.json").exists() and not (tmp_path / "names" / "en.json").exists()
 
 
@@ -238,4 +242,4 @@ def test_cards_that_are_made_anew_take_only_the_sounds_of_their_own_book_away(st
 
 def test_every_language_of_the_table_is_one_that_the_app_knows():
     assert all({book.original, *book.into} <= set(LANGUAGES) and book.original not in book.into for book in BOOKS.values())
-    assert FIRST.at_once == 14 and BOOKS[KEY].into == ("en", "kn")
+    assert FIRST.at_once == 14 and BOOKS[KEY].into == ("en", "kn", "hi")

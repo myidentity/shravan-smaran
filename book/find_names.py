@@ -1,7 +1,7 @@
 """Find the names of a night and spell each in every script of the book; the result is `names.json`, one file for the whole book.
 
     python -m book.find_names --find  --yes    a model lists the names it sees in Night One (`--night 2`: in Night Two); prints them
-    python -m book.find_names --spell --yes    a model spells each name of `names.mr.tsv` that `names.json` does not have yet
+    python -m book.find_names --spell --yes    a model spells each name of `names.mr.tsv` in each language of the book in which `names.json` does not have it yet
 
 `--book hungry_stones` is for the second book, whose list is `names.bn.tsv`, `--book koti_chennaya` for the third (`names.kn.tsv`); the first if left out.
 
@@ -205,12 +205,14 @@ class Finder:
         return found
 
     def spell(self, names):
-        """The names, spelled in every language, one language at a time."""
+        """The names, spelled in every language that each of them lacks, one language at a time."""
         numbered = dict(enumerate(names, start=1))
         original = self.book.original
         asked = {number: name.spelled[original] for number, name in numbered.items()}
 
         def spelled(language):
+            lacking = [number for number, name in numbered.items() if language not in name.spelled]
+
             def fault_of(number, spelling):
                 return spelling_fault(asked[number], spelling, language, original)
 
@@ -221,7 +223,7 @@ class Finder:
             path = self.work / f"{language}.json"  # what is spelled already is kept, and not paid for again
             kept = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
             kept = {name: spelling for name, spelling in kept.items() if not spelling_fault(name, spelling, language, original)}
-            for numbers in batches([n for n in numbered if asked[n] not in kept], NAMES_AT_ONCE):
+            for numbers in batches([n for n in lacking if asked[n] not in kept], NAMES_AT_ONCE):
                 try:
                     made, refused = ask_until_good(ask_for, numbers, fault_of), None
                 except Refused as stopped:
@@ -230,12 +232,12 @@ class Finder:
                 write_json(path, kept)
                 if refused:
                     raise refused
-            return {number: kept[asked[number]] for number in numbered}
+            return {number: kept[asked[number]] for number in lacking}
 
         by_language = dict(zip(self.book.into, self._all(spelled, self.book.into)))
         return [
             Name(
-                name.spelled | {language: by_language[language][number] for language in self.book.into},
+                name.spelled | {language: made[number] for language, made in by_language.items() if number in made},
                 name.stands_as,
                 name.not_in,
                 name.kind,
@@ -267,14 +269,15 @@ def _find(lines, start):
 def _spell(start, book):
     lines, file, original = lines_of_the_book(book.original, book=book), names_file(book), book.original
     names = _with_what_is_spelled(listed(list_of(book), lines, original), load_names(file) if file.exists() else [], book)
-    new = [name for name in names if len(name.spelled) == 1]
+    lacking = {language: [name for name in names if language not in name.spelled] for language in book.into}
+    new = [name for name in names if any(name in some for some in lacking.values())]
     if not new:
         tell(f"Every name of {list_of(book).name} is spelled already. Nothing was sent.")
         return
-    if finder := start(len(book.into) * len(batches(new, NAMES_AT_ONCE)), f"spelling {len(new)} names", lines):
+    if finder := start(sum(len(batches(some, NAMES_AT_ONCE)) for some in lacking.values()), f"spelling {len(new)} names", lines):
         made = {name.spelled[original]: name for name in finder.spell(new)}
         save_names([made.get(name.spelled[original], name) for name in names], file)
-        tell(f"{file.name}: {len(names)} names, {len(new)} of them new.")
+        tell(f"{file.name}: {len(names)} names, {len(new)} of them spelled now.")
 
 
 def _find_names(args, env, make_client, data):
@@ -301,7 +304,7 @@ def main(argv=None, env=None, make_client=client_from_environment, data=DATA):
     parser = argparse.ArgumentParser(prog="python -m book.find_names", description="Find and spell the names of the book.")
     step = parser.add_mutually_exclusive_group(required=True)
     step.add_argument("--find", action="store_true", help="list the names a model sees in the text")
-    step.add_argument("--spell", action="store_true", help="spell the names of the looked-over list that names.json does not have yet, in every language")
+    step.add_argument("--spell", action="store_true", help="spell the names of the looked-over list in every language in which names.json does not have them yet")
     add_book_arguments(parser)
     add_limit_argument(parser)
     args = parser.parse_args(argv)

@@ -15,6 +15,7 @@ from server.letters_kept import cleaned
 from server.messages import WITHOUT_ANSWER
 from server.moves import Refused
 from worker.guard import PASSES
+from worker.letter import is_put
 
 log = logging.getLogger("server")  # numbers of clubs, people and letters, never a word of one
 
@@ -175,7 +176,7 @@ class Letters:
             "words": put or letter["words"],
             "written": letter["language"],  # with it a page knows its writer's own words from a letter in the reader's language
             "own": {"language": letter["language"], "words": letter["words"]} if put else None,
-            "comes": waits and not put and letter["may_come"] and self._can_be_paid(letter["id"], her.language),
+            "comes": waits and not put and is_put(letter["language"], her.language) and letter["may_come"] and self._can_be_paid(letter["id"], her.language),
         }
 
     def _readers(self, club, but):
@@ -212,7 +213,7 @@ class Letters:
     def _ask(self, letters, language, payer, club):
         if self.road is None:
             return
-        for letter in self.kept.begin_asking(letters, language):
+        for letter in self.kept.begin_asking([letter for letter in letters if is_put(letter["language"], language)], language):
             self._spent.pop((letter["id"], language), None)
             self._live.runs(self._put(letter, language, (payer, club)))
 

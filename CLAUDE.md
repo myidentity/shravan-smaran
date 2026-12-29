@@ -83,6 +83,8 @@ These hold for all code here, also for the parts that are still to come.
    No test calls a paid service.
 10. **A voice for each who speaks.** Whatever is recorded for a book has its `speaks` table and a voice for each character in the book's `voices.json` before its sound is made
     (`book/shyamchi_aai/README.md`, "Who speaks, and in which voice"). `book.apart` first, then `book.record`, then `book.heard`.
+11. **A language is asked of by itself.** English and Kannada are everywhere (`EVERYWHERE` in `book/languages.py`): what lacks one of them is here for nobody. One that is offered beside them (`BESIDE`, the option `--languages`) is
+    asked only for whoever reads it: `night.for_reader(language)` gives the books as they find them, `server/offered.py` says in which places they may be. No code decides by "Kannada, or else English".
 
 ## Style
 

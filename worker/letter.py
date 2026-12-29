@@ -43,6 +43,14 @@ EXAMPLES = {
         ("ಸರಿ", "Okay"),
     ],
 }
+# For which a letter is made: (the language it is in, the reader's). For any other it stands there in its writer's own words, and nothing goes through a third language. A pair comes onto this list
+# only when its letters have been measured.
+PAIRS = (("en", "kn"), ("kn", "en"))
+
+
+def is_put(source, target):
+    """Whether a letter in the one language is put into the other."""
+    return (source, target) in PAIRS
 
 
 def asked_to_put_a_letter(text, source, target, words, friends=()):
@@ -57,7 +65,7 @@ def asked_to_put_a_letter(text, source, target, words, friends=()):
     told = (SPELLED.format(spelled=", ".join(spelled)) if spelled else "") + (FRIENDS.format(friends=", ".join(theirs)) if theirs else "")
     task = LETTER.format(source=LANGUAGES[source].name, target=LANGUAGES[target].name, names=told)
     messages = [{"role": "system", "content": task}]
-    for one, same in EXAMPLES.get((source, target), []):
+    for one, same in EXAMPLES[source, target]:
         messages += [{"role": "user", "content": one}, {"role": "assistant", "content": same}]
     return [*messages, {"role": "user", "content": text}]
 

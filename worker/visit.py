@@ -84,7 +84,7 @@ async def visit(context):
     no_recording(context)
     discussion = discussion_of(context.job.metadata)
     if discussion is not None:
-        await join_discussion(context, discussion, os.environ[DB_FILE], _spending(), limits().only_when_asked(), limits().directions())
+        await join_discussion(context, discussion, os.environ[DB_FILE], _spending(), limits().only_when_asked(), limits().directions(), limits().offered())
         return
     person = person_of(context.job.metadata)
     if person is None:
@@ -107,7 +107,7 @@ class _Visit:
 
     def __init__(self, context, person, notebook, db):
         self._context, self._person, self._notebook, self._db = context, person, notebook, db
-        self._night = Night()
+        self._night = Night(offered=limits().offered())
         self._purse = _spending().purse(notebook.whose, typed=False, alone=notebook.reads_alone())
         self._http = aiohttp.ClientSession()
         self._synthesis = SarvamVoice(self._http)

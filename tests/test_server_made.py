@@ -28,6 +28,9 @@ def test_it_is_written_into_the_first_tag_of_a_page_and_nowhere_else():
     assert written_into("<!doctype html><title>no such tag</title>", "abc") == "<!doctype html><title>no such tag</title>"
 
 
+OFFERED = 'data-languages="en,kn" data-clubs="en,kn" data-talks="en,kn" data-evenings="en,kn"'  # `tests/test_server_offered.py`
+
+
 @pytest.mark.parametrize(("path", "file"), [("/", "alone.html"), ("/club", "club.html"), ("/c/{link}", "together.html")])
 async def test_every_page_the_server_hands_out_holds_the_word_of_its_start(tmp_path, made_night, path, file):
     async with running(tmp_path, made_night) as server:
@@ -36,7 +39,7 @@ async def test_every_page_the_server_hands_out_holds_the_word_of_its_start(tmp_p
         async with server.http.get(server.address + path.format(link=server.link)) as answer:
             body = await answer.text()
         assert answer.status == 200 and answer.headers["Cache-Control"] == "no-cache" and answer.content_type == "text/html"
-        assert body == f'<!doctype html>\n<html lang="en" data-made="{word}">\n<title>a page with its first tag</title>'
+        assert body == f'<!doctype html>\n<html lang="en" data-made="{word}" {OFFERED}>\n<title>a page with its first tag</title>'
 
 
 async def test_every_connection_is_told_the_word_before_anything_else(tmp_path, made_night):

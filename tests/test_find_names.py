@@ -137,14 +137,14 @@ def the_book(tmp_path, monkeypatch):
     listed, names = tmp_path / "names.mr.tsv", tmp_path / "names.json"
     listed.write_text(f"{HEAD}श्याम\tperson\t\t\nभाऊ\tperson\t\t31\nबयो\tperson\t\t\n", encoding="utf-8")
     names.write_text(json.dumps(OLD, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    monkeypatch.setitem(BOOKS, FIRST.key, replace(FIRST, folder=tmp_path))
+    monkeypatch.setitem(BOOKS, FIRST.key, replace(FIRST, folder=tmp_path, into=("en", "kn")))
     monkeypatch.setattr(find_names, "lines_in", lambda language, night, book: nights[night])
     monkeypatch.setattr(find_names, "lines_of_the_book", lambda language, book: nights[1] | nights[2])
     return names
 
 
 class SpellsBayo(StandIn):
-    """Seven languages are asked at once, in no order: each gets the name in its own letters."""
+    """The languages are asked at once, in no order: each gets the name in its own letters."""
 
     def _answer(self, **request):
         self.calls.append(request)
@@ -161,7 +161,7 @@ def test_only_a_name_that_the_file_does_not_have_is_asked_for_and_the_old_rows_s
     before = the_book.read_text(encoding="utf-8")
     code, client = spelling_run(tmp_path, "--yes")
     after = the_book.read_text(encoding="utf-8")
-    assert code == 0 and len(client.calls) == 7
+    assert code == 0 and len(client.calls) == 2
     assert not any(old in message["content"] for call in client.calls for message in call["messages"][1:] for old in ("श्याम", "भाऊ"))
     assert after.startswith(before.removesuffix("\n]\n")) and [row["spelled"]["mr"] for row in json.loads(after)] == ["श्याम", "भाऊ", "बयो"]
 
@@ -169,7 +169,7 @@ def test_only_a_name_that_the_file_does_not_have_is_asked_for_and_the_old_rows_s
 def test_a_name_may_stand_in_any_night_whichever_is_named(tmp_path, the_book, capsys):
     for night in ("1", "2"):
         code, _ = spelling_run(tmp_path, "--night", night)
-        assert code == 0 and "spelling 1 names: about 7 requests" in capsys.readouterr().err
+        assert code == 0 and "spelling 1 names: about 2 requests" in capsys.readouterr().err
 
 
 def test_where_every_name_is_spelled_nothing_is_asked_for(tmp_path, the_book, capsys):
@@ -178,6 +178,17 @@ def test_where_every_name_is_spelled_nothing_is_asked_for(tmp_path, the_book, ca
     code, client = spelling_run(tmp_path, "--yes")
     assert code == 0 and client.calls == [] and the_book.read_bytes() == before
     assert "Nothing was sent" in capsys.readouterr().err
+
+
+def test_a_language_that_is_new_is_asked_for_alone_and_every_spelling_that_is_there_stays(tmp_path, the_book, monkeypatch, capsys):
+    """Nobody would spell Shyaam so today, and it was looked over: it is not asked for again."""
+    (tmp_path / "names.mr.tsv").write_text(f"{HEAD}श्याम\tperson\t\t\nभाऊ\tperson\t\t31\n", encoding="utf-8")
+    monkeypatch.setitem(BOOKS, FIRST.key, replace(BOOKS[FIRST.key], into=("en", "kn", "hi")))
+    client = StandIn([written("1\tश्याम\n2\tभाऊ")])
+    assert find_names.main(["--spell", "--yes"], env={}, make_client=lambda env: client, data=tmp_path) == 0
+    assert len(client.calls) == 1 and "Write each in Hindi," in client.calls[0]["messages"][0]["content"] and "about 1 requests" in capsys.readouterr().err
+    rows = json.loads(the_book.read_text(encoding="utf-8"))
+    assert [row["spelled"].pop("hi") for row in rows] == ["श्याम", "भाऊ"] and rows == OLD
 
 
 def test_a_name_that_the_file_has_must_stay_in_the_list(tmp_path, the_book, capsys):

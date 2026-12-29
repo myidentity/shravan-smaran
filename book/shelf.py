@@ -17,7 +17,7 @@ SHELF = Path(__file__).parent / "shelf.json"
 WORDS = Path(__file__).parent.parent / "page" / "words"
 LAST_YEAR = 1965  # a writer who died later is not free yet
 ANCIENT = "ancient"
-READ_IN = ("en", "kn")
+READ_IN = ("en", "kn", "hi")
 MOST_WORDS = {"says": 14, "moods": 30}  # in English
 # Where every text is free, and says so itself. Whatever lies elsewhere, as a scan does, needs a word of its host.
 OF_FREE_TEXTS = ("wikisource.org", "wikibooks.org", "gutenberg.org")
@@ -65,10 +65,12 @@ def where_from(book, language):
     return {"comes_from": book.comes_from[language]} if book.comes_from else {}
 
 
-def can_be_read(night):
-    """{the id of a book: how many of its nights are here}, of those alone of whose first part everything is here in every language that can be chosen. An id is the
-    book's key in the table of the books (`book/books.py`). `night`: the `book.reading.Night` that everybody holds, which knows of the others."""
-    return {one.book.key: len(one.nights) for one in night.books if not one.nights[0].missing(night.ready())}
+def can_be_read(night, language=None):
+    """{the id of a book: how many of its nights are here}, of those alone of whose first part everything is here in every language that all books are in. An id is the
+    book's key in the table of the books (`book/books.py`). `night`: the `book.reading.Night` that everybody holds, which knows of the others. `language`: for whoever reads this one, of
+    which more may be asked (`Night.for_reader`)."""
+    there = night.for_reader(language)
+    return {one.book.key: len(one.nights) for one in there.books if not one.nights[0].missing(there.whole_in())}
 
 
 @lru_cache
@@ -80,19 +82,19 @@ def load_shelf(path=SHELF, words=WORDS):
     if twice := [one for one in ids if ids.count(one) > 1]:
         raise Plain(f"The shelf has {twice[0]} twice.")
     for one in content["examples"]:
-        if one["id"] not in ids or not _in_both(one["says"]):
+        if one["id"] not in ids or not _in_each(one["says"]):
             raise Plain(f"An example of the shelf brings {one['id']}, which is not on it, or is not said in every language.")
     return Shelf(books, tuple(content["examples"]))
 
 
 def _own_words(folder):
-    read = {code: json.loads((Path(folder) / f"{code}.json").read_text(encoding="utf-8"))["alone"] for code in READ_IN}
-    return {name: {code: read[code][word] for code in READ_IN} for name, word in IN_THE_WORDS.items()}
+    read = {code: json.loads((Path(folder) / f"{code}.json").read_text(encoding="utf-8"))["alone"] for code in READ_IN if (Path(folder) / f"{code}.json").exists()}
+    return {name: {code: said[word] for code, said in read.items()} for name, word in IN_THE_WORDS.items()}
 
 
 def _book(row, languages, own):
     row = {**row, **own}
-    fault = _fault(row, languages)
+    fault = _fault(row, languages, tuple(own["name"]) if own else READ_IN)
     if fault:
         raise Plain(f"{row.get('id')} may not stand on the shelf: {fault}.")
     return Book(
@@ -121,8 +123,8 @@ def _among_free_texts(address):
     return any(host == one or host.endswith(f".{one}") for one in OF_FREE_TEXTS)
 
 
-def _fault(row, languages):
-    """What is wrong with a row, or None."""
+def _fault(row, languages, said_in):
+    """What is wrong with a row, or None. `said_in`: the languages in which it must say what it is; of the first book those that the page has words in."""
     if not isinstance(row.get("id"), str) or not row["id"].isascii() or not row["id"].replace("_", "").isalnum() or row["id"] != row["id"].lower():
         return "its id is not plain"
     if fault := rights_fault(row):
@@ -131,7 +133,7 @@ def _fault(row, languages):
         return "its text has no source, or not all of one"
     if row.get("language") not in languages:
         return "its language has no name"
-    if lacking := [one for one in ("name", "writer", "years", "says") if not _in_both(row.get(one))]:
+    if lacking := [one for one in ("name", "writer", "years", "says") if not _in_each(row.get(one), said_in)]:
         return f"its {lacking[0]} is not said in every language"
     if row.get("comes_from") and not all(_is_told(row["comes_from"].get(code)) for code in READ_IN):
         return "where it comes from is not said in every language"
@@ -143,8 +145,8 @@ def _english(value):
     return value["en"] if isinstance(value, dict) else value or ""
 
 
-def _in_both(said):
-    return isinstance(said, dict) and all(isinstance(said.get(code), str) and said[code].strip() for code in READ_IN)
+def _in_each(said, languages=READ_IN):
+    return isinstance(said, dict) and all(isinstance(said.get(code), str) and said[code].strip() for code in languages)
 
 
 def _is_told(said):

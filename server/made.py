@@ -14,6 +14,8 @@ def word_of(folder):
     return all_of_it.hexdigest()[:16]
 
 
-def written_into(page, word):
-    """The page with the word in its first tag; one without that tag as it is."""
-    return page.replace(FIRST_TAG, f'{FIRST_TAG[:-1]} data-made="{word}">', 1)
+def written_into(page, word, offered=None):
+    """The page with the word in its first tag; one without that tag as it is. `offered`: {a name: codes of languages}, which stand there too (`Offered.told_to_a_page`): the page has to know them before
+    the server has said anything on the line."""
+    said = "".join(f' data-{name}="{",".join(codes)}"' for name, codes in (offered or {}).items())
+    return page.replace(FIRST_TAG, f'{FIRST_TAG[:-1]} data-made="{word}"{said}>', 1)

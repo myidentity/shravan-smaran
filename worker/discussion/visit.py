@@ -9,6 +9,7 @@ import aiohttp
 from livekit.agents import AutoSubscribe
 from sarvamai import AsyncSarvamAI
 
+from book.languages import EVERYWHERE
 from book.reading import Night
 from book.sarvam import KEY_NAME
 from server.db import open_db
@@ -30,9 +31,9 @@ log = logging.getLogger(__name__)
 LOOK_EVERY = 0.5  # seconds between two looks at the store: it goes within a second of the end
 
 
-async def visit(context, number, db_file, spending, silent_in=(), across=()):
+async def visit(context, number, db_file, spending, silent_in=(), across=(), offered=EVERYWHERE):
     """`number` is the discussion that the dispatch names. `spending`: a `worker.spending.Spending`; a discussion is paid from what
-    everybody has together. `silent_in`: the languages of `Limits.only_when_asked()`; `across`: `Limits.directions()`."""
+    everybody has together. `silent_in`: the languages of `Limits.only_when_asked()`; `across`: `Limits.directions()`; `offered`: `Limits.offered()`."""
     db = open_db(db_file)
     record = Record(db, number)
     if record.number is None or context.job.room.name != club_room(record.link()) or not record.is_open():
@@ -40,15 +41,15 @@ async def visit(context, number, db_file, spending, silent_in=(), across=()):
         db.close()
         context.shutdown("no such discussion")
         return
-    await _Visit(context, record, db, spending, silent_in, across).begin()
+    await _Visit(context, record, db, spending, silent_in, across, offered).begin()
 
 
 class _Visit:
     """What one job holds open, and how it is let go."""
 
-    def __init__(self, context, record, db, spending, silent_in, across):
+    def __init__(self, context, record, db, spending, silent_in, across, offered):
         self._context, self._record, self._db = context, record, db
-        self._night = Night()
+        self._night = Night(offered=offered)
         room = club_room(record.link())
         theirs = of_a_talk(room, record.is_evening())
         self._purse = spending.purse(lambda: theirs, typed=False, alone=False)
