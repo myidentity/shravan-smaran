@@ -10,8 +10,8 @@ from worker.asking import asked, size
 
 MODEL = "sarvam-105b-conversations"
 NO_THINKING = None  # must be sent: left out, the model thinks first and she waits
-# A word that is written with a full stop although the sentence goes on: a title, or an initial (in Kannada a letter with its sign).
-SHORTENED = re.compile(r"(?:^|[\s(“\"])(?:Mr|Mrs|Ms|Dr|Prof|St|Sri|Shri|Smt|[A-Z]|e\.g|i\.e|ಡಾ|ಶ್ರೀ|ಶ್ರೀಮತಿ|[ಅ-ಹ][ಾ-ೌ]?)$")
+# A word that is written with a full stop although the sentence goes on: a title, or an initial (in Kannada a letter with its sign; in Hindi one of these, for "है." and "थी." end a sentence).
+SHORTENED = re.compile(r"(?:^|[\s(“\"])(?:डॉ|श्री|श्रीमती|सुश्री|पं|प्रो|स्व|ए|बी|सी|डी|ई|एफ|एफ़|एच|जे|के|एल|एम|एन|ओ|पी|आर|एस|टी|यू|वी|वि|पु|पां|प्र|[क-ह]|Mr|Mrs|Ms|Dr|Prof|St|Sri|Shri|Smt|[A-Z]|e\.g|i\.e|ಡಾ|ಶ್ರೀ|ಶ್ರೀಮತಿ|[ಅ-ಹ][ಾ-ೌ]?)$")
 MOST_TOKENS_OUT = 400  # forty words, in a script that takes several tokens a word
 
 
@@ -45,7 +45,7 @@ async def write(client, purse, messages, most_out=MOST_TOKENS_OUT, shape=None):
 def without_sentence(text, sentence):
     """The text without this sentence, however often it stands there as one of its own, or at the end in any way; empty if there is
     nothing else. The model puts it into answers although it is told not to, and writes ' where we write ’."""
-    said = re.escape(sentence.rstrip(".")).replace("’", "['’]")
+    said = re.escape(sentence.rstrip(".।")).replace("’", "['’]")
     text = re.sub(rf"(?:^|(?<=[.!?।”\"])\s+){said}[.।](?=\s)", "", text)
     return re.sub(rf"(?:\s*{said}[.।]?)+\s*$", "", text).lstrip()
 

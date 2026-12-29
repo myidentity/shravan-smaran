@@ -362,7 +362,8 @@ text round, goes; the ends are trimmed. It is counted in code points, as Python 
 ### Into her language
 
 A letter is sent when it stands in the store: no "Send" waits for a language. At the sending it is asked for in every language that somebody else of the club with a browser reads in (not the
-writer's, at most those of `Night.ready()`); another is asked for when somebody first opens the letters in it. Whoever made the asking pays: at "Send" the writer and her club, later that reader and the club.
+writer's, at most those of `Night.ready()`); another is asked for when somebody first opens the letters in it. **Only for a pair of languages that stands on the list `PAIRS` of `worker/letter.py`, whose letters were
+measured:** for any other nothing is asked, `comes` is false, and the letter stands there in its writer's own words; none goes through a third language. Whoever made the asking pays: at "Send" the writer and her club, later that reader and the club.
 
 - The road is `worker/letters.py`, in the server's process, in the line of requests of the questions in writing, letters one a second at most. It is given the letter, the names of the story that stand
   in it and the first names of the club that stand in it (`worker/letter.py`), and nothing else of the club: no line of the book, no other letter, no question.
@@ -384,7 +385,8 @@ that club any more is answered `left` too: the phone forgets the club, and the s
 
 ### A page that was made by other files
 
-At its start the server makes one word of all files under `page/` (`server/made.py`) and writes it into each page it hands out (`<html lang="en" data-made="...">`). **The first thing every
+At its start the server makes one word of all files under `page/` (`server/made.py`) and writes it into each page it hands out (`<html lang="en" data-made="...">`). Beside it stand the languages that may be chosen (`server/offered.py`): `data-languages` on this very page,
+`data-clubs`, `data-talks` and `data-evenings` in the places to which a press may lead, each like `en,kn`. A page knows them before it has a line, and draws no press that leads where its reader's language is not spoken. **The first thing every
 connection is told, before any hello is answered, is `{"t": "made", "word": "..."}`.** A page that was made with another word loads itself anew, once for one word, and not while the book sounds, a
 call is open or words stand in a field.
 
@@ -462,7 +464,9 @@ Never oneself, and in a club of the app's own nobody can. They still have the ad
 
 The books that the app means to read, on one shelf at `/`: `book/shelf.json`. It is the same for everybody. Nothing of it is told in `reader`, a club's page has none of it, and nothing that anybody does there is written into the store.
 
-**A book can be read** when everything of its first part is here, in both languages: what "Night Two is here" asks for above. One function says so (`book/shelf.py`, `can_be_read`), and the address, the asking and Svaram's sheet all go by it.
+**A book can be read** when everything of its first part is here, in English and in Kannada: what "Night Two is here" asks for above. A language that is offered beside these (`--languages`, `server/limits.py`) is asked of by itself:
+a book, a milestone or the open evening that lacks something in it is not here for whoever reads it, in `books`, `nights`, `visit` and at every address with its code, and is as it was for all others. Whoever changes to it inside such a
+milestone stands at the end of the last one that is here, and finds her place again in the other language. One function says so (`book/shelf.py`, `can_be_read`), and the address, the asking and Svaram's sheet all go by it.
 Every other book is not here yet, and nobody can say when.
 
 `/shelf/<language>.json`, asked for once in a visit, when somebody opens the shelf, or when a card of a book that is not open needs that one's name:

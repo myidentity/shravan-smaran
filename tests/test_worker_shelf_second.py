@@ -94,7 +94,7 @@ async def test_a_sentence_in_kannada_is_looked_at_as_it_is_shown(scene):  # noqa
 
 
 def test_of_every_other_book_anything_may_stand_that_its_row_says():
-    assert list(kept_back.OF) == [KEY, "koti_chennaya"] and all(set(one) == {"en", "kn"} for one in kept_back.OF.values()) and len(SHELF.books) == 21
+    assert list(kept_back.OF) == [KEY, "koti_chennaya"] and all(set(one) == {"en", "kn", "hi"} for one in kept_back.OF.values()) and len(SHELF.books) == 21
     for book in SHELF.books:
         if book.id not in kept_back.OF:
             for language, some in GIVES_WAY.items():

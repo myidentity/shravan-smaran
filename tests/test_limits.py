@@ -21,7 +21,8 @@ def test_without_an_option_every_number_is_the_usual_one():
 
 
 def test_every_number_has_an_option_that_another_program_understands():
-    other = replace(Limits(*("kn,mr" if isinstance(value, str) else value + 1 for value in astuple(Limits()))), put_across="kn-en")
+    languages = {name: "en,kn,hi" for name in ("languages", "languages_of_clubs", "languages_of_talks", "languages_of_evenings")}
+    other = replace(Limits(*("kn,mr" if isinstance(value, str) else value + 1 for value in astuple(Limits()))), put_across="kn-en", **languages)
     assert parsed(as_options(other)) == other and len(as_options(other)) == 2 * len(fields(Limits))
 
 
@@ -38,6 +39,21 @@ def test_the_directions_in_which_what_is_said_aloud_is_put_onto_the_others_pages
     """Both that were measured unless somebody says otherwise; with nothing there it is switched off."""
     assert Limits().put_across == "kn-en,en-kn" and set(parsed([]).directions()) == {("kn", "en"), ("en", "kn")} == set(WORDINGS)
     assert parsed(["--put-across", "en-kn"]).directions() == (("en", "kn"),) and parsed(["--put-across="]).directions() == parsed(["--put-across", ""]).directions() == ()
+
+
+def test_the_languages_that_may_be_chosen_are_english_and_kannada_unless_somebody_says_otherwise():
+    usual, more = parsed([]), parsed(["--languages", "en,kn,hi", "--languages-of-clubs", "en,kn,hi"])
+    assert usual.offered() == usual.offered_in("clubs") == usual.offered_in("talks") == usual.offered_in("evenings") == ("en", "kn")
+    assert more.offered() == more.offered_in("clubs") == ("en", "kn", "hi") and more.offered_in("talks") == more.offered_in("evenings") == ("en", "kn")
+    assert parsed(["--languages-of-talks", "en,kn,hi"]).offered_in("talks") == ("en", "kn"), "nowhere may somebody choose what is not offered at all"
+
+
+@pytest.mark.parametrize("option", ["--languages", "--languages-of-clubs", "--languages-of-talks", "--languages-of-evenings"])
+@pytest.mark.parametrize("given", ["", "hi", "en", "en,hi", "en,kn,te", "en,kn,mr", "en kn hi", "en,kn,hi,hi"])
+def test_what_leaves_out_english_or_kannada_or_names_another_is_refused_in_one_plain_sentence(option, given):
+    with pytest.raises(Plain) as refused:
+        parsed([option, given])
+    assert option in str(refused.value) and "hi" in str(refused.value) and "\n" not in str(refused.value)
 
 
 @pytest.mark.parametrize("given", ["kn", "kn,en", "kn-te", "en-en", "en-kn;kn-en", "off"])

@@ -78,7 +78,7 @@ def called(tmp_path, monkeypatch, made_up, made_night):  # noqa: F811
     monkeypatch.setenv("WORKER_LIMIT", "10")
     monkeypatch.setenv("WORKER_LIMITS", json.dumps(asdict(Limits())))
     monkeypatch.setattr(visit, "LEDGER", tmp_path / "ledger.jsonl")
-    monkeypatch.setattr(visit, "Night", lambda: made_night)
+    monkeypatch.setattr(visit, "Night", lambda offered: made_night)
     monkeypatch.setattr(type(made_night), "key_terms", lambda night, language, line: ["Shyam"])
     monkeypatch.setattr(visit, "AsyncSarvamAI", lambda api_subscription_key: sarvam)
     monkeypatch.setattr(visit, "live_sound", lambda track: Microphone())

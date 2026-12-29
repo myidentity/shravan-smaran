@@ -5,7 +5,8 @@ import re
 
 import pytest
 
-from worker.letter import asked_to_put_a_letter
+from book.languages import LANGUAGES
+from worker.letter import EXAMPLES, PAIRS, asked_to_put_a_letter, is_put
 
 WORDS = [["banyan", "ಆಲದ ಮರ", "ಆಲದ|ವಟ"], ["vow", "ವ್ರತ", "ವ್ರತ"]]
 KANNADA, LATIN = re.compile(r"[\u0c80-\u0cff]"), re.compile(r"[A-Za-z]")
@@ -58,3 +59,11 @@ def test_a_language_that_is_not_one_of_the_two_is_refused():
         asked_to_put_a_letter("x", "en", "xx", WORDS)
     with pytest.raises(ValueError):
         asked_to_put_a_letter("x", "en", "en", WORDS)
+
+
+def test_a_letter_is_made_for_a_pair_on_the_list_alone_and_each_of_those_has_examples_of_its_own():
+    assert set(PAIRS) <= set(EXAMPLES) and all(is_put(*pair) for pair in PAIRS)
+    assert not is_put("mr", "en") and not is_put("en", "en")
+    for pair in [(source, target) for source in LANGUAGES for target in LANGUAGES if source != target and (source, target) not in EXAMPLES]:
+        with pytest.raises(KeyError):
+            asked_to_put_a_letter("x", *pair, WORDS)

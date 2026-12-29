@@ -7,6 +7,7 @@ from collections import Counter
 from book.day import day_of
 from server.alone import NotNow
 from server.doors import OURS
+from server.limits import CLUBS
 from server.moves import Refused
 from server.ours import OURS as THE_APPS_OWN
 from server.ours import word_of
@@ -56,7 +57,7 @@ class ClubShelf:
 
     def _languages(self, club, there):
         read = {one.language for one in there} if there else set((club.language or "").split(","))
-        return [code for code in self._moves.ready if code in read]
+        return [code for code in self._moves.offered.in_(CLUBS) if code in read]
 
     def _night(self, there):
         """The first that not everybody in it has finished, by their furthest lines; the last one where all of it is behind everybody."""
@@ -73,7 +74,7 @@ class ClubShelf:
 
     def _examples(self, standing):
         names = {club.name for club in standing if club.door == OURS}
-        return {code: [own.asked[code] for own in THE_APPS_OWN if own.asked and own.name in names] for code in self._moves.ready}
+        return {code: [own.asked[code] for own in THE_APPS_OWN if own.asked and own.name in names] for code in self._moves.offered.in_(CLUBS)}
 
     def can_be_asked(self):
         """Whether the shelf can be asked for a club now."""

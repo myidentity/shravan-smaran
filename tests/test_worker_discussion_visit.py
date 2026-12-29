@@ -42,7 +42,7 @@ def called(tmp_path, monkeypatch, made_up, made_night):  # noqa: F811
     monkeypatch.setenv("WORKER_LIMIT", "10")
     monkeypatch.setenv("WORKER_LIMITS", json.dumps(asdict(Limits(rupees_a_person=0, rupees_an_address=0))))  # a club has neither
     monkeypatch.setattr(visit, "LEDGER", tmp_path / "ledger.jsonl")
-    monkeypatch.setattr(discussion_visit, "Night", lambda: made_night)
+    monkeypatch.setattr(discussion_visit, "Night", lambda offered: made_night)
     monkeypatch.setattr(type(made_night), "key_terms", lambda night, language, line: ["Shyam"])
     monkeypatch.setattr(discussion_visit, "AsyncSarvamAI", lambda api_subscription_key: sarvam)
     monkeypatch.setattr(discussion_visit, "live_sound", lambda track: Microphone())

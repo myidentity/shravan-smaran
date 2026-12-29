@@ -192,6 +192,18 @@ def test_a_language_that_there_is_not_or_her_own_is_a_failed_try_too(road):
     assert road(sarvam, lambda put, desk: put(target="en")) == FAILED and sarvam.sent_at == []
 
 
+@pytest.mark.parametrize("pair", [("en", "mr"), ("mr", "kn"), ("te", "en")])
+def test_for_a_pair_that_is_not_on_the_list_nothing_is_sent_should_anybody_ask(road, pair):
+    sarvam = Wire()
+    assert road(sarvam, lambda put, desk: put("x", *pair)) == FAILED and sarvam.sent_at == []
+
+
+def test_nor_for_one_that_has_examples_and_is_taken_off_the_list(road, monkeypatch):
+    monkeypatch.setattr("worker.letter.PAIRS", (("kn", "en"),))
+    sarvam = Wire()
+    assert road(sarvam) == FAILED and sarvam.sent_at == []
+
+
 def test_a_silent_request_is_given_up_twenty_seconds_after_it_was_sent(road):
     async def walk(put, desk):
         began = now()

@@ -6,32 +6,34 @@ import pytest
 
 from book.cards import GIVEN
 from server.smaran.days import A_DAY, FORGOTTEN, LADDER
-from tests.test_words_alone import KANNADA, LATIN, said, shape, words_of
+from tests.test_words_alone import BESIDE_ENGLISH, LANGUAGES, LATIN, in_letters_of_another, said, shape, words_of
 
 NEVER = {
     "en": "line lines number price rupee rupees consent streak streaks deck review reviews spaced score test due missed forgotten wait waiting overdue",
     "kn": "ಸಾಲು ಸಾಲಿನ ಸಂಖ್ಯೆ ಬೆಲೆ ರೂಪಾಯಿ ಒಪ್ಪಿಗೆ ಪರೀಕ್ಷೆ ಅಂಕ ಅಂಕಗಳು ಪುನರಾವರ್ತನೆ ಬಾಕಿ ಮರೆತವು",
+    "hi": "पंक्ति लाइन संख्या नंबर दाम क़ीमत रुपया रुपये सहमति परीक्षा अंक दोहराव दोहराना छूटे भूले बकाया इंतज़ार",
 }
 
 
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 def test_no_sentence_speaks_of_how_it_works_or_counts_what_was_missed(code):
     for sentence in said(words_of(code)["cards"]):
-        found = set(re.findall(r"[\w\u0c80-\u0cff]+", sentence.casefold())) & set(NEVER[code].split())
+        found = set(re.findall(r"[\w\u0900-\u097f\u0c80-\u0cff]+", sentence.casefold())) & set(NEVER[code].split())
         assert not found, f"{found} in {sentence!r}"
 
 
-def test_both_languages_have_the_same_words_and_only_their_own_letters():
-    english, kannada = words_of("en")["cards"], words_of("kn")["cards"]
-    assert shape(english) == shape(kannada)
+@pytest.mark.parametrize("code", BESIDE_ENGLISH)
+def test_every_language_has_the_same_words_and_only_its_own_letters(code):
+    english, theirs = words_of("en")["cards"], words_of(code)["cards"]
+    assert shape(english) == shape(theirs)
     assert [len(english[key]) for key in english] and all(
-        len(english[key]) == len(kannada[key]) for key in english if isinstance(english[key], list)
+        len(english[key]) == len(theirs[key]) for key in english if isinstance(english[key], list)
     )
-    assert not [one for one in said(english) if KANNADA.search(one)]
-    assert not [one for one in said(kannada) if set(LATIN.findall(one)) - {"n", "night", "book"}]
+    assert not in_letters_of_another(english, "en") and not in_letters_of_another(theirs, code)
+    assert not [one for one in said(theirs) if set(LATIN.findall(one)) - {"n", "night", "book"}]
 
 
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 def test_there_is_a_sentence_for_every_day_and_every_number_the_server_can_send(code):
     words = words_of(code)["cards"]
     assert set(words["back_in"]) == {str(days) for days in (FORGOTTEN, *LADDER)}
