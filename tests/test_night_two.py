@@ -17,12 +17,11 @@ from tests.stand_in import StandIn, written
 
 NUMBERS = numbers_of(1, night=2)
 MARATHI = lines_in("mr", night=2)
-MADE_IN = ("en", "kn")
-TEXT_IN = (*MADE_IN, "hi")
-MEASURED = {"en": 531, "kn": 603}  # seconds of the part, since each who speaks in it has a voice: 8 minutes 51, and 10 minutes 3
+MADE_IN = ("en", "kn", "hi")
+MEASURED = {"en": 531, "kn": 603, "hi": 542}  # seconds of the part, since each who speaks in it has a voice: 8 minutes 51, 10 minutes 3, and 9 minutes 2
 
 
-@pytest.mark.parametrize("language", TEXT_IN)
+@pytest.mark.parametrize("language", MADE_IN)
 def test_every_line_has_its_text_and_each_its_own(language):
     lines = part_in(language, 1, night=2)
     assert list(lines) == list(range(355, 464)) and lines == lines_in(language, night=2)
@@ -48,7 +47,7 @@ def test_the_small_file_says_what_is_there():
     said = json.loads(made_file(2).read_text(encoding="utf-8"))
     assert said == what_is_made(night=2) and said["parts"] == {"1": {"lines": [355, 463]}}
     assert [code for code, one in said["languages"].items() if one["parts"]["1"]["sound"]] == list(MADE_IN)
-    assert [code for code, one in said["languages"].items() if one["parts"]["1"]["text"]] == ["mr", *TEXT_IN]
+    assert [code for code, one in said["languages"].items() if one["parts"]["1"]["text"]] == ["mr", *MADE_IN]
 
 
 def put_right(language):
@@ -57,7 +56,7 @@ def put_right(language):
     return [[int(number), *more] for number, *more in rows]
 
 
-@pytest.mark.parametrize("language", TEXT_IN)
+@pytest.mark.parametrize("language", MADE_IN)
 def test_what_the_second_read_changed_stands_in_the_text(language):
     rows, lines = put_right(language), lines_in(language, night=2)
     last = {number: now for number, _, now, *_ in rows}  # a line that was put right twice has two rows
@@ -109,7 +108,7 @@ def slipped(lines, numbers):
     return {number: lines[max(number - 1, numbers[0])] for number in numbers}
 
 
-@pytest.mark.parametrize("language", TEXT_IN)
+@pytest.mark.parametrize("language", MADE_IN)
 def test_a_batch_that_slipped_by_one_is_made_again_whole(tmp_path, language):
     numbers = batches(NUMBERS)[1]
     english, right = lines_in("en", night=2), lines_in(language, night=2)
