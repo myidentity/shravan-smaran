@@ -154,7 +154,7 @@ WORDS_FOR_ENGLISH = {
 HINDI = (
     " In Hindi Shyam speaks of his mother, and of his aunt, with respect (थीं, उन्होंने, उनका). He calls her माँ and says तुम to her. "
     "She says तू to him, never तुम, and calls him बेटा where a word of tenderness is wanted. What he says has a man's or a boy's verbs, what she says a woman's. "
-    "Take the words that people use today, not the Marathi ones, and end a sentence with ।."
+    "Take the words that people use today, not the Marathi ones. A statement ends with ।, a question with ?, a cry with !."
 )
 
 NOT_PLAIN = "A line that is not one plain, whole sentence is wrong: say it anew as a storyteller would.\n"

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 
 import pytest
 
@@ -10,10 +11,16 @@ from book.names import names_for
 from book.night import lines_in, times_file
 from tests.by_hand import as_it_was, by_hand
 
-BY_HAND = {"en": [252, 253, 263, 265, 273, 274, 275], "kn": [252, 253, 261, 265, 266, 270, 276, 340]}
-AS_SARVAM_LEFT_IT = {  # the whole of Night One in that language, after the last paid pass
+BY_HAND = {
+    "en": [252, 253, 263, 265, 273, 274, 275],
+    "kn": [252, 253, 261, 265, 266, 270, 276, 340],
+    "hi": [252, 253, 256, 257, 258, 261, 264, 265, 266, 270, 271, 276, 277, 281, 285, 287, 288, 290, 291, 292, 293, 294, 295, 298, 299, 302, 303, 305, 307]
+    + [310, 312, 315, 316, 317, 318, 319, 321, 322, 323, 325, 328, 332, 333, 335, 339, 340, 341, 345, 348, 349],
+}
+AS_SARVAM_LEFT_IT = {  # all of Night One that there is in that language, after the last paid pass
     "en": "0543130c0bf127a651ad84c322b331df8701189eb67396e2959512741efe5633",
     "kn": "57759e9c40874642ba770b90949eddbecce16a963a2f0c24faf2dff218adf818",
+    "hi": "d867b94d1ce07f1fbd700f09d67c9bb2aa40cf0becad679a46c97048022d4344",
 }
 THE_MARATHI = "1f34f54c5a0f820f07184f1213fc50be9aa0cdaa5186c03da4795f9ceb867433"
 LASTED = {  # how long each line from 252 on had lasted, the silence after it with it, in hundredths of a second, before these lines were said anew
@@ -24,7 +31,7 @@ LASTED = {  # how long each line from 252 on had lasted, the silence after it wi
     339 157 390 215 233 365 276 392 390 153 346 292 585 325 362 525 412 366 509 155 503 662 171 585 173 253 116 196 895 394 364 820 433 342 462 367 359
     137 771 365 421 716 335 429 685 1538 1016 268 520 185 512 167 451 280 534 521 104 370 230 395 128 331 474 137 132 883 534 693""",
 }
-POINTS_BACK = {"en": {"that", "so", "far", "introduction", "before"}, "kn": {"ಆ", "ಈ", "ಸಂಬಂಧದ", "ಇಲ್ಲಿಯವರೆಗೆ", "ಇದೊಂದು", "ಪೀಠಿಕೆಯಷ್ಟೇ"}}
+POINTS_BACK = {"en": {"that", "so", "far", "introduction", "before"}, "kn": {"ಆ", "ಈ", "ಸಂಬಂಧದ", "ಇಲ್ಲಿಯವರೆಗೆ", "ಇದೊಂದು", "ಪೀಠಿಕೆಯಷ್ಟೇ"}, "hi": {"इसी", "उसी", "अब", "तक", "प्रस्तावना"}}
 
 
 @pytest.mark.parametrize("language", BY_HAND)
@@ -47,7 +54,7 @@ def test_a_line_put_right_by_hand_passes_every_check_of_the_book(language):
     assert [fault_in(number, lines[number], language, marathi, names_for(language)) for number in BY_HAND[language]] == [None] * len(BY_HAND[language])
 
 
-@pytest.mark.parametrize(("language", "vow"), [("en", "the Savitri vow"), ("kn", "ಸಾವಿತ್ರಿ ವ್ರತ")])
+@pytest.mark.parametrize(("language", "vow"), [("en", "the Savitri vow"), ("kn", "ಸಾವಿತ್ರಿ ವ್ರತ"), ("hi", "सावित्री व्रत")])
 def test_the_first_words_anybody_hears_point_back_at_nothing(language, vow):
     """The app reads the book from 252 on: "about that" would be about line 251, which it reads to nobody."""
     first, second = (lines_in(language)[number] for number in (252, 253))
@@ -56,6 +63,14 @@ def test_the_first_words_anybody_hears_point_back_at_nothing(language, vow):
 
 
 MARKS = ('"', "'")
+
+
+def test_in_hindi_he_and_his_mother_call_each_other_what_a_mother_and_a_son_do():
+    """She says तू to him and never तुम but where she means all her children, he तुम to her; and each has the verbs of a woman or of a boy."""
+    lines = lines_in("hi")
+    hers = " ".join(lines[number] for number in (*range(264, 268), *range(276, 282), *range(287, 296), *range(306, 325), 348, 349))
+    his = " ".join(lines[number] for number in (*range(261, 264), 285, *range(298, 303), *range(336, 346)))
+    assert "तू " in hers and not re.search(r"तुम|देखो|जाऊंगा|करूँगा", hers) and "तुम्हारे" in his and not re.search(r"तू |तेर|जाऊँगी|जाऊंगी", his)
 
 
 def test_who_speaks_is_said_in_the_text_too():
@@ -67,7 +82,7 @@ def test_who_speaks_is_said_in_the_text_too():
     assert not any(word in lines_in("kn")[number] for number in BY_HAND["kn"] for word in ("ಅಯ್ಯಾ", "ಏನು ತಾಯಿ", "ಬಂಧಿಸಿ"))
 
 
-@pytest.mark.parametrize("language", BY_HAND)
+@pytest.mark.parametrize("language", LASTED)
 def test_no_other_line_was_said_anew(language):
     """A line that is said once more never lasts as long as before, to the hundredth of a second."""
     times = json.loads(times_file(language, 2).read_text(encoding="utf-8"))
