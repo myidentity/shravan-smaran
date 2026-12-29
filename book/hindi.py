@@ -42,5 +42,10 @@ def finds(name, language):
         return spelling_pattern(name, language)
     if HINDI not in name.spelled:  # of a book that is not in Hindi yet: no text in Hindi can have it from there
         return NOTHING
-    syllables = SYLLABLE.findall(unicodedata.normalize("NFC", JOINERS.sub("", name.spelled[HINDI])))
-    return re.compile(f"{BEGINS}{BETWEEN.join(map(freely, syllables))}{OF_MANY}{ENDS}")
+    return re.compile(side_by_side([name.spelled[HINDI]]))
+
+
+def side_by_side(names):
+    """The pattern of these names, one after the other and nothing between them."""
+    syllables = SYLLABLE.findall(unicodedata.normalize("NFC", JOINERS.sub("", " ".join(names))))
+    return f"{BEGINS}{BETWEEN.join(map(freely, syllables))}{OF_MANY}{ENDS}"

@@ -11,6 +11,7 @@ from book.hindi import BEGINS, HINDI, finds
 from book.names import load_names, names_file
 from book.other_books import without_their_names
 from worker.checks import yes_or_no
+from worker.names_kept import a_name_apart
 from worker.of_a_book import takes_for_ours
 from worker.writer import can_be_spoken
 
@@ -72,6 +73,8 @@ def _fault_of(text, english, language, given, book):
         return "whose they are"
     if not _same_names(names_in_it(text, language, book), names_in_it(english, "en", book), language):
         return "names"
+    if language == HINDI and a_name_apart(text, english, book):
+        return "a name"
     begins = BEGINS if language == HINDI else ""  # "वट" is a banyan, and stands in "थकावट" too, which is weariness
     if not all(re.search(f"{begins}(?:{as_it_stands})", text) for _, _, as_it_stands in _words_in(english, given)):
         return "a word of the book"
