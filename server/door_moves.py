@@ -67,9 +67,9 @@ class DoorMoves:
 
     def _read(self, wanted):
         her, friends = wanted.get("her"), wanted.get("friends")
-        self._must_be_ready(wanted.get("code"))
         if wanted.get("kind") not in STARTED_ON_THE_PAGE or not isinstance(friends, list) or len(friends) >= MOST_PEOPLE or (friends and wanted.get("open")):
             raise Refused("no club that can be started")
+        self._must_be_ready(wanted.get("code"), wanted["kind"])
         name, (own_name, own_figure) = _name(wanted.get("name")), _somebody(her)
         if not name or not own_name:
             raise NotNow("name")
@@ -123,8 +123,8 @@ class DoorMoves:
 
     def be(self, club, said, page):
         """`said`: the message `be`. Gives (their number, their browser's new secret, or None for whoever has one)."""
-        self._must_be_ready(said.get("code"))
         with self.store.change():
+            self._must_be_ready(said.get("code"), way_of(self.store.club(club)))
             own = self.store.reader_of(said["own"]) if is_word(said.get("own")) else None
             if own and own.club == club:
                 return own.id, None
@@ -167,8 +167,8 @@ class DoorMoves:
         self.store.set_page(person, page)
         self.store.set_seen(person, self.moves.clock())
 
-    def _must_be_ready(self, code):
-        if code not in self.moves.ready:
+    def _must_be_ready(self, code, way):
+        if code not in self.moves.offered.this_way(way):
             raise Refused("not one of the languages")
 
 

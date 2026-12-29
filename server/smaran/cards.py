@@ -66,15 +66,15 @@ class Cards:
 
     def _give_the_night(self, person, night, day):
         """Once, whatever other cards they have."""
-        if not any(row.card and self._night_of(row.card) is night for row in self._rows(person)):
+        if not any(row.card and _is_the_same(self._night_of(row.card), night) for row in self._rows(person)):
             for card in night.cards():
                 self._give(person, day, day, card=card.number)
 
     def reached(self, before, person):
         """After a move: they may have come to a night's last line for the first time. `before`: their row as it was, with their place in the book in
         which they read: at `/` the one they have open, in a club the first, whatever is open at home. Its line says which."""
-        book = self.night.book_at(before.line)
-        now = next(row.furthest for one, row in self.places.in_each(person) if one is book)
+        book, there = self.night.book_at(before.line), self.places.in_each(person)
+        now = next((row.furthest for one, row in there if one.book.number == book.book.number), before.furthest)
         if any(before.furthest < night.last <= now for night in book.nights):
             self.look(person)
 
@@ -123,7 +123,8 @@ class Cards:
     def _gave_an_evening(self, person):
         """An open evening gave them the cards of Night One, and they have not come to its last line themselves, whatever they have finished in another book."""
         first = self.night.nights[0]
-        return first not in self._finished(self.store.person(person)) and any(row.card and self._night_of(row.card) is first for row in self._rows(person))
+        finished = any(_is_the_same(night, first) for night in self._finished(self.store.person(person)))
+        return not finished and any(row.card and _is_the_same(self._night_of(row.card), first) for row in self._rows(person))
 
     def _next(self, person):
         day = today(self.clock())
@@ -172,7 +173,8 @@ class Cards:
     def kept(self, person, night, book=None):
         """`book`: the first where none is named. Every card of this night as the book's file has it, for whoever has finished it, and the name of her own row: what a picture of "What I kept from it" is made of.
         No card of what she asked, and nobody else's name, can come into it: neither is read here."""
-        her, there = self.store.person(person), next((one for one in self.night.books if one.book.key == (book or self.night.book.key)), None)
+        her = self.store.person(person)
+        there = next((one for one in self.places.books_of(her).books if one.book.key == (book or self.night.book.key)), None)
         asked = there and there.numbered(night)
         if asked is None or asked not in self._finished(her):
             raise Refused("no such night of hers")
@@ -264,6 +266,11 @@ class Cards:
         if row.id not in [held.row.id for held in self._today(person)]:
             raise Refused("it does not come today")
         return row
+
+
+def _is_the_same(one, other):
+    """Whether these are one night of one book. For whoever reads a language that is offered beside the others there is another object of it (`Night.for_reader`)."""
+    return one is not None and (one.book.key, one.number) == (other.book.key, other.number)
 
 
 def _is_given(row, day):

@@ -226,6 +226,10 @@ says the same.
 | `--rupees-for-scans` | (20) Rupees at Sarvam for reading scans on the keeper's page, in a day. They are no part of the rupees of the day: what the keeper has read takes nothing from the readers |
 | `--only-the-book-in` | (none) A language, `kn` say, in which an answer in writing should be the book's own sentence and nothing that a model wrote |
 | `--only-when-asked-in` | (none) A language in which Svaram should put nobody right by itself in a talk, and answer only when asked |
+| `--languages` | (`en,kn`) Which languages a reader may choose: `en,kn` or `en,kn,hi`. Hindi is there only where every file of a book or a milestone is there in it, and what lacks it stays as it is for English and Kannada. Off again: `en,kn` and a restart; nobody's place is lost, and whoever read in Hindi reads the same row in English |
+| `--languages-of-clubs` | (`en,kn`) The same in a club that writes and on the shelf of clubs. None that `--languages` does not have |
+| `--languages-of-talks` | (`en,kn`) The same in a club that meets |
+| `--languages-of-evenings` | (`en,kn`) The same at the open evening |
 | `--put-across` | (`kn-en,en-kn`) From which language into which what somebody says aloud in a club's talk is put, onto the pages of those who read the other one. `en-kn` alone leaves out Kannada into English, about one line in seven of which said something else when it was measured. With nothing behind it, `--put-across=`, it is switched off: nothing is asked for it, and nothing is sent. Where less than two rupees are left of what a talk may still spend, `--limit` included, no line is made either, and the worker's log says so. Any other direction is refused at the start |
 
 ## What stays on the machine

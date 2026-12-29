@@ -10,7 +10,7 @@ from book.books import FIRST
 from book.cards import GIVEN, SIDES, cards_file, load_cards, sound_file
 from book.cut import name_of, read_rows
 from book.evening import evening_file, load_evening, turn_sound
-from book.languages import LANGUAGES
+from book.languages import EVERYWHERE, LANGUAGES
 from book.names import load_names, names_file, names_in
 from book.night import times_file
 from book.pictures import load_pictures, picture_file, pictures_file
@@ -22,10 +22,11 @@ def called_file(folder, night):
 
 
 class OneNight:
-    """`sounds`: the folder of this night's sound. `part`: the part that is read. `book`: the one it is of (`book/books.py`)."""
+    """`sounds`: the folder of this night's sound. `part`: the part that is read. `book`: the one it is of (`book/books.py`). `offered`: the languages that may be chosen, whatever else has
+    files here; with one of `BESIDE` alone it is the night as a reader of that language finds it (`Night.for_reader`)."""
 
-    def __init__(self, number, folder, sounds, part, words, book=FIRST):
-        self.book = book
+    def __init__(self, number, folder, sounds, part, words, book=FIRST, offered=EVERYWHERE):
+        self.book, self.offered = book, tuple(offered)
         self.number, self.folder, self.sounds, self.part, self.words = number, Path(folder), Path(sounds), part, Path(words)
         self._lines, self._times = {}, {}
 
@@ -64,8 +65,16 @@ class OneNight:
         return path if path.exists() and self._times_of(language).exists() else None
 
     def ready(self):
-        """The languages a person can choose: the part's sound is there, and the app has words of its own."""
-        return sorted(code for code in LANGUAGES if self.sound(code) and (self.words / f"{code}.json").exists())
+        """The languages a person can choose: they are offered, the part's sound is there, and the app has words of its own."""
+        return self._made_in(self.offered)
+
+    def _made_in(self, codes):
+        return sorted(code for code in LANGUAGES if code in codes and self.sound(code) and (self.words / f"{code}.json").exists())
+
+    def whole_in(self):
+        """The languages in which everything must be here, or it is as if it were not: those of `EVERYWHERE`, which all readers have together, and never one that is offered beside them. Only
+        for whoever reads that one is it asked of that one."""
+        return [code for code in self.ready() if code in EVERYWHERE] or self.ready()
 
     @cached_property
     def _numbers(self):
@@ -90,10 +99,11 @@ class OneNight:
     @cached_property
     def _cards(self):
         there = [card for card in load_cards(cards_file(self.part, self.folder, self.number)) if not card.dropped]
-        return [card for card in there if all(card.stands_in(code) for code in self.ready())][:GIVEN]
+        everywhere = self._made_in(EVERYWHERE)
+        return [card for card in there if all(card.stands_in(code) for code in everywhere)][:GIVEN]
 
     def cards(self):
-        """The cards that everybody is given who has finished the part, in the book's order (`book/cards.py`)."""
+        """The cards that everybody is given who has finished the part, in the book's order (`book/cards.py`): the same ones in every language."""
         return self._cards
 
     def card(self, number):
@@ -111,7 +121,8 @@ class OneNight:
 
     @cached_property
     def _evening(self):
-        return load_evening(evening_file(self.part, self.folder), self.first, self.last, self.ready())
+        there = load_evening(evening_file(self.part, self.folder), self.first, self.last, self._made_in(EVERYWHERE))
+        return there if there and all(there.speaks(code) for code in self.whole_in()) else None
 
     def evening(self):
         """From where the open evening reads, and what the three say in it (`book/evening.py`); None where the part has none."""
@@ -192,6 +203,7 @@ class OneNight:
         lines = range(self.first, self.last + 1)
         whole = all(line in self.lines(code) and line in self.starts(code) for code, line in product(languages, lines))
         whole = whole and (not self._is_called_by_its_folder() or all(code in self.called for code in languages))
+        whole = whole and all(card.stands_in(code) for code, card in product(languages, self.cards()))
         rows = {*self.pictures().by_ear.values(), *self.pictures().plates.values()}
         sides = [sound_file(self.sounds, code, card.number, side) for code, card, side in product(languages, self.cards(), SIDES)]
         beside = [*(picture_file(self.folder, self.pictures().folder, name) for name in sorted(rows)), *sides]

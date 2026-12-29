@@ -253,7 +253,7 @@ class Readers:
         ask = self.store.newest_ask(her.id) if her and her.place == "asking" else None
         cards = self.cards.summary(her.id) if her else NONE
         finished = her is not None and self.moves.has_finished(her)
-        book = her and self.moves.night.book_at(her.line)
+        book = her and self.moves.places.books_of(her).book_at(her.line)
         nights, books = (told_of_nights(book, her), self.moves.places.stages(her.id)) if her else ([], [])
         reader = reader_for(her, book and book.book.key, finished, nights, book and book.book.goes_on, books, ask and ask.number, self.moves.ready, her and self._over(her, page), cards, her is not None and self.club_light(her.id))
         if pressed or reader != page.shows:

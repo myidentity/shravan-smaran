@@ -25,24 +25,32 @@ class Places:
 
     # Reading
 
+    def books_of(self, row):
+        """The books as she finds them in the language that she reads (`book.reading.Night.for_reader`)."""
+        return self._books.for_reader(row.language)
+
     def her(self, person):
-        """Her row, with `line`, `furthest` and `in_book` of the book that she has open at `/`. One that is not here any more is not open: then it is the first."""
+        """Her row, with `line`, `furthest` and `in_book` of the book that she has open at `/`. One that is not here any more, or not in her language, is not open: then it is the first."""
         row = self._store.person(person)
-        there = self._books.book_numbered(row.book) or self._books
-        return row if there is self._books and row.book == FIRST else self._in(row, there)
+        books = self.books_of(row)
+        there = books.book_numbered(row.book) or books
+        return row if books is self._books and there is books and row.book == FIRST else self._in(row, there)
 
     def in_each(self, person):
-        """[(book, her row with her place in it)] of every book that is here, whichever she has open."""
+        """[(book, her row with her place in it)] of every book that is here for her, whichever she has open."""
         row = self._store.person(person)
-        return [(one, self._in(row, one)) for one in self._books.books]
+        return [(one, self._in(row, one)) for one in self.books_of(row).books]
 
     def _in(self, row, there):
-        """Who has never begun a book stands at its first line, with nothing of it reached."""
-        number = there.book.number
-        if number == FIRST:
-            return Row({**row, "book": FIRST})
-        place = self._store.one("SELECT line, furthest, in_book FROM places WHERE person = ? AND book = ?", row.id, number)
-        return Row({**row, "book": number, **(place or {"line": there.first, "furthest": there.first - 1, "in_book": 0})})
+        """Who has never begun a book stands at its first line, with nothing of it reached. Whoever has read on into a night that is not here in the language she has chosen since stands at the
+        end of the last one that is; how far she has come stays as it is, and so does her line until she moves."""
+        number, place = there.book.number, {}
+        if number != FIRST:
+            place = self._store.one("SELECT line, furthest, in_book FROM places WHERE person = ? AND book = ?", row.id, number)
+            place = place or {"line": there.first, "furthest": there.first - 1, "in_book": 0}
+        found = {**row, "book": number, **place}
+        reads_all = self.books_of(row) is self._books
+        return Row(found if reads_all else {**found, "line": min(found["line"], there.nights[-1].last)})
 
     def stages(self, person):
         """`reader.books`: how far she is in each, in one word."""
