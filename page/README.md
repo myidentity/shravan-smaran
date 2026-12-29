@@ -108,7 +108,7 @@ club's link is the last part of its address. They have one look and share all th
   alone where no sound comes; `presses.js`: what each button does; `view.js` and `screens/`: one function for each screen; `puppets.js`: the drawings; `starts.js`: whether a club can be
   started here.
 
-- `css/clubs.css`, `js/clubs/`: the shelf of clubs under the evening, for whoever is in none: `model.js`: what stands there, the sheet of one, "Come along", and what she has asked, by the asking of the shelf of books
+- `css/clubs.css`, `js/clubs/`: the shelf of clubs under the evening, for whoever is in none: `ways.js`: in which clubs a language is spoken, so that neither the shelf nor starting one leads into another; `model.js`: what stands there, the sheet of one, "Come along", and what she has asked, by the asking of the shelf of books
   (`js/shelf/model.js`, its field in `js/shelf/field.js`); `screens.js`: one function for each screen; `presses.js`; `written.js`: what somebody wrote who started a club stands in the letters it was written in; `ours.js`: the app's own clubs have their name and their sentence from the app's words, on every page.
 
 Whoever opens `/club` by its address and is in a club already finds one quiet line there that leads to it (`herClub` in `js/keep.js`: only where this phone can open it).

@@ -177,3 +177,5 @@ h2 { font: 650 20px/1.3 var(--text); }
   .whom small { font-size: 12px; white-space: nowrap; }
   .friend-door .saying-first { font-size: 21px; }
 }
+/* Hindi's signs stand higher over their letters than a row is: where a box lets no more be seen than its rows, the first of them has room for its signs inside the box */
+:root[lang="hi"] :is(.changes b, .plank b > span) { margin-top: -5px; padding-top: 5px; }

@@ -57,7 +57,7 @@ function how(starting, say, app, { line }) {
     crown: top(starting, say, together(question, 2)),
     field: field(draw("view")),
     wall: html`${lean(draw("reader", "chin", "up"), "left:30px;--wide:min(146px, 18dvh);--tilt:8deg")}${book(say, app, "--wide:min(118px, 15dvh);right:40px")}
-      <div class="ways three" data-one role="group" aria-label="${question}" data-key="ways">${kind("together")}${kind("apart")}${kind("letters")}</div>${said(starting, say, line)}
+      <div class="ways three" data-one role="group" aria-label="${question}" data-key="ways">${starting.ways.map(kind)}</div>${said(starting, say, line)}
       ${foot(button({ press: "next", word: say.starting("next"), kind: "main", sign: "next", last: true }))}`,
   });
 }

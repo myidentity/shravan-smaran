@@ -104,3 +104,5 @@ button.place.its-door { display: block; min-height: 48px; padding: 2px 0 6px 6px
   .led:has(.its-door) { --seat: 66px; }
   .led:has(.its-door):not(.writes) .promise-box p { display: none; }
 }
+/* Hindi's signs, as in the field of the shelf (`shelf.css`) */
+:root[lang="hi"] .what-for textarea { padding: 5px 0 3px; margin: -5px 0 -3px; max-height: calc(3 * 1.46em + 8px); }

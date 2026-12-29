@@ -1,8 +1,10 @@
 // The shelf of clubs, as the page of `/club` holds it: the clubs that anybody may join, the sheet of one of them, "Come along", and what she has asked for, typed or said. The asking is that of the shelf of
 // books (`../shelf/model.js`), over other rows. What is said to the server and what comes back: `server/MESSAGES.md`, "The shelf of clubs". Nothing of it is kept anywhere.
 
+import { mayGo } from "../languages.js";
 import { Shelf } from "../shelf/model.js";
 import { addressOf } from "../starting/invitation.js";
+import { isSpokenIn } from "./ways.js";
 
 const NOTHING_THERE = { clubs: [], examples: {}, asks: false };
 const OF_THE_CLUBS = { ask_shelf: "ask_clubs" }; // the same question, put to the other shelf
@@ -33,19 +35,25 @@ export class Clubs extends Shelf {
 
   // Reading the model
 
-  /** In the server's order, those first in which her language is read. */
+  /** Those in which her language is spoken, in the server's order; first those in which it is read. */
   get clubs() {
     const hers = ({ languages }) => languages.includes(this.language());
-    return [...this.stand.clubs.filter(hers), ...this.stand.clubs.filter((club) => !hers(club))];
+    const open = this.stand.clubs.filter(({ kind }) => isSpokenIn(kind, this.language()));
+    return [...open.filter(hers), ...open.filter((club) => !hers(club))];
+  }
+
+  /** Whether the evening of the three stands over them. */
+  get hasEvening() {
+    return mayGo("evenings", this.language());
   }
 
   get told() {
-    return { books: this.clubs, examples: this.stand.examples[this.language()] ?? [], asks: this.stand.asks };
+    return { books: this.clubs, examples: this.stand.examples[this.language()] ?? [], asks: this.stand.asks && this.clubs.length > 0 };
   }
 
-  /** Whether there is anything to be shown of it. Else the page has its older first screens. */
+  /** Whether there is anything to be shown of it. Else the page has its older first screens, which are the evening's: where that does not speak her language the shelf stands there also with no club on it. */
   get isThere() {
-    return this.one !== null || this.stand.clubs.length > 0;
+    return this.one !== null || this.clubs.length > 0 || !this.hasEvening;
   }
 
   /** A page that is made anew now would lose her place, her words or what she waits for. */

@@ -126,3 +126,5 @@
   .is-heard .done-now { padding: 0 16px; }
   .is-heard .done-now .sign { display: none; }
 }
+/* Hindi's signs stand higher over their letters than a row is, and the last row needs more under it: what one types has that room inside the field, which stands where it stood */
+:root[lang="hi"] .mood textarea { padding: 5px 0 3px; margin: -5px 0 -3px; max-height: calc(3 * 1.42em + 8px); }

@@ -1,6 +1,7 @@
 // Starting a club on this page: what has been chosen so far, and the one press that makes it. Nothing of it is anywhere else before that press, and Back keeps all of it; a page
 // that is loaded anew begins anew. `server/MESSAGES.md`, "Starting a club, and coming in".
 
+import { isSpokenIn, WAYS } from "../clubs/ways.js";
 import { keepFor, useClub } from "../keep.js";
 import { asHour, comingSunday, fitting, halfHours, today } from "./days.js";
 import { addressOf, copy, invite } from "./invitation.js";
@@ -42,10 +43,15 @@ export class Starting {
 
   /** Whether "Start a club of your own" leads anywhere for her. */
   get canStart() {
-    return Boolean(this.visit?.clubs && !this.visit.club);
+    return Boolean(this.visit?.clubs && !this.visit.club && this.ways.length > 0);
   }
 
   // Reading it
+
+  /** In which ways a club of hers can read: one in which her language is not spoken is no choice. */
+  get ways() {
+    return WAYS.filter((way) => isSpokenIn(way, this.language()));
+  }
 
   get now() {
     return this.visit?.india ? today(this.visit.india, Date.now() - this.visit.came) : null;
@@ -90,7 +96,7 @@ export class Starting {
 
   open() {
     this.chosen ??= this.asChosen(comingSunday(this.now));
-    this.change({ step: "how" });
+    this.change({ step: "how", kind: this.ways.includes(this.kind) ? this.kind : this.ways[0] });
   }
 
   back() {
