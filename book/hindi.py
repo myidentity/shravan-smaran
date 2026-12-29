@@ -13,6 +13,7 @@ NUKTA = "\u093c"
 WITH_NUKTA = {"क": "\u0958", "ख": "\u0959", "ग": "\u095a", "ज": "\u095b", "ड": "\u095c", "ढ": "\u095d", "फ": "\u095e", "य": "\u095f"}  # each as one sign, which some keyboards write
 ANY_NASAL = "(?:[\u0901\u0902]|[ङञणनम]\u094d)"
 OF_MANY = "(?:ों|ओं|यों|जी)?"  # what goes on in the same word behind a name: of several who are called so, or with respect
+NOTHING = re.compile(r"(?!)")
 BEGINS, ENDS = f"(?<![{LETTERS}])", f"(?![{LETTERS}])"
 
 
@@ -38,5 +39,7 @@ def finds(name, language):
     """By what a name of a book is found in what a person or a model has written. While a text of a book is made its one spelling is asked for: `spelling_pattern`."""
     if language != HINDI:
         return spelling_pattern(name, language)
+    if HINDI not in name.spelled:  # of a book that is not in Hindi yet: no text in Hindi can have it from there
+        return NOTHING
     parts = re.split(r"[\s-]+", JOINERS.sub("", name.spelled[HINDI]))
     return re.compile(f"{BEGINS}{BETWEEN.join(freely(part) for part in parts)}{OF_MANY}{ENDS}")
