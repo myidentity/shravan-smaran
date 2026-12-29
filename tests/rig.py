@@ -47,7 +47,8 @@ def open_rooms(db):
 
 def _start(db, port, limit, server=("server",)):
     here = [sys.executable, "-m"]
-    today = as_options(Limits(rupees_a_day=limit))  # the ledger holds what was spent today already
+    offered = {"languages": "en,kn,hi"}  # whoever begins in another language is walked as if nobody offered it
+    today = as_options(Limits(rupees_a_day=limit, **offered))  # the ledger holds what was spent today already
     both = ["--db", str(db), "--limit", str(limit), *today]
     run.start({"server": [*here, *server, "--port", str(port), *both], "worker": [*here, "worker", *both]}, HOME)
 

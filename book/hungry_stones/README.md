@@ -72,16 +72,19 @@ With `--night 2` each does the same for the second part. The last six cost, and 
 
 ## Who speaks, and in which voice
 
-Two people say "I" here, and each has a voice of his own, the same in both languages: the lines up to 10019 are read by the storyteller of every book (`aparna_en_companion`), and from 10020 on the stranger tells his story himself, 33 lines
+Two people say "I" here, and each has a voice of his own, the same in every language: the lines up to 10019 are read by the storyteller of every book (`aparna_en_companion`), and from 10020 on the stranger tells his story himself, 33 lines
 (`rustom_en_suspense`, a man's voice that Sarvam made for suspense). Nobody else is quoted word for word. Four men's voices were tried on three lines each. Code measured how high the two are (`book/pitch.py`); three semitones were asked for: 8.6 lie between them
 in English and 8.5 in Kannada on those three lines, 9.2 and 7.4 on all lines of the part. The machine's ear then heard each of the 33 new lines from beginning to end: 33 say their words in English and 32 in Kannada; in 10047 it wrote as two words what the line
 has as one. **No person had heard the two voices side by side before they were put in.** In the second part every line is the stranger's, in the same voice, and the machine's ear heard each from beginning to end: 48 of 48 say their words in English, 48 of 48 in Kannada.
 
+**In Hindi the two were not tried on three lines beforehand:** they were measured on what was recorded. On all lines of the first part 9.9 semitones lie between them. Of the stranger's 33 lines there every second one
+was heard from beginning to end: 17 of 17 say their words.
+
 ## What the machine's ear found
 
-The first part lasts 7 minutes 3 seconds in English and 8 minutes 3 in Kannada, the second 7 minutes 31 and 7 minutes 49. What follows is of the first recording, in one voice; the storyteller's lines are still the same, and code has found every line of the new files at its second.
+The first part lasts 7 minutes 3 seconds in English, 8 minutes 3 in Kannada and 7 minutes 18 in Hindi, the second 7 minutes 31 and 7 minutes 49. What follows is, for English and Kannada, of the first recording, in one voice; the storyteller's lines are still the same, and code has found every line of the new files at its second.
 Every odd-numbered line was listened to for four seconds from the second where it
-should start. A start matches when 0.7 or more of the words heard are words said there: **26 of 26 matched in English, 26 of 26 in Kannada.** The even lines among
+should start. A start matches when 0.7 or more of the words heard are words said there: **26 of 26 matched in English, 26 of 26 in Kannada, 26 of 26 in Hindi.** In English and in Kannada the even lines among
 those put right by hand and the last line were heard too, and matched. With the English cut one line late on purpose, 0 of 20 did, so the check does see a wrong
 start. It says nothing about whether a translation is right, and no person has listened.
 

@@ -378,10 +378,11 @@ def _report(rows, sets, bars=None):
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m tests.written", description=__doc__.splitlines()[0])
     parser.add_argument("--set", type=int, choices=SETS, default=4, help="which questions")
+    parser.add_argument("--at", type=int, help="only those that are asked at this line; all if left out")
     parser.add_argument("--limit", type=float, required=True, help="the rupees the ledger may reach")
     parser.add_argument("--yes", action="store_true", help="really ask")
     args = parser.parse_args(argv)
-    sets = SETS[args.set]
+    sets = {language: [row for row in asked if args.at in (None, row[1])] for language, asked in SETS[args.set].items()}
     if not args.yes:
         usual, most = of_questions(Night(), [(line, language) for language, asked in sets.items() for _, line, _, _ in asked])
         tell(f"{sum(map(len, sets.values()))} questions, about Rs {usual:.2f}, at most Rs {most:.2f}. Nothing was sent: add --yes.")
@@ -396,7 +397,7 @@ def main(argv=None):
         return await look(answers, db, night, sets, keep)
 
     def keep(rows):
-        (DATA / f"written-{args.set}.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+        (DATA / f"written-{args.set}{f'-{args.at}' if args.at else ''}.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
 
     def ask():
         with tempfile.TemporaryDirectory() as folder:

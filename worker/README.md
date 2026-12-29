@@ -54,6 +54,10 @@ says to the page and to the store: [server/MESSAGES.md](../server/MESSAGES.md).
 | `handover.py` | what was said in a discussion, in English; kept for the cards of a talk, which do not exist yet |
 | `smaran/` | the cards of a night, below |
 
+By which words code knows that an answer speaks of "my mother", of the book itself or of a milestone that is still to come stands for each language in the files above. In Hindi one word has several right spellings and
+its case word stands apart, so there it is looked for as a whole word, in each of them: `book/hindi.py`. What Svaram finds of the books is what the reader's language has of them (`Night.for_reader`): of a milestone that is
+not in Hindi yet nobody who reads Hindi is told that it is here.
+
 The cards of a night, in `smaran/`. Their numbers go on from one night to the next. All but `own.py` is one command, `python -m worker.smaran.night`, which is run once for a part of the book, with `--night 2` for the second night and `--book` for another book; nobody who
 uses the app makes a card, and nothing in it takes a person or a store:
 

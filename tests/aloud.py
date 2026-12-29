@@ -71,7 +71,6 @@ ALL = {"en": LINES["en"], "kn": [*LINES["kn"], *MORE_KANNADA], "hi": HINDI}
 LINE = 354  # how far the talk has come: to the end of the first milestone
 OTHER = {"en": "kn", "kn": "en"}
 WITH_HINDI = {"en": ("hi",), "kn": ("hi",), "hi": ("en", "kn")}  # into which languages what is said in each goes
-SPEAKS = dict(zip(("en", "kn", "hi"), CALLED_OF_THREE))  # who says the lines of each language
 SLOW = 0.8
 VOICES = {"en": (("aparna_en_companion", SLOW), ("dev_en_conversational", 1.0)), "kn": (("chaitra_kn_conversation", SLOW), ("chetan_kn_conversation", 1.0)),
           "hi": (("kavya_hi_conversational", SLOW), ("kabir_hi_conversational", 1.0))}  # one after the other
@@ -160,7 +159,7 @@ class Measure:
         called, target = CALLED_OF_THREE if target else CALLED, target or OTHER[source]
         words = self._words.setdefault((source, target), words_given(self._night, source, target))
         said, requests, began, before = one["heard"], Noted(self._client, self._purse), now(), self._purse.spent()
-        shown = await put_across(said, source, target, self._names, called, began + IN_TIME - one["waited"], requests, words, checked, speaker=SPEAKS[source])
+        shown = await put_across(said, source, target, self._names, called, began + IN_TIME - one["waited"], requests, words, checked)
         took = now() - began
         await requests.end()
         for came in requests.came:

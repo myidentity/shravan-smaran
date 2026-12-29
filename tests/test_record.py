@@ -89,7 +89,7 @@ def test_the_part_is_joined_and_each_start_written_down(tmp_path):
 
 
 def test_without_yes_nothing_is_sent_and_the_count_and_cost_are_shown(tmp_path, capsys):
-    code = record.main(["--lang", "mr", "--part", "2"], env={}, make_client=never_called, data=tmp_path)
+    code = record.main(["--lang", "kn", "--part", "2"], env={}, make_client=never_called, data=tmp_path)
     shown = capsys.readouterr()
     assert code == 0
     assert "103 lines" in shown.err and "characters" in shown.err and "Rs " in shown.err and "Nothing was sent" in shown.err
