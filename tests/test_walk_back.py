@@ -7,11 +7,12 @@ import sqlite3
 import pytest
 
 from tests.made_night import FIRST, LAST
-from tests.page_alone_browser import everything, scroll_to, seen, tap
+from tests.page_alone_browser import everything, seen, tap
 from tests.page_browser import browser, wait_for  # noqa: F401
 from tests.page_kept_browser import PAINTS, TAKES, handed, on_it
 from tests.phone import of_night, words_in
 from tests.test_page_back_hour import EVERY_WORD_OUT, chosen, greets, held
+from tests.test_page_reads_on import CUT
 from tests.test_walk_alone import A_DAY, Alone
 from tests.test_walk_cards import AtNoon
 from tests.test_walk_letters import STARTS
@@ -49,10 +50,12 @@ def comes_from_a_club_that_writes(app, page):
 
 
 def reads_to_the_end(page):
-    page.wait_for_selector(".page")
+    """And stays there: its last line stands low on her screen, and the next milestone comes under it."""
+    page.wait_for_selector(".page [data-line]")
     page.wait_for_timeout(1300)
-    while seen(page)[-1] < LAST:
-        scroll_to(page, seen(page)[-1])
+    for line in range(seen(page)[-1], LAST + 1, 2):
+        page.evaluate(CUT, min(line + 1, LAST))
+        page.evaluate("document.querySelector('.page').scrollBy(0, 9)")
         page.wait_for_timeout(1300)
 
 
@@ -107,9 +110,9 @@ def test_she_finishes_says_when_it_suits_her_sends_what_she_kept_and_comes_back_
     page.on("domcontentloaded", lambda page: loaded.append(page.url))
     tap(page, "read") if club else tap(page, "begin", "eye")
     reads_to_the_end(page)
-    page.wait_for_selector(".wall [data-press=share_kept]")
-    assert page.locator(".wall [data-press=to_letters]").count() == club
-    alone.is_hers(page, *its_name)
+    page.wait_for_selector(".goes-over")
+    assert page.locator(".goes-over [data-press=to_letters]").count() == club and page.locator(".wall h1").count() == 0
+    alone.is_hers(page, *its_name, back["cards_wait"])  # it is her cards that wait, and nobody else
 
     # The arrow leads to how far she has come.
     tap(page, "leave")

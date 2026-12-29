@@ -37,9 +37,9 @@ class AtNoon(Clock):
 
 
 @pytest.fixture(params=["en", "kn"])
-def alone(request, tmp_path, made_night, browser, monkeypatch):  # noqa: F811
+def alone(request, tmp_path, one_night, browser, monkeypatch):  # noqa: F811
     monkeypatch.setattr("tests.test_walk_alone.Clock", AtNoon)
-    with Alone(tmp_path, made_night, browser, request.param) as app:
+    with Alone(tmp_path, one_night, browser, request.param) as app:  # nothing after Milestone One is here: there its cards come by themselves
         yield app
 
 
