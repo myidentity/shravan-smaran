@@ -4,7 +4,7 @@ What it is told of the first book and of its Marathi stands here, that of the se
 in `book/prompts_koti.py`: `TOLD` puts each beside its book.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from book import prompts_koti, prompts_stones
 from book.books import FIRST
@@ -162,6 +162,7 @@ class Told:
     to_mind: str  # in the language it was written in
     words: dict  # for the English: {a word of the lines: what it means there}
     not_plain: str  # of a line that somebody doubts
+    in_language: dict = field(default_factory=dict)  # {a language it is put into: what is told for that one alone}
 
 
 TOLD = {
@@ -214,7 +215,7 @@ def translate_task(language, numbers, names, marathi_rows, from_english, night=1
         f"The translation will be read aloud to listeners who know no {original}. {given}"
         f"Say what the {original} line says: all of it, nothing more, nothing milder. Say it as a good storyteller would "
         f"in simple, natural {tongue.name}: what is meant, not word for word. "
-        f"{told.to_mind}\n"
+        f"{told.to_mind}{told.in_language.get(language, '')}\n"
         "Every row is a number, a tab and one line. Each line keeps its own number: never move words from one line to "
         "another, never join or split lines, even when a line is a single word.\n"
         f"Write every word in the {tongue.script_name} script, names too."
@@ -246,7 +247,7 @@ def second_read_task(language, names, marathi_rows, doubted=False, night=1, book
     tongue, (told, original) = LANGUAGES[language], _of(book)
     return (
         f"You check a {tongue.name} translation of a {original} book, line by line, against the {original}. {told.story}{told.of_the_night.get(night, '')} "
-        f"{told.to_mind}\n"
+        f"{told.to_mind}{told.in_language.get(language, '')}\n"
         f"Every row is a number, a tab and one line. For each number ask: does the translation say what the {original} "
         f"line of the SAME number says? A line is wrong if it says something the {original} does not, leaves out something "
         "it says, says the opposite, takes a word for another word, has the wrong person speaking or spoken to, the "
