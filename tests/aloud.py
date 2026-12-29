@@ -31,6 +31,9 @@ Both FELL: of the thirty new ones 6 said something else, of the sixty 9, and in 
 
 So from Kannada into English 17 of 120 lines changed over three wordings: 3 of 30, 5 of 30, 9 of 60. The worker asks in the first of them, which changed the smallest share. It was chosen by
 these same lines, so its 3 of 30 flatter it. That lines go this way at all is a decision, and not what the bars say.
+
+Hindi (`--hindi`) goes four ways, to English and to Kannada and from both: twenty lines each, those of `aloud_lines.TWENTY` and `HINDI`, once, without the check and without `mayura:v1`. A
+way in which bar 2, 3, 4 or 5 falls is offered to nobody; how many lines say something else is told as it is.
 """
 
 import argparse
@@ -53,7 +56,7 @@ from book.reading import Night
 from book.sarvam import KEY_NAME, NO_RETRIES_BY_THE_KIT, Plain, client_from_environment, run_plainly, tell
 from book.say import MODEL as VOICE_MODEL
 from book.say import request_for, speak
-from tests.aloud_lines import CALLED, LINES, MORE_KANNADA
+from tests.aloud_lines import CALLED, CALLED_OF_THREE, HINDI, LINES, MORE_KANNADA, TWENTY
 from worker.alarm import now
 from worker.aloud import IN_TIME, fault_of, names_met, put_across
 from worker.asking import Purse, asked
@@ -64,11 +67,14 @@ from worker.letter import words_given
 from worker.room import FRAME_MS, for_the_ear
 
 COMMAND = "aloud"
-ALL = {"en": LINES["en"], "kn": [*LINES["kn"], *MORE_KANNADA]}
+ALL = {"en": LINES["en"], "kn": [*LINES["kn"], *MORE_KANNADA], "hi": HINDI}
 LINE = 354  # how far the talk has come: to the end of the first milestone
 OTHER = {"en": "kn", "kn": "en"}
+WITH_HINDI = {"en": ("hi",), "kn": ("hi",), "hi": ("en", "kn")}  # into which languages what is said in each goes
+SPEAKS = dict(zip(("en", "kn", "hi"), CALLED_OF_THREE))  # who says the lines of each language
 SLOW = 0.8
-VOICES = {"en": (("aparna_en_companion", SLOW), ("dev_en_conversational", 1.0)), "kn": (("chaitra_kn_conversation", SLOW), ("chetan_kn_conversation", 1.0))}  # one after the other
+VOICES = {"en": (("aparna_en_companion", SLOW), ("dev_en_conversational", 1.0)), "kn": (("chaitra_kn_conversation", SLOW), ("chetan_kn_conversation", 1.0)),
+          "hi": (("kavya_hi_conversational", SLOW), ("kabir_hi_conversational", 1.0))}  # one after the other
 TRANSLATOR = "mayura:v1"
 AT_ONCE = 3  # ears
 GIVES_UP = 12.0  # seconds of silence after which nothing more is waited for
@@ -147,16 +153,18 @@ class Noted(Requests):
 class Measure:
     def __init__(self, client, purse, night):
         self._client, self._purse, self._night = client, purse, night
-        self._names, self._words = names_met(night, LINE), {source: words_given(night, source, target) for source, target in OTHER.items()}
+        self._names, self._words = names_met(night, LINE), {}
 
-    async def across(self, one, source, checked=True):
-        """One remark on its way: what is shown with the check and without it, each with its seconds from the last word."""
-        said, target, requests, began, before = one["heard"], OTHER[source], Noted(self._client, self._purse), now(), self._purse.spent()
-        shown = await put_across(said, source, target, self._names, CALLED, began + IN_TIME - one["waited"], requests, self._words[source], checked)
+    async def across(self, one, source, checked=True, target=None):
+        """One remark on its way into `target`, or into the other of the first two languages: what is shown with the check and without it, each with its seconds from the last word."""
+        called, target = CALLED_OF_THREE if target else CALLED, target or OTHER[source]
+        words = self._words.setdefault((source, target), words_given(self._night, source, target))
+        said, requests, began, before = one["heard"], Noted(self._client, self._purse), now(), self._purse.spent()
+        shown = await put_across(said, source, target, self._names, called, began + IN_TIME - one["waited"], requests, words, checked, speaker=SPEAKS[source])
         took = now() - began
         await requests.end()
         for came in requests.came:
-            came["fault"] = fault_of(came["line"], said, source, target, self._names, CALLED)
+            came["fault"] = fault_of(came["line"], said, source, target, self._names, called)
         unchecked = next((came for came in requests.came if came["line"] and not came["fault"]), None)
         row = {"checked": shown, "checked after": round(one["waited"] + took, 2), "unchecked": unchecked and unchecked["line"], "rupees": round(self._purse.spent() - before, 6)}
         row["unchecked after"] = unchecked and round(one["waited"] + unchecked["at"] - began, 2)
@@ -209,28 +217,33 @@ async def hear_all(folder, wanted, purse, night):
     return known
 
 
-async def measure(folder, wanted, purse, night, translate, checked=True):
-    """Every line, one after the other; gives back a row for each."""
+def ways_of(language, hindi):
+    return WITH_HINDI[language] if hindi else (None,)
+
+
+async def measure(folder, wanted, purse, night, translate, checked=True, hindi=False):
+    """Every line, one after the other; gives back a row for each, and for each way that it goes."""
     known, client, done = await hear_all(folder, wanted, purse, night), AsyncSarvamAI(api_subscription_key=os.environ[KEY_NAME]), []
     measured, run = Measure(client, purse, night), next(number for number in range(1, 100) if not (folder / f"run-{number}.json").exists())
     for language, rows in wanted.items():
         for number, kinds, text, stays in ALL[language]:
             if number not in rows:
                 continue
-            next_at = now() + APART
-            pieces = [one | await measured.across(one, language, checked) for one in known[number]]
-            if language == "kn" and translate:
-                pieces = [one | await measured.translated(one) for one in pieces]
-            done.append({"number": number, "language": language, "kinds": kinds, "said": text, "stays": stays, "pieces": pieces})
-            (folder / f"run-{run}.json").write_text(json.dumps(done, ensure_ascii=False, indent=1), encoding="utf-8")
-            await asyncio.sleep(max(0.0, next_at - now()))
+            for into in ways_of(language, hindi):
+                next_at = now() + APART
+                pieces = [one | await measured.across(one, language, checked, into) for one in known[number]]
+                if language == "kn" and translate:
+                    pieces = [one | await measured.translated(one) for one in pieces]
+                done.append({"number": number, "language": language, "into": into or OTHER[language], "kinds": kinds, "said": text, "stays": stays, "pieces": pieces})
+                (folder / f"run-{run}.json").write_text(json.dumps(done, ensure_ascii=False, indent=1), encoding="utf-8")
+                await asyncio.sleep(max(0.0, next_at - now()))
     return done
 
 
 def report(rows):
     """What code can see. The rest is read."""
     for row in rows:
-        tell(f"\n{row['number']} ({', '.join(row['kinds'])}) {row['said']}   [{row['stays']}]")
+        tell(f"\n{row['number']} into {row['into']} ({', '.join(row['kinds'])}) {row['said']}   [{row['stays']}]")
         for one in row["pieces"]:
             tell(f"  heard {one['waited']} s after the last word: {one['heard']}")
             tell(f"  shown {one['unchecked after']} s: {one['unchecked']}")
@@ -238,48 +251,50 @@ def report(rows):
                 tell(f"  with the check {one['checked after']} s: {one['checked']}; {one['tries']}")
             if TRANSLATOR in one:
                 tell(f"  {TRANSLATOR} {one[f'{TRANSLATOR} after']} s: {one[TRANSLATOR]}{'; ' + one[f'{TRANSLATOR} fault'] if one[f'{TRANSLATOR} fault'] else ''}")
-    for language in LINES:
+    for language, into in dict.fromkeys((row["language"], row["into"]) for row in rows):
         for way in ("unchecked", "checked"):
-            pieces = [one for row in rows if row["language"] == language for one in row["pieces"]]
+            pieces = [one for row in rows if (row["language"], row["into"]) == (language, into) for one in row["pieces"]]
             shown = [one[f"{way} after"] for one in pieces if one[way]]
             if shown:
-                tell(f"\n{language} into {OTHER[language]}, {way}: {len(shown)} of {len(pieces)} shown; half within {statistics.median(shown):.2f} s, the last after {max(shown):.2f} s; {100 * statistics.mean(one['rupees'] for one in pieces):.2f} paise each, with the check.")
+                tell(f"\n{language} into {into}, {way}: {len(shown)} of {len(pieces)} shown; half within {statistics.median(shown):.2f} s, the last after {max(shown):.2f} s; {100 * statistics.mean(one['rupees'] for one in pieces):.2f} paise each, with the check.")
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m tests.aloud", description=__doc__.splitlines()[0])
     parser.add_argument("--sounds", type=Path, required=True, help="the folder that keeps the voices and what the ear wrote")
     parser.add_argument("--third", action="store_true", help="the third run: from Kannada alone, the first thirty and the thirty new ones")
+    parser.add_argument("--hindi", action="store_true", help="the four ways from Hindi and into it, without the check and without the translation model")
     parser.add_argument("--only", nargs="+", help="these lines, by their names")
     parser.add_argument("--no-check", action="store_true", help="without the model that checks: then both ways are the same")
     parser.add_argument("--no-mayura", action="store_true", help="without the translation model")
     parser.add_argument("--limit", type=float, required=True, help="the rupees the ledger may reach")
     parser.add_argument("--yes", action="store_true", help="really ask")
     args = parser.parse_args(argv)
-    chosen = {"kn": ALL["kn"]} if args.third else LINES
+    chosen = {"kn": ALL["kn"]} if args.third else {**TWENTY, "hi": HINDI} if args.hindi else LINES
+    args.no_mayura, args.no_check = args.no_mayura or args.hindi, args.no_check or args.hindi
     wanted = {language: [row[0] for row in rows if not args.only or row[0] in args.only] for language, rows in chosen.items()}
     if not args.yes:
-        tell(reckoned(args.sounds, wanted, not args.no_mayura))
+        tell(reckoned(args.sounds, wanted, not args.no_mayura, args.hindi))
         return 0
 
     def ask():
         client, purse = client_from_environment(os.environ), Purse(LEDGER, limit=args.limit)
         args.sounds.mkdir(parents=True, exist_ok=True)
         say_all(args.sounds, wanted, client, purse)
-        report(asyncio.run(measure(args.sounds, wanted, purse, Night(), not args.no_mayura, not args.no_check)))
+        report(asyncio.run(measure(args.sounds, wanted, purse, Night(), not args.no_mayura, not args.no_check, args.hindi)))
         tell(f"The ledger holds Rs {purse.spent():.2f}.")
 
     return run_plainly(ask)
 
 
-def reckoned(folder, wanted, translate):
+def reckoned(folder, wanted, translate, hindi=False):
     """What it would send, and what that costs."""
     texts = {row[0]: row[2] for rows in ALL.values() for row in rows}
     known = json.loads((folder / "heard.json").read_text(encoding="utf-8")) if (folder / "heard.json").exists() else {}
     all_of_them = [number for rows in wanted.values() for number in rows]
     voices = speech_cost(sum(len(texts[number]) for number in all_of_them if not sound_of(folder, number).exists()))
     ears = hearing_cost(SOUND_A_LINE * sum(number not in known for number in all_of_them))
-    lines, by_mayura = A_LINE * len(all_of_them), translation_cost(sum(len(texts[number]) for number in wanted.get("kn", ()))) if translate else 0.0
+    lines, by_mayura = A_LINE * sum(len(rows) * len(ways_of(language, hindi)) for language, rows in wanted.items()), translation_cost(sum(len(texts[number]) for number in wanted.get("kn", ()))) if translate else 0.0
     whole = voices + ears + lines + by_mayura
     return f"{len(all_of_them)} lines, about Rs {whole:.2f}: voices {voices:.2f}, the ear {ears:.2f}, the lines and their check {lines:.2f}, {TRANSLATOR} {by_mayura:.2f}. Nothing was sent: add --yes."
 
