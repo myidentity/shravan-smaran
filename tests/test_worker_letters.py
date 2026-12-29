@@ -152,6 +152,33 @@ def test_who_writes_that_she_cried_is_not_handed_the_word_for_an_aunt(road, lett
     assert ("ಅತ್ತೆ = aunt" in handed(road, letter, "kn")) is an_aunt
 
 
+TOLD, NOT_TOLD = "मैं रोई।", "मुझे रोना आ गया।"
+
+
+@pytest.fixture
+def into_hindi(monkeypatch):
+    monkeypatch.setattr("worker.letter.PAIRS", (("en", "hi"),))
+    monkeypatch.setattr("worker.letters.words_given", lambda *_: [])
+
+
+def test_a_letter_in_hindi_that_makes_a_man_or_a_woman_of_the_writer_is_asked_for_once_more_with_that_said(road, into_hindi):
+    sarvam = Wire(written(TOLD), written(NOT_TOLD))
+    assert road(sarvam, lambda put, desk: put("I cried.", target="hi")) == Put(NOT_TOLD, True, False)
+    first, second = (request["messages"] for request in sarvam.asked_to_write)
+    assert second[: len(first)] == first and second[len(first)]["content"] == TOLD and "मैं रोई" in second[-1]["content"] and "आऊँगा/आऊँगी" in second[-1]["content"]
+
+
+def test_and_if_it_still_does_her_own_words_stand(road, into_hindi):
+    sarvam = Wire(written(TOLD), written(TOLD), written(NOT_TOLD))
+    assert road(sarvam, lambda put, desk: put("I cried.", target="hi")) == FAILED and len(sarvam.sent_at) == 2
+
+
+def test_whatever_else_is_wrong_with_one_in_hindi_is_asked_again_as_it_was(road, into_hindi):
+    sarvam = Wire(written(""), written(NOT_TOLD))
+    assert road(sarvam, lambda put, desk: put("I cried.", target="hi")).words == NOT_TOLD
+    assert sarvam.asked_to_write[0]["messages"] == sarvam.asked_to_write[1]["messages"]
+
+
 def test_a_friends_name_with_an_ending_is_handed_over():
     assert letters_module.standing_in(("ನಿಖಿಲ್", "Meera", "Ann", "ಮೀರಾ"), "ನಿಖಿಲ್‌ಗೆ ಹೇಳಿ, Meera's Annual") == ["ನಿಖಿಲ್", "Meera"]
     assert letters_module.standing_in(("ರಾಜ್\u200cಕುಮಾರ್",), "ರಾಜ್\u200cಕುಮಾರ್, ಬಾ!") == ["ರಾಜ್\u200cಕುಮಾರ್"], "one with a joiner in it"
