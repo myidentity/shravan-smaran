@@ -171,4 +171,4 @@ def test_where_the_listening_stopped_the_stroke_marks_the_sentence(alone, opens)
 def test_the_last_line_can_stand_at_the_top_in_the_book_itself(text):
     page = text(line=LAST, size=LOW)
     page.wait_for_timeout(200)
-    assert seen(page) == [LAST]
+    assert seen(page)[0] == LAST, "under it stands the next milestone, or room"
