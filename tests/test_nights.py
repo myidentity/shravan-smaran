@@ -61,7 +61,7 @@ def test_the_lines_of_the_whole_book_are_those_of_every_night_that_has_text(tmp_
     assert night.lines_of_the_book("en", tmp_path) == {1: "one", 354: "the last of One", 355: "the first of Two"}
 
 
-SPOKEN = ["--lang", "hi", "--part", "1"]  # Hindi has text in neither night's first part
+SPOKEN = ["--lang", "ta", "--part", "1"]  # Tamil has text in neither night's first part
 
 
 @pytest.mark.parametrize("command", [record, ear])
