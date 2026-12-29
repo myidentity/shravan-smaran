@@ -4,7 +4,7 @@ What it is told of the first book and of its Marathi stands here, that of the se
 in `book/prompts_koti.py`: `TOLD` puts each beside its book.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from book import prompts_koti, prompts_stones
 from book.books import FIRST
@@ -150,6 +150,13 @@ WORDS_FOR_ENGLISH = {
 }
 
 
+# Whom one says तू, तुम or आप to, and of whom one speaks with respect: Marathi and English do not say it as Hindi must.
+HINDI = (
+    " In Hindi Shyam speaks of his mother, and of his aunt, with respect (थीं, उन्होंने, उनका). He calls her माँ and says तुम to her. "
+    "She says तू to him, never तुम, and calls him बेटा where a word of tenderness is wanted. What he says has a man's or a boy's verbs, what she says a woman's. "
+    "Take the words that people use today, not the Marathi ones, and end a sentence with ।."
+)
+
 NOT_PLAIN = "A line that is not one plain, whole sentence is wrong: say it anew as a storyteller would.\n"
 
 
@@ -162,10 +169,11 @@ class Told:
     to_mind: str  # in the language it was written in
     words: dict  # for the English: {a word of the lines: what it means there}
     not_plain: str  # of a line that somebody doubts
+    in_language: dict = field(default_factory=dict)  # {a language it is put into: what is told for that one alone}
 
 
 TOLD = {
-    FIRST.key: Told(THE_STORY, OF_THE_NIGHT, MARATHI_TO_MIND, WORDS_FOR_ENGLISH, NOT_PLAIN),
+    FIRST.key: Told(THE_STORY, OF_THE_NIGHT, MARATHI_TO_MIND, WORDS_FOR_ENGLISH, NOT_PLAIN, {"hi": HINDI}),
     "hungry_stones": Told(
         prompts_stones.THE_STORY, prompts_stones.OF_THE_NIGHT, prompts_stones.BENGALI_TO_MIND, prompts_stones.WORDS_FOR_ENGLISH, prompts_stones.NOT_PLAIN
     ),
@@ -214,7 +222,7 @@ def translate_task(language, numbers, names, marathi_rows, from_english, night=1
         f"The translation will be read aloud to listeners who know no {original}. {given}"
         f"Say what the {original} line says: all of it, nothing more, nothing milder. Say it as a good storyteller would "
         f"in simple, natural {tongue.name}: what is meant, not word for word. "
-        f"{told.to_mind}\n"
+        f"{told.to_mind}{told.in_language.get(language, '')}\n"
         "Every row is a number, a tab and one line. Each line keeps its own number: never move words from one line to "
         "another, never join or split lines, even when a line is a single word.\n"
         f"Write every word in the {tongue.script_name} script, names too."
@@ -246,7 +254,7 @@ def second_read_task(language, names, marathi_rows, doubted=False, night=1, book
     tongue, (told, original) = LANGUAGES[language], _of(book)
     return (
         f"You check a {tongue.name} translation of a {original} book, line by line, against the {original}. {told.story}{told.of_the_night.get(night, '')} "
-        f"{told.to_mind}\n"
+        f"{told.to_mind}{told.in_language.get(language, '')}\n"
         f"Every row is a number, a tab and one line. For each number ask: does the translation say what the {original} "
         f"line of the SAME number says? A line is wrong if it says something the {original} does not, leaves out something "
         "it says, says the opposite, takes a word for another word, has the wrong person speaking or spoken to, the "
