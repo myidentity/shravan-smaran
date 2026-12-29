@@ -6,9 +6,11 @@ import re
 import pytest
 
 from tests.page_alone_browser import alone, browser, everything, has, opens, tap  # noqa: F401
+from tests.page_alone_screens import bring
 from tests.page_alone_texts import LINE, a_book
-from tests.page_browser import settle
+from tests.page_browser import LOW, settle
 from tests.page_hindi import foreign
+from tests.page_ink import CUT
 from tests.phone import words_in
 
 pytestmark = pytest.mark.browser
@@ -75,3 +77,8 @@ def test_no_letter_in_hindi_is_fetched_for_whoever_reads_english_or_kannada(alon
     page.reload()
     settle(page)
     assert not [address for address in asked if re.search("devanagari", address.split("/s/")[-1]) and "gstatic" in address], asked
+
+
+@pytest.mark.parametrize("name", ["answered_aloud", "not_yet", "asked_on_the_page", "asked_on_the_page_not_yet", "a_long_answer_on_the_page"])
+def test_no_sign_over_a_letter_is_cut_where_the_words_of_an_answer_scroll(name, alone, opens):  # noqa: F811
+    assert bring(name, alone, "hi", opens, size=LOW).evaluate(CUT) == []
