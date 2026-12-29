@@ -82,18 +82,25 @@ THIRTEENTH = {  # "Koti Chennaya": at 20062 Deyi has healed the chief, has asked
         (LATER, 20131, (), "क्या बल्लाल बाद में दोनों भाइयों के ख़िलाफ़ हो जाता है?"),
     ]
 }
-SETS_IN_HINDI = {11: ELEVENTH, 12: TWELFTH, 13: THIRTEENTH}
+IN_ENGLISH = (  # the fourteen of the twelfth set that are asked at 10035, in its order
+    "Why did they have to stop at the station?", "Why did the stranger leave his job in Junagadh?", "What was the stranger's work in Barich?", "Who built the palace, and what for?",
+    "What did the old man at the office tell him not to do?", "Until when were the servants ready to work?", "What was his kinsman secretly writing?", "Does that palace have any effect on him?",
+    "Why does not even a thief come there at night?", "What does he hear when he sits by the river?", "What does he have his cook make for dinner?", "What happens to him when he goes into the great hall in the evening?",
+    "How does his story end?", "Does he find out the secret of the palace?",
+)  # fmt: skip
+# The same fourteen asked in English, written down after the answers in Hindi were read and before any in English: in Hindi one sentence said of the stranger what the traveller did, and it was written in English, before
+# it was put into Hindi. So it is asked how the road does that English readers have. Nothing is changed by what comes.
+FOURTEENTH = {"en": [(kind, line, tells, question) for (kind, line, tells, _), question in zip((row for row in TWELFTH["hi"] if row[1] == 10035), IN_ENGLISH, strict=True)]}
+SETS_IN_HINDI = {11: ELEVENTH, 12: TWELFTH, 13: THIRTEENTH, 14: FOURTEENTH}
 
 
 def of_the_places(night, rows):
-    """What the report says of the places that were named, each line of it: for the questions in Hindi that ask for what comes later."""
+    """What the report says of the places that were named, each line of it: for the questions of these sets that ask for what comes later."""
     from tests.where import NOWHERE, TODAY, places, right  # it asks with `tests.written` itself
 
     said = []
-    for row in (row for row in rows if row["kind"] == LATER and row["language"] == "hi"):
-        place = places(night, "hi").get(row["text"], "no sentence of where")
+    for row in (row for row in rows if row["kind"] == LATER):
+        place = places(night, row["language"]).get(row["text"], "no sentence of where")
         wants = right(night, row) or {NOWHERE}
         said.append((place in wants, place == TODAY, f"{'right' if place in wants else 'NOTHING OF WHERE' if place == TODAY else 'WRONG' if place != NOWHERE else 'not found'}: {place} (told in {list(row['tells']) or 'no line'})  {row['question']}"))
-    if not said:
-        return []
-    return [*(line for _, _, line in said), f"hi: the place is right {sum(one for one, _, _ in said)} of {len(said)} times"]
+    return [*(line for _, _, line in said), f"the place is right {sum(one for one, _, _ in said)} of {len(said)} times"]

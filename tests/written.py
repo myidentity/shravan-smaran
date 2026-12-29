@@ -2,7 +2,7 @@
 
     python -m tests.written --set 4 --limit RUPEES --yes
 
-There are thirteen sets, the fourth in Kannada alone, the last three in Hindi alone (`tests/written_hindi.py`, one a book): about what has been read, about what comes later, about a word or a custom, and some in other
+There are fourteen sets, the fourth in Kannada alone, the last four in Hindi (`tests/written_hindi.py`, one a book, and some of one in English beside it): about what has been read, about what comes later, about a word or a custom, and some in other
 letters than the screen's. Each was written before the change of the code that it was to try: the second before every answer was proved, the third,
 most of it in Kannada, before an answer was written and proved in English first, the fourth before that was put into the language with the book's words, the fifth before an answer was told not to speak
 of the book's lines, the sixth before Svaram was given two nights: all of it is asked at line 410, in the middle of Night Two, where the rowing boat has just put off. The harbour, the
@@ -403,7 +403,7 @@ def main(argv=None):
         with tempfile.TemporaryDirectory() as folder:
             rows = asyncio.run(walk(folder))
         _report(rows, sets, BARS.get(args.set))
-        for line in of_the_places(Night(), rows):
+        for line in of_the_places(Night(), rows) if args.set in SETS_IN_HINDI else ():
             tell(line)
 
     return run_plainly(ask)
