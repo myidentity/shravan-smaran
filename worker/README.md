@@ -108,6 +108,6 @@ How it is asked whether a remark tells a fact of the story stands for each langu
 `--only-when-asked-in` is written down and not checked. `python -m tests.facts --help` measures the checks.
 
 `--put-across` names from which language into which what is said aloud is put onto the others' pages; with nothing behind it no line is asked for. A direction can be named only once it was measured (`python -m tests.aloud --help`), and then it
-stands in `DIRECTIONS` in `server/limits.py` and has its wording in `aloud.py`.
+stands in `DIRECTIONS` in `server/limits.py`. The wordings of all are in `aloud_wordings.py`; a pair of languages without one makes no line. From Hindi there is a wording each way and no direction: in the measure a name of the story was lost.
 
 `talk.py`, `desk.py`, `judge.py` and `echo_guard.py`, and in `discussion/` all but `visit.py` and `room.py`, know nothing of LiveKit. The tests run them by a made-up clock.

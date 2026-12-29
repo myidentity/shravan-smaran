@@ -5,6 +5,7 @@ import pytest
 
 from tests.page_alone_browser import has, tap
 from tests.page_browser import until, wait_for
+from tests.page_hindi import LANGUAGES
 from tests.page_server import FIRST
 from tests.page_talk_browser import browser, club, everything, is_open, opens, svaram, text, told, tracks  # noqa: F401
 from tests.page_talk_screens import QUOTE, THIS_WAY, a_fact, says
@@ -30,8 +31,9 @@ def _inside(page, calls):
     assert page.locator(".board").count() == 0
 
 
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 def test_an_evening_of_talks_without_loading_the_page_again(club, opens, code):  # noqa: F811
+    club.speaks(code)
     club.be(code, "paused", "Asha").people = [{**one, "line": FIRST + 9} for one in a_club(3, away=2)]
     club.may_discuss = True
     page = opens(code)

@@ -550,3 +550,17 @@ mark { background: var(--open); color: var(--on-open); border-radius: 6px; paddi
   .talking .mute { min-width: 0; padding: 0 12px; gap: 6px; }
   .gather .talking .main { padding: 0 8px; gap: 6px; font-size: 18px; }
 }
+
+/* ---- Hindi ---- */
+:root[lang="hi"] :is(.where, .its-name) { margin-top: -4px; padding-top: 4px; } /* its signs stand higher over their letters than a row is, and these two cut off what does not fit */
+:root[lang="hi"] :is(.meta, .promise-box p, .by-ai) { font-family: "Anek Latin", "Anek Devanagari", sans-serif; } /* in Anek Devanagari the dot between two words has no width */
+:root[lang="hi"] .gather .talking .main { gap: 7px; font-size: 19px; } /* two presses beside each other, with room around their words */
+:root[lang="hi"] .gather .talking .mute { gap: 6px; font-size: 17px; padding: 0 12px; }
+@media (max-width: 374px) {
+  :root[lang="hi"] .gather .talking .main { gap: 5px; font-size: 17px; padding: 0 6px; }
+  :root[lang="hi"] .gather .talking .mute { gap: 5px; font-size: 16px; padding: 0 8px; }
+}
+@media (max-width: 340px) {
+  :root[lang="hi"] .gather .talking .main { font-size: 16px; }
+  :root[lang="hi"] .gather .talking .mute { font-size: 15px; }
+}

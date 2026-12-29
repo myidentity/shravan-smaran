@@ -6,7 +6,7 @@ from dataclasses import astuple, fields, replace
 import pytest
 
 from book.sarvam import Plain
-from server.limits import DIRECTIONS, WHAT, Limits, add_limits, as_options, limits_of
+from server.limits import DIRECTIONS, WHAT, Limits, add_limits, as_options, holds_for, limits_of
 from worker.aloud_wordings import WORDINGS
 
 
@@ -22,7 +22,7 @@ def test_without_an_option_every_number_is_the_usual_one():
 
 def test_every_number_has_an_option_that_another_program_understands():
     languages = {name: "en,kn,hi" for name in ("languages", "languages_of_clubs", "languages_of_talks", "languages_of_evenings")}
-    other = replace(Limits(*("kn,mr" if isinstance(value, str) else value + 1 for value in astuple(Limits()))), put_across="kn-en", **languages)
+    other = replace(Limits(*("kn,mr" if isinstance(value, str) else value + 1 for value in astuple(Limits()))), put_across="kn-en", only_typed_in="hi:koti_chennaya", **languages)
     assert parsed(as_options(other)) == other and len(as_options(other)) == 2 * len(fields(Limits))
 
 
@@ -36,6 +36,27 @@ def test_a_book_that_there_is_not_is_refused_and_not_passed_over(wrong):
     """Else an answer would go on being shown in the one book in which it must not be."""
     with pytest.raises(Plain, match="is neither"):
         parsed(["--only-the-book-in", wrong])
+
+
+def test_the_books_that_are_asked_in_writing_only_each_in_one_language():
+    assert Limits().only_typed() == parsed([]).only_typed() == ()
+    both = parsed(["--only-typed-in", "hi:koti_chennaya,hi:hungry_stones"])
+    assert both.only_typed() == ("hi:koti_chennaya", "hi:hungry_stones") and parsed(as_options(both)) == both
+
+
+@pytest.mark.parametrize("wrong", ["hi", "hi:koti", "hi:", "hindi:koti_chennaya", "koti_chennaya:hi", "hi:koti_chennaya,kn", "hi:koti_chennaya;hi:hungry_stones"])
+def test_what_is_no_book_in_a_language_is_refused_in_one_plain_sentence(wrong):
+    with pytest.raises(Plain) as refused:
+        parsed(["--only-typed-in", wrong])
+    assert "--only-typed-in" in str(refused.value) and "hi:koti_chennaya" in str(refused.value) and "\n" not in str(refused.value)
+
+
+@pytest.mark.parametrize(("codes", "language", "book", "holds"), [
+    ((), "hi", "koti_chennaya", False), (("hi:koti_chennaya",), "hi", "koti_chennaya", True), (("hi:koti_chennaya",), "hi", "hungry_stones", False), (("hi:koti_chennaya",), "kn", "koti_chennaya", False),
+    (("hi",), "hi", "hungry_stones", True), (("kn", "hi:hungry_stones"), "hi", "hungry_stones", True), (("kn",), "en", "shyamchi_aai", False),
+])  # fmt: skip
+def test_whether_one_of_them_holds_for_a_book_in_a_language(codes, language, book, holds):
+    assert holds_for(codes, language, book) is holds
 
 
 def test_the_languages_in_which_svaram_puts_nobody_right_by_itself():

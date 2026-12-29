@@ -4,6 +4,7 @@ import pytest
 
 from tests.page_alone_browser import alone, browser, opens  # noqa: F401
 from tests.page_alone_screens import bring
+from tests.page_back_screens import bring as at_home
 from tests.page_browser import opener
 from tests.page_hindi import LANGUAGES
 from tests.page_open_club_screens import bring as at_an_open_door
@@ -41,6 +42,17 @@ def on_every_width(page):
 def test_on_the_first_screen(alone, opens, name, code):  # noqa: F811
     alone.speaks("hi")
     on_every_width(bring(name, alone, code, opens))
+
+
+@CODES
+@pytest.mark.parametrize("name", ["two_on_this_phone", "two_in_mid_night"])
+def test_where_two_read_on_one_phone(alone, opens, name, code):  # noqa: F811
+    """There "Not you?" stands between the name and the languages."""
+    alone.speaks("hi")
+    page = at_home(name, alone, code, opens)
+    on_every_width(page)
+    its, name_ends = page.locator(".not-you").bounding_box(), page.locator(".crown .name").bounding_box()
+    assert its["width"] >= 47.5 and its["height"] >= 47.5 and its["x"] >= name_ends["x"] + 40
 
 
 @CODES

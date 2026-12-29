@@ -2,6 +2,9 @@
 
 import asyncio
 
+import pytest
+
+from tests.made_night import LINES
 from tests.stand_in import refused
 from tests.worker_discussion_sarvam import HARMLESS, Sarvam
 from tests.worker_evening_scene import HID, MEMORY, OPINION, evening, to_the_end, until  # noqa: F401 (evening is a fixture)
@@ -28,9 +31,13 @@ def test_every_turn_but_a_memory_goes_through_every_check_as_a_persons_remark_do
     assert scene.sarvam.asked("read") and scene.sarvam.asked("whole") and HID in repr(scene.sarvam.asked("read"))
 
 
-def test_in_kannada_the_fourth_check_is_made_too(evening):  # noqa: F811
-    scene = evening(to_the_end, language="kn", silent_in=("kn",))
+@pytest.mark.parametrize("language", ["kn", "hi"])
+def test_in_another_language_the_fourth_check_is_made_too_and_he_is_put_right_whatever_holds_for_what_she_says(evening, language):  # noqa: F811
+    scene = evening(to_the_end, language=language, silent_in=("kn", "hi"))
     assert scene.sarvam.asked("as_said") and [kind for _, kind in scene.who_said].count("fact") == 1
+    dev = next(one.id for one in scene.store.people(scene.club) if one.played == 3)
+    (says,) = scene.of("says")
+    assert (says.kind, says.person, says.quote) == ("fact", dev, LINES[language][5]) and LINES[language][5] in scene.loudspeaker.text
 
 
 def test_nothing_that_the_three_say_is_asked_of_a_model_or_the_voice(evening):  # noqa: F811

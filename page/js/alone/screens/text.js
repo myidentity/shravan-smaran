@@ -4,6 +4,7 @@ import { html } from "../../html.js";
 import { toTheLetters } from "../../letters/read/her_book.js";
 import { ofTheRest, onward, seeTheCards } from "../onward.js";
 import { plateAt } from "../plates.js";
+import { isTypedOnly } from "../question.js";
 import { back, button, foot, isDark, nightOf, notice, pair, partName, seeking, shareKept, ways } from "./frame.js";
 import { toHerClub } from "./first.js";
 import { told, under } from "./question.js";
@@ -41,18 +42,18 @@ const leadsOn = (reader, say) => reader.cards.any.today || onward(reader, say).m
 function over(reader, say) {
   const { follows, cards } = reader, { main, beside } = onward(reader, say), rest = ofTheRest(follows, say);
   const see = !rest && cards.any.today && seeTheCards(say, main ? "plain" : "main"); // where nothing more is here the cards have their place in `onward`
-  const [one, two, ...more] = [shareKept(reader, say), ask(say), main && see, ...beside].filter(Boolean), last = main ?? see;
+  const [one, two, ...more] = [shareKept(reader, say), ask(reader, say), main && see, ...beside].filter(Boolean), last = main ?? see;
   return html`<h1 data-key="over">${itsEnd(reader, say)[0]}</h1>${rest && html`<p class="of-the-rest" data-key="rest">${rest}</p>`}${
     foot(two ? pair(one, two) : one, last || more.length ? pair(...more, last) : null)}${toHerClub(reader, say)}`;
 }
 
 /** At the last line it is what she may want most: "who was on the stairs?" */
-const ask = (say, kind = "plain") => button({ press: "ask", sign: "mic", word: say("ask"), kind });
+const ask = (reader, say, kind = "plain") => button({ press: "ask", sign: isTypedOnly(reader) ? "pen" : "mic", word: say("ask"), kind });
 
 /** "Ask the book" is the main press. Only where her club writes and she has jumped to the last line it is "I have read this far": the letters stand behind it. */
 function asks(reader, say) {
   const leads = reader.ahead && reader.isAtTheLastLine && toTheLetters(reader.cards, say);
-  return foot(besideReadFar(reader, say, ask(say, leads ? "plain" : "main"), leads ? "main" : "plain"));
+  return foot(besideReadFar(reader, say, ask(reader, say, leads ? "plain" : "main"), leads ? "main" : "plain"));
 }
 
 /** No bar and no minutes under the text: those of the sound say nothing of how somebody reads. That the connection is looked for stands above what else is wrong, and neither hides the other. */

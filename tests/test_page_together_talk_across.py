@@ -4,15 +4,16 @@ time, for half a minute at most, and never in the place of anything that Svaram 
 import pytest
 
 from tests.page_alone_browser import tap
-from tests.page_talk_across import CAPTION, KAVYA, MEERA, NEXT, OTHER, RAJESH, SHORT, TOLD, WHO, across, is_shown, line_on
+from tests.page_hindi import LANGUAGES
+from tests.page_talk_across import CAPTION, FROM_KANNADA, KAVYA, MEERA, NEXT, OTHER, RAJESH, SHORT, TOLD, WHO, across, is_shown, line_on
 from tests.page_talk_browser import browser, club, into_the_talk, opens, passes, svaram, text  # noqa: F401
 from tests.page_talk_screens import a_fact
 from tests.page_talk_server import ME, NUMBER, a_club
 from tests.phone import words_in
 
 pytestmark = pytest.mark.browser
-both = pytest.mark.parametrize("code", ["en", "kn"])
-SIGN = {"en": "From Kannada · by AI", "kn": "ಇಂಗ್ಲಿಷ್ ಮಾತಿನ ಎಐ ಅನುವಾದ"}
+both = pytest.mark.parametrize("code", LANGUAGES)
+SIGN = {"en": "From Kannada · by AI", "kn": "ಇಂಗ್ಲಿಷ್ ಮಾತಿನ ಎಐ ಅನುವಾದ", "hi": "अंग्रेज़ी से · एआई अनुवाद"}
 
 # Where the point stands, against the name above it and the ground below: how far beside the middle of the name, how far below it, and whether it touches the ground.
 POINT = """() => {
@@ -49,6 +50,13 @@ def test_what_she_said_stands_under_the_names_with_her_own_words_and_what_put_it
     assert sizes == sorted(sizes, reverse=True) and sizes[0] == 18 and sizes[2] >= 14
     names, caption, presses = (page.locator(one).first.bounding_box() for one in (".bench", CAPTION, ".foot"))
     assert names["y"] + names["height"] < caption["y"] and caption["y"] + caption["height"] <= presses["y"]
+
+
+def test_on_a_page_in_hindi_a_line_that_was_said_in_kannada_stands_with_its_own_words_and_says_so(club, opens):  # noqa: F811
+    page = into_the_talk(club, opens, "hi", many=3)
+    across(page, "hi", FROM_KANNADA, language="kn")
+    assert rows(page) == [*FROM_KANNADA["hi"], "कन्नड़ से · एआई अनुवाद"]
+    assert page.locator(f"{CAPTION} .own").get_attribute("lang") == "kn" and page.locator(f"{CAPTION} .own").is_visible()
 
 
 @pytest.mark.parametrize("many", [2, 3, 4])
@@ -222,7 +230,7 @@ def test_it_is_read_out_once_with_her_name_and_not_again_when_the_page_draws_its
     assert page.locator(TOLD).count() == 1 and page.locator(TOLD).inner_text() == "", "its place is there before there is anything to say"
     page.evaluate(WATCHES)
     across(page, code)
-    from_ = {"en": "From Kannada, by AI", "kn": SIGN["kn"]}[code]
+    from_ = {"en": "From Kannada, by AI", "kn": SIGN["kn"], "hi": "अंग्रेज़ी से, एआई अनुवाद"}[code]
     assert " ".join(page.locator(TOLD).inner_text().split()) == f"Meera: {SHORT[code][0]} {from_}"
     assert page.locator(CAPTION).get_attribute("aria-hidden") == "true", "or it would be there twice"
     changed = page.evaluate("changed")
@@ -266,9 +274,8 @@ def test_it_waits_politely_and_is_no_part_of_the_board(page):
 
 
 def test_every_language_that_a_page_can_be_in_has_its_name_in_every_other():
-    codes = ("en", "kn")
-    for code in codes:
-        assert set(words_in(code)["together"]["languages"]) >= set(codes)
+    for code in LANGUAGES:
+        assert set(words_in(code)["together"]["languages"]) >= set(LANGUAGES)
         assert "{language}" in words_in(code)["together"]["put_across"]
 
 

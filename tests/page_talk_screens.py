@@ -3,6 +3,7 @@
     PICTURES=1 python -m tests.page_talk_screens <folder> [a part of a name, or =name ...]
 """
 
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -18,14 +19,21 @@ from tests.phone import words_in
 
 LINE = FIRST + 8
 QUOTE = {code: TEXTS[code][1] for code in TEXTS}
-THIS_WAY = {"en": "The book has it this way:", "kn": "ಪುಸ್ತಕದಲ್ಲಿ ಅದು ಹೀಗಿದೆ:"}
+THIS_WAY = {"en": "The book has it this way:", "kn": "ಪುಸ್ತಕದಲ್ಲಿ ಅದು ಹೀಗಿದೆ:", "hi": "किताब में यह ऐसे है:"}
 
 LONGEST = {  # as long as the longest lines of the part, and made of its words
     "en": "The household members told him not to go to the village today, saying it was the night of no moon and all, but he said, “What kind of night of no moon, "
     "what kind of Saturday!”",
     "kn": "ಹಳ್ಳಿಯ ಶ್ರಮಜೀವಿಗಳಾದ ಗಂಡಸರು ಮತ್ತು ಹೆಂಗಸರು ಬದನೆಕಾಯಿಗಳನ್ನು ನೆಡಬೇಕಿತ್ತು, ಮೆಣಸಿನಕಾಯಿಗಳನ್ನು ಬೆಳೆಯಬೇಕಿತ್ತು; ಜೋಳ, ಕರಿಂದೆ, ರತಾಳಿಯನ್ನು ನೆಡಬೇಕಿತ್ತು; "
     "ಸೋರೆಕಾಯಿ ಮತ್ತು ಕಲ್ಲಂಗಡಿಗಳ ಬಳ್ಳಿಗಳನ್ನು ಹರಡಬೇಕಿತ್ತು.",
+    "hi": "‘इस बिगड़े को किस बात का रोना है?’, ‘यह तो रोज़ ही रोता है’ जैसी बातें माँ के कानों में पड़ती हैं और उनका मन करता है कि वह बच्चे समेत धरती में समा जाए।",
 }
+
+
+def in_two(answer):
+    """The first sentence of it, and the rest."""
+    first, rest = re.split(r"(?<=[.।]) ", answer, maxsplit=1)
+    return [first, rest]
 
 
 def says(page, kind, sentences, q=7, **more):
@@ -133,8 +141,7 @@ def thinking(server, opens, code):
 
 def answer(server, opens, code):
     page = into_the_talk(server, opens, code, many=4, away=1)
-    first, more = ALOUD_ANSWER[code].split(". ", 1)
-    says(page, "answer", [f"{first}.", more])
+    says(page, "answer", in_two(ALOUD_ANSWER[code]))
     return page
 
 
@@ -209,7 +216,7 @@ def phone_asks(server, opens, code):
     return page
 
 
-QUESTION = {"en": "Why was the boy ashamed to go round the banyan tree?", "kn": "ಆಲದ ಮರವನ್ನು ಸುತ್ತಲು ಹುಡುಗನಿಗೆ ಏಕೆ ನಾಚಿಕೆಯಾಯಿತು?"}
+QUESTION = {"en": "Why was the boy ashamed to go round the banyan tree?", "kn": "ಆಲದ ಮರವನ್ನು ಸುತ್ತಲು ಹುಡುಗನಿಗೆ ಏಕೆ ನಾಚಿಕೆಯಾಯಿತು?", "hi": "लड़के को बरगद की परिक्रमा करने में शर्म क्यों आ रही थी?"}
 
 
 def _no_microphone(server, opens, code, press, words="", why=None, **club):

@@ -75,6 +75,7 @@ def tap(page, name):
 
 def into_the_talk(evening, opens, code="en", turn=0, svaram_is_there=True, **phone):
     """From the first screen by her own taps, the book cut short: so the page has been touched and may sound."""
+    evening.speaks(code)
     evening.count_ms = 100
     page = opens(code, **phone)
     tap(page, "join_now")

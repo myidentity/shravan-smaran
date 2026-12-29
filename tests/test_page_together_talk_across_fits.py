@@ -1,4 +1,4 @@
-"""What somebody said has room on every screen of a talk, on four phones, in both languages: nothing is cut off, covered or behind the tree, and whatever has to give way, it is no word of Svaram's."""
+"""What somebody said has room on every screen of a talk, on four phones, in every language: nothing is cut off, covered or behind the tree, and whatever has to give way, it is no word of Svaram's."""
 
 import re
 
@@ -6,14 +6,15 @@ import pytest
 
 from tests.page_alone_screens import ALOUD_ANSWER
 from tests.page_browser import until
+from tests.page_hindi import LANGUAGES, foreign
+from tests.page_ink import cut_signs
 from tests.page_talk_across import LONG, LONGEST, MIDDLE, RAJESH, SCREENS, SHORT, SIZES, across, bring
 from tests.page_talk_browser import browser, club, everything, into_the_talk, opens, text  # noqa: F401
-from tests.page_talk_screens import a_fact, says
+from tests.page_talk_screens import a_fact, in_two, says
 from tests.test_page_together_talk_walk_through import NAMES, WRONG
-from tests.test_words_alone import KANNADA, LATIN
 
 pytestmark = pytest.mark.browser
-both = pytest.mark.parametrize("code", ["en", "kn"])
+both = pytest.mark.parametrize("code", LANGUAGES)
 
 # The leaf between the names and the presses, its rows one under the other and none wider than the leaf; no name is lost; nobody stands behind the tree.
 LEAF = """() => {
@@ -41,10 +42,7 @@ def _in_one_language(page, code):
     for line in (LONGEST, LONG, SHORT):
         for words in line[code]:
             said = said.replace(words, "")
-    if code == "kn":
-        assert set(LATIN.findall(said)) <= NAMES | {"Our", "family", "book", "club"}
-    else:
-        assert not KANNADA.search(said)
+    assert foreign(said, code, "Our family book club", *sorted(NAMES, key=len, reverse=True)) == [], said
     assert not re.search(r"\b8812734551\b", said)
 
 
@@ -58,6 +56,7 @@ def test_it_has_room_on_every_phone(club, opens, code, name):  # noqa: F811
         page.wait_for_timeout(150)
         wrong = page.evaluate(LEAF) + [one for one in page.evaluate(WRONG) if not one.startswith("not to be seen: face")]
         assert wrong == [], size
+        assert code != "hi" or cut_signs(page) == [], size
         assert page.evaluate(SEEN, ".bench li, .faces li") == many, "everybody is still there"
     _in_one_language(page, code)
 
@@ -82,15 +81,16 @@ def test_five_stand_as_they_stood_where_there_is_room(club, opens, code):  # noq
 def test_a_board_and_a_line_on_the_smallest_phone_first_what_put_it_across_goes_then_her_own_words(club, opens, code):  # noqa: F811
     """Svaram's words are whole and nothing of them has to be looked for; of the line itself nothing is lost."""
     page = into_the_talk(club, opens, code, size=(320, 568))
-    first, more = ALOUD_ANSWER[code].split(". ", 1)
-    says(page, "answer", [f"{first}.", more])
+    first, more = in_two(ALOUD_ANSWER[code])
+    says(page, "answer", [first, more])
     page.wait_for_timeout(150)
-    for line, rest in ((SHORT, ["line", "own"]), (MIDDLE, ["line"]), (LONG, ["line"])):
+    beside_the_short = ["line", "own", "by-ai"] if code == "hi" else ["line", "own"]  # what Svaram says is a row shorter in Hindi: nothing has to go
+    for line, rest in ((SHORT, beside_the_short), (MIDDLE, ["line"]), (LONG, ["line"])):
         across(page, code, line, RAJESH)
         page.wait_for_timeout(150)
         assert [one for one in ("line", "own", "by-ai") if page.locator(f".across .{one}").count()] == rest, line[code][0]
         assert page.locator(".across.scrolled").count() == (line is LONG)
-        assert text(page, ".across .line") == line[code][0] and (text(page, ".board h1"), text(page, ".board .answer")) == (f"{first}.", more)
+        assert text(page, ".across .line") == line[code][0] and (text(page, ".board h1"), text(page, ".board .answer")) == (first, more)
         assert page.evaluate("document.querySelector('.hangs').getBoundingClientRect().bottom <= document.querySelector('.wall').getBoundingClientRect().top")
         assert page.evaluate("getComputedStyle(document.querySelector('.hung')).overflowY") != "auto"
 

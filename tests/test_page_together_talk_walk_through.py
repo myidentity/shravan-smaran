@@ -1,13 +1,14 @@
-"""Every screen of the talk, in both languages, at two heights, light and dark: nothing is cut off, one language, no word of how it works."""
+"""Every screen of the talk, in every language, at two heights, light and dark: nothing is cut off, one language, no word of how it works."""
 
 import re
 
 import pytest
 
 from tests.page_browser import LOW, PHONE
+from tests.page_hindi import LANGUAGES, foreign
+from tests.page_ink import cut_signs
 from tests.page_talk_browser import browser, club, everything, opens  # noqa: F401
 from tests.page_talk_screens import LONGEST, SCREENS, bring
-from tests.test_words_alone import KANNADA, LATIN
 from tests.test_words_together import NEVER
 
 pytestmark = pytest.mark.browser
@@ -45,7 +46,7 @@ WRONG = """() => {
     ("name", "size", "most"),
     [("fact", PHONE, 0), ("fact", LOW, 1), ("answer", PHONE, 0), ("answer", LOW, 1), ("asking", LOW, 0), ("fact_among_twelve", LOW, 2), ("fact_with_the_longest_line", PHONE, 2)],
 )  # fmt: skip
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 def test_what_is_not_long_gives_way_no_more_than_it_must(club, opens, name, code, size, most):  # noqa: F811
     page = bring(name, club, opens, code, size=size)
     assert int(page.locator(".talk").get_attribute("class").split("gives-")[1][0]) <= most
@@ -56,11 +57,9 @@ def _holds(club, opens, name, code, size, look):  # noqa: F811
     page = bring(name, club, opens, code, size=size, look=look)
     assert page.evaluate(WRONG) == []
     said = everything(page).replace("Shravan Smaran", "").replace(club.name, "").replace(LONGEST[code], "")  # the book may use any word
-    if code == "kn":
-        assert set(LATIN.findall(said)) <= NAMES
-    else:
-        assert not KANNADA.search(said)
-    assert not set(re.findall(r"[\w\u0c80-\u0cff]+", said.casefold())) & set(NEVER[code].split())
+    assert foreign(said, code, *sorted(NAMES, key=len, reverse=True)) == [], said
+    assert not set(re.findall(r"[\w\u0900-\u0963\u0970-\u097f\u0c80-\u0cff]+", said.casefold())) & set(NEVER[code].split())
+    assert code != "hi" or cut_signs(page) == []
     assert not re.search(r"\b(25[2-9]|2[6-9]\d|8812734551)\b", said), "a number of a line or of the talk"
 
 
@@ -69,14 +68,14 @@ _half = len(SCREENS) // 2
 some, others = (pytest.mark.parametrize("name", names) for names in (list(SCREENS)[:_half], list(SCREENS)[_half:]))
 
 
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 def test_the_longest_line_of_the_book_is_seen_whole_on_a_low_phone(club, opens, code):  # noqa: F811
     page = bring("fact_with_the_longest_line", club, opens, code, size=LOW)
     assert page.evaluate("document.querySelector('.rests').getBoundingClientRect().bottom <= document.querySelector('.wall').getBoundingClientRect().top")
     assert page.evaluate("parseFloat(getComputedStyle(document.querySelector('.rests p')).fontSize)") >= 17
 
 
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 @pytest.mark.parametrize("name", ["asking", "meera_asks", "thinking", "answer", "fact_among_five"])
 def test_on_the_smallest_phone_a_board_hangs_below_the_tree_and_above_the_names(club, opens, name, code):  # noqa: F811
     page = bring(name, club, opens, code, size=(320, 568))
@@ -104,6 +103,16 @@ def test_kannada_by_day_on_a_tall_phone_too(club, opens, name):  # noqa: F811
 
 
 @some
+def test_hindi_by_day_on_a_tall_phone(club, opens, name):  # noqa: F811
+    _holds(club, opens, name, "hi", PHONE, "light")
+
+
+@others
+def test_hindi_by_day_on_a_tall_phone_too(club, opens, name):  # noqa: F811
+    _holds(club, opens, name, "hi", PHONE, "light")
+
+
+@some
 def test_english_at_night_on_a_low_phone(club, opens, name):  # noqa: F811
     _holds(club, opens, name, "en", LOW, "dark")
 
@@ -121,3 +130,13 @@ def test_kannada_at_night_on_a_low_phone(club, opens, name):  # noqa: F811
 @others
 def test_kannada_at_night_on_a_low_phone_too(club, opens, name):  # noqa: F811
     _holds(club, opens, name, "kn", LOW, "dark")
+
+
+@some
+def test_hindi_at_night_on_a_low_phone(club, opens, name):  # noqa: F811
+    _holds(club, opens, name, "hi", LOW, "dark")
+
+
+@others
+def test_hindi_at_night_on_a_low_phone_too(club, opens, name):  # noqa: F811
+    _holds(club, opens, name, "hi", LOW, "dark")

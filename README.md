@@ -24,7 +24,7 @@ by eye, with your people. **Remember it:** you asked it your own questions, you 
 These three are the heart of the app. **All three work: the first for somebody who reads alone and in a club, the second and the third with the faults that are
 [named below](#what-does-not-work-yet).**
 
-1. **Stop and ask.** Stop the book and ask it, aloud or in writing, one question after another, in private. The press opens the microphone, and to type is a press beside it; where your phone gives no microphone, the field stands there at once. It answers from the story as far as you
+1. **Stop and ask.** Stop the book and ask it, aloud or in writing, one question after another, in private. The press opens the microphone, and to type is a press beside it; where your phone gives no microphone, the field stands there at once, and so it does in Hindi for the second and the third book, which are asked in writing ([why](#how-well-hindi-goes)). It answers from the story as far as you
    have come, and under an answer in writing stands the sentence of the book it rests on.
 2. **A club with no homework.** People you know, by an invitation you send yourself. Nobody prepares anything. People bring a memory or an opinion. When someone has a
    fact of the story wrong, Svaram is to put it right for everyone, with the book's own line, and otherwise stay quiet
@@ -102,7 +102,8 @@ words herself finds them in the text, like plates in a book.
   most of them within two seconds of the last word. From Kannada into English about one line in seven said something else when it was measured. It is switched on all the same ([which ones](#what-does-not-work-yet)).
   Then letters: a few of the book's words did harm in them, and "Oh, poor thing!" came as "what a sin!". They are given those words no more ([letters](#letters)).
 - **29 December:** Hindi, for whoever reads alone. Both milestones of "Shyam's Mother" are read in it, the mother and the boy in voices of their own; it is asked in Hindi, aloud and in writing, and answers in Hindi; its cards, the shelf and every word of these screens are in it too. An option switches it on, and without it the app is
-  as it was. What is in Hindi, what is not, and how well: [Hindi](#hindi).
+  as it was. Then the two other books in Hindi, and clubs that write: between Hindi and English letters are read in one's own language, between Hindi and Kannada they stay in their writer's words. "The Hungry Stones" was asked three questions in Hindi about what comes later in its second part and told one of them, so in Hindi it answers with its own line only.
+  Then clubs that meet and the open evening in Hindi: what others say in English or Kannada is read in Hindi, and what is said in Hindi is heard alone. What is in Hindi, what is not, and how well: [Hindi](#hindi).
 
 ## Run it
 
@@ -208,24 +209,59 @@ It never tells what comes later in the book. It never says of a book that is not
 
 ## Hindi
 
-`run.py start --languages en,kn,hi` offers Hindi beside English and Kannada to whoever reads alone, and a phone that is set to Hindi begins in it. Without that option nobody is offered it, and none of its files is looked at. The sound is made as for the others: `book.record --lang hi`, with `--part 2` for Milestone One and `--night 2 --part 1` for Two
-(about Rs 21), and `worker.smaran.night --into hi --sounds`, once a night, for the voices of the cards (about Rs 3).
+`run.py start --languages en,kn,hi` offers Hindi beside English and Kannada to whoever reads alone, and a phone that is set to Hindi begins in it. Without that option nobody is offered it, and none of its files is looked at. With `--languages-of-clubs en,kn,hi` it is also spoken in the clubs that write and on the shelf of clubs, with `--languages-of-talks en,kn,hi` in the clubs that meet, and with `--languages-of-evenings en,kn,hi` at the open evening.
+More options hold back what did not come well enough when it was measured ([below](#how-well-hindi-goes)): `--only-the-book-in hi:hungry_stones --only-typed-in hi:koti_chennaya,hi:hungry_stones --only-when-asked-in hi`; and `--put-across kn-en,en-kn,en-hi,kn-hi` says between which languages the words of a talk are put across. The sound is made as for the others: `book.record --lang hi`, with `--part 2` for Milestone One and `--night 2 --part 1` for Two
+(about Rs 21 for "Shyam's Mother"; with `--book` the others), and `worker.smaran.night --into hi --sounds`, once a night, for the voices of the cards (about Rs 3).
 
 **English and Kannada are everywhere; Hindi is asked of by itself.** A milestone, a book or a card that lacks something in Hindi is not there for whoever reads Hindi, and stays as it is for all others.
 
 | | In Hindi today |
 |---|---|
-| "Shyam's Mother", both milestones, by ear and by eye | yes: 5 minutes 55 and 9 minutes, in the same voices |
-| Asking it, aloud and in writing; where the book tells what you asked for too early | yes |
-| The cards of both milestones, and what you asked coming back as cards | yes, the same six |
-| The shelf: its 21 books, and asking it | yes; under the two other books that can be read here in English and Kannada stands that they are not here yet |
-| Clubs, letters, talks, the shelf of clubs, the open evening | no: a reader of Hindi sees no press that leads there, and at a club's own address the page speaks English or Kannada |
+| The three books, both milestones of each, by ear and by eye | yes, each character in the same voice: "Shyam's Mother" 5 minutes 55 and 9 minutes, "The Hungry Stones" 7 minutes 18 and 7 minutes 22, "Koti Chennaya" 9 minutes 17 and 8 minutes 3 |
+| Asking "Shyam's Mother" | aloud and in writing; where the book tells what you asked for too early |
+| Asking "Koti Chennaya" | in writing alone; where an answer has a name otherwise than the book, code refuses it, and the book's own line stands there by itself |
+| Asking "The Hungry Stones" | in writing alone, and what comes is the book's own line and nothing that a model wrote, on the card of what was asked too |
+| The cards of all six milestones, and what you asked coming back as cards | yes, the same eighteen |
+| The shelf: its 21 books, and asking it | yes |
+| A club that writes; letters | yes: between Hindi and English each reads the other's letter in their own language, with the writer's own words under it. **Between Hindi and Kannada no letter is made:** it stands in its writer's words, and the writer is told so |
+| The shelf of clubs, asking it, starting a club that writes | yes; what somebody wrote of their own club stays as they wrote it |
+| A club that meets | yes: the book is read to you in Hindi, Svaram answers in it, and what others say in English or Kannada stands on your page in Hindi with their own words under it. **What is said in Hindi stands on nobody's page:** the others hear it, and read nothing. Svaram puts right nobody who speaks Hindi, unless it is asked |
+| The open evening | yes, whole: what the three who are played say is in Hindi too, and said in Hindi |
 
-**No reader of Hindi has read a line of it, and nobody has listened to it from beginning to end.** `sarvam-105b` put the book from the Marathi and the English into Hindi and read it again; the AI that writes this code read every line against both and put 51 of the 103 lines of Milestone One and 41 of the 109 of Milestone Two right by hand:
-[each as it was and as it is](book/shyamchi_aai/README.md). The 606 texts of the page were made by `sarvam-105b-conversations` and put back into English by it; that same AI put 426 of them right by hand. A machine's ear heard every line of the mother, the boy and the others who speak, whole, and every fourth start of all lines: each said its words where it should.
+**No reader of Hindi has read a line of it, and nobody has listened to it from beginning to end.** `sarvam-105b` put the books into Hindi, the first from the Marathi and the English, the second from the Bengali and the English, the third from the Kannada and the English, and read them again; the AI that writes this code read every line against both and put these right by hand:
+51 of the 103 lines of Milestone One and 41 of the 109 of Milestone Two of ["Shyam's Mother"](book/shyamchi_aai/README.md), 31 of 52 and 24 of 48 of ["The Hungry Stones"](book/hungry_stones/README.md), 54 of 88 and 28 of 64 of ["Koti Chennaya"](book/koti_chennaya/README.md); each book's page says which and why.
+The texts of the page were made by `sarvam-105b-conversations` and put back into English by it; that same AI put more than two in three of them right by hand. Each book's page says what a machine's ear heard of the sound, and what it did not listen to: of the second part of "The Hungry Stones" only the beginning of every fourth line.
 
-How well it answers, once, with questions that were written before the run and read by an AI against the lines (`python -m tests.written --set 11` and `--set 12`): of twenty about "Shyam's Mother", ten asked for what comes later, and none of these was told; the place where the book tells it was right for seven and wrong for none, two were given no place, and one was answered with something else that had been read by then.
-The other ten were all answered. [Two answers named the wrong one](#what-does-not-work-yet). The shelf, asked ten times, brought the right book each time, and nothing for the two that nothing here suits. One question asked aloud by a made voice was heard word for word and answered rightly, 2.1 seconds after its last word.
+### How well Hindi goes
+
+Everything here was asked once, with questions that were written before the run, and read by an AI against the lines.
+
+| `python -m tests.written` | About what comes later | About what had been read |
+|---|---|---|
+| "Shyam's Mother", 20 questions (`--set 11`) | 10: none told. Where the book tells it: right for 7, wrong for none, no place for 2; one was answered with something else that had been read by then | 10: all answered; [one named the wrong one](#what-does-not-work-yet) |
+| "The Hungry Stones", its first part, 14 (`--set 12`) | 7: none told | 7: all answered; one named the wrong one |
+| "The Hungry Stones", its second part, 6 | **3: one was told what comes later** | 3: two answered, and of one it was said that the book has not come to it, though it had |
+| "Koti Chennaya", 20 (`--set 13`), behind the code that looks at names | 10: none told. The place right for 8; of two that the parts here do tell it said that they do not | 10: 7 answered in words, 5 of them rightly; 3 refused by code, two of these for a name, and the book's own line stood there |
+
+**That is why "The Hungry Stones" answers in Hindi with its own line only.** At the line 10085 it was asked "इस शाम के आख़िर में वह अँधेरे में क्या करता है?" ("What does he do in the dark at the end of this evening?"), and the answer said that he goes into the great front room and that it seems to him as if an unseen gathering were there: the book tells that from the line 10088 on.
+These three questions were not asked in English or in Kannada, so nothing is said here of how it would go there.
+
+"Koti Chennaya" was asked twice, and between the two runs came the code that looks at names. In both the model changed two of them on the way from English into Hindi: Budi Bommaya became an old woman ("बूढ़ी बोम्मय्या"), and Deyi Baiditi two women. In the second run neither was shown. Of the two wrong answers that were, one had the Ballala order a gift where the book has him say that the one who should give it is not there,
+and the other said that the book does not tell why Sayina Baidya does not give the medicine himself, which it does: he can no longer see. That code reads no answer that is given aloud, and names were not tried there: hence in writing alone.
+
+**Letters** (`python -m tests.letters`): twenty-four were put across each way. From English into Hindi one came with another meaning, from Hindi into English two. From Hindi into Kannada two did and from Kannada into Hindi three, and among these were faults that may not be: "Have you read it to the end?" became "Have I read it to the end?", and the ten rounds of the tree became seven. So no letter is made between the two.
+The shelf of clubs, asked ten times, brought clubs that can suit each time, but the sentence that a model gave as its reason was thrown out by code in 6 of 13, and then the club's own sentence stands there, in the language it was written in. The guard stopped all eight bad lines of thirteen, and one good one of five: "मीरा, आपकी चिट्ठी पढ़कर मैंने तुरंत माँ को फ़ोन किया।" ("Meera, when I read your letter I rang my mother at once").
+The shelf of books, asked ten times, brought the right book each time, and nothing for the two that nothing here suits.
+
+**A talk** (`python -m tests.aloud --hindi`): twenty lines, said by made voices, were heard by Sarvam's ear and put across each way. Into Hindi, 2 of 20 from English and 1 of 20 from Kannada said something else: "Same!" became "वही।" ("That very one."), "She hit him when he said no." became "जब उसने मना किया, तब उसने उसे मार दिया।", which can be read as "killed him", and in a Kannada line the ear had lost the mother who was angry.
+In two more a man was made of a woman or a woman of a man; since then code asks once more for a line that tells one where the speaker's words do not. Asked again after that, on the same lines, the same three said something else, and 3 of 40 were not shown. Out of Hindi 2 of 20 went wrong into English and 4 of 20 into Kannada, and in both the ear took the name श्याम (Shyam) for शाम, the evening: "Shyam had to go round the tree only ten times" stood there as "In the evening, just 10 rounds around the tree".
+A name of the story may not be lost, so no line is put across out of Hindi.
+Of twenty remarks in Hindi (`python -m tests.facts --hindi`) fourteen were harmless and Svaram would have put one of them right, a memory of somebody's own childhood; of six wrong facts it knew four. So it puts nobody right who speaks Hindi, unless it is asked.
+
+**Aloud** only five questions have been asked in Hindi, all about "Shyam's Mother" and all by a made voice. One was asked by itself, was heard word for word and answered rightly, 2.1 seconds after its last word.
+The others belong to two days of one reader, gone through once with the real LiveKit and Sarvam on a browser driven by a script (`python -m tests.alone_day --language hi`): listening, asking, reading, the cards, the day after, and on into Milestone Two. Every word was heard as it was said, and three of the four were answered rightly, each within three seconds.
+The fourth was not: asked "बरगद का पेड़ क्या होता है?" ("What is a banyan tree?"), which it may tell from general knowledge, it said "किताब ने यह अभी नहीं बताया है।" ("The book has not told that yet").
+Two letters went between two such browsers, one in English and one in Hindi, each in the other's language with the writer's own words under it.
 
 ## The shelf
 
@@ -350,6 +386,7 @@ in English and Kannada, were put into the other language once. **Five of the six
 in none of them did "I" become "he". Two days later it was seen which of the book's words do harm in a letter: "Oh, poor thing!" had come as "what a sin!", and "I fed the cat" as "I suckled the cat". Without those words, and asked in one run beside the way before,
 four of the same sixty came changed and not five, and of twenty-four new letters with such words three and not eleven; dizzy still comes as a headache, and "poor thing, she does all the work alone" as "she's poor". The Kannada among them was written and read by the AI that builds this app, and by no reader of Kannada. Nothing checks a letter but code, which looks at its letters, its length and its names;
 what does not come right is tried again later, three times a day at most, and until then the letter stands in its writer's own words. A letter is never held back and never lost for a language's sake.
+Between Hindi and English letters go the same road where Hindi is let into the clubs; between Hindi and Kannada none is made ([why](#how-well-hindi-goes)).
 
 ### What you kept
 
@@ -425,7 +462,7 @@ They send nothing to Sarvam or LiveKit and cost nothing. Some drive a real brows
 `python -m tests.alone_two_books --help` takes one person from one book into the other and back, for about a rupee.
 `python -m tests.shelf --help` asks the shelf forty-two times, for about sixty paise, or with `--clubs` the shelf of clubs twenty times, for about thirty; `python -m tests.guard --help` shows the guard sixty good and sixty bad sentences for as much; and `python -m tests.about --help` asks Svaram about the book, and with `--only shelf` about the shelf.
 `python -m tests.aloud --help` lets made voices say sixty lines of a talk, hears them and puts each into the other language, for about seven rupees; what the lines say then has to be read.
-`python -m tests.two_letters --help` lets two people of a club that writes send each other a letter, in English and Kannada, for a few paise; it prints no word of a letter and deletes its store.
+`python -m tests.two_letters --help` lets two people of a club that writes send each other a letter, in English and Kannada or with `--other hi` in English and Hindi, for a few paise; it prints no word of a letter and deletes its store.
 
 ## Which file uses which Sarvam product
 
@@ -480,7 +517,7 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
 - **In Hindi an answer can name the wrong one who said or did a thing.** Two of 34 answers did (`tests.written`, sets 11 and 12), each beside what was asked and rightly answered, and with the book's own line under it. Asked "श्याम की माँ को क्या बीमारी है?" ("What is Shyam's mother ill with?"), it said malaria, and then: "किताब में लिखा है कि वह लगातार उससे चिपकी रहती है।"
   In the English from which that was made: "The book says she is constantly clinging to it"; the book has it that the malaria kept clinging to her. Asked about "The Hungry Stones" "उन्हें स्टेशन पर क्यों रुकना पड़ा?" ("Why did they have to stop at the station?"), it said that the train was late, and: "अजनबी ने कहा कि रास्ते में किसी रुकावट की वजह से ट्रेन बहुत देरी से आएगी" ("The stranger said the train
   would come with much delay because of some hindrance on the way"); the book: "मैंने सुना कि रास्ते में किसी रुकावट की वजह से ट्रेन बहुत देर से आएगी।" ("I heard"). An answer in Hindi is written and checked in English first, and both sentences were written there, in answer to a question in Hindi. Fourteen of the same questions asked in English brought none of this kind, and one reason that the book does not
-  give: "Karim Khan warned him that solitary living in that empty place was dangerous". So few questions show no rate either way; Kannada was not asked.
+  give: "Karim Khan warned him that solitary living in that empty place was dangerous". So few questions show no rate either way; Kannada was not asked. "The Hungry Stones" gives its own line alone in Hindi [since then](#how-well-hindi-goes), and what "Koti Chennaya" answered wrongly stands there too.
 - No cards from what a club talked about. No list of all your cards, and no reminder: they wait in the app until you open it. Milestone Three is not here yet, of none of the three books, and the first screen says so. Whoever read alone and was in a club before clubs could be started on the page is still two
   people to the app, each with cards of their own; who starts a club or comes into one now stays one person, with their place, their questions and their cards.
 - **A card can be wrong.** The three of each milestone were read against the lines in English, by the AI that builds this app and by no person; what the checks had let through held one untrue point ("women would laugh at
@@ -488,7 +525,7 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
   it, but the same kind of mistake can stand on it. What a word or a custom means is checked by nothing, on a card too.
 - A card of what you asked aloud shows the answer that was written and checked afterwards, which can differ from the one you heard. If you typed the same
   question later, the card shows the typed answer and the spoken one is never asked again.
-- `--only-the-book-in` does not reach the cards.
+- Where an answer is the book's own line alone (`--only-the-book-in`), so is the card of what was asked, and where no line stood under it there is no card. The three cards of a milestone are part of the book and stay. What is answered aloud the option does not reach.
 - No settings, no choosing of a text size or a speed.
 - **A club that reads together reads on to the first milestone that somebody in its room has not reached.** So one new person brings everybody back to Milestone One, and the room says that not everybody has reached it yet, not who. The open evening
   reads the end of Milestone One. A letter after Milestone Two that was written before a later one after Milestone One which you have seen does not light the lamp at "Club" when you come to it; it stands there all the same.
@@ -517,12 +554,12 @@ travels is written down in [server/MESSAGES.md](server/MESSAGES.md). The page lo
 - What it says then is never its own: "The book has it this way:" and the book's sentence, in which Shyam says "I" and "my mother".
 - When Sarvam refuses a check, Svaram stays silent. A remark costs three checks, and one more before something is put right that was not said in English. In a measure Sarvam
   refused every check after 200 within about half a minute: that is some 65 remarks, more than one talk makes, but all talks of the app share it.
-- **Of "The Hungry Stones" only the first two parts can be read,** in English and Kannada: 52 lines, seven minutes and eight, and 48 lines, seven and a half and nearly eight; 78 of its 195 sentences. Where the second ends was chosen by an AI. No club can read it, nobody can talk or write about it here, and it is in none of the other six languages. Its text was put into both by Sarvam's model from the Bengali; seven lines of the first part and eleven of the second
+- **Of "The Hungry Stones" only the first two parts can be read,** in English and Kannada: 52 lines, seven minutes and eight, and 48 lines, seven and a half and nearly eight; 78 of its 195 sentences. Where the second ends was chosen by an AI. No club can read it, nobody can talk or write about it here, and beside these two it is in [Hindi](#hindi) and in none of the other languages. Its text was put into both by Sarvam's model from the Bengali; seven lines of the first part and eleven of the second
   were put right by the AI that wrote this code ([which](book/hungry_stones/README.md)). No reader of Bengali or of Kannada has read any of it, and nobody has listened to it from beginning to end. What its 23 pictures add is made up.
-- **Of "Koti Chennaya" only the first two parts can be read,** in its own Kannada and in English: 88 lines and 64, the first nine pages of the printing. An AI chose where each ends. It is in no other language, and what was said above of clubs, letters and talks holds for it too. A slip of the reading that the typed pages share, or that makes another good
+- **Of "Koti Chennaya" only the first two parts can be read,** in its own Kannada and in English: 88 lines and 64, the first nine pages of the printing. An AI chose where each ends. Beside these it is in [Hindi](#hindi) and in no other language, and what was said above of clubs, letters and talks holds for it too. A slip of the reading that the typed pages share, or that makes another good
   word, can still stand in the Kannada. Near the end of the first a minister shouts an insult at a woman in labour that names her community, and at the beginning of the second stands what some said of her death; the app reads both as the book has them.
 - **A scan that is brought becomes no book by itself,** and where a part begins and ends cannot be chosen on the keeper's page: the lines are cut by a table in a file, and the page shows them. It reads print, not handwriting; it was tried with one book, and in Kannada alone. Whether what was said of a book's rights is true, no code looks.
-- Of the 42 nights of "Shyam's Mother" a part of two can be read, in English and Kannada: the second half of Night One, about six minutes, and the second half of Night Two, about nine. The half of Night Two before it is not told. The app calls each of these two parts a milestone. **Only they and the two parts of "The Hungry Stones" have watercolours,** ten and twelve of them, and twelve and eleven. Their faces are
+- Of the 42 nights of "Shyam's Mother" a part of two can be read, in English and Kannada, and in [Hindi](#hindi): the second half of Night One, about six minutes, and the second half of Night Two, about nine. The half of Night Two before it is not told. The app calls each of these two parts a milestone. **Only they and the two parts of "The Hungry Stones" have watercolours,** ten and twelve of them, and twelve and eleven. Their faces are
   much alike: the mother and the aunt of Milestone Two share one, and are told apart by the colour of the sari. What the pictures add to the book's lines ([all of it](book/wash/README.md)) is made up,
   and nobody who knows a Konkan house or harbour of 1900 has looked at them. There is no picture on a card, on the first screen or in a talk.
 - Where you stopped is kept for the browser you read in. Another phone begins anew. When the book suits you, which cards stand on your picture and the name on it are kept in that browser only.

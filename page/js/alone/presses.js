@@ -8,7 +8,7 @@ import { PRESSES as OF_WHAT_SHE_KEPT } from "../kept/presses.js";
 import { PRESSES as OF_THE_SHELF } from "../shelf/presses.js";
 import { goToTheLetters } from "../letters/read/her_book.js";
 import { PRESSES as OF_WHAT_STANDS_OVER } from "./aside.js";
-import { done, field, no, onceMore } from "./question.js";
+import { done, field, isTypedOnly, no, onceMore } from "./question.js";
 
 export const PRESSES = {
   ...OF_THE_CARDS,
@@ -118,8 +118,9 @@ export const PRESSES = {
     return PRESSES.speak(reader);
   },
 
-  /** When talking is used up it opens no microphone: by eye the field stands there, with that over it. */
+  /** When talking is used up it opens no microphone: by eye the field stands there, with that over it. Nor does it in a book that is asked in writing only: there the field stands by ear too. */
   speak(reader) {
+    if (isTypedOnly(reader)) return writes(reader);
     if (reader.over !== "talk") return void reader.talk.start();
     if (reader.way === "eye") return PRESSES.type(reader);
     if (reader.place === "reading") reader.pause();
@@ -178,6 +179,12 @@ function turnTo(reader, id) {
 /** From under an answer to another place: the question is over, as after "Back". */
 function outOfTheQuestion(reader) {
   if (reader.question) PRESSES.back(reader);
+}
+
+/** The book stands still behind the field. */
+function writes(reader) {
+  if (reader.place === "reading") reader.pause();
+  PRESSES.type(reader);
 }
 
 /** Whatever belongs to a question is over. */

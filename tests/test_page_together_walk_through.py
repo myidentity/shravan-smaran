@@ -1,4 +1,4 @@
-"""Every screen of a club's evening, with one, two, four and twelve people, long names and guests, in both languages, on a high phone, on a low one and on
+"""Every screen of a club's evening, with one, two, four and twelve people, long names and guests, in every language, on a high phone, on a low one and on
 two small ones, in the light and in the dark: nothing is cut off or covered, one language, and no word that is not one of the page's words. Where the book
 is read, the screen is its sheet of paper, and has a ruler of its own."""
 
@@ -8,6 +8,9 @@ import pytest
 
 from tests.page_alone_screens import AHEAD, ALOUD, ALOUD_ANSWER, HELD, TEXTS
 from tests.page_browser import LOW, PHONE, SMALL
+from tests.page_hindi import LANGUAGES, OWN_NAMES, foreign
+from tests.page_ink import cut_signs
+from tests.page_server import PLAIN
 from tests.page_texts import LONG_LINE
 from tests.page_together_browser import NAMES, browser, club, phone  # noqa: F401
 from tests.page_together_fits import FITS, everything, strange
@@ -18,15 +21,14 @@ from tests.page_together_screens import CLUB, LONG_NAME, LONGEST_CLUB, SCREENS, 
 pytestmark = pytest.mark.browser
 NARROW = (360, 640)
 KANNADA, LATIN = re.compile("[\u0c80-\u0cff]"), re.compile("[A-Za-z]")
-CODES = pytest.mark.parametrize("code", ["en", "kn"])
+CODES = pytest.mark.parametrize("code", LANGUAGES)
 FREE = ("door_typing",)  # the keyboard has the place of the main press
 
 
 def typed_in(code):
     """What people typed, and the book's and Svaram's own sentences."""
     said = [ALOUD[code], ALOUD_ANSWER[code], AHEAD[code], HELD[code], *TEXTS[code], LONG_LINE[code]]
-    night = {"en": "Shyam looked for the key.", "kn": "ಶ್ಯಾಮ ಕೀಲಿಯನ್ನು ಹುಡುಕಿದ."}[code]
-    return {*NAMES, YOU, LONG_NAME, CLUB[code], LONGEST_CLUB[code], "English", "ಕನ್ನಡ", night, *said, *(f"“{one}”" for one in said)}
+    return {*NAMES, YOU, LONG_NAME, CLUB[code], LONGEST_CLUB[code], *OWN_NAMES, PLAIN[code], *said, *(f"“{one}”" for one in said)}
 
 
 def look(name, code, club, phone, screens=SCREENS):
@@ -34,10 +36,8 @@ def look(name, code, club, phone, screens=SCREENS):
     address = page.locator(".to-copy i").all_inner_texts()  # of the club, in the invitation
     pieces, typed = [piece for piece in everything(page) if piece not in address], typed_in(code)
     assert strange(pieces, code, typed) == []
-    said = " ".join(piece for piece in pieces if piece not in ("English", "ಕನ್ನಡ"))
-    for one in sorted([*NAMES, YOU, LONG_NAME, *LONG_NAME.split(), "Allow"], key=len, reverse=True):
-        said = said.replace(one, "")
-    assert {"en": KANNADA, "kn": LATIN}[code].search(said) is None, said
+    names = sorted([*NAMES, YOU, LONG_NAME, *LONG_NAME.split(), "Allow"], key=len, reverse=True)
+    assert foreign(" ".join(pieces), code, *names) == [], pieces
     assert page.evaluate("document.documentElement.lang") == code
     if is_paper(page, name):
         return on_every_phone(page, name, code)
@@ -48,6 +48,7 @@ def look(name, code, club, phone, screens=SCREENS):
         page.set_viewport_size({"width": size[0], "height": size[1]})
         page.wait_for_timeout(120)
         assert page.evaluate(FITS, name in FREE) == [], (size, dark)
+        assert code != "hi" or cut_signs(page) == [], size
 
 
 def on_every_phone(page, name, code):
@@ -59,6 +60,7 @@ def on_every_phone(page, name, code):
         page.set_viewport_size({"width": size[0], "height": size[1]})
         page.wait_for_timeout(120)
         assert on_paper(page, name, code) == [], size
+        assert code != "hi" or cut_signs(page) == [], size
 
 
 def group(*names):

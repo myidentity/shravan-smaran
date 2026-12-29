@@ -6,15 +6,17 @@ import pytest
 
 from tests.page_evening_browser import browser, evening, live, opens, press, wait_for  # noqa: F401
 from tests.page_evening_screens import HELD, HER_CLUB, holds
+from tests.page_hindi import LANGUAGES
 
 pytestmark = pytest.mark.browser
 LINE = "button[data-press=to_her_club]"
-TO = {"en": f"To {HER_CLUB['en']}", "kn": f"{HER_CLUB['kn']} ಬಳಗಕ್ಕೆ"}
+TO = {"en": f"To {HER_CLUB['en']}", "kn": f"{HER_CLUB['kn']} ಬಳಗಕ್ಕೆ", "hi": f"{HER_CLUB['hi']} में"}
 
 
 @pytest.mark.parametrize("over", [False, True], ids=["an evening is open", "over for today"])
-@pytest.mark.parametrize("code", ["en", "kn"])
+@pytest.mark.parametrize("code", LANGUAGES)
 def test_it_leads_to_her_own_club_and_no_club_can_be_started(evening, opens, code, over):  # noqa: F811
+    evening.speaks(code)
     evening.visit |= {"you": {"language": code}, "club": {"name": HER_CLUB[code]}, "over": over}
     page = opens(code, starts=True, known="hers", script=holds())
     assert page.locator(LINE).inner_text() == TO[code] and page.locator("[data-press=start_a_club]").count() == 0

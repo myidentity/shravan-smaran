@@ -8,6 +8,7 @@ import re
 from dataclasses import dataclass, replace
 
 from book.about import about_at
+from server.limits import holds_for
 from worker.ahead import NOWHERE, where_told
 from worker.asking import OutOfMoney
 from worker.checks import check
@@ -140,7 +141,7 @@ class Judge:
 
     async def _for_the_reader(self, told, ask, answer):
         """What is shown of an answer that was proved: the English, the same in the reader's language, or only the book's line."""
-        only_the_book, english = bool({ask.language, f"{ask.language}:{told.book.key}"} & set(self._only_the_book_in)), answer.text
+        only_the_book, english = holds_for(self._only_the_book_in, ask.language, told.book.key), answer.text
         about = about_at(self._found_by(ask), ask.line)
         ready = about.instead(told.question, ask.language) if answer.by_the_sheet else None
         if ready and english == about.instead(told.question, ENGLISH):

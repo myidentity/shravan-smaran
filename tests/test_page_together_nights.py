@@ -7,6 +7,7 @@ from tests.made_night import CALLED
 from tests.made_pictures import FOLDERS, ROWS
 from tests.page_browser import live, press, settle, until, wait_for, words
 from tests.page_cards_server import NIGHT, NIGHT_TWO
+from tests.page_hindi import LANGUAGES
 from tests.page_server import PLAIN, PLAIN_IN_TWO, a_night, the_night_after
 from tests.page_together_browser import browser, club, friend, friends, phone  # noqa: F401
 from tests.page_together_night_screens import SCREENS as NIGHTS
@@ -15,9 +16,9 @@ from tests.test_page_nights_inside import WATCH
 
 pytestmark = pytest.mark.browser
 ME, A_LINE = 2, 0.6
-ROOM_TWO = {"en": "Milestone Two · The lamp on the hill", "kn": "ಮೈಲಿಗಲ್ಲು 2 · ಗುಡ್ಡದ ದೀಪ"}
-NOT_YET = {"en": "Not everybody is at Milestone One yet.", "kn": "ಎಲ್ಲರೂ ಇನ್ನೂ ಮೈಲಿಗಲ್ಲು 1 ತಲುಪಿಲ್ಲ."}
-CODES = pytest.mark.parametrize("code", ["en", "kn"])
+ROOM_TWO = {"en": "Milestone Two · The lamp on the hill", "kn": "ಮೈಲಿಗಲ್ಲು 2 · ಗುಡ್ಡದ ದೀಪ", "hi": "पड़ाव दो · पहाड़ी का दीया"}
+NOT_YET = {"en": "Not everybody is at Milestone One yet.", "kn": "ಎಲ್ಲರೂ ಇನ್ನೂ ಮೈಲಿಗಲ್ಲು 1 ತಲುಪಿಲ್ಲ.", "hi": "अभी सबका पड़ाव एक पूरा नहीं हुआ।"}
+CODES = pytest.mark.parametrize("code", LANGUAGES)
 
 
 def ends(club):  # noqa: F811
@@ -33,6 +34,7 @@ def short(club, many=12):  # noqa: F811
 
 def in_the_room(club, *others, code="en"):  # noqa: F811
     """She has finished Night One, and so have these others."""
+    club.speaks(code)
     club.be(code, "room", YOU).people = list(others)
     club.has_reached(ends(club)[0], ME, *(one["id"] for one in others))
     return club
@@ -55,9 +57,9 @@ def test_the_room_names_night_two_what_it_is_called_and_its_minutes_before_the_c
     in_the_room(club, *friends(1), code=code)
     page = phone(locale=f"{code}-IN", wait=".gather")
     page.wait_for_selector(f"text={ROOM_TWO[code]}")
-    assert meta(page) == [ROOM_TWO[code], {"en": "10 minutes", "kn": "10 ನಿಮಿಷ"}[code]]
+    assert meta(page) == [ROOM_TWO[code], {"en": "10 minutes", "kn": "10 ನಿಮಿಷ", "hi": "10 मिनट"}[code]]
     said = words(page)
-    assert NOT_YET[code] not in said and {"en": "Nobody had to read", "kn": "ಮೊದಲೇ ಏನೂ"}[code] not in said
+    assert NOT_YET[code] not in said and {"en": "Nobody had to read", "kn": "ಮೊದಲೇ ಏನೂ", "hi": "पहले से कुछ"}[code] not in said
     assert page.locator('button[data-press="start"]').count() == 1
 
 
@@ -67,7 +69,7 @@ def test_for_somebodys_sake_it_is_night_one_and_that_is_said_without_a_name(club
     page = phone(locale=f"{code}-IN", wait=".gather")
     page.wait_for_selector(f"text={NOT_YET[code]}")
     assert page.locator(".for-others").inner_text() == NOT_YET[code]
-    assert meta(page)[0] == {"en": "The banyan tree", "kn": "ಆಲದ ಮರ"}[code] and CALLED[code] not in words(page)
+    assert meta(page)[0] == {"en": "The banyan tree", "kn": "ಆಲದ ಮರ", "hi": "बरगद का पेड़"}[code] and CALLED[code] not in words(page)
     assert asked_for_two(club) == [] and page.locator('button[data-press="start"]').count() == 1
 
 
@@ -175,7 +177,7 @@ def test_from_the_count_to_its_end_everything_is_of_night_two(club, phone, code)
     assert page.locator("p.now").inner_text() == PLAIN_IN_TWO[code] and meta(page)[0] == CALLED[code]
     assert page.evaluate("new URL(book().src).pathname") == f"/sound/2/{code}.m4a"
     page.wait_for_selector('[data-key="over"]', timeout=20_000)
-    assert page.locator('[data-key="over"]').inner_text() == {"en": "You reached Milestone Two.", "kn": "ಮೈಲಿಗಲ್ಲು 2 ತಲುಪಿದಿರಿ."}[code]
+    assert page.locator('[data-key="over"]').inner_text() == {"en": "You reached Milestone Two.", "kn": "ಮೈಲಿಗಲ್ಲು 2 ತಲುಪಿದಿರಿ.", "hi": "पड़ाव दो पूरा हुआ।"}[code]
     told = [message["line"] for message in club.said("at")]
     assert set(told) | {first} == set(range(first, end + 1))
     stood, starts = page.evaluate("stood"), club.second[code]["starts"]
