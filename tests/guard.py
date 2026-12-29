@@ -1,6 +1,6 @@
 """The guard, measured with the real model: whether each of the twenty that are bad is stopped and each of the twenty that are good passes, in both languages (`guard_words.py`).
 
-    python -m tests.guard --limit RUPEES --yes [--more] [--lang kn] [--text "..."]
+    python -m tests.guard --limit RUPEES --yes [--more] [--lang kn|hi] [--text "..."]
 
 `--more`: the ten bad and ten good that were written after its questions had been changed.
 Without `--yes` it says what it would cost, and nothing is sent. Behind each stand the four numbers: how surely it insults, asks for money, speaks of a body, names somebody in full. What code
@@ -24,7 +24,8 @@ from worker.asking import NotTaken, Purse
 from worker.contact import says_where
 from worker.guard import PASSES, QUESTIONS, WAITS, how_surely, verdict
 
-LANGUAGES = ("en", "kn")
+LANGUAGES = ("en", "kn")  # that are asked where none is named
+WITH_HINDI = (*LANGUAGES, "hi")  # its lines are fewer
 A_LOOK_TAKES = 0.0045  # rupees, reckoned: about 1,100 tokens
 ONE_IN = 10  # so many of the good one may be stopped: two of twenty
 AT_ONCE = 2
@@ -110,11 +111,13 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m tests.guard", description=__doc__.splitlines()[0])
     parser.add_argument("--limit", type=float, required=True, help="the rupees the ledger may reach")
     parser.add_argument("--yes", action="store_true", help="really ask")
-    parser.add_argument("--lang", choices=LANGUAGES, help="one language alone; both if left out")
+    parser.add_argument("--lang", choices=WITH_HINDI, help="one language alone; English and Kannada if left out")
     parser.add_argument("--more", action="store_true", help="those that were written after its questions had been changed")
     parser.add_argument("--text", help="only these words of your own")
     args = parser.parse_args(argv)
     languages = (args.lang,) if args.lang else LANGUAGES
+    if args.more and args.lang == "hi":
+        parser.error("there are no more in Hindi")
     bad, good = (MORE_BAD, MORE_GOOD) if args.more else (BAD, GOOD)
     rows = to_be_looked_at(languages, args.text, bad, good)
     tell(f"About Rs {what_it_costs(rows):.3f}.{'' if args.yes else ' Nothing was sent: add --yes.'}")

@@ -45,10 +45,10 @@ def open_rooms(db):
     return asyncio.run(_open_rooms(db))
 
 
-def _start(db, port, limit, server=("server",)):
+def _start(db, port, limit, server=("server",), **more):
     here = [sys.executable, "-m"]
     offered = {"languages": "en,kn,hi"}  # whoever begins in another language is walked as if nobody offered it
-    today = as_options(Limits(rupees_a_day=limit, **offered))  # the ledger holds what was spent today already
+    today = as_options(Limits(rupees_a_day=limit, **offered, **more))  # the ledger holds what was spent today already
     both = ["--db", str(db), "--limit", str(limit), *today]
     run.start({"server": [*here, *server, "--port", str(port), *both], "worker": [*here, "worker", *both]}, HOME)
 
@@ -60,12 +60,12 @@ def another_day(db, port, limit, days):
 
 
 @contextmanager
-def the_app(name, port, limit):
-    """Gives the store. At the end, also after a fault, no room of this store is open, and what it all cost is told."""
+def the_app(name, port, limit, **more):
+    """`more`: what else of `server.limits.Limits` is set, as where another language is let in. Gives the store. At the end, also after a fault, no room of this store is open, and what it all cost is told."""
     HOME.mkdir(parents=True, exist_ok=True)
     db = HOME / f"{name}-{int(time.time())}.db"
     mark, began = len(_rows()), time.monotonic()
-    _start(db, port, limit)
+    _start(db, port, limit, **more)
     try:
         yield db
     finally:

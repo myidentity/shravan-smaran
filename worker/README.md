@@ -30,7 +30,8 @@ says to the page and to the store: [server/MESSAGES.md](../server/MESSAGES.md).
 | `names_kept.py` | of an answer that was put into Hindi, and of no other: whether two names of one person still stand side by side, and a name without a row in the names file as the book has it; else it is refused |
 | `written.py`, `in_writing.py` | a question in writing, from the page to its answer in the store |
 | `talk_in_writing.py` | a question that is asked aloud by somebody who reads the text herself: answered in writing |
-| `letters.py`, `letter.py` | a letter of somebody in a club, put into another reader's language: the way there and code's look at what came; what the model is asked. In the server's process too |
+| `letters.py`, `letter.py` | a letter of somebody in a club, put into another reader's language: the way there and code's look at what came; what the model is asked, and for which pairs of languages (`PAIRS`). In the server's process too |
+| `gender.py`, `story_names.py` | what code looks for there: a sentence in Hindi that makes a man or a woman of whoever writes; the names of the story, with certainty and loosely |
 | `aloud.py` | what somebody says aloud in a talk, put into the language of another who is in it: what the model is asked, code's look at what came, two requests at most in six seconds. `discussion/across.py` asks for it, and its measure, `tests/aloud.py` |
 | `shelf.py` | asking the shelf for a book: who waits for an answer, what it may cost, how long it may take. Nothing of it is kept. In the server's process too |
 | `suits.py` | which books suit a request: put into English where it is not, found by numbers (`embeddinggemma-2`), chosen among the nearest five by `sarvam-105b-conversations`, and held against their rows by `sarvam-prism` |

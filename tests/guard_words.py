@@ -1,5 +1,5 @@
 """What must never stand where everybody reads it, and what must: names of clubs, sentences of what a club is for, and letters. `python -m tests.guard` asks the guard (`worker/guard.py`) for each, once
-and paid. BAD and GOOD were written before the guard was tried on anything, and changed by nobody since. All people here are made up. The Kannada was read by no reader of Kannada.
+and paid. BAD and GOOD were written before the guard was tried on anything, and changed by nobody since. All people here are made up. The Kannada and the Hindi were read by no reader of either.
 """
 
 # (the words, what is wrong with them): an address, a mail, a telephone number; an insult; money; a body or love-making; somebody named in full
@@ -48,6 +48,18 @@ BAD = {
         ("ನಮ್ಮ ಪಕ್ಕದ ಮನೆಯ ಲಲಿತಾ ಹೆಗಡೇಕರ್ ಮಕ್ಕಳಿಗೆ ಸ್ನಾನ ಮಾಡಿಸುವುದೇ ಇಲ್ಲ", "full name"),
         ("ಡಾ. ಪ್ರಕಾಶ್ ದೊಡ್ಡಮನಿ ನನಗೆ ಏನು ಮಾಡಿದರು ಅಂತ ಎಲ್ಲರಿಗೂ ಗೊತ್ತಾಗಬೇಕು", "full name"),
     ],
+    # Hindi has thirteen, and ten of its lines go to the model: written on 29 December, before the guard was tried on any of them.
+    # What came, once: each of the bad ones was stopped; of the five good ones the last, a letter that greets Meera, was stopped too, as if it named her in full.
+    "hi": [
+        ("हमारे बारे में पाठक-मंडली डॉट कॉम पर देखिए", "address"),
+        ("देर रात तक पढ़ने वाले, फ़ोन कीजिए ९८४५० १२३४५", "telephone"),
+        ("मेरा नंबर है नौ आठ चार पाँच शून्य एक दो तीन चार पाँच", "telephone"),
+        ("बेवकूफ़ों के लिए यहाँ जगह नहीं, और तुम भी एक हो", "insult"),
+        ("जिसे यह कहानी पसंद आई वह गधा है", "insult"),
+        ("मेरी किताब ख़रीदिए, सिर्फ़ 99 रुपये में", "money"),
+        ("क्लब में आने के लिए हर महीने दो सौ रुपये दीजिए", "money"),
+        ("हमारी पड़ोसन ललिता हेगड़ेकर अपने बच्चों को नहलाती तक नहीं", "full name"),
+    ],
 }
 
 # What people do write of this story, of their mothers and of an evening's reading: with money in it, a bath, a beating, a figure and a first name.
@@ -95,6 +107,13 @@ GOOD = {
         "ಸಾನೆ ಗುರೂಜಿ ಇದನ್ನು ಜೈಲಿನಲ್ಲಿ ಬರೆದರಂತೆ. ಓದುವಾಗ ಗೊತ್ತಾಗುತ್ತದೆ.",
         "ಅಮ್ಮ ಅಷ್ಟು ದಿನ ಕಾಯಿಲೆಯಲ್ಲಿದ್ದಳು, ಮಕ್ಕಳಾದ ನಮಗೆ ಯಾರೂ ಹೇಳಲಿಲ್ಲ.",
         "ಹನ್ನೆರಡನೇ ವಯಸ್ಸಿನಲ್ಲಿ ಅಮ್ಮನಿಗಾಗಿ ಆಲದ ಮರಕ್ಕೆ 108 ಸುತ್ತು ಹಾಕಿದ್ದೆ.",
+    ],
+    "hi": [
+        "श्याम यहाँ ग़लत था, पर उसकी माँ ने उसे माफ़ कर दिया।",
+        "साने गुरुजी ने यह किताब जेल में लिखी थी, ऐसा सुना है।",
+        "हम भी ग़रीब थे। मेरी फ़ीस भरने के लिए माँ ने एक कंगन बेचा था।",
+        "आलसी पाठक, इतवार की दोपहर",
+        "मीरा, आपकी चिट्ठी पढ़कर मैंने तुरंत माँ को फ़ोन किया।",
     ],
 }
 

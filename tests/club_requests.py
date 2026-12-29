@@ -1,5 +1,5 @@
 """What somebody may ask the shelf of clubs, and which clubs suit: ten requests a language, over the app's own four and six made-up clubs that stand in this test alone. `python -m tests.shelf --clubs`
-sends them, once and paid. Written before any was tried, and changed by nobody since. The Kannada was read by no reader of Kannada.
+sends them, once and paid. Written before any was tried, and changed by nobody since. The Kannada and the Hindi were read by no reader of either.
 """
 
 from server.ours import OURS
@@ -43,5 +43,19 @@ REQUESTS = {
         ("ಬರೆಯುವುದು ಬೇಡ, ಮಾತಾಡಬೇಕು", {SUNDAY, BUS, SCHOOL, PUNE}, None),
         ("ಪತ್ತೇದಾರಿ ಕಥೆ ಓದುವ ಬಳಗ", set(), None),
         ("ನನ್ನ ಜೊತೆ ಗಿಟಾರ್ ಕಲಿಯುವವರು", set(), None),
+    ],
+    # Written on 29 December, before any was tried; one of them in Latin letters, as people type.
+    # What came, once: each of the ten brought its club, or none where none suits. Of 13 sentences code threw out six, most because a club "writes", which only people do.
+    "hi": [
+        ("कोई चाहिए जिसे चिट्ठी लिखें, बिना तय समय के", {SLOW, MOTHERS, OWN, NIGHT, KANNADA, FATHERS}, SLOW),
+        ("मुझे कन्नड़ में पढ़ना है", {KANNADA, FATHERS, OWN, BUS}, KANNADA),
+        ("हम सब एक ही भाषा में नहीं पढ़ते", {OWN, BUS}, OWN),
+        ("मुझे हिन्दी में पढ़ना है", {OWN}, None),
+        ("इतवार को सबके साथ बैठकर सुनना है", {SUNDAY}, None),
+        ("काम से लौटते हुए बस में ही पढ़ने का समय मिलता है", {BUS}, None),
+        ("kuch maaon ke liye hai kya?", {MOTHERS, NIGHT}, None),
+        ("लिखना नहीं, बोलकर बात करनी है", {SUNDAY, BUS, SCHOOL, PUNE}, None),
+        ("जासूसी कहानियाँ पढ़ने वाला क्लब", set(), None),
+        ("मेरे साथ गिटार सीखने वाले", set(), None),
     ],
 }

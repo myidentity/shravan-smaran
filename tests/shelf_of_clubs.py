@@ -14,14 +14,14 @@ from worker.clubs_asked import Clubs, example_first, words_of
 from worker.suits import as_numbers, find, most_of_an_asking
 
 ONE_SUITS = 6  # so many of the ten are for one club, those that stand under the field among them: they come first
-OF_SIX = {"en": 5, "kn": 4}  # so many of them bring it
+OF_SIX = {"en": 5, "kn": 4}  # so many of them bring it. Hindi has no bars: its ten are asked once, and what came is counted
 LONGEST_MS = 3000  # the middle of the times
-A_CLUB_ASKED_TAKES = {"en": 0.012, "kn": 0.018}  # rupees, reckoned from what an asking for a book took
+A_CLUB_ASKED_TAKES = {"en": 0.012, "kn": 0.018, "hi": 0.018}  # rupees, reckoned from what an asking for a book took
 
 
-def rows_that_stand_there():
-    """{the id that a model sees: the row}, in the order of the shelf: those of readers, then the app's own, in which nobody is yet."""
-    ours = [{"name": own.name, "kind": "letters", "languages": list(own.languages), "night": 1, "about": own.about, "ours": True} for own in OURS]
+def rows_that_stand_there(beside=()):
+    """{the id that a model sees: the row}, in the order of the shelf: those of readers, then the app's own, in which nobody is yet. `beside`: languages that are let into clubs beside English and Kannada."""
+    ours = [{"name": own.name, "kind": "letters", "languages": [*own.languages, *(beside if own.of_every_language else ())], "night": 1, "about": own.about, "ours": True} for own in OURS]
     return {f"club_{k}": {"id": f"club_{k}", **row} for k, row in enumerate([*({**row, "ours": False} for row in MADE_UP), *ours], 1)}
 
 
@@ -69,6 +69,10 @@ def bars(rows, language):
     ]
 
 
+def without_bars(languages):
+    return [language for language in languages if language not in OF_SIX]
+
+
 def report(rows, languages):
     for row in rows:
         tell(f"\n{'' if is_right(row) else 'NOT RIGHT  '}{row['language']}  {row['request']}  {row['ms']} ms, Rs {row['rupees']:.4f}  named: {', '.join(row['suits']) or 'nothing'}" + (f"; first: {row['first']}" if row["first"] else ""))
@@ -78,7 +82,10 @@ def report(rows, languages):
         if not row["clubs"]:
             tell("  nothing")
     tell()
-    for language in languages:
+    for language in without_bars(languages):
+        mine = [row for row in rows if row["language"] == language]
+        tell(f"{language}: {sum(map(is_right, mine))} of {len(mine)} are right; the middle of the times {statistics.median(row['ms'] for row in mine):.0f} ms")
+    for language in [language for language in languages if language in OF_SIX]:
         for wanted, came, enough in bars(rows, language):
             tell(f"{'' if enough else 'BELOW  '}{language}: {wanted}: {came}")
     thrown = sum(len(row["thrown_out"]) for row in rows)
@@ -87,7 +94,7 @@ def report(rows, languages):
 
 async def measure_clubs(kit, languages, side_by_side, watched, keep):
     """`side_by_side(jobs)` and `watched(purse)`: those of `tests/shelf.py`."""
-    rows = rows_that_stand_there()
+    rows = rows_that_stand_there(without_bars(languages))
     vectors = dict(zip(rows, await as_numbers(kit.way, kit.purse, [words_of(row) for row in rows.values()]), strict=True))
     came = await side_by_side([partial(_asked, kit, watched, rows, vectors, language, place, request) for language in languages for place, request in enumerate(REQUESTS[language])])
     keep(came)

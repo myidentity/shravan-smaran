@@ -14,6 +14,7 @@ import re
 import secrets
 from functools import cache
 
+from book.hindi import HINDI, finds
 from book.names import JOINERS, LETTERS, Name, load_names, spelling_pattern
 from book.prices import prism_cost
 from book.shelf import load_shelf
@@ -21,6 +22,7 @@ from server.letters_kept import LONGEST
 from worker.asking import OutOfMoney, size
 from worker.checks import check, yes_or_no
 from worker.contact import says_where
+from worker.story_names import EVERYDAY
 
 log = logging.getLogger(__name__)
 
@@ -132,7 +134,11 @@ def verdict(sure):
 
 def most_of_a_look():
     """The rupees that a look can cost, by the bytes of what is sent: a letter of the greatest length, in the widest letters."""
-    return prism_cost(size(_state(["."]), json.dumps([name for name, _ in _known_names()], ensure_ascii=False)) + BYTES_A_LETTER * LONGEST + size(*(repr(question) for question in QUESTIONS.values())))
+    widest = {}  # each known name once: nobody writes all of them in both scripts
+    for name, _ in _known_names():
+        english = name.split(" (")[0]
+        widest[english] = max(widest.get(english, ""), name, key=size)
+    return prism_cost(size(_state(["."]), json.dumps(list(widest.values()), ensure_ascii=False)) + BYTES_A_LETTER * LONGEST + size(*(repr(question) for question in QUESTIONS.values())))
 
 
 def _says_where(texts):
@@ -148,14 +154,16 @@ def _state(texts):
 
 @cache
 def _known_names():
-    """[(a name in both scripts, what it looks like)]: of the writers of the shelf, and of the people of the first book, of which clubs read and write. In Latin letters it is a word of its own;
-    in Kannada an ending may hang on it."""
+    """[(a name in Latin letters and in another script, what it looks like)]: of the writers of the shelf, and of the people of the first book, of which clubs read and write. In Latin letters it is a word of its own;
+    in Kannada an ending may hang on it. For what is written in Hindi's letters there are rows of their own behind these."""
     writers = [Name(dict(book.writer)) for book in load_shelf().books]
     people = [name for name in load_names() if name.kind in OF_A_STORY]
+    named = {name.spelled["en"]: name for name in [*writers, *people]}
+    in_hindi = [(f"{english} ({name.spelled[HINDI]})", finds(name, HINDI)) for english, name in named.items() if HINDI in name.spelled and english not in EVERYDAY[HINDI]]
     return [
         (f"{name.spelled['en']} ({name.spelled['kn']})", re.compile("|".join(rf"(?<![{LETTERS}])(?:{spelling_pattern(name, code).pattern}){ends}" for code, ends in ENDS.items()), re.IGNORECASE))
-        for name in {name.spelled["en"]: name for name in [*writers, *people]}.values()
-    ]
+        for name in named.values()
+    ] + in_hindi
 
 
 def _known_in(text):
