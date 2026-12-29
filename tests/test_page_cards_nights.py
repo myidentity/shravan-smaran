@@ -31,7 +31,10 @@ def ends(alone, opens):  # noqa: F811
             page.wait_for_selector(".page")
             settle(page)
             page.wait_for_timeout(STILL)
-            page.wait_for_selector('.wall button[data-press="cards"]')
+            page.wait_for_selector('.wall button[data-press="cards"]' if night == 2 else ".goes-over")  # after One it goes on under the text
+        elif night == 1:  # and by ear by itself: she stops it at the end
+            page.wait_for_selector(".the-turn", timeout=15000)
+            tap(page, "pause")
         return page
 
     return go
@@ -126,10 +129,10 @@ def test_at_the_end_of_one_heard_again_no_card_of_two_comes(alone, ends, way):  
         page.wait_for_selector(".phone.the-end")
         page.wait_for_timeout(300)
         assert page.locator(".keep").count() == 0 and page.locator(".headline").inner_text() == "You reached Milestone One."
-        tap(page, "leave")
+    tap(page, "leave")
     tap(page, "cards")
     page.wait_for_selector(".keep")
-    assert question(page) == OF_TWO[0] and "You reached Milestone Two." in wall(page), "behind the tab, and by eye behind the press at the end, they say whose they are"
+    assert question(page) == OF_TWO[0] and "You reached Milestone Two." in wall(page), "behind the tab they say whose they are"
 
 
 def test_what_was_given_today_comes_before_what_came_back_and_neither_is_said_of_the_other(alone, opens):  # noqa: F811

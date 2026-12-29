@@ -11,13 +11,13 @@ PAPER = {
     "held_back": f"{BOOK} listen",
     "stopped": f"{BOOK} ask enough go_on",
     "stopped_at_a_long_line": f"{BOOK} ask enough go_on",
-    "the_end": "leave read restart ask",
+    "the_end": "leave read restart ask shelf",
     # she reads herself; under the text "From the beginning"
     "reading_myself": f"{BOOK} restart ask",
     "listened_up_to_here": f"{BOOK} restart ask",
     "reading_without_a_connection": f"{BOOK} restart ask",
     "reading_ahead": f"{BOOK} restart read_far ask",
-    "the_end_of_the_text": f"{BOOK} restart ask",
+    "the_end_of_the_text": f"{BOOK} restart ask shelf",
     # a question aloud
     "phone_asks": "back type done",
     "asking_aloud_before_a_word": "back type done",
@@ -51,4 +51,4 @@ PAPER = {
     "talking_does_not_work_by_eye": "back speak send",
     "no_more_questions": "back go_on",
 }
-WITH_CARDS = f"{BOOK} restart share_kept ask cards"  # the last line stands before her eyes, and the night's cards have come
+WITH_CARDS = f"{BOOK} restart share_kept ask shelf cards"  # the last line stands before her eyes, and the night's cards have come

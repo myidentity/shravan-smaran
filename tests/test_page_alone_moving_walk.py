@@ -19,8 +19,8 @@ LINES = {FIRST + k: "He walked along the river until the evening came, and nobod
 def text(alone, opens):  # noqa: F811
     """She reads on by eye in the middle of the night, and one screen has counted."""
 
-    def go(size=PHONE, lines=140, from_=FIRST + 40, cards=(), rests=True):
-        alone.read(a_night(lines=lines, texts={"en": LINES}))
+    def go(size=PHONE, lines=140, from_=FIRST + 40, cards=(), rests=True, two=True):
+        alone.read(a_night(lines=lines, texts={"en": LINES}), two)
         alone.be(line=from_, furthest=from_, way="eye").gives = list(cards)
         page = opens(size=size)
         settle(page)
@@ -189,7 +189,7 @@ def test_the_slow_end_of_a_flick_does_not_count_what_the_flick_has_left_out(text
 
 
 def test_the_end_counts_while_she_moves_and_its_panel_comes_when_she_rests(text, alone):  # noqa: F811
-    page = text(lines=80, from_=FIRST + 72, cards=NIGHT)
+    page = text(lines=80, from_=FIRST + 72, cards=NIGHT, two=None)
     assert not alone.you["finished"]
     watch(page)
     for _ in range(60):

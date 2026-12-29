@@ -151,7 +151,7 @@ def test_it_plays_on_when_the_screen_goes_dark(alone, opens):
 
 
 def test_the_last_line_leads_to_the_end_and_from_there_everything_goes_on(alone, opens):
-    alone.read(a_night(lines=8))
+    alone.read(a_night(lines=8), None)  # nothing after Milestone One is here
     alone.be(line=FIRST + 6)
     page = opens()
     tap(page, "go_on")

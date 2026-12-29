@@ -9,6 +9,7 @@ from tests.page_alone_server import SECRET
 from tests.page_alone_texts import a_book, a_second
 from tests.page_cards_server import NIGHT, NIGHT_TWO
 from tests.page_kept_browser import COPIES, NO_SHEET, PAINTS, TAKES, handed, holds, on_it, presses, to_the_picture
+from tests.page_goes_on_screens import the_end
 from tests.page_server import a_night, the_night_after
 
 pytestmark = pytest.mark.browser
@@ -75,17 +76,16 @@ def test_who_has_finished_night_one_alone_finds_its_picture_and_no_word_of_anoth
     assert shown(page) == of(1) and page.locator(OTHER).count() == 0 and "Milestone Two" not in everything(page)
 
 
-@pytest.mark.parametrize("number", [1, 2])
-@pytest.mark.parametrize("way", ["ear", "eye"])
+@pytest.mark.parametrize(("way", "number"), [("ear", 1), ("ear", 2), ("eye", 2)])
 def test_at_the_end_of_a_night_it_is_that_nights(alone, opens, way, number):  # noqa: F811
-    """At One's end also for whoever has finished Two long ago."""
+    """At One's end also for whoever has finished Two long ago: by ear, where she stops the book there; by eye it goes on under the text, and has no end."""
     one = a_night(lines=30)
     alone.read(one, the_night_after(one, lines=30))
     last = alone.book.numbered(2).last
     alone.be(line=alone.book.numbered(number).last, furthest=last, way=way, finished=False).hold(*NIGHT, *NIGHT_TWO, **LATER)
     page = opens(script=PAINTS + TAKES, wait=".phone.home")
     page.locator("[data-press=go_on]").wait_for()
-    tap(page, "go_on")
+    the_end(page, way)
     page.wait_for_selector(".phone.the-end" if way == "ear" else ".at-the-last-line [data-press=share_kept]")
     assert shown(to_the_picture(page)) == of(number)
     tap(page, "leave_kept")

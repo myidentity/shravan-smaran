@@ -156,6 +156,8 @@
 /* where one milestone goes over into the next */
 .goes-over { margin: 34px 10px 30px 0; text-align: center; }
 .goes-over::before { content: ""; display: block; width: 72%; height: 1px; margin: 0 auto 20px; background: var(--paper-pencil); }
+.the-turn .goes-over { margin-top: 14px; }
+.the-turn .goes-over::before { content: none; } /* by ear there is no text above it to be parted from */
 .goes-over .reached { max-width: 20em; margin: 0 auto; font: 600 16px/1.4 var(--text); color: var(--ink-soft); text-wrap: balance; }
 .goes-over button { margin: 14px auto 0; padding: 0 18px; min-height: 48px; font-size: 16.5px; border-width: 1.8px; }
 .goes-over h2 { margin-top: 18px; font: var(--head-weight) var(--head-size) / var(--head-line) var(--head); }
