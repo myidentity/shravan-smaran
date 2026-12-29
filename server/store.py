@@ -377,10 +377,12 @@ class Store(Counted):
 
     def add_ask(self, person, now, typed=None, line=None):
         """A press, with the line, the language and the stop as they stand in the store at this moment. Who has their own book open is told
-        what stands up to their furthest line; `line` is that of the book they have open, where it is another than the first. `typed`: the page's own number for a press that asks in writing."""
+        what stands up to their furthest line; `line` is that of the book they have open, where it is another than the first. `typed`: the page's own number for a press that asks in writing.
+        Whoever has their own book open is answered as they read there (`way`); on a club's page every question is a spoken one, whatever way its member reads in alone."""
         self.db.execute(
             "INSERT INTO asks (number, person, stop, line, language, pressed_at, way, typed)"
-            " SELECT ?, people.id, stop, coalesce(?, CASE WHEN alone OR own_road THEN furthest ELSE line END), people.language, ?, coalesce(way, 'ear'), ?"
+            " SELECT ?, people.id, stop, coalesce(?, CASE WHEN alone OR own_road THEN furthest ELSE line END), people.language, ?,"
+            " CASE WHEN alone OR own_road THEN coalesce(way, 'ear') ELSE 'ear' END, ?"
             " FROM people JOIN clubs ON clubs.id = people.club WHERE people.id = ?",
             (new_number(), line, now, typed, person),
         )

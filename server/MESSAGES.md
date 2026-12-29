@@ -120,7 +120,7 @@ not understood, or holds a number that makes no sense, changes nothing and close
 | `at` | `line` | `reading` | keeps the line, if it is one of the part's and not before the one she is at |
 | `pause` | `n`, `line`? | `reading`, `asking` | to `paused` |
 | `go_on` | `n` | `paused`, `asking`; `room`, if she is in the middle of the book | to `reading`, from the beginning of her line: she alone, without a count |
-| `ask` | `n`, `line`? | `reading`, `paused`, `asking` | writes a new row in `asks` with her line as it is at this moment, to `asking`; sends the worker to her room if none is there |
+| `ask` | `n`, `line`? | `reading`, `paused`, `asking` | writes a new row in `asks` with her line as it is at this moment, to `asking`; sends the worker to her room if none is there. **It is a spoken question,** `asks.way` is `ear` whatever way she reads in at `/`: this page knows no answer in writing, and no `line` |
 | `ended` | `n` | `reading`, at the last line | to `ended`; the next start begins at the first line. Whoever has come so far for the first time has the night's cards now |
 | `discuss` | `n`, `line`? | `reading`, `paused`, `room` | opens a discussion, or joins the open one: to `room`. Refused unless `may_discuss` |
 | `join` | `n`, `line`? | `reading`, `paused` | to `room`, where the others are, whether a discussion is open or not |

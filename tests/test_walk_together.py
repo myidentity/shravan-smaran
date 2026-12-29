@@ -3,6 +3,7 @@ and the real Svaram, with a made-up LiveKit and a made-up Sarvam. Once with a cl
 right by itself what the other one says, and what is said in the maker's language only when it is asked."""
 
 import logging
+import sqlite3
 
 import pytest
 
@@ -88,6 +89,19 @@ def test_a_whole_evening_of_a_club(evening):
     svaram_is_asked(evening)
     back_to_the_book_and_to_the_end(evening)
     nothing_private_has_travelled(evening)
+
+
+def test_whoever_reads_by_eye_alone_is_answered_aloud_in_a_club_that_reads_together(evening, tmp_path):
+    """His find of 29 December 2026: the club's page thought for ever, for the answer had come as in writing."""
+    the_way_in(evening)
+    the_book_begins_for_all(evening)
+    with sqlite3.connect(tmp_path / "club.db", timeout=5) as db:
+        assert db.execute("UPDATE people SET way = 'eye' WHERE name = ?", (GUEST,)).rowcount == 1
+    a_question_in_private(evening)
+    with sqlite3.connect(tmp_path / "club.db", timeout=5) as db:
+        assert db.execute("SELECT asks.way, kind, answer FROM questions JOIN asks ON asks.id = questions.ask").fetchall() == [("ear", "answer", PRIVATE[evening.friend.language])]
+    evening.friend.tap("and_then")
+    evening.friend.wait_until(lambda: evening.friend.place() == "reading" and evening.friend.book()["playing"], why="the book goes on")
 
 
 def the_way_in(evening):
