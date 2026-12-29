@@ -7,21 +7,21 @@ import pytest
 
 from book.reading import Night
 from book.sarvam import Plain
-from book.shelf import can_be_read, load_shelf
+from book.shelf import WORDS, can_be_read, load_shelf
 from tests.both_nights import the_book_of
 from tests.made_second import two_books_in
 
-LANGUAGES = {"mr": {"en": "Marathi", "kn": "ಮರಾಠಿ"}, "bn": {"en": "Bengali", "kn": "ಬಂಗಾಳಿ"}, "en": {"en": "English", "kn": "ಇಂಗ್ಲಿಷ್"}}
+LANGUAGES = {"mr": {"en": "Marathi", "kn": "ಮರಾಠಿ", "hi": "मराठी"}, "bn": {"en": "Bengali", "kn": "ಬಂಗಾಳಿ", "hi": "बांग्ला"}, "en": {"en": "English", "kn": "ಇಂಗ್ಲಿಷ್", "hi": "अंग्रेज़ी"}}
 FIRST = {
-    "id": "shyamchi_aai", "also": ["Shyamchi Aai"], "years": {"en": "1899 to 1950", "kn": "1899 ರಿಂದ 1950"}, "died": 1950, "language": "mr", "moods": "a mother and her son",
+    "id": "shyamchi_aai", "also": ["Shyamchi Aai"], "years": {"en": "1899 to 1950", "kn": "1899 ರಿಂದ 1950", "hi": "1899 से 1950"}, "died": 1950, "language": "mr", "moods": "a mother and her son",
     "free": {"says": "Its writer died in 1950.", "address": "https://example.org/sane"},
     "source": {"site": "Marathi Wikibooks", "page": "श्यामची आई", "address": "https://mr.wikibooks.org/wiki/x", "revision": 36413, "seen": "2026-12-25", "lies_there": "whole, 42 nights"},
 }  # fmt: skip
 SECOND = {
-    **FIRST, "id": "the_well", "name": {"en": "The Well", "kn": "ಬಾವಿ"}, "also": ["A Well"], "writer": {"en": "A Writer", "kn": "ಒಬ್ಬ ಲೇಖಕ"}, "language": "bn", "died": "ancient",
-    "years": {"en": "more than two thousand years ago", "kn": "ಎರಡು ಸಾವಿರ ವರ್ಷಗಳ ಹಿಂದೆ"}, "says": {"en": "A village has one well, and two families.", "kn": "ಒಂದು ಹಳ್ಳಿ, ಒಂದೇ ಬಾವಿ, ಎರಡು ಮನೆಗಳು."},
+    **FIRST, "id": "the_well", "name": {"en": "The Well", "kn": "ಬಾವಿ", "hi": "कुआँ"}, "also": ["A Well"], "writer": {"en": "A Writer", "kn": "ಒಬ್ಬ ಲೇಖಕ", "hi": "एक लेखक"}, "language": "bn", "died": "ancient",
+    "years": {"en": "more than two thousand years ago", "kn": "ಎರಡು ಸಾವಿರ ವರ್ಷಗಳ ಹಿಂದೆ", "hi": "दो हज़ार साल से भी पहले"}, "says": {"en": "A village has one well, and two families.", "kn": "ಒಂದು ಹಳ್ಳಿ, ಒಂದೇ ಬಾವಿ, ಎರಡು ಮನೆಗಳು.", "hi": "एक गाँव में एक कुआँ है, और दो घर।"},
 }  # fmt: skip
-EXAMPLES = [{"id": "the_well", "says": {"en": "Something about water", "kn": "ನೀರಿನ ಬಗ್ಗೆ ಏನಾದರೂ"}}]
+EXAMPLES = [{"id": "the_well", "says": {"en": "Something about water", "kn": "ನೀರಿನ ಬಗ್ಗೆ ಏನಾದರೂ", "hi": "पानी के बारे में कुछ"}}]
 
 
 @pytest.fixture
@@ -63,7 +63,7 @@ def test_only_a_book_whose_writer_died_in_1965_or_earlier_or_an_ancient_one_stan
 
 @pytest.mark.parametrize(
     "way", [("died",), ("free", "says"), ("free", "address"), ("source",), ("source", "site"), ("source", "page"), ("source", "address"), ("source", "revision"), ("source", "seen"), ("source", "lies_there"), ("years",),
-            ("moods",), ("language",), ("says", "kn"), ("name", "en"), ("writer", "kn")],
+            ("moods",), ("language",), ("says", "kn"), ("says", "hi"), ("name", "en"), ("name", "hi"), ("writer", "kn")],
 )  # fmt: skip
 def test_a_row_that_lacks_a_part_of_its_proof_or_of_its_words_does_not_stand_there(shelf_of, way):
     with pytest.raises(Plain, match="the_well"):
@@ -87,7 +87,7 @@ def test_nor_one_that_says_too_much_or_what_nobody_knows(shelf_of, way, to):
         shelf_of(FIRST, changed(SECOND, *way, to=to))
 
 
-COMES_FROM = {code: {"short": "From a well", "says": ["Somebody wrote it down."]} for code in ("en", "kn")}
+COMES_FROM = {code: {"short": "From a well", "says": ["Somebody wrote it down."]} for code in ("en", "kn", "hi")}
 
 
 def test_where_a_book_comes_from_is_told_where_its_row_says_it(shelf_of):
@@ -95,10 +95,25 @@ def test_where_a_book_comes_from_is_told_where_its_row_says_it(shelf_of):
     assert "comes_from" not in first and second["comes_from"] == COMES_FROM["kn"]
 
 
-@pytest.mark.parametrize(("way", "to"), [(("kn",), None), (("kn", "short"), " "), (("en", "says"), []), (("en", "says"), ["", "It has a rope."]), (("en", "says"), "One sentence.")])
+@pytest.mark.parametrize(("way", "to"), [(("kn",), None), (("hi",), None), (("kn", "short"), " "), (("hi", "says"), []), (("en", "says"), []), (("en", "says"), ["", "It has a rope."]), (("en", "says"), "One sentence.")])
 def test_and_is_never_half_there(shelf_of, way, to):
     with pytest.raises(Plain, match="the_well may not stand on the shelf: where it comes from"):
         shelf_of(FIRST, changed(changed(SECOND, "comes_from", to=COMES_FROM), "comes_from", *way, to=to))
+
+
+def test_an_example_is_said_in_every_language_too(shelf_of):
+    with pytest.raises(Plain, match="every language"):
+        shelf_of(FIRST, SECOND, examples=[changed(EXAMPLES[0], "says", "hi")])
+
+
+def test_the_first_row_is_called_in_hindi_what_the_pages_own_words_say(tmp_path):
+    for code in ("en", "kn"):
+        (tmp_path / f"{code}.json").write_text((WORDS / f"{code}.json").read_text(encoding="utf-8"), encoding="utf-8")
+    (tmp_path / "hi.json").write_text(json.dumps({"alone": {"book": "श्याम की माँ", "writer": "साने गुरुजी", "about": "एक लड़का और उसकी माँ।"}}), encoding="utf-8")
+    path = tmp_path / "shelf.json"
+    path.write_text(json.dumps({"languages": LANGUAGES, "examples": EXAMPLES, "books": [FIRST, SECOND]}, ensure_ascii=False), encoding="utf-8")
+    first, second = load_shelf(path, tmp_path).told("hi", {})["books"]
+    assert (first["name"], first["language"], second["says"]) == ("श्याम की माँ", "मराठी", SECOND["says"]["hi"])
 
 
 def test_no_book_stands_there_twice_and_an_example_brings_one_that_is_there(shelf_of):
@@ -133,7 +148,7 @@ def test_a_page_is_told_what_it_shows_and_nothing_else_of_a_row(shelf_of):
 
 @pytest.mark.parametrize(("here", "says"), [({}, []), ({"the_well": 1}, ["Something about water"]), ({"shyamchi_aai": 2}, ["A mother"]), ({"shyamchi_aai": 2, "the_well": 1}, ["Something about water", "A mother"])])
 def test_an_example_is_told_only_while_its_book_can_be_read(shelf_of, here, says):
-    shelf = shelf_of(FIRST, SECOND, examples=[*EXAMPLES, {"id": "shyamchi_aai", "says": {"en": "A mother", "kn": "ಒಬ್ಬ ತಾಯಿ"}}])
+    shelf = shelf_of(FIRST, SECOND, examples=[*EXAMPLES, {"id": "shyamchi_aai", "says": {"en": "A mother", "kn": "ಒಬ್ಬ ತಾಯಿ", "hi": "एक माँ"}}])
     assert shelf.told("en", here)["examples"] == says
 
 
