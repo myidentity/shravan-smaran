@@ -46,10 +46,17 @@ def test_its_words_are_few_in_each_language_in_its_own_letters_and_tell_no_end(b
     assert len(book.says["en"].split()) <= 14 and len(book.moods.split()) <= 30
     for said in (book.name, book.writer, book.years, book.says):
         assert foreign_letter(said["en"], LANGUAGES["en"]) is None and foreign_letter(said["kn"], LANGUAGES["kn"]) is None and not re.search("[A-Za-z]", said["kn"]), said
+    if book.id != "shyamchi_aai":  # what the first is called stands in the page's words
+        assert len(book.says["hi"].split()) <= 14 and book.says["hi"].endswith("।")
+        for said in (book.name, book.writer, book.says):
+            assert foreign_letter(said["hi"], LANGUAGES["hi"]) is None and not re.search("[A-Za-z०-९]", said["hi"]) and re.search("[\u0900-\u097f]", said["hi"]), said
+    assert not re.search("[A-Za-z०-९]", book.years["hi"] + book.tongue["hi"])
+    assert re.findall(r"\d+", book.years["hi"]) in (re.findall(r"\d+", book.years["en"]), []), "the same years"
     assert told_too_early(book.says["en"]) == [] == told_too_early(book.moods)
     shown = BOOKS[book.id].line - 1 if book.id in BOOKS else 0  # to whoever has not begun it: by the lists of the book itself. What a model makes of the moods: `test_worker_shelf_second.py`
     assert told_too_early(book.says["en"], shown) == [] == told_of_another(book.says["en"], shown)
     never = r"\b(library|royalty|copyright|soon|locked|AI|search|recommend|results?|in the end|at the end|dies|death)\b"
+    assert not re.search("लाइब्रेरी|पुस्तकालय|जल्द|खोज|आख़?िर में|मर जा|मौत|मृत्यु", book.says.get("hi", ""))
     assert not re.search(never, f"{book.says['en']} {book.name['en']}", re.IGNORECASE)
 
 

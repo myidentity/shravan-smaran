@@ -18,6 +18,7 @@ ITS = next(book for book in load_shelf().books if book.id == KEY).comes_from
 README, CREDITS = (BOOK.folder / "README.md").read_text(encoding="utf-8"), (SHELF.parent.parent / "CREDITS.md").read_text(encoding="utf-8")
 PAGE = SHELF.parent.parent / "page"
 CODES = pytest.mark.parametrize("code", ["en", "kn"])
+TEXTS = pytest.mark.parametrize("code", ["en", "kn", "hi"])
 
 
 def whole(code):
@@ -29,7 +30,7 @@ def put_right():
     return sum(len(json.loads(path.read_text(encoding="utf-8"))["put_right"]) for path in BOOK.folder.glob("night-*.scan.json"))
 
 
-@CODES
+@TEXTS
 def test_the_number_of_places_is_that_of_the_tables_and_of_every_paper(code):
     assert put_right() == 26 and re.findall(r"\d+", whole(code).replace("1924", "")) == [str(put_right())]
     assert f"put right in the {put_right()} places named below" in README and f"put right in {put_right()} places" in CREDITS
@@ -42,18 +43,21 @@ def test_it_says_what_the_papers_stand_for():
         assert said in whole("kn"), said
     assert "translation" in whole("en") and "No reader of Kannada has checked either" in whole("en") and "No reader of Kannada has checked the Kannada or the English" in README
     assert "ಪರಿಶೀಲಿಸಿಲ್ಲ" in whole("kn")
+    for said in ("1924", "बालसाहित्य मंडल", "इंटरनेट आर्काइव", "उस्मानिया विश्वविद्यालय", "सर्वम"):
+        assert said in whole("hi"), said
+    assert "अनुवाद एआई ने किया है" in whole("hi") and "किसी ने भी इसे नहीं जाँचा है" in whole("hi")
 
 
-@CODES
+@TEXTS
 def test_it_is_short_in_one_language_and_promises_nothing(code):
     assert len(ITS[code]["short"]) <= 40 and len(ITS[code]["says"]) <= 4 and all(len(one) <= 120 for one in ITS[code]["says"])
-    assert not re.search({"en": "[\u0c80-\u0cff]", "kn": "[A-Za-z]"}[code], whole(code))
-    assert not re.search(r"\b(soon|yet|lock\w*|unlock\w*|progress|chapter)\b|ಇನ್ನೂ|ಶೀಘ್ರ|ಅಧ್ಯಾಯ", whole(code), re.IGNORECASE)
+    assert not re.search({"en": "[\u0c80-\u0cff\u0900-\u097f]", "kn": "[A-Za-z\u0904-\u0963]", "hi": "[A-Za-z\u0c80-\u0cff]"}[code], whole(code))
+    assert not re.search(r"\b(soon|yet|lock\w*|unlock\w*|progress|chapter)\b|ಇನ್ನೂ|ಶೀಘ್ರ|ಅಧ್ಯಾಯ|अभी|जल्द|अध्याय", whole(code), re.IGNORECASE)
 
 
 def test_no_other_book_has_such_words_and_no_file_of_the_page_has_these():
     assert [book.id for book in load_shelf().books if book.comes_from] == [KEY]
-    names = re.compile("1924|Balasahitya|Osmania|Internet Archive|Document AI|ಬಾಲಸಾಹಿತ್ಯ|ಉಸ್ಮಾನಿಯಾ|ಆರ್ಕೈವ್")
+    names = re.compile("1924|Balasahitya|Osmania|Internet Archive|Document AI|ಬಾಲಸಾಹಿತ್ಯ|ಉಸ್ಮಾನಿಯಾ|ಆರ್ಕೈವ್|बालसाहित्य|उस्मानिया|आर्काइव")
     files = [path for path in PAGE.rglob("*") if path.suffix in (".js", ".css", ".html", ".json")]
     assert len(files) > 100 and [path.name for path in files if names.search(path.read_text(encoding="utf-8"))] == []
 
