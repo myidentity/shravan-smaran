@@ -12,7 +12,7 @@ from typing import NamedTuple
 from book.languages import LANGUAGES
 from book.names import JOINERS, LETTERS, load_names, spelling_pattern
 from worker.asking import NotTaken, OutOfMoney
-from worker.letter import ENGLISH, LETTER, asked_to_put_a_letter, words_given
+from worker.letter import ENGLISH, LETTER, asked_to_put_a_letter, is_put, words_given
 from worker.writer import NotWhole, write
 
 log = logging.getLogger(__name__)
@@ -60,6 +60,8 @@ class LetterRoad:
         return Put(None, tried=True, spent=False)
 
     async def _try(self, words, source, target, friends, payer):
+        if not is_put(source, target):
+            raise ValueError("no letter is made for this pair")
         messages = asked_to_put_a_letter(words, source, target, words_given(self._night, source, target), standing_in(friends, words))
         purse, most_out = self._spending.letters_purse(payer), BYTES_A_LETTER * _longest(words)
         async with self._places:
