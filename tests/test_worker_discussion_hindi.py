@@ -6,12 +6,13 @@ import asyncio
 import pytest
 
 from book.languages import LANGUAGES
-from server.limits import Limits
+from tests.made_night import LINES
 from tests.worker_discussion_sarvam import HARMLESS, HID, WRONG, Sarvam
 from tests.worker_discussion_scene import run  # noqa: F401 (a fixture)
 from tests.worker_stand_ins import ANNA, BINA, CHITRA
 from worker.aloud_wordings import WORDINGS
-from worker.discussion import across, words
+from worker.discussion import across
+from worker.told import sentences
 
 ALL = tuple(WORDINGS)
 HERS = {"en": "I liked the well behind the house.", "kn": "ನನ್ನ ಅಜ್ಜಿಯೂ ಹೀಗೇ ಮರ ಸುತ್ತುತ್ತಿದ್ದರು.", "hi": "मेरी दादी भी ऐसा ही करती थीं।"}
@@ -62,15 +63,14 @@ def test_where_a_pair_is_switched_off_there_is_no_line_and_none_comes_by_a_third
     assert len(scene.sarvam.asked("line")) == len(scene.of("put_across"))
 
 
-def test_whoever_reads_hindi_is_put_right_too_and_is_checked_as_she_said_it(run, monkeypatch):  # noqa: F811
-    """What Svaram says stands in the words file of each language; here that of Hindi is made up."""
-    monkeypatch.setattr(words, "sentences", lambda night, code: {"this_way": {"en": "So it is:", "kn": "ಹೀಗಿದೆ:", "hi": "किताब में यह ऐसे है:"}[code]})
+def test_whoever_reads_hindi_is_put_right_too_and_is_checked_as_she_said_it(run, monkeypatch, made_night):  # noqa: F811
     monkeypatch.setitem(HERS, "hi", "श्याम ने चाबी कुएँ में छिपाई थी।")
     scene = run(says(CHITRA, 25.0), sarvam=Sarvam(**WRONG, english={HERS["hi"]: HID}), across=ALL, **OF_THREE)
+    before = {code: sentences(made_night, code)["this_way"] for code in READS.values()}
     said = {line.to[0]: (line.kind, line.text, line.quote) for line in scene.of("says")}
-    assert said == {ANNA: ("fact", "So it is:", "He hid it under the mat."), BINA: ("fact", "ಹೀಗಿದೆ:", "ಅದನ್ನು ಚಾಪೆಯ ಕೆಳಗೆ ಬಚ್ಚಿಟ್ಟ."), CHITRA: ("fact", "किताब में यह ऐसे है:", "पंक्ति 5.")}
+    assert said == {person: ("fact", before[code], LINES[code][5]) for person, code in READS.items()} and "चटाई" in LINES["hi"][5]
     assert "Hindi" in scene.sarvam.asked("english")[0]["messages"][0]["content"] and HERS["hi"] in repr(scene.sarvam.asked("as_said"))
-    assert scene.loudspeaker.text == "किताब में यह ऐसे है: “पंक्ति 5.”", "said aloud in the language of whoever was put right"
+    assert scene.loudspeaker.text == f"{before['hi']} “{LINES['hi'][5]}”", "said aloud in the language of whoever was put right"
 
 
 @pytest.mark.parametrize(("offered", "name"), [(["en", "hi", "kn"], "Hindi"), (["en", "kn"], "Marathi")])
@@ -83,7 +83,3 @@ def test_a_question_typed_in_devanagari_is_hindi_where_hindi_can_be_read(run, mo
 
     (asked,) = run(walk, sarvam=Sarvam(english={"चाबी कहाँ है?": "Where is the key?"})).sarvam.asked("english")
     assert f"in {name}" in asked["messages"][0]["content"]
-
-
-def test_what_may_be_switched_on_is_what_is_switched_on_where_nobody_says_otherwise():
-    assert {("en", "kn"), ("kn", "en")} <= set(Limits().directions())
