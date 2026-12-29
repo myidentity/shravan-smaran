@@ -104,6 +104,7 @@ words herself finds them in the text, like plates in a book.
 - **29 December:** Hindi, for whoever reads alone. Both milestones of "Shyam's Mother" are read in it, the mother and the boy in voices of their own; it is asked in Hindi, aloud and in writing, and answers in Hindi; its cards, the shelf and every word of these screens are in it too. An option switches it on, and without it the app is
   as it was. Then the two other books in Hindi, and clubs that write: between Hindi and English letters are read in one's own language, between Hindi and Kannada they stay in their writer's words. "The Hungry Stones" was asked three questions in Hindi about what comes later in its second part and told one of them, so in Hindi it answers with its own line only.
   Then clubs that meet and the open evening in Hindi: what others say in English or Kannada is read in Hindi, and what is said in Hindi is heard alone. What is in Hindi, what is not, and how well: [Hindi](#hindi).
+  Then the book goes on like a book: under the last line of Milestone One stand the first of Milestone Two, by ear two quiet seconds pass and it is heard, and nobody has to find the way over the first screen any more. Where the newest milestone ends the app says that this is as far as the book goes here, and why.
 
 ## Run it
 
