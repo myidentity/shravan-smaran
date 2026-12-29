@@ -183,7 +183,10 @@ class Cards:
         cards = [
             {"number": card.number, "title": card.title[language], "quote": lines[card.line], "drawing": card.drawing}
             for card in asked.cards()
+            if card.stands_in(language)
         ]
+        if not cards:
+            raise Refused("nothing of it in her language")
         return {"book": there.book.key, "night": night, "called": asked.called.get(language), "cards": cards, "name": her.name or None}
 
     # The presses. Each looks at the card as it stands now, so one that is sent twice counts once.

@@ -1,4 +1,4 @@
-"""What people might ask of the shelf: twenty-one requests in each language, each with the book or books that it should bring. They were written before any of them was tried, and none is changed by
+"""What people might ask of the shelf: twenty-one requests in English and in Kannada and ten in Hindi, each with the book or books that it should bring. They were written before any of them was tried, and none is changed by
 what came. The first three are the examples that stand under the field, one for each book that can be read here; the third of them came with its book, later than the others. The second in both languages and the third in English were made
 shorter afterwards, for the room that a phone has, and measured anew; the longer words had brought their books too."""
 
@@ -28,3 +28,22 @@ REQUESTS = [
     (NOTHING, (), "Recipes for a wedding dinner", "ಮದುವೆ ಊಟದ ಅಡುಗೆ ವಿಧಾನಗಳು"),
     (NOTHING, (), "The latest cricket scores", "ಇವತ್ತಿನ ಕ್ರಿಕೆಟ್ ಸ್ಕೋರ್"),
 ]
+
+# (kind, the ids that suit, in Hindi). Ten, for a smaller measure, written before any was tried; the first three are the examples under the field, and two are typed in Latin letters, as many people type Hindi.
+IN_HINDI = [
+    (ONE, ("hungry_stones",), "भूत वाली एक प्रेम कहानी"),
+    (ONE, ("shyamchi_aai",), "माँ के साथ सुनने को, एक माँ की कहानी"),
+    (ONE, ("koti_chennaya",), "एक वैद्य की पुरानी लोककथा"),
+    (ONE, ("godaan",), "एक ग़रीब किसान की ज़िंदगी, जैसी है वैसी"),
+    (ONE, ("panchatantra",), "bachche ke liye bolne wale jaanwaron ki kahaniyan"),
+    (ONE, ("sherlock_holmes",), "एक जासूस और उसका दोस्त"),
+    (ONE, ("gitanjali",), "baarish ki shaam ke liye shaant kavitayein"),
+    (SOME, ("kanyasulkam", "chha_mana", "bhadrambhadra", "alice", "pride_and_prejudice"), "कुछ ऐसा जिसे पढ़कर हँसी आए"),
+    (NOTHING, (), "हैरी पॉटर"),
+    (NOTHING, (), "शादी के खाने की रेसिपी"),
+]
+
+
+def requests_in(language):
+    """[(kind, the ids that suit, the request)] in this language."""
+    return IN_HINDI if language == "hi" else [(kind, ids, {"en": english, "kn": kannada}[language]) for kind, ids, english, kannada in REQUESTS]
