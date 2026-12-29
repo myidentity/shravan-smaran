@@ -1,6 +1,7 @@
 // What the end of a milestone says of the rest of the book, and where it leads on. Both go by what comes after it (`follows` in model.js): the next one is here, or none is and the book goes on, or it is
 // over. While the server has not said which, an end says and does what it always did.
 
+import { html } from "../html.js";
 import { toTheLetters } from "../letters/read/her_book.js";
 import { moonName, nightName } from "../night.js";
 import { button, partName, toTheShelf } from "./screens/frame.js";
@@ -32,6 +33,16 @@ export function comesNext(reader, say) {
   const what = [moonName(say, row.number), partName({ open: row, language: reader.language }, say)].filter(Boolean).join(", ");
   return say.back("comes_next", { what, minutes: minutesOf(row, reader.stageOf(row), say) });
 }
+
+/** Where one milestone goes over into the next, on the page of whoever reads by eye: that she has reached the one, what the next is called, and how long it is. No press stands there. */
+export function goesOver(row, next, reader, say) {
+  const about = [partName({ open: next, language: reader.language }, say), minutesOf(next, null, say)].filter(Boolean).join(" · ");
+  return html`<section class="goes-over" data-key="over ${next.number}"><p class="reached">${reachedIt(row, reader, say)}</p><h2>${moonName(say, next.number)}</h2><p class="its-name">${about}</p></section>`;
+}
+
+/** "You reached Milestone One. Three cards wait under Cards.": every milestone has three, and they wait from the moment at which she has first come to its end until she has turned them. */
+export const reachedIt = (row, { cards, reachedNow }, say) =>
+  [say.back("finished", { night: nightName(say, row.number) }), cards.any.today && reachedNow === row.number && say.back("cards_wait")].filter(Boolean).join(" ");
 
 /** `main`: the press that leads on, or null; `beside`: what else does, as plain ones. The letters of her club come before everything else; then the next milestone of this book, where it is here; then her
  * cards, where one waits today; then the shelf. */

@@ -12,6 +12,7 @@ import { Book } from "../sound.js";
 import { Books } from "./books.js";
 import { Line } from "./line.js";
 import { look, nextPress, withView } from "./numbers.js";
+import { cut, onThePage } from "./on_page.js";
 import { NO, field, no, sending, taken, written } from "./question.js";
 import { Said } from "./said.js";
 import { Talk } from "./talk.js";
@@ -37,8 +38,10 @@ export class Reader {
     this.line = null; // her place in the book
     this.sounding = null; // the line that the server has been told is heard
     this.furthest = null;
+    this.reachedNow = null; // the number of the night whose end she has come to for the first time since she opened the book here
     this.ahead = null; // {first, last}: the screen she is only looking ahead at
     this.opening = null; // the line at which the text is to open
+    this.pageFrom = null; // the number of the first night that stands on the page of the text, where it is another than the one she has open: she has read on out of it (on_page.js)
     this.last = null; // the last line that stood whole on her screen when it rested, by eye; 0 while it has not rested yet
     this.listened = null; // the line where the listening stopped, for whoever then reads herself
     this.question = null; // see question.js
@@ -87,7 +90,12 @@ export class Reader {
 
   /** The row of the night that she has open: the one in which her place stands. */
   get open() {
-    return this.rows.filter(({ first }) => this.line >= first).at(-1) ?? this.rows[0] ?? NIGHT_ONE;
+    return this.rowOf(this.line);
+  }
+
+  /** The row of the night in which this line stands. */
+  rowOf(line) {
+    return this.rows.filter(({ first }) => line >= first).at(-1) ?? this.rows[0] ?? NIGHT_ONE;
   }
 
   /** The night after the one she has open, where she stands at the last line of that one: "And then?" from the shelf leads into it. Else null. */
@@ -142,14 +150,15 @@ export class Reader {
     return !this.you && !this.replaced && this.place === "door" && Boolean(this.kept.get("secret")) && !this.server.greeted;
   }
 
-  /** By eye: the last line stands on her screen, or she has scrolled past it. */
+  /** By eye: the last line of all that stands on the page is on her screen, or she has scrolled past it. */
   get isAtTheLastLine() {
-    return Boolean(this.night) && this.last === this.night.last;
+    const end = onThePage(this).at(-1)?.night;
+    return Boolean(end) && this.last === end.last;
   }
 
   /** And it has counted: who only looks ahead has not finished the night, here as on the server. */
   get isAtTheEnd() {
-    return this.isAtTheLastLine && this.furthest >= this.night.last;
+    return this.isAtTheLastLine && this.furthest >= this.last;
   }
 
   /** After the last line, by ear: also while she asks from there. Nothing comes after it but the end itself. */
@@ -236,7 +245,7 @@ export class Reader {
   adopt({ language, way, line, furthest }) {
     Object.assign(this, { language, line, furthest, anew: null, way: this.place === "door" ? way ?? "ear" : this.way }); // who has only heard it with a club has used no way here
     if (this.place === "reading") this.read(line);
-    if (this.place === "text") this.opening = line;
+    if (this.place === "text") Object.assign(this, { opening: line, pageFrom: null });
   }
 
   /** The server has said something by itself. */
@@ -275,7 +284,9 @@ export class Reader {
   /** Tells how far she has come meanwhile, in the way that counts where the server has her. */
   recount() {
     if (this.here?.place === "reading" && this.line !== null) this.server.tell("at", { line: this.line });
-    if (this.here?.place === "text") this.untold = this.untold.filter(({ first, last }) => !this.server.tell("view", { first, last }));
+    if (this.here?.place !== "text") return;
+    const open = this.rowOf(this.here.line); // it takes the lines of no other night: what she has seen of a later one waits until it has that one open
+    this.untold = this.untold.filter(({ first, last }) => this.rowOf(first) !== open || !this.server.tell("view", { first, last }));
   }
 
   /** A newer page of hers has taken over: this one falls silent and does not come back by itself. */
@@ -322,7 +333,7 @@ export class Reader {
 
   /** Another night than the one she has open, at the line where it goes on, or at its first. Where she is on the screen stays the caller's. */
   turnTo(row, line = this.stageOf(row) === "inside" ? row.line : row.first) {
-    Object.assign(this, { line, anew: null, ahead: null, last: null, listened: null });
+    Object.assign(this, { line, anew: null, ahead: null, last: null, listened: null, pageFrom: null });
   }
 
   /** The book is read from the beginning of a line, and on. In the tap itself where the phone asks for one. */
@@ -349,7 +360,8 @@ export class Reader {
     const line = Math.max(night.lineAt(book.second), this.line);
     if (line === this.sounding) return;
     this.sounding = line;
-    this.change({ line, furthest: Math.max(this.furthest, line) });
+    this.comesTo(line);
+    this.change({ line });
     this.server.tell("at", { line });
   }
 
@@ -376,20 +388,64 @@ export class Reader {
     return this.tell("pause", { line: this.line });
   }
 
+  /** How far she has come, which never goes back; and whether that is the end of the night she has open, for the first time. */
+  comesTo(line) {
+    const { last } = this.night;
+    if (this.furthest < last && line >= last) this.reachedNow = this.open.number;
+    this.furthest = Math.max(this.furthest, line);
+  }
+
   // By eye
 
   /** What stands on her screen: still for a second, or at a press; or going by slowly (`moves`). That counts too, but which line ends her screen is not looked at then: with the last one another panel
-   * comes, or goes, and that moves the text. */
+   * comes, or goes, and that moves the text.
+   *
+   * Where a view that counts reaches into the next night, her place goes over with it: the end of the one she has open first, then the press that opens the next, then what stands there of that. */
   sees(view, moves = false) {
-    if (!view || this.place !== "text") return;
+    if (!view || this.place !== "text" || !this.night) return;
+    const { own, beyond, next } = cut(view, this), last = moves ? this.last ?? 0 : view.last;
+    if (!own && !beyond) return void ((this.ahead || last !== this.last) && this.change({ ahead: null, last })); // she looks back at what stands above the night she has open
+    const all = { first: (own ?? beyond).first, last: view.last };
+    if (!beyond || look(this, all.first, all.last).ahead) return this.counts(all, last, beyond !== null);
+    if (own) this.counts(own, last);
+    this.goInto(next.row);
+    this.counts(beyond, last);
+  }
+
+  /** What stands before her eyes of the night she has open. `isBeyond`: she is far ahead, in the next one, and the server takes no line of that. */
+  counts(view, last, isBeyond = false) {
     const { line, furthest, ahead } = look(this, view.first, view.last);
-    const told = `${view.first} ${view.last}`, last = moves ? this.last ?? 0 : view.last, from = this.furthest;
+    const told = `${view.first} ${view.last}`, from = this.furthest;
     const news = line !== this.line || furthest !== this.furthest || ahead !== Boolean(this.ahead) || last !== this.last;
-    Object.assign(this, { line, furthest, ahead: ahead ? view : null, last });
-    if (told !== this.told && !this.server.tell("view", view) && !ahead) this.untold = withView(this.untold, view, from, this.night.last);
+    this.comesTo(furthest);
+    Object.assign(this, { line, ahead: ahead ? view : null, last });
+    if (!isBeyond && told !== this.told && !this.server.tell("view", view) && !ahead) this.untold = withView(this.untold, view, from, this.night.last);
     this.told = told;
     if (view.last === this.night.last && !ahead) this.anew = false;
     if (news) this.draw();
+  }
+
+  /** Her place goes over into the next night, which stands on the page already. That moves how far she has come by nothing. */
+  goInto(row) {
+    this.pageFrom ??= this.open.number;
+    Object.assign(this, { line: row.first, anew: this.stageOf(row) === "finished" || null });
+    this.tell("go_on", { way: "eye", night: row.number });
+  }
+
+  /** "I have read this far": also into the next night. */
+  hasReadThisFar() {
+    const { own, beyond, next } = cut(this.ahead, this);
+    this.ahead = null;
+    if (own) this.readTo(own);
+    if (!beyond) return;
+    this.goInto(next.row);
+    this.readTo(beyond);
+  }
+
+  readTo({ first, last }) {
+    this.comesTo(last);
+    this.line = first;
+    this.tell("read_far", { first, last });
   }
 
   // A question in writing

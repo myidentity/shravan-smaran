@@ -21,6 +21,7 @@ import { clear, fit, forget } from "./fits.js";
 import { goesOnAtOnce } from "./go_on.js";
 import { Reader } from "./model.js";
 import { opensItsBook } from "./opens.js";
+import { onThePage } from "./on_page.js";
 import { fetchPlates } from "./plates.js";
 import { PRESSES } from "./presses.js";
 import { partName } from "./screens/frame.js";
@@ -81,13 +82,18 @@ function draw() {
   if (app.querySelector("button")) first = false;
   if (focused?.matches?.("button") && !focused.isConnected) (app.querySelector("button.main") ?? app.querySelector("[data-head]"))?.focus({ preventScroll: true });
   openText();
-  fetchPlates(app.querySelector(".page"), reader.night);
+  fetchTheirs(app.querySelector(".page"));
   fillField();
   shelfStands();
   pieceStands();
   controls.show(reader.place, partName(reader, say), say);
   goOnAtOnce();
   layForTheKey();
+}
+
+/** The plates of every night that stands on the page. */
+function fetchTheirs(article) {
+  if (article) for (const { night } of onThePage(reader)) fetchPlates(article, night);
 }
 
 /** The page of text, when it has just come, stands at her line. */
@@ -147,7 +153,7 @@ app.addEventListener("input", ({ target }) => {
   grow(target);
 });
 
-app.addEventListener("scroll", ({ target }) => target.matches(".page") && fetchPlates(target, reader.night), { capture: true, passive: true });
+app.addEventListener("scroll", ({ target }) => target.matches(".page") && fetchTheirs(target), { capture: true, passive: true });
 
 app.addEventListener("keydown", (event) => {
   if (event.target !== field || event.key !== "Enter" || event.shiftKey || event.isComposing) return;

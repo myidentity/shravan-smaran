@@ -73,7 +73,7 @@ export const PRESSES = {
     else reader.line = reader.night.first;
     reader.anew = true;
     into(reader, reader.way);
-    if (reader.way === "eye") Object.assign(reader, { opening: reader.line, last: null, listened: null });
+    if (reader.way === "eye") Object.assign(reader, { opening: reader.line, pageFrom: null, last: null, listened: null });
     reader.tell("restart", { way: reader.way, ...of(other) });
   },
 
@@ -103,10 +103,9 @@ export const PRESSES = {
   /** While she is listened to she asks anew: how far a question may be told is read once, at its press, and the server takes this one from the text alone. */
   read_far(reader) {
     if (!reader.ahead) return; // she has gone back meanwhile, and what stands there has counted
-    const { first, last } = reader.ahead, isAsking = reader.place === "asking";
+    const isAsking = reader.place === "asking";
     if (isAsking) reader.talk.stop();
-    Object.assign(reader, { ahead: null, line: first, furthest: Math.max(reader.furthest, last) });
-    reader.tell("read_far", { first, last });
+    reader.hasReadThisFar();
     if (isAsking) reader.talk.start();
   },
 
@@ -199,7 +198,7 @@ function into(reader, way) {
   }
   reader.book.stop();
   if (before === "ear" && reader.reached >= reader.line) reader.listened = reader.line; // who has heard nothing of it yet listened up to nowhere
-  if (before !== "eye" || from === "door") Object.assign(reader, { opening: reader.line, last: null }); // else it opens where it stood
+  if (before !== "eye" || from === "door") Object.assign(reader, { opening: reader.line, pageFrom: null, reachedNow: null, last: null }); // else it opens where it stood
 }
 
 /** The row of the night with this number (as a button carries it), if it is not the one she has open. */

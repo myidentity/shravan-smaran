@@ -11,6 +11,12 @@ export function look({ line, furthest }, first, last) {
   return { line: first, furthest: Math.max(furthest, last), ahead: false };
 }
 
+/** The part of a view that stands in this night: {first, last}, or null. */
+export function partIn(view, night) {
+  const first = Math.max(view.first, night.first), last = Math.min(view.last, night.last);
+  return first <= last ? { first, last } : null;
+}
+
 /** `untold`, with one more view that the server has not heard: as few as bring it to the same two numbers, or there would be one for each second in which she scrolls without a line. `from`: her
  * furthest line before this view; `night`: the last line of the night in which it is. */
 export function withView(untold, { first, last }, from, night) {
