@@ -33,15 +33,15 @@ class _Asked:
 
 class Asking:
     """`client`: Sarvam's kit; `way`: `book.vectors.Vectors`; `turns`: the line of requests; `spending`: a `worker.spending.Spending`; `most_in_line`: how many may stand in it before nobody is
-    taken any more; `here`: the ids of the books that can be read here (`book.shelf.can_be_read`). An `asker` is a `worker.spending.AtTheShelf`. Everything is used inside one running loop."""
+    taken any more; `here`: {language: the ids of the books that whoever reads it can read here} (`book.shelf.can_be_read`). An `asker` is a `worker.spending.AtTheShelf`. Everything is used inside one running loop."""
 
     called = "books"  # what is brought, in what is told
 
-    def __init__(self, client, way, turns, spending, most_in_line, shelf=None, vectors=None, here=()):
+    def __init__(self, client, way, turns, spending, most_in_line, shelf=None, vectors=None, here=None):
         self._client, self._way, self._turns, self._spending, self._most_in_line = client, way, turns, spending, most_in_line
         self._shelf = shelf or load_shelf()
         self._vectors = _of_today(self._shelf) if vectors is None else vectors
-        self._here = frozenset(here)
+        self._here = here or {}
         self._needs = self._most_of_one()
         self._asked = {}  # {(address, language, words): _Asked} of the last minute
         self._tasks = set()  # what thinks, and each request that is under way
@@ -53,8 +53,9 @@ class Asking:
     async def _find(self, kit, text, language, each):
         """(the `worker.suits.Brought` of a request, the id of what is named beside them as the nearest, or None)."""
         found, order = await find(kit, self._shelf, self._vectors, text, language, each=each)
-        found = example_first(found, self._shelf, self._here, text, language)
-        return found, nearest_here(found, order, self._here)
+        here = self._here.get(language, ())
+        found = example_first(found, self._shelf, here, text, language)
+        return found, nearest_here(found, order, here)
 
     def is_open(self):
         """Whether anybody can ask at all today."""
