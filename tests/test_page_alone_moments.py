@@ -69,7 +69,7 @@ def test_the_next_day_in_mid_night_the_book_opens_with_hers_and_with_no_other(al
 
 
 def test_begun_anew_after_the_last_moment_it_is_the_first_again(alone, opens):
-    alone.read(a_night(lines=9))
+    alone.read(a_night(lines=9), None)
     alone.be(line=FIRST + 8, finished=False)
     page = opens()
     tap(page, "go_on")
@@ -130,7 +130,7 @@ def test_a_question_from_the_text_has_the_picture_of_the_line_she_stands_at(alon
 def test_one_that_cannot_be_had_leaves_the_paper_and_every_word_and_press(alone, opens, name):
     for file in (alone.folder / "pictures" / IN).iterdir():
         file.unlink()
-    alone.read(a_night(lines=9))
+    alone.read(a_night(lines=9), None)
     alone.be(line=FIRST + 8 if name == "the end" else FIRST + 2, finished=False)
     page = opens()
     tap(page, "go_on")

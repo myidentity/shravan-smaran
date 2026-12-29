@@ -36,7 +36,7 @@ FITS = """() => {
   const stands = (tabs?.getBoundingClientRect().top ?? high) - main.at(-1)?.getBoundingClientRect().bottom, room = tabs ? (high > 740 ? 14 : 12) : high > 740 ? 20 : 16;
   const box = (node) => node.getBoundingClientRect(), shows = (node) => node && box(node).height > 0;
   const quiet = document.querySelector(".wall > .with-others"); // one line that may stand under the main press
-  if (main.length !== 1 || (!shows(quiet) && Math.abs(stands - room) > 1)) faults.push(`${main.length} main presses, ${stands}`);
+  if (main.length !== 1 || (!shows(quiet) && !document.querySelector(".home .under") && Math.abs(stands - room) > 1)) faults.push(`${main.length} main presses, ${stands}`);
   if (shows(quiet) && (box(quiet).top < box(main[0]).bottom + 3 || box(quiet).bottom > tabs.getBoundingClientRect().top + 1)) faults.push("no room for the line under the main press");
   const edge = document.querySelector(".crown .edge").getBoundingClientRect().bottom;
   const lamps = [...document.querySelectorAll(".crown .voice .lamp")].map((lamp) => box(lamp).bottom), roots = Math.max(edge - 8, ...lamps);

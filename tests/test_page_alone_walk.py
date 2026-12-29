@@ -12,7 +12,7 @@ pytestmark = pytest.mark.browser
 
 @pytest.mark.parametrize("code", ["en", "kn"])
 def test_an_evening_alone(code, alone, opens):
-    alone.read(a_night(lines=16))
+    alone.read(a_night(lines=16), None)
     page = opens(locale=f"{code}-IN")
     settle(page)
     tap(page, "begin", "ear")
