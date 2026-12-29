@@ -144,7 +144,8 @@
 }
 
 /* ---- the milestones as a plain list, behind the name of the one she is in on "Where were we?" ---- */
-.its-name-leads { align-items: flex-end; min-height: 48px; margin: -17px 0 -9px; padding: 0 0 9px; gap: 3px; font-size: inherit; line-height: inherit; }
+.meta:has(.its-name-leads) { margin-top: 13px; } /* the press is higher than its row: it reaches up to the words over it and down to the presses, and over neither */
+.its-name-leads { align-items: flex-end; min-height: 48px; margin: -15px 0 -11px; padding: 0 0 11px; gap: 3px; font-size: inherit; line-height: inherit; }
 .its-name-leads u { text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 .its-name-leads .sign { width: 18px; height: 18px; }
 .one-book.milestones .stands { --wide: clamp(76px, calc((100dvh - 664px) * 0.4 + 124px), 200px); margin-left: calc(var(--wide) / -2); }
