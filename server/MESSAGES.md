@@ -624,8 +624,8 @@ As in "Page to server": `n`, `ok`, `sorry`, `here`, `stir`, `replaced`. `sorry` 
 | `read_far` | `n`, `first`, `last` | `text` | `line` becomes `first`, `furthest` `last` if that is further |
 | `pause` | `n`, `line`? | `reading`, `asking` | to `paused`; from an `asking` by eye to `text` |
 | `ended` | `n` | `reading`, at the last line of the night she has open | to `ended` |
-| `ask` | `n`, `line`? | anywhere but `door` | a new row in `asks`, with `furthest` as its line; to `asking`; sends the worker. `way` stays |
-| `pass` | `n`, `room`: `"own"` | `asking` only | as in a club |
+| `ask` | `n`, `line`? | anywhere but `door` | a new row in `asks`, with `furthest` as its line; to `asking`; sends the worker. `way` stays. `sorry` with `"calls"` in a book that is asked in writing only (`typed_only`): then no row is written and no room is made |
+| `pass` | `n`, `room`: `"own"` | `asking` only | as in a club. `sorry` as at `ask` |
 | `typed` | `n`, `q`, `text` | `paused`, `text`, `ended`, `asking` | see "A question in writing". From `asking` she goes to `paused` or `text` |
 | `leave` | `n` | anywhere but `door` | to `door` |
 
@@ -645,6 +645,8 @@ this moment; `"people"`: too many new people from there in this minute; `"people
 - In the place of `state`, whole, after `hello` and after every change that shows. `you` is null until she is a person; `ask` as in `state`.
 - `over`: null; `"talk"`: today she can only type; `"all"`: today she can ask nothing more. It never says who used it up. The book goes on in any case.
 - `you.book`: the book she has open. `line`, `furthest`, `finished` and `nights` are of that one. Who has not begun it stands at its first line, with `furthest` one before it.
+- `you.typed_only`: true while the open book is one that is asked in writing only in the language she reads in (`--only-typed-in hi:koti_chennaya`), and not there at all in any other book and language. Every press that asks the book then opens the
+  field at once, and the page says nothing of a microphone: none is missing, and nothing is wrong. A page that does not know it yet asks aloud and is told `"calls"`, under which it has the field too. A club has the first book and its own `ask`, which this does not touch.
 - `books`: how far she is in each book that can be read here, in one word: `not_begun`, `inside`, or `finished` at the last line of the last night that is here. It is all that a page is told of a book that is not open. Empty until she is a person: till then the
   page itself holds which book is open, and `begin` says it.
 - `finished`: she has come to the last line of the night she has open, by ear or by eye, and has not begun it anew. **Whether she has finished a night at all, `furthest` says:** once it is the night's last line that never goes back,

@@ -1,6 +1,6 @@
 """How much may be used up: every number, and the option that changes it. The server and the worker take the same ones, and
 `run.py` hands them on, so that both count by the same. A few things more that both must know stand here too: which languages may be chosen, and where; in which languages
-an answer in writing is only the book's own line, in which Svaram speaks in a talk only when it is asked, and from which language into which
+an answer in writing is only the book's own line, which book is asked in writing only in which language, in which Svaram speaks in a talk only when it is asked, and from which language into which
 what somebody says aloud in a talk is put onto the others' pages.
 """
 
@@ -49,6 +49,7 @@ class Limits:
     rupees_for_shelf: float = 5.0
     rupees_for_scans: float = 20.0
     only_the_book_in: str = ""
+    only_typed_in: str = ""  # a language and a book in which an answer aloud was never measured, or not good enough: nobody reads such an answer before it is said
     only_when_asked_in: str = ""  # a language in which one harmless remark is corrected in the measure (`tests/facts.py`) belongs here
     languages: str = ",".join(EVERYWHERE)
     languages_of_clubs: str = ",".join(EVERYWHERE)
@@ -68,8 +69,12 @@ class Limits:
         """The codes of these languages, and "code:book" where it holds for one book alone."""
         return _codes(self.only_the_book_in)
 
+    def only_typed(self):
+        """The books that are asked in writing only, each as "code:book"."""
+        return _codes(self.only_typed_in)
+
     def only_when_asked(self):
-        """The same: in these Svaram puts nobody right by itself."""
+        """Codes of languages: in these Svaram puts nobody right by itself."""
         return _codes(self.only_when_asked_in)
 
     def directions(self):
@@ -79,6 +84,11 @@ class Limits:
 
 def _codes(text):
     return tuple(code for code in text.split(",") if code)
+
+
+def holds_for(codes, language, book):
+    """Whether what these codes name holds for the book with this `id` in this language: "hi" says it of every book, "hi:koti_chennaya" of one."""
+    return not {language, f"{language}:{book}"}.isdisjoint(codes)
 
 
 WHAT = {
@@ -112,6 +122,7 @@ WHAT = {
     "rupees_for_shelf": "the same for everybody; it is a part of the rupees of the day, and stops before those that are kept for asking in writing",
     "rupees_for_scans": "rupees at Sarvam that reading scans may cost in a day, on the keeper's page alone; they are no part of the rupees of the day",
     "only_the_book_in": "languages, like kn or kn,mr, in which an answer in writing is the book's own line and nothing that a model wrote; of one book alone: hi:koti_chennaya",
+    "only_typed_in": "books that are asked in writing only, each in one language: hi:koti_chennaya, and several with a comma between them. There nobody can ask aloud, and nothing is answered aloud",
     "only_when_asked_in": "languages in which Svaram puts nobody right by itself in a talk: what is said in them is written down and not checked",
     "languages": "languages that may be chosen: en,kn or en,kn,hi. One that is offered beside en and kn is there only where every file of it is, and takes nothing from the others",
     "languages_of_clubs": "the same in a club that writes, and on the shelf of clubs; none that --languages does not have",
@@ -134,6 +145,8 @@ def limits_of(args):
         raise Plain(f"--put-across takes {', '.join(DIRECTIONS)}, with a comma between them, or nothing: “{wrong}” is none of these.")
     if wrong := next((one for one in _codes(limits.only_the_book_in) if ":" in one and not _is_of_a_book(one)), None):
         raise Plain(f"--only-the-book-in takes a language, or a language and one of the books {', '.join(BOOKS)}, like hi:koti_chennaya: “{wrong}” is neither.")
+    if wrong := next((one for one in _codes(limits.only_typed_in) if not _is_of_a_book(one)), None):
+        raise Plain(f"--only-typed-in takes a language and one of the books {', '.join(BOOKS)}, like hi:koti_chennaya: “{wrong}” is none of these.")
     for name in ("languages", *(f"languages_of_{place}" for place in PLACES)):
         codes = _codes(getattr(limits, name))
         if len(set(codes)) != len(codes) or not set(EVERYWHERE) <= set(codes) <= {*EVERYWHERE, *BESIDE}:
