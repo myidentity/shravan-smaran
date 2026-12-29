@@ -155,6 +155,10 @@ A press on such a picture opens it alone, as wide as it was made (780 dots), to 
 Made as those of the other books, on lines 20018, 20023 and 20066. Two more stood and were dropped, for asking only what a Ballala is. **One word was changed by hand,** on the card of line 20023 and in Kannada alone: its question and its title called the chief "ನಾಯಕ", the model's word, which reads as the hero of a story. They call him "ಬಲ್ಲಾಳ" now, the book's own word, and the card's two Kannada sides
 were spoken anew. The sentence on the shelf had the same word and has the same one now. For "chief" in an answer, which must bring no name that the English has not, the models are given "ಅಧಿಕಾರಿ", an officer: the word by which line 20004 says what a Ballala is. The AI that wrote this code read them against the lines, and no person has.
 
+**In Hindi** they were added when they stood in English and Kannada (`worker.smaran.night --into hi`, which changes nothing else of a card): a model wrote each text, a check held it against the English, and a machine put it back into English. All thirteen passed, and
+twelve of them were then put right by hand by the same AI. The model had called the chief "मुखिया", who by line 20003 is the head of one village and stands under a Ballala; it had spoken of him in the respectful plural, which these lines do not; and some were stiff.
+No reader of Hindi has read them.
+
 ## Milestone Two: pages 6 to 9
 
 "The ball game", 64 lines, 20089 to 20152: the children's mother dies, they grow up in their uncle's house, they win a game and lose the ball, the land is divided, and both houses plough on one morning. The name is the
@@ -250,6 +254,9 @@ card that its reader has refused, and no word of a question, a title or a point 
 Other cards that were sent again in the same way came to nothing. In one of them "Koti" came into Kannada as a monkey, "ಕೋತಿ", twice, and the check of the names refused it. That AI read the three against the Kannada lines; no person has. Doubted: "ಭಾಷಣ", a
 speech, for what the brothers say, in the Kannada of 20010. And the machine that put the Kannada back into English read two places otherwise, whose brothers they are in the question of 20010 and who decides in the last point of 20009; by that
 AI's reading the Kannada says both right.
+
+In Hindi (`--night 2 --into hi`) one of the twelve texts did not come, the question of 20009, and six more were put right by hand by that AI: the field that the brothers leave is "मैदान" in the lines and no sown "खेत", the minister grunts and does not growl, and the
+resolve to plough on the same day stands in the time in which it was made. No reader of Hindi has read them.
 
 ### What Svaram answers inside it
 
