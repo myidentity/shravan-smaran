@@ -1,10 +1,17 @@
 """The first book in Hindi: what the model is told for it alone, and its text, its cuts and its sound in both milestones."""
 
+import json
+import re
+
+import pytest
+
 from book import prompts
 from book.books import BOOKS
 from book.checks import fault_in
 from book.names import load_names, names_for
-from book.night import lines_in
+from book.night import lines_in, numbers_of, part_in
+from book.speaks import lacks_pieces, load_speaks, speaks_file
+from book.voices import load_voices
 
 MARATHI = lines_in("mr") | lines_in("mr", night=2)
 
@@ -34,3 +41,35 @@ def test_hindi_has_one_word_for_what_stands_in_many_lines():
     assert "परिक्रमा" in fault(280 + 1, "मैं तीन प्रदक्षिणा लगाऊँगी।") and "बरगद" in fault(298, "मैं वट के पेड़ पर नहीं जाऊँगा।")
     assert fault(407, "किसी का जी मिचलाता है।") is None, "in line 407 the same letters mean that somebody is seasick"
     assert not {"बुआ", "नाव", "जहाज़", "दीदी"} & {name.spelled["hi"] for name in load_names()}, "everyday words are no names"
+
+
+PARTS = [(1, 2), (2, 1)]  # (night, part), as the app reads them
+FIRST = BOOKS["shyamchi_aai"]
+
+
+@pytest.mark.parametrize(("night", "part"), PARTS)
+def test_every_line_passes_the_checks_of_the_book_and_holds_no_number_or_letter_that_is_not_its_own(night, part):
+    lines = part_in("hi", part, night=night)
+    assert {number: said for number, line in lines.items() if (said := fault(number, line))} == {}
+    assert [number for number, line in lines.items() if re.search(r"[A-Za-z\tळऱॲ]", line) or str(number) in line] == []
+
+
+@pytest.mark.parametrize(("night", "part"), PARTS)
+def test_every_line_that_is_cut_has_its_hindi_pieces(night, part):
+    """Without them the storyteller would say what the mother and the boy say."""
+    texts = {code: lines_in(code, night=night) for code in ("en", "kn", "hi")}
+    speaks = load_speaks(speaks_file(part, FIRST.folder, night), numbers_of(part, night), load_voices(FIRST), texts)
+    assert [lacks_pieces(speaks, code) for code in texts] == [[], [], []]
+    who = {number: {code: {who for who, _ in pieces} for code, pieces in row.items()} for number, row in speaks.items() if not isinstance(row, str)}
+    assert who and all(by["hi"] == by["en"] == by["kn"] for by in who.values())
+
+
+def test_the_second_milestone_has_its_name_in_hindi():
+    called = json.loads((FIRST.folder / "night-02.called.json").read_text(encoding="utf-8"))
+    assert list(called) == ["en", "kn", "hi"] and called["hi"] in lines_in("hi", night=2)[381]
+
+
+def test_no_line_calls_a_child_what_a_lover_is_called_or_the_port_a_monkey():
+    """What the model had written, and a Hindi reader would laugh at: प्यारे, प्रिय, and बंदर for the Marathi harbour."""
+    said = " ".join(line for night, part in PARTS for line in part_in("hi", part, night=night).values())
+    assert not re.search(r"(?<!\S)(प्यारे[।?!]|प्रिय[।?!]|बंदर(?!गाह))", said)
