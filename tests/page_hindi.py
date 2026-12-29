@@ -1,10 +1,12 @@
-"""Hindi in the stand-in servers: `server.speaks("hi")` offers it on every page and lets it in everywhere, and gives every text of the tests that has a language a Hindi one too. The tests of the screens say
+"""Hindi in the stand-in servers: `server.speaks("hi")` offers it on every page and lets it in everywhere, `server.speaks("hi", ["clubs"])` in this place alone, and gives every text of the tests that has a language a Hindi one too. The tests of the screens say
 a text in English and in Kannada; what stands here in `HINDI` is its Hindi, and any other is its Kannada in Devanagari letters (`made_hindi.py`), which has the script and the length of one."""
 
 import os
 import re
 import sys
 import unicodedata
+
+import pytest
 
 from tests.made_hindi import in_devanagari
 
@@ -49,14 +51,41 @@ HINDI = {
     "He saw that his mother was sad.": "उसने देखा कि माँ उदास है।",
     "He did not want her to walk.": "वह नहीं चाहता था कि माँ चले।",
     "I cannot be angry with you, dear Shyam!": "मैं तुम पर ग़ुस्सा नहीं हो सकती, मेरे श्याम!",
+    "Sunday readers": "रविवार के पाठक",
+    "Slow readers": "आराम से पढ़ने वाले",
+    "No hurry. A few lines to each other when a milestone is reached.": "कोई जल्दी नहीं। पड़ाव पूरा होने पर एक-दूसरे को चंद बातें।",
+    "The Sunday morning readers of our street": "हमारी गली के रविवार की सुबह के पाठक",
+    "Hear the book, and knit. Then a few lines to each other.": "किताब सुनते हुए बुनाई करेंगे, फिर एक-दूसरे को दो-चार बातें लिखेंगे।",
+    "Readers on the last bus home from Mysuru": "मैसूर की आख़िरी बस से घर लौटते पाठक",
+    "For who reads on the way home, tired, and wants to talk about it on the weekend.": "उनके लिए, जो थककर घर लौटते हुए पढ़ते हैं, और छुट्टी के दिन बात करना चाहते हैं।",
+    "You write when you get there, and nobody waits for you at any hour.": "आप पहुँचें, तब लिखिए। कोई किसी तय समय पर इंतज़ार नहीं करता।",
+    "They write to each other, and each one keeps to the language they think in.": "वे एक-दूसरे को लिखते हैं, हर कोई अपनी भाषा में।",
+    "It is about mothers, and a few lines to each other are enough.": "बात माँओं की है, और दो-चार पंक्तियाँ ही काफ़ी हैं।",
+    "Somebody to write to, I am slow": "कोई चाहिए जिसे चिट्ठी लिखें, पढ़ना धीरे-धीरे होता है",
+    "A club that reads crime stories": "जासूसी कहानियाँ पढ़ने वाला क्लब",
+    "My mother was just like this too.": "मेरी माँ भी बिल्कुल ऐसी ही थीं।",
+    "I would have been too shy as well.": "मुझे भी शर्म आती।",
+    "He went back for her. That stayed with me.": "वह माँ के लिए फिर गया। यह बात मन में रह गई।",
+    "My grandmother walked round the tree too. I never asked her why.": "मेरी नानी भी पेड़ की परिक्रमा करती थीं। मैंने कभी पूछा ही नहीं कि क्यों।",
 }  # fmt: skip
 HINDI = {english: unicodedata.normalize("NFC", said) for english, said in HINDI.items()}
 
 
+def _made_of_them(english):
+    """The Hindi of a text that a test has put together from those above, also where it was cut off in the middle of one; or None."""
+    said = english
+    for one in sorted(HINDI, key=len, reverse=True):
+        said = said.replace(one, HINDI[one])
+    said = re.sub(r"[\s,]*[A-Za-z][^।]*$", "", said)
+    return said if said and said != english and not FOREIGN["hi"].search(said) else None
+
+
 def _said(english, kannada):
     """The Hindi of what stands in a table in these two languages, whatever it is nested in."""
+    if kannada in ("en", "kn"):
+        return "en"  # in a table of the other language: whoever reads Hindi gets letters from English, and none from Kannada
     if isinstance(kannada, str):
-        return HINDI.get(english) or in_devanagari(kannada)
+        return HINDI.get(english) or _made_of_them(english) or in_devanagari(kannada)
     if isinstance(kannada, list | tuple):
         return type(kannada)(_said(one, other) for one, other in zip(english if len(english) == len(kannada) else kannada, kannada, strict=True))
     if isinstance(kannada, dict):
@@ -89,6 +118,18 @@ def in_hindi_too():
                 _too(told, seen)
 
 
+def speaks_the_language_of_each_test(server):
+    """A fixture for a whole file: the stand-in server that has this name among its fixtures offers the `code` of each test before the test begins."""
+
+    @pytest.fixture(autouse=True)
+    def speaks(request):
+        code = getattr(request.node, "callspec", None) and request.node.callspec.params.get("code")
+        if code and server in request.fixturenames:
+            request.getfixturevalue(server).speaks(code)
+
+    return speaks
+
+
 def foreign(said, code, *own):
     """The letters of another language in what is said on a screen, but for the presses of the languages and for `own`: what stands there as somebody said or wrote it."""
     for one in (*own, *OWN_NAMES):
@@ -97,5 +138,5 @@ def foreign(said, code, *own):
 
 
 def first_tag(languages, let_in):
-    """The first tag of a page as the server writes it, for these languages; `let_in`: those that may go to the clubs, into a talk and to the open evening."""
-    return '<html lang="en"' + "".join(f' data-{place}="{",".join(languages if place == "languages" else let_in)}"' for place in PLACES) + ">"
+    """The first tag of a page as the server writes it, for these languages; `let_in`: {a place: those that may go there}."""
+    return '<html lang="en"' + "".join(f' data-{place}="{",".join(let_in.get(place, languages))}"' for place in PLACES) + ">"

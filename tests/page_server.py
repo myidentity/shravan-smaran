@@ -22,7 +22,7 @@ from tests.made_pictures import files_in, table_for
 from tests.page_call import STAND_IN
 from tests.page_cards_server import HasCards
 from tests.page_club_nights import IN_THE_BOOK, HasNights
-from tests.page_hindi import first_tag, in_hindi_too
+from tests.page_hindi import PLACES, first_tag, in_hindi_too
 
 PAGE = Path(__file__).parent.parent / "page"
 LINK = "k7Qm2x"
@@ -111,7 +111,7 @@ def somebody(id, name, colour, place="room", line=FIRST, inviter=False, language
 
 class StandInServer(HasCards, HasNights):
     def __init__(self, folder, night=None):
-        self.languages, self.let_in = ("en", "kn"), ("en", "kn")  # what may be chosen, and what is spoken in the clubs, the talks and the open evening too
+        self.languages, self.let_in = ("en", "kn"), dict.fromkeys(PLACES[1:], ("en", "kn"))  # what may be chosen, and what is spoken in the clubs, the talks and at the open evening
         self._begin_cards()
         self._begin_nights()
         self.card_sound_bytes = a_sound(0.4)
@@ -298,12 +298,12 @@ class StandInServer(HasCards, HasNights):
         return socket
 
     def speaks(self, code, everywhere=True):
-        """What is offered beside English and Kannada; `everywhere`: also in the clubs, the talks and the open evening."""
+        """What is offered beside English and Kannada; `everywhere`: also in the clubs, the talks and the open evening, or in which of these it is."""
         if code not in self.languages:
             self.languages = (*self.languages, code)
             in_hindi_too()
-        if everywhere:
-            self.let_in = self.languages
+        places = PLACES[1:] if everywhere is True else everywhere or ()
+        self.let_in = {**self.let_in, **dict.fromkeys(places, self.languages)}
 
     def a_page(self, name):
         """As the server hands it out: what may be chosen stands in its first tag. With English and Kannada alone the page does without."""

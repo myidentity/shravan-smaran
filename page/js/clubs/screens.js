@@ -4,6 +4,7 @@
 import { draw } from "../alone/parts.js";
 import { back, book, button, crown, field, foot, frame, lean, noMic, notice, together } from "../alone/screens/frame.js";
 import { html } from "../html.js";
+import { herClub } from "../keep.js";
 import { nightName } from "../night.js";
 import { puppet } from "../open_evening/puppets.js";
 import { startAClub } from "../open_evening/screens/first.js";
@@ -40,7 +41,7 @@ function own(text, kind) {
 /** All of it is one press, which opens its sheet. `why`: what speaks for it where it was asked for, in the place of its starter's sentence; it may be that very sentence. */
 function board(club, say, why = null) {
   const isTheirs = why === null || why === (club.written ?? club.about);
-  const label = [club.name, isTheirs ? club.about : why, wayOf(club, say), readIn(club, say), nightName(say, club.night), club.ours && say.clubs("by_us"), club.empty && nobody(say)].filter(Boolean).map((one) => one.replace(/[.\s]+$/, "")).join(". ");
+  const label = [club.name, isTheirs ? club.about : why, wayOf(club, say), readIn(club, say), nightName(say, club.night), club.ours && say.clubs("by_us"), club.empty && nobody(say)].filter(Boolean).map((one) => one.replace(/[.।\s]+$/, "")).join(". ");
   return html`<li data-key="${club.id}"><button type="button" class="its-club" data-press="one_club" data-value="${club.id}" aria-label="${label}">${way(club.kind)}<span class="word-on">${
     own(club.name, "club-name")}${isTheirs ? club.about && own(club.about, "its-words") : html`<span class="reason">${why}</span>`}<span class="in-its-way">${wayOf(club, say)}</span><span class="of-it">${
     readIn(club, say) && html`<span>${readIn(club, say)}</span> `}<span>${nightName(say, club.night)}</span></span>${byUs(club, say)}${club.empty && html`<span class="nobody-in-it">${nobody(say)}</span>`}</span>${draw("sign", "next")}</button></li>`;
@@ -55,7 +56,7 @@ function theEvening({ visit }, say) {
 }
 
 const hung = (say, rows, kind = "") => html`<ul class="clubs-hung ${kind}" aria-label="${say.clubs("label.clubs")}" data-key="clubs">${rows}</ul>`;
-const allOfThem = (evening, say) => hung(say, [theEvening(evening, say), ...evening.clubs.clubs.map((club) => board(club, say))]);
+const allOfThem = (evening, say) => hung(say, [evening.clubs.hasEvening && theEvening(evening, say), ...evening.clubs.clubs.map((club) => board(club, say))]);
 
 // ---- the place where one asks
 
@@ -70,8 +71,23 @@ function whole(evening, say, head, below, leads = false) {
     below}</div><section class="wall at-foot" data-key="wall">${notice({ trouble, server: connection }, say)}${foot(startAClub(evening, say, leads ? "main" : "plain"))}</section></main>`;
 }
 
-const all = (evening, say) => whole(evening, say, html`${top(html`${back(say, "back")}${title(say.evening("nobody"))}`)}${
-  evening.clubs.canBeAsked && html`${itsField(evening, say)}${examples(evening.clubs)}`}`, allOfThem(evening, say));
+const all = (evening, say) => (evening.clubs.clubs.length === 0 ? none(evening, say) : whole(evening, say, html`${top(html`${back(say, "back")}${title(say.evening("nobody"))}`)}${
+  evening.clubs.canBeAsked && html`${itsField(evening, say)}${examples(evening.clubs)}`}`, allOfThem(evening, say)));
+
+/** Whoever is in a club starts none, and finds no other: the way to theirs, where this phone can open it. */
+const toHers = ({ visit }, say) => visit.club && herClub() !== null && button({ press: "to_her_club", sign: "club", word: say.starting("to_club", { club: visit.club.name }), kind: "main" });
+
+/** No club stands there for her, and no evening: she can start one, or is in one. */
+function none(evening, say) {
+  const { visit, trouble, connection } = evening;
+  const words = visit.club ? say.starting("in_club", { club: visit.club.name }) : say.evening("nobody");
+  return frame({
+    kind: "rosy",
+    crown: crown({ row: back(say, "back"), more: html`${draw("leaves")}<div class="promise-box"><h1 class="saying-first">${together(words, 2)}</h1></div>` }),
+    field: field(draw("view")),
+    wall: html`${notice({ trouble, server: connection }, say)}${foot(startAClub(evening, say, "main") || toHers(evening, say))}`,
+  });
+}
 
 const hears = (evening, say) => whole(evening, say, html`${top(html`${back(say, "whole_shelf")}${title(say.clubs("suits"))}`)}${isHeard(evening.clubs, say)}${examples(evening.clubs)}`, allOfThem(evening, say));
 

@@ -227,3 +227,6 @@
   .writes .way-of-it { margin-top: 10px; }
   .writes .opens { font-size: 15px; margin-top: 5px; }
 }
+/* Hindi's signs stand higher over their letters than a row is: the club's name has room for them inside the box that ends it */
+:root[lang="hi"] .told-first .place { margin-top: -4px; padding-top: 4px; }
+:root[lang="hi"] .told-first .place.its-door { margin-top: -6px; padding-top: 6px; }

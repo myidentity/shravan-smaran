@@ -40,7 +40,7 @@ class ClubsServer(HasShelf, EveningServer):
     def stands(self, clubs, asks=True, tell=False):
         """These clubs stand there now. `tell`: her page is told so."""
         names = {club["name"] for club in clubs if club["ours"]}
-        examples = {code: [own.asked[code] for own in OURS if own.asked and own.name in names] for code in ("en", "kn")}
+        examples = {code: [own.asked[code] for own in OURS if own.asked and own.name in names] for code in ("en", "kn", "hi")}
         self.visit = {**self.visit, "shelf": {"clubs": clubs, "examples": examples, "asks": asks and bool(clubs)}}
         if tell:
             self.say({"t": "clubs", **self.visit["shelf"]})
