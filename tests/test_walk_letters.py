@@ -121,11 +121,11 @@ def finishes_the_night(phone, word):
 
 
 def hears_it_to_its_end(phone):
-    """The night's own cards come first, by themselves."""
+    """Milestone Two is here, and the book would go on into it: she stops it at the end, where the way to the letters is the main press."""
     phone.is_in_the_book()
-    phone.page.locator("[data-press=back_to_it]").wait_for(timeout=25_000)
-    phone.press("back_to_it")
-    phone.page.locator("[data-press=to_letters]").wait_for()
+    phone.page.locator(".the-turn").wait_for(timeout=25_000)
+    phone.press("pause")
+    phone.page.locator(".the-end .main[data-press=to_letters]").wait_for()
 
 
 def writes(phone, words):

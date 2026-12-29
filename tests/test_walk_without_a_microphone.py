@@ -182,9 +182,9 @@ def reads_and_comes_back(app, phone):
         phone.tap("tap_to_listen")
     phone.wait_until(lambda: phone.book() and phone.book()["playing"], why="the book is heard")
     phone.wait_until(lambda: phone.state()["you"]["line"] == LAST or phone.state()["you"]["place"] == "ended", 20, "it is read to its end")
-    phone.page.locator(".the-end, .keep").first.wait_for(timeout=8000)
-    if phone.page.locator(".keep").count():
-        phone.press("back_to_it")
+    phone.page.locator(".the-turn").wait_for(timeout=8000)
+    phone.press("pause")  # Milestone Two is here, and the book would go on into it: she stops it at the end
+    phone.page.locator(".the-end").wait_for()
     name = phone.page.locator('button[data-press="to_her_club"]')
     name.wait_for()
     assert name.inner_text() == phone.word("to_club", club=CLUB)
