@@ -5,7 +5,8 @@ It is of a letter's kind (`worker/letter.py`), not `discussion.texts.INTO_ENGLIS
 speaker's own. A line that does not come right, or not in time, is no line: the others have heard her voice all the same.
 
 Measured on lines that were said (`tests/aloud.py`): from English into Kannada every bar held in the run that counts. From Kannada into English the first bar fell in the run that
-counts, and again in a third: about one line in seven says something else.
+counts, and again in a third: about one line in seven says something else. Into Hindi, from either, no grave fault came: 3 of 40 lines said something else, and 3 of 37 after one mend. From
+Hindi a name of the story was lost once each way, for the ear had written another word: these two have a wording and are switched on nowhere.
 """
 
 import asyncio
@@ -13,7 +14,7 @@ import logging
 import re
 
 from book.languages import LANGUAGES
-from book.names import JOINERS, load_names
+from book.names import JOINERS, LETTERS, load_names
 from worker.alarm import now
 from worker.aloud_wordings import WORDINGS
 from worker.asking import NotTaken, OutOfMoney
@@ -147,7 +148,7 @@ def _gives_back(line, task):
 
 
 def _plain(text):
-    return re.findall(r"\w+", text.casefold())
+    return re.findall(rf"[{LETTERS}]+", text.casefold())
 
 
 # The tries, and the time.
