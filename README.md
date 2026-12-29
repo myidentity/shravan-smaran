@@ -369,7 +369,7 @@ Whoever is sent the address sees the app's name, one sentence and a picture of t
 
 The three cards of a milestone are part of the book, the same for everybody, in one file each that is here in git ([Milestone One's](book/shyamchi_aai/night-01.part-2.cards.json), [Milestone Two's](book/shyamchi_aai/night-02.part-1.cards.json), [those of "The Hungry Stones"](book/hungry_stones/night-01.part-1.cards.json) and [of its Milestone Two](book/hungry_stones/night-02.part-1.cards.json), [those of "Koti Chennaya"](book/koti_chennaya/night-01.part-1.cards.json) and [of its Milestone Two](book/koti_chennaya/night-02.part-1.cards.json)). `python -m worker.smaran.night`,
 with `--night 2` for the second, made them once. A model writes six in English from the lines, another looks at each point (do the lines tell it, does it add anything), what passes is put into Kannada, and a
-machine puts the Kannada back into English. Then each English card is read against the lines, and dropped if it is not so, or not good; no word is changed by hand. The AI that builds
+machine puts the Kannada back into English. Then each English card is read against the lines, and dropped if it is not so, or not good; no word of the English is changed by hand. The AI that builds
 this app, Claude, has done this reading, and no person yet. Of the last 42 that were written for Milestone One ten came through, and seven of those were dropped in the reading; of 72 for Milestone Two nine, and six of those were dropped. Of 96 for "The Hungry Stones" one came through; its three are cards that fell by nothing but their title and were given another one, through every check again; of 48 for its Milestone Two six stood, and three were dropped in the reading. Of 48 for "Koti Chennaya" five stood in the end, and two were dropped in the reading; of 72 for its Milestone Two three came through at once, of which one is given, and the other two that are given are cards that had fallen by one thing and were sent through every check again. The command is not needed to run the app. Their voice is not in git; this makes it, for about Rs 3 a milestone:
 
 ```bash
@@ -379,7 +379,10 @@ this app, Claude, has done this reading, and no person yet. Of the last 42 that 
 .venv/bin/python -m worker.smaran.night --book hungry_stones --night 2 --sounds --limit 50 --yes
 ```
 
-Without it Milestone One's cards are there, and cannot be heard. A card of your own question is read aloud like an answer, at the price of one.
+Hindi was added to the eighteen that are given when they stood in English and Kannada: `python -m worker.smaran.night --into hi` puts what is lacking in one language more through the same checks and changes nothing else of a card. Of the 70 texts seven did not come and 38 more were put right by hand, in Hindi alone, by the AI that builds this app:
+each book's README says what was wrong. A machine's ear heard all 36 Hindi sounds say their words. No reader of Hindi has read them.
+
+Without `--sounds` Milestone One's cards are there, and cannot be heard. A card of your own question is read aloud like an answer, at the price of one.
 
 ### What a day may use up
 
