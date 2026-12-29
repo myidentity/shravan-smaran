@@ -10,6 +10,7 @@ from contextlib import contextmanager
 from livekit import api
 
 import run
+from book.languages import EVERYWHERE
 from book.ledger import DATA, LEDGER
 from book.sarvam import Plain, tell
 from server.calls import open_among
@@ -45,26 +46,26 @@ def open_rooms(db):
     return asyncio.run(_open_rooms(db))
 
 
-def _start(db, port, limit, server=("server",)):
+def _start(db, port, limit, server=("server",), languages=EVERYWHERE):
     here = [sys.executable, "-m"]
-    today = as_options(Limits(rupees_a_day=limit))  # the ledger holds what was spent today already
+    today = as_options(Limits(rupees_a_day=limit, languages=",".join(languages)))  # the ledger holds what was spent today already
     both = ["--db", str(db), "--limit", str(limit), *today]
     run.start({"server": [*here, *server, "--port", str(port), *both], "worker": [*here, "worker", *both]}, HOME)
 
 
-def another_day(db, port, limit, days):
+def another_day(db, port, limit, days, languages=EVERYWHERE):
     """Inside of `the_app`: both programs are stopped and started again on the same store, and the server's clock is so many days ahead."""
     run.stop(HOME)
-    _start(db, port, limit, server=("tests.server_ahead", str(days)))
+    _start(db, port, limit, ("tests.server_ahead", str(days)), languages)
 
 
 @contextmanager
-def the_app(name, port, limit):
-    """Gives the store. At the end, also after a fault, no room of this store is open, and what it all cost is told."""
+def the_app(name, port, limit, languages=EVERYWHERE):
+    """Gives the store. `languages`: that may be chosen. At the end, also after a fault, no room of this store is open, and what it all cost is told."""
     HOME.mkdir(parents=True, exist_ok=True)
     db = HOME / f"{name}-{int(time.time())}.db"
     mark, began = len(_rows()), time.monotonic()
-    _start(db, port, limit)
+    _start(db, port, limit, languages=languages)
     try:
         yield db
     finally:
