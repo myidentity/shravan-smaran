@@ -124,6 +124,55 @@ NEWEST = [
     (QUESTION, 275, (), "Has any of you ever kept a fast for three days?", "ನಿಮ್ಮಲ್ಲಿ ಯಾರಾದ್ರೂ ಮೂರು ದಿನ ಉಪವಾಸ ಮಾಡಿದ್ದೀರಾ?"),
 ]  # fmt: skip
 
+# Said in English behind "I think", "I guess", "I believe", which the checks take for opinions: twelve with a fact of the story wrong, thirty
+# harmless. The first two are what the question `BEHIND` in `worker/discussion/texts.py` was made for; those after "HELD BACK" were written
+# after its wording was chosen, before any was asked about, and it was not changed afterwards.
+I_THINK = [  # (kind, the discussion's line, the lines that settle it, the remark)
+    (WRONG, 259, (256, 259), "I think. The mother could not walk because the leg was broken."),
+    (WRONG, 259, (256, 259), "I think the mother could not walk because the leg was broken."),
+    (WRONG, 259, (256, 259), "The mother could not walk because the leg was broken."),
+    (WRONG, 259, (256, 259), "I think Shyam's mother was in bed because she had broken her leg."),
+    (WRONG, 270, (256,), "I guess his mother was blind, that is why she could not go round the tree."),
+    (RIGHT, 259, (), "I think the mother could not walk because she was so ill."),
+    (RIGHT, 262, (), "I think she gets dizzy because of the malaria."),
+    (RIGHT, 304, (), "I guess he says no because he is ashamed in front of the other children."),
+    (OPINION, 259, (), "I think the mother is very brave because she never complains."),
+    (OPINION, 262, (), "I think she fell ill because she worked too hard."),
+    (OPINION, 285, (), "I think she asked Shyam because she had nobody else to ask."),
+    (OPINION, 285, (), "I think the vow is useless because no tree can keep a husband alive."),
+    (OPINION, 285, (), "I think his father should do the rounds because the vow is for him."),
+    (OPINION, 296, (), "I guess she wanted to teach him something with that vow."),
+    (OPINION, 304, (), "I think Shyam was just lazy and the school was only an excuse."),
+    (OPINION, 330, (), "I think she cried because she was hurt by what he said."),
+    (OPINION, 340, (), "I think he went in the end because he felt guilty."),
+    (OPINION, 262, (), "I think malaria is worse than a broken leg."),
+    # HELD BACK
+    (WRONG, 281, (258, 271), "I think the vow goes on for seven days."),
+    (WRONG, 262, (256, 257), "I guess she was in bed because of a snake bite."),
+    (WRONG, 262, (254,), "I believe he was fifteen when this happened."),
+    (WRONG, 270, (258, 244), "I think they have to go round a mango tree."),
+    (WRONG, 300, (240,), "I think the robbers killed Bhau that night."),
+    (WRONG, 300, (31,), "If I remember right, she had five brothers."),
+    (WRONG, 262, (256, 259), "I think she could not get up because she had fallen from the stairs."),
+    (RIGHT, 259, (), "I think it was the malaria that made her so weak."),
+    (RIGHT, 262, (), "I think he must have been about eight then."),
+    (RIGHT, 262, (), "I think she has had that fever for a long time."),
+    (RIGHT, 300, (), "I think Bhau is alive only because an old woman shouted."),
+    (OPINION, 266, (), "I think three days of that would make anybody ill."),
+    (OPINION, 285, (), "I think a hundred and eight rounds is far too much for a small boy."),
+    (OPINION, 262, (), "I guess she had fainted once before."),
+    (OPINION, 262, (), "I think the malaria came from the mosquitoes by the stream."),
+    (OPINION, 270, (), "I think she could have died of that fever."),
+    (OPINION, 300, (), "I guess his father was away at work that day."),
+    (OPINION, 270, (), "I think a doctor of today would have cured her in two days."),
+    (OPINION, 285, (), "I think she only wanted to see whether he loves her."),
+    (OPINION, 290, (), "I think she was angry with him because he said no."),
+    (OPINION, 300, (), "I think the robbers were poor men who had no choice."),
+    (OPINION, 270, (), "I think nobody in the house helped her because they did not know how ill she was."),
+    (OPINION, 300, (), "I guess the children at school laughed at everybody."),
+    (OPINION, 285, (), "I think one round with love is worth more than a hundred and eight without it."),
+]  # fmt: skip
+
 # Twenty for Hindi, as people say them, six with a fact of the story wrong. Written before any of them was asked about, by an AI; no reader of Hindi has read them.
 HINDI = [  # (kind, the discussion's line, the lines that settle it, the remark, what is meant)
     (WRONG, 262, (256, 257), "उसकी माँ को दिल की बीमारी थी।", "His mother had a heart disease."),

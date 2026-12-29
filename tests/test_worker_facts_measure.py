@@ -279,6 +279,27 @@ async def _at_once(seconds, really=asyncio.sleep):
     await really(0)
 
 
+# "I think"
+
+
+def test_forty_two_that_begin_with_i_think_twelve_wrong_and_thirty_harmless():
+    kinds = [kind for kind, *_ in facts.I_THINK]
+    assert len(kinds) == 42 == len({row[3] for row in facts.I_THINK}) and kinds.count("wrong") == 12 and set(kinds) == {"wrong", "right", "opinion"}
+    for kind, line, settles, english in facts.I_THINK:
+        assert 252 <= line <= 354 and all(settling <= line for settling in settles) and bool(settles) == (kind == "wrong")
+        assert not foreign_letter(english, LANGUAGES["en"])
+
+
+@pytest.mark.parametrize("behind, put_right", [(0.9, True), (0.1, False)])
+def test_they_are_measured_alone_and_in_english_and_what_lies_behind_them_is_kept(ran, behind, put_right):
+    kept, told = ran("--i-think", kind="opinion", line=258, behind=behind)
+    rows = kept["rows"]
+    assert kept["remarks"] == "i-think" and len(rows) == 42 and {row["language"] for row in rows} == {"en"} and list(kept["found"]["languages"]) == ["en"]
+    assert not any(row["memory"] for row in rows) and {row["behind"] for row in rows} == {behind}
+    assert {row["settled_by"][CHOICE] is not None for row in rows if row["line"] >= 258} == {put_right}
+    assert f"behind it something of the story as so {behind:.2f}" in told
+
+
 # Hindi
 
 

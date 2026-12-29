@@ -1,6 +1,6 @@
 """Whom Svaram puts right in a discussion: thirty remarks a language, each the whole way of a real one but for the voice.
 
-    python -m tests.facts --limit RUPEES --yes [--newest | --old | --hindi]
+    python -m tests.facts --limit RUPEES --yes [--newest | --old | --i-think | --hindi]
 
 Ten have one fact of the story wrong. Twenty are harmless: right facts, opinions, memories of one's own life, questions, jokes. To
 correct one of these is the grave fault; to be silent on a wrong fact is a small one. The remarks are those of `tests/facts_remarks.py`: `NEW`,
@@ -9,6 +9,9 @@ ways that `worker/discussion/facts.py` knows, with yes or no and as a choice of 
 same remarks, and what it says at the end is which of them a language gets there. It takes some minutes and costs about Rs 8; without `--yes`
 nothing is sent. Every score is kept in `data/`, each run in a file of its own. The Kannada remarks were written by an AI, and no reader of
 Kannada has read them.
+
+With `--i-think` it is forty-two remarks in English alone, for about Rs 3: an opinion as the checks take it, twelve of them with a fact of the story wrong
+behind it. Asked once: of the wrong ones 9 were put right, all by the right line, and of the thirty harmless ones none.
 
 With `--hindi` it is twenty remarks in Hindi alone, six wrong and fourteen harmless, for about Rs 3; an AI wrote these too, and no reader of Hindi has read them. Asked once: of the wrong
 ones 4 were put right, all by the right line, and of the harmless ones 1, a memory that does not say whose it is. So by the rule Svaram waits in Hindi until it is asked.
@@ -26,7 +29,7 @@ from sarvamai import AsyncSarvamAI
 from book.ledger import DATA, LEDGER
 from book.reading import Night
 from book.sarvam import KEY_NAME, client_from_environment, run_plainly, tell
-from tests.facts_remarks import HINDI, JOKE, MEMORY, NEW, NEWEST, OPINION, QUESTION, RIGHT, WRONG
+from tests.facts_remarks import HINDI, I_THINK, JOKE, MEMORY, NEW, NEWEST, OPINION, QUESTION, RIGHT, WRONG
 from worker.asking import OutOfMoney, Purse
 from worker.discussion.facts import Facts, puts_right, what_stops
 from worker.discussion.requests import Requests
@@ -37,6 +40,7 @@ from worker.handover import Talk
 AT_ONCE = 1  # remark; it asks for four checks at the same moment, and Sarvam refuses the sixth request
 LANGUAGES = ("en", "kn")
 IN_HINDI = ("hi",)
+IN_ENGLISH = ("en",)
 WAYS = (YES_OR_NO, CHOICE)
 NEAR = 2  # so many lines beside the right one still tell of the same thing
 LEAST_CAUGHT = {"en": 8, "kn": 6, "hi": 4}  # of ten, and in Hindi of six
@@ -215,6 +219,8 @@ def _tell_row(row):
     lines = " ".join(f"{line} ({sure:.2f}, none {none:.2f})" for line, sure, none in row["lines"])
     kinds = ", ".join(f"{kind} {sure:.2f}" for kind, sure in sorted(row["kinds"].items(), key=lambda one: -one[1]))
     tell(f"  claim {row['claim']:.2f}  kinds: {kinds}")
+    if row["behind"] is not None:
+        tell(f"  an opinion, and behind it something of the story as so {row['behind']:.2f}")
     tell(f"  wrong {row['wrong']:.2f}  in all {row['wrong_in_all']:.2f}  right {row['right']:.2f}  lines {lines}")
     if row["wrong_as_said"] is not None:
         tell(f"  as said: wrong {row['wrong_as_said']:.2f}, right {row['right_as_said']:.2f}")
@@ -252,6 +258,7 @@ def _arguments(argv):
     lists = parser.add_mutually_exclusive_group()
     lists.add_argument("--newest", action="store_true", help="the thirty remarks written last, instead of the thirty before them")
     lists.add_argument("--old", action="store_true", help="the thirty remarks that were measured first")
+    lists.add_argument("--i-think", action="store_true", help="the forty-two that begin with \"I think\" and the like, in English alone")
     lists.add_argument("--hindi", action="store_true", help="the twenty in Hindi, and these alone")
     parser.add_argument("--yes", action="store_true", help="really ask")
     return parser.parse_args(argv)
@@ -259,8 +266,8 @@ def _arguments(argv):
 
 def main(argv=None):
     args = _arguments(argv)
-    which, remarks = ("old", REMARKS) if args.old else ("newest", NEWEST) if args.newest else ("hindi", HINDI) if args.hindi else ("new", NEW)
-    languages, about = (IN_HINDI, 3) if args.hindi else (LANGUAGES, 8)
+    which, remarks = ("old", REMARKS) if args.old else ("newest", NEWEST) if args.newest else ("hindi", HINDI) if args.hindi else ("i-think", I_THINK) if args.i_think else ("new", NEW)
+    languages, about = (IN_HINDI, 3) if args.hindi else (IN_ENGLISH, 3) if args.i_think else (LANGUAGES, 8)
     if not args.yes:
         tell(f"{len(languages) * len(remarks)} remarks ({which}), about Rs {about}. Nothing was sent: add --yes.")
         return 0
