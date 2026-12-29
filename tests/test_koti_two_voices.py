@@ -15,7 +15,7 @@ from worker.open_evening.voices import VOICES as OF_THE_EVENING
 
 BOOK = BOOKS["koti_chennaya"]
 VOICES = load_voices(BOOK)
-LANGUAGES = ("en", "kn")
+LANGUAGES = ("en", "kn", "hi")
 TEXTS = {language: lines_in(language, night=2, book=BOOK) for language in LANGUAGES}
 SPEAKS = load_speaks(speaks_file(1, BOOK.folder, 2), numbers_of(1, 2, BOOK), VOICES, TEXTS)
 SPOKEN_BY = {
@@ -35,7 +35,7 @@ def who_speaks(number, language):
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
-def test_five_speak_beside_the_storyteller_in_25_of_the_64_lines_and_in_the_same_ones_in_both_languages(language):
+def test_five_speak_beside_the_storyteller_in_25_of_the_64_lines_and_in_the_same_ones_in_every_language(language):
     found = {who: [number for number in SPEAKS if who in who_speaks(number, language)] for who in SPOKEN_BY}
     assert found == SPOKEN_BY and len(SPEAKS) == 25
 
