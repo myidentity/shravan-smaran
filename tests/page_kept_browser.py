@@ -6,6 +6,7 @@ from tests import page_alone_screens
 from tests.page_alone_browser import tap
 from tests.page_cards_server import NIGHT
 from tests.page_cards_screens import letters
+from tests.page_hindi import hindi_too
 
 # What is painted: every word with its place and its width in the letters that are set then, every card, every drawing. `window.painted` holds one list for each canvas.
 PAINTS = """
@@ -150,7 +151,7 @@ def longest(k):
 
     both = ("en", "kn")
     title = {code: letters(code, LONGEST["title"], 9 + 5 * k) for code in both}
-    return a_card(k, title, {code: letters(code, LONGEST["line"], 5 + 11 * k) for code in both})
+    return hindi_too(a_card(k, title, {code: letters(code, LONGEST["line"], 5 + 11 * k) for code in both}))
 
 
 def holds(page):
