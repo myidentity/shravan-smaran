@@ -33,6 +33,14 @@ BENGALI_TO_MIND = (
     "are; in any other language they are put into that language and its script."
 )
 
+# For the Hindi only. It shares so many words with Bengali that a line can look like Hindi and be none.
+FOR_HINDI = (
+    " The Hindi is the plain, warm Hindi that people speak today, as somebody tells a story of an evening. Bengali and Hindi share many words: take none over "
+    "that a Hindi speaker would not say aloud, or that means something else in Hindi, and choose the everyday word before the learned one. Hindi verbs say whether "
+    "it is a man or a woman: 'I' is a man in every row, his kinsman and the stranger are men, and the bathers and swimmers are women. The stranger in the train and "
+    "the kinsman are spoken of with respect, as वे and उन्होंने. What the Bengali tells as past is past in Hindi too. A whole sentence ends with '।'."
+)
+
 # A reader who doubts a row is told this too. Rows are parts of sentences here, so a row need not be a whole one.
 NOT_PLAIN = "A line over which a listener would stumble is wrong: say it anew as a storyteller would.\n"
 
