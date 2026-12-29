@@ -561,7 +561,6 @@ mark { background: var(--open); color: var(--on-open); border-radius: 6px; paddi
   :root[lang="hi"] .gather .talking .mute { gap: 5px; font-size: 16px; padding: 0 8px; }
 }
 @media (max-width: 340px) {
-  :root[lang="hi"] .choice:has([data-press="language"]) { gap: 4px; } /* three languages beside the name */
   :root[lang="hi"] .gather .talking .main { font-size: 16px; }
   :root[lang="hi"] .gather .talking .mute { font-size: 15px; }
 }
