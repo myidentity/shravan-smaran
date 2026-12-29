@@ -7,11 +7,13 @@ from tests.page_alone_texts import a_book
 from tests.page_browser import wait_for
 from tests.page_cards_browser import head, question
 from tests.page_cards_server import NIGHT, OF_THE_SECOND
+from tests.page_goes_on_screens import the_end
 from tests.page_letters_end_screens import of_a_club
 from tests.page_second_book import FIRST_BOOK, SECOND_BOOK, a_night_of_the_second
 from tests.page_second_browser import presses
 from tests.page_second_screens import MANY, START, made_up
-from tests.page_server import a_sound
+from tests.page_server import a_night, a_sound
+from tests.phone import words_in
 
 pytestmark = pytest.mark.browser
 LAST = START + MANY - 1
@@ -53,13 +55,13 @@ def test_by_eye_too(alone, opens, club):  # noqa: F811
     assert wall(page) == ["share_kept", "ask", "shelf"] and REACHED["en"] in page.locator(".wall").inner_text()
 
 
-@pytest.mark.parametrize(("later", "beside"), [(True, []), (None, ["shelf"])], ids=["two_is_here", "nothing_more_is_here"])
+@pytest.mark.parametrize(("later", "beside"), [(True, ["go_on"]), (None, ["shelf"])], ids=["two_is_here", "nothing_more_is_here"])
 def test_the_first_books_end_leads_to_her_club_and_has_the_shelf_beside_it_where_nothing_more_is_here(alone, opens, later, beside):  # noqa: F811
     alone.read(a_book(), later)
     alone.be(line=alone.last, finished=False).hold(*NIGHT, due=3)
     page = opens(script=of_a_club())
-    tap(page, "go_on")
-    page.wait_for_selector(".phone.the-end")
+    the_end(page, "ear")
+    page.wait_for_selector(f".wall [data-press={beside[0]}]")
     assert wall(page) == ["read", "restart", "share_kept", "ask", *beside, "to_letters"] and page.locator(".wall .main").get_attribute("data-press") == "to_letters"
 
 
@@ -72,7 +74,7 @@ def test_her_first_screen_has_its_moon_and_the_next_one_is_not_here_yet(alone, o
     assert head(page) == REACHED[code]
     [its, following] = page.locator(".nights li").all_inner_texts()
     assert {"en": ("The white house", "Two"), "kn": ("ಬಿಳಿ ಮನೆ", "ಮೈಲಿಗಲ್ಲು 2")}[code] == (its.split("\n")[-1], following)
-    assert {"en": "The book goes on. Its next milestone is not here yet.", "kn": "ಪುಸ್ತಕ ಮುಂದುವರಿಯುತ್ತದೆ. ಮುಂದಿನ ಮೈಲಿಗಲ್ಲು ಇನ್ನೂ ಬಂದಿಲ್ಲ."}[code] == page.locator(".wall .of-the-rest").inner_text()
+    assert words_in(code)["back"]["goes_on"] == page.locator(".wall .of-the-rest").inner_text()
     drawn = page.locator(".moon.full").evaluate("(one) => [one.querySelector('clipPath').id, one.innerHTML.length, one.innerHTML.includes('M49 62h22l27 46H22z')]")
     assert drawn[0] == f"moon-{SECOND_BOOK}-1" and drawn[2], "the palace, and not the banyan tree of the first book"
     assert presses(page).split()[:1] == ["language"] and page.locator(".wall .main").get_attribute("data-press") == "share_kept"
@@ -105,6 +107,7 @@ def test_its_three_cards_come_by_themselves_when_its_last_line_has_been_heard_an
 
 def test_at_the_first_books_end_those_of_the_second_wait(alone, opens):  # noqa: F811
     """The other way round: both are Milestone One."""
+    alone.read(a_night(), None)  # nothing after Milestone One is here
     alone.be(line=279).been(SECOND_BOOK, 10020, finished=True).hold(*OF_THE_SECOND, new=True)
     alone.gives = list(NIGHT)
     page = opens()

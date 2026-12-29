@@ -117,26 +117,36 @@ def test_where_the_book_stands_still_the_press_is_as_it_was(alone, opens):  # no
 
 
 @CODES
-@WAYS
 @pytest.mark.parametrize("book", [FIRST_BOOK, SECOND_BOOK])
-def test_at_the_end_the_press_is_called_by_the_next_milestone_and_opens_it(alone, opens, code, way, book):  # noqa: F811
+def test_by_eye_the_next_milestone_stands_under_the_text_and_the_press_reads_on(alone, opens, code, book):  # noqa: F811
+    nights = stands(alone, book, code, "eye", two=True, at=0, finished=False)
+    answers(alone, code, "held_in", nights[1].last)
+    page = opens(locale=f"{code}-IN")
+    the_end(page, "eye")
+    types(page, AHEAD[code])
+    assert main(page) == ("go_on", words_in(code)["letters"]["read_on"]) and has_sign(page, "book") and told(page) == [sentence(code, "held_in")]
+    tap(page, "go_on")
+    page.wait_for_selector(".told", state="detached")
+    assert page.locator(f'.page [data-line="{nights[1].last}"]').count() == 1 and page.locator(".goes-over").count() == 1
+
+
+@CODES
+@pytest.mark.parametrize("book", [FIRST_BOOK, SECOND_BOOK])
+def test_at_the_end_the_press_is_called_by_the_next_milestone_and_opens_it(alone, opens, code, book):  # noqa: F811
+    """By ear, where she has stopped the book from going on by itself."""
+    way = "ear"
     nights = stands(alone, book, code, way, two=True, at=0, finished=False)
     answers(alone, code, "held_in", nights[1].first + 3)
     page, words = opens(locale=f"{code}-IN"), words_in(code)["alone"]
     the_end(page, way)
     types(page, AHEAD[code])
     name = {"en": "Open Milestone Two", "kn": "ಮೈಲಿಗಲ್ಲು 2 ತೆರೆಯಿರಿ"}[code]
-    assert main(page) == ("go_on", name) and has_sign(page, "play" if way == "ear" else "book")
+    assert main(page) == ("go_on", name) and has_sign(page, "play")
     assert told(page) == [sentence(code, "held_in")], "nothing is left of the first one, and nothing is said of the rest of the book"
     assert words["nights"][1] in name
     tap(page, "go_on", 2)
-    wait_for(page, lambda: alone.you["place"] == ("reading" if way == "ear" else "text") and alone.you["line"] == nights[1].first)
-    if way == "eye":
-        page.wait_for_selector(f'[data-line="{nights[1].first}"]')
-        settle(page)
-        wait_for(page, lambda: seen(page)[:1] == [nights[1].first])
-    else:
-        until(page, "!book().paused")
+    wait_for(page, lambda: alone.you["place"] == "reading" and alone.you["line"] == nights[1].first)
+    until(page, "!book().paused")
     assert not page.locator(".told").count() and [one.get("night") for one in alone.said("go_on")][-1] == 2
 
 
@@ -322,8 +332,7 @@ def test_by_eye_what_she_said_aloud_is_asked_on_aloud_and_read_on_by_eye(alone, 
     aloud(alone, page, {**HELD, "text": sentence(code, "held_in"), "tells_at": FIRST + 63, "book": None, "sound": None})
     page.wait_for_selector(".told")
     words, live = words_in(code)["alone"], "phone.tracks.filter((track) => track.readyState === 'live').length"
-    leads = READ_ON["eye"][code] if where == "in its middle" else words["not_yet"]["open"].format(night=words["nights"][1])
-    assert wall(page) == [["speak", words["ask_more"]], ["go_on", leads]] and has_sign(page, "book")
+    assert wall(page) == [["speak", words["ask_more"]], ["go_on", READ_ON["eye"][code]]] and has_sign(page, "book")
     assert told(page) == [sentence(code, "held_in")] and page.evaluate(live) == 0
     tap(page, "speak")
     page.wait_for_selector(".large-mic.open-now")

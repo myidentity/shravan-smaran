@@ -91,7 +91,7 @@ SCREENS = {one.__name__: one for one in (
 
 def bring(name, server, code, opens, **phone):
     server.speaks(code)
-    server.read(a_book())
+    server.read(a_book(), None)  # Milestone One alone: where Two is here the book goes on, and there is no end
     then = SCREENS[name](server, code)
     page = opens(locale=f"{code}-IN", script=of_a_club(), **phone)
     settle(page)

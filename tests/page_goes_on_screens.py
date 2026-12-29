@@ -37,9 +37,13 @@ def stands(server, book, code="en", way="ear", two=False, at=-1, cards=LATER, li
 
 
 def the_end(page, way):
-    """She goes on from her first screen, and the last line comes to its end."""
+    """She goes on from her first screen, and the last line comes to its end. Where the next milestone is here the book goes on by itself: by ear she stops it at the end, by eye it stands under the text."""
     _tap(page, "go_on")
-    page.wait_for_selector(".phone.the-end" if way == "ear" else ".at-the-last-line .wall h1")
+    page.wait_for_selector(".phone.the-end, .the-turn" if way == "ear" else ".at-the-last-line .wall h1, .goes-over", timeout=15000)
+    if page.locator(".the-turn").count():
+        page.wait_for_timeout(850)
+        page.locator("button[data-press=pause]").click()
+        page.wait_for_selector(".phone.the-end")
 
 
 def _an_end(book, way, club=None, her_club=None, **how):

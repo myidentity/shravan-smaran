@@ -60,7 +60,7 @@ def test_what_wears_it_is_heard_and_for_who_reads_by_eye_the_text_opens(alone, o
         page = opens(script=WATCHED)
         main = page.locator('.wall .main[data-press="go_on"]')
         word = words_in("en")["alone"]["and_then"] if way == "ear" else words_in("en")["letters"]["read_on"]
-        assert main.inner_text() == ("Begin" if book == "two waits" else word)
+        assert main.inner_text() == (word if book == "inside" else "Go on to Milestone Two")
         assert bool(signed(page)) == (way == "ear")
         tap(page, "go_on")
         if way == "ear":

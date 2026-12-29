@@ -395,7 +395,10 @@ headline and the book's own sentence, and your first name if you want it there. 
 a friend, and no club's address; with it goes one sentence and the address of the app's first page. The server is told that the picture was opened, and nothing of what becomes of it. A card of the book can also be
 sent from its back, as plain words: its headline, the book's sentence and the same address. A card of your own question cannot.
 
-**Where you have read all that is here of a book,** the end and the first screen say that the book goes on and that its next milestone is not here yet, and lead on: to your cards where some wait today, to what you kept, to the whole shelf. Where the next milestone is here, the end leads to it.
+**Where you have read all that is here of a book,** the end and the first screen say that it is as far as the book goes here for now, and why, and lead on: to your cards where some wait today, to what you kept, to the whole shelf.
+
+**Where the next milestone is here, the book goes on by itself.** By eye its lines stand under the last line of the one before, on the same page, and you scroll on; by ear two seconds are quiet, and it is heard. A small line says which milestone you have reached and that its three cards wait. What stands
+on the page and has not been before your eyes for a second is not read: an answer tells you nothing of it.
 
 **It reminds you of nothing.** "When suits you?" (going to work, after dinner, before sleep, any time) stands there while a milestone that is here waits for you. It is kept on your phone and told to nobody. All it does is one sentence, from the day after on. No days are
 counted, no badge, no notification, no "you missed".

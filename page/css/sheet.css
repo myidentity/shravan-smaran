@@ -89,6 +89,7 @@
 .sheet .foot .lit { width: 30px; height: 30px; margin-left: -5px; }
 .sheet .foot .lit .sign { width: 19px; height: 19px; }
 .sheet .foot .hold { flex: 0 0 50px; padding: 0; }
+.sheet .foot .to-the-next { flex-basis: 100%; } /* on into the next milestone: a row of its own */
 .sheet .foot .big { min-height: 64px; font-size: 21px; }
 .sheet .wall > .foot:first-child { margin-top: 0; }
 :root:is([lang="kn"], [lang="hi"]) .sheet .foot button { font-size: 15.5px; }
@@ -152,6 +153,14 @@
 .sheet.paged .wall { box-shadow: 0 -1px 0 var(--panel-edge); }
 .sheet.paged .wall > .seeking { font-size: 15px; }
 .sheet .end .here { font-size: 18px; }
+/* where one milestone goes over into the next */
+.goes-over { margin: 34px 10px 30px 0; text-align: center; }
+.goes-over::before { content: ""; display: block; width: 72%; height: 1px; margin: 0 auto 20px; background: var(--paper-pencil); }
+.goes-over .reached { max-width: 20em; margin: 0 auto; font: 600 16px/1.4 var(--text); color: var(--ink-soft); text-wrap: balance; }
+.goes-over button { margin: 14px auto 0; padding: 0 18px; min-height: 48px; font-size: 16.5px; border-width: 1.8px; }
+.goes-over h2 { margin-top: 18px; font: var(--head-weight) var(--head-size) / var(--head-line) var(--head); }
+.goes-over .its-name { margin-top: 4px; font: 500 18px/1.4 var(--text); color: var(--ink-soft); }
+:root:is([lang="kn"], [lang="hi"]) .goes-over .reached { font-size: 15.5px; line-height: 1.5; }
 /* under the text the answer has the panel */
 .sheet.paged .told .rests { margin: 10px 3px 6px 0; }
 .sheet .wall .quoted { font-size: 16px; }

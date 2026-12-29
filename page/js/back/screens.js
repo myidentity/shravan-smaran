@@ -1,8 +1,8 @@
 // The first screen of whoever has finished a night: how far she has come, the nights of the book, when the book suits her, and what she kept from it.
 
-import { ofTheRest, seeTheCards } from "../alone/onward.js";
+import { goOnTo, minutesOf, ofTheRest, seeTheCards } from "../alone/onward.js";
 import { draw } from "../alone/parts.js";
-import { button, crown, field, foot, frame, notice, pair, partName, readOn, shareKept, toTheShelf } from "../alone/screens/frame.js";
+import { crown, field, foot, frame, notice, pair, partName, shareKept, toTheShelf } from "../alone/screens/frame.js";
 import { toHerClub, top } from "../alone/screens/first.js";
 import { places } from "../cards/foot.js";
 import { html } from "../html.js";
@@ -17,7 +17,6 @@ function head({ hour, cards, finishedLast, rests }, say) {
 }
 
 const sign = (name) => draw("sign", name);
-const minutes = (n, say, one, many) => (n === 1 ? say(one) : say(many, { n }));
 
 /** How it goes on for her: it is read to her, or she reads on. */
 const on = ({ way }, say) => (way === "eye" ? { sign: "book", word: say.letters("read_on") } : { sign: "play", word: say("and_then") });
@@ -30,8 +29,8 @@ function pressOf(row, reader, say) {
   const { word: onward, sign: its } = on(reader, say);
   const goesOn = html`<span class="does goes-on">${its === "book" && sign(its)}${said(onward)}${its === "play" && sign(its)}</span>`;
   const how = { value: isOpen ? null : row.number, stage };
-  if (stage === "not_begun") return { ...how, press: "go_on", word: say.back("begin"), does: null, time: minutes(row.minutes, say, "minute", "minutes") };
-  if (stage === "inside") return { ...how, press: "go_on", word: onward, does: goesOn, time: minutes(row.left ?? row.minutes, say, "minute_left", "minutes_left") };
+  if (stage === "not_begun") return { ...how, press: "go_on", word: say.back("begin"), does: null, time: minutesOf(row, stage, say) };
+  if (stage === "inside") return { ...how, press: "go_on", word: onward, does: goesOn, time: minutesOf(row, stage, say) };
   if (isOpen && reader.isInside) return { ...how, press: "go_on", word: onward, does: goesOn };
   return { ...how, press: "restart", word: say.back("once_more"), does: html`<span class="does">${sign("again")}${said(say.back("once_more"))}</span>` };
 }
@@ -57,24 +56,12 @@ function toCome({ rows, rests }, say) {
 const nights = (reader, say) =>
   html`<ul class="nights ${reader.rows.length > 1 && "many"}" aria-label="${say.back("label.nights")}" data-key="nights">${reader.rows.map((row) => aNight(row, reader, say))}${toCome(reader, say)}</ul>`;
 
-/** Nothing of the book waits: she is led to her cards where one does today, to what she kept, and to the whole shelf. */
+/** Nothing of the book waits: she is led to her cards where one does today, to what she kept, and to the whole shelf. While the server has not said so, to what she kept alone. */
 function elsewhere(reader, say) {
+  if (!reader.rests) return shareKept(reader, say, "main");
   const today = reader.cards.any.today, share = shareKept(reader, say, today ? "plain" : "main");
   if (!share) return toTheShelf(say);
   return today ? [pair(share, toTheShelf(say, "plain")), seeTheCards(say, "main")] : [toTheShelf(say, "plain"), share];
-}
-
-/** The main press belongs to a night that she has not heard to its end: "Begin", or "And then?" or "Read on" where she is half-way in it while she hears an earlier one again. Else it is what she kept. */
-function presses(reader, say) {
-  if (reader.rests) return elsewhere(reader, say);
-  const next = reader.rows.find((row) => reader.stageOf(row) !== "finished");
-  if (!next) return shareKept(reader, say, "main");
-  const isWaiting = reader.stageOf(next) === "not_begun", { sign: its, word: goesOn } = on(reader, say), word = isWaiting ? say.back("begin") : goesOn;
-  const label = isWaiting ? null : `${nightName(say, next.number)}. ${word}`; // two moons say the same there
-  const how = { value: next === reader.open ? null : next.number, word, label };
-  const onward = its === "book" ? readOn(say, how) : button({ ...how, press: "go_on", sign: its, kind: "main", last: true });
-  const share = shareKept(reader, say);
-  return share ? pair(share, onward) : onward;
 }
 
 /** One at most; the same press takes it off. */
@@ -84,14 +71,25 @@ function times({ hour }, say) {
   return html`<div class="times" data-one role="group" aria-label="${say.back("when")}" data-key="hours">${HOURS.map(one)}</div>`;
 }
 
+/** The night that she has not heard to its end comes before everything that is asked of her here; what has no room on a low phone is scrolled under its press. */
+function whatWaits(row, reader, say, asks) {
+  const share = shareKept(reader, say);
+  return html`${notice(reader, say)}${foot(goOnTo(row, reader, say))}<div class="under" data-key="under">${asks}${share && html`<div class="shares" data-key="shares">${share}</div>`}${toHerClub(reader, say)}</div>`;
+}
+
+function atRest(reader, say, asks) {
+  const what = elsewhere(reader, say), rest = ofTheRest(reader.rests, say);
+  return html`${rest ? html`<p class="of-the-rest" data-key="rest">${rest}</p>` : asks}${notice(reader, say)}${what && foot(what)}${toHerClub(reader, say)}`;
+}
+
 export function home(reader, say, app) {
-  const what = presses(reader, say), rest = ofTheRest(reader.rests, say);
+  const next = !reader.rests && reader.rows.find((row) => reader.stageOf(row) !== "finished");
   const asks = html`<h2 data-key="when">${say.back("when")}</h2>${times(reader, say)}<p class="waits" data-key="waits">${say.back("waits")}</p>`;
   return frame({
     kind: "home",
     crown: crown({ row: top(reader, say, app), more: head(reader, say) }),
     field: field(nights(reader, say)),
-    wall: html`${rest ? html`<p class="of-the-rest" data-key="rest">${rest}</p>` : asks}${notice(reader, say)}${what && foot(what)}${toHerClub(reader, say)}`,
+    wall: next ? whatWaits(next, reader, say, asks) : atRest(reader, say, asks),
     tabs: places(reader.cards, say, "book"),
   });
 }

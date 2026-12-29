@@ -21,6 +21,7 @@ import { clear, fit, forget } from "./fits.js";
 import { goesOnAtOnce } from "./go_on.js";
 import { Reader } from "./model.js";
 import { opensItsBook } from "./opens.js";
+import { onThePage } from "./on_page.js";
 import { fetchPlates } from "./plates.js";
 import { PRESSES } from "./presses.js";
 import { partName } from "./screens/frame.js";
@@ -81,13 +82,18 @@ function draw() {
   if (app.querySelector("button")) first = false;
   if (focused?.matches?.("button") && !focused.isConnected) (app.querySelector("button.main") ?? app.querySelector("[data-head]"))?.focus({ preventScroll: true });
   openText();
-  fetchPlates(app.querySelector(".page"), reader.night);
+  fetchTheirs(app.querySelector(".page"));
   fillField();
   shelfStands();
   pieceStands();
-  controls.show(reader.place, partName(reader, say), say);
+  controls.show(reader.turning.isOn ? "reading" : reader.place, partName(reader, say), say);
   goOnAtOnce();
   layForTheKey();
+}
+
+/** The plates of every night that stands on the page. */
+function fetchTheirs(article) {
+  if (article) for (const { night } of onThePage(reader)) fetchPlates(article, night);
 }
 
 /** The page of text, when it has just come, stands at her line. */
@@ -119,9 +125,16 @@ function grow(area) {
   area.style.height = `${area.scrollHeight + area.offsetHeight - area.clientHeight}px`;
 }
 
+/** The last line is over, and something is about to come: with any press it does not, nor does what the press was meant for, where that stood on a screen that is over. */
+function isTooLate() {
+  const { turning, cards } = reader, isOver = turning.isOn && !turning.next;
+  turning.stop();
+  return cards.isTooLate() || isOver;
+}
+
 function run(button) {
   const { press, value } = button.dataset;
-  if (reader.cards.isTooLate() && press !== "leave") return void draw();
+  if (isTooLate() && press !== "leave") return void draw();
   pressed(button);
   eyes.rests(); // at a press what stands on the screen counts at once
   if (reader.place !== "door") reader.server.tell("stir");
@@ -147,7 +160,7 @@ app.addEventListener("input", ({ target }) => {
   grow(target);
 });
 
-app.addEventListener("scroll", ({ target }) => target.matches(".page") && fetchPlates(target, reader.night), { capture: true, passive: true });
+app.addEventListener("scroll", ({ target }) => target.matches(".page") && fetchTheirs(target), { capture: true, passive: true });
 
 app.addEventListener("keydown", (event) => {
   if (event.target !== field || event.key !== "Enter" || event.shiftKey || event.isComposing) return;

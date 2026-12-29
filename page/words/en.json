@@ -559,8 +559,11 @@
  "back": {
   "finished": "You reached {night}.",
   "begin": "Begin",
-  "goes_on": "The book goes on. Its next milestone is not here yet.",
+  "goes_on": "This is as far as the book goes here, for now. In the hackathon’s five days and budget we made two milestones of each book. The rest is still to come.",
   "is_over": "This is the end of the book.",
+  "go_on_to": "Go on to {night}",
+  "comes_next": "Next: {what}. {minutes}.",
+  "cards_wait": "Three cards wait under Cards.",
   "not_here_yet": "is not here yet",
   "once_more": "Once more",
   "when": "One a day: when suits you?",

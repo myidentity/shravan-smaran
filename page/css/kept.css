@@ -114,6 +114,7 @@
 
 /* where the hours stand too, a low phone has no room for what each part is called: how much of it is left matters more */
 @media (max-height: 740px) { .home:has(.times):has(.with-others) .nights li:not(.to-come) .part { display: none; } }
+@media (max-height: 655px) { .home:has(.of-the-rest) > .wall > .with-others { display: none; } } /* what is said there has more rows, and Club stands at the foot */
 @media (max-height: 650px) { .home:has(.times) > .wall > .with-others { margin: 4px 0 -12px; } .home:has(.times):has(.with-others) .times { margin-top: 5px; } }
 /* on the lowest the promise comes first, and what the book is stands on its sheet */
 @media (max-height: 620px) { .rosy:has([data-press="begin"]) :is(.about, .name i) { display: none; } }
@@ -123,7 +124,7 @@
 /* narrow phones, and the smallest */
 @media (max-width: 374px) { .send-row :is(.pair + .pair, .longer) .sign { display: none; } }
 @media (max-height: 620px) {
-  :is(.home, .rosy, .in-mid-night) > .wall > .with-others:not([data-press="invite"]) { display: none; } /* Club stands at the foot; at the end of the book nothing does */
+  :is(.home > .wall > .under, :is(.home, .rosy, .in-mid-night) > .wall) > .with-others:not([data-press="invite"]) { display: none; } /* Club stands at the foot; at the end of the book nothing does */
   .changing .wall { padding-top: 14px; }
   .changing .wall > .to-choose { padding-bottom: 8px; mask-image: linear-gradient(black calc(100% - 14px), transparent); } /* three do not stand there whole: they scroll too */
 }

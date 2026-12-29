@@ -34,12 +34,21 @@
 .many .was-read { top: calc(var(--moon) - var(--moon-wide) - 4px); }
 .many li:not(.newest) .was-read { width: 28px; height: 28px; }
 
-/* "Begin" is the main press: what stands beside it has two rows and gives it the room */
-.home .pair .plain { flex: none; width: 156px; padding: 0 8px 0 14px; gap: 8px; font-size: 16px; line-height: 1.2; white-space: normal; text-align: left; text-wrap: balance; }
+/* "Go on to Milestone Two" stands over whatever is asked of her: that gives way, and is scrolled under it where a phone is low */
+.home .to-the-next { font-size: 21px; }
+:root:is([lang="kn"], [lang="hi"]) .home .to-the-next { min-width: 0; padding: 0 12px; font-size: 19px; }
+.home .wall:has(.under) { flex: 0 1 auto; min-height: 0; padding-bottom: 0; }
+.home .wall > .foot:has(+ .under) { margin-top: 0; }
+.home .notice:not(:empty) + .foot:has(+ .under) { margin-top: 10px; }
+.home .wall > .under { flex: 0 1 auto; min-height: 0; margin: 0 calc(-1 * var(--side)); padding: 18px var(--side) 14px; overflow-y: auto; scrollbar-width: none; mask-image: linear-gradient(black calc(100% - 14px), transparent); }
+.home:has(.under) .field { min-height: 191px; } /* the moons, and what stands under them */
+.shares { display: grid; margin-top: 14px; }
+.home .wall > .under:has(.with-others) { padding-block: 12px 10px; }
+.under:has(.with-others) .shares { margin-top: 10px; }
+
+/* two plain presses beside each other */
+.home .pair .plain { flex: 1 1 0; padding: 0 8px 0 14px; gap: 8px; font-size: 16px; line-height: 1.2; white-space: normal; text-align: left; text-wrap: balance; }
 :root:is([lang="kn"], [lang="hi"]) .home .pair .plain { font-size: 15px; line-height: 1.4; }
-.home .pair .main { flex: 1; font-size: 21px; }
-:root:is([lang="kn"], [lang="hi"]) .home .pair .main { min-width: 0; padding: 0 12px; font-size: 19px; }
-.home .pair:not(:has(.main)) .plain { flex: 1 1 0; width: auto; }
 
 /* ---- when suits you: four, one at most ---- */
 .home h2 { font: 650 20px/1.3 var(--text); }
@@ -50,8 +59,11 @@
 .times .chosen { flex: none; width: 28px; height: 28px; margin: 0 -2px 0 -4px; border-radius: 50%; display: grid; place-items: center; background: var(--open); color: var(--on-open); box-shadow: inset 0 0 0 2px var(--on-open); }
 .times .chosen .sign { width: 18px; height: 18px; stroke-width: 3; }
 :root:is([lang="kn"], [lang="hi"]) .times button { gap: 7px; font-size: 16px; }
-.of-the-rest { font-size: 18px; line-height: 1.34; text-wrap: balance; }
-:root:is([lang="kn"], [lang="hi"]) .of-the-rest { font-size: 17px; line-height: 1.46; }
+/* that it is as far as the book goes here, and why: three sentences */
+.of-the-rest { font-size: 16.5px; line-height: 1.36; text-wrap: pretty; }
+.asks .answer.of-rest { font-size: 18px; line-height: 1.36; text-wrap: pretty; }
+:root:is([lang="kn"], [lang="hi"]) .of-the-rest { font-size: 15.5px; line-height: 1.46; }
+:root:is([lang="kn"], [lang="hi"]) .asks .answer.of-rest { font-size: 17px; line-height: 1.46; }
 .waits { margin-top: 10px; font-size: 16px; color: var(--ink-soft); }
 
 @media (max-height: 740px) {
@@ -64,6 +76,14 @@
   .nights li { font-size: 16px; line-height: 1.25; }
   .times { margin-top: 8px; }
   .times button { min-height: 48px; }
+  .of-the-rest, :root:is([lang="kn"], [lang="hi"]) .of-the-rest { font-size: 15px; line-height: 1.36; }
+  .asks .answer.of-rest, :root:is([lang="kn"], [lang="hi"]) .asks .answer.of-rest { font-size: 16px; line-height: 1.4; }
+  .home:has(.of-the-rest) .nights li:not(.to-come) .part { display: none; } /* what is said under them has three rows and more */
+  .home .wall:has(.under) { padding-top: 14px; }
+  .home .wall > .under { padding-block: 12px 10px; }
+  .home .to-the-next { min-height: 56px; }
+  .shares { margin-top: 10px; }
+  .shares button { min-height: 48px; }
   .waits { margin-top: 8px; }
   .home:is(:has(.notice:not(:empty)), :has(.many)) .waits { display: none; } /* what is wrong now stands in its place, or the moons would have none; and three moons need it */
 }
@@ -80,6 +100,9 @@
   .home .promise-box p { font-size: 16px; }
   .home :is(.moon, .was-read, .waits) { display: none; }
   .nights { inset-block: 32px 2px; }
+  .home:has(.under) .field { min-height: 130px; }
+  .home .wall:has(.under) { padding-top: 12px; }
+  .home .to-the-next { min-height: 52px; }
   .its-moon, .many .its-moon { height: 48px; padding: 0; }
   .does { bottom: 2px; min-width: 0; }
   .nights li > .part { display: none; } /* how long it is, and that one is not here yet, has room beside three */
@@ -97,11 +120,11 @@
   .many li { font-size: 15px; }
   .many b, .many .newest b { font-size: 15.5px; }
   .many .newest .does .sign { display: none; }
-  .home .pair .plain { width: 116px; padding: 0 6px 0 14px; }
+  .home .pair .plain { padding: 0 6px 0 14px; }
   .home .pair .plain .sign { display: none; }
-  .home .pair .main { font-size: 19px; }
+  .home .to-the-next { font-size: 19px; }
 }
-@media (max-width: 374px) { :root:is([lang="kn"], [lang="hi"]) .home .pair .main { font-size: 17.5px; gap: 6px; } :root:is([lang="kn"], [lang="hi"]) .many .does { padding: 0 8px; font-size: 13.5px; } }
+@media (max-width: 374px) { :root:is([lang="kn"], [lang="hi"]) .home .to-the-next { font-size: 17.5px; gap: 6px; } :root:is([lang="kn"], [lang="hi"]) .many .does { padding: 0 8px; font-size: 13.5px; } }
 @media (max-width: 345px) {
   :root:is([lang="kn"], [lang="hi"]) .many :is(.does, .newest .does) { padding: 0 7px; font-size: 12.5px; }
   .home .promise-box h1 { font-size: 23px; }

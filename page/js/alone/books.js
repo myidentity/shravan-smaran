@@ -30,7 +30,7 @@ export class Books {
     if (book === this.open) return false;
     this.put.set(this.open, { line, furthest, rows, goesOn, anew });
     this.open = book;
-    Object.assign(this.reader, { ...NEW, ...this.put.get(book), ahead: null, last: null, listened: null, opening: null, sounding: null, told: null });
+    Object.assign(this.reader, { ...NEW, ...this.put.get(book), ahead: null, last: null, listened: null, opening: null, pageFrom: null, reachedNow: null, sounding: null, told: null });
     this.put.delete(book);
     return true;
   }

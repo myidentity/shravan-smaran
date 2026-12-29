@@ -37,7 +37,7 @@ def asked_for(server):
     return {number for number, _ in server.nights_asked}
 
 
-def test_who_has_finished_night_one_finds_night_two_with_its_name_and_its_minutes_and_begin_as_the_main_press(alone, opens):  # noqa: F811
+def test_who_has_finished_night_one_finds_night_two_with_its_name_and_its_minutes_and_the_main_press_goes_on_to_it(alone, opens):  # noqa: F811
     alone.read(a_night(), the_night_after(a_night(), seconds=540))
     finished_one(alone)
     page = opens(wait=".phone.home")
@@ -47,8 +47,8 @@ def test_who_has_finished_night_one_finds_night_two_with_its_name_and_its_minute
         [f"Two, {CALLED['en']}, 9 minutes", "go_on", "2"],
         ["Three, is not here yet", None, None],
     ]
-    assert page.locator("button.main").inner_text() == "Begin" and page.locator("button.main").count() == 1
-    assert "share_kept" in page.locator(".foot button").evaluate_all("all => all.map((one) => one.dataset.press)")
+    assert page.locator("button.main").inner_text() == "Go on to Milestone Two" and page.locator("button.main").count() == 1
+    assert "share_kept" in page.locator(".wall button").evaluate_all("all => all.map((one) => one.dataset.press)")
     assert asked_for(alone) == {1}, "nothing of Milestone Two is fetched before she opens it"
 
 
@@ -67,7 +67,7 @@ def test_where_night_two_is_not_here_everything_is_as_with_one_night(alone, open
     alone.read(a_night(), None)
     finished_one(alone)
     page = opens(wait=".phone.home")
-    assert rows(page) == [["One, The banyan tree", "restart", None], ["Two", None, None]] and "Its next milestone is not here yet." in page.locator(".wall").inner_text()
+    assert rows(page) == [["One, The banyan tree", "restart", None], ["Two", None, None]] and "This is as far as the book goes here, for now." in page.locator(".wall").inner_text()
     assert page.locator("button.main").inner_text() == "Share what you kept" and not page.locator('[data-press="go_on"]').count()
 
 
@@ -116,7 +116,7 @@ def test_who_has_finished_both_reads_so_and_may_hear_each_once_more(alone, opens
         [f"Two, {CALLED['en']}", "restart", None],
         ["Three", None, None],
     ]
-    assert page.locator("button.main").inner_text() == "Share what you kept" and "Its next milestone is not here yet." in page.locator(".wall").inner_text()
+    assert page.locator("button.main").inner_text() == "Share what you kept" and "This is as far as the book goes here, for now." in page.locator(".wall").inner_text()
     tap(page, "restart", 1)
     wait_for(page, lambda: alone.you["place"] == "reading")
     assert alone.said("restart")[0]["night"] == 1 and alone.book.nights[0].first <= alone.you["line"] < first and alone.you["furthest"] == last

@@ -1,5 +1,5 @@
-"""Both nights in one evening, every press by hand and no reload in between: Night One to its end and its cards, the row of nights, "Begin", a question, Night Two to its end, its cards, its picture,
-and "You finished Night Two.". By ear in English, by eye in Kannada."""
+"""Both nights in one evening, every press by hand and no reload in between: Night One to its end, from there into Night Two with no press, a question, Night Two to its end, its cards, its picture, "You
+finished Night Two.", and the cards that wait. By ear in English, by eye in Kannada."""
 
 import pytest
 
@@ -29,21 +29,24 @@ def test_both_nights_in_one_evening(alone, opens, code, way):  # noqa: F811
     settle(page)
 
     tap(page, "begin", way)
-    to_the_end_of(page, alone, FIRST + many - 1, way)
-    its_cards(page, way, NIGHT, code, f"{cards_['finished_night'].format(night=one)} {cards_['so_that_it_stays'][2]}")
-    said = everything(page)
-    assert alone_["the_end"][0].format(night=one) in said and two not in said and CALLED[code] not in said
-    tap(page, "leave")
-    page.wait_for_selector(".phone.home")
-    said = everything(page)
-    assert back["finished"].format(night=one) in said and all(word in said for word in (two, CALLED[code], alone_["nights"][2], back["not_here_yet"]))
-
-    assert page.locator(".main").inner_text() == back["begin"]
-    page.locator(".main").click()
+    if way == "eye":
+        reads_to(page, alone, FIRST + many - 1)
+    page.wait_for_selector(".goes-over", timeout=20000)
+    said = " ".join(everything(page).split())
+    assert back["finished"].format(night=one) in said and all(word in said for word in (alone_["moons"][1], CALLED[code])) and back["goes_on"] not in said
+    if way == "eye":
+        scroll_to(page, begins)
     wait_for(page, lambda: alone.you["furthest"] >= begins)
+    assert page.locator(".phone.home").count() == 0 and [one.get("night") for one in alone.said("go_on")] == [2], "it goes on by itself"
+
     ask(page, alone, way)
-    to_the_end_of(page, alone, ends, way)
-    its_cards(page, way, NIGHT_TWO, code, f"{cards_['finished_night'].format(night=two)} {cards_['so_that_it_stays'][2]}")
+    if way == "ear":  # the three of the one that has just ended come by themselves, and no other; then its end stands there again
+        page.wait_for_selector(".keep", timeout=15000)
+        its_cards(page, NIGHT_TWO, code, f"{cards_['finished_night'].format(night=two)} {cards_['so_that_it_stays'][2]}")
+        page.wait_for_selector(".phone.the-end")
+    else:
+        reads_to(page, alone, ends)
+        page.wait_for_selector(".wall h1")
     assert alone_["the_end"][0].format(night=two) in everything(page)
     to_the_picture(page)
     painted = " ".join(on_it(page))
@@ -52,32 +55,33 @@ def test_both_nights_in_one_evening(alone, opens, code, way):  # noqa: F811
     tap(page, "leave")
     page.wait_for_selector(".phone.home")
     assert page.locator(".phone h1").inner_text() == back["finished"].format(night=two) and page.locator(".was-read").count() == 2
-    assert page.locator(".tabs .due").count() == 0 and [number for _, number in alone.counted] == [card["number"] for card in (*NIGHT, *NIGHT_TWO)]
+    assert page.locator(".tabs .due").count() == 1, "the others wait under Cards"
+    tap(page, "cards")
+    page.wait_for_selector(".keep")
+    for cards, night in ((NIGHT, one), (NIGHT_TWO, two)) if way == "eye" else ((NIGHT, one),):
+        its_cards(page, cards, code, f"{cards_['finished_night'].format(night=night)} {cards_['so_that_it_stays'][2]}")
+    page.wait_for_selector(".keep", state="detached")
+    assert page.locator(".tabs .due").count() == 0 and sorted(number for _, number in alone.counted) == sorted(card["number"] for card in (*NIGHT, *NIGHT_TWO))
     assert len(alone.said("hello")) == 1 and alone.made == 1 and alone.said("restart") == [] and alone.you["furthest"] == ends
     assert "undefined" not in everything(page) and "null" not in everything(page)
 
 
-def to_the_end_of(page, server, last, way):
-    if way == "ear":
-        return page.wait_for_selector(".keep", timeout=12000)
+def reads_to(page, server, last):
     page.wait_for_selector(".page")
     while server.you["furthest"] < last:
         page.wait_for_timeout(STILL)
         lines = seen(page)
         if lines[-1] < last:
             scroll_to(page, lines[-1])
-    tap(page, "cards")
-    page.wait_for_selector(".keep")
 
 
-def its_cards(page, way, cards, code, says):
-    """The three of this night, and no other; then its end stands there again."""
+def its_cards(page, cards, code, says):
+    """The three of this night, one after the other."""
     assert wall(page).startswith(says)
     for card in cards:
         assert question(page) == card["question"][code]
         tap(page, "show")
         tap(page, "remembered")
-    page.wait_for_selector(".phone.the-end" if way == "ear" else ".page")
 
 
 def ask(page, server, way):

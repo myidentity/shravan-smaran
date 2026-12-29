@@ -222,6 +222,7 @@ def reading_without_a_connection(server, code):
 
 
 def the_end_of_the_text(server, code):
+    server.read(a_book(), None)  # Milestone One alone: where Two is here the book goes on, and there is no end
     server.be(code, line=server.last, way="eye", finished=False)
     return lambda page: _tap(page, "go_on")
 
@@ -339,6 +340,7 @@ def a_long_question_that_is_thought_about(server, code):
 
 
 def the_end(server, code):
+    server.read(a_book(), None)
     server.be(code, line=server.last, finished=False)
     return lambda page: (_tap(page, "go_on"), page.wait_for_selector(".phone.the-end"))
 

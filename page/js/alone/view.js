@@ -6,7 +6,7 @@ import { screen as ofACard } from "../cards/screens.js";
 import { screen as ofWhatSheKept } from "../kept/screens.js";
 import { screen as ofTheShelf } from "../shelf/screens.js";
 import { draw } from "./parts.js";
-import { ended, listening, stopped } from "./screens/book.js";
+import { between, ended, listening, stopped } from "./screens/book.js";
 import { allOfIt, piece } from "./screens/aside.js";
 import { again, awaited, first } from "./screens/first.js";
 import { answered, listens, over, thinks, typing } from "./screens/question.js";
@@ -35,7 +35,8 @@ function pick(reader) {
   if (reader.cards.isOpen) return itsCards;
   if (place === "door" && reader.books.isOpening) return awaited;
   if (place === "door") return reader.isUnderWay ? again : reader.finishedLast ? home : first;
-  if (place === "ended" && reader.cards.isAwaited) return listening; // the last line has just been said: what comes now?
+  if (place === "ended" && reader.turning.next) return between;
+  if (place === "ended" && (reader.turning.isOn || reader.cards.isAwaited)) return listening; // the last line has just been said: what comes now?
   if (question?.how === "no") return over;
   if (question?.phase === "answer" && way === "eye") return asked;
   return question ? PHASES[question.phase] : IN_THE_BOOK[place];
