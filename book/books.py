@@ -137,7 +137,7 @@ BOOKS = {
                 1: OneNight(1, parts={1: STONES.lines}, read=1, taken=STONES),
                 2: OneNight(2, parts={1: STONES_TWO.lines}, read=1, taken=STONES_TWO),
             },
-            into=("en", "kn"),
+            into=("en", "kn", "hi"),
             at_once=7,
             apart="hungry_stones",
             printed=Printed(
